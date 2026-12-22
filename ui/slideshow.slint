@@ -45,13 +45,13 @@ export component Slideshow inherits Rectangle {
         visible: self.opacity > 0; opacity: root.moved || !S.running || over.has-hover ? 1 : 0; animate opacity { duration: 220ms; }
         over := TouchArea { }
         bar := HorizontalLayout { padding-left: 10px; padding-right: 10px; spacing: 6px; alignment: center;
-            for b in [ { i: 0, icon: @image-url("icons/back.svg"), text: "The one before" }, { i: 1, icon: S.running ? @image-url("icons/pause.svg") : @image-url("icons/play.svg"), text: S.running ? "Pause" : "Go on" }, { i: 2, icon: @image-url("icons/next.svg"), text: "The next one" } ]:
+            for b in [ { i: 0, icon: @image-url("icons/back.svg"), text: @tr("The one before") }, { i: 1, icon: S.running ? @image-url("icons/pause.svg") : @image-url("icons/play.svg"), text: S.running ? @tr("Pause") : @tr("Go on") }, { i: 2, icon: @image-url("icons/next.svg"), text: @tr("The next one") } ]:
                 VerticalLayout { alignment: center; Rectangle { width: 38px; height: 38px; border-radius: 19px; background: b-ta.has-hover ? #ffffff1f : transparent;
                     accessible-role: button; accessible-label: b.text; accessible-action-default => { b-ta.clicked(); }
                     Icon { x: 9px; y: 9px; width: 20px; height: 20px; source: b.icon; tone: T.ink; }
                     b-ta := TouchArea { mouse-cursor: pointer; clicked => { if b.i == 1 { S.toggle(); } else { S.step(b.i - 1); } } } } }
             Mono { text: S.line; vertical-alignment: center; color: T.dim; }
             VerticalLayout { alignment: center; Rectangle { height: 34px; width: secs.preferred-width; border-radius: 9px; background: #ffffff0d;
-                secs := HorizontalLayout { padding: 2px; for n in [3, 5, 10]: Pick { text: n + " s"; on: S.seconds == n; clicked => { S.set-seconds(n); } } } } }
-            VerticalLayout { alignment: center; Pick { height: 34px; closes: true; text: "End the slideshow"; clicked => { S.stop(); } } } } }
+                secs := HorizontalLayout { padding: 2px; for n in [3, 5, 10]: Pick { text: @tr("{} s", n); on: S.seconds == n; clicked => { S.set-seconds(n); } } } } }
+            VerticalLayout { alignment: center; Pick { height: 34px; closes: true; text: @tr("End the slideshow"); clicked => { S.stop(); } } } } }
 }

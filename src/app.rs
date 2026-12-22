@@ -9,6 +9,8 @@ use crate::clipboard::{Clipboard, Content, Later};
 use crate::settings::Background;
 use crate::storage::files::{self, Trashed};
 use crate::storage::sources::{self, Source};
+use crate::words;
+use drivedeck_core::tr;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -66,7 +68,7 @@ impl Drop for Working {
 /// Does something that may trip over a damaged file, and says so instead of never coming back.
 fn carefully<T>(f: impl FnOnce() -> T) -> Result<T, String> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(f))
-        .map_err(|_| "Something went wrong with that file. Nothing more was done.".into())
+        .map_err(|_| tr!("Something went wrong with that file. Nothing more was done."))
 }
 
 /// Small copies for the glass backdrop (it's drawn at a quarter size and blurred).
@@ -407,42 +409,13 @@ fn month_key(ts: i64) -> i32 {
     d.year() * 12 + d.month0() as i32
 }
 
-const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
-
-fn counted(photos: u64, videos: u64) -> String {
-    let p = match photos {
-        0 => None,
-        1 => Some("1 PHOTO".to_string()),
-        n => Some(format!("{n} PHOTOS")),
-    };
-    let v = match videos {
-        0 => None,
-        1 => Some("1 VIDEO".to_string()),
-        n => Some(format!("{n} VIDEOS")),
-    };
-    [p, v].into_iter().flatten().collect::<Vec<_>>().join(" · ")
-}
-
 /// The app's name to the desktop, as its menu entry is called.
 const APP_ID: &str = "drivedeck-photos";
 
 /// Opens the window; `asked`: a photo or a folder to show at once.
 pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let broken = crate::settings::keep_broken().map(|f| {
-        format!(
+        tr!(
             "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}",
             f.display()
         )
@@ -451,12 +424,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let (_, renewed) = Library::open_or_renew(&library_file());
     let start_note = broken.or_else(|| {
         yours_renewed.then(|| {
-            "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine.".to_string()
+            tr!("Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine.")
         })
     });
     let start_note = start_note.or_else(|| {
         renewed.then(|| {
-            "The list of your photos was damaged, so it's being made again. Your photos are fine.".into()
+            tr!("The list of your photos was damaged, so it's being made again. Your photos are fine.")
         })
     });
     let accounts = sources::current();
@@ -465,9 +438,10 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let shot = {
         let roots: Vec<PathBuf> = accounts.iter().map(|a| a.root.clone()).collect();
         crate::shot::from_env(&roots)
-            .map_err(|e| slint::PlatformError::Other(format!("No picture taken: {e}")))?
+            .map_err(|e| slint::PlatformError::Other(tr!("No picture taken: {}", e)))?
     };
     let ui = PhotosWindow::new()?;
+    words::window();
     // (once there is a window: before, there is nothing to tell it to)
     if let Err(e) = slint::set_xdg_app_id(APP_ID) {
         eprintln!("The window goes without its name: {e}");
@@ -853,7 +827,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             crate::settings::save(&st);
             s.memories_on = false;
             memories_changed(s, ui);
-            ui.set_note("Put away until tomorrow. Options can switch it off for good".into());
+            ui.set_note(tr!("Put away until tomorrow. Options can switch it off for good").into());
             ui.set_note_undo(false);
         });
     });
@@ -1144,19 +1118,19 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 return;
             }
             ui.set_ask_title(match n {
-                1 => "Where was this taken?".into(),
-                n => format!("Where were these {n} taken?").into(),
+                1 => tr!("Where was this taken?").into(),
+                n => tr!("Where were these {} taken?", words::photos(n)).into(),
             });
             let can = |t: &Target| crate::engine::place_in::can(std::path::Path::new(&t.path));
             let hold = targets(s).iter().filter(|t| can(t)).count();
             let kept = match (hold, n) {
-                (h, n) if h == n => "It's saved in the photo, so other apps see it too.",
-                (0, 1) => "This kind of file can't hold it yet, so only Photos will know.",
-                (0, _) => "These kinds of files can't hold it yet, so only Photos will know.",
-                _ => "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know.",
+                (h, n) if h == n => tr!("It's saved in the photo, so other apps see it too."),
+                (0, 1) => tr!("This kind of file can't hold it yet, so only Photos will know."),
+                (0, _) => tr!("These kinds of files can't hold it yet, so only Photos will know."),
+                _ => tr!("It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."),
             };
             ui.set_ask_text(
-                format!("Type a town, or paste coordinates from a map. {kept}").into(),
+                tr!("Type a town, or paste coordinates from a map. {}", kept).into(),
             );
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
@@ -1168,7 +1142,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_do_place(|name| {
         with(|s, ui| {
             let Some(t) = s.offered.iter().find(|t| name == t.name.as_str()) else {
-                return ui.set_ask_error("Pick a place from the list.".into());
+                return ui.set_ask_error(tr!("Pick a place from the list.").into());
             };
             let at = (t.lat, t.lon);
             let ids = std::mem::take(&mut s.asked_for);
@@ -1232,7 +1206,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             let Some(c) = &mut s.clipboard else {
                 return ui.set_ask_error(
-                    "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
+                    tr!("Copying doesn't work on this desktop yet. Select the line and press Ctrl C.")
                         .into(),
                 );
             };
@@ -1240,7 +1214,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             ui.set_ask_error("".into());
             ui.invoke_end_ask();
             ui.set_note_undo(false);
-            ui.set_note("Copied. Paste it in a terminal with Ctrl Shift V".into());
+            ui.set_note(tr!("Copied. Paste it in a terminal with Ctrl Shift V").into());
         });
     });
     with(|_, ui| ui.set_offline(crate::settings::load().offline));
@@ -1267,7 +1241,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let n = s.links.len();
             let Some(c) = &mut s.clipboard else {
                 return ui.set_ask_error(
-                    "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
+                    tr!("Copying doesn't work on this desktop yet. Select the link and press Ctrl C.")
                         .into(),
                 );
             };
@@ -1275,8 +1249,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             ui.invoke_end_ask();
             ui.set_note_undo(false);
             ui.set_note(match n {
-                1 => "Link copied. Paste it in a message".into(),
-                n => format!("{n} links copied. Paste them in a message").into(),
+                1 => tr!("Link copied. Paste it in a message").into(),
+                n => tr!("{n} link copied. Paste it in a message" | "{n} links copied. Paste them in a message" % n).into(),
             });
         });
     });
@@ -1310,7 +1284,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             mark(
                 s,
                 ui,
-                |n| format!("{} taken out of “{name}”. Nothing was deleted", photos(n)),
+                |n| {
+                    tr!(
+                        "{} taken out of “{}”. Nothing was deleted",
+                        words::photos(n),
+                        name
+                    )
+                },
                 |l| Ok(Change::Album(a, l.set_in_album(a, &ids, false)?, false)),
             );
         });
@@ -1332,7 +1312,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 mark(
                     s,
                     ui,
-                    |_| format!("The album “{name}” is gone. Its photos are where they were"),
+                    |_| {
+                        tr!(
+                            "The album “{}” is gone. Its photos are where they were",
+                            name
+                        )
+                    },
                     |l| l.set_album_gone(id, true).map(|()| Change::AlbumGone(id)),
                 );
             }
@@ -1353,8 +1338,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     p.on_ask_off(|| {
         with(|_, ui| {
-            ui.set_ask_title("Turn People off?".into());
-            ui.set_ask_text("Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone.".into());
+            ui.set_ask_title(tr!("Turn People off?").into());
+            ui.set_ask_text(tr!("Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone.").into());
             ui.set_ask_error("".into());
             ui.set_ask(7);
         });
@@ -1411,10 +1396,10 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             mark_people(
                 s,
                 ui,
-                if hide {
-                    "Left out of People"
+                &if hide {
+                    tr!("Left out of People")
                 } else {
-                    "Shown in People again"
+                    tr!("Shown in People again")
                 },
                 |l| l.hide_person(id, hide),
             );
@@ -1423,8 +1408,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_ask_report(|| {
         with(|_, ui| {
             ui.set_options(false);
-            ui.set_ask_title("Report a bug".into());
-            ui.set_ask_text(format!("Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}", crate::report::details()).into());
+            ui.set_ask_title(tr!("Report a bug").into());
+            ui.set_ask_text(tr!("Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}", crate::report::details()).into());
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
             ui.set_ask(8);
@@ -1433,7 +1418,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_do_report(|what| {
         with(|_, ui| {
             if what.trim().is_empty() {
-                return ui.set_ask_error("Say in a few words what went wrong.".into());
+                return ui.set_ask_error(tr!("Say in a few words what went wrong.").into());
             }
             let link = crate::report::link(&what, &crate::report::details());
             std::thread::spawn(move || crate::desktop::open_link(&link));
@@ -1444,14 +1429,14 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             let name = name.trim().to_string();
             if name.is_empty() {
-                return ui.set_ask_error("Type a name first.".into());
+                return ui.set_ask_error(tr!("Type a name first.").into());
             }
             let Some(id) = s.asked_for.first().copied() else {
                 return;
             };
             ui.invoke_end_ask();
             let mut now = id;
-            mark_people(s, ui, &format!("This is {name}"), |l| {
+            mark_people(s, ui, &tr!("This is {}", name), |l| {
                 let (to, before) = l.name_person(id, &name)?;
                 now = to;
                 Ok(before)
@@ -1469,7 +1454,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let Some(p) = s.person else { return };
             let ids = about(s, ui, i64::from(id));
             let who = person_name(s, p);
-            let text = format!("Not {who}: {} taken out", photos(ids.len()));
+            let text = tr!("Not {}: {} taken out", who, words::photos(ids.len()));
             mark_people(s, ui, &text, |l| l.not_them(p, &ids));
             s.selected.clear();
             show(s, ui);
@@ -1485,7 +1470,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 live.add(&mut targets);
                 let (done, problem) = changes::delete(lib, targets, &files::home_trash());
                 let why = || {
-                    "Some have changed since they were compared, so they stayed. Look again".into()
+                    tr!("Some have changed since they were compared, so they stayed. Look again")
                 };
                 (done, problem.or_else(|| (held > 0).then(why)))
             });
@@ -1633,8 +1618,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             None
         });
     });
-    ui.on_option_add_folder(|| pick("Add a folder to Photos", sources::add_folder));
-    ui.on_option_leave_out(|| pick("Leave a folder out of Photos", sources::leave_out_path));
+    ui.on_option_add_folder(|| pick(tr!("Add a folder to Photos"), sources::add_folder));
+    ui.on_option_leave_out(|| pick(tr!("Leave a folder out of Photos"), sources::leave_out_path));
     ui.on_folder_leave_out(|i| {
         let Some(Some((id, prefix, name))) = with(|s, _| {
             let f = s.folders.get(i as usize)?;
@@ -1665,7 +1650,11 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
         with(|_, ui| {
             ui.set_note(
-                format!("{name} is left out of Photos. You can bring it back in Options").into(),
+                tr!(
+                    "{} is left out of Photos. You can bring it back in Options",
+                    name
+                )
+                .into(),
             );
             ui.set_note_undo(false);
         });
@@ -1786,13 +1775,19 @@ fn draw_map(s: &State) {
 /// Says where the photo being viewed was taken: the names kept for its spot, else worked out now;
 /// and, if that's turned on, asks OpenStreetMap for the exact place, once per spot.
 /// Why a photo may have no location. `camera`: it says what took it, so it's likely the original.
-fn no_place(video: bool, camera: bool) -> &'static str {
+fn no_place(video: bool, camera: bool) -> String {
     if video {
-        "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
+        tr!(
+            "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
+        )
     } else if camera {
-        "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
+        tr!(
+            "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
+        )
     } else {
-        "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
+        tr!(
+            "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
+        )
     }
 }
 
@@ -1912,25 +1907,16 @@ fn on_screen<'a>(seen: impl Iterator<Item = (i64, Option<&'a str>)>) -> String {
         .collect::<Vec<_>>()
         .join(", ");
     if more > 0 {
-        places.push_str(&format!(" + {more} more"));
+        places.push_str(&format!(" {}", tr!("+ {} more", more)));
     }
     let (a, b) = (local_time(old), local_time(new));
-    let end = b.format("%-d %b %Y").to_string();
-    let dates = if a.date_naive() == b.date_naive() {
-        end
-    } else if (a.year(), a.month()) == (b.year(), b.month()) {
-        format!("{}–{end}", a.day())
-    } else if a.year() == b.year() {
-        format!("{} – {end}", a.format("%-d %b"))
-    } else {
-        format!("{} – {end}", a.format("%-d %b %Y"))
-    };
-    [places, dates]
+    let dates = words::span(&a, &b);
+    let line = [places, dates]
         .into_iter()
         .filter(|t| !t.is_empty())
         .collect::<Vec<_>>()
-        .join(" · ")
-        .to_uppercase()
+        .join(" · ");
+    words::caps(&line)
 }
 
 fn name_places() {
@@ -2244,11 +2230,13 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_title(name.into());
     let when = local_time(it.when);
     ui.set_v_when(
-        format!(
+        tr!(
             "{} · {} OF {}",
-            when.format("%a %-d %b %Y · %-I:%M %p")
-                .to_string()
-                .to_uppercase(),
+            words::caps(&format!(
+                "{} · {}",
+                words::day_named(&when, true),
+                words::time(&when)
+            )),
             i + 1,
             s.items.len()
         )
@@ -2257,9 +2245,9 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     // (what has to be asked of the drive comes a moment later: one that sleeps takes seconds)
     ui.set_v_where_kept(
         if s.synced.contains(&it.account) {
-            "On OneDrive"
+            tr!("On OneDrive")
         } else {
-            ""
+            String::new()
         }
         .into(),
     );
@@ -2285,10 +2273,10 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_size(size.into());
     ui.set_v_hdr(
         match it.hdr {
-            Some(crate::engine::metadata::Hdr::GainMapJpeg) => "HDR · ULTRA HDR (GAIN MAP)",
-            Some(crate::engine::metadata::Hdr::GainMapHeic) => "HDR · APPLE GAIN MAP",
-            Some(crate::engine::metadata::Hdr::PqHlg) => "HDR · PQ / HLG",
-            None => "",
+            Some(crate::engine::metadata::Hdr::GainMapJpeg) => tr!("HDR · ULTRA HDR (GAIN MAP)"),
+            Some(crate::engine::metadata::Hdr::GainMapHeic) => tr!("HDR · APPLE GAIN MAP"),
+            Some(crate::engine::metadata::Hdr::PqHlg) => tr!("HDR · PQ / HLG"),
+            None => String::new(),
         }
         .into(),
     );
@@ -2360,10 +2348,10 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
                 }
                 ui.set_v_where_kept(
                     match (synced, there) {
-                        (true, true) => "On OneDrive and this PC",
-                        (true, false) => "On OneDrive",
-                        (false, true) => "Only on this PC",
-                        (false, false) => "Not here just now",
+                        (true, true) => tr!("On OneDrive and this PC"),
+                        (true, false) => tr!("On OneDrive"),
+                        (false, true) => tr!("Only on this PC"),
+                        (false, false) => tr!("Not here just now"),
                     }
                     .into(),
                 );
@@ -2492,17 +2480,22 @@ fn say_needs(s: &State) {
             with(|_, ui| {
                 let row = |n: i32| Need {
                     kind: n,
-                    name: ["HEIC photos", "AVIF photos", "Videos"][n as usize - 1].into(),
+                    name: match n {
+                        1 => tr!("HEIC photos"),
+                        2 => tr!("AVIF photos"),
+                        _ => tr!("Videos"),
+                    }
+                    .into(),
                 };
                 let count: usize = lacks.iter().map(|l| l.1).sum();
-                let what = match (lacks[0].0, lacks.len(), count) {
-                    (3, 1, 1) => "video",
-                    (3, 1, _) => "videos",
-                    (_, _, 1) => "photo",
-                    _ if lacks.iter().any(|l| l.0 == 3) => "photos and videos",
-                    _ => "photos",
+                let what = match (lacks[0].0, lacks.len()) {
+                    (3, 1) => words::videos(count),
+                    _ if lacks.iter().any(|l| l.0 == 3) => {
+                        tr!("{} photos and videos", words::grouped(count))
+                    }
+                    _ => words::photos(count),
                 };
-                let text = format!("{count} {what} can't be shown on this system yet");
+                let text = tr!("{} can't be shown on this system yet", what);
                 ui.set_needs(ModelRc::new(VecModel::from(
                     lacks.iter().map(|l| row(l.0)).collect::<Vec<_>>(),
                 )));
@@ -2982,14 +2975,13 @@ fn groups(months: &[(i32, u64, u64, usize)], items: &[Item], years: bool) -> Vec
         let year = m.div_euclid(12);
         let key = if years { year } else { m }.to_string();
         if out.last().is_none_or(|g| g.prefix != key) {
-            let month = MONTHS[m.rem_euclid(12) as usize];
             out.push(FolderEntry {
                 account: String::new(),
                 prefix: key,
                 name: if years {
                     year.to_string()
                 } else {
-                    format!("{month} {year}")
+                    words::month_year(m.rem_euclid(12) as u32, year)
                 },
                 photos: 0,
                 videos: 0,
@@ -3194,11 +3186,11 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
     }
     s.folders = out;
     ui.set_at_top(prefix.is_empty());
-    let mut crumbs = vec!["FOLDERS".to_string()];
+    let mut crumbs = vec![tr!("FOLDERS")];
     if let Some(a) = &acc
         && s.all.iter().any(|i| &i.account != a)
     {
-        crumbs.push(s.names.get(a).cloned().unwrap_or_default().to_uppercase());
+        crumbs.push(words::caps(s.names.get(a).map_or("", String::as_str)));
     }
     crumbs.extend(
         prefix
@@ -3220,12 +3212,8 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
     ui.set_folder_info(
         format!(
             "{} · {}",
-            if n == 1 {
-                "1 FOLDER".into()
-            } else {
-                format!("{n} FOLDERS")
-            },
-            counted(p, v)
+            tr!("{n} FOLDER" | "{n} FOLDERS" % n),
+            words::counted(p, v)
         )
         .into(),
     );
@@ -3272,7 +3260,7 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
                 count: if s.view == 1 {
                     albums::about(s, f)
                 } else {
-                    counted(f.photos, f.videos)
+                    words::counted(f.photos, f.videos)
                 }
                 .into(),
                 a: img(0),
@@ -3373,9 +3361,9 @@ fn look_in_bin(s: &State) {
 /// "TODAY", "YESTERDAY", "12 DAYS AGO".
 fn ago(when: chrono::NaiveDateTime, now: chrono::NaiveDateTime) -> String {
     match (now.date() - when.date()).num_days() {
-        ..=0 => "TODAY".into(),
-        1 => "YESTERDAY".into(),
-        n => format!("{n} DAYS AGO"),
+        ..=0 => tr!("TODAY"),
+        1 => tr!("YESTERDAY"),
+        n => tr!("{n} DAY AGO" | "{n} DAYS AGO" % n),
     }
 }
 
@@ -3394,7 +3382,7 @@ fn show_bin(s: &mut State, ui: &PhotosWindow) {
                 name: name_in(&b.trashed.original.to_string_lossy()).into(),
                 count: b
                     .when
-                    .map(|w| format!("DELETED {}", ago(w, now)))
+                    .map(|w| tr!("DELETED {}", ago(w, now)))
                     .unwrap_or_default()
                     .into(),
                 a: img.unwrap_or_default(),
@@ -3496,8 +3484,9 @@ fn scan_in_background(mut sources: Vec<Source>) {
                 if !running && let Some(p) = s.to_open.take() {
                     let name = p.file_name().unwrap_or(p.as_os_str()).to_string_lossy();
                     ui.set_note(
-                        format!(
-                            "“{name}” isn't in the folders Photos shows. Add its folder in Options"
+                        tr!(
+                            "“{}” isn't in the folders Photos shows. Add its folder in Options",
+                            name
                         )
                         .into(),
                     );
@@ -3558,7 +3547,7 @@ fn change_sources(how: impl FnOnce(&mut crate::settings::Settings, &[Source]) ->
 
 /// Asks for a folder, then changes the settings with it.
 fn pick(
-    title: &'static str,
+    title: String,
     how: fn(&mut crate::settings::Settings, &[Source], &std::path::Path) -> Result<(), String>,
 ) {
     // (a double click asks once)
@@ -3567,14 +3556,14 @@ fn pick(
         return;
     }
     std::thread::spawn(move || {
-        let picked = crate::desktop::pick_folder(title);
+        let picked = crate::desktop::pick_folder(&title);
         OPEN.store(false, Ordering::Release);
         let _ = slint::invoke_from_event_loop(move || match picked {
             Ok(Some(dir)) => change_sources(|st, accounts| how(st, accounts, &dir).err()),
             Ok(None) => {}
             Err(e) => {
                 eprintln!("Folder picker: {e}");
-                with(|_, ui| ui.set_o_note("The folder picker couldn't be opened.".into()));
+                with(|_, ui| ui.set_o_note(tr!("The folder picker couldn't be opened.").into()));
             }
         });
     });
@@ -3599,7 +3588,7 @@ fn show_options(s: &State, ui: &PhotosWindow) {
         for i in s.all.iter().filter(|i| i.account == id) {
             if i.video { v += 1 } else { p += 1 }
         }
-        counted(p, v).to_lowercase()
+        words::counted(p, v).to_lowercase()
     };
     let counts: HashMap<String, String> = s
         .roots
@@ -3608,11 +3597,11 @@ fn show_options(s: &State, ui: &PhotosWindow) {
         .collect();
     let detail = |root: &std::path::Path, id: &str| {
         let what = match counts.get(id).map(String::as_str) {
-            Some("") => "no photos yet",
-            Some(c) => c,
-            None => "",
+            Some("") => tr!("no photos yet"),
+            Some(c) => c.to_string(),
+            None => String::new(),
         };
-        [short_path(root).as_str(), what]
+        [short_path(root), what]
             .into_iter()
             .filter(|t| !t.is_empty())
             .collect::<Vec<_>>()
@@ -3644,7 +3633,7 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             .find(|a| a.id == *id)
             .map(|a| a.name.clone())
             .or_else(|| sources::added_folder(id).map(|f| Source::added(f).name))
-            .unwrap_or_else(|| "An account that's gone".into());
+            .unwrap_or_else(|| tr!("An account that's gone"));
         rows[2].push(OptionRow {
             name: f.trim_end_matches('/').into(),
             detail: format!("in {within}").into(),
@@ -3724,7 +3713,7 @@ fn offer_places(s: &mut State, ui: &PhotosWindow, typed: &str) {
                     return;
                 }
                 if found.is_empty() && !typed.is_empty() {
-                    ui.set_ask_error("No town called that. Try a bigger one close by.".into());
+                    ui.set_ask_error(tr!("No town called that. Try a bigger one close by.").into());
                 }
                 let names: Vec<slint::SharedString> =
                     found.iter().map(|t| t.name.as_str().into()).collect();
@@ -3772,13 +3761,15 @@ fn places_around(near: &[(i64, i64)]) -> Vec<crate::places::Town> {
 fn apart(off: i64) -> String {
     let minutes = (off.abs() + 30) / 60;
     let long = match minutes {
-        0 => return "Same as a photo taken that minute".into(),
-        1 => "1 minute".to_string(),
-        2..=89 => format!("{minutes} minutes"),
-        m => format!("{} hours", (m + 30) / 60),
+        0 => return tr!("Same as a photo taken that minute"),
+        m @ 1..=89 => tr!("{n} minute" | "{n} minutes" % m),
+        m => tr!("{n} hour" | "{n} hours" % (m + 30) / 60),
     };
-    let which = if off < 0 { "before" } else { "later" };
-    format!("Same as a photo taken {long} {which}")
+    if off < 0 {
+        tr!("Same as a photo taken {} before", long)
+    } else {
+        tr!("Same as a photo taken {} later", long)
+    }
 }
 
 /// Notes where photos were taken (None: not known after all), and shows it.
@@ -3791,7 +3782,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
     s.asked_for = ids.clone();
     let of = targets(s).into_iter().map(|t| (t, at)).collect();
     if ids.len() > 20 {
-        ui.set_note("Saving the location…".into());
+        ui.set_note(tr!("Saving the location…").into());
         ui.set_note_undo(false);
     }
     // (before and after: a scan that ends in between must look again too)
@@ -3818,26 +3809,32 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 ui.set_note_undo(false);
                 let (changed, beside, towns) = match done {
                     Ok(d) => d,
-                    Err(e) => return ui.set_note(format!("That didn't work: {e}").into()),
+                    Err(e) => return ui.set_note(tr!("That didn't work: {}", e).into()),
                 };
                 let left = ids.len() - changed.len();
                 let mut text = match (at, changed.len(), left) {
-                    (None, 0, _) => "The photo couldn't be changed, so its location stays".into(),
-                    (_, 0, _) => "Nothing changed: the photo has a location of its own, or couldn't be changed".into(),
-                    (None, ..) => "Location taken away".into(),
-                    (_, 1, 0) => "Location added".into(),
-                    (_, n, 0) => format!("Location added to {}", photos(n)),
+                    (None, 0, _) => tr!("The photo couldn't be changed, so its location stays"),
+                    (_, 0, _) => tr!(
+                        "Nothing changed: the photo has a location of its own, or couldn't be changed"
+                    ),
+                    (None, ..) => tr!("Location taken away"),
+                    (_, 1, 0) => tr!("Location added"),
+                    (_, n, 0) => tr!("Location added to {}", words::photos(n)),
                     (_, n, l) => {
-                        format!("Location added to {}. {l} had one of their own", photos(n))
+                        tr!(
+                            "Location added to {}. {} had one of their own",
+                            words::photos(n),
+                            l
+                        )
                     }
                 };
                 if beside > 0 {
                     text.push_str(&match (beside, changed.len()) {
-                        (1, 1) => ". Only Photos knows it: the file can't hold it".to_string(),
+                        (1, 1) => tr!(". Only Photos knows it: the file can't hold it"),
                         (b, n) if b == n => {
-                            ". Only Photos knows it: the files can't hold it".into()
+                            tr!(". Only Photos knows it: the files can't hold it")
                         }
-                        (b, _) => format!(". For {b} of them only Photos knows it"),
+                        (b, _) => tr!(". For {} of them only Photos knows it", b),
                     });
                 }
                 ui.set_note(text.into());
@@ -3911,11 +3908,11 @@ fn ask_share(s: &mut State, ui: &PhotosWindow, id: i64) {
     let videos = these.iter().filter(|i| i.video).count();
     let what = match (these.len(), videos) {
         (0, _) => return,
-        (1, 0) => "this photo".to_string(),
-        (1, _) => "this video".to_string(),
-        (n, 0) => format!("these {n} photos"),
-        (n, v) if n == v => format!("these {n} videos"),
-        (n, _) => format!("these {n} photos and videos"),
+        (1, 0) => tr!("this photo"),
+        (1, _) => tr!("this video"),
+        (n, 0) => tr!("these {}", words::photos(n)),
+        (n, v) if n == v => tr!("these {}", words::videos(n)),
+        (n, _) => tr!("these {} photos and videos", words::grouped(n)),
     };
     ready_to_share(s, ui, &files, &what, false, places);
 }
@@ -3931,9 +3928,9 @@ fn ready_to_share(
     use crate::share;
     ui.set_note_undo(false);
     if files.len() > share::MOST {
-        let text = format!(
+        let text = tr!(
             "That would be {} links. Pick {} or fewer, or share their folder.",
-            files.len(),
+            words::grouped(files.len()),
             share::MOST
         );
         return ui.set_note(text.into());
@@ -3941,7 +3938,7 @@ fn ready_to_share(
     match share::spots(files, &crate::storage::onedrive::accounts()) {
         Err(why) => ui.set_note(why.into()),
         Ok(spots) => {
-            ui.set_ask_title(format!("Share {what}?").into());
+            ui.set_ask_title(tr!("Share {}?", what).into());
             ui.set_ask_text(share::before(&spots, what, folder, places).into());
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
@@ -3962,11 +3959,11 @@ fn shared(
 ) {
     ui.set_busy(false);
     if made.is_empty() {
-        let why = problem.unwrap_or_else(|| "OneDrive didn't answer.".into());
+        let why = problem.unwrap_or_else(|| tr!("OneDrive didn't answer."));
         // (it was closed meanwhile)
         if ui.get_ask() != 9 || s.share != of {
             ui.set_note_undo(false);
-            return ui.set_note(format!("No link was made. {why}").into());
+            return ui.set_note(tr!("No link was made. {}", why).into());
         }
         return ui.set_ask_error(why.into());
     }
@@ -3974,11 +3971,11 @@ fn shared(
     // open by now stays)
     if ui.get_ask() != 0 && (ui.get_ask() != 9 || s.share != of) {
         ui.set_note_undo(false);
-        return ui.set_note("The link was made. Share it again to see it".into());
+        return ui.set_note(tr!("The link was made. Share it again to see it").into());
     }
     ui.set_ask_title(match made.len() {
-        1 => "Your link is ready".into(),
-        n => format!("Your {n} links are ready").into(),
+        1 => tr!("Your link is ready").into(),
+        n => tr!("Your {n} link is ready" | "Your {n} links are ready" % n).into(),
     });
     ui.set_ask_text(crate::share::after(&made).into());
     ui.set_ask_error(problem.unwrap_or_default().into());
@@ -4000,27 +3997,29 @@ fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
         return;
     };
     let Some(clipboard) = &mut s.clipboard else {
-        ui.set_note("Copying doesn't work on this desktop yet".into());
+        ui.set_note(tr!("Copying doesn't work on this desktop yet").into());
         return;
     };
     if files || video || found.len() > 1 {
         let n = found.len();
         clipboard.copy(Content::Files(found.into_iter().map(|f| f.0).collect()));
         ui.set_note(match n {
-            1 => "File copied. Paste it in a folder".into(),
-            n => format!("{n} files copied. Paste them in a folder").into(),
+            1 => tr!("File copied. Paste it in a folder").into(),
+            n => tr!("{n} file copied. Paste it in a folder"
+                | "{n} files copied. Paste them in a folder" % n)
+            .into(),
         });
         return;
     }
     // (copied right away, while the click counts; made ready meanwhile, and a paste waits for it)
     let picture = Arc::new(Later::default());
     clipboard.copy(Content::Picture(picture.clone()));
-    ui.set_note("Copying…".into());
+    ui.set_note(tr!("Copying…").into());
     std::thread::spawn(move || {
         let made = thumbs::full_png(&first);
         let note = match &made {
-            Some((_, w, h)) => format!("Copied at full size, {w} × {h}"),
-            None => "This photo can't be read, so it wasn't copied".into(),
+            Some((_, w, h)) => tr!("Copied at full size, {} × {}", w, h),
+            None => tr!("This photo can't be read, so it wasn't copied"),
         };
         picture.set(made.map(|m| m.0));
         let _ = slint::invoke_from_event_loop(move || {
@@ -4051,23 +4050,23 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
     let Some(one) = about.first() else { return };
     let videos = about.iter().filter(|i| i.video).count();
     let what_kind = match (about.len(), videos) {
-        (1, 0) => "this photo".to_string(),
-        (1, _) => "this video".to_string(),
-        (n, 0) => format!("{n} photos"),
-        (n, v) if n == v => format!("{n} videos"),
-        (n, _) => format!("{n} photos and videos"),
+        (1, 0) => tr!("this photo"),
+        (1, _) => tr!("this video"),
+        (n, 0) => words::photos(n),
+        (n, v) if n == v => words::videos(n),
+        (n, _) => tr!("{} photos and videos", words::grouped(n)),
     };
     ui.set_ask_error("".into());
     ui.set_ask_text("".into());
     ui.set_ask_name("".into());
     if what == 4 {
-        ui.set_ask_title(format!("Add {what_kind} to an album").into());
+        ui.set_ask_title(tr!("Add {} to an album", what_kind).into());
         offer_albums(s, ui, "");
         ui.set_ask(4);
         return;
     }
     if what == 13 {
-        ui.set_ask_title(format!("Tag {what_kind}").into());
+        ui.set_ask_title(tr!("Tag {}", what_kind).into());
         marks::offer(s, ui, "");
         ui.set_ask(13);
         return;
@@ -4079,24 +4078,29 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
     match what {
         1 => {
             if about.len() > MOST {
-                return refuse(ui, "That's a lot at once. Pick fewer than 900 to delete.");
+                return refuse(
+                    ui,
+                    &tr!("That's a lot at once. Pick fewer than 900 to delete."),
+                );
             }
-            ui.set_ask_title(format!("Delete {what_kind}?").into());
+            ui.set_ask_title(tr!("Delete {}?", what_kind).into());
             ui.set_ask_text(where_deleted_go(&about, &s.roots).into());
         }
         2 => {
             let name = one.path.rsplit('/').next().unwrap_or(&one.path);
-            ui.set_ask_title(format!("Rename {what_kind}").into());
+            ui.set_ask_title(tr!("Rename {}", what_kind).into());
             ui.set_ask_name(name.rsplit_once('.').map_or(name, |(n, _)| n).into());
         }
         _ => {
             if about.iter().any(|i| i.account != one.account) {
                 return refuse(
                     ui,
-                    "Those are in different accounts. Move each account's photos by themselves.",
+                    &tr!(
+                        "Those are in different accounts. Move each account's photos by themselves."
+                    ),
                 );
             }
-            ui.set_ask_title(format!("Move {what_kind} to…").into());
+            ui.set_ask_title(tr!("Move {} to…", what_kind).into());
             offer_folders(s, ui, "");
         }
     }
@@ -4118,7 +4122,7 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
         })
         .collect();
     if synced.is_empty() {
-        return "This PC keeps deleted files in its trash. You can undo this.".into();
+        return tr!("This PC keeps deleted files in its trash. You can undo this.");
     }
     let on = |a: &str, key: &str| {
         drivedeck_core::core::ClientConfig::load(std::path::Path::new(a))
@@ -4130,9 +4134,13 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
         .iter()
         .any(|a| on(a, "download_only") || (on(a, "upload_only") && on(a, "no_remote_delete")))
     {
-        "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this.".into()
+        tr!(
+            "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this."
+        )
     } else {
-        "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this.".into()
+        tr!(
+            "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
+        )
     }
 }
 
@@ -4165,7 +4173,14 @@ fn offer_folders(s: &State, ui: &PhotosWindow, typed: &str) {
         .split('/')
         .find_map(crate::storage::files::bad_name)
         .filter(|_| !typed.is_empty());
-    ui.set_ask_error(if there { "" } else { bad.unwrap_or("") }.into());
+    ui.set_ask_error(
+        if there {
+            String::new()
+        } else {
+            bad.clone().unwrap_or_default()
+        }
+        .into(),
+    );
     let new = if there || bad.is_some() { "" } else { typed };
     ui.set_ask_new(new.into());
     ui.set_ask_folders(ModelRc::new(VecModel::from(found)));
@@ -4276,7 +4291,9 @@ fn play_motion(s: &State, ui: &PhotosWindow) {
                         crate::player::open_motion(ui, at, Some(v));
                     }
                     None => {
-                        ui.set_note("The moving part of this photo isn't there any more".into());
+                        ui.set_note(
+                            tr!("The moving part of this photo isn't there any more").into(),
+                        );
                         ui.set_note_undo(false);
                     }
                 }
@@ -4308,7 +4325,10 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
     s.asked_for = s.viewing.map(|i| s.items[i].id).into_iter().collect();
     let target = targets(s).pop().filter(|t| t.root.join(&t.path) == file);
     let Some(t) = target.filter(|_| !ui.get_busy()) else {
-        crate::editor::failed(ui, "That can't be saved just now. Try again in a moment.");
+        crate::editor::failed(
+            ui,
+            &tr!("That can't be saved just now. Try again in a moment."),
+        );
         return;
     };
     change(s, ui, move |lib| {
@@ -4323,7 +4343,7 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
         };
         if made.hdr_lost && !done.0.is_empty() {
             let mut note = SAID.lock().unwrap_or_else(|e| e.into_inner());
-            *note = "The copy isn't HDR any more; the original still is.".into();
+            *note = tr!("The copy isn't HDR any more; the original still is.");
         }
         done
     });
@@ -4366,9 +4386,9 @@ fn clock(seconds: f64) -> String {
 
 fn album_name(s: &State, id: i64) -> String {
     match id {
-        0 => "Favourites".into(),
-        ON_THIS_DAY => "On this day".into(),
-        ON_PRIVATE => "Private".into(),
+        0 => tr!("Favourites"),
+        ON_THIS_DAY => tr!("On this day"),
+        ON_PRIVATE => tr!("Private"),
         ON_THE_MAP => {
             let mut towns: HashMap<&str, usize> = HashMap::new();
             for t in s.atlas.inside.iter().filter_map(|i| s.towns.get(i)) {
@@ -4377,7 +4397,7 @@ fn album_name(s: &State, id: i64) -> String {
             let most = towns
                 .into_iter()
                 .max_by_key(|&(t, n)| (n, std::cmp::Reverse(t)));
-            most.map_or("On the map".into(), |t| t.0.to_string())
+            most.map_or(tr!("On the map"), |t| t.0.to_string())
         }
         _ => s
             .albums
@@ -4396,7 +4416,7 @@ fn person_name(s: &State, id: i64) -> String {
     s.people
         .iter()
         .find(|p| p.id == id && !p.name.is_empty())
-        .map_or("this person".into(), |p| p.name.clone())
+        .map_or(tr!("this person"), |p| p.name.clone())
 }
 
 /// Looks for faces in what's new, when People is on. What comes of it is shown as it comes.
@@ -4430,9 +4450,12 @@ fn people_news(s: &mut State, ui: &PhotosWindow, news: News) {
         _ => -1.0,
     });
     let line = match news {
-        News::ToGo(1) => "LOOKING FOR PEOPLE AND PETS, 1 PHOTO TO GO".into(),
-        News::ToGo(n) => format!("LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO", grouped(n)),
-        News::Waiting => "WAITING UNTIL THIS PC IS PLUGGED IN".into(),
+        News::ToGo(n) => tr!(
+            "LOOKING FOR PEOPLE AND PETS, {} PHOTO TO GO"
+                | "LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO" % n,
+            words::grouped(n)
+        ),
+        News::Waiting => tr!("WAITING UNTIL THIS PC IS PLUGGED IN"),
         News::Problem(why) => {
             // (it couldn't start: it can be tried again)
             if s.people.is_empty() {
@@ -4451,19 +4474,6 @@ fn people_news(s: &mut State, ui: &PhotosWindow, news: News) {
     };
     p.set_line(line.into());
     p.set_on(s.people_on);
-}
-
-/// 12345 -> "12,345".
-fn grouped(n: usize) -> String {
-    let d = n.to_string();
-    let mut out = String::new();
-    for (i, c) in d.chars().enumerate() {
-        if i > 0 && (d.len() - i).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    out
 }
 
 /// The groups changed: shows them as they are now.
@@ -4504,11 +4514,7 @@ fn face_of(s: &mut State, id: i64, wanted: &mut Vec<(i64, PathBuf)>) -> Option<F
     let hidden = s.private.ids.contains(&p.face.1);
     let out = Folder {
         name: p.name.as_str().into(),
-        count: if n == 1 {
-            "1 PHOTO".into()
-        } else {
-            format!("{} PHOTOS", grouped(n)).into()
-        },
+        count: words::counted(n as u64, 0).into(),
         a: s.images
             .get(&key)
             .filter(|_| !hidden)
@@ -4535,19 +4541,11 @@ fn ask_for(s: &State, wanted: Vec<(i64, PathBuf)>) {
 }
 
 fn people_say(n: usize) -> String {
-    if n == 1 {
-        "1 PERSON".into()
-    } else {
-        format!("{} PEOPLE", grouped(n))
-    }
+    tr!("{} PERSON" | "{} PEOPLE" % n, words::grouped(n))
 }
 
 fn pets_say(n: usize) -> String {
-    if n == 1 {
-        "1 PET".into()
-    } else {
-        format!("{} PETS", grouped(n))
-    }
+    tr!("{} PET" | "{} PETS" % n, words::grouped(n))
 }
 
 /// The People page: those with a name first, then the others, each by how often they're seen.
@@ -4612,14 +4610,14 @@ fn ask_who(s: &mut State, ui: &PhotosWindow, id: i64) {
     let named = person_named(s, id);
     ui.set_ask_title(
         if named {
-            "Another name"
+            tr!("Another name")
         } else {
-            "Who is this?"
+            tr!("Who is this?")
         }
         .into(),
     );
     ui.set_ask_text(
-        "If it's someone with a name already, pick them: their photos go together.".into(),
+        tr!("If it's someone with a name already, pick them: their photos go together.").into(),
     );
     ui.set_ask_error("".into());
     let name = if named {
@@ -4668,7 +4666,7 @@ fn mark_people(
             ui.set_note_undo(true);
         }
         Err(e) => {
-            ui.set_note(format!("That didn't work: {e}").into());
+            ui.set_note(tr!("That didn't work: {}", e).into());
             ui.set_note_undo(false);
         }
     }
@@ -4702,8 +4700,8 @@ fn people_off(s: &mut State, ui: &PhotosWindow) {
         let _ = slint::invoke_from_event_loop(move || {
             with(|_, ui| {
                 let text = match done {
-                    Ok(()) => "People is off. Every face and name is forgotten".to_string(),
-                    Err(e) => format!("Some of it couldn't be removed: {e}"),
+                    Ok(()) => tr!("People is off. Every face and name is forgotten"),
+                    Err(e) => tr!("Some of it couldn't be removed: {}", e),
                 };
                 ui.set_note(text.into());
                 ui.set_note_undo(false);
@@ -4729,7 +4727,7 @@ fn mark(
             ui.set_note_undo(n > 0);
         }
         Err(e) => {
-            ui.set_note(format!("That didn't work: {e}").into());
+            ui.set_note(tr!("That didn't work: {}", e).into());
             ui.set_note_undo(false);
         }
     }
@@ -4758,14 +4756,6 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     show(s, ui);
 }
 
-/// "a photo", "3 photos".
-fn photos(n: usize) -> String {
-    match n {
-        1 => "1 photo".into(),
-        n => format!("{n} photos"),
-    }
-}
-
 /// A favourite, or no longer. With several of which some aren't: all of them are.
 fn heart(s: &mut State, ui: &PhotosWindow, id: i32) {
     let ids = about(s, ui, i64::from(id));
@@ -4774,10 +4764,10 @@ fn heart(s: &mut State, ui: &PhotosWindow, id: i32) {
         s,
         ui,
         |n| match (on, n) {
-            (true, 1) => "Added to your favourites".into(),
-            (true, n) => format!("{} added to your favourites", photos(n)),
-            (false, 1) => "Not a favourite any more".into(),
-            (false, n) => format!("{} taken out of your favourites", photos(n)),
+            (true, 1) => tr!("Added to your favourites"),
+            (true, n) => tr!("{} added to your favourites", words::photos(n)),
+            (false, 1) => tr!("Not a favourite any more"),
+            (false, n) => tr!("{} taken out of your favourites", words::photos(n)),
         },
         |l| Ok(Change::Hearts(l.set_hearts(&ids, on)?, on)),
     );
@@ -4819,8 +4809,8 @@ fn into_album(s: &mut State, ui: &PhotosWindow, name: &str) {
         s,
         ui,
         |n| match n {
-            0 => format!("Already in “{said}”"),
-            n => format!("{} added to “{said}”", photos(n)),
+            0 => tr!("Already in “{}”", said),
+            n => tr!("{} added to “{}”", words::photos(n), said),
         },
         |l| {
             let album = there.map_or_else(|| l.new_album(&name), Ok)?;
@@ -4879,25 +4869,25 @@ fn change(
             }
             let deleted = matches!(change, Change::Deleted(_));
             let mut text = match (deleted, n) {
-                (true, 1) => "Deleted".to_string(),
-                (true, n) => format!("{n} deleted"),
+                (true, 1) => tr!("Deleted"),
+                (true, n) => tr!("{} deleted", n),
                 (false, 1) => match &change {
                     Change::Moved(v) => {
                         let (now, was) = (&v[0].0.path, &v[0].1);
                         if folder_of(now) == folder_of(was) {
-                            "Renamed".into()
+                            tr!("Renamed")
                         } else {
-                            "Moved".into()
+                            tr!("Moved")
                         }
                     }
-                    Change::Made(t) => format!("Saved as {}", name_in(&t.path)),
-                    Change::Edited(..) => "Saved".into(),
+                    Change::Made(t) => tr!("Saved as {}", name_in(&t.path)),
+                    Change::Edited(..) => tr!("Saved"),
                     _ => String::new(),
                 },
-                (false, n) => format!("{n} moved"),
+                (false, n) => tr!("{} moved", n),
             };
             if let Some(p) = problem {
-                text.push_str(&format!(". Not all of them: {p}"));
+                text.push_str(&tr!(". Not all of them: {}", p));
             }
             let said = std::mem::take(&mut *SAID.lock().unwrap_or_else(|e| e.into_inner()));
             if !said.is_empty() {
@@ -5004,9 +4994,9 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 ui.set_busy(false);
                 let back = if left.is_none() { things } else { back };
                 let text = match (&left, back) {
-                    (None, 1) => "It's back as it was".to_string(),
-                    (None, n) => format!("{n} are back where they were"),
-                    (Some((l, why)), _) => format!("{} couldn't be put back: {why}", l.len()),
+                    (None, 1) => tr!("It's back as it was"),
+                    (None, n) => tr!("{} are back where they were", n),
+                    (Some((l, why)), _) => tr!("{} couldn't be put back: {}", l.len(), why),
                 };
                 // (what couldn't can be tried again)
                 s.done.extend(left.map(|l| l.0));
@@ -5192,15 +5182,11 @@ fn show_memories(s: &mut State, ui: &PhotosWindow) {
         }
         let (v, p): (Vec<&Item>, Vec<&Item>) = of().partition(|i| i.video);
         let town = of().find_map(|i| s.towns.get(&i.id)).cloned();
-        let count = counted(p.len() as u64, v.len() as u64).to_lowercase();
+        let count = words::photos_and_videos(p.len(), v.len());
         cards.push(MemoryCard {
             loaded: img.is_some(),
             img: img.unwrap_or_default(),
-            title: if m.years == 1 {
-                "1 year ago".into()
-            } else {
-                format!("{} years ago", m.years).into()
-            },
+            title: tr!("{n} year ago" | "{n} years ago" % m.years).into(),
             about: town
                 .into_iter()
                 .chain([count])
@@ -5217,9 +5203,9 @@ fn show_memories(s: &mut State, ui: &PhotosWindow) {
     }
     ui.set_memories_title(
         if s.memories_exact {
-            "ON THIS DAY"
+            tr!("ON THIS DAY")
         } else {
-            "AROUND THIS DAY"
+            tr!("AROUND THIS DAY")
         }
         .into(),
     );
@@ -5277,9 +5263,13 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         n => marks::line(n) + if n > 0 { "+" } else { "" },
     };
     let name = [
-        ["", "Photos", "Videos"][s.kind.clamp(0, 2) as usize],
-        stars.as_str(),
-        only.map_or("", |i| from[i].1.as_str()),
+        match s.kind {
+            1 => tr!("Photos"),
+            2 => tr!("Videos"),
+            _ => String::new(),
+        },
+        stars,
+        only.map_or(String::new(), |i| from[i].1.clone()),
     ];
     ui.set_only_name(
         name.into_iter()
@@ -5297,16 +5287,20 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         ..MenuRow::default()
     };
     let mut rows = vec![
-        row(0, "Photos and videos", s.kind == 0),
-        row(1, "Photos only", s.kind == 1),
-        row(2, "Videos only", s.kind == 2),
+        row(0, &tr!("Photos and videos"), s.kind == 0),
+        row(1, &tr!("Photos only"), s.kind == 1),
+        row(2, &tr!("Videos only"), s.kind == 2),
         MenuRow {
             line: true,
             ..MenuRow::default()
         },
     ];
     for n in (1..=5u8).rev() {
-        let text = marks::line(n) + if n < 5 { " and up" } else { "" };
+        let text = if n < 5 {
+            tr!("{} and up", marks::line(n))
+        } else {
+            marks::line(n)
+        };
         rows.push(row(3 + i32::from(n), &text, s.stars == n));
     }
     if from.len() > 1 {
@@ -5314,7 +5308,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             line: true,
             ..MenuRow::default()
         });
-        rows.push(row(10, "Every account and folder", only.is_none()));
+        rows.push(row(10, &tr!("Every account and folder"), only.is_none()));
         for (i, (_, name)) in from.iter().enumerate() {
             rows.push(row(11 + i as i32, name, only == Some(i)));
         }
@@ -5323,7 +5317,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         line: true,
         ..MenuRow::default()
     });
-    rows.push(row(9, "Find duplicates…", false));
+    rows.push(row(9, &tr!("Find duplicates…"), false));
     if slint::Model::iter(&ui.get_filter_rows()).ne(rows.iter().cloned()) {
         ui.set_filter_rows(ModelRc::new(VecModel::from(rows)));
     }
@@ -5334,7 +5328,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     ui.global::<P>().set_inside(s.person.is_some());
     ui.set_in_album(albums::number(s));
     albums::tell(s, ui);
-    ui.set_filter_name(album.map(|n| n.to_uppercase().into()).unwrap_or_else(|| {
+    ui.set_filter_name(album.map(|n| words::caps(&n).into()).unwrap_or_else(|| {
         s.filter
             .as_ref()
             .map(|(account, p)| {
@@ -5410,14 +5404,12 @@ fn show(s: &mut State, ui: &PhotosWindow) {
                 if it.video { v += 1 } else { p += 1 }
             }
             let d = local_time(first.when);
-            let mut text = d.format("%a %-d %b").to_string().to_uppercase();
-            if d.year() != Local::now().year() {
-                text.push_str(&format!(" {}", d.year()));
-            }
+            let other_year = d.year() != Local::now().year();
+            let text = words::caps(&words::day_named(&d, other_year));
             Label {
                 x: 0.0,
                 y: l.y,
-                text: format!("{text} · {}", counted(p, v)).into(),
+                text: format!("{text} · {}", words::counted(p, v)).into(),
             }
         })
         .collect();
@@ -5439,13 +5431,13 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     match current.and_then(|k| s.months.iter().position(|m| m.0 == k)) {
         Some(mi) => {
             let (k, p, v, _) = s.months[mi];
-            ui.set_month(MONTHS[k.rem_euclid(12) as usize].into());
+            ui.set_month(words::month(k.rem_euclid(12) as u32).into());
             ui.set_year(k.div_euclid(12).to_string().into());
             // (searching: how many were found, not how many that month)
             let count = if s.query.is_empty() {
-                format!("{} THIS MONTH", counted(p, v))
+                tr!("{} THIS MONTH", words::counted(p, v))
             } else {
-                format!("{} FOUND", s.items.len())
+                tr!("{} FOUND", s.items.len())
             };
             let bottom = s.scroll + view_h;
             let about = on_screen(
@@ -5466,7 +5458,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             ribbon(s, ui, mi);
         }
         None => {
-            ui.set_month("Photos".into());
+            ui.set_month(tr!("Photos").into());
             ui.set_year("".into());
             ui.set_subtitle("".into());
             ui.set_lens("".into());
@@ -5475,64 +5467,69 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     }
 
     if s.view == 0 && s.scale > 0 {
-        let what = if s.scale == 2 { "Years" } else { "Months" };
+        let what = if s.scale == 2 {
+            tr!("Years")
+        } else {
+            tr!("Months")
+        };
         let (p, v) = s.months.iter().fold((0, 0), |a, m| (a.0 + m.1, a.1 + m.2));
         ui.set_month(what.into());
         ui.set_year("".into());
-        ui.set_subtitle(counted(p, v).into());
+        ui.set_subtitle(words::counted(p, v).into());
     }
 
-    let nothing = format!("Nothing found for “{}”", s.query);
     let (title, text) = if s.roots.is_empty() {
         (
-            "Where are your photos?",
-            "Add the folder they're in. They stay where they are, and nothing leaves this computer.",
+            tr!("Where are your photos?"),
+            tr!(
+                "Add the folder they're in. They stay where they are, and nothing leaves this computer."
+            ),
         )
     } else if !s.loaded {
         // (it's there in a moment: no words that come and go)
-        ("", "")
+        (String::new(), String::new())
     } else if s.items.is_empty() && s.scanning {
         (
-            "Looking for your photos…",
-            "They appear here as they're found.",
+            tr!("Looking for your photos…"),
+            tr!("They appear here as they're found."),
         )
     } else if s.items.is_empty() && !s.query.is_empty() {
         (
-            nothing.as_str(),
-            "Try a place, part of a file or folder name, a month, a year or a camera.",
+            tr!("Nothing found for “{}”", s.query),
+            tr!("Try a place, part of a file or folder name, a month, a year or a camera."),
         )
     } else if s.items.is_empty() && (s.kind > 0 || s.stars > 0 || s.only.is_some()) {
         (
-            "Nothing matches the filter",
-            "Change the filter, or press ✕ beside it.",
+            tr!("Nothing matches the filter"),
+            tr!("Change the filter, or press ✕ beside it."),
         )
     } else if s.items.is_empty() && s.album == Some(0) {
         (
-            "No favourites yet",
-            "Press F on a photo you love, or click its heart. They're kept together here.",
+            tr!("No favourites yet"),
+            tr!("Press F on a photo you love, or click its heart. They're kept together here."),
         )
     } else if s.items.is_empty() && s.person.is_some() {
         (
-            "No photos here",
-            "The photos of this person aren't in the accounts and folders shown now.",
+            tr!("No photos here"),
+            tr!("The photos of this person aren't in the accounts and folders shown now."),
         )
     } else if s.items.is_empty() && s.album == Some(ON_PRIVATE) {
         (
-            "Nothing in the private place",
-            "Right-click a photo and choose “Hide in the private place”.",
+            tr!("Nothing in the private place"),
+            tr!("Right-click a photo and choose “Hide in the private place”."),
         )
     } else if s.items.is_empty() && s.album.is_some() {
         (
-            "This album is empty",
-            "In Moments, pick photos and click “Album” in the bar that comes up.",
+            tr!("This album is empty"),
+            tr!("In Moments, pick photos and click “Album” in the bar that comes up."),
         )
     } else if s.items.is_empty() {
         (
-            "No photos found",
-            "Photos and videos in the accounts and folders you chose in Options show here.",
+            tr!("No photos found"),
+            tr!("Photos and videos in the accounts and folders you chose in Options show here."),
         )
     } else {
-        ("", "")
+        (String::new(), String::new())
     };
     ui.set_nothing_on(s.roots.is_empty());
     if s.roots.is_empty() {
@@ -5725,8 +5722,7 @@ fn go_to(s: &mut State, ui: &PhotosWindow, top: f32) {
 
 /// "Dec 2026".
 fn month_short(key: i32) -> String {
-    let m = MONTHS[key.rem_euclid(12) as usize];
-    format!("{} {}", &m[..3], key.div_euclid(12))
+    words::short_month_year(key.rem_euclid(12) as u32, key.div_euclid(12))
 }
 
 /// The time ribbon: a mark per month (longer = more photos), years labelled, newest at the top.

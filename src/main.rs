@@ -12,6 +12,7 @@ fn library_file() -> std::path::PathBuf {
 }
 
 fn main() {
+    drivedeck_photos::words::start();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|a| a == "--version") {
         println!("DriveDeck Photos {}", env!("CARGO_PKG_VERSION"));

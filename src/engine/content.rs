@@ -6,6 +6,7 @@
 //! (SigLIP 2 by Google, Apache 2.0). On this PC only. The smallest versions of it find clearly
 //! less (measured 2026-12-22 on 1,000 public photos), so it's the half-precision one.
 
+use drivedeck_core::tr;
 use std::os::unix::fs::FileExt;
 use std::path::Path;
 
@@ -78,7 +79,7 @@ pub fn get(dir: &Path, far: &mut dyn FnMut(f32) -> bool) -> Result<(), String> {
         on
     })?;
     if on {
-        take_apart(dir).map_err(|e| format!("The files couldn't be prepared: {e}"))?;
+        take_apart(dir).map_err(|e| tr!("The files couldn't be prepared: {}", e))?;
     }
     Ok(())
 }
@@ -182,7 +183,7 @@ impl Looks {
         };
         plan()
             .map(Self)
-            .map_err(|e| format!("The files can't be used: {e}"))
+            .map_err(|e| tr!("The files can't be used: {}", e))
     }
 
     pub fn look(&self, img: &RgbImage) -> Option<Vec<f32>> {
@@ -216,7 +217,7 @@ impl Reads {
                 table: std::fs::File::open(dir.join(TABLE))?,
             })
         };
-        make().map_err(|e| format!("The files can't be used: {e}"))
+        make().map_err(|e| tr!("The files can't be used: {}", e))
     }
 
     pub fn read(&self, phrase: &str) -> Option<Vec<f32>> {

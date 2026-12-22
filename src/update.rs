@@ -6,6 +6,7 @@
 //! .deb or .rpm needs a password, so it's offered. Copies from elsewhere (Arch's packages, one
 //! built by hand) are left to where they came from.
 
+use drivedeck_core::tr;
 use std::io::Read;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
@@ -188,7 +189,7 @@ fn sum_of(list: &str, name: &str) -> Option<String> {
 
 fn get(link: &str, most: Duration) -> Result<ureq::Body, String> {
     if !crate::settings::online() {
-        return Err("Photos is set to stay offline.".into());
+        return Err(tr!("Photos is set to stay offline."));
     }
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(15)))
@@ -198,7 +199,7 @@ fn get(link: &str, most: Duration) -> Result<ureq::Body, String> {
     // (GitHub wants a name; it says nothing about who asks)
     let said = agent.get(link).header("User-Agent", ID).call();
     said.map(|r| r.into_body())
-        .map_err(|_| "The download didn't work. Check the connection and try again.".into())
+        .map_err(|_| tr!("The download didn't work. Check the connection and try again."))
 }
 
 fn latest() -> Result<Option<Release>, String> {
@@ -274,11 +275,11 @@ pub fn now(tell: impl Fn(News) + Send + 'static) {
     std::thread::spawn(move || {
         tell(News::Working);
         let done = way()
-            .ok_or_else(|| "This copy of Photos is updated by where it came from.".to_string())
+            .ok_or_else(|| tr!("This copy of Photos is updated by where it came from."))
             .and_then(|way| {
-                let release = latest()?.ok_or("There's no newer version just now.")?;
+                let release = latest()?.ok_or(tr!("There's no newer version just now."))?;
                 if !newer(&release.version, NOW) {
-                    return Err("There's no newer version just now.".to_string());
+                    return Err(tr!("There's no newer version just now."));
                 }
                 Ok((install(&way, &release)?, release.version))
             });
@@ -293,7 +294,7 @@ pub fn now(tell: impl Fn(News) + Send + 'static) {
 /// False: the password wasn't given.
 fn install(way: &Way, release: &Release) -> Result<bool, String> {
     if BUSY.swap(true, Ordering::SeqCst) {
-        return Err("It's being updated already.".into());
+        return Err(tr!("It's being updated already."));
     }
     struct Free;
     impl Drop for Free {
@@ -302,7 +303,7 @@ fn install(way: &Way, release: &Release) -> Result<bool, String> {
         }
     }
     let _free = Free;
-    let lacks = || "This version has no file for this PC.".to_string();
+    let lacks = || tr!("This version has no file for this PC.");
     let name = release
         .file(way, std::env::consts::ARCH)
         .ok_or_else(lacks)?;
@@ -329,7 +330,7 @@ fn install(way: &Way, release: &Release) -> Result<bool, String> {
         Way::Package(_, how) => {
             // (nobody else can change it between the check and the installing)
             let dir = cache_home().join("drivedeck-photos/update");
-            let no = |e: std::io::Error| format!("It couldn't be saved: {e}");
+            let no = |e: std::io::Error| tr!("It couldn't be saved: {}", e);
             std::fs::create_dir_all(&dir).map_err(no)?;
             std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).map_err(no)?;
             let file = dir.join(&name);
@@ -346,7 +347,9 @@ fn install(way: &Way, release: &Release) -> Result<bool, String> {
                 Ok(Some(0)) => Ok(true),
                 // (pkexec: closed, or not allowed)
                 Ok(Some(126 | 127)) => Ok(false),
-                _ => Err("The system couldn't install it. The download page has it too.".into()),
+                _ => Err(tr!(
+                    "The system couldn't install it. The download page has it too."
+                )),
             }
         }
     }
@@ -356,7 +359,7 @@ fn install(way: &Way, release: &Release) -> Result<bool, String> {
 fn keep(from: impl Read, to: &Path, sum: &str, mode: u32) -> Result<(), String> {
     let no = |e: std::io::Error| {
         let _ = std::fs::remove_file(to);
-        format!("It couldn't be saved: {e}")
+        tr!("It couldn't be saved: {}", e)
     };
     let _ = std::fs::remove_file(to);
     let mut out = std::fs::OpenOptions::new()
@@ -364,7 +367,7 @@ fn keep(from: impl Read, to: &Path, sum: &str, mode: u32) -> Result<(), String> 
         .create_new(true)
         .mode(0o600)
         .open(to)
-        .map_err(|e| format!("It couldn't be saved: {e}"))?;
+        .map_err(|e| tr!("It couldn't be saved: {}", e))?;
     let mut from = from.take(MOST);
     let mut sums = Sha256::new();
     let mut part = vec![0; 1 << 16];
@@ -379,7 +382,9 @@ fn keep(from: impl Read, to: &Path, sum: &str, mode: u32) -> Result<(), String> 
     let got: String = sums.finalize().iter().map(|b| format!("{b:02x}")).collect();
     if got != sum {
         let _ = std::fs::remove_file(to);
-        return Err("What was downloaded isn't what it should be, so it wasn't used.".into());
+        return Err(tr!(
+            "What was downloaded isn't what it should be, so it wasn't used."
+        ));
     }
     out.sync_all().map_err(no)?;
     std::fs::set_permissions(to, std::fs::Permissions::from_mode(mode)).map_err(no)
@@ -395,9 +400,11 @@ fn swap(
 ) -> Result<(), String> {
     make()?;
     let done = if works(new) {
-        std::fs::rename(new, at).map_err(|e| format!("It couldn't be saved: {e}"))
+        std::fs::rename(new, at).map_err(|e| tr!("It couldn't be saved: {}", e))
     } else {
-        Err("The new version doesn't start on this PC, so this one stays.".into())
+        Err(tr!(
+            "The new version doesn't start on this PC, so this one stays."
+        ))
     };
     if done.is_err() {
         let _ = std::fs::remove_file(new);

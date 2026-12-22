@@ -4,6 +4,7 @@
 //! Search by what's in the photos, once it's turned on: looks at them in the background (gently,
 //! on this PC only, not on battery), and finds those a phrase fits.
 
+use drivedeck_core::tr;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
@@ -220,7 +221,7 @@ pub fn find(library: &Path, phrases: &[&str]) -> Result<Vec<HashSet<i64>>, Strin
     let dir = fetch::folder();
     let mut r = READER.lock().unwrap_or_else(|e| e.into_inner());
     if !content::ready(&dir) {
-        return Err("not there yet".into());
+        return Err(tr!("not there yet"));
     }
     let rows = || -> Result<Vec<(i64, Vec<u8>)>, String> {
         Library::open(library)
@@ -246,7 +247,7 @@ pub fn find(library: &Path, phrases: &[&str]) -> Result<Vec<HashSet<i64>>, Strin
         });
     }
     let Some(r) = r.as_mut() else {
-        return Err("not there".into());
+        return Err(tr!("not there"));
     };
     if STALE.swap(false, Ordering::AcqRel) {
         r.rows = rows()?;

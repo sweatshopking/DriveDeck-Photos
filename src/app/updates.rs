@@ -6,6 +6,7 @@
 use super::*;
 use crate::engine::fetch::{self, File};
 use crate::update::{self, News};
+use drivedeck_core::tr;
 
 /// Beaches, parks and landmarks everywhere, made by tools/make-places.py. It stays at this link
 /// for as long as the sum here is its sum: a newer list gets a link of its own.
@@ -76,14 +77,17 @@ fn news(ui: &PhotosWindow, n: News) {
     let text = match n {
         News::Out(v) => {
             g.set_out(v.as_str().into());
-            format!("Photos {v} is out")
+            tr!("Photos {} is out", v)
         }
         News::Ready(v) => {
             g.set_out("".into());
             g.set_ready(v.as_str().into());
-            format!("Photos {v} is ready. It's there the next time you open Photos")
+            tr!(
+                "Photos {} is ready. It's there the next time you open Photos",
+                v
+            )
         }
-        News::Working => "Getting the new version…".into(),
+        News::Working => tr!("Getting the new version…"),
         // (it's still offered in Options)
         News::Stopped => String::new(),
         News::Problem(why) => why,
@@ -105,7 +109,7 @@ fn turn_world(ui: &PhotosWindow) {
     if g.get_world() {
         match std::fs::remove_file(&file) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
-                g.set_world_problem(format!("It couldn't be removed: {e}").into());
+                g.set_world_problem(tr!("It couldn't be removed: {}", e).into());
             }
             _ => {
                 g.set_world(false);
@@ -120,7 +124,7 @@ fn turn_world(ui: &PhotosWindow) {
     std::thread::spawn(move || {
         let mut said = 0.0;
         let done = file.parent().ok_or_else(String::new).and_then(|dir| {
-            fetch::fetch(dir, &[WORLD], "the list of places", &mut |far| {
+            fetch::fetch(dir, &[WORLD], &tr!("the list of places"), &mut |far| {
                 if far - said >= 0.01 {
                     said = far;
                     let _ = slint::invoke_from_event_loop(move || {

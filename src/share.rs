@@ -4,6 +4,7 @@
 //! Sharing links: view-only, made by OneDrive for one photo, video or folder, and only once the
 //! person has read who can open it and pressed the button.
 
+use drivedeck_core::tr;
 use std::path::{Path, PathBuf};
 
 use drivedeck_core::graph::{self, LinkScope};
@@ -45,14 +46,18 @@ pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String
                 })
                 .max_by_key(|(_, deep, _)| *deep)
                 .map(|(a, _, rel)| (a, rel))
-                .ok_or("Only what's in one of your OneDrive accounts can be shared with a link.")?;
+                .ok_or(tr!(
+                    "Only what's in one of your OneDrive accounts can be shared with a link."
+                ))?;
             let rel = rel
                 .to_str()
-                .ok_or("OneDrive can't use that file's name.")?
+                .ok_or(tr!("OneDrive can't use that file's name."))?
                 .to_string();
             if rel.is_empty() {
                 // (that link would show everything there is)
-                return Err("That's the whole account. Share a folder inside it instead.".into());
+                return Err(tr!(
+                    "That's the whole account. Share a folder inside it instead."
+                ));
             }
             Ok(Spot {
                 kind: crate::storage::onedrive::kind(&a.id),
@@ -70,31 +75,55 @@ pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String
 /// What's said before a link is made.
 pub fn before(spots: &[Spot], what: &str, folder: bool, places: usize) -> String {
     let all = |k: &[&str]| spots.iter().all(|s| k.contains(&s.kind.as_str()));
-    let who = if all(&["personal"]) {
-        "Anyone who has the link can see"
+    let mut t = if all(&["personal"]) {
+        if folder {
+            tr!(
+                "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it.",
+                what
+            )
+        } else {
+            tr!(
+                "Anyone who has the link can see {}. They can't change it.",
+                what
+            )
+        }
     } else if all(&["business", "sharepoint"]) {
-        "People in your organization who have the link can see"
+        if folder {
+            tr!(
+                "People in your organization who have the link can see everything in {}, also what's added to it later. They can't change it.",
+                what
+            )
+        } else {
+            tr!(
+                "People in your organization who have the link can see {}. They can't change it.",
+                what
+            )
+        }
+    // (OneDrive is asked first; it's said again, for certain, once the link is made)
+    } else if folder {
+        tr!(
+            "Anyone who has the link, or only people in your organization for a work or school account, can see everything in {}, also what's added to it later. They can't change it.",
+            what
+        )
     } else {
-        // (OneDrive is asked first; it's said again, for certain, once the link is made)
-        "Anyone who has the link, or only people in your organization for a work or school account, can see"
+        tr!(
+            "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it.",
+            what
+        )
     };
-    let mut t = format!("{who} {what}. They can't change it.");
-    if folder {
-        t = format!(
-            "{who} everything in {what}, also what's added to it later. They can't change it."
-        );
-    }
-    if folder {
-        t.push_str("\n\nPhotos can hold where they were taken. That goes along.");
+    let also = if folder {
+        tr!("Photos can hold where they were taken. That goes along.")
     } else if places == 1 && spots.len() == 1 {
-        t.push_str("\n\nIt holds the place where it was taken. That goes along.");
+        tr!("It holds the place where it was taken. That goes along.")
     } else if places > 0 {
-        t.push_str(&format!(
-            "\n\n{places} of them {} the place where {} taken. That goes along.",
-            if places == 1 { "holds" } else { "hold" },
-            if places == 1 { "it was" } else { "they were" },
-        ));
-    }
+        tr!(
+            "{n} of them holds the place where it was taken. That goes along."
+                | "{n} of them hold the place where they were taken. That goes along." % places
+        )
+    } else {
+        return t;
+    };
+    t.push_str(&format!("\n\n{also}"));
     t
 }
 
@@ -114,7 +143,9 @@ pub fn make(spots: &[Spot]) -> (Vec<(String, LinkScope)>, Option<String>) {
     if !crate::settings::online() {
         return (
             Vec::new(),
-            Some("Photos is set to stay offline. A link needs OneDrive: you can allow it in Options.".into()),
+            Some(tr!(
+                "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
+            )),
         );
     }
     let mut made = Vec::new();
@@ -131,7 +162,7 @@ pub fn make(spots: &[Spot]) -> (Vec<(String, LinkScope)>, Option<String>) {
             Ok(l) => made.push(l),
             Err(e) => {
                 let name = s.rel.rsplit('/').next().unwrap_or(&s.rel);
-                return (made, Some(format!("No link for “{name}”: {e}")));
+                return (made, Some(tr!("No link for “{}”: {}", name, e)));
             }
         }
     }
@@ -140,16 +171,29 @@ pub fn make(spots: &[Spot]) -> (Vec<(String, LinkScope)>, Option<String>) {
 
 /// What's said once they're made.
 pub fn after(made: &[(String, LinkScope)]) -> String {
+    let one = made.len() == 1;
     let who = if made.iter().all(|m| m.1 == LinkScope::Anyone) {
-        "Anyone with"
+        if one {
+            tr!("Anyone with it can look, not change anything.")
+        } else {
+            tr!("Anyone with them can look, not change anything.")
+        }
     } else if made.iter().all(|m| m.1 == LinkScope::Organization) {
-        "People in your organization with"
+        if one {
+            tr!("People in your organization with it can look, not change anything.")
+        } else {
+            tr!("People in your organization with them can look, not change anything.")
+        }
     } else {
-        "Anyone, or people in your organization for the work or school ones, with"
+        tr!(
+            "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
+        )
     };
     format!(
-        "{who} {} can look, not change anything. You can stop sharing on the OneDrive website: right-click it there and choose Manage access.",
-        if made.len() == 1 { "it" } else { "them" }
+        "{who} {}",
+        tr!(
+            "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
+        )
     )
 }
 

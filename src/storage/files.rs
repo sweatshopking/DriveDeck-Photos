@@ -5,6 +5,7 @@
 //! deleted files go to the desktop's trash (the service's client then puts its copy in the
 //! service's own bin), and nothing is ever written over or removed for good.
 
+use drivedeck_core::tr;
 use std::io::{Error, ErrorKind, Result, Write};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Component, Path, PathBuf};
@@ -75,7 +76,7 @@ fn numbered(name: &str, n: usize) -> String {
 /// drive can't have one, the file goes to the home folder's trash.
 pub fn trash(file: &Path, root: &Path, home: &Path) -> Result<Trashed> {
     if !std::fs::symlink_metadata(file)?.is_file() {
-        return Err(Error::new(ErrorKind::InvalidInput, "It isn't a file."));
+        return Err(Error::new(ErrorKind::InvalidInput, tr!("It isn't a file.")));
     }
     private_dir(home)?;
     if device(home)? == device(file)? {
@@ -172,7 +173,9 @@ fn carry(from: &Path, to: &Path) -> Result<()> {
         copy.sync_all()?;
         let now = std::fs::metadata(from)?;
         if n != before.len() || now.len() != before.len() || now.modified()? != before.modified()? {
-            return Err(Error::other("The file changed while it was being moved."));
+            return Err(Error::other(tr!(
+                "The file changed while it was being moved."
+            )));
         }
         std::fs::remove_file(from)
     })();
@@ -233,29 +236,31 @@ fn taken(dir: &Path, name: &str, but: Option<&Path>) -> Result<bool> {
 }
 
 /// Why a file or folder can't be called that on OneDrive, in words. None: it can.
-pub fn bad_name(name: &str) -> Option<&'static str> {
+pub fn bad_name(name: &str) -> Option<String> {
     let stem = name.split('.').next().unwrap_or("").to_uppercase();
     let device = ["CON", "PRN", "AUX", "NUL"].contains(&stem.as_str())
         || (stem.len() == 4
             && (stem.starts_with("COM") || stem.starts_with("LPT"))
             && stem.ends_with(|c: char| c.is_ascii_digit()));
     if name.trim().is_empty() {
-        Some("Type a name first.")
+        Some(tr!("Type a name first."))
     } else if name.contains(['"', '*', ':', '<', '>', '?', '/', '\\', '|'])
         || name.chars().any(char::is_control)
     {
-        Some("OneDrive doesn't allow these in a name: \" * : < > ? / \\ |")
+        Some(tr!(
+            "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
+        ))
     } else if name != name.trim() || name.ends_with('.') || name.starts_with('.') {
-        Some("A name can't start or end with a space or a dot.")
+        Some(tr!("A name can't start or end with a space or a dot."))
     } else if name.len() > 250 {
-        Some("That name is too long.")
+        Some(tr!("That name is too long."))
     } else if device
         || name.starts_with("~$")
         || name.contains("_vti_")
         || name.eq_ignore_ascii_case("desktop.ini")
         || name.to_lowercase().ends_with(".lock")
     {
-        Some("OneDrive keeps that name for itself.")
+        Some(tr!("OneDrive keeps that name for itself."))
     } else {
         None
     }
@@ -266,7 +271,12 @@ fn inside(root: &Path, rel: &str) -> Result<PathBuf> {
     let plain = Path::new(rel)
         .components()
         .all(|c| matches!(c, Component::Normal(_)));
-    let bad = || Error::new(ErrorKind::InvalidInput, "That isn't in the synced folder.");
+    let bad = || {
+        Error::new(
+            ErrorKind::InvalidInput,
+            tr!("That isn't in the synced folder."),
+        )
+    };
     if !plain {
         return Err(bad());
     }
@@ -295,13 +305,13 @@ pub fn rename(root: &Path, rel: &str, name: &str) -> Result<String> {
     if old.to_lowercase() == name.to_lowercase() {
         return Err(Error::new(
             ErrorKind::InvalidInput,
-            "To OneDrive, capital and small letters are the same: change something else too.",
+            tr!("To OneDrive, capital and small letters are the same: change something else too."),
         ));
     }
     if taken(dir, name, Some(&from))? {
         return Err(Error::new(
             ErrorKind::AlreadyExists,
-            "There's already a file with that name in this folder.",
+            tr!("There's already a file with that name in this folder."),
         ));
     }
     carry(&from, &dir.join(name))?;
@@ -441,7 +451,7 @@ pub fn write_beside(root: &Path, rel: &str, bytes: &[u8], ext: &str) -> Result<S
 pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
     let old = std::fs::symlink_metadata(file)?;
     if !old.is_file() {
-        return Err(Error::new(ErrorKind::InvalidInput, "It isn't a file."));
+        return Err(Error::new(ErrorKind::InvalidInput, tr!("It isn't a file.")));
     }
     let tmp = written(file.parent().ok_or(ErrorKind::InvalidInput)?, bytes)?;
     let done = std::fs::set_permissions(&tmp, old.permissions()).and_then(|()| {
@@ -454,7 +464,7 @@ pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
             .set_modified(when)?;
         let now = std::fs::symlink_metadata(file)?;
         if (now.len(), now.modified()?) != (old.len(), old.modified()?) {
-            return Err(Error::other("The file changed meanwhile. Try again."));
+            return Err(Error::other(tr!("The file changed meanwhile. Try again.")));
         }
         std::fs::rename(&tmp, file)
     });

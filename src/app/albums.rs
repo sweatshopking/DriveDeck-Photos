@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::library::yours::Rule;
+use drivedeck_core::tr;
 
 /// How the album being looked at is told to the window when a search fills it.
 pub(super) const FILLS_ITSELF: i32 = -5;
@@ -62,8 +63,8 @@ pub(super) fn connect(ui: &PhotosWindow) {
                 return;
             };
             s.asked_for = vec![id];
-            ui.set_ask_title(format!("Put “{name}” in another album").into());
-            ui.set_ask_text("It keeps its own photos. The other album shows them too.".into());
+            ui.set_ask_title(tr!("Put “{}” in another album", name).into());
+            ui.set_ask_text(tr!("It keeps its own photos. The other album shows them too.").into());
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
             offer(s, ui, "");
@@ -125,8 +126,8 @@ fn keep(s: &mut State, ui: &PhotosWindow) {
         let done = Library::open(&library_file()).and_then(|l| l.set_rule(id, &rule));
         ui.set_note(
             match done {
-                Ok(()) => format!("“{name}” holds what's found here now"),
-                Err(e) => format!("That didn't work: {e}"),
+                Ok(()) => tr!("“{}” holds what's found here now", name),
+                Err(e) => tr!("That didn't work: {}", e),
             }
             .into(),
         );
@@ -139,8 +140,8 @@ fn keep(s: &mut State, ui: &PhotosWindow) {
     }
     s.page.keeping = Some(rule);
     s.asked_for.clear();
-    ui.set_ask_title("Keep this as an album".into());
-    ui.set_ask_text("New photos that fit come into it by themselves.".into());
+    ui.set_ask_title(tr!("Keep this as an album").into());
+    ui.set_ask_text(tr!("New photos that fit come into it by themselves.").into());
     ui.set_ask_error("".into());
     ui.set_ask_name(name.into());
     ui.set_ask(5);
@@ -154,16 +155,16 @@ pub(super) fn ask_name(s: &mut State, ui: &PhotosWindow, i: i32) {
     let within = s.albums.iter().find(|a| a.id == s.page.inside);
     ui.set_ask_title(
         match (&this, within) {
-            (Some(_), _) => "Rename this album".to_string(),
-            (None, Some(a)) => format!("A new album in “{}”", a.name),
-            _ => "A new album".into(),
+            (Some(_), _) => tr!("Rename this album"),
+            (None, Some(a)) => tr!("A new album in “{}”", a.name),
+            _ => tr!("A new album"),
         }
         .into(),
     );
     ui.set_ask_text(
         match this {
-            Some(_) => "",
-            None => "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder.",
+            Some(_) => String::new(),
+            None => tr!("Pick photos for it afterwards. A photo can be in several albums, and stays in its folder."),
         }
         .into(),
     );
@@ -175,14 +176,14 @@ pub(super) fn ask_name(s: &mut State, ui: &PhotosWindow, i: i32) {
 pub(super) fn named(s: &mut State, ui: &PhotosWindow, name: &str) {
     let name = name.trim();
     if name.is_empty() {
-        return ui.set_ask_error("Type a name first.".into());
+        return ui.set_ask_error(tr!("Type a name first.").into());
     }
     let this = s.asked_for.first().copied();
     if s.albums
         .iter()
         .any(|a| Some(a.id) != this && a.name.to_lowercase() == name.to_lowercase())
     {
-        return ui.set_ask_error("There's an album called that already.".into());
+        return ui.set_ask_error(tr!("There's an album called that already.").into());
     }
     let rule = s.page.keeping.clone();
     let inside = if s.view == 1 { s.page.inside } else { 0 };
@@ -201,7 +202,7 @@ pub(super) fn named(s: &mut State, ui: &PhotosWindow, name: &str) {
             s.page.keeping = None;
             ui.invoke_end_ask();
             if rule.is_some() {
-                ui.set_note(format!("“{name}” is with your albums").into());
+                ui.set_note(tr!("“{}” is with your albums", name).into());
                 ui.set_note_undo(false);
             }
         }
@@ -281,8 +282,8 @@ fn put_inside(s: &mut State, ui: &PhotosWindow, name: &str) {
         s,
         ui,
         |_| match name.as_str() {
-            "" => format!("“{this}” is on the Albums page again"),
-            n => format!("“{this}” is in “{n}” now"),
+            "" => tr!("“{}” is on the Albums page again", this),
+            n => tr!("“{}” is in “{}” now", this, n),
         },
         |l| {
             l.batch(|l| {
@@ -325,7 +326,7 @@ fn shift(s: &mut State, ui: &PhotosWindow, i: usize, by: i32) {
     let id = ids.remove(from);
     ids.insert(to, id);
     if let Err(e) = Library::open(&library_file()).and_then(|l| l.order_albums(&ids)) {
-        ui.set_note(format!("That didn't work: {e}").into());
+        ui.set_note(tr!("That didn't work: {}", e).into());
         ui.set_note_undo(false);
         return;
     }
@@ -426,8 +427,8 @@ pub(super) fn shelves(s: &mut State) {
     };
     let inside = s.page.inside;
     let first = match inside {
-        0 => shelf(0, "Favourites", &s.hearts, true).0,
-        id => shelf(id, "Everything in it", &photos_of(s, id), true).0,
+        0 => shelf(0, &tr!("Favourites"), &s.hearts, true).0,
+        id => shelf(id, &tr!("Everything in it"), &photos_of(s, id), true).0,
     };
     let mut all: Vec<_> = s
         .albums
@@ -466,20 +467,19 @@ pub(super) fn open_shelf(s: &mut State, ui: &PhotosWindow, i: usize) {
 /// What's under an album's name: how many photos, and what kind of album.
 pub(super) fn about(s: &State, f: &FolderEntry) -> String {
     let id = f.prefix.parse::<i64>().unwrap_or(0);
-    let count = counted(f.photos, f.videos);
+    let count = words::counted(f.photos, f.videos);
     if f.here {
         return count;
     }
     let within = s.albums.iter().filter(|a| a.inside == id).count();
     let fills = s.albums.iter().any(|a| a.id == id && a.rule.is_some());
     let kind = match (within, fills) {
-        (0, true) => "FILLS ITSELF",
+        (0, true) => tr!("FILLS ITSELF"),
         (0, false) => return count,
-        (1, _) => "1 ALBUM",
-        (n, _) => &format!("{n} ALBUMS"),
+        (n, _) => tr!("{n} ALBUM" | "{n} ALBUMS" % n),
     };
     if count.is_empty() {
-        return kind.into();
+        return kind;
     }
     format!("{kind} · {count}")
 }
@@ -488,12 +488,7 @@ pub(super) fn about(s: &State, f: &FolderEntry) -> String {
 pub(super) fn tell(s: &State, ui: &PhotosWindow) {
     let a = ui.global::<A>();
     let name = |id: i64| s.albums.iter().find(|a| a.id == id);
-    a.set_inside(
-        name(s.page.inside)
-            .map_or("", |a| a.name.as_str())
-            .to_uppercase()
-            .into(),
-    );
+    a.set_inside(words::caps(name(s.page.inside).map_or("", |a| a.name.as_str())).into());
     a.set_order(s.page.order.into());
     a.set_fills(ModelRc::new(VecModel::from(
         s.shelves

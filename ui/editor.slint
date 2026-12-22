@@ -184,9 +184,9 @@ export component Editor inherits Rectangle {
                 Grip { sides: 10; mouse-cursor: nwse-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0 + crop.w - 22px; y: crop.y0 + crop.h - 22px; width: 40px; height: 40px; }
             }
             if E.comparing: Rectangle { x: 14px; y: 14px; width: before-t.preferred-width + 24px; height: 28px; border-radius: 14px; background: #0b0c0ec0;
-                before-t := Text { width: 100%; height: 100%; text: "Before"; font-size: 13px; font-weight: 600; color: T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+                before-t := Text { width: 100%; height: 100%; text: @tr("Before"); font-size: 13px; font-weight: 600; color: T.ink; horizontal-alignment: center; vertical-alignment: center; } }
         }
-        if !E.ready: Text { y: parent.height - 30px; width: 100%; horizontal-alignment: center; text: "Opening at full size…"; font-size: 13px; color: T.dim; }
+        if !E.ready: Text { y: parent.height - 30px; width: 100%; horizontal-alignment: center; text: @tr("Opening at full size…"); font-size: 13px; color: T.dim; }
     }
 
     // ---- the straighten dial, under the photo
@@ -209,41 +209,41 @@ export component Editor inherits Rectangle {
             height: mod(i, 5) == 0 ? 15px : 8px; background: i == 45 ? T.accent : T.ink; opacity: self.near * (mod(i, 5) == 0 ? 0.8 : 0.4); }
         Rectangle { x: parent.width / 2 - 1px; y: 30px; width: 2px; height: 22px; border-radius: 1px; background: T.accent; }
         Mono { width: 100%; y: 8px; horizontal-alignment: center; font-size: 13px; color: E.straighten != 0 ? T.accent : T.ink; text: (E.straighten > 0 ? "+" : "") + round(E.straighten * 10) / 10 + "°"; }
-        Text { x: 14px; y: 8px; text: "Straighten"; font-size: 12px; color: T.dim; }
-        if E.straighten != 0: Text { x: parent.width - self.width - 14px; y: 8px; text: "Reset"; font-size: 12px; font-weight: 600; color: reset-ta.has-hover ? T.ink : T.accent;
+        Text { x: 14px; y: 8px; text: @tr("Straighten"); font-size: 12px; color: T.dim; }
+        if E.straighten != 0: Text { x: parent.width - self.width - 14px; y: 8px; text: @tr("Reset"); font-size: 12px; font-weight: 600; color: reset-ta.has-hover ? T.ink : T.accent;
             reset-ta := TouchArea { mouse-cursor: pointer; clicked => { E.set-straighten(0, true); } } }
     }
 
     // ---- along the top: out, back and forward, and done
-    PushButton { x: 24px; y: 22px; text: "Cancel"; clicked => { E.leave(); } }
+    PushButton { x: 24px; y: 22px; text: @tr("Cancel"); clicked => { E.leave(); } }
     Text { x: 142px; y: 22px; height: 40px; width: max(0px, mid.x - 160px); text: E.name; font-size: 15px; font-weight: 600; color: T.ink; vertical-alignment: center; overflow: elide; }
     mid := HorizontalLayout { x: 24px + max(0px, (root.stage-w - self.width) / 2); y: 22px; height: 40px; width: self.preferred-width; spacing: 4px;
-        IconButton { icon: @image-url("icons/undo.svg"); label: "Undo"; enabled: E.can-undo; clicked => { E.undo(); keys.focus(); } }
-        IconButton { icon: @image-url("icons/redo.svg"); label: "Redo"; enabled: E.can-redo; clicked => { E.redo(); keys.focus(); } }
+        IconButton { icon: @image-url("icons/undo.svg"); label: @tr("Undo"); enabled: E.can-undo; clicked => { E.undo(); keys.focus(); } }
+        IconButton { icon: @image-url("icons/redo.svg"); label: @tr("Redo"); enabled: E.can-redo; clicked => { E.redo(); keys.focus(); } }
         hold := Rectangle { width: hold-l.preferred-width; border-radius: 11px; opacity: E.steps.length > 0 ? 1 : 0.35;
             background: E.comparing ? #7ee0c32e : hold-ta.has-hover ? #ffffff16 : transparent;
             hold-l := HorizontalLayout { padding-left: 11px; padding-right: 13px; spacing: 7px;
                 VerticalLayout { alignment: center; Icon { source: @image-url("icons/compare.svg"); tone: E.comparing ? T.accent : T.ink; } }
-                Text { text: "Hold to compare"; font-size: 13px; color: E.comparing ? T.accent : T.ink; vertical-alignment: center; } }
+                Text { text: @tr("Hold to compare"); font-size: 13px; color: E.comparing ? T.accent : T.ink; vertical-alignment: center; } }
             hold-ta := TouchArea { mouse-cursor: pointer; enabled: E.steps.length > 0;
                 changed pressed => { E.comparing = self.pressed; E.compare(self.pressed); } } }
     }
     HorizontalLayout { x: root.width - self.width - 24px; y: 22px; height: 40px; width: self.preferred-width; spacing: 10px;
-        if E.can-replace: PushButton { text: "Save"; enabled: E.steps.length > 0 && !E.saving; clicked => { E.save(false); } }
-        PushButton { text: E.saving ? "Saving…" : "Save a copy"; main: true; enabled: E.steps.length > 0 && !E.saving; clicked => { E.save(true); } }
+        if E.can-replace: PushButton { text: @tr("Save"); enabled: E.steps.length > 0 && !E.saving; clicked => { E.save(false); } }
+        PushButton { text: E.saving ? @tr("Saving…") : @tr("Save a copy"); main: true; enabled: E.steps.length > 0 && !E.saving; clicked => { E.save(true); } }
     }
 
     // ---- what's been done, each with a way to take it away
     HorizontalLayout { x: 24px; y: root.height - 62px; height: 34px; width: min(root.stage-w, self.preferred-width); spacing: 8px; alignment: start;
         if E.problem != "": Text { text: E.problem; font-size: 14px; color: T.danger; vertical-alignment: center; }
-        if E.problem == "" && E.steps.length == 0: Text { text: "Nothing changed yet. Your original is always kept."; font-size: 13px; color: T.dim; vertical-alignment: center; }
+        if E.problem == "" && E.steps.length == 0: Text { text: @tr("Nothing changed yet. Your original is always kept."); font-size: 13px; color: T.dim; vertical-alignment: center; }
         for s[i] in E.problem == "" ? E.steps : []: Rectangle { width: st-l.preferred-width; border-radius: 17px; background: st-ta.has-hover ? #ffffff26 : #ffffff14; border-width: 1px; border-color: #ffffff1a;
-            accessible-role: button; accessible-label: "Take away " + s; accessible-action-default => { E.without(i); }
+            accessible-role: button; accessible-label: @tr("Take away {}", s); accessible-action-default => { E.without(i); }
             st-l := HorizontalLayout { padding-left: 13px; padding-right: 11px; spacing: 8px;
                 Text { text: s; font-size: 13px; color: T.ink; vertical-alignment: center; }
                 VerticalLayout { alignment: center; Icon { source: @image-url("icons/close.svg"); width: 12px; height: 12px; tone: st-ta.has-hover ? T.danger : T.dim; } } }
             st-ta := TouchArea { mouse-cursor: pointer; clicked => { E.without(i); keys.focus(); } } }
-        if E.steps.length > 1 && E.problem == "": Text { text: "  Start over"; font-size: 13px; font-weight: 600; color: over-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
+        if E.steps.length > 1 && E.problem == "": Text { text: "  " + @tr("Start over"); font-size: 13px; font-weight: 600; color: over-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
             over-ta := TouchArea { mouse-cursor: pointer; clicked => { E.all-away(); keys.focus(); } } }
     }
 
@@ -251,7 +251,7 @@ export component Editor inherits Rectangle {
     panel := Frost { x: root.width - root.side - 24px; y: 84px; width: root.side; height: root.height - 84px - 28px; viewer: true; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
         tabs := Rectangle { x: 10px; y: 10px; width: parent.width - 20px; height: 58px; border-radius: 12px; background: #ffffff0a;
             Rectangle { x: E.tool * parent.width / 4 + 3px; y: 3px; width: parent.width / 4 - 6px; height: parent.height - 6px; border-radius: 10px; background: #7ee0c326; animate x { duration: 180ms; easing: ease-in-out; } }
-            for t[i] in [{ n: "Light", i: @image-url("icons/edit.svg") }, { n: "Filters", i: @image-url("icons/filters.svg") }, { n: "Crop", i: @image-url("icons/crop.svg") }, { n: "Draw", i: @image-url("icons/draw.svg") }]: TouchArea {
+            for t[i] in [{ n: @tr("Light"), i: @image-url("icons/edit.svg") }, { n: @tr("Filters"), i: @image-url("icons/filters.svg") }, { n: @tr("Crop"), i: @image-url("icons/crop.svg") }, { n: @tr("Draw"), i: @image-url("icons/draw.svg") }]: TouchArea {
                 x: i * tabs.width / 4; width: tabs.width / 4; mouse-cursor: pointer; clicked => { E.tool = i; E.tool-changed(); keys.focus(); }
                 accessible-role: tab; accessible-label: t.n; accessible-action-default => { E.tool = i; E.tool-changed(); }
                 Icon { x: (parent.width - self.width) / 2; y: 9px; source: t.i; tone: E.tool == i ? T.accent : T.ink; }
@@ -260,19 +260,19 @@ export component Editor inherits Rectangle {
         Flickable { x: 0; y: 78px; width: parent.width; height: parent.height - 84px; content-width: self.width; interactive: false;
             content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : d.preferred-height);
             a := VerticalLayout { visible: E.tool == 0; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; alignment: start;
-                Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: "Improve it for me"; icon: @image-url("icons/light.svg"); clicked => { E.auto(); keys.focus(); } } }
-                Head { text: "Light"; }
-                Slide { label: "Exposure"; value: E.light[0]; set(v, done) => { E.set-light(0, v, done); } }
-                Slide { label: "Contrast"; value: E.light[1]; set(v, done) => { E.set-light(1, v, done); } }
-                Slide { label: "Highlights"; value: E.light[2]; set(v, done) => { E.set-light(2, v, done); } }
-                Slide { label: "Shadows"; value: E.light[3]; set(v, done) => { E.set-light(3, v, done); } }
-                Head { text: "Colour"; }
-                Slide { label: "Warmth"; value: E.light[4]; set(v, done) => { E.set-light(4, v, done); } }
-                Slide { label: "Tint"; value: E.light[5]; set(v, done) => { E.set-light(5, v, done); } }
-                Slide { label: "Saturation"; value: E.light[6]; set(v, done) => { E.set-light(6, v, done); } }
-                Head { text: "Finish"; }
-                Slide { label: "Sharpness"; least: 0; value: E.light[7]; set(v, done) => { E.set-light(7, v, done); } }
-                Slide { label: "Vignette"; value: E.light[8]; set(v, done) => { E.set-light(8, v, done); } }
+                Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: @tr("Improve it for me"); icon: @image-url("icons/light.svg"); clicked => { E.auto(); keys.focus(); } } }
+                Head { text: @tr("Light"); }
+                Slide { label: @tr("Exposure"); value: E.light[0]; set(v, done) => { E.set-light(0, v, done); } }
+                Slide { label: @tr("Contrast"); value: E.light[1]; set(v, done) => { E.set-light(1, v, done); } }
+                Slide { label: @tr("Highlights"); value: E.light[2]; set(v, done) => { E.set-light(2, v, done); } }
+                Slide { label: @tr("Shadows"); value: E.light[3]; set(v, done) => { E.set-light(3, v, done); } }
+                Head { text: @tr("Colour"); }
+                Slide { label: @tr("Warmth"); value: E.light[4]; set(v, done) => { E.set-light(4, v, done); } }
+                Slide { label: @tr("Tint"); value: E.light[5]; set(v, done) => { E.set-light(5, v, done); } }
+                Slide { label: @tr("Saturation"); value: E.light[6]; set(v, done) => { E.set-light(6, v, done); } }
+                Head { text: @tr("Finish"); }
+                Slide { label: @tr("Sharpness"); least: 0; value: E.light[7]; set(v, done) => { E.set-light(7, v, done); } }
+                Slide { label: @tr("Vignette"); value: E.light[8]; set(v, done) => { E.set-light(8, v, done); } }
             }
             f := VerticalLayout { visible: E.tool == 1; width: parent.width; padding-left: 20px; padding-right: 20px; padding-top: 8px; spacing: 14px; alignment: start;
                 grid := Rectangle { property <length> cell: (self.width - 20px) / 3; height: 3 * (self.cell + 32px) - 6px;
@@ -283,40 +283,40 @@ export component Editor inherits Rectangle {
                             Rectangle { border-radius: 11px; border-width: E.filter == i ? 2.5px : 1px; border-color: E.filter == i ? T.accent : ft.has-hover ? #ffffff80 : #ffffff1a; } }
                         Text { y: grid.cell + 5px; width: 100%; horizontal-alignment: center; text: t.name; font-size: 12px; font-weight: E.filter == i ? 600 : 400; color: E.filter == i ? T.accent : T.ink; }
                         ft := TouchArea { mouse-cursor: pointer; clicked => { E.set-filter(i); keys.focus(); } } } }
-                if E.filter > 0: Slide { label: "How much"; least: 0; usual: 1; value: E.filter-amount; set(v, done) => { E.set-filter-amount(v, done); } }
+                if E.filter > 0: Slide { label: @tr("How much"); least: 0; usual: 1; value: E.filter-amount; set(v, done) => { E.set-filter-amount(v, done); } }
             }
             c := VerticalLayout { visible: E.tool == 2; width: parent.width; padding-left: 20px; padding-right: 20px; spacing: 8px; alignment: start;
-                Head { text: "Shape"; }
-                for row in [[{ n: "Free", i: 0 }, { n: "Original", i: 1 }, { n: "Square", i: 2 }], [{ n: "4 : 3", i: 3 }, { n: "3 : 2", i: 4 }, { n: "16 : 9", i: 5 }]]: HorizontalLayout { spacing: 8px;
+                Head { text: @tr("Shape"); }
+                for row in [[{ n: @tr("Free"), i: 0 }, { n: @tr("Original"), i: 1 }, { n: @tr("Square"), i: 2 }], [{ n: "4 : 3", i: 3 }, { n: "3 : 2", i: 4 }, { n: "16 : 9", i: 5 }]]: HorizontalLayout { spacing: 8px;
                     for r in row: TextButton { text: E.tall && r.i == 3 ? "3 : 4" : E.tall && r.i == 4 ? "2 : 3" : E.tall && r.i == 5 ? "9 : 16" : r.n; on: E.aspect == r.i; clicked => { E.set-aspect(r.i); keys.focus(); } } }
-                TextButton { text: E.tall ? "Upright. Make it wide" : "Wide. Make it upright"; icon: @image-url("icons/box.svg"); enabled: E.aspect >= 3; clicked => { E.swap-aspect(); keys.focus(); } }
-                Head { text: "Turn"; }
+                TextButton { text: E.tall ? @tr("Upright. Make it wide") : @tr("Wide. Make it upright"); icon: @image-url("icons/box.svg"); enabled: E.aspect >= 3; clicked => { E.swap-aspect(); keys.focus(); } }
+                Head { text: @tr("Turn"); }
                 HorizontalLayout { spacing: 8px;
-                    TextButton { text: "Left"; icon: @image-url("icons/turn-left.svg"); clicked => { E.turn(false); keys.focus(); } }
-                    TextButton { text: "Right"; icon: @image-url("icons/turn-right.svg"); clicked => { E.turn(true); keys.focus(); } }
-                    TextButton { text: "Mirror"; icon: @image-url("icons/mirror.svg"); clicked => { E.mirror(); keys.focus(); } } }
-                Head { text: "Size when saved"; }
+                    TextButton { text: @tr("Left"); icon: @image-url("icons/turn-left.svg"); clicked => { E.turn(false); keys.focus(); } }
+                    TextButton { text: @tr("Right"); icon: @image-url("icons/turn-right.svg"); clicked => { E.turn(true); keys.focus(); } }
+                    TextButton { text: @tr("Mirror"); icon: @image-url("icons/mirror.svg"); clicked => { E.mirror(); keys.focus(); } } }
+                Head { text: @tr("Size when saved"); }
                 Mono { text: E.size; font-size: 13px; color: T.ink; }
-                Text { text: "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."; font-size: 12px; color: T.dim; wrap: word-wrap; }
+                Text { text: @tr("Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."); font-size: 12px; color: T.dim; wrap: word-wrap; }
             }
             d := VerticalLayout { visible: E.tool == 3; width: parent.width; padding-left: 20px; padding-right: 20px; spacing: 8px; alignment: start;
-                Head { text: "Draw with"; }
+                Head { text: @tr("Draw with"); }
                 HorizontalLayout { spacing: 8px;
-                    TextButton { text: "Pen"; icon: @image-url("icons/pen.svg"); on: E.pen == 0; clicked => { E.pen = 0; } }
-                    TextButton { text: "Highlighter"; icon: @image-url("icons/marker.svg"); on: E.pen == 1; clicked => { E.pen = 1; } } }
+                    TextButton { text: @tr("Pen"); icon: @image-url("icons/pen.svg"); on: E.pen == 0; clicked => { E.pen = 0; } }
+                    TextButton { text: @tr("Highlighter"); icon: @image-url("icons/marker.svg"); on: E.pen == 1; clicked => { E.pen = 1; } } }
                 HorizontalLayout { spacing: 8px;
-                    TextButton { text: "Arrow"; icon: @image-url("icons/arrow.svg"); on: E.pen == 2; clicked => { E.pen = 2; } }
-                    TextButton { text: "Box"; icon: @image-url("icons/box.svg"); on: E.pen == 3; clicked => { E.pen = 3; } } }
-                Head { text: "Colour"; }
+                    TextButton { text: @tr("Arrow"); icon: @image-url("icons/arrow.svg"); on: E.pen == 2; clicked => { E.pen = 2; } }
+                    TextButton { text: @tr("Box"); icon: @image-url("icons/box.svg"); on: E.pen == 3; clicked => { E.pen = 3; } } }
+                Head { text: @tr("Colour"); }
                 HorizontalLayout { height: 34px; spacing: (parent.width - 40px - 8 * 28px) / 7; alignment: start;
                     for k[i] in E.colours: Rectangle { width: 28px;
-                        accessible-role: button; accessible-label: "Colour " + (i + 1); accessible-action-default => { E.colour = i; }
+                        accessible-role: button; accessible-label: @tr("Colour {}", i + 1); accessible-action-default => { E.colour = i; }
                         if E.colour == i: Rectangle { width: 28px; height: 28px; border-radius: 14px; border-width: 2px; border-color: T.accent; }
                         Rectangle { x: (parent.width - self.width) / 2; width: E.colour == i ? 18px : 24px; height: self.width; border-radius: self.width / 2; background: k; border-width: 1px; border-color: #ffffff40; animate width { duration: 100ms; } }
                         TouchArea { mouse-cursor: pointer; clicked => { E.colour = i; } } } }
-                Slide { label: "Thickness"; least: 0.02; usual: 0.35; value: E.thick; set(v, done) => { E.thick = v; } }
-                TextButton { text: "Take all drawings away"; icon: @image-url("icons/delete.svg"); enabled: E.has-marks; clicked => { E.marks-away(); keys.focus(); } }
-                Text { text: "Drawings go under the crop and turn with the photo. Undo takes the last one away."; font-size: 12px; color: T.dim; wrap: word-wrap; }
+                Slide { label: @tr("Thickness"); least: 0.02; usual: 0.35; value: E.thick; set(v, done) => { E.thick = v; } }
+                TextButton { text: @tr("Take all drawings away"); icon: @image-url("icons/delete.svg"); enabled: E.has-marks; clicked => { E.marks-away(); keys.focus(); } }
+                Text { text: @tr("Drawings go under the crop and turn with the photo. Undo takes the last one away."); font-size: 12px; color: T.dim; wrap: word-wrap; }
             }
         }
     }
@@ -341,10 +341,10 @@ export component Editor inherits Rectangle {
             key-pressed(e) => { if e.text == Key.Escape { E.leaving = false; keys.focus(); } else if e.text == Key.Return { E.really-leave(); } return accept; } }
         Rectangle { width: 440px; height: 172px; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
             TouchArea { }
-            Text { x: 28px; y: 26px; text: "Throw away your changes?"; font-size: 21px; font-weight: 600; color: T.ink; }
-            Text { x: 28px; y: 60px; text: "The photo stays as it was."; font-size: 14px; color: T.dim; }
+            Text { x: 28px; y: 26px; text: @tr("Throw away your changes?"); font-size: 21px; font-weight: 600; color: T.ink; }
+            Text { x: 28px; y: 60px; text: @tr("The photo stays as it was."); font-size: 14px; color: T.dim; }
             HorizontalLayout { x: 28px; y: 106px; width: parent.width - 56px; height: 40px; alignment: end; spacing: 10px;
-                PushButton { text: "Keep editing"; clicked => { E.leaving = false; keys.focus(); } }
-                PushButton { text: "Throw away"; danger: true; clicked => { E.really-leave(); } } } }
+                PushButton { text: @tr("Keep editing"); clicked => { E.leaving = false; keys.focus(); } }
+                PushButton { text: @tr("Throw away"); danger: true; clicked => { E.really-leave(); } } } }
     }
 }

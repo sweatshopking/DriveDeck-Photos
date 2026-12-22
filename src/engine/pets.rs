@@ -5,6 +5,7 @@
 //! Two models: YOLOX (Apache 2.0) finds the animals, DINOv2 (Apache 2.0) turns each into 384
 //! numbers that are close for the same one.
 
+use drivedeck_core::tr;
 use std::path::Path;
 
 use image::RgbImage;
@@ -67,7 +68,7 @@ impl Finder {
                 .into_optimized()?
                 .into_runnable()
         };
-        let no = |e: TractError| format!("The files for cats and dogs can't be used: {e}");
+        let no = |e: TractError| tr!("The files for cats and dogs can't be used: {}", e);
         Ok(Finder {
             find: plan(&MODELS[2], SIDE).map_err(no)?,
             tell: plan(&MODELS[3], TELL).map_err(no)?,

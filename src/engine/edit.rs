@@ -7,6 +7,7 @@
 //! The order is always: light and colour, then drawing, then turning, straightening and cropping,
 //! and last the darker corners (they belong to the picture as it's cropped).
 
+use drivedeck_core::tr;
 use image::{Rgba, RgbaImage};
 
 /// How far light and colour are moved, each from -1 to 1, 0 being as it was.
@@ -52,17 +53,17 @@ impl Filter {
         Filter::Sepia,
     ];
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> String {
         match self {
-            Filter::None => "Original",
-            Filter::Vivid => "Vivid",
-            Filter::Warm => "Warm",
-            Filter::Cool => "Cool",
-            Filter::Fade => "Fade",
-            Filter::Film => "Film",
-            Filter::Mono => "Mono",
-            Filter::Noir => "Noir",
-            Filter::Sepia => "Sepia",
+            Filter::None => tr!("Original"),
+            Filter::Vivid => tr!("Vivid"),
+            Filter::Warm => tr!("Warm"),
+            Filter::Cool => tr!("Cool"),
+            Filter::Fade => tr!("Fade"),
+            Filter::Film => tr!("Film"),
+            Filter::Mono => tr!("Mono"),
+            Filter::Noir => tr!("Noir"),
+            Filter::Sepia => tr!("Sepia"),
         }
     }
 
@@ -177,15 +178,15 @@ impl Edit {
         let mut out = Vec::new();
         let l = &self.light;
         for (name, v) in [
-            ("Exposure", l.exposure),
-            ("Contrast", l.contrast),
-            ("Highlights", l.highlights),
-            ("Shadows", l.shadows),
-            ("Warmth", l.warmth),
-            ("Tint", l.tint),
-            ("Saturation", l.saturation),
-            ("Sharpness", l.sharpness),
-            ("Vignette", l.vignette),
+            (tr!("Exposure"), l.exposure),
+            (tr!("Contrast"), l.contrast),
+            (tr!("Highlights"), l.highlights),
+            (tr!("Shadows"), l.shadows),
+            (tr!("Warmth"), l.warmth),
+            (tr!("Tint"), l.tint),
+            (tr!("Saturation"), l.saturation),
+            (tr!("Sharpness"), l.sharpness),
+            (tr!("Vignette"), l.vignette),
         ] {
             let v = (v * 100.0).round();
             if v != 0.0 {
@@ -194,26 +195,25 @@ impl Edit {
         }
         if self.filter != Filter::None && self.filter_less < 0.995 {
             out.push(match ((1.0 - self.filter_less) * 100.0).round() {
-                100.0 => format!("{} filter", self.filter.name()),
-                p => format!("{} filter {p}%", self.filter.name()),
+                100.0 => tr!("{} filter", self.filter.name()),
+                p => tr!("{} filter {}%", self.filter.name(), p),
             });
         }
         match self.marks.len() {
             0 => {}
-            1 => out.push("1 drawing".into()),
-            n => out.push(format!("{n} drawings")),
+            n => out.push(tr!("{n} drawing" | "{n} drawings" % n)),
         }
         if self.mirrored {
-            out.push("Mirrored".into());
+            out.push(tr!("Mirrored"));
         }
         if !self.turns.is_multiple_of(4) {
-            out.push(format!("Turned {}°", u32::from(self.turns % 4) * 90));
+            out.push(tr!("Turned {}°", u32::from(self.turns % 4) * 90));
         }
         if self.straighten.abs() >= 0.05 {
-            out.push(format!("Straightened {:+.1}°", self.straighten));
+            out.push(tr!("Straightened {}°", format!("{:+.1}", self.straighten)));
         }
         if self.crop != Crop::ALL {
-            out.push("Cropped".into());
+            out.push(tr!("Cropped"));
         }
         out
     }

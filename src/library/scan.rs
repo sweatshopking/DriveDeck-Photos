@@ -4,6 +4,7 @@
 //! Brings the library up to date with one service: new and changed files are read, files that
 //! went are forgotten, unchanged ones are skipped (so a second scan takes seconds).
 
+use drivedeck_core::tr;
 use std::collections::HashSet;
 
 use super::Library;
@@ -92,7 +93,7 @@ fn read(file: &std::path::Path, video: bool) -> std::io::Result<Metadata> {
         metadata::from_path
     };
     std::panic::catch_unwind(|| how(file))
-        .unwrap_or_else(|_| Err(std::io::Error::other("it can't be read")))
+        .unwrap_or_else(|_| Err(std::io::Error::other(tr!("it can't be read"))))
 }
 
 /// Reads one file into the library (it came back from the trash).

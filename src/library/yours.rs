@@ -6,6 +6,7 @@
 //! day before. It knows photos by where they are, and by size and time where one went when
 //! another app moved it.
 
+use drivedeck_core::tr;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -203,9 +204,9 @@ impl Library {
             .db
             .query_row("PRAGMA yours.user_version", [], |r| r.get(0))?;
         if done > MIGRATIONS.len() {
-            return Err(rusqlite::Error::InvalidParameterName(
-                "A newer DriveDeck Photos made your albums. Update Photos to open them.".into(),
-            ));
+            return Err(rusqlite::Error::InvalidParameterName(tr!(
+                "A newer DriveDeck Photos made your albums. Update Photos to open them."
+            )));
         }
         for (i, step) in MIGRATIONS.iter().enumerate().skip(done) {
             let tx = self.db.unchecked_transaction()?;

@@ -4,6 +4,7 @@
 //! Fetches the files some features need, once: only when they're turned on, and never used unless
 //! they're exactly what they should be.
 
+use drivedeck_core::tr;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
@@ -33,7 +34,7 @@ pub fn fetch(
     who: &str,
     far: &mut dyn FnMut(f32) -> bool,
 ) -> Result<(), String> {
-    let no = |e: std::io::Error| format!("The files couldn't be saved: {e}");
+    let no = |e: std::io::Error| tr!("The files couldn't be saved: {}", e);
     std::fs::create_dir_all(dir).map_err(no)?;
     let all: u64 = files.iter().map(|m| m.size).sum();
     let mut before = 0;
@@ -44,13 +45,14 @@ pub fn fetch(
             continue;
         }
         if !crate::settings::online() {
-            return Err(format!(
-                "Photos is set to stay offline, and {who} needs some files once. Turn that off in Options for a minute, then try again."
+            return Err(tr!(
+                "Photos is set to stay offline, and {} needs some files once. Turn that off in Options for a minute, then try again.",
+                who
             ));
         }
         let answer = ureq::get(m.link)
             .call()
-            .map_err(|_| "The download didn't work. Check the connection and try again.")?;
+            .map_err(|_| tr!("The download didn't work. Check the connection and try again."))?;
         let mut from = answer.into_body().into_reader().take(m.size + 1);
         // (straight to the disk: some are big)
         let new = to.with_extension("part");
@@ -62,7 +64,7 @@ pub fn fetch(
             let n = match from.read(&mut part) {
                 Ok(0) => break Ok(true),
                 Ok(n) => n,
-                Err(_) => break Err("The download stopped halfway. Try again.".to_string()),
+                Err(_) => break Err(tr!("The download stopped halfway. Try again.")),
             };
             sum.update(&part[..n]);
             if let Err(e) = out.write_all(&part[..n]) {
@@ -80,9 +82,9 @@ pub fn fetch(
             .map(|b| format!("{b:02x}"))
             .collect::<String>();
         let done = match done {
-            Ok(true) if sum != m.sum => {
-                Err("What was downloaded isn't what it should be, so it wasn't used.".to_string())
-            }
+            Ok(true) if sum != m.sum => Err(tr!(
+                "What was downloaded isn't what it should be, so it wasn't used."
+            )),
             Ok(true) => std::fs::rename(&new, &to).map(|()| true).map_err(no),
             other => other,
         };

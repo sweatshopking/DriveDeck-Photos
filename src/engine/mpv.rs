@@ -5,6 +5,7 @@
 //! where it can, and tones HDR for this screen. It's looked for when a video is first needed:
 //! without it everything else still works.
 
+use drivedeck_core::tr;
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
@@ -13,8 +14,9 @@ use std::time::{Duration, Instant};
 use image::RgbaImage;
 
 /// What to say when it isn't there.
-pub const MISSING: &str =
-    "This video can't be played yet: your system is missing mpv, a free player.";
+pub fn missing() -> String {
+    tr!("This video can't be played yet: your system is missing mpv, a free player.")
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]

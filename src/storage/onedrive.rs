@@ -4,6 +4,7 @@
 //! OneDrive, through DriveDeck's accounts: the files from the account's synced folder; Microsoft
 //! Graph (recycle bin, versions, online-only items) comes with deleting and editing.
 
+use drivedeck_core::tr;
 use std::path::Path;
 
 use drivedeck_core::core::{ClientConfig, app_dir};
@@ -68,11 +69,10 @@ fn shown_name(dir: &Path, name: Option<&str>, kind: Option<&str>) -> String {
         .unwrap_or_default();
     if base == "onedrive" {
         return match kind {
-            Some("personal") => "Personal",
-            Some("business") => "Work or school",
-            _ => "OneDrive",
-        }
-        .into();
+            Some("personal") => tr!("Personal"),
+            Some("business") => tr!("Work or school"),
+            _ => "OneDrive".into(),
+        };
     }
     let rest = base
         .trim_start_matches("onedrive")

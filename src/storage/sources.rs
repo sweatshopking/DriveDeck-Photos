@@ -4,6 +4,7 @@
 //! What Photos looks at: DriveDeck's accounts that are turned on, and folders added by hand, each
 //! without the folders that were left out.
 
+use drivedeck_core::tr;
 use std::path::{Path, PathBuf};
 
 use super::{Caps, Entry, Result, Storage};
@@ -128,14 +129,14 @@ pub fn add_folder(
 ) -> std::result::Result<(), String> {
     let folder = real(folder);
     if !folder.is_dir() || folder.parent().is_none() {
-        return Err("Pick a folder with photos in it.".into());
+        return Err(tr!("Pick a folder with photos in it."));
     }
     let Some(text) = folder.to_str() else {
-        return Err("That folder's name can't be read.".into());
+        return Err(tr!("That folder's name can't be read."));
     };
     let now = chosen(settings, accounts);
     if let Some(s) = now.iter().find(|s| s.covers(&folder)) {
-        return Err(format!("That folder is in Photos already, in {}.", s.name));
+        return Err(tr!("That folder is in Photos already, in {}.", s.name));
     }
     for s in &now {
         if let Ok(r) = folder.strip_prefix(real(&s.root)) {
@@ -177,7 +178,9 @@ pub fn leave_out_path(
 ) -> std::result::Result<(), String> {
     let now = chosen(settings, accounts);
     let Some(s) = now.iter().find(|s| s.covers(folder)) else {
-        return Err("Photos doesn't show that folder, so there's nothing to leave out.".into());
+        return Err(tr!(
+            "Photos doesn't show that folder, so there's nothing to leave out."
+        ));
     };
     let folder = real(folder);
     let inside = folder.strip_prefix(real(&s.root)).unwrap_or(Path::new(""));
@@ -214,7 +217,7 @@ impl Storage for Source {
 
     fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<Vec<String>> {
         if !self.root.is_dir() {
-            return Err(super::Error::Service(format!(
+            return Err(super::Error::Service(tr!(
                 "The folder {} isn't there. Is its drive connected?",
                 self.root.display()
             )));

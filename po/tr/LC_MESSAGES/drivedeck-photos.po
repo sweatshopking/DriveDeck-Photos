@@ -1,0 +1,1942 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-12-06 19:14+0000\n"
+"PO-Revision-Date: 2026-10-30 06:36+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Select"
+msgstr ""
+
+msgid "Put away until tomorrow"
+msgstr ""
+
+msgid "Show my Pictures folder"
+msgstr ""
+
+msgid "Another folder…"
+msgstr ""
+
+msgid "Add a folder…"
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "Not in a subfolder"
+msgstr ""
+
+msgid "NOTHING YET"
+msgstr ""
+
+msgid "No folders with photos here."
+msgstr ""
+
+msgid "Folders"
+msgstr ""
+
+msgid "Albums"
+msgstr ""
+
+msgid "People"
+msgstr ""
+
+msgid "Recycle bin"
+msgstr ""
+
+msgid "Map"
+msgstr ""
+
+msgid "IN {}"
+msgstr ""
+
+msgid "Save in “{}”"
+msgstr ""
+
+msgid "Keep as an album"
+msgstr ""
+
+msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
+msgstr ""
+
+msgid "Deleted from your folders on this PC"
+msgstr ""
+
+msgid "{} on the web"
+msgstr ""
+
+msgid "OneDrive's bin on the web"
+msgstr ""
+
+msgid "This PC's trash"
+msgstr ""
+
+msgid "Put all {} back"
+msgstr ""
+
+msgid "Nothing here"
+msgstr ""
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
+msgstr ""
+
+msgid "Don't show the {} left out"
+msgstr ""
+
+msgid "Show the {} left out"
+msgstr ""
+
+msgid "Turn off"
+msgstr ""
+
+msgid "Something went wrong"
+msgstr ""
+
+msgid "Getting ready"
+msgstr ""
+
+msgid "Looking through your photos"
+msgstr ""
+
+msgid "Nobody yet"
+msgstr ""
+
+msgid "Getting the files it needs, {}%."
+msgstr ""
+
+msgid "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "PHOTOS YOU KEEP TOGETHER"
+msgstr ""
+
+msgid "{n} ALBUM"
+msgid_plural "{n} ALBUMS"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "By name"
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+msgid "Your order"
+msgstr ""
+
+msgid "The order of the albums"
+msgstr ""
+
+msgid "New album"
+msgstr ""
+
+msgid "The private place"
+msgstr ""
+
+msgid "Back to the folder above"
+msgstr ""
+
+msgid "View as a timeline"
+msgstr ""
+
+msgid "Moments"
+msgstr ""
+
+msgid "Bin"
+msgstr ""
+
+msgid "Leave full screen"
+msgstr ""
+
+msgid "Full screen"
+msgstr ""
+
+msgid "Window"
+msgstr ""
+
+msgid "Full"
+msgstr ""
+
+msgid "Background: {}"
+msgstr ""
+
+msgid "Glass"
+msgstr ""
+
+msgid "Glow"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Search places, names, dates…"
+msgstr ""
+
+msgid "Search photos"
+msgstr ""
+
+msgid "Clear search"
+msgstr ""
+
+msgid "Years"
+msgstr ""
+
+msgid "Months"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "No filter"
+msgstr ""
+
+msgid "selected"
+msgstr ""
+
+msgid "Favourite"
+msgstr ""
+
+msgid "Album"
+msgstr ""
+
+msgid "Take out"
+msgstr ""
+
+msgid "Not them"
+msgstr ""
+
+msgid "Move to…"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "How to fix it"
+msgstr ""
+
+msgid "Back to all photos"
+msgstr ""
+
+msgid "Go through this stack"
+msgstr ""
+
+msgid "Play the moving photo"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "At this screen's full brightness. Edits keep it."
+msgstr ""
+
+msgid "Shown toned for this screen. Edits keep the HDR."
+msgstr ""
+
+msgid "Where it was taken"
+msgstr ""
+
+msgid "No location saved"
+msgstr ""
+
+msgid "Add a location"
+msgstr ""
+
+msgid "Near {}"
+msgstr ""
+
+msgid "Added by you, saved in the photo"
+msgstr ""
+
+msgid "Added by you, only Photos knows it"
+msgstr ""
+
+msgid "Change"
+msgstr ""
+
+msgid "Take away"
+msgstr ""
+
+msgid "Finding the exact place…"
+msgstr ""
+
+msgid "Stop finding exact places"
+msgstr ""
+
+msgid "Find the exact place"
+msgstr ""
+
+msgid "Asks OpenStreetMap, which then sees roughly where each photo you open was taken."
+msgstr ""
+
+msgid "GEONAMES · © OPENSTREETMAP"
+msgstr ""
+
+msgid "PLACE NAMES: GEONAMES"
+msgstr ""
+
+msgid "Show more of the map"
+msgstr ""
+
+msgid "Closer"
+msgstr ""
+
+msgid "Hide streets"
+msgstr ""
+
+msgid "Show streets"
+msgstr ""
+
+msgid "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."
+msgstr ""
+
+msgid "Who's in it"
+msgstr ""
+
+msgid "Who's in it ({})"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "Open in the file manager"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Accounts"
+msgstr ""
+
+msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
+msgstr ""
+
+msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
+msgstr ""
+
+msgid "Other folders on this PC"
+msgstr ""
+
+msgid "Photos that aren't in an account, or one folder of an account that's turned off."
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Left out"
+msgstr ""
+
+msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
+msgstr ""
+
+msgid "Show again"
+msgstr ""
+
+msgid "Leave out a folder…"
+msgstr ""
+
+msgid "Privacy"
+msgstr ""
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere."
+msgstr ""
+
+msgid "Stay offline"
+msgstr ""
+
+msgid "Photos never connects to anything, whatever else is turned on"
+msgstr ""
+
+msgid "Private place"
+msgstr ""
+
+msgid "Photos that are nowhere else in Photos, behind a password"
+msgstr ""
+
+msgid "Open…"
+msgstr ""
+
+msgid "Set up…"
+msgstr ""
+
+msgid "Its password"
+msgstr ""
+
+msgid "Change…"
+msgstr ""
+
+msgid "Maps and places"
+msgstr ""
+
+msgid "The built-in map and town names work offline. These two wait until Photos may go online."
+msgstr ""
+
+msgid "The built-in map and town names never go online. These two do."
+msgstr ""
+
+msgid "Show streets on the map"
+msgstr ""
+
+msgid "OpenStreetMap then sees roughly where each photo you open was taken"
+msgstr ""
+
+msgid "Asks OpenStreetMap about each photo you open"
+msgstr ""
+
+msgid "Names of beaches, parks and landmarks"
+msgstr ""
+
+msgid "Getting the list, {}%"
+msgstr ""
+
+msgid "On, everywhere in the world. Turning it off frees 97 MB"
+msgstr ""
+
+msgid "Fetches 97 MB once, then never goes online"
+msgstr ""
+
+msgid "People, cats and dogs are found on this PC only. Turning it off forgets them all."
+msgstr ""
+
+msgid "Find the people and pets in your photos"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Fetches 148 MB once, then never goes online"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
+msgstr ""
+
+msgid "Find photos by what's in them"
+msgstr ""
+
+msgid "On. Turning it off frees 755 MB"
+msgstr ""
+
+msgid "Fetches 755 MB once, then never goes online"
+msgstr ""
+
+msgid "Tidy up"
+msgstr ""
+
+msgid "Duplicates"
+msgstr ""
+
+msgid "Photos that are here twice. Nothing is deleted until you say so"
+msgstr ""
+
+msgid "Find…"
+msgstr ""
+
+msgid "Look"
+msgstr ""
+
+msgid "On this day"
+msgstr ""
+
+msgid "Your photos of today's date in earlier years, above the timeline"
+msgstr ""
+
+msgid "Stacks"
+msgstr ""
+
+msgid "A burst, or a RAW and its JPEG, is one photo in the timeline"
+msgstr ""
+
+msgid "Background"
+msgstr ""
+
+msgid "Glass, Glow or Dark"
+msgstr ""
+
+msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
+msgstr ""
+
+msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "Photos {} is out"
+msgstr ""
+
+msgid "Getting the new version…"
+msgstr ""
+
+msgid "You have {}. It asks for your password"
+msgstr ""
+
+msgid "Keep Photos up to date"
+msgstr ""
+
+msgid "Photos {} is there the next time you open it"
+msgstr ""
+
+msgid "Waits while Photos stays offline. You have {}"
+msgstr ""
+
+msgid "Asks GitHub once a day for a newer one. You have {}"
+msgstr ""
+
+msgid "{} can't be shown yet"
+msgstr ""
+
+msgid "Your system is missing one part. It's free to add"
+msgstr ""
+
+msgid "Fix…"
+msgstr ""
+
+msgid "Report a bug"
+msgstr ""
+
+msgid "You read it and send it yourself"
+msgstr ""
+
+msgid "Report…"
+msgstr ""
+
+msgid "Find a town"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "What went wrong"
+msgstr ""
+
+msgid "Find or make a tag"
+msgstr ""
+
+msgid "Find or make an album"
+msgstr ""
+
+msgid "Find or make a folder"
+msgstr ""
+
+msgid "A town, like Cairns"
+msgstr ""
+
+msgid "What went wrong?"
+msgstr ""
+
+msgid "Their name"
+msgstr ""
+
+msgid "Its name"
+msgstr ""
+
+msgid "Find a tag, or type a new one"
+msgstr ""
+
+msgid "Find an album, or type a new one"
+msgstr ""
+
+msgid "Find a folder, or type a new one"
+msgstr ""
+
+msgid "Make {}"
+msgstr ""
+
+msgid "Make “{}”"
+msgstr ""
+
+msgid "Make “{}” and move there"
+msgstr ""
+
+msgid "None, just the Albums page"
+msgstr ""
+
+msgid "The top folder"
+msgstr ""
+
+msgid "The line to copy"
+msgstr ""
+
+msgid "The link"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Deleting…"
+msgstr ""
+
+msgid "Making it…"
+msgstr ""
+
+msgid "Make the link"
+msgstr ""
+
+msgid "Open GitHub"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Unselect"
+msgstr ""
+
+msgid "Copy files"
+msgstr ""
+
+msgid "Copy file"
+msgstr ""
+
+msgid "Save copies…"
+msgstr ""
+
+msgid "Save a copy…"
+msgstr ""
+
+msgid "Share links…"
+msgstr ""
+
+msgid "Share a link…"
+msgstr ""
+
+msgid "Add to an album…"
+msgstr ""
+
+msgid "Stars…"
+msgstr ""
+
+msgid "Add a tag…"
+msgstr ""
+
+msgid "Add a location…"
+msgstr ""
+
+msgid "Take out of this album"
+msgstr ""
+
+msgid "This isn't them"
+msgstr ""
+
+msgid "Show the stack apart"
+msgstr ""
+
+msgid "Slideshow from here"
+msgstr ""
+
+msgid "Slideshow of these"
+msgstr ""
+
+msgid "See the rest of its folder"
+msgstr ""
+
+msgid "Take out of the private place"
+msgstr ""
+
+msgid "Hide in the private place"
+msgstr ""
+
+msgid "Rename…"
+msgstr ""
+
+msgid "Delete…"
+msgstr ""
+
+msgid "Back to the photos"
+msgstr ""
+
+msgid "Back to the original"
+msgstr ""
+
+msgid "Show this one for the stack"
+msgstr ""
+
+msgid "Show them apart"
+msgstr ""
+
+msgid "Keep only this one…"
+msgstr ""
+
+msgid "No stars"
+msgstr ""
+
+msgid "Put it back"
+msgstr ""
+
+msgid "Open this PC's trash"
+msgstr ""
+
+msgid "Name…"
+msgstr ""
+
+msgid "Show in People again"
+msgstr ""
+
+msgid "Leave out of People"
+msgstr ""
+
+msgid "Change its search"
+msgstr ""
+
+msgid "Put in another album…"
+msgstr ""
+
+msgid "Move to the front"
+msgstr ""
+
+msgid "Move earlier"
+msgstr ""
+
+msgid "Move later"
+msgstr ""
+
+msgid "Delete the album"
+msgstr ""
+
+msgid "Leave out this folder"
+msgstr ""
+
+msgid "Leave out of Photos"
+msgstr ""
+
+msgid "Put “{}” in another album"
+msgstr ""
+
+msgid "It keeps its own photos. The other album shows them too."
+msgstr ""
+
+msgid "“{}” holds what's found here now"
+msgstr ""
+
+msgid "That didn't work: {}"
+msgstr ""
+
+msgid "Keep this as an album"
+msgstr ""
+
+msgid "New photos that fit come into it by themselves."
+msgstr ""
+
+msgid "Rename this album"
+msgstr ""
+
+msgid "A new album in “{}”"
+msgstr ""
+
+msgid "A new album"
+msgstr ""
+
+msgid "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder."
+msgstr ""
+
+msgid "Type a name first."
+msgstr ""
+
+msgid "There's an album called that already."
+msgstr ""
+
+msgid "“{}” is with your albums"
+msgstr ""
+
+msgid "“{}” is on the Albums page again"
+msgstr ""
+
+msgid "“{}” is in “{}” now"
+msgstr ""
+
+msgid "Favourites"
+msgstr ""
+
+msgid "Everything in it"
+msgstr ""
+
+msgid "FILLS ITSELF"
+msgstr ""
+
+msgid "Fetching what it needs, {} % of 755 MB"
+msgstr ""
+
+msgid "Looking at your photos, 1 to go"
+msgstr ""
+
+msgid "Looking at your photos, {} to go"
+msgstr ""
+
+msgid "Waiting till it's plugged in"
+msgstr ""
+
+msgid "That couldn't be saved"
+msgstr ""
+
+msgid "Looking through your photos…"
+msgstr ""
+
+msgid "Comparing what they look like… {} of {}"
+msgstr ""
+
+msgid "Comparing files of the same size…"
+msgstr ""
+
+msgid "No duplicates found"
+msgstr ""
+
+msgid "{n} photo is here more than once"
+msgid_plural "{n} photos are here more than once"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Looking for duplicates stopped: {}"
+msgstr ""
+
+msgid "{} · {} EACH"
+msgstr ""
+
+msgid "One of them has to stay. Untick another one first"
+msgstr ""
+
+msgid " One of each stays."
+msgstr ""
+
+msgid "Delete this duplicate?"
+msgstr ""
+
+msgid "Delete this {n} duplicate?"
+msgid_plural "Delete these {n} duplicates?"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Stars taken away"
+msgstr ""
+
+msgid "Stars taken away from {}"
+msgstr ""
+
+msgid "Tagged “{}” already"
+msgstr ""
+
+msgid "{} tagged “{}”"
+msgstr ""
+
+msgid "“{}” taken away from {}"
+msgstr ""
+
+msgid "That didn't work: a photo that's new has to be read first"
+msgstr ""
+
+msgid "Hidden. It's in the private place, on the Albums page"
+msgstr ""
+
+msgid "{} hidden. They're in the private place, on the Albums page"
+msgstr ""
+
+msgid "It's with your other photos again"
+msgstr ""
+
+msgid "{} are with your other photos again"
+msgstr ""
+
+msgid "At least 4 characters"
+msgstr ""
+
+msgid "The two aren't the same"
+msgstr ""
+
+msgid "That's not it"
+msgstr ""
+
+msgid "The password is changed"
+msgstr ""
+
+msgid "Save a copy"
+msgstr ""
+
+msgid "Save a copy of {}"
+msgstr ""
+
+msgid "Where to save copies"
+msgstr ""
+
+msgid "The folder picker didn't open: {}"
+msgstr ""
+
+msgid "The last copies are still being saved. One moment."
+msgstr ""
+
+msgid "Nothing was saved"
+msgstr ""
+
+msgid "{} copy saved in “{}”"
+msgid_plural "{} copies saved in “{}”"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "There are too many files with that name."
+msgstr ""
+
+msgid "RAW + JPEG"
+msgstr ""
+
+msgid "{n} shot"
+msgid_plural "{n} shots"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This one is shown for the stack now"
+msgstr ""
+
+msgid "They're shown apart now"
+msgstr ""
+
+msgid "Delete the other one?"
+msgstr ""
+
+msgid "Keep this one and delete the other {}?"
+msgstr ""
+
+msgid "Photos {} is ready. It's there the next time you open Photos"
+msgstr ""
+
+msgid "It couldn't be removed: {}"
+msgstr ""
+
+msgid "the list of places"
+msgstr ""
+
+msgid "Something went wrong with that file. Nothing more was done."
+msgstr ""
+
+msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
+msgstr ""
+
+msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
+msgstr ""
+
+msgid "The list of your photos was damaged, so it's being made again. Your photos are fine."
+msgstr ""
+
+msgid "No picture taken: {}"
+msgstr ""
+
+msgid "Put away until tomorrow. Options can switch it off for good"
+msgstr ""
+
+msgid "Where was this taken?"
+msgstr ""
+
+msgid "Where were these {} taken?"
+msgstr ""
+
+msgid "It's saved in the photo, so other apps see it too."
+msgstr ""
+
+msgid "This kind of file can't hold it yet, so only Photos will know."
+msgstr ""
+
+msgid "These kinds of files can't hold it yet, so only Photos will know."
+msgstr ""
+
+msgid "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."
+msgstr ""
+
+msgid "Type a town, or paste coordinates from a map. {}"
+msgstr ""
+
+msgid "Pick a place from the list."
+msgstr ""
+
+msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
+msgstr ""
+
+msgid "Copied. Paste it in a terminal with Ctrl Shift V"
+msgstr ""
+
+msgid "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
+msgstr ""
+
+msgid "Link copied. Paste it in a message"
+msgstr ""
+
+msgid "{n} link copied. Paste it in a message"
+msgid_plural "{n} links copied. Paste them in a message"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} taken out of “{}”. Nothing was deleted"
+msgstr ""
+
+msgid "The album “{}” is gone. Its photos are where they were"
+msgstr ""
+
+msgid "Turn People off?"
+msgstr ""
+
+msgid "Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone."
+msgstr ""
+
+msgid "Left out of People"
+msgstr ""
+
+msgid "Shown in People again"
+msgstr ""
+
+msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
+msgstr ""
+
+msgid "Say in a few words what went wrong."
+msgstr ""
+
+msgid "This is {}"
+msgstr ""
+
+msgid "Not {}: {} taken out"
+msgstr ""
+
+msgid "Some have changed since they were compared, so they stayed. Look again"
+msgstr ""
+
+msgid "Add a folder to Photos"
+msgstr ""
+
+msgid "Leave a folder out of Photos"
+msgstr ""
+
+msgid "{} is left out of Photos. You can bring it back in Options"
+msgstr ""
+
+msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
+msgstr ""
+
+msgid "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
+msgstr ""
+
+msgid "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
+msgstr ""
+
+msgid "+ {} more"
+msgstr ""
+
+msgid "{} · {} OF {}"
+msgstr ""
+
+msgid "On OneDrive"
+msgstr ""
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr ""
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr ""
+
+msgid "HDR · PQ / HLG"
+msgstr ""
+
+msgid "On OneDrive and this PC"
+msgstr ""
+
+msgid "Only on this PC"
+msgstr ""
+
+msgid "Not here just now"
+msgstr ""
+
+msgid "HEIC photos"
+msgstr ""
+
+msgid "AVIF photos"
+msgstr ""
+
+msgid "Videos"
+msgstr ""
+
+msgid "{} photos and videos"
+msgstr ""
+
+msgid "{} can't be shown on this system yet"
+msgstr ""
+
+msgid "FOLDERS"
+msgstr ""
+
+msgid "{n} FOLDER"
+msgid_plural "{n} FOLDERS"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "TODAY"
+msgstr ""
+
+msgid "YESTERDAY"
+msgstr ""
+
+msgid "{n} DAY AGO"
+msgid_plural "{n} DAYS AGO"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "DELETED {}"
+msgstr ""
+
+msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
+msgstr ""
+
+msgid "The folder picker couldn't be opened."
+msgstr ""
+
+msgid "no photos yet"
+msgstr ""
+
+msgid "An account that's gone"
+msgstr ""
+
+msgid "No town called that. Try a bigger one close by."
+msgstr ""
+
+msgid "Same as a photo taken that minute"
+msgstr ""
+
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Same as a photo taken {} before"
+msgstr ""
+
+msgid "Same as a photo taken {} later"
+msgstr ""
+
+msgid "Saving the location…"
+msgstr ""
+
+msgid "The photo couldn't be changed, so its location stays"
+msgstr ""
+
+msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
+msgstr ""
+
+msgid "Location taken away"
+msgstr ""
+
+msgid "Location added"
+msgstr ""
+
+msgid "Location added to {}"
+msgstr ""
+
+msgid "Location added to {}. {} had one of their own"
+msgstr ""
+
+msgid ". Only Photos knows it: the file can't hold it"
+msgstr ""
+
+msgid ". Only Photos knows it: the files can't hold it"
+msgstr ""
+
+msgid ". For {} of them only Photos knows it"
+msgstr ""
+
+msgid "this photo"
+msgstr ""
+
+msgid "this video"
+msgstr ""
+
+msgid "these {}"
+msgstr ""
+
+msgid "these {} photos and videos"
+msgstr ""
+
+msgid "That would be {} links. Pick {} or fewer, or share their folder."
+msgstr ""
+
+msgid "Share {}?"
+msgstr ""
+
+msgid "OneDrive didn't answer."
+msgstr ""
+
+msgid "No link was made. {}"
+msgstr ""
+
+msgid "The link was made. Share it again to see it"
+msgstr ""
+
+msgid "Your link is ready"
+msgstr ""
+
+msgid "Your {n} link is ready"
+msgid_plural "Your {n} links are ready"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Copying doesn't work on this desktop yet"
+msgstr ""
+
+msgid "File copied. Paste it in a folder"
+msgstr ""
+
+msgid "{n} file copied. Paste it in a folder"
+msgid_plural "{n} files copied. Paste them in a folder"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Copying…"
+msgstr ""
+
+msgid "Copied at full size, {} × {}"
+msgstr ""
+
+msgid "This photo can't be read, so it wasn't copied"
+msgstr ""
+
+msgid "Add {} to an album"
+msgstr ""
+
+msgid "Tag {}"
+msgstr ""
+
+msgid "That's a lot at once. Pick fewer than 900 to delete."
+msgstr ""
+
+msgid "Delete {}?"
+msgstr ""
+
+msgid "Rename {}"
+msgstr ""
+
+msgid "Those are in different accounts. Move each account's photos by themselves."
+msgstr ""
+
+msgid "Move {} to…"
+msgstr ""
+
+msgid "This PC keeps deleted files in its trash. You can undo this."
+msgstr ""
+
+msgid "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this."
+msgstr ""
+
+msgid "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
+msgstr ""
+
+msgid "The moving part of this photo isn't there any more"
+msgstr ""
+
+msgid "That can't be saved just now. Try again in a moment."
+msgstr ""
+
+msgid "The copy isn't HDR any more; the original still is."
+msgstr ""
+
+msgid "Private"
+msgstr ""
+
+msgid "On the map"
+msgstr ""
+
+msgid "this person"
+msgstr ""
+
+msgid "LOOKING FOR PEOPLE AND PETS, {} PHOTO TO GO"
+msgid_plural "LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "WAITING UNTIL THIS PC IS PLUGGED IN"
+msgstr ""
+
+msgid "{} PERSON"
+msgid_plural "{} PEOPLE"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} PET"
+msgid_plural "{} PETS"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Another name"
+msgstr ""
+
+msgid "Who is this?"
+msgstr ""
+
+msgid "If it's someone with a name already, pick them: their photos go together."
+msgstr ""
+
+msgid "People is off. Every face and name is forgotten"
+msgstr ""
+
+msgid "Some of it couldn't be removed: {}"
+msgstr ""
+
+msgid "Added to your favourites"
+msgstr ""
+
+msgid "{} added to your favourites"
+msgstr ""
+
+msgid "Not a favourite any more"
+msgstr ""
+
+msgid "{} taken out of your favourites"
+msgstr ""
+
+msgid "Already in “{}”"
+msgstr ""
+
+msgid "{} added to “{}”"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+msgid "{} deleted"
+msgstr ""
+
+msgid "Renamed"
+msgstr ""
+
+msgid "Moved"
+msgstr ""
+
+msgid "Saved as {}"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "{} moved"
+msgstr ""
+
+msgid ". Not all of them: {}"
+msgstr ""
+
+msgid "It's back as it was"
+msgstr ""
+
+msgid "{} are back where they were"
+msgstr ""
+
+msgid "{} couldn't be put back: {}"
+msgstr ""
+
+msgid "{n} year ago"
+msgid_plural "{n} years ago"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "ON THIS DAY"
+msgstr ""
+
+msgid "AROUND THIS DAY"
+msgstr ""
+
+msgid "Photos"
+msgstr ""
+
+msgid "Photos and videos"
+msgstr ""
+
+msgid "Photos only"
+msgstr ""
+
+msgid "Videos only"
+msgstr ""
+
+msgid "{} and up"
+msgstr ""
+
+msgid "Every account and folder"
+msgstr ""
+
+msgid "Find duplicates…"
+msgstr ""
+
+msgid "{} THIS MONTH"
+msgstr ""
+
+msgid "{} FOUND"
+msgstr ""
+
+msgid "Where are your photos?"
+msgstr ""
+
+msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
+msgstr ""
+
+msgid "Looking for your photos…"
+msgstr ""
+
+msgid "They appear here as they're found."
+msgstr ""
+
+msgid "Nothing found for “{}”"
+msgstr ""
+
+msgid "Try a place, part of a file or folder name, a month, a year or a camera."
+msgstr ""
+
+msgid "Nothing matches the filter"
+msgstr ""
+
+msgid "Change the filter, or press ✕ beside it."
+msgstr ""
+
+msgid "No favourites yet"
+msgstr ""
+
+msgid "Press F on a photo you love, or click its heart. They're kept together here."
+msgstr ""
+
+msgid "No photos here"
+msgstr ""
+
+msgid "The photos of this person aren't in the accounts and folders shown now."
+msgstr ""
+
+msgid "Nothing in the private place"
+msgstr ""
+
+msgid "Right-click a photo and choose “Hide in the private place”."
+msgstr ""
+
+msgid "This album is empty"
+msgstr ""
+
+msgid "In Moments, pick photos and click “Album” in the bar that comes up."
+msgstr ""
+
+msgid "No photos found"
+msgstr ""
+
+msgid "Photos and videos in the accounts and folders you chose in Options show here."
+msgstr ""
+
+msgid "The file isn't there any more."
+msgstr ""
+
+msgid "This PC doesn't allow changing it."
+msgstr ""
+
+msgid "The drive is full."
+msgstr ""
+
+msgid "The photo was changed again since then, so it was left as it is."
+msgstr ""
+
+msgid "The library doesn't have it."
+msgstr ""
+
+msgid "The library doesn't have this photo yet."
+msgstr ""
+
+msgid "The original couldn't be kept."
+msgstr ""
+
+msgid "Photos doesn't have the original of this photo."
+msgstr ""
+
+msgid "not there yet"
+msgstr ""
+
+msgid "not there"
+msgstr ""
+
+msgid "This photo can't be read, so it can't be edited."
+msgstr ""
+
+msgid "The files couldn't be prepared: {}"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr ""
+
+msgid "Original"
+msgstr ""
+
+msgid "Vivid"
+msgstr ""
+
+msgid "Warm"
+msgstr ""
+
+msgid "Cool"
+msgstr ""
+
+msgid "Fade"
+msgstr ""
+
+msgid "Film"
+msgstr ""
+
+msgid "Mono"
+msgstr ""
+
+msgid "Noir"
+msgstr ""
+
+msgid "Sepia"
+msgstr ""
+
+msgid "Exposure"
+msgstr ""
+
+msgid "Contrast"
+msgstr ""
+
+msgid "Highlights"
+msgstr ""
+
+msgid "Shadows"
+msgstr ""
+
+msgid "Warmth"
+msgstr ""
+
+msgid "Tint"
+msgstr ""
+
+msgid "Saturation"
+msgstr ""
+
+msgid "Sharpness"
+msgstr ""
+
+msgid "Vignette"
+msgstr ""
+
+msgid "{} filter"
+msgstr ""
+
+msgid "{} filter {}%"
+msgstr ""
+
+msgid "{n} drawing"
+msgid_plural "{n} drawings"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Mirrored"
+msgstr ""
+
+msgid "Turned {}°"
+msgstr ""
+
+msgid "Straightened {}°"
+msgstr ""
+
+msgid "Cropped"
+msgstr ""
+
+msgid "The face files can't be used: {}"
+msgstr ""
+
+msgid "The files couldn't be saved: {}"
+msgstr ""
+
+msgid "Photos is set to stay offline, and {} needs some files once. Turn that off in Options for a minute, then try again."
+msgstr ""
+
+msgid "The download didn't work. Check the connection and try again."
+msgstr ""
+
+msgid "The download stopped halfway. Try again."
+msgstr ""
+
+msgid "What was downloaded isn't what it should be, so it wasn't used."
+msgstr ""
+
+msgid "This video can't be played yet: your system is missing mpv, a free player."
+msgstr ""
+
+msgid "The files for cats and dogs can't be used: {}"
+msgstr ""
+
+msgid "This photo's notes can't be changed safely."
+msgstr ""
+
+msgid "This photo can't be read."
+msgstr ""
+
+msgid "The file isn't there. The drive it's on may not be connected."
+msgstr ""
+
+msgid "This photo can't be shown yet: your system is missing the part that opens this kind."
+msgstr ""
+
+msgid "This photo can't be read. The file may be damaged, or not all of it is here yet."
+msgstr ""
+
+msgid "it can't be read"
+msgstr ""
+
+msgid "A newer DriveDeck Photos made your albums. Update Photos to open them."
+msgstr ""
+
+msgid "HEIC photos need one more thing"
+msgstr ""
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr ""
+
+msgid "AVIF photos need one more thing"
+msgstr ""
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr ""
+
+msgid "Videos need one more thing"
+msgstr ""
+
+msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
+msgstr ""
+
+msgid "In your system's software app, install mpv. Then open Photos again."
+msgstr ""
+
+msgid "In your system's software app, install libheif and libde265. Then open Photos again."
+msgstr ""
+
+msgid "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
+msgstr ""
+
+msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
+msgstr ""
+
+msgid "The moving part of this photo can't be played"
+msgstr ""
+
+msgid "This video can't be played. It may be damaged."
+msgstr ""
+
+msgid "This video can't be shown on this screen."
+msgstr ""
+
+msgid "Only what's in one of your OneDrive accounts can be shared with a link."
+msgstr ""
+
+msgid "OneDrive can't use that file's name."
+msgstr ""
+
+msgid "That's the whole account. Share a folder inside it instead."
+msgstr ""
+
+msgid "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it."
+msgstr ""
+
+msgid "Anyone who has the link can see {}. They can't change it."
+msgstr ""
+
+msgid "People in your organization who have the link can see everything in {}, also what's added to it later. They can't change it."
+msgstr ""
+
+msgid "People in your organization who have the link can see {}. They can't change it."
+msgstr ""
+
+msgid "Anyone who has the link, or only people in your organization for a work or school account, can see everything in {}, also what's added to it later. They can't change it."
+msgstr ""
+
+msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
+msgstr ""
+
+msgid "Photos can hold where they were taken. That goes along."
+msgstr ""
+
+msgid "It holds the place where it was taken. That goes along."
+msgstr ""
+
+msgid "{n} of them holds the place where it was taken. That goes along."
+msgid_plural "{n} of them hold the place where they were taken. That goes along."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
+msgstr ""
+
+msgid "No link for “{}”: {}"
+msgstr ""
+
+msgid "Anyone with it can look, not change anything."
+msgstr ""
+
+msgid "Anyone with them can look, not change anything."
+msgstr ""
+
+msgid "People in your organization with it can look, not change anything."
+msgstr ""
+
+msgid "People in your organization with them can look, not change anything."
+msgstr ""
+
+msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
+msgstr ""
+
+msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
+msgstr ""
+
+msgid "It isn't a file."
+msgstr ""
+
+msgid "The file changed while it was being moved."
+msgstr ""
+
+msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
+msgstr ""
+
+msgid "A name can't start or end with a space or a dot."
+msgstr ""
+
+msgid "That name is too long."
+msgstr ""
+
+msgid "OneDrive keeps that name for itself."
+msgstr ""
+
+msgid "That isn't in the synced folder."
+msgstr ""
+
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr ""
+
+msgid "There's already a file with that name in this folder."
+msgstr ""
+
+msgid "The file changed meanwhile. Try again."
+msgstr ""
+
+msgid "This service can't do that."
+msgstr ""
+
+msgid "Personal"
+msgstr ""
+
+msgid "Work or school"
+msgstr ""
+
+msgid "Pick a folder with photos in it."
+msgstr ""
+
+msgid "That folder's name can't be read."
+msgstr ""
+
+msgid "That folder is in Photos already, in {}."
+msgstr ""
+
+msgid "Photos doesn't show that folder, so there's nothing to leave out."
+msgstr ""
+
+msgid "The folder {} isn't there. Is its drive connected?"
+msgstr ""
+
+msgid "Photos is set to stay offline."
+msgstr ""
+
+msgid "This copy of Photos is updated by where it came from."
+msgstr ""
+
+msgid "There's no newer version just now."
+msgstr ""
+
+msgid "It's being updated already."
+msgstr ""
+
+msgid "This version has no file for this PC."
+msgstr ""
+
+msgid "It couldn't be saved: {}"
+msgstr ""
+
+msgid "The system couldn't install it. The download page has it too."
+msgstr ""
+
+msgid "The new version doesn't start on this PC, so this one stays."
+msgstr ""
+
+msgid "January"
+msgstr ""
+
+msgid "February"
+msgstr ""
+
+msgid "March"
+msgstr ""
+
+msgid "April"
+msgstr ""
+
+msgid "May"
+msgstr ""
+
+msgid "June"
+msgstr ""
+
+msgid "July"
+msgstr ""
+
+msgid "August"
+msgstr ""
+
+msgid "September"
+msgstr ""
+
+msgid "October"
+msgstr ""
+
+msgid "November"
+msgstr ""
+
+msgid "December"
+msgstr ""
+
+msgid "Jan"
+msgstr ""
+
+msgid "Feb"
+msgstr ""
+
+msgid "Mar"
+msgstr ""
+
+msgid "Apr"
+msgstr ""
+
+msgid "May."
+msgstr ""
+
+msgid "Jun"
+msgstr ""
+
+msgid "Jul"
+msgstr ""
+
+msgid "Aug"
+msgstr ""
+
+msgid "Sep"
+msgstr ""
+
+msgid "Oct"
+msgstr ""
+
+msgid "Nov"
+msgstr ""
+
+msgid "Dec"
+msgstr ""
+
+msgid "Mon"
+msgstr ""
+
+msgid "Tue"
+msgstr ""
+
+msgid "Wed"
+msgstr ""
+
+msgid "Thu"
+msgstr ""
+
+msgid "Fri"
+msgstr ""
+
+msgid "Sat"
+msgstr ""
+
+msgid "Sun"
+msgstr ""
+
+msgid "Monday"
+msgstr ""
+
+msgid "Tuesday"
+msgstr ""
+
+msgid "Wednesday"
+msgstr ""
+
+msgid "Thursday"
+msgstr ""
+
+msgid "Friday"
+msgstr ""
+
+msgid "Saturday"
+msgstr ""
+
+msgid "Sunday"
+msgstr ""
+
+msgid "{month} {y}"
+msgstr ""
+
+msgid "{m} {y}"
+msgstr ""
+
+msgid "{d} {m}"
+msgstr ""
+
+msgid "{d} {m} {y}"
+msgstr ""
+
+msgid "{weekday} {date}"
+msgstr ""
+
+msgid "video videos (all the words someone may type to find videos)"
+msgstr ""
+
+msgid "photo photos picture pictures (all the words someone may type to find photos)"
+msgstr ""
+
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] ""
+msgstr[1] ""

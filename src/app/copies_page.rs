@@ -3,6 +3,7 @@
 
 //! The Duplicates page: starts the looking, shows what it found, and asks before anything goes.
 
+use drivedeck_core::tr;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -94,7 +95,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
             let Some(g) = at.map(|l| l.0) else { return };
             let key = s.copies.groups[g].key;
             if quick(|l| l.set_no_copy(&key)).is_none() {
-                ui.set_note("That couldn't be saved".into());
+                ui.set_note(tr!("That couldn't be saved").into());
                 ui.set_note_undo(false);
                 return;
             }
@@ -145,7 +146,7 @@ fn start(s: &mut State, ui: &PhotosWindow) {
     }
     s.copies.running = true;
     let c = ui.global::<C>();
-    c.set_line("Looking through your photos…".into());
+    c.set_line(tr!("Looking through your photos…").into());
     c.set_done(0.0);
     let shown: HashSet<i64> = s.all.iter().map(|i| i.id).collect();
     let roots = s.roots.clone();
@@ -215,9 +216,9 @@ fn compare(
                     c.set_done(g.done as f32 / g.of.max(1) as f32);
                     c.set_line(
                         if g.pictures {
-                            format!("Comparing what they look like… {} of {}", g.done, g.of)
+                            tr!("Comparing what they look like… {} of {}", g.done, g.of)
                         } else {
-                            "Comparing files of the same size…".to_string()
+                            tr!("Comparing files of the same size…")
                         }
                         .into(),
                     );
@@ -267,9 +268,9 @@ fn found_them(s: &mut State, ui: &PhotosWindow, found: Result<(Vec<Group>, usize
                 let n = s.copies.groups.iter().filter(|g| !g.alike).count();
                 ui.set_note(
                     match n {
-                        0 => "No duplicates found".to_string(),
-                        1 => "1 photo is here more than once".to_string(),
-                        n => format!("{n} photos are here more than once"),
+                        0 => tr!("No duplicates found"),
+                        n => tr!("{n} photo is here more than once"
+                            | "{n} photos are here more than once" % n),
                     }
                     .into(),
                 );
@@ -277,7 +278,7 @@ fn found_them(s: &mut State, ui: &PhotosWindow, found: Result<(Vec<Group>, usize
             }
         }
         Err(e) => {
-            ui.set_note(format!("Looking for duplicates stopped: {e}").into());
+            ui.set_note(tr!("Looking for duplicates stopped: {}", e).into());
             ui.set_note_undo(false);
         }
     }
@@ -377,13 +378,14 @@ fn list(s: &mut State, ui: &PhotosWindow) {
             .map(|o| twin(s, o, all.get(&o.id).copied()))
             .collect();
         let videos = g.items.iter().all(|o| o.video);
-        let mut title = format!(
-            "{} {}",
-            g.items.len(),
-            if videos { "VIDEOS" } else { "PHOTOS" }
-        );
+        let how_many = g.items.len() as u64;
+        let mut title = if videos {
+            words::counted(0, how_many)
+        } else {
+            words::counted(how_many, 0)
+        };
         if !alike {
-            title = format!("{title} · {} EACH", how_big(g.items[0].size));
+            title = tr!("{} · {} EACH", title, how_big(g.items[0].size));
         }
         let twins = Rc::new(VecModel::from(twins));
         rows.push(Lot {
@@ -431,7 +433,7 @@ fn twin(s: &State, o: &One, item: Option<&Item>) -> Twin {
             size = format!("{} × {} · {size}", o.across.0, o.across.1);
         }
         about.push(size);
-        about.push(local_time(i.when).format("%-d %b %Y").to_string());
+        about.push(words::date(&local_time(i.when)));
     }
     Twin {
         id: o.id as i32,
@@ -465,7 +467,7 @@ fn tick(s: &mut State, ui: &PhotosWindow, id: i64) {
     let Some(g) = group_of(s, id) else { return };
     let others = g.items.iter().filter(|o| o.id != id);
     if on && others.clone().all(|o| s.copies.ticked.contains(&o.id)) {
-        ui.set_note("One of them has to stay. Untick another one first".into());
+        ui.set_note(tr!("One of them has to stay. Untick another one first").into());
         ui.set_note_undo(false);
         return;
     }
@@ -492,11 +494,11 @@ fn ask_delete(s: &mut State, ui: &PhotosWindow) {
     }
     let these = those(&s.all, &ids);
     let mut text = where_deleted_go(&these, &s.roots);
-    text.push_str(" One of each stays.");
+    text.push_str(&tr!(" One of each stays."));
     ui.set_ask_title(
         match ids.len() {
-            1 => "Delete this duplicate?".to_string(),
-            n => format!("Delete these {n} duplicates?"),
+            1 => tr!("Delete this duplicate?"),
+            n => tr!("Delete this {n} duplicate?" | "Delete these {n} duplicates?" % n),
         }
         .into(),
     );

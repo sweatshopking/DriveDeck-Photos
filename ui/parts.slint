@@ -153,13 +153,13 @@ export component ZoomBar inherits Frost {
     callback less(); callback more(); callback reset();
     width: 142px; height: 38px;
     l := TouchArea { x: 0; width: 38px; mouse-cursor: pointer; clicked => { root.less(); }
-        accessible-role: button; accessible-label: "Zoom out"; accessible-action-default => { root.less(); }
+        accessible-role: button; accessible-label: @tr("Zoom out"); accessible-action-default => { root.less(); }
         Text { width: 100%; height: 100%; text: "−"; font-size: 19px; color: l.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
     m := TouchArea { x: 38px; width: 66px; mouse-cursor: pointer; clicked => { root.reset(); }
-        accessible-role: button; accessible-label: "Zoom " + root.amount + ", back to the usual size"; accessible-action-default => { root.reset(); }
+        accessible-role: button; accessible-label: @tr("Zoom {}, back to the usual size", root.amount); accessible-action-default => { root.reset(); }
         Mono { width: 100%; height: 100%; text: root.amount; color: m.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
     p := TouchArea { x: 104px; width: 38px; mouse-cursor: pointer; clicked => { root.more(); }
-        accessible-role: button; accessible-label: "Zoom in"; accessible-action-default => { root.more(); }
+        accessible-role: button; accessible-label: @tr("Zoom in"); accessible-action-default => { root.more(); }
         Text { width: 100%; height: 100%; text: "+"; font-size: 19px; color: p.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
 }
 

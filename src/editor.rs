@@ -4,6 +4,7 @@
 //! The editor's screen: what's being done to the open photo, every step of it, and the preview,
 //! drawn on a thread of its own from a copy that's as big as the window needs.
 
+use drivedeck_core::tr;
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -267,7 +268,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
                 img
             };
             let tile = small.resize_to_fill(180, 180, image::imageops::FilterType::Triangle);
-            let tiles: Vec<(&str, SharedPixelBuffer<Rgba8Pixel>)> = Filter::ALL
+            let tiles: Vec<(String, SharedPixelBuffer<Rgba8Pixel>)> = Filter::ALL
                 .iter()
                 .map(|f| {
                     let e = Edit {
@@ -290,7 +291,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             let g = ui.global::<E>();
             g.set_ready(true);
             let Some((photo, size, tiles)) = read else {
-                g.set_problem("This photo can't be read, so it can't be edited.".into());
+                g.set_problem(tr!("This photo can't be read, so it can't be edited.").into());
                 return;
             };
             g.set_filters(ModelRc::new(VecModel::from(

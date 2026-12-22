@@ -6,6 +6,7 @@
 //! commands were tried on fresh systems (Debian 12 and 13, Ubuntu 22.04 and 24.04, Fedora 43);
 //! openSUSE's is the one its users settled on.
 
+use drivedeck_core::tr;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -59,7 +60,7 @@ fn opens(sample: &[u8]) -> bool {
 
 /// What to say about it, and the command that fixes it ("" when there's none to give).
 pub struct Help {
-    pub title: &'static str,
+    pub title: String,
     pub text: String,
     pub command: String,
 }
@@ -74,30 +75,38 @@ pub fn help(kind: Kind) -> Help {
     let command = command(&os, kind, fixed, split);
     let (title, what) = match kind {
         Kind::Heic => (
-            "HEIC photos need one more thing",
-            "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add.",
+            tr!("HEIC photos need one more thing"),
+            tr!(
+                "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+            ),
         ),
         Kind::Avif => (
-            "AVIF photos need one more thing",
-            "Your system doesn't have the part that opens these photos yet. It's free to add.",
+            tr!("AVIF photos need one more thing"),
+            tr!("Your system doesn't have the part that opens these photos yet. It's free to add."),
         ),
         Kind::Video => (
-            "Videos need one more thing",
-            "Photos plays videos with mpv, a free player that isn't on your system yet.",
+            tr!("Videos need one more thing"),
+            tr!("Photos plays videos with mpv, a free player that isn't on your system yet."),
         ),
     };
     let how = match (command.is_empty(), fixed, kind) {
         (true, _, Kind::Video) => {
-            "In your system's software app, install mpv. Then open Photos again."
+            tr!("In your system's software app, install mpv. Then open Photos again.")
         }
         (true, ..) => {
-            "In your system's software app, install libheif and libde265. Then open Photos again."
+            tr!(
+                "In your system's software app, install libheif and libde265. Then open Photos again."
+            )
         }
         (false, true, _) => {
-            "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
+            tr!(
+                "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
+            )
         }
         _ => {
-            "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
+            tr!(
+                "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
+            )
         }
     };
     Help {
@@ -140,11 +149,14 @@ fn command(os_release: &str, kind: Kind, fixed: bool, split: bool) -> String {
         let get = if fixed { "rpm-ostree" } else { "sudo dnf" };
         let more = "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm";
         return match kind {
-            Kind::Video => format!("{get} install mpv-libs"),
-            Kind::Avif => format!("{get} install libheif"),
+            Kind::Video => format!("{} install mpv-libs", get),
+            Kind::Avif => format!("{} install libheif", get),
             // (its extra packages only count after a restart there: two steps can't be one line)
             Kind::Heic if fixed => String::new(),
-            Kind::Heic => format!("{get} install {more} && {get} install libheif-freeworld"),
+            Kind::Heic => format!(
+                "{} install {} && {} install libheif-freeworld",
+                get, more, get
+            ),
         };
     }
     if is(&["opensuse", "suse"]) {

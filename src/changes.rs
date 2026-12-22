@@ -5,6 +5,7 @@
 //! what's needed to take each change back. The disk is always right: if the library couldn't be
 //! told, the next scan sees it.
 
+use drivedeck_core::tr;
 use std::path::PathBuf;
 
 use sha2::{Digest, Sha256};
@@ -103,9 +104,9 @@ pub type Outcome = (Change, Option<String>);
 
 fn first(problem: &mut Option<String>, e: std::io::Error) {
     problem.get_or_insert_with(|| match e.kind() {
-        std::io::ErrorKind::NotFound => "The file isn't there any more.".into(),
-        std::io::ErrorKind::PermissionDenied => "This PC doesn't allow changing it.".into(),
-        std::io::ErrorKind::StorageFull => "The drive is full.".into(),
+        std::io::ErrorKind::NotFound => tr!("The file isn't there any more."),
+        std::io::ErrorKind::PermissionDenied => tr!("This PC doesn't allow changing it."),
+        std::io::ErrorKind::StorageFull => tr!("The drive is full."),
         _ => e.to_string(),
     });
 }
@@ -200,9 +201,9 @@ fn same(t: &Target, wrote: &[u8; 32]) -> std::io::Result<()> {
     if now == *wrote {
         return Ok(());
     }
-    Err(std::io::Error::other(
-        "The photo was changed again since then, so it was left as it is.",
-    ))
+    Err(std::io::Error::other(tr!(
+        "The photo was changed again since then, so it was left as it is."
+    )))
 }
 
 /// Puts a kept file's content in a photo's place, and reads it into the library. Its number there.
@@ -213,7 +214,7 @@ fn put_content(lib: &Library, t: &Target, from: &std::path::Path) -> std::io::Re
     lib.id_of(&t.account, &t.path)
         .ok()
         .flatten()
-        .ok_or_else(|| std::io::Error::other("The library doesn't have it."))
+        .ok_or_else(|| std::io::Error::other(tr!("The library doesn't have it.")))
 }
 
 /// An edited photo in the original's place. What was there is kept in `kept` first, checked, and
@@ -222,7 +223,7 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
     let file = target.root.join(&target.path);
     let id = match lib.id_of(&target.account, &target.path) {
         Ok(Some(id)) => id,
-        Ok(None) => return nothing("The library doesn't have this photo yet."),
+        Ok(None) => return nothing(tr!("The library doesn't have this photo yet.")),
         Err(e) => return nothing(e),
     };
     let original = match lib.original(id) {
@@ -252,7 +253,7 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
             }
         };
         if std::fs::read(&was)? != now {
-            return Err(std::io::Error::other("The original couldn't be kept."));
+            return Err(std::io::Error::other(tr!("The original couldn't be kept.")));
         }
         if first_time {
             lib.set_original(id, was.to_str())
@@ -282,7 +283,7 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
 pub fn to_original(lib: &Library, target: Target, kept: &std::path::Path) -> Outcome {
     let id = lib.id_of(&target.account, &target.path).ok().flatten();
     let Some((id, original)) = id.and_then(|id| Some((id, lib.original(id).ok()??))) else {
-        return nothing("Photos doesn't have the original of this photo.");
+        return nothing(tr!("Photos doesn't have the original of this photo."));
     };
     match std::fs::read(&original) {
         Ok(bytes) => {

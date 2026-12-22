@@ -19,7 +19,7 @@ export component Stars inherits HorizontalLayout {
     property <int> under;       // the one the mouse is on
     alignment: start;
     for i in [1, 2, 3, 4, 5]: Rectangle { width: 28px; height: 26px;
-        accessible-role: button; accessible-label: i == 1 ? "1 star" : i + " stars"; accessible-checkable: true; accessible-checked: K.stars == i;
+        accessible-role: button; accessible-label: @tr("{n} star" | "{n} stars" % i); accessible-checkable: true; accessible-checked: K.stars == i;
         accessible-action-default => { K.set-stars(root.photo, i == K.stars ? 0 : i); }
         Icon { x: 0; y: 2px; width: 22px; height: 22px; property <bool> lit: i <= (root.under > 0 ? root.under : K.stars);
             source: self.lit ? @image-url("icons/star-full.svg") : @image-url("icons/star.svg"); tone: self.lit ? T.accent : T.faint; }
@@ -35,10 +35,10 @@ export component Tags inherits VerticalLayout {
             tag-ta := TouchArea { mouse-cursor: pointer; clicked => { K.find-tag(t); } }
             HorizontalLayout { padding-left: 12px; padding-right: 4px; spacing: 2px;
                 Text { text: t; font-size: 13px; color: T.ink; vertical-alignment: center; overflow: elide; max-width: 236px;
-                    accessible-role: button; accessible-label: "Find photos tagged " + t; accessible-action-default => { K.find-tag(t); } }
+                    accessible-role: button; accessible-label: @tr("Find photos tagged {}", t); accessible-action-default => { K.find-tag(t); } }
                 Rectangle { width: 22px;
-                    accessible-role: button; accessible-label: "Take away the tag " + t; accessible-action-default => { K.no-tag(root.photo, t); }
+                    accessible-role: button; accessible-label: @tr("Take away the tag {}", t); accessible-action-default => { K.no-tag(root.photo, t); }
                     Icon { x: 4px; y: 7px; width: 14px; height: 14px; source: @image-url("icons/close.svg"); tone: x-ta.has-hover ? T.ink : T.faint; }
                     x-ta := TouchArea { mouse-cursor: pointer; clicked => { K.no-tag(root.photo, t); } } } } } }
-    HorizontalLayout { alignment: start; Link { text: "Add a tag"; clicked => { K.ask-tag(root.photo); } } }
+    HorizontalLayout { alignment: start; Link { text: @tr("Add a tag"); clicked => { K.ask-tag(root.photo); } } }
 }

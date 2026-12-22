@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::together::{self, Stack};
+use drivedeck_core::tr;
 
 #[derive(Default)]
 pub(super) struct Stacks {
@@ -118,8 +119,8 @@ pub(super) fn tell(s: &State, ui: &PhotosWindow, id: i64) {
     ui.set_v_unfolded(k.is_some() && s.lot.is_some());
     ui.set_v_stack_text(
         match k {
-            Some(k) if k.raw => "RAW + JPEG".to_string(),
-            Some(k) => format!("{} shots", k.items.len()),
+            Some(k) if k.raw => tr!("RAW + JPEG"),
+            Some(k) => tr!("{n} shot" | "{n} shots" % k.items.len()),
             None => String::new(),
         }
         .into(),
@@ -197,7 +198,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
                 // this one stands for them
                 18 => {
                     if quick(|l| l.set_stacked(&ids, Some(id))).is_none() {
-                        return say(ui, "That couldn't be saved", false);
+                        return say(ui, &tr!("That couldn't be saved"), false);
                     }
                     for i in &ids {
                         s.stacks.tops.remove(i);
@@ -205,12 +206,12 @@ pub(super) fn connect(ui: &PhotosWindow) {
                     s.stacks.tops.insert(id);
                     known_changed();
                     again(s, ui);
-                    say(ui, "This one is shown for the stack now", false);
+                    say(ui, &tr!("This one is shown for the stack now"), false);
                 }
                 // they're photos of their own
                 19 => {
                     if quick(|l| l.set_stacked(&ids, None)).is_none() {
-                        return say(ui, "That couldn't be saved", false);
+                        return say(ui, &tr!("That couldn't be saved"), false);
                     }
                     s.stacks.apart.extend(&ids);
                     known_changed();
@@ -225,15 +226,15 @@ pub(super) fn connect(ui: &PhotosWindow) {
                         super::open(s, ui, i);
                     }
                     s.done.push(Change::Apart(ids));
-                    say(ui, "They're shown apart now", true);
+                    say(ui, &tr!("They're shown apart now"), true);
                 }
                 // the others can go
                 _ => {
                     let others: Vec<i64> = ids.into_iter().filter(|i| *i != id).collect();
                     ui.set_ask_title(
                         match others.len() {
-                            1 => "Delete the other one?".to_string(),
-                            n => format!("Keep this one and delete the other {n}?"),
+                            1 => tr!("Delete the other one?"),
+                            n => tr!("Keep this one and delete the other {}?", n),
                         }
                         .into(),
                     );

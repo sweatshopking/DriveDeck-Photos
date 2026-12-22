@@ -6,12 +6,15 @@
 //! them stays where it was (makers keep notes that point at places in there), the new lists go
 //! behind it, and the result is only used when all the rest still reads the same.
 
+use drivedeck_core::tr;
 use std::path::Path;
 
 use super::save::{EXIF, MPF, Tiff};
 
 const GPS: u16 = 0x8825;
-const NO: &str = "This photo's notes can't be changed safely.";
+fn no() -> String {
+    tr!("This photo's notes can't be changed safely.")
+}
 
 /// Can this kind of file hold it (as far as Photos writes it)?
 pub fn can(path: &Path) -> bool {
@@ -30,7 +33,7 @@ pub fn with_place(file: &[u8], at: Option<(f64, f64)>) -> Result<Vec<u8>, String
         None
     };
     new.filter(|n| only_that_changed(file, n, at))
-        .ok_or_else(|| NO.into())
+        .ok_or_else(no)
 }
 
 /// Reads both again, as any app would: the place is there, and everything else as it was.

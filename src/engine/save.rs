@@ -7,6 +7,7 @@
 //! What must not come along: the small preview cameras put inside a photo, and their private
 //! notes, which can hold one. They'd still show what was cropped out or painted over.
 
+use drivedeck_core::tr;
 use std::path::Path;
 
 use image::codecs::jpeg::JpegEncoder;
@@ -98,7 +99,8 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
             });
         }
     }
-    let (img, colours) = thumbs::decode_with_colours(path).ok_or("This photo can't be read.")?;
+    let (img, colours) =
+        thumbs::decode_with_colours(path).ok_or(tr!("This photo can't be read."))?;
     let clear = img.color().has_alpha();
     let img = smaller(edit.apply(img.into_rgba8()), how.long);
     let size = img.dimensions();

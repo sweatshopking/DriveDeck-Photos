@@ -36,13 +36,13 @@ export component PrivateAsk inherits Rectangle {
         border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
         TouchArea { }
         l := VerticalLayout { padding: 26px; spacing: 14px;
-            Text { text: H.asks == 1 ? "The private place" : H.there ? "A new password" : "A password for the private place"; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+            Text { text: H.asks == 1 ? @tr("The private place") : H.there ? @tr("A new password") : @tr("A password for the private place"); font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
             if H.asks == 2: Text { font-size: 14px; color: T.dim; wrap: word-wrap;
-                text: "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."; }
-            first := Secret { hint: H.asks == 1 ? "Password" : "New password"; accepted => { root.go(); } escaped => { root.closed(); } init => { self.take(); } }
-            again := Secret { visible: H.asks == 2; height: H.asks == 2 ? 42px : 0px; hint: "Once more"; accepted => { root.go(); } escaped => { root.closed(); } }
+                text: @tr("Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."); }
+            first := Secret { hint: H.asks == 1 ? @tr("Password") : @tr("New password"); accepted => { root.go(); } escaped => { root.closed(); } init => { self.take(); } }
+            again := Secret { visible: H.asks == 2; height: H.asks == 2 ? 42px : 0px; hint: @tr("Once more"); accepted => { root.go(); } escaped => { root.closed(); } }
             if H.error != "": Text { text: H.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
             HorizontalLayout { alignment: end; spacing: 10px;
-                PushButton { text: "Cancel"; clicked => { root.closed(); } }
-                PushButton { text: H.busy ? "One moment…" : H.asks == 1 ? "Open" : "Done"; main: true; enabled: !H.busy; clicked => { root.go(); } } } } }
+                PushButton { text: @tr("Cancel"); clicked => { root.closed(); } }
+                PushButton { text: H.busy ? @tr("One moment…") : H.asks == 1 ? @tr("Open") : @tr("Done"); main: true; enabled: !H.busy; clicked => { root.go(); } } } } }
 }

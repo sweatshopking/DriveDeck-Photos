@@ -36,26 +36,26 @@ export component SaveCopies inherits Rectangle {
         TouchArea { }
         l := VerticalLayout { padding: 26px; spacing: 16px;
             Text { text: W.title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
-            Choice { title: "Size"; names: ["As it is", "Large", "Medium", "Small"]; at: W.size; picked(i) => { W.size = i; } }
-            Text { text: W.size == 0 ? "Every pixel." : W.size == 1 ? "3840 pixels long. Sharp on a 4K screen." : W.size == 2 ? "2048 pixels long. Good for sending." : "1280 pixels long. For the web, or a slow connection."; font-size: 13px; color: T.dim; }
-            Choice { title: "Format"; names: ["JPEG", "PNG"]; at: W.png ? 1 : 0; picked(i) => { W.png = i == 1; } }
-            Text { text: W.png ? "Nothing is lost, but the files are much bigger." : "Opens everywhere. Keeps HDR when the photo has it."; font-size: 13px; color: T.dim; }
+            Choice { title: @tr("Size"); names: [@tr("As it is"), @tr("Large"), @tr("Medium"), @tr("Small")]; at: W.size; picked(i) => { W.size = i; } }
+            Text { text: W.size == 0 ? @tr("Every pixel.") : W.size == 1 ? @tr("3840 pixels long. Sharp on a 4K screen.") : W.size == 2 ? @tr("2048 pixels long. Good for sending.") : @tr("1280 pixels long. For the web, or a slow connection."); font-size: 13px; color: T.dim; }
+            Choice { title: @tr("Format"); names: ["JPEG", "PNG"]; at: W.png ? 1 : 0; picked(i) => { W.png = i == 1; } }
+            Text { text: W.png ? @tr("Nothing is lost, but the files are much bigger.") : @tr("Opens everywhere. Keeps HDR when the photo has it."); font-size: 13px; color: T.dim; }
             VerticalLayout {
-                OptionLine { name: "Say where it was taken"; detail: "Off: the copy has no location in it"; on: W.place; used => { W.place = !W.place; } }
-                OptionLine { name: "Save in “" + W.folder + "”"; action: "Change…"; used => { W.pick(); } } }
+                OptionLine { name: @tr("Say where it was taken"); detail: @tr("Off: the copy has no location in it"); on: W.place; used => { W.place = !W.place; } }
+                OptionLine { name: @tr("Save in “{}”", W.folder); action: @tr("Change…"); used => { W.pick(); } } }
             if W.error != "": Text { text: W.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
             HorizontalLayout { alignment: end; spacing: 10px;
-                PushButton { text: "Cancel"; clicked => { root.closed(); } }
-                PushButton { text: "Save"; main: true; clicked => { W.save(); } } } } }
+                PushButton { text: @tr("Cancel"); clicked => { root.closed(); } }
+                PushButton { text: @tr("Save"); main: true; clicked => { W.save(); } } } } }
 }
 
 // how far it is
 export component Saving inherits Rectangle {
     width: 250px; height: 44px; border-radius: 12px; background: #1b1e23f2; border-width: 1px; border-color: #ffffff24;
-    Text { x: 16px; y: 9px; text: "Saving copies"; font-size: 13px; color: T.ink; }
+    Text { x: 16px; y: 9px; text: @tr("Saving copies"); font-size: 13px; color: T.ink; }
     Rectangle { x: 16px; y: 32px; width: 160px; height: 3px; border-radius: 1.5px; background: #ffffff1f;
         Rectangle { x: 0; width: parent.width * clamp(W.done, 0, 1); height: 3px; border-radius: 1.5px; background: T.accent; } }
-    Text { x: 192px; height: 100%; vertical-alignment: center; text: "Stop"; font-size: 13px; font-weight: 600; color: ta.has-hover ? T.ink : T.accent;
-        accessible-role: button; accessible-label: "Stop"; accessible-action-default => { W.stop(); }
+    Text { x: 192px; height: 100%; vertical-alignment: center; text: @tr("Stop"); font-size: 13px; font-weight: 600; color: ta.has-hover ? T.ink : T.accent;
+        accessible-role: button; accessible-label: @tr("Stop"); accessible-action-default => { W.stop(); }
         ta := TouchArea { mouse-cursor: pointer; clicked => { W.stop(); } } }
 }

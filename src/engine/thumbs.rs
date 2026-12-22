@@ -4,6 +4,7 @@
 //! Thumbnails in the desktop's shared cache (~/.cache/thumbnails, the freedesktop standard), so
 //! the file manager and Photos make each one once. Written by Fotema's thumbnailify.
 
+use drivedeck_core::tr;
 use std::path::{Path, PathBuf};
 use std::sync::{Condvar, Mutex};
 
@@ -105,13 +106,13 @@ pub fn full_png(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
 }
 
 /// Why a photo can't be shown, in plain words.
-pub fn why_not(path: &Path) -> &'static str {
+pub fn why_not(path: &Path) -> String {
     if !path.exists() {
-        "The file isn't there. The drive it's on may not be connected."
+        tr!("The file isn't there. The drive it's on may not be connected.")
     } else if crate::need::kind(path).is_some_and(|k| !crate::need::works(k)) {
-        "This photo can't be shown yet: your system is missing the part that opens this kind."
+        tr!("This photo can't be shown yet: your system is missing the part that opens this kind.")
     } else {
-        "This photo can't be read. The file may be damaged, or not all of it is here yet."
+        tr!("This photo can't be read. The file may be damaged, or not all of it is here yet.")
     }
 }
 

@@ -7,6 +7,7 @@
 
 use super::*;
 use crate::private::{Kept, LEAST};
+use drivedeck_core::tr;
 
 #[derive(Default)]
 pub(super) struct Private {
@@ -77,11 +78,14 @@ fn put(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>) {
         s,
         ui,
         |done| match (done, on, n) {
-            (0, ..) => "That didn't work: a photo that's new has to be read first".into(),
-            (_, true, 1) => "Hidden. It's in the private place, on the Albums page".into(),
-            (_, true, n) => format!("{n} hidden. They're in the private place, on the Albums page"),
-            (_, false, 1) => "It's with your other photos again".into(),
-            (_, false, n) => format!("{n} are with your other photos again"),
+            (0, ..) => tr!("That didn't work: a photo that's new has to be read first"),
+            (_, true, 1) => tr!("Hidden. It's in the private place, on the Albums page"),
+            (_, true, n) => tr!(
+                "{} hidden. They're in the private place, on the Albums page",
+                n
+            ),
+            (_, false, 1) => tr!("It's with your other photos again"),
+            (_, false, n) => tr!("{} are with your other photos again", n),
         },
         |l| Ok(Change::Private(l.set_private(&all, on)?, on)),
     );
@@ -98,10 +102,10 @@ fn typed(s: &mut State, ui: &PhotosWindow, first: String, again: String) {
         return;
     }
     if new && first.chars().count() < LEAST {
-        return g.set_error("At least 4 characters".into());
+        return g.set_error(tr!("At least 4 characters").into());
     }
     if new && first != again {
-        return g.set_error("The two aren't the same".into());
+        return g.set_error(tr!("The two aren't the same").into());
     }
     // (a new one over an old one: only from inside)
     let kept = quick(|l| l.password()).flatten();
@@ -128,8 +132,8 @@ fn typed(s: &mut State, ui: &PhotosWindow, first: String, again: String) {
                 let g = ui.global::<H>();
                 g.set_busy(false);
                 match done {
-                    Err(e) => return g.set_error(format!("That didn't work: {e}").into()),
-                    Ok(false) => return g.set_error("That's not it".into()),
+                    Err(e) => return g.set_error(tr!("That didn't work: {}", e).into()),
+                    Ok(false) => return g.set_error(tr!("That's not it").into()),
                     Ok(true) => {}
                 }
                 // (closed while it was looked at: it stays closed)
@@ -142,7 +146,7 @@ fn typed(s: &mut State, ui: &PhotosWindow, first: String, again: String) {
                 if !waiting.is_empty() {
                     put(s, ui, waiting);
                 } else if s.private.open {
-                    ui.set_note("The password is changed".into());
+                    ui.set_note(tr!("The password is changed").into());
                     ui.set_note_undo(false);
                 } else {
                     s.private.opening = true;

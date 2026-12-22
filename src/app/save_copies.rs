@@ -6,6 +6,7 @@
 use super::*;
 use crate::engine::file_types::is_supported_video;
 use crate::engine::save::{How, finish_as};
+use drivedeck_core::tr;
 
 /// The longest side of each size offered; 0: as it is.
 const SIZES: [u32; 4] = [0, 3840, 2048, 1280];
@@ -29,8 +30,8 @@ pub(super) fn connect(ui: &PhotosWindow) {
             let w = ui.global::<W>();
             w.set_title(
                 match s.asked_for.len() {
-                    1 => "Save a copy".to_string(),
-                    n => format!("Save a copy of {}", grouped(n)),
+                    1 => tr!("Save a copy"),
+                    n => tr!("Save a copy of {}", words::photos(n)),
                 }
                 .into(),
             );
@@ -40,7 +41,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
     });
     w.on_pick(|| {
         std::thread::spawn(|| {
-            let picked = crate::desktop::pick_folder("Where to save copies");
+            let picked = crate::desktop::pick_folder(&tr!("Where to save copies"));
             let _ = slint::invoke_from_event_loop(move || {
                 with(|_, ui| {
                     let w = ui.global::<W>();
@@ -53,7 +54,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
                             w.set_error("".into());
                         }
                         Ok(None) => {}
-                        Err(e) => w.set_error(format!("The folder picker didn't open: {e}").into()),
+                        Err(e) => w.set_error(tr!("The folder picker didn't open: {}", e).into()),
                     }
                 });
             });
@@ -89,7 +90,7 @@ fn name_of(p: &std::path::Path) -> String {
 fn save(s: &mut State, ui: &PhotosWindow) {
     let w = ui.global::<W>();
     if w.get_done() >= 0.0 {
-        return w.set_error("The last copies are still being saved. One moment.".into());
+        return w.set_error(tr!("The last copies are still being saved. One moment.").into());
     }
     let mut st = crate::settings::load();
     st.copy_png = w.get_png();
@@ -129,9 +130,12 @@ fn save(s: &mut State, ui: &PhotosWindow) {
         }
         let folder = name_of(&to);
         let mut text = match made {
-            0 => "Nothing was saved".to_string(),
-            1 => format!("1 copy saved in “{folder}”"),
-            n => format!("{} copies saved in “{folder}”", grouped(n)),
+            0 => tr!("Nothing was saved"),
+            n => tr!(
+                "{} copy saved in “{}”" | "{} copies saved in “{}”" % n,
+                words::grouped(n),
+                folder
+            ),
         };
         if let Some(p) = problem {
             text = format!("{text}. {p}");
@@ -185,7 +189,7 @@ fn new_file(
             Err(e) => return Err(e.to_string()),
         }
     }
-    Err("There are too many files with that name.".into())
+    Err(tr!("There are too many files with that name."))
 }
 
 #[cfg(test)]

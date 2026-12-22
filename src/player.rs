@@ -5,6 +5,7 @@
 //! way. The graphics card draws it straight into the window's picture; where the window isn't
 //! drawn with OpenGL, it's drawn in memory.
 
+use drivedeck_core::tr;
 use std::cell::RefCell;
 use std::num::NonZeroU32;
 use std::path::PathBuf;
@@ -235,7 +236,7 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: 
         // (its size is rounded to whole dots: a hair of black at the bottom otherwise)
         ("keepaspect", "no"),
     ]) else {
-        g.set_problem(mpv::MISSING.into());
+        g.set_problem(mpv::missing().into());
         g.set_motion(false);
         ui.set_v_need(3);
         return;
@@ -335,7 +336,9 @@ fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64
                         Event::Failed => {
                             close(&ui);
                             crate::app::moved_through();
-                            ui.set_note("The moving part of this photo can't be played".into());
+                            ui.set_note(
+                                tr!("The moving part of this photo can't be played").into(),
+                            );
                             ui.set_note_undo(false);
                         }
                         Event::Size(w, h, turn) => {
@@ -369,7 +372,7 @@ fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64
                         ui.set_v_full_height(h as f32);
                     }
                     Event::Failed => {
-                        g.set_problem("This video can't be played. It may be damaged.".into());
+                        g.set_problem(tr!("This video can't be played. It may be damaged.").into());
                         g.set_playing(false);
                         awake(false);
                     }
@@ -443,7 +446,7 @@ fn draw_now(
         );
         if n.picture.is_none() {
             ui.global::<V>()
-                .set_problem("This video can't be shown on this screen.".into());
+                .set_problem(tr!("This video can't be shown on this screen.").into());
             return None;
         }
         n.mpv.play(&n.file);

@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::content::{self, News};
+use drivedeck_core::tr;
 
 #[derive(Default)]
 pub(super) struct Content {
@@ -79,10 +80,13 @@ fn told(s: &mut State, ui: &PhotosWindow, news: News) {
         return;
     }
     let line = match &news {
-        News::Fetching(far) => format!("Fetching what it needs, {:.0} % of 755 MB", far * 100.0),
-        News::ToGo(1) => "Looking at your photos, 1 to go".into(),
-        News::ToGo(n) => format!("Looking at your photos, {} to go", grouped(*n)),
-        News::Waiting => "Waiting till it's plugged in".into(),
+        News::Fetching(far) => tr!(
+            "Fetching what it needs, {} % of 755 MB",
+            format!("{:.0}", far * 100.0)
+        ),
+        News::ToGo(1) => tr!("Looking at your photos, 1 to go"),
+        News::ToGo(n) => tr!("Looking at your photos, {} to go", words::grouped(*n)),
+        News::Waiting => tr!("Waiting till it's plugged in"),
         News::Done => String::new(),
         News::Problem(e) => e.clone(),
     };

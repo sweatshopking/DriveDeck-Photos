@@ -21,10 +21,13 @@ where
     Tz::Offset: std::fmt::Display,
 {
     crate::places::plain(&format!(
-        "{path}\n{account}\n{camera}\n{places}\n{}\n{}{}",
+        "{path}\n{account}\n{camera}\n{places}\n{}\n{}{}\n{}\n{}",
         when.format("%A %-d %B %Y %Y-%m-%d"),
         if video { "video" } else { "photo picture" },
-        if hdr { " hdr" } else { "" }
+        if hdr { " hdr" } else { "" },
+        // (and in the language it's shown in)
+        crate::words::for_search(&when.clone()),
+        crate::words::kinds(video)
     ))
 }
 

@@ -36,7 +36,7 @@ export component MapPage inherits Rectangle {
         scroll-event(e) => { M.zoom(pow(1.2, e.delta-y / 60px), self.mouse-x, self.mouse-y); return accept; } }
     for s[i] in M.spots: Rectangle {
         x: s.x + M.dx - self.width / 2; y: s.y + M.dy - self.height / 2; width: 60px; height: 60px;
-        accessible-role: button; accessible-label: s.count == "" ? "1 photo" : s.count + " photos"; accessible-action-default => { M.open(i); }
+        accessible-role: button; accessible-label: s.count == "" ? @tr("1 photo") : @tr("{} photos", s.count); accessible-action-default => { M.open(i); }
         Rectangle { width: 100%; height: 100%; border-radius: 12px; background: s-ta.has-hover ? T.accent : #f1f3f5; drop-shadow-blur: 10px; drop-shadow-color: #00000080; drop-shadow-offset-y: 2px;
             Rectangle { x: 2px; y: 2px; width: 56px; height: 56px; border-radius: 10px; clip: true; background: T.tile;
                 if s.loaded: Image { width: 100%; height: 100%; source: s.img; image-fit: cover; } } }
@@ -46,13 +46,13 @@ export component MapPage inherits Rectangle {
             scroll-event(e) => { M.zoom(pow(1.2, e.delta-y / 60px), parent.x + self.mouse-x, parent.y + self.mouse-y); return accept; } } }
     if M.empty: Rectangle { x: (parent.width - self.width) / 2; y: parent.height * 0.4; width: e-l.preferred-width; height: e-l.preferred-height; border-radius: 14px; background: #14161ae6;
         e-l := VerticalLayout { padding: 22px; spacing: 6px;
-            Text { text: "No photo says where it was taken yet"; font-size: 17px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
-            Text { text: "You can add a location yourself: right-click a photo, “Add a location…”"; font-size: 13px; color: T.dim; horizontal-alignment: center; } } }
+            Text { text: @tr("No photo says where it was taken yet"); font-size: 17px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
+            Text { text: @tr("You can add a location yourself: right-click a photo, “Add a location…”"); font-size: 13px; color: T.dim; horizontal-alignment: center; } } }
     Rectangle { x: parent.width - 52px - 24px; y: parent.height - 162px; width: 40px; height: 122px; border-radius: 12px; background: #14161ae6; border-width: 1px; border-color: #ffffff1f;
         TouchArea { }
-        for b[i] in [ { t: "+", l: "Closer" }, { t: "−", l: "Further out" }, { t: "⤢", l: "All the photos" } ]: Rectangle { x: 1px; y: 1px + i * 40px; width: 38px; height: 40px; border-radius: 11px; background: b-ta.has-hover ? #ffffff1f : transparent;
+        for b[i] in [ { t: "+", l: @tr("Closer") }, { t: "−", l: @tr("Further out") }, { t: "⤢", l: @tr("All the photos") } ]: Rectangle { x: 1px; y: 1px + i * 40px; width: 38px; height: 40px; border-radius: 11px; background: b-ta.has-hover ? #ffffff1f : transparent;
             accessible-role: button; accessible-label: b.l; accessible-action-default => { b-ta.clicked(); }
             Text { width: 100%; height: 100%; text: b.t; font-size: 18px; color: T.ink; horizontal-alignment: center; vertical-alignment: center; }
             b-ta := TouchArea { mouse-cursor: pointer; clicked => { if i == 2 { M.all(); } else { M.zoom(i == 0 ? 1.6 : 1 / 1.6, root.width / 2, root.height / 2); } } } } }
-    Mono { x: 40px; y: parent.height - 26px; text: "MAP: NATURAL EARTH · GEONAMES"; color: T.faint; font-size: 8px; }
+    Mono { x: 40px; y: parent.height - 26px; text: @tr("MAP: NATURAL EARTH · GEONAMES"); color: T.faint; font-size: 8px; }
 }

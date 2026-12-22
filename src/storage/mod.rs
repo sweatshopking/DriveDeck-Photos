@@ -8,6 +8,7 @@ pub mod files;
 pub mod onedrive;
 pub mod sources;
 
+use drivedeck_core::tr;
 use std::path::PathBuf;
 
 /// What a service can do. The screens offer only what the current one can.
@@ -53,7 +54,7 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Error::Unsupported => write!(f, "This service can't do that."),
+            Error::Unsupported => f.write_str(&tr!("This service can't do that.")),
             Error::Io(e) => write!(f, "{e}"),
             Error::Service(s) => write!(f, "{s}"),
         }

@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::library::marks::same;
+use drivedeck_core::tr;
 
 pub(super) fn connect(ui: &PhotosWindow) {
     let k = ui.global::<K>();
@@ -43,11 +44,11 @@ fn give(s: &mut State, ui: &PhotosWindow, id: i32, n: u8) {
         s,
         ui,
         |changed| match (n, changed) {
-            (0, 0) => "No stars".into(),
-            (0, 1) => "Stars taken away".into(),
-            (0, c) => format!("Stars taken away from {}", photos(c)),
+            (0, 0) => tr!("No stars"),
+            (0, 1) => tr!("Stars taken away"),
+            (0, c) => tr!("Stars taken away from {}", words::photos(c)),
             (n, 0 | 1) => line(n),
-            (n, c) => format!("{} for {}", line(n), photos(c)),
+            (n, c) => format!("{} · {}", line(n), words::photos(c)),
         },
         |l| Ok(Change::Marked(l.set_stars(&ids, n)?)),
     );
@@ -74,9 +75,9 @@ fn tag(s: &mut State, ui: &PhotosWindow, ids: &[i64], name: &str, on: bool) {
         s,
         ui,
         |n| match (on, n) {
-            (true, 0) => format!("Tagged “{name}” already"),
-            (true, n) => format!("{} tagged “{name}”", photos(n)),
-            (false, n) => format!("“{name}” taken away from {}", photos(n)),
+            (true, 0) => tr!("Tagged “{}” already", name),
+            (true, n) => tr!("{} tagged “{}”", words::photos(n), name),
+            (false, n) => tr!("“{}” taken away from {}", name, words::photos(n)),
         },
         |l| Ok(Change::Marked(l.set_tag(ids, &name, on)?)),
     );

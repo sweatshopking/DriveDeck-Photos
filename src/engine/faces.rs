@@ -5,6 +5,7 @@
 //! no face goes anywhere. The two models are fetched once, when People is turned on: YuNet (MIT)
 //! finds faces, SFace (Apache 2.0) turns each into 128 numbers that are close for the same person.
 
+use drivedeck_core::tr;
 use std::path::Path;
 
 use image::RgbImage;
@@ -90,7 +91,7 @@ pub fn ready(dir: &Path) -> bool {
 
 /// Fetches what isn't there. `far`: 0 to 1.
 pub fn fetch(dir: &Path, far: &mut dyn FnMut(f32) -> bool) -> Result<(), String> {
-    fetch::fetch(dir, &MODELS, "People", far)
+    fetch::fetch(dir, &MODELS, &tr!("People"), far)
 }
 
 /// A face in a photo: where, in parts of its width and height, and its numbers.
@@ -133,7 +134,7 @@ impl Finder {
                 .into_optimized()?
                 .into_runnable()
         };
-        let no = |e: TractError| format!("The face files can't be used: {e}");
+        let no = |e: TractError| tr!("The face files can't be used: {}", e);
         Ok(Finder {
             find: plan(&MODELS[0], SIDE).map_err(no)?,
             tell: plan(&MODELS[1], 112).map_err(no)?,
