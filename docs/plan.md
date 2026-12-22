@@ -201,7 +201,8 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   Photos/Results`. Tested with two made-up computers; not yet between real ones. **Parts 2 and 3 are built too** (src/library/choices.rs): hearts, stars, tags, albums, places,
   stacks, names with their looks, left-out folders and the settings that fit any computer, as facts with a time in `Choices/<id>.ddpchoices`; the later one counts,
   taking away is one too. Names, albums and settings only go to a personal account when there is one. Checked every 10 s while Photos is open. Tried 2026-12-23 with the real app as two
-  computers (`DDP_PC=2 tools/shot.sh`) on the made-up library: all of it came over. Open: a photo that's private on one computer isn't on the other. The plan it follows:
+  computers (`DDP_PC=2 tools/shot.sh`) on the made-up library: all of it came over. Private photos (told by a hash of their path only) and the password go along too. Reviewed three times on 2026-12-23, 43 findings fixed.
+  Not tried yet: between the real PC and the Surface. The plan it follows:
   - Each computer writes **only its own file** (`Apps/DriveDeck Photos/<random id>.ddshare` in that account's synced folder, whole and renamed into place) and
     reads the others'. Never the live databases: two computers writing one SQLite file through a sync client loses data or makes conflict copies.
   - Part 1, what scans found (faces, faced, seen, compared): keyed by path in the account + size + modified + the scan's version; taken in only where this computer
