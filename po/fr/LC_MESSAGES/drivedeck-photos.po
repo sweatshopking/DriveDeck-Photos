@@ -481,11 +481,11 @@ msgstr "Chercher…"
 msgid "Look"
 msgstr "Apparence"
 
-msgid "On this day"
-msgstr "Ce jour-là"
+msgid "Memories"
+msgstr "Souvenirs"
 
-msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr "Vos photos de la même date les années passées, au-dessus de la chronologie"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "La date du jour les années passées, les voyages et plus, au-dessus de la chronologie. Établi sur ce PC"
 
 msgid "Stacks"
 msgstr "Piles"
@@ -1809,16 +1809,45 @@ msgstr "De nouveau à leur place : {}"
 msgid "{} couldn't be put back: {}"
 msgstr "{} n'ont pas pu être remis en place : {}"
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "Ce jour-là, il y a {n} an"
+msgstr[1] "Ce jour-là, il y a {n} ans"
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] "Il y a {n} an"
 msgstr[1] "Il y a {n} ans"
+
+msgid "Trip: {}"
+msgstr "Voyage : {}"
+
+msgid "{} through the years"
+msgstr "{} au fil des ans"
+
+msgid "Back in {}"
+msgstr "De retour à {}"
+
+msgid "A big day"
+msgstr "Une grande journée"
+
+msgid "{} in earlier years"
+msgstr "{} les années passées"
+
+msgid "Your favourites of {}"
+msgstr "Vos favoris de {}"
+
+msgid "MEMORIES"
+msgstr "SOUVENIRS"
 
 msgid "ON THIS DAY"
 msgstr "CE JOUR-LÀ"
 
 msgid "AROUND THIS DAY"
 msgstr "AUTOUR DE CE JOUR"
+
+msgid "On this day"
+msgstr "Ce jour-là"
 
 msgid "Photos"
 msgstr "Photos"

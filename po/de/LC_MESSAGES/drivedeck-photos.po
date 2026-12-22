@@ -475,11 +475,11 @@ msgstr "Suchen …"
 msgid "Look"
 msgstr "Aussehen"
 
-msgid "On this day"
-msgstr "An diesem Tag"
+msgid "Memories"
+msgstr "Erinnerungen"
 
-msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr "Deine Fotos vom heutigen Datum aus früheren Jahren, über der Zeitleiste"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "Das heutige Datum in früheren Jahren, Reisen und mehr, über der Zeitleiste. Auf diesem PC ermittelt"
 
 msgid "Stacks"
 msgstr "Stapel"
@@ -1803,16 +1803,45 @@ msgstr "Wieder da, wo sie waren: {}"
 msgid "{} couldn't be put back: {}"
 msgstr "{} ließen sich nicht zurücklegen: {}"
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "An diesem Tag vor {n} Jahr"
+msgstr[1] "An diesem Tag vor {n} Jahren"
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] "Vor {n} Jahr"
 msgstr[1] "Vor {n} Jahren"
+
+msgid "Trip: {}"
+msgstr "Reise: {}"
+
+msgid "{} through the years"
+msgstr "{} im Lauf der Jahre"
+
+msgid "Back in {}"
+msgstr "Wieder in {}"
+
+msgid "A big day"
+msgstr "Ein großer Tag"
+
+msgid "{} in earlier years"
+msgstr "{} in früheren Jahren"
+
+msgid "Your favourites of {}"
+msgstr "Deine Favoriten {}"
+
+msgid "MEMORIES"
+msgstr "ERINNERUNGEN"
 
 msgid "ON THIS DAY"
 msgstr "AN DIESEM TAG"
 
 msgid "AROUND THIS DAY"
 msgstr "UM DIESEN TAG"
+
+msgid "On this day"
+msgstr "An diesem Tag"
 
 msgid "Photos"
 msgstr "Fotos"

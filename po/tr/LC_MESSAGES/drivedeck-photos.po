@@ -481,11 +481,11 @@ msgstr "Bul…"
 msgid "Look"
 msgstr "Görünüm"
 
-msgid "On this day"
-msgstr "Bugün"
+msgid "Memories"
+msgstr "Anılar"
 
-msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr "Önceki yıllarda bugünün tarihinde çekilen fotoğraflar, zaman çizelgesinin üstünde"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "Önceki yıllarda bugünün tarihi, geziler ve daha fazlası, zaman çizelgesinin üstünde. Bu bilgisayarda hazırlanır"
 
 msgid "Stacks"
 msgstr "Yığınlar"
@@ -1809,16 +1809,45 @@ msgstr "Yeniden oldukları yerde: {}"
 msgid "{} couldn't be put back: {}"
 msgstr "{} tanesi geri konamadı: {}"
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "Bugün, {n} yıl önce"
+msgstr[1] "Bugün, {n} yıl önce"
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] "{n} yıl önce"
 msgstr[1] "{n} yıl önce"
+
+msgid "Trip: {}"
+msgstr "Gezi: {}"
+
+msgid "{} through the years"
+msgstr "Yıllar içinde {}"
+
+msgid "Back in {}"
+msgstr "Yeniden: {}"
+
+msgid "A big day"
+msgstr "Büyük bir gün"
+
+msgid "{} in earlier years"
+msgstr "Önceki yıllarda {}"
+
+msgid "Your favourites of {}"
+msgstr "{} yılının favorileri"
+
+msgid "MEMORIES"
+msgstr "ANILAR"
 
 msgid "ON THIS DAY"
 msgstr "BUGÜN"
 
 msgid "AROUND THIS DAY"
 msgstr "BUGÜNLERDE"
+
+msgid "On this day"
+msgstr "Bugün"
 
 msgid "Photos"
 msgstr "Fotoğraflar"

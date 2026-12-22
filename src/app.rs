@@ -31,7 +31,7 @@ use crate::layout::{self, Layout};
 use crate::library::people::Person;
 use crate::library::yours::{self, Album, Rule};
 use crate::library::{Item, Library};
-use crate::memories::Memory;
+use crate::memories::{Memory, What};
 use crate::need;
 use crate::people::{self, News};
 
@@ -212,6 +212,10 @@ struct State {
     /// On this day, in earlier years; whether they're from the very day; which day that was for;
     /// and whether they're shown above the timeline.
     memories: Vec<Memory>,
+    /// The one that's open: its photos, and what it's called.
+    memory_open: (HashSet<i64>, String),
+    /// Where each photo was taken, and what that's called in full.
+    placed: HashMap<i64, Placed>,
     memory_items: HashMap<i64, Item>,
     memories_exact: bool,
     today: NaiveDate,
@@ -560,6 +564,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             queue,
             months: Vec::new(),
             memories: Vec::new(),
+            memory_open: Default::default(),
+            placed: HashMap::new(),
             memory_items: HashMap::new(),
             memories_exact: false,
             today: Local::now().date_naive(),
@@ -1990,6 +1996,18 @@ fn towns(lib: &Library) -> HashMap<i64, String> {
         .collect()
 }
 
+type Placed = ((f64, f64), String);
+
+fn placed(lib: &Library) -> HashMap<i64, Placed> {
+    let spots = lib.spots().unwrap_or_default();
+    let name = |(lat, lon)| {
+        let spot = spots.get(&crate::places::spot(lat, lon));
+        spot.map(|s| s.town.clone()).unwrap_or_default()
+    };
+    let all = lib.coordinates().unwrap_or_default().into_iter();
+    all.map(|(id, at)| (id, (at, name(at)))).collect()
+}
+
 /// The heading's small line about what's on screen: "CAIRNS, KURANDA · 12–15 DEC". `seen`: when
 /// each photo was taken, newest first, and its town.
 fn on_screen<'a>(seen: impl Iterator<Item = (i64, Option<&'a str>)>) -> String {
@@ -2039,13 +2057,15 @@ fn name_places() {
         BUSY.store(false, Ordering::Release);
         if named > 0 {
             let _ = slint::invoke_from_event_loop(|| {
-                let towns = Library::open(&library_file())
-                    .map(|l| towns(&l))
+                let (towns, placed) = Library::open(&library_file())
+                    .map(|l| (towns(&l), placed(&l)))
                     .unwrap_or_default();
                 known_changed();
                 with(|s, ui| {
                     forget_texts(s);
                     s.towns = towns;
+                    s.placed = placed;
+                    memories_again(s, ui);
                     if !s.query.is_empty() {
                         apply_filter(s);
                     }
@@ -2793,6 +2813,7 @@ fn load_then(after: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
 /// What's read from the library to show it.
 struct Read {
     towns: HashMap<i64, String>,
+    placed: HashMap<i64, Placed>,
     hearts: HashSet<i64>,
     marks: crate::library::marks::Marks,
     albums: Vec<Album>,
@@ -2807,6 +2828,7 @@ impl Read {
         let l = Library::open(&library_file())?;
         Ok(Read {
             towns: towns(&l),
+            placed: placed(&l),
             hearts: l.hearts()?,
             marks: l.marks()?,
             albums: l.albums()?,
@@ -2822,6 +2844,7 @@ impl Read {
 fn loaded(read: Read) {
     let Read {
         towns,
+        placed,
         hearts,
         marks,
         albums,
@@ -2842,6 +2865,7 @@ fn loaded(read: Read) {
             s.person = None;
         }
         s.towns = towns;
+        s.placed = placed;
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
         let items: Vec<Item> = items
             .into_iter()
@@ -3175,7 +3199,7 @@ fn apply_filter(s: &mut State) {
     let of = match s.album {
         None | Some(ON_PRIVATE) => None,
         Some(0) => Some(s.hearts.clone()),
-        Some(ON_THIS_DAY) => Some(s.memories.iter().flat_map(|m| m.items.clone()).collect()),
+        Some(ON_THIS_DAY) => Some(s.memory_open.0.clone()),
         Some(ON_THE_MAP) => Some(s.atlas.inside.clone()),
         Some(a) => Some(albums::photos_of(s, a)),
     };
@@ -3960,7 +3984,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 let named = p.name(lat, lon).unwrap_or_default();
                 l.put_spot(crate::places::spot(lat, lon), p.version(), &named)?;
             }
-            Ok((changed, beside, towns(&l), wrong, own))
+            Ok((changed, beside, (towns(&l), placed(&l)), wrong, own))
         });
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
@@ -4005,7 +4029,8 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                     ui.set_note_undo(true);
                 }
                 known_changed();
-                s.towns = towns;
+                (s.towns, s.placed) = towns;
+                memories_again(s, ui);
                 forget_texts(s);
                 s.selected.clear();
                 if !s.query.is_empty() {
@@ -4559,7 +4584,7 @@ fn clock(seconds: f64) -> String {
 fn album_name(s: &State, id: i64) -> String {
     match id {
         0 => tr!("Favourites"),
-        ON_THIS_DAY => tr!("On this day"),
+        ON_THIS_DAY => s.memory_open.1.clone(),
         ON_PRIVATE => tr!("Private"),
         ON_THE_MAP => {
             let mut towns: HashMap<&str, usize> = HashMap::new();
@@ -4656,6 +4681,7 @@ fn people_again(s: &mut State, ui: &PhotosWindow) {
         s.people
             .retain_mut(|p| p.only(|i| s.shown.contains(&i) && !s.private.ids.contains(&i)));
     }
+    memories_again(s, ui);
     forget_texts(s);
     if s.person
         .is_some_and(|p| !s.people.iter().any(|x| x.id == p))
@@ -4854,7 +4880,14 @@ fn people_off(s: &mut State, ui: &PhotosWindow) {
     s.people_on = false;
     s.people.clear();
     s.done.retain(|c| !matches!(c, Change::People(_)));
-    let of_one = s.person.take().is_some();
+    let mut of_one = s.person.take().is_some();
+    // (one of them may be about someone, by name)
+    if s.album == Some(ON_THIS_DAY) {
+        s.album = None;
+        of_one = true;
+    }
+    s.memory_open = Default::default();
+    memories_again(s, ui);
     s.images.retain(|id, _| *id >= people::FACES);
     s.small.retain(|id, _| *id >= people::FACES);
     s.asked.retain(|id| *id >= people::FACES);
@@ -5283,6 +5316,32 @@ fn find_memories(s: &mut State) {
         .iter()
         .map(|i| (i.id, local_time(i.when).date_naive()));
     (s.memories, s.memories_exact) = crate::memories::of(days, s.today);
+    let photos: Vec<crate::memories::Photo> = s
+        .all
+        .iter()
+        .map(|i| {
+            let placed = s.placed.get(&i.id);
+            crate::memories::Photo {
+                id: i.id,
+                day: local_time(i.when).date_naive(),
+                dated: i.dated,
+                at: placed.map(|p| p.0),
+                place: placed.map_or("", |p| &p.1),
+                loved: s.hearts.contains(&i.id)
+                    || s.marks.stars.get(&i.id).is_some_and(|n| *n >= 4),
+            }
+        })
+        .collect();
+    let people: Vec<(&str, &HashSet<i64>)> = s
+        .people
+        .iter()
+        .filter(|p| s.people_on && !p.hidden)
+        .map(|p| (p.name.as_str(), &p.items))
+        .collect();
+    let more = crate::memories::more(&photos, &people, s.today);
+    // (today's date first, but not all of the row: the others come after two years of it)
+    let at = s.memories.len().min(2);
+    s.memories.splice(at..at, more);
     let ids: HashSet<i64> = s
         .memories
         .iter()
@@ -5290,6 +5349,43 @@ fn find_memories(s: &mut State) {
         .collect();
     let them = s.all.iter().filter(|i| ids.contains(&i.id));
     s.memory_items = them.map(|i| (i.id, i.clone())).collect();
+}
+
+/// What they're made from changed: names, places, people.
+fn memories_again(s: &mut State, ui: &PhotosWindow) {
+    if !s.loaded {
+        return;
+    }
+    let was = memories_shown(s);
+    find_memories(s);
+    if was != memories_shown(s) {
+        memories_changed(s, ui);
+    }
+}
+
+/// What a card says: its title, and a second line about it.
+fn memory_words(what: &What, exact: bool) -> (String, Option<String>) {
+    let years = |a: &i32, b: &i32| format!("{a} – {b}");
+    match what {
+        What::Years(n) if exact => (
+            tr!("On this day, {n} year ago" | "On this day, {n} years ago" % *n),
+            None,
+        ),
+        What::Years(n) => (tr!("{n} year ago" | "{n} years ago" % *n), None),
+        What::Trip(place, a, b) => (tr!("Trip: {}", place), Some(words::span(a, b))),
+        What::Person(name, a, b) => (tr!("{} through the years", name), Some(years(a, b))),
+        What::Again(place, a, b) => (tr!("Back in {}", place), Some(years(a, b))),
+        What::BigDay(d, place) => (
+            tr!("A big day"),
+            Some(if place.is_empty() {
+                words::date(d)
+            } else {
+                format!("{}, {place}", words::date(d))
+            }),
+        ),
+        What::Month(m) => (tr!("{} in earlier years", words::month(*m)), None),
+        What::Best(y) => (tr!("Your favourites of {}", y), None),
+    }
 }
 
 /// They're wanted, and weren't put away today.
@@ -5361,13 +5457,17 @@ fn show_memories(s: &mut State, ui: &PhotosWindow) {
             wanted.push((cover.id, root.join(&cover.path)));
         }
         let (v, p): (Vec<&Item>, Vec<&Item>) = of().partition(|i| i.video);
-        let town = of().find_map(|i| s.towns.get(&i.id)).cloned();
+        let (title, line) = memory_words(&m.what, s.memories_exact);
+        let line = match m.what {
+            What::Years(_) => of().find_map(|i| s.towns.get(&i.id)).cloned(),
+            _ => line,
+        };
         let count = words::photos_and_videos(p.len(), v.len());
         cards.push(MemoryCard {
             loaded: img.is_some(),
             img: img.unwrap_or_default(),
-            title: tr!("{n} year ago" | "{n} years ago" % m.years).into(),
-            about: town
+            title: title.into(),
+            about: line
                 .into_iter()
                 .chain([count])
                 .collect::<Vec<_>>()
@@ -5382,7 +5482,9 @@ fn show_memories(s: &mut State, ui: &PhotosWindow) {
         ask_for(s, wanted);
     }
     ui.set_memories_title(
-        if s.memories_exact {
+        if s.memories.iter().any(|m| !matches!(m.what, What::Years(_))) {
+            tr!("MEMORIES")
+        } else if s.memories_exact {
             tr!("ON THIS DAY")
         } else {
             tr!("AROUND THIS DAY")
@@ -5392,9 +5494,22 @@ fn show_memories(s: &mut State, ui: &PhotosWindow) {
     ui.set_memories(ModelRc::new(VecModel::from(cards)));
 }
 
-/// A card was clicked: that day in every year, at the one that was clicked.
+/// A card was clicked: a trip and the like by itself, or that day in every year, at the one that
+/// was clicked.
 fn open_memory(s: &mut State, ui: &PhotosWindow, i: usize) {
-    let first = s.memories.get(i).and_then(|m| m.items.first().copied());
+    let Some(m) = s.memories.get(i) else { return };
+    let first = m.items.first().copied();
+    s.memory_open = if let What::Years(_) = m.what {
+        let years = s
+            .memories
+            .iter()
+            .filter(|m| matches!(m.what, What::Years(_)));
+        let all = years.flat_map(|m| m.items.iter().copied()).collect();
+        (all, tr!("On this day"))
+    } else {
+        let name = memory_words(&m.what, false).0;
+        (m.items.iter().copied().collect(), name)
+    };
     s.album = Some(ON_THIS_DAY);
     from_the_top(s, ui);
     let at = first.and_then(|id| s.items.iter().position(|i| i.id == id));

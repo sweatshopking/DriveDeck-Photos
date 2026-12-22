@@ -480,11 +480,11 @@ msgstr "찾기…"
 msgid "Look"
 msgstr "모양"
 
-msgid "On this day"
-msgstr "이날의 추억"
+msgid "Memories"
+msgstr "추억"
 
-msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr "지난 해 같은 날의 사진을 타임라인 위에 표시"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "지난 해 오늘의 사진, 여행 등을 타임라인 위에 표시합니다. 이 PC에서 만들어집니다"
 
 msgid "Stacks"
 msgstr "묶음"
@@ -1792,15 +1792,43 @@ msgstr "원래 자리로 돌아옴: {}"
 msgid "{} couldn't be put back: {}"
 msgstr "{}개를 되돌리지 못했습니다: {}"
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "{n}년 전 오늘"
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] "{n}년 전"
+
+msgid "Trip: {}"
+msgstr "여행: {}"
+
+msgid "{} through the years"
+msgstr "{}의 지난 세월"
+
+msgid "Back in {}"
+msgstr "다시 찾은 {}"
+
+msgid "A big day"
+msgstr "특별한 하루"
+
+msgid "{} in earlier years"
+msgstr "지난 해들의 {}"
+
+msgid "Your favourites of {}"
+msgstr "{}년 즐겨찾기"
+
+msgid "MEMORIES"
+msgstr "추억"
 
 msgid "ON THIS DAY"
 msgstr "이날의 추억"
 
 msgid "AROUND THIS DAY"
 msgstr "이맘때의 추억"
+
+msgid "On this day"
+msgstr "이날의 추억"
 
 msgid "Photos"
 msgstr "사진"

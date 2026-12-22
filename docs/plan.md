@@ -191,3 +191,8 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   (`place_in::same_picture`), and the file is read again afterwards. Deleting many was slow (19 took 15 s on a hard drive that People was reading from):
   the drive's confirmations are asked for together now (`changes::together`), and the People scan waits while files are changed (`people::HOLD`).
   The icon is called io.github.sweatshopking.DriveDeckPhotos: as "drivedeck-photos" KDE showed DriveDeck's in some themes. Packages not built since.
+- **Memories** are more than today's date now (src/memories.rs, all on this PC): trips (3 days or more in a row over 80 km from home, 10 photos or more, home being
+  where most days of that year or so were spent, so moving house isn't one), someone named through the years (only with People on, never those left out), a
+  town away from home in 3 years or more, big days, this month in earlier years, a year's favourites. Today's date gets two cards first, then a trip (one from this
+  time of the year if there is one), the others take turns by the day. Looked at with made-up photos: trip, big day, back in, month; person and favourites
+  only by the tests. One switch in Options: "Memories".

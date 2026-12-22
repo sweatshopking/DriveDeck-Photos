@@ -482,11 +482,11 @@ msgstr "Найти…"
 msgid "Look"
 msgstr "Вид"
 
-msgid "On this day"
-msgstr "В этот день"
+msgid "Memories"
+msgstr "Воспоминания"
 
-msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr "Ваши фото за сегодняшнее число в прошлые годы, над лентой"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "Сегодняшняя дата в прошлые годы, поездки и другое, над лентой. Составляется на этом ПК"
 
 msgid "Stacks"
 msgstr "Стопки"
@@ -1826,17 +1826,47 @@ msgstr "Снова на своих местах: {}"
 msgid "{} couldn't be put back: {}"
 msgstr "Не удалось вернуть {}: {}"
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "В этот день {n} год назад"
+msgstr[1] "В этот день {n} года назад"
+msgstr[2] "В этот день {n} лет назад"
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] "{n} год назад"
 msgstr[1] "{n} года назад"
 msgstr[2] "{n} лет назад"
 
+msgid "Trip: {}"
+msgstr "Поездка: {}"
+
+msgid "{} through the years"
+msgstr "{} сквозь годы"
+
+msgid "Back in {}"
+msgstr "Снова здесь: {}"
+
+msgid "A big day"
+msgstr "Большой день"
+
+msgid "{} in earlier years"
+msgstr "{}: прошлые годы"
+
+msgid "Your favourites of {}"
+msgstr "Ваше избранное за {}"
+
+msgid "MEMORIES"
+msgstr "ВОСПОМИНАНИЯ"
+
 msgid "ON THIS DAY"
 msgstr "В ЭТОТ ДЕНЬ"
 
 msgid "AROUND THIS DAY"
 msgstr "ОКОЛО ЭТОГО ДНЯ"
+
+msgid "On this day"
+msgstr "В этот день"
 
 msgid "Photos"
 msgstr "Фото"

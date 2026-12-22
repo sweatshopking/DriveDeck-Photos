@@ -472,10 +472,10 @@ msgstr ""
 msgid "Look"
 msgstr ""
 
-msgid "On this day"
+msgid "Memories"
 msgstr ""
 
-msgid "Your photos of today's date in earlier years, above the timeline"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr ""
 
 msgid "Stacks"
@@ -1800,15 +1800,44 @@ msgstr ""
 msgid "{} couldn't be put back: {}"
 msgstr ""
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Trip: {}"
+msgstr ""
+
+msgid "{} through the years"
+msgstr ""
+
+msgid "Back in {}"
+msgstr ""
+
+msgid "A big day"
+msgstr ""
+
+msgid "{} in earlier years"
+msgstr ""
+
+msgid "Your favourites of {}"
+msgstr ""
+
+msgid "MEMORIES"
+msgstr ""
+
 msgid "ON THIS DAY"
 msgstr ""
 
 msgid "AROUND THIS DAY"
+msgstr ""
+
+msgid "On this day"
 msgstr ""
 
 msgid "Photos"

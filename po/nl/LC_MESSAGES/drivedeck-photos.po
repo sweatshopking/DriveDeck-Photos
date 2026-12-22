@@ -481,11 +481,11 @@ msgstr "Zoeken…"
 msgid "Look"
 msgstr "Uiterlijk"
 
-msgid "On this day"
-msgstr "Op deze dag"
+msgid "Memories"
+msgstr "Herinneringen"
 
-msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr "Je foto's van deze datum uit eerdere jaren, boven de tijdlijn"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "De datum van vandaag in eerdere jaren, reizen en meer, boven de tijdlijn. Uitgezocht op deze pc"
 
 msgid "Stacks"
 msgstr "Stapels"
@@ -1809,16 +1809,45 @@ msgstr "Weer waar ze waren: {}"
 msgid "{} couldn't be put back: {}"
 msgstr "{} konden niet worden teruggezet: {}"
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "Op deze dag, {n} jaar geleden"
+msgstr[1] "Op deze dag, {n} jaar geleden"
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] "{n} jaar geleden"
 msgstr[1] "{n} jaar geleden"
+
+msgid "Trip: {}"
+msgstr "Reis: {}"
+
+msgid "{} through the years"
+msgstr "{} door de jaren heen"
+
+msgid "Back in {}"
+msgstr "Terug in {}"
+
+msgid "A big day"
+msgstr "Een grote dag"
+
+msgid "{} in earlier years"
+msgstr "{} in eerdere jaren"
+
+msgid "Your favourites of {}"
+msgstr "Je favorieten van {}"
+
+msgid "MEMORIES"
+msgstr "HERINNERINGEN"
 
 msgid "ON THIS DAY"
 msgstr "OP DEZE DAG"
 
 msgid "AROUND THIS DAY"
 msgstr "ROND DEZE DAG"
+
+msgid "On this day"
+msgstr "Op deze dag"
 
 msgid "Photos"
 msgstr "Foto's"

@@ -92,7 +92,7 @@ fn unpack(z: &[u8]) -> Option<String> {
 }
 
 /// Kilometres between two places close to each other.
-fn km(a: (f64, f64), b: (f64, f64)) -> f64 {
+pub fn km(a: (f64, f64), b: (f64, f64)) -> f64 {
     let mut dlon = (a.1 - b.1).abs();
     if dlon > 180.0 {
         dlon = 360.0 - dlon;

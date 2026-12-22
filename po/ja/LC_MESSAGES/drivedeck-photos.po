@@ -480,11 +480,11 @@ msgstr "探す…"
 msgid "Look"
 msgstr "外観"
 
-msgid "On this day"
-msgstr "この日の思い出"
+msgid "Memories"
+msgstr "思い出"
 
-msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr "過去の同じ日の写真をタイムラインの上に表示します"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "過去の今日の日付、旅行などをタイムラインの上に表示します。このPC上で作成されます"
 
 msgid "Stacks"
 msgstr "スタック"
@@ -1792,15 +1792,43 @@ msgstr "{}を元の場所に戻しました"
 msgid "{} couldn't be put back: {}"
 msgstr "{}件を戻せませんでした: {}"
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "{n}年前の今日"
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] "{n}年前"
+
+msgid "Trip: {}"
+msgstr "旅行: {}"
+
+msgid "{} through the years"
+msgstr "{}のこれまで"
+
+msgid "Back in {}"
+msgstr "{}をふたたび"
+
+msgid "A big day"
+msgstr "特別な一日"
+
+msgid "{} in earlier years"
+msgstr "過去の{}"
+
+msgid "Your favourites of {}"
+msgstr "{}年のお気に入り"
+
+msgid "MEMORIES"
+msgstr "思い出"
 
 msgid "ON THIS DAY"
 msgstr "この日の思い出"
 
 msgid "AROUND THIS DAY"
 msgstr "このころの思い出"
+
+msgid "On this day"
+msgstr "この日の思い出"
 
 msgid "Photos"
 msgstr "写真"

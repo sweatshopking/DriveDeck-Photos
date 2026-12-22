@@ -480,11 +480,11 @@ msgstr "查找…"
 msgid "Look"
 msgstr "外观"
 
-msgid "On this day"
-msgstr "往年今日"
+msgid "Memories"
+msgstr "回忆"
 
-msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr "在时间线上方显示往年同一天的照片"
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "往年今日、旅行等，显示在时间线上方。在这台电脑上生成"
 
 msgid "Stacks"
 msgstr "叠放"
@@ -1792,15 +1792,43 @@ msgstr "已放回原处：{}"
 msgid "{} couldn't be put back: {}"
 msgstr "有 {} 项未能放回：{}"
 
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "{n} 年前的今天"
+
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
 msgstr[0] "{n} 年前"
+
+msgid "Trip: {}"
+msgstr "旅行：{}"
+
+msgid "{} through the years"
+msgstr "{}这些年"
+
+msgid "Back in {}"
+msgstr "重回{}"
+
+msgid "A big day"
+msgstr "难忘的一天"
+
+msgid "{} in earlier years"
+msgstr "往年的{}"
+
+msgid "Your favourites of {}"
+msgstr "{} 年的收藏"
+
+msgid "MEMORIES"
+msgstr "回忆"
 
 msgid "ON THIS DAY"
 msgstr "往年今日"
 
 msgid "AROUND THIS DAY"
 msgstr "往年此时"
+
+msgid "On this day"
+msgstr "往年今日"
 
 msgid "Photos"
 msgstr "照片"
