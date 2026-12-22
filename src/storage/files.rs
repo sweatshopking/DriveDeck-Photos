@@ -318,6 +318,66 @@ fn join(dir: &str, name: &str) -> String {
     }
 }
 
+/// Writes a file's new content beside it first, under a name the sync client passes by.
+fn written(dir: &Path, bytes: &[u8]) -> Result<PathBuf> {
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let tmp = dir.join(format!(".~photos-{}-{n}.tmp", std::process::id()));
+    let mut f = std::fs::File::create_new(&tmp)?;
+    match f.write_all(bytes).and_then(|()| f.sync_all()) {
+        Ok(()) => Ok(tmp),
+        Err(e) => {
+            let _ = std::fs::remove_file(&tmp);
+            Err(e)
+        }
+    }
+}
+
+/// A new file beside another, dated like it, as "name (edited).jpg" or with a number too.
+/// Says its path.
+pub fn write_beside(root: &Path, rel: &str, bytes: &[u8], ext: &str) -> Result<String> {
+    let from = inside(root, rel)?;
+    let dir = from.parent().ok_or(ErrorKind::InvalidInput)?;
+    let stem = from
+        .file_stem()
+        .and_then(|n| n.to_str())
+        .ok_or(ErrorKind::InvalidInput)?;
+    let name = if stem.contains(" (edited)") {
+        format!("{stem}.{ext}")
+    } else {
+        format!("{stem} (edited).{ext}")
+    };
+    let when = std::fs::metadata(&from)?.modified()?;
+    let tmp = written(dir, bytes)?;
+    let done = std::fs::File::options()
+        .write(true)
+        .open(&tmp)
+        .and_then(|f| f.set_modified(when))
+        .and_then(|()| place(&tmp, dir, &name));
+    if done.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    Ok(join(
+        rel.rsplit_once('/').map_or("", |(d, _)| d),
+        name_of(&done?)?,
+    ))
+}
+
+/// Puts new content in a file's place, all at once: it's never half written.
+pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
+    let old = std::fs::symlink_metadata(file)?;
+    if !old.is_file() {
+        return Err(Error::new(ErrorKind::InvalidInput, "It isn't a file."));
+    }
+    let tmp = written(file.parent().ok_or(ErrorKind::InvalidInput)?, bytes)?;
+    let done = std::fs::set_permissions(&tmp, old.permissions())
+        .and_then(|()| std::fs::rename(&tmp, file));
+    if done.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    done
+}
+
 /// Moves a file to another folder ("" is the top one), made if it isn't there. A name that's
 /// taken there gets a number. Says its new path.
 pub fn move_to(root: &Path, rel: &str, dir: &str) -> Result<String> {

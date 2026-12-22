@@ -18,6 +18,8 @@ use chrono::{Datelike, Local, TimeZone, Utc};
 use image::{RgbaImage, imageops};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
+use crate::engine::edit::Edit;
+use crate::engine::save;
 use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
 use crate::layout::{self, Layout};
@@ -488,6 +490,28 @@ pub fn run() -> Result<(), slint::PlatformError> {
             {
                 let path = root.join(&it.path);
                 std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
+            }
+        });
+    });
+    ui.on_edit(|id| {
+        with(|s, ui| {
+            let Some(it) = s.all.iter().find(|i| i.id == i64::from(id)) else {
+                return;
+            };
+            if let Some(root) = s.roots.get(&it.account) {
+                ui.set_editing(true);
+                crate::editor::open(ui, root.join(&it.path), ui.get_photo());
+            }
+        });
+    });
+    crate::editor::setup(&ui, |file, edit, copy| {
+        with(|s, ui| save_edit(s, ui, file, edit, copy));
+    });
+    ui.on_to_original(|id| {
+        with(|s, ui| {
+            s.asked_for = vec![i64::from(id)];
+            if let Some(t) = targets(s).pop() {
+                change(s, ui, move |lib| changes::to_original(lib, t, &originals()));
             }
         });
     });
@@ -1131,7 +1155,11 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                 .unwrap_or(0.0)
         };
         let position = slint::LogicalPosition::new(at(), at());
-        let (wheel, times) = (at(), at().max(1.0) as u64);
+        // ("drag x y x2 y2": pressed at one place and let go at the other)
+        let drag = click.trim().starts_with("drag ");
+        let (wheel, times) = (at(), at());
+        let to = slint::LogicalPosition::new(wheel, times);
+        let (wheel, times) = (if drag { 0.0 } else { wheel }, times.max(1.0) as u64);
         let typed = click.trim().strip_prefix("type ").map(str::to_string);
         let w = ui.as_weak();
         slint::Timer::single_shot(Duration::from_millis(5000 + 700 * n as u64), move || {
@@ -1154,6 +1182,8 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                         let c = match c {
                             '~' => '\n',
                             '^' => slint::platform::Key::Escape.into(),
+                            '↓' => slint::platform::Key::DownArrow.into(),
+                            '→' => slint::platform::Key::RightArrow.into(),
                             c => c,
                         };
                         send(WindowEvent::KeyPressed { text: c.into() });
@@ -1161,6 +1191,16 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                     }
                 } else if wheel == 0.0 {
                     send(WindowEvent::PointerPressed { position, button });
+                    for i in 1..=if drag { 12 } else { 0 } {
+                        let part = i as f32 / 12.0;
+                        send(WindowEvent::PointerMoved {
+                            position: slint::LogicalPosition::new(
+                                position.x + (to.x - position.x) * part,
+                                position.y + (to.y - position.y) * part,
+                            ),
+                        });
+                    }
+                    let position = if drag { to } else { position };
                     send(WindowEvent::PointerReleased { position, button });
                 } else {
                     for i in 0..times {
@@ -1254,6 +1294,16 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
             (false, false) => "Not here just now",
         }
         .into(),
+    );
+    let editable = path
+        .as_ref()
+        .is_some_and(|p| save::editable(p) && p.exists());
+    ui.set_v_can_edit(!it.video && editable);
+    ui.set_v_edited(
+        Library::open(&library_file())
+            .ok()
+            .and_then(|l| l.original(it.id).ok().flatten())
+            .is_some_and(|f| std::path::Path::new(&f).exists()),
     );
     ui.set_v_exposure(d.exposure_line().into());
     ui.set_v_camera(d.camera_line().into());
@@ -1500,6 +1550,10 @@ fn load() {
 }
 
 /// The folder a file is in, as the filter wants it: "Trips/North/", or "" at the top.
+fn name_in(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
 fn folder_of(path: &str) -> &str {
     path.rfind('/').map_or("", |i| &path[..=i])
 }
@@ -2294,6 +2348,54 @@ fn targets(s: &State) -> Vec<Target> {
         .collect()
 }
 
+/// Where the originals of photos edited in their place are kept.
+fn originals() -> PathBuf {
+    drivedeck_core::core::data_home().join("drivedeck-photos/originals")
+}
+
+/// Saves what the editor did: the whole photo is made again from the original, at full size.
+fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: bool) {
+    s.asked_for = s.viewing.map(|i| s.items[i].id).into_iter().collect();
+    let target = targets(s).pop().filter(|t| t.root.join(&t.path) == file);
+    let Some(t) = target.filter(|_| !ui.get_busy()) else {
+        crate::editor::failed(ui, "That can't be saved just now. Try again in a moment.");
+        return;
+    };
+    change(s, ui, move |lib| {
+        let made = match save::finish(&file, &edit) {
+            Ok(m) => m,
+            Err(e) => return (Change::Moved(Vec::new()), Some(e)),
+        };
+        let done = if copy {
+            changes::save_copy(lib, t, &made.bytes, made.ext)
+        } else {
+            changes::save_over(lib, t, &made.bytes, &originals())
+        };
+        if made.hdr_lost && !done.0.is_empty() {
+            let mut note = SAID.lock().unwrap_or_else(|e| e.into_inner());
+            *note = "The copy isn't HDR any more; the original still is.".into();
+        }
+        done
+    });
+}
+
+/// More to say about a change that worked.
+static SAID: Mutex<String> = Mutex::new(String::new());
+
+/// The photo's content is another one now: nothing made of the old one is used again.
+fn changed_inside(s: &mut State, t: &Target) {
+    let id = s
+        .all
+        .iter()
+        .find(|i| i.account == t.account && i.path == t.path)
+        .map(|i| i.id);
+    if let Some(id) = id {
+        s.images.remove(&id);
+        s.small.remove(&id);
+        s.asked.remove(&id);
+    }
+}
+
 /// Makes a change off the window's thread, then shows what became of it.
 fn change(
     s: &mut State,
@@ -2320,6 +2422,11 @@ fn change(
             if n == 0 {
                 // (nothing changed: the question stays, with the reason; there already: it goes)
                 with(|_, ui| match problem {
+                    Some(p) if ui.get_editing() => crate::editor::failed(ui, &p),
+                    Some(p) if ui.get_ask() == 0 => {
+                        ui.set_note(p.into());
+                        ui.set_note_undo(false);
+                    }
                     Some(p) => ui.set_ask_error(p.into()),
                     None => ui.invoke_end_ask(),
                 });
@@ -2338,6 +2445,8 @@ fn change(
                             "Moved".into()
                         }
                     }
+                    Change::Made(t) => format!("Saved as {}", name_in(&t.path)),
+                    Change::Edited(..) => "Saved".into(),
                     Change::Deleted(_) => String::new(),
                 },
                 (false, n) => format!("{n} moved"),
@@ -2345,7 +2454,22 @@ fn change(
             if let Some(p) = problem {
                 text.push_str(&format!(". Not all of them: {p}"));
             }
+            let said = std::mem::take(&mut *SAID.lock().unwrap_or_else(|e| e.into_inner()));
+            if !said.is_empty() {
+                text = format!("{text}. {said}");
+            }
+            let (made, edited) = match &change {
+                Change::Made(t) => (Some(t.clone()), None),
+                Change::Edited(t, ..) => (None, Some(t.clone())),
+                _ => (None, None),
+            };
             with(|s, ui| {
+                if ui.get_editing() {
+                    crate::editor::close(ui);
+                }
+                if let Some(t) = &edited {
+                    changed_inside(s, t);
+                }
                 s.done.push(change);
                 if deleted {
                     s.selected.clear();
@@ -2357,6 +2481,16 @@ fn change(
             });
             load();
             with(|s, ui| {
+                // (an edited copy: it's the one to look at now)
+                if let Some(t) = &made
+                    && from_viewer.is_some()
+                    && let Some(i) = s
+                        .items
+                        .iter()
+                        .position(|i| i.account == t.account && i.path == t.path)
+                {
+                    return open(s, ui, i);
+                }
                 match from_viewer {
                     // (the one being viewed is gone: the next one, as when going through them)
                     Some(i) if deleted && !s.items.is_empty() => {
@@ -2382,6 +2516,10 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
     let Some(last) = s.done.pop() else { return };
     ui.set_busy(true);
     CHANGES.fetch_add(1, Ordering::AcqRel);
+    let edited = match &last {
+        Change::Edited(t, ..) => Some(t.clone()),
+        _ => None,
+    };
     std::thread::spawn(move || {
         let lib = match Library::open(&library_file()) {
             Ok(l) => l,
@@ -2396,13 +2534,13 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 return;
             }
         };
-        let (back, left) = changes::undo(&lib, last);
+        let (back, left) = changes::undo(&lib, last, &crate::storage::files::home_trash());
         CHANGES.fetch_add(1, Ordering::AcqRel);
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 ui.set_busy(false);
                 let text = match (&left, back) {
-                    (None, 1) => "Undone: it's back where it was".to_string(),
+                    (None, 1) => "Undone: it's back as it was".to_string(),
                     (None, n) => format!("Undone: {n} are back where they were"),
                     (Some((l, why)), _) => format!("{} couldn't be put back: {why}", l.len()),
                 };
@@ -2411,7 +2549,19 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 ui.set_note(text.into());
                 ui.set_note_undo(false);
             });
+            with(|s, _| {
+                if let Some(t) = &edited {
+                    changed_inside(s, t);
+                }
+            });
             load();
+            with(|s, ui| {
+                if edited.is_some()
+                    && let Some(i) = s.viewing
+                {
+                    open(s, ui, i);
+                }
+            });
         });
     });
 }

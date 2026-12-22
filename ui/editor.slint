@@ -1,0 +1,350 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The editor: the photo in the middle, the tools beside it, and what's been done under it.
+import { T, Mono, Icon, Frost, PushButton } from "parts.slint";
+
+export struct FilterTile { name: string, picture: image }
+
+// what the editor shows and tells (src/editor.rs)
+export global E {
+    in-out property <int> tool: 0;                  // 0 light and colour, 1 filters, 2 crop, 3 draw
+    in property <string> name;
+    in property <image> picture;
+    in property <bool> ready;
+    in property <[float]> light: [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    in property <[FilterTile]> filters;
+    in property <int> filter; in property <float> filter-amount: 1;
+    in property <float> straighten;
+    in property <float> cx; in property <float> cy; in property <float> cw: 1; in property <float> ch: 1;
+    in property <int> aspect; in property <bool> tall;
+    in property <string> size;
+    in property <[string]> steps;
+    in property <bool> can-undo; in property <bool> can-redo; in property <bool> has-marks;
+    in property <bool> can-replace;                 // the result can take the photo's place
+    in property <bool> saving; in property <string> problem;
+    in-out property <bool> comparing;
+    in-out property <int> pen; in-out property <int> colour: 1; in-out property <float> thick: 0.35;
+    in-out property <bool> leaving;                 // asked whether to throw the changes away
+    out property <[color]> colours: [#ffffff, #ff5a4d, #ffb02e, #ffe14d, #4fd18b, #4aa8ff, #b983ff, #111317];
+    // a value and whether the hand let go of it (then it's a step that can be undone)
+    callback set-light(int, float, bool); callback auto();
+    callback set-filter(int); callback set-filter-amount(float, bool);
+    callback set-straighten(float, bool); callback turn(bool); callback mirror(); callback set-aspect(int); callback swap-aspect();
+    callback crop-start(); callback crop-drag(int, float, float); callback crop-end(); callback crop-reset();
+    callback draw-start(float, float, int, color, float); callback draw-to(float, float); callback draw-end(); callback marks-away();
+    callback undo(); callback redo(); callback without(int); callback all-away();
+    callback tool-changed(); callback compare(bool);
+    callback save(bool); callback leave(); callback really-leave();
+}
+
+component IconButton inherits Rectangle {
+    in property <image> icon; in property <string> label; in property <bool> enabled: true; in property <bool> on;
+    callback clicked;
+    width: 40px; height: 40px; border-radius: 11px; opacity: root.enabled ? 1 : 0.35;
+    background: root.on ? #7ee0c32e : ta.pressed ? #ffffff24 : ta.has-hover && root.enabled ? #ffffff16 : transparent;
+    animate background { duration: 90ms; }
+    accessible-role: button; accessible-label: root.label; accessible-enabled: root.enabled; accessible-action-default => { if root.enabled { root.clicked(); } }
+    Icon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; source: root.icon; tone: root.on ? T.accent : T.ink; }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component TextButton inherits Rectangle {
+    in property <image> icon; in property <string> text; in property <bool> on; in property <bool> enabled: true;
+    callback clicked;
+    height: 38px; border-radius: 11px; opacity: root.enabled ? 1 : 0.4;
+    background: root.on ? #7ee0c32e : ta.pressed ? #ffffff24 : ta.has-hover && root.enabled ? #ffffff1c : #ffffff0f;
+    animate background { duration: 90ms; }
+    min-width: l.preferred-width; horizontal-stretch: 1;
+    accessible-role: button; accessible-label: root.text; accessible-action-default => { if root.enabled { root.clicked(); } }
+    l := HorizontalLayout { padding-left: 12px; padding-right: 12px; spacing: 7px; alignment: center;
+        if root.icon.width > 0: VerticalLayout { alignment: center; Icon { width: 17px; height: 17px; source: root.icon; tone: root.on ? T.accent : T.ink; } }
+        Text { text: root.text; font-size: 13px; font-weight: root.on ? 600 : 500; color: root.on ? T.accent : T.ink; vertical-alignment: center; } }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// a value from -1 (or 0) to 1: click or drag anywhere, turn the wheel, or press the arrows; twice is back to nothing
+component Slide inherits Rectangle {
+    in property <string> label; in property <float> value; in property <float> least: -1; in property <float> usual: 0;
+    in property <string> shown: (self.value > 0 && self.least < 0 ? "+" : "") + round(self.value * 100);
+    callback set(float, bool);
+    height: 46px;
+    property <float> live: root.value;      // what the arrows and the wheel go on from
+    property <length> track: root.width - 14px;
+    function part(v: float) -> float { return (v - root.least) / (1 - root.least); }
+    function from(x: length) -> float {
+        return root.snap(clamp(root.least + (x - 7px) / root.track * (1 - root.least), root.least, 1));
+    }
+    // (it settles on nothing when it's near)
+    pure function snap(v: float) -> float { return abs(v - root.usual) < 0.025 * (1 - root.least) / 2 ? root.usual : round(v * 100) / 100; }
+    function by(v: float) { root.set(clamp(round((root.value + v) * 100) / 100, root.least, 1), true); }
+    accessible-role: slider; accessible-label: root.label; accessible-value: root.shown;
+    accessible-value-minimum: root.least * 100; accessible-value-maximum: 100; accessible-value-step: 5;
+    accessible-action-increment => { root.by(0.05); } accessible-action-decrement => { root.by(-0.05); }
+    Text { x: 0; y: 3px; text: root.label; font-size: 13px; color: root.value != root.usual || ta.has-hover || fs.has-focus ? T.ink : #f2efe9b8; }
+    Mono { x: parent.width - self.width; y: 5px; text: root.shown; color: root.value != root.usual ? T.accent : T.faint; font-size: 11px; }
+    Rectangle { x: 7px; y: 31px; width: root.track; height: 4px; border-radius: 2px; background: #ffffff1f; }
+    if root.usual > root.least && root.usual < 1: Rectangle { x: 7px + root.track * root.part(root.usual) - 1px; y: 28px; width: 2px; height: 10px; border-radius: 1px; background: #ffffff40; }
+    Rectangle { x: 7px + root.track * min(root.part(root.value), root.part(root.usual)); y: 31px; height: 4px; border-radius: 2px;
+        width: root.track * abs(root.part(root.value) - root.part(root.usual)); background: T.accent; }
+    Rectangle { x: root.track * root.part(root.value); y: 26px; width: 14px; height: 14px; border-radius: 7px;
+        background: root.value != root.usual ? T.accent : T.ink; border-width: 3px; border-color: #15181d;
+        drop-shadow-blur: 5px; drop-shadow-color: #00000080;
+        if ta.has-hover || fs.has-focus: Rectangle { x: -4px; y: -4px; width: 22px; height: 22px; border-radius: 11px; background: #7ee0c338; } }
+    fs := FocusScope { focus-on-click: false; focus-on-tab-navigation: true;
+        key-pressed(e) => {
+            if e.text == Key.RightArrow || e.text == Key.UpArrow { root.by(e.modifiers.shift ? 0.1 : 0.01); return accept; }
+            if e.text == Key.LeftArrow || e.text == Key.DownArrow { root.by(e.modifiers.shift ? -0.1 : -0.01); return accept; }
+            return reject;
+        } }
+    ta := TouchArea { mouse-cursor: pointer;
+        pointer-event(e) => {
+            if e.button == PointerEventButton.left && e.kind == PointerEventKind.down { root.set(root.from(self.mouse-x), false); }
+            if e.button == PointerEventButton.left && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { root.set(root.value, true); }
+        }
+        moved => { if self.pressed { root.set(root.from(self.mouse-x), false); } }
+        double-clicked => { root.set(root.usual, true); }
+        scroll-event(e) => { if e.delta-y != 0 { root.by(e.delta-y > 0 ? 0.02 : -0.02); } return accept; }
+    }
+}
+
+component Head inherits Text { font-size: 12px; font-weight: 600; color: T.accent; height: 26px; vertical-alignment: bottom; }
+
+// a corner or edge of the crop
+component Grip inherits TouchArea {
+    in property <int> sides; in property <length> pic-w; in property <length> pic-h;
+    property <length> from-x; property <length> from-y;
+    pointer-event(e) => {
+        if e.button != PointerEventButton.left { return; }
+        if e.kind == PointerEventKind.down { self.from-x = self.absolute-position.x + self.mouse-x; self.from-y = self.absolute-position.y + self.mouse-y; E.crop-start(); }
+        if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { E.crop-end(); }
+    }
+    moved => { if self.pressed { E.crop-drag(self.sides, (self.absolute-position.x + self.mouse-x - self.from-x) / self.pic-w, (self.absolute-position.y + self.mouse-y - self.from-y) / self.pic-h); } }
+}
+
+export component Editor inherits Rectangle {
+    in property <image> backdrop;
+    background: T.bg;
+    forward-focus: keys;
+    init => { keys.focus(); }
+    property <length> side: 332px;
+    property <length> stage-w: root.width - root.side - 72px;
+    property <length> dial-h: E.tool == 2 ? 78px : 0px;
+    property <length> stage-h: root.height - 84px - 84px - root.dial-h;
+    animate dial-h { duration: 160ms; easing: ease-out; }
+
+    Image { width: 100%; height: 100%; source: root.backdrop; image-fit: fill; opacity: 0.4; }
+    TouchArea { scroll-event(e) => { return accept; } clicked => { keys.focus(); } }
+
+    // ---- the photo
+    stage := Rectangle { x: 24px; y: 84px; width: root.stage-w; height: root.stage-h;
+        property <float> pw: max(1, E.picture.width); property <float> ph: max(1, E.picture.height);
+        // (a small photo is shown at most twice as big as it is)
+        pic := Rectangle {
+            width: min(stage.width, stage.height * (stage.pw / stage.ph), stage.pw * 2px);
+            height: self.width * (stage.ph / stage.pw);
+            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            Image { width: 100%; height: 100%; source: E.picture; image-fit: fill; }
+
+            if E.tool == 3 && !E.comparing: TouchArea { mouse-cursor: crosshair;
+                pointer-event(e) => {
+                    if e.button != PointerEventButton.left { return; }
+                    if e.kind == PointerEventKind.down { E.draw-start(self.mouse-x / self.width, self.mouse-y / self.height, E.pen, E.colours[E.colour], E.thick); }
+                    if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { E.draw-end(); }
+                }
+                moved => { if self.pressed { E.draw-to(self.mouse-x / self.width, self.mouse-y / self.height); } } }
+
+            if E.tool == 2 && !E.comparing: crop := Rectangle {
+                property <length> x0: E.cx * parent.width; property <length> y0: E.cy * parent.height;
+                property <length> w: E.cw * parent.width; property <length> h: E.ch * parent.height;
+                property <color> shade: #0b0c0eb0;
+                Rectangle { x: 0; y: 0; height: crop.y0; background: crop.shade; }
+                Rectangle { x: 0; y: crop.y0 + crop.h; height: max(0px, parent.height - self.y); background: crop.shade; }
+                Rectangle { x: 0; y: crop.y0; width: crop.x0; height: crop.h; background: crop.shade; }
+                Rectangle { x: crop.x0 + crop.w; y: crop.y0; width: max(0px, parent.width - self.x); height: crop.h; background: crop.shade; }
+                Rectangle { x: crop.x0; y: crop.y0; width: crop.w; height: crop.h; border-width: 1.5px; border-color: #ffffffd9;
+                    for i in 2: Rectangle { x: parent.width * (i + 1) / 3; width: 1px; background: #ffffff4d; }
+                    for i in 2: Rectangle { y: parent.height * (i + 1) / 3; height: 1px; background: #ffffff4d; }
+                    // the corners, heavier, and a mark on each edge
+                    for cn in [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }]: Rectangle {
+                        x: cn.x * (parent.width - 22px) + (cn.x * 2 - 1) * 2px; y: cn.y * (parent.height - 22px) + (cn.y * 2 - 1) * 2px; width: 22px; height: 22px;
+                        Rectangle { y: cn.y * (parent.height - 4px); height: 4px; border-radius: 2px; background: white; }
+                        Rectangle { x: cn.x * (parent.width - 4px); width: 4px; border-radius: 2px; background: white; } }
+                    for m in [{ x: 0.5, y: 0 }, { x: 0.5, y: 1 }]: Rectangle { x: (parent.width - 26px) / 2; y: m.y * parent.height - 2px; width: 26px; height: 4px; border-radius: 2px; background: white; }
+                    for m in [{ x: 0, y: 0.5 }, { x: 1, y: 0.5 }]: Rectangle { x: m.x * parent.width - 2px; y: (parent.height - 26px) / 2; width: 4px; height: 26px; border-radius: 2px; background: white; }
+                }
+                Grip { sides: 0; mouse-cursor: self.pressed ? grabbing : grab; pic-w: pic.width; pic-h: pic.height; x: crop.x0; y: crop.y0; width: crop.w; height: crop.h; double-clicked => { E.crop-reset(); } }
+                Grip { sides: 1; mouse-cursor: ew-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0 - 12px; y: crop.y0; width: 24px; height: crop.h; }
+                Grip { sides: 2; mouse-cursor: ew-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0 + crop.w - 12px; y: crop.y0; width: 24px; height: crop.h; }
+                Grip { sides: 4; mouse-cursor: ns-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0; y: crop.y0 - 12px; width: crop.w; height: 24px; }
+                Grip { sides: 8; mouse-cursor: ns-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0; y: crop.y0 + crop.h - 12px; width: crop.w; height: 24px; }
+                Grip { sides: 5; mouse-cursor: nwse-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0 - 18px; y: crop.y0 - 18px; width: 40px; height: 40px; }
+                Grip { sides: 6; mouse-cursor: nesw-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0 + crop.w - 22px; y: crop.y0 - 18px; width: 40px; height: 40px; }
+                Grip { sides: 9; mouse-cursor: nesw-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0 - 18px; y: crop.y0 + crop.h - 22px; width: 40px; height: 40px; }
+                Grip { sides: 10; mouse-cursor: nwse-resize; pic-w: pic.width; pic-h: pic.height; x: crop.x0 + crop.w - 22px; y: crop.y0 + crop.h - 22px; width: 40px; height: 40px; }
+            }
+            if E.comparing: Rectangle { x: 14px; y: 14px; width: before-t.preferred-width + 24px; height: 28px; border-radius: 14px; background: #0b0c0ec0;
+                before-t := Text { width: 100%; height: 100%; text: "Before"; font-size: 13px; font-weight: 600; color: T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+        }
+        if !E.ready: Text { y: parent.height - 30px; width: 100%; horizontal-alignment: center; text: "Opening at full size…"; font-size: 13px; color: T.dim; }
+    }
+
+    // ---- the straighten dial, under the photo
+    if E.tool == 2: Frost { x: 24px + (root.stage-w - self.width) / 2; y: root.height - 84px - 66px; width: min(560px, root.stage-w); height: 58px; backdrop: root.backdrop; viewer: true; win-w: root.width; win-h: root.height;
+        dial-ta := TouchArea { mouse-cursor: ew-resize;
+            property <float> from;
+            pointer-event(e) => {
+                if e.button != PointerEventButton.left { return; }
+                if e.kind == PointerEventKind.down { self.from = E.straighten; }
+                if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { E.set-straighten(E.straighten, true); }
+            }
+            moved => { if self.pressed { E.set-straighten(clamp(self.from - (self.mouse-x - self.pressed-x) / 9px, -45, 45), false); } }
+            double-clicked => { E.set-straighten(0, true); }
+            scroll-event(e) => { if e.delta-y != 0 { E.set-straighten(clamp(round(E.straighten * 10 + (e.delta-y > 0 ? 1 : -1)) / 10, -45, 45), true); } return accept; }
+        }
+        for i in 91: Rectangle {
+            property <length> at: parent.width / 2 + (i - 45 - E.straighten) * 9px;
+            property <float> near: max(0, 1 - abs((self.at - parent.width / 2) / (parent.width / 2)));
+            visible: self.near > 0; x: self.at - 0.5px; y: parent.height - self.height - 9px; width: 1px;
+            height: mod(i, 5) == 0 ? 15px : 8px; background: i == 45 ? T.accent : T.ink; opacity: self.near * (mod(i, 5) == 0 ? 0.8 : 0.4); }
+        Rectangle { x: parent.width / 2 - 1px; y: 30px; width: 2px; height: 22px; border-radius: 1px; background: T.accent; }
+        Mono { width: 100%; y: 8px; horizontal-alignment: center; font-size: 13px; color: E.straighten != 0 ? T.accent : T.ink; text: (E.straighten > 0 ? "+" : "") + round(E.straighten * 10) / 10 + "°"; }
+        Text { x: 14px; y: 8px; text: "Straighten"; font-size: 12px; color: T.dim; }
+        if E.straighten != 0: Text { x: parent.width - self.width - 14px; y: 8px; text: "Reset"; font-size: 12px; font-weight: 600; color: reset-ta.has-hover ? T.ink : T.accent;
+            reset-ta := TouchArea { mouse-cursor: pointer; clicked => { E.set-straighten(0, true); } } }
+    }
+
+    // ---- along the top: out, back and forward, and done
+    PushButton { x: 24px; y: 22px; text: "Cancel"; clicked => { E.leave(); } }
+    Text { x: 142px; y: 22px; height: 40px; width: max(0px, mid.x - 160px); text: E.name; font-size: 15px; font-weight: 600; color: T.ink; vertical-alignment: center; overflow: elide; }
+    mid := HorizontalLayout { x: 24px + max(0px, (root.stage-w - self.width) / 2); y: 22px; height: 40px; width: self.preferred-width; spacing: 4px;
+        IconButton { icon: @image-url("icons/undo.svg"); label: "Undo"; enabled: E.can-undo; clicked => { E.undo(); keys.focus(); } }
+        IconButton { icon: @image-url("icons/redo.svg"); label: "Redo"; enabled: E.can-redo; clicked => { E.redo(); keys.focus(); } }
+        hold := Rectangle { width: hold-l.preferred-width; border-radius: 11px; opacity: E.steps.length > 0 ? 1 : 0.35;
+            background: E.comparing ? #7ee0c32e : hold-ta.has-hover ? #ffffff16 : transparent;
+            hold-l := HorizontalLayout { padding-left: 11px; padding-right: 13px; spacing: 7px;
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/compare.svg"); tone: E.comparing ? T.accent : T.ink; } }
+                Text { text: "Hold to compare"; font-size: 13px; color: E.comparing ? T.accent : T.ink; vertical-alignment: center; } }
+            hold-ta := TouchArea { mouse-cursor: pointer; enabled: E.steps.length > 0;
+                changed pressed => { E.comparing = self.pressed; E.compare(self.pressed); } } }
+    }
+    HorizontalLayout { x: root.width - self.width - 24px; y: 22px; height: 40px; width: self.preferred-width; spacing: 10px;
+        if E.can-replace: PushButton { text: "Save"; enabled: E.steps.length > 0 && !E.saving; clicked => { E.save(false); } }
+        PushButton { text: E.saving ? "Saving…" : "Save a copy"; main: true; enabled: E.steps.length > 0 && !E.saving; clicked => { E.save(true); } }
+    }
+
+    // ---- what's been done, each with a way to take it away
+    HorizontalLayout { x: 24px; y: root.height - 62px; height: 34px; width: min(root.stage-w, self.preferred-width); spacing: 8px; alignment: start;
+        if E.problem != "": Text { text: E.problem; font-size: 14px; color: T.danger; vertical-alignment: center; }
+        if E.problem == "" && E.steps.length == 0: Text { text: "Nothing changed yet. Your original is always kept."; font-size: 13px; color: T.dim; vertical-alignment: center; }
+        for s[i] in E.problem == "" ? E.steps : []: Rectangle { width: st-l.preferred-width; border-radius: 17px; background: st-ta.has-hover ? #ffffff26 : #ffffff14; border-width: 1px; border-color: #ffffff1a;
+            accessible-role: button; accessible-label: "Take away " + s; accessible-action-default => { E.without(i); }
+            st-l := HorizontalLayout { padding-left: 13px; padding-right: 11px; spacing: 8px;
+                Text { text: s; font-size: 13px; color: T.ink; vertical-alignment: center; }
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/close.svg"); width: 12px; height: 12px; tone: st-ta.has-hover ? T.danger : T.dim; } } }
+            st-ta := TouchArea { mouse-cursor: pointer; clicked => { E.without(i); keys.focus(); } } }
+        if E.steps.length > 1 && E.problem == "": Text { text: "  Start over"; font-size: 13px; font-weight: 600; color: over-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
+            over-ta := TouchArea { mouse-cursor: pointer; clicked => { E.all-away(); keys.focus(); } } }
+    }
+
+    // ---- the tools
+    panel := Frost { x: root.width - root.side - 24px; y: 84px; width: root.side; height: root.height - 84px - 28px; viewer: true; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
+        tabs := Rectangle { x: 10px; y: 10px; width: parent.width - 20px; height: 58px; border-radius: 12px; background: #ffffff0a;
+            Rectangle { x: E.tool * parent.width / 4 + 3px; y: 3px; width: parent.width / 4 - 6px; height: parent.height - 6px; border-radius: 10px; background: #7ee0c326; animate x { duration: 180ms; easing: ease-in-out; } }
+            for t[i] in [{ n: "Light", i: @image-url("icons/edit.svg") }, { n: "Filters", i: @image-url("icons/filters.svg") }, { n: "Crop", i: @image-url("icons/crop.svg") }, { n: "Draw", i: @image-url("icons/draw.svg") }]: TouchArea {
+                x: i * tabs.width / 4; width: tabs.width / 4; mouse-cursor: pointer; clicked => { E.tool = i; E.tool-changed(); keys.focus(); }
+                accessible-role: tab; accessible-label: t.n; accessible-action-default => { E.tool = i; E.tool-changed(); }
+                Icon { x: (parent.width - self.width) / 2; y: 9px; source: t.i; tone: E.tool == i ? T.accent : T.ink; }
+                Text { y: 33px; width: 100%; horizontal-alignment: center; text: t.n; font-size: 12px; font-weight: E.tool == i ? 600 : 400; color: E.tool == i ? T.accent : T.ink; } } }
+
+        Flickable { x: 0; y: 78px; width: parent.width; height: parent.height - 84px; content-width: self.width; interactive: false;
+            content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : d.preferred-height);
+            a := VerticalLayout { visible: E.tool == 0; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; alignment: start;
+                Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: "Improve it for me"; icon: @image-url("icons/light.svg"); clicked => { E.auto(); keys.focus(); } } }
+                Head { text: "Light"; }
+                Slide { label: "Exposure"; value: E.light[0]; set(v, done) => { E.set-light(0, v, done); } }
+                Slide { label: "Contrast"; value: E.light[1]; set(v, done) => { E.set-light(1, v, done); } }
+                Slide { label: "Highlights"; value: E.light[2]; set(v, done) => { E.set-light(2, v, done); } }
+                Slide { label: "Shadows"; value: E.light[3]; set(v, done) => { E.set-light(3, v, done); } }
+                Head { text: "Colour"; }
+                Slide { label: "Warmth"; value: E.light[4]; set(v, done) => { E.set-light(4, v, done); } }
+                Slide { label: "Tint"; value: E.light[5]; set(v, done) => { E.set-light(5, v, done); } }
+                Slide { label: "Saturation"; value: E.light[6]; set(v, done) => { E.set-light(6, v, done); } }
+                Head { text: "Finish"; }
+                Slide { label: "Sharpness"; least: 0; value: E.light[7]; set(v, done) => { E.set-light(7, v, done); } }
+                Slide { label: "Vignette"; value: E.light[8]; set(v, done) => { E.set-light(8, v, done); } }
+            }
+            f := VerticalLayout { visible: E.tool == 1; width: parent.width; padding-left: 20px; padding-right: 20px; padding-top: 8px; spacing: 14px; alignment: start;
+                grid := Rectangle { property <length> cell: (self.width - 20px) / 3; height: 3 * (self.cell + 32px) - 6px;
+                    for t[i] in E.filters: Rectangle { x: mod(i, 3) * (grid.cell + 10px); y: floor(i / 3) * (grid.cell + 32px); width: grid.cell; height: grid.cell + 24px;
+                        accessible-role: button; accessible-label: t.name; accessible-action-default => { E.set-filter(i); }
+                        Rectangle { width: grid.cell; height: grid.cell; y: 0; border-radius: 11px; clip: true; background: T.tile;
+                            Image { width: 100%; height: 100%; source: t.picture; image-fit: cover; }
+                            Rectangle { border-radius: 11px; border-width: E.filter == i ? 2.5px : 1px; border-color: E.filter == i ? T.accent : ft.has-hover ? #ffffff80 : #ffffff1a; } }
+                        Text { y: grid.cell + 5px; width: 100%; horizontal-alignment: center; text: t.name; font-size: 12px; font-weight: E.filter == i ? 600 : 400; color: E.filter == i ? T.accent : T.ink; }
+                        ft := TouchArea { mouse-cursor: pointer; clicked => { E.set-filter(i); keys.focus(); } } } }
+                if E.filter > 0: Slide { label: "How much"; least: 0; usual: 1; value: E.filter-amount; set(v, done) => { E.set-filter-amount(v, done); } }
+            }
+            c := VerticalLayout { visible: E.tool == 2; width: parent.width; padding-left: 20px; padding-right: 20px; spacing: 8px; alignment: start;
+                Head { text: "Shape"; }
+                for row in [[{ n: "Free", i: 0 }, { n: "Original", i: 1 }, { n: "Square", i: 2 }], [{ n: "4 : 3", i: 3 }, { n: "3 : 2", i: 4 }, { n: "16 : 9", i: 5 }]]: HorizontalLayout { spacing: 8px;
+                    for r in row: TextButton { text: E.tall && r.i == 3 ? "3 : 4" : E.tall && r.i == 4 ? "2 : 3" : E.tall && r.i == 5 ? "9 : 16" : r.n; on: E.aspect == r.i; clicked => { E.set-aspect(r.i); keys.focus(); } } }
+                TextButton { text: E.tall ? "Upright. Make it wide" : "Wide. Make it upright"; icon: @image-url("icons/box.svg"); enabled: E.aspect >= 3; clicked => { E.swap-aspect(); keys.focus(); } }
+                Head { text: "Turn"; }
+                HorizontalLayout { spacing: 8px;
+                    TextButton { text: "Left"; icon: @image-url("icons/turn-left.svg"); clicked => { E.turn(false); keys.focus(); } }
+                    TextButton { text: "Right"; icon: @image-url("icons/turn-right.svg"); clicked => { E.turn(true); keys.focus(); } }
+                    TextButton { text: "Mirror"; icon: @image-url("icons/mirror.svg"); clicked => { E.mirror(); keys.focus(); } } }
+                Head { text: "Size when saved"; }
+                Mono { text: E.size; font-size: 13px; color: T.ink; }
+                Text { text: "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."; font-size: 12px; color: T.dim; wrap: word-wrap; }
+            }
+            d := VerticalLayout { visible: E.tool == 3; width: parent.width; padding-left: 20px; padding-right: 20px; spacing: 8px; alignment: start;
+                Head { text: "Draw with"; }
+                HorizontalLayout { spacing: 8px;
+                    TextButton { text: "Pen"; icon: @image-url("icons/pen.svg"); on: E.pen == 0; clicked => { E.pen = 0; } }
+                    TextButton { text: "Highlighter"; icon: @image-url("icons/marker.svg"); on: E.pen == 1; clicked => { E.pen = 1; } } }
+                HorizontalLayout { spacing: 8px;
+                    TextButton { text: "Arrow"; icon: @image-url("icons/arrow.svg"); on: E.pen == 2; clicked => { E.pen = 2; } }
+                    TextButton { text: "Box"; icon: @image-url("icons/box.svg"); on: E.pen == 3; clicked => { E.pen = 3; } } }
+                Head { text: "Colour"; }
+                HorizontalLayout { height: 34px; spacing: (parent.width - 40px - 8 * 28px) / 7; alignment: start;
+                    for k[i] in E.colours: Rectangle { width: 28px;
+                        accessible-role: button; accessible-label: "Colour " + (i + 1); accessible-action-default => { E.colour = i; }
+                        if E.colour == i: Rectangle { width: 28px; height: 28px; border-radius: 14px; border-width: 2px; border-color: T.accent; }
+                        Rectangle { x: (parent.width - self.width) / 2; width: E.colour == i ? 18px : 24px; height: self.width; border-radius: self.width / 2; background: k; border-width: 1px; border-color: #ffffff40; animate width { duration: 100ms; } }
+                        TouchArea { mouse-cursor: pointer; clicked => { E.colour = i; } } } }
+                Slide { label: "Thickness"; least: 0.02; usual: 0.35; value: E.thick; set(v, done) => { E.thick = v; } }
+                TextButton { text: "Take all drawings away"; icon: @image-url("icons/delete.svg"); enabled: E.has-marks; clicked => { E.marks-away(); keys.focus(); } }
+                Text { text: "Drawings go under the crop and turn with the photo. Undo takes the last one away."; font-size: 12px; color: T.dim; wrap: word-wrap; }
+            }
+        }
+    }
+
+    keys := FocusScope { width: 0px; height: 0px;
+        key-pressed(e) => {
+            if e.modifiers.control && (e.text == "z" || e.text == "Z") { if e.modifiers.shift { E.redo(); } else { E.undo(); } }
+            else if e.modifiers.control && (e.text == "y" || e.text == "Y") { E.redo(); }
+            else if e.modifiers.control && (e.text == "s" || e.text == "S") { if E.steps.length > 0 && !E.saving { E.save(true); } }
+            else if e.text == Key.Escape { E.leave(); }
+            else if (e.text == "b" || e.text == "B") && !e.repeat && E.steps.length > 0 { E.comparing = true; E.compare(true); }
+            else if e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" { E.tool = e.text.to-float() - 1; E.tool-changed(); }
+            return accept;
+        }
+        key-released(e) => { if (e.text == "b" || e.text == "B") && E.comparing { E.comparing = false; E.compare(false); } return accept; }
+    }
+
+    // ---- leaving with changes
+    if E.leaving: Rectangle { background: #000000a6;
+        TouchArea { clicked => { E.leaving = false; keys.focus(); } scroll-event(e) => { return accept; } }
+        FocusScope { width: 0px; height: 0px; init => { self.focus(); }
+            key-pressed(e) => { if e.text == Key.Escape { E.leaving = false; keys.focus(); } else if e.text == Key.Return { E.really-leave(); } return accept; } }
+        Rectangle { width: 440px; height: 172px; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+            TouchArea { }
+            Text { x: 28px; y: 26px; text: "Throw away your changes?"; font-size: 21px; font-weight: 600; color: T.ink; }
+            Text { x: 28px; y: 60px; text: "The photo stays as it was."; font-size: 14px; color: T.dim; }
+            HorizontalLayout { x: 28px; y: 106px; width: parent.width - 56px; height: 40px; alignment: end; spacing: 10px;
+                PushButton { text: "Keep editing"; clicked => { E.leaving = false; keys.focus(); } }
+                PushButton { text: "Throw away"; danger: true; clicked => { E.really-leave(); } } } }
+    }
+}

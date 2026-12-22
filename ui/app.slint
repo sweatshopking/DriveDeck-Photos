@@ -5,7 +5,8 @@
 import { Palette } from "std-widgets.slint";
 import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon } from "parts.slint";
 import { GlassMenu, MenuRow } from "menu.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow }
+import { Editor, E, FilterTile } from "editor.slint";
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile }
 
 export component PhotosWindow inherits Window {
     // Options: what Photos shows, and how
@@ -435,10 +436,10 @@ export component PhotosWindow inherits Window {
         Mono { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 40px; text: root.selected-info; color: T.faint; font-size: 10px; }
         HorizontalLayout { x: 170px; y: 11px; spacing: 2px;
             // (each arrives with its step of the plan: shown, not yet usable)
-            Act { glyph: "↗"; label: "Move to…"; clicked => { root.ask-move(-1); } } Act { glyph: "▦"; label: "Album"; enabled: false; } Act { glyph: "⧉"; label: "Copy"; clicked => { root.copy-photo(-1); } }
-            Act { glyph: "⟳"; label: "Rotate"; enabled: false; } Act { glyph: "✎"; label: "Edit"; enabled: false; } Act { glyph: "✕"; label: "Clear"; clicked => { root.clear-selection(); } } }
+            Act { icon: @image-url("icons/folder-go.svg"); label: "Move to…"; clicked => { root.ask-move(-1); } } Act { icon: @image-url("icons/album-add.svg"); label: "Album"; enabled: false; } Act { icon: @image-url("icons/copy.svg"); label: "Copy"; clicked => { root.copy-photo(-1); } }
+            Act { icon: @image-url("icons/turn-right.svg"); label: "Rotate"; enabled: false; } Act { icon: @image-url("icons/edit.svg"); label: "Edit"; enabled: false; } Act { icon: @image-url("icons/close.svg"); label: "Clear"; clicked => { root.clear-selection(); } } }
         Rectangle { x: 644px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
-        Act { x: 668px; y: 11px; glyph: "⌫"; label: "Delete"; tone: T.danger; clicked => { root.ask-delete(-1); } }
+        Act { x: 668px; y: 11px; icon: @image-url("icons/delete.svg"); label: "Delete"; tone: T.danger; clicked => { root.ask-delete(-1); } }
     }
     // the month under the pointer
     if ribbon-ta.has-hover && !ribbon-ta.pressed && !root.stacks: Rectangle { x: root.width - 164px; width: 86px; height: 28px; border-radius: 14px; background: T.accent;
@@ -564,7 +565,7 @@ export component PhotosWindow inherits Window {
                     if i == root.strip-current: Rectangle { border-radius: 4px; border-width: 2px; border-color: T.ink; }
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
-                Act { glyph: "⧉"; label: "Copy"; width: 62px; clicked => { root.copy-photo(root.viewed-id); } } Act { glyph: "♡"; label: "Favourite"; width: 62px; enabled: false; } Act { glyph: "✎"; label: "Edit"; width: 62px; enabled: false; } Act { glyph: "⌫"; label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
+                Act { icon: @image-url("icons/copy.svg"); label: "Copy"; width: 62px; clicked => { root.copy-photo(root.viewed-id); } } Act { icon: @image-url("icons/heart.svg"); label: "Favourite"; width: 62px; enabled: false; } Act { icon: @image-url("icons/edit.svg"); label: "Edit"; width: 62px; enabled: root.v-can-edit; clicked => { root.edit-photo(); } } Act { icon: @image-url("icons/delete.svg"); label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
         ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
@@ -667,6 +668,14 @@ export component PhotosWindow inherits Window {
         }
     }
 
+    // ---------------- the editor ----------------
+    in-out property <bool> editing;
+    in property <bool> v-can-edit; in property <bool> v-edited;     // edited in its place: the original can come back
+    callback edit(int); callback to-original(int);
+    function edit-photo() { if root.v-can-edit { root.edit(root.viewed-id); } }
+    public function editor-closed() { root.editing = false; keys.focus(); }
+    if root.editing: Editor { width: 100%; height: 100%; backdrop: root.view-backdrop; }
+
     // ---------------- the right-click menus ----------------
     property <int> menu: 0;     // 0 none, 1 a photo, 2 the filter, 3 a folder, 4 the opened photo
     property <length> menu-x; property <length> menu-y;
@@ -699,6 +708,8 @@ export component PhotosWindow inherits Window {
         rows: [
             { id: 1, icon: @image-url("icons/back.svg"), text: "Back to the photos", keys: "Esc" },
             { line: true },
+            { id: 10, icon: @image-url("icons/edit.svg"), text: "Edit", keys: "E", away: !root.v-can-edit },
+            { id: 11, icon: @image-url("icons/restore.svg"), text: "Back to the original", away: !root.v-edited },
             { id: 3, icon: @image-url("icons/copy.svg"), text: "Copy", keys: "Ctrl C" },
             { id: 4, icon: @image-url("icons/file.svg"), text: "Copy file" },
             { line: true },
@@ -710,7 +721,7 @@ export component PhotosWindow inherits Window {
             { id: 9, icon: @image-url("icons/delete.svg"), text: "Delete…", keys: "Del", red: true },
         ];
         closed => { root.end-menu(); }
-        picked(i) => { root.end-menu(); if i == 1 { root.back(); } else { root.photo-does(i, root.viewed-id); } }
+        picked(i) => { root.end-menu(); if i == 1 { root.back(); } else if i == 10 { root.edit-photo(); } else if i == 11 { root.to-original(root.viewed-id); } else { root.photo-does(i, root.viewed-id); } }
     }
     function photo-does(what: int, id: int) {
         if what == 3 { root.copy-photo(id); }
@@ -762,6 +773,7 @@ export component PhotosWindow inherits Window {
                 if e.text == Key.Escape && root.zoom > 1 { root.zoom-to(1, 0px, 0px); return accept; }
                 if e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift) { root.show-menu(4, 60px, 120px); return accept; }
                 if e.text == Key.Escape || e.text == Key.Backspace { root.back(); return accept; }
+                if (e.text == "e" || e.text == "E") && !e.modifiers.control { root.edit-photo(); return accept; }
                 if e.text == Key.LeftArrow { root.step(-1); return accept; }
                 if e.text == Key.RightArrow || e.text == " " { root.step(1); return accept; }
                 return reject;

@@ -24,6 +24,11 @@ pub enum Change {
     Deleted(Vec<(Target, Trashed)>),
     /// Each as it is now, and its path before.
     Moved(Vec<(Target, String)>),
+    /// An edited copy was made.
+    Made(Target),
+    /// A photo's content was changed: the file with what it was, and the file with the original of
+    /// that, if it wasn't the original itself.
+    Edited(Target, PathBuf, Option<String>),
 }
 
 impl Change {
@@ -31,6 +36,7 @@ impl Change {
         match self {
             Change::Deleted(v) => v.len(),
             Change::Moved(v) => v.len(),
+            Change::Made(_) | Change::Edited(..) => 1,
         }
     }
 
@@ -107,8 +113,121 @@ pub fn rename(lib: &Library, target: Target, stem: &str) -> Outcome {
     })
 }
 
+fn nothing(why: impl ToString) -> Outcome {
+    (Change::Moved(Vec::new()), Some(why.to_string()))
+}
+
+/// An edited photo as a new file beside the original.
+pub fn save_copy(lib: &Library, mut target: Target, bytes: &[u8], ext: &str) -> Outcome {
+    match files::write_beside(&target.root, &target.path, bytes, ext) {
+        Ok(path) => {
+            let _ = scan::add(lib, &target.account, &target.root.join(&path), &path);
+            target.path = path;
+            (Change::Made(target), None)
+        }
+        Err(e) => {
+            let mut problem = None;
+            first(&mut problem, e);
+            (Change::Moved(Vec::new()), problem)
+        }
+    }
+}
+
+/// Puts a kept file's content in a photo's place, and reads it into the library. Its number there.
+fn put_content(lib: &Library, t: &Target, from: &std::path::Path) -> std::io::Result<i64> {
+    let file = t.root.join(&t.path);
+    files::write_over(&file, &std::fs::read(from)?)?;
+    let _ = scan::add(lib, &t.account, &file, &t.path);
+    lib.id_of(&t.account, &t.path)
+        .ok()
+        .flatten()
+        .ok_or_else(|| std::io::Error::other("The library doesn't have it."))
+}
+
+/// An edited photo in the original's place. What was there is kept in `kept` first, checked, and
+/// only then replaced; the very first version stays for "Back to the original".
+pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::Path) -> Outcome {
+    let file = target.root.join(&target.path);
+    let id = match lib.id_of(&target.account, &target.path) {
+        Ok(Some(id)) => id,
+        Ok(None) => return nothing("The library doesn't have this photo yet."),
+        Err(e) => return nothing(e),
+    };
+    let original = match lib.original(id) {
+        Ok(o) => o,
+        Err(e) => return nothing(e),
+    };
+    let first_time = original.is_none();
+    let done = (|| {
+        std::fs::create_dir_all(kept)?;
+        let now = std::fs::read(&file)?;
+        let name = target.path.rsplit('/').next().unwrap_or("photo");
+        let mut n = 1;
+        let was = loop {
+            let was = kept.join(format!("{id}-{n}-{name}"));
+            match std::fs::File::create_new(&was) {
+                Ok(mut f) => {
+                    use std::io::Write;
+                    f.write_all(&now)?;
+                    f.sync_all()?;
+                    break was;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
+                Err(e) => return Err(e),
+            }
+        };
+        if std::fs::read(&was)? != now {
+            return Err(std::io::Error::other("The original couldn't be kept."));
+        }
+        if first_time {
+            lib.set_original(id, was.to_str())
+                .map_err(std::io::Error::other)?;
+        }
+        files::write_over(&file, bytes)?;
+        let _ = scan::add(lib, &target.account, &file, &target.path);
+        Ok(was)
+    })();
+    match done {
+        Ok(was) => (Change::Edited(target, was, original), None),
+        Err(e) => {
+            if first_time {
+                let _ = lib.set_original(id, None);
+            }
+            let mut problem = None;
+            first(&mut problem, e);
+            (Change::Moved(Vec::new()), problem)
+        }
+    }
+}
+
+/// A photo that was edited in its place, as it was before the first edit.
+pub fn to_original(lib: &Library, target: Target, kept: &std::path::Path) -> Outcome {
+    let id = lib.id_of(&target.account, &target.path).ok().flatten();
+    let Some((id, original)) = id.and_then(|id| Some((id, lib.original(id).ok()??))) else {
+        return nothing("Photos doesn't have the original of this photo.");
+    };
+    match std::fs::read(&original) {
+        Ok(bytes) => {
+            let done = save_over(lib, target, &bytes, kept);
+            if !done.0.is_empty() {
+                let _ = lib.set_original(id, None);
+            }
+            done
+        }
+        Err(e) => {
+            let mut problem = None;
+            first(&mut problem, e);
+            (Change::Moved(Vec::new()), problem)
+        }
+    }
+}
+
 /// Takes a change back. Says how many came back, and what's left when some couldn't.
-pub fn undo(lib: &Library, change: Change) -> (usize, Option<(Change, String)>) {
+pub fn undo(
+    lib: &Library,
+    change: Change,
+    trash: &std::path::Path,
+) -> (usize, Option<(Change, String)>) {
     let (total, mut problem) = (change.len(), None);
     let left = match change {
         Change::Deleted(v) => {
@@ -144,6 +263,26 @@ pub fn undo(lib: &Library, change: Change) -> (usize, Option<(Change, String)>) 
             }
             Change::Moved(left)
         }
+        Change::Made(t) => match files::trash(&t.root.join(&t.path), &t.root, trash) {
+            Ok(_) => {
+                let _ = lib.forget(&t.account, &t.path);
+                Change::Moved(Vec::new())
+            }
+            Err(e) => {
+                first(&mut problem, e);
+                Change::Made(t)
+            }
+        },
+        Change::Edited(t, was, original) => match put_content(lib, &t, &was) {
+            Ok(id) => {
+                let _ = lib.set_original(id, original.as_deref());
+                Change::Moved(Vec::new())
+            }
+            Err(e) => {
+                first(&mut problem, e);
+                Change::Edited(t, was, original)
+            }
+        },
     };
     let back = total - left.len();
     (back, problem.map(|p| (left, p)))
@@ -192,7 +331,7 @@ mod tests {
         assert_eq!(problem.as_deref(), Some("The file isn't there any more."));
         assert_eq!(paths(), ["Trips/2.jpg"]);
         assert!(!root.join("3.jpg").exists());
-        let (back, left) = undo(&lib, c);
+        let (back, left) = undo(&lib, c, &trash);
         assert!(back == 2 && left.is_none());
         assert_eq!(paths(), start);
         assert_eq!(fs::read_to_string(root.join("3.jpg")).unwrap(), "3.jpg");
@@ -200,12 +339,12 @@ mod tests {
         let (c, problem) = move_to(&lib, vec![t("Trips/1.jpg"), t("3.jpg")], "Trips");
         assert!(c.len() == 1 && problem.is_none(), "one was there already");
         assert_eq!(paths(), ["Trips/1.jpg", "Trips/2.jpg", "Trips/3.jpg"]);
-        undo(&lib, c);
+        undo(&lib, c, &trash);
         assert_eq!(paths(), start);
 
         let (c, _) = rename(&lib, t("3.jpg"), " Best one ");
         assert_eq!(paths()[0], "Best one.jpg");
-        undo(&lib, c);
+        undo(&lib, c, &trash);
         assert_eq!(paths(), start);
         let (c, problem) = rename(&lib, t("3.jpg"), "  ");
         assert!(c.is_empty() && problem.is_some());
@@ -214,8 +353,75 @@ mod tests {
         // a trash emptied in between: said, and what's left can be tried again
         let (c, _) = delete(&lib, vec![t("3.jpg")], &trash);
         fs::remove_file(trash.join("files/3.jpg")).unwrap();
-        let (back, left) = undo(&lib, c);
+        let (back, left) = undo(&lib, c, &trash);
         assert!(back == 0 && left.is_some_and(|l| l.0.len() == 1));
         fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn edited_photos_are_saved_and_the_original_never_lost() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, trash, kept) = (
+            d.path().join("root"),
+            d.path().join("Trash"),
+            d.path().join("kept"),
+        );
+        fs::create_dir_all(root.join("Trips")).unwrap();
+        let lib = Library::in_memory().unwrap();
+        let f = root.join("Trips/1.jpg");
+        fs::write(&f, "first").unwrap();
+        scan::add(&lib, "a", &f, "Trips/1.jpg").unwrap();
+        let t = || Target {
+            account: "a".into(),
+            root: root.clone(),
+            path: "Trips/1.jpg".into(),
+        };
+        let has = |s: &str| fs::read_to_string(&f).unwrap() == s;
+        let id = lib.id_of("a", "Trips/1.jpg").unwrap().unwrap();
+
+        let (c, p) = save_copy(&lib, t(), b"copy", "jpg");
+        assert!(p.is_none() && has("first"));
+        assert!(root.join("Trips/1 (edited).jpg").exists());
+        let (_, p) = save_copy(&lib, t(), b"copy 2", "jpg");
+        assert!(p.is_none() && root.join("Trips/1 (edited) (2).jpg").exists());
+        assert_eq!(lib.timeline().unwrap().len(), 3);
+        assert_eq!(undo(&lib, c, &trash).0, 1);
+        assert!(!root.join("Trips/1 (edited).jpg").exists() && has("first"));
+
+        let (one, _) = save_over(&lib, t(), b"second", &kept);
+        assert!(has("second"));
+        let (two, _) = save_over(&lib, t(), b"third", &kept);
+        assert!(has("third"));
+        assert_eq!(
+            lib.id_of("a", "Trips/1.jpg").unwrap(),
+            Some(id),
+            "the same photo"
+        );
+        let (back, _) = to_original(&lib, t(), &kept);
+        assert!(has("first") && lib.original(id).unwrap().is_none());
+        undo(&lib, back, &trash);
+        assert!(has("third") && lib.original(id).unwrap().is_some());
+        undo(&lib, two, &trash);
+        assert!(has("second") && lib.original(id).unwrap().is_some());
+        undo(&lib, one, &trash);
+        assert!(has("first") && lib.original(id).unwrap().is_none());
+        assert_eq!(
+            fs::read_dir(root.join("Trips")).unwrap().count(),
+            2,
+            "no half-written files left"
+        );
+        assert!(
+            save_over(
+                &lib,
+                Target {
+                    path: "no.jpg".into(),
+                    ..t()
+                },
+                b"x",
+                &kept
+            )
+            .0
+            .is_empty()
+        );
     }
 }

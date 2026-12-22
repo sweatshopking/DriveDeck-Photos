@@ -263,16 +263,92 @@ impl Edit {
         (if self.mirrored { 1.0 - u } else { u }, v)
     }
 
+    /// A quarter turn of the picture as it's seen, to the right or the left. The crop goes along.
+    pub fn turn(&mut self, right: bool) {
+        self.turns = (self.turns + if right { 1 } else { 3 }) % 4;
+        let c = self.crop;
+        self.crop = if right {
+            Crop {
+                x: 1.0 - c.y - c.h,
+                y: c.x,
+                w: c.h,
+                h: c.w,
+            }
+        } else {
+            Crop {
+                x: c.y,
+                y: 1.0 - c.x - c.w,
+                w: c.h,
+                h: c.w,
+            }
+        };
+    }
+
+    /// Left and right change places in the picture as it's seen.
+    pub fn mirror(&mut self) {
+        self.mirrored = !self.mirrored;
+        self.turns = (4 - self.turns % 4) % 4;
+        self.straighten = -self.straighten;
+        self.crop.x = 1.0 - self.crop.x - self.crop.w;
+    }
+
+    /// Takes one of `steps` away again, by its place among them.
+    pub fn without(&self, step: usize) -> Edit {
+        let plain = Edit::default();
+        let ways: [fn(&mut Edit, &Edit); 15] = [
+            |e, p| e.light.exposure = p.light.exposure,
+            |e, p| e.light.contrast = p.light.contrast,
+            |e, p| e.light.highlights = p.light.highlights,
+            |e, p| e.light.shadows = p.light.shadows,
+            |e, p| e.light.warmth = p.light.warmth,
+            |e, p| e.light.tint = p.light.tint,
+            |e, p| e.light.saturation = p.light.saturation,
+            |e, p| e.light.sharpness = p.light.sharpness,
+            |e, p| e.light.vignette = p.light.vignette,
+            |e, p| (e.filter, e.filter_less) = (p.filter, p.filter_less),
+            |e, _| e.marks.clear(),
+            |e, _| e.mirror(),
+            |e, _| {
+                while !e.turns.is_multiple_of(4) {
+                    e.turn(false);
+                }
+            },
+            |e, p| e.straighten = p.straighten,
+            |e, p| e.crop = p.crop,
+        ];
+        let now = self.steps();
+        let Some(gone) = now.get(step) else {
+            return self.clone();
+        };
+        // (the one way that makes exactly this step go)
+        ways.iter()
+            .map(|w| {
+                let mut e = self.clone();
+                w(&mut e, &plain);
+                e
+            })
+            .find(|e| {
+                let left = e.steps();
+                left.len() + 1 == now.len() && !left.contains(gone)
+            })
+            .unwrap_or_else(|| self.clone())
+    }
+
     /// Does all of it to a photo that's the right way up.
     pub fn apply(&self, mut img: RgbaImage) -> RgbaImage {
         self.colours(&mut img);
+        self.finish(img)
+    }
+
+    /// The rest, when light and colour were done before.
+    pub fn finish(&self, mut img: RgbaImage) -> RgbaImage {
         self.draw(&mut img);
         let mut img = self.shape(img);
         self.corners(&mut img);
         img
     }
 
-    fn colours(&self, img: &mut RgbaImage) {
+    pub fn colours(&self, img: &mut RgbaImage) {
         let l = self.light;
         let filter = self.filter != Filter::None && self.filter_less < 0.995;
         let plain = Light {
@@ -445,6 +521,146 @@ impl Mark {
             }
         }
         p.finish()
+    }
+}
+
+/// Drags a corner, an edge (`sides`: 1 left, 2 right, 4 top, 8 bottom) or, with 0, the whole
+/// crop. `ratio`: width by height it has to keep, in parts of the frame.
+pub fn drag_crop(from: Crop, sides: u8, dx: f32, dy: f32, ratio: Option<f32>) -> Crop {
+    const LEAST: f32 = 0.05;
+    if sides == 0 {
+        return Crop {
+            x: (from.x + dx).clamp(0.0, 1.0 - from.w),
+            y: (from.y + dy).clamp(0.0, 1.0 - from.h),
+            ..from
+        };
+    }
+    let (left, right, top, bottom) = (
+        sides & 1 != 0,
+        sides & 2 != 0,
+        sides & 4 != 0,
+        sides & 8 != 0,
+    );
+    let (mut x0, mut x1) = (from.x, from.x + from.w);
+    let (mut y0, mut y1) = (from.y, from.y + from.h);
+    if left {
+        x0 = (x0 + dx).clamp(0.0, x1 - LEAST);
+    }
+    if right {
+        x1 = (x1 + dx).clamp(x0 + LEAST, 1.0);
+    }
+    if top {
+        y0 = (y0 + dy).clamp(0.0, y1 - LEAST);
+    }
+    if bottom {
+        y1 = (y1 + dy).clamp(y0 + LEAST, 1.0);
+    }
+    let Some(r) = ratio else {
+        return Crop {
+            x: x0,
+            y: y0,
+            w: x1 - x0,
+            h: y1 - y0,
+        };
+    };
+    let (mut w, mut h) = (x1 - x0, y1 - y0);
+    // (an edge leads; at a corner, the way that was dragged furthest)
+    if (left || right) && (!(top || bottom) || w / from.w > h / from.h) {
+        h = w / r;
+    } else {
+        w = h * r;
+    }
+    // what stays where it is: the corner across, or the middle of the edge across
+    let ax = if left {
+        1.0
+    } else if right {
+        0.0
+    } else {
+        0.5
+    };
+    let ay = if top {
+        1.0
+    } else if bottom {
+        0.0
+    } else {
+        0.5
+    };
+    let (px, py) = (from.x + from.w * ax, from.y + from.h * ay);
+    let room = |p: f32, a: f32| {
+        let before = if a > 0.0 { p / a } else { f32::MAX };
+        let after = if a < 1.0 {
+            (1.0 - p) / (1.0 - a)
+        } else {
+            f32::MAX
+        };
+        before.min(after)
+    };
+    let k = (room(px, ax) / w).min(room(py, ay) / h).min(1.0);
+    let (w, h) = (w * k, h * k);
+    Crop {
+        x: (px - w * ax).max(0.0),
+        y: (py - h * ay).max(0.0),
+        w,
+        h,
+    }
+}
+
+/// The largest crop of a shape around the middle of what's cropped now.
+pub fn crop_to(now: Crop, ratio: f32) -> Crop {
+    let (cx, cy) = (now.x + now.w / 2.0, now.y + now.h / 2.0);
+    let (w, h) = if ratio >= 1.0 {
+        (1.0, 1.0 / ratio)
+    } else {
+        (ratio, 1.0)
+    };
+    Crop {
+        x: (cx - w / 2.0).clamp(0.0, 1.0 - w),
+        y: (cy - h / 2.0).clamp(0.0, 1.0 - h),
+        w,
+        h,
+    }
+}
+
+/// Light that suits a photo, from how bright and how colourful it is. Careful: a photo that's
+/// fine stays nearly as it is.
+pub fn auto(img: &RgbaImage) -> Light {
+    let mut counts = [0u32; 256];
+    let (mut colour, mut n) = (0.0f64, 0u32);
+    for p in img.as_raw().as_chunks::<4>().0.iter().step_by(7) {
+        let c = [p[0], p[1], p[2]].map(|v| f32::from(v) / 255.0);
+        counts[usize::from(to_byte(luma(c)))] += 1;
+        let (hi, lo) = (c[0].max(c[1]).max(c[2]), c[0].min(c[1]).min(c[2]));
+        colour += f64::from(if hi > 0.0 { (hi - lo) / hi } else { 0.0 });
+        n += 1;
+    }
+    if n == 0 {
+        return Light::default();
+    }
+    let at = |part: f32| {
+        let mut left = (n as f32 * part) as u32;
+        for (i, c) in counts.iter().enumerate() {
+            if *c >= left {
+                return i as f32 / 255.0;
+            }
+            left -= c;
+        }
+        1.0
+    };
+    let (dark, mid, bright) = (at(0.02), at(0.5), at(0.98));
+    let colour = (colour / f64::from(n)) as f32;
+    let two = |v: f32| (v * 100.0).round() / 100.0;
+    Light {
+        exposure: two(((0.44 - mid) * 0.9).clamp(-0.25, 0.4)),
+        contrast: two(((0.82 - (bright - dark)) * 0.6).clamp(0.0, 0.35)),
+        shadows: two(((0.3 - at(0.25)) * 0.9).clamp(0.0, 0.35)),
+        highlights: two(-((at(0.9) - 0.88) * 2.5).clamp(0.0, 0.35)),
+        // (black and white stays black and white)
+        saturation: if colour < 0.03 {
+            0.0
+        } else {
+            two(((0.42 - colour) * 0.4).clamp(0.0, 0.16))
+        },
+        ..Light::default()
     }
 }
 
@@ -718,6 +934,111 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn turning_and_mirroring_what_is_seen_takes_the_crop_along() {
+        let img = sample(40, 30);
+        let start = Edit {
+            crop: Crop {
+                x: 0.1,
+                y: 0.2,
+                w: 0.3,
+                h: 0.5,
+            },
+            ..Edit::default()
+        };
+        let seen = start.apply(img.clone());
+        let mut e = start.clone();
+        e.turn(true);
+        assert_eq!(e.apply(img.clone()), image::imageops::rotate90(&seen));
+        e.mirror();
+        assert_eq!(
+            e.apply(img.clone()),
+            image::imageops::flip_horizontal(&image::imageops::rotate90(&seen))
+        );
+        e.mirror();
+        e.turn(false);
+        assert_eq!(e.apply(img), seen);
+    }
+
+    #[test]
+    fn a_step_can_be_taken_away() {
+        let mut e = Edit {
+            light: Light {
+                exposure: 0.2,
+                warmth: 0.1,
+                ..Light::default()
+            },
+            filter: Filter::Film,
+            straighten: 1.5,
+            crop: Crop {
+                x: 0.0,
+                y: 0.0,
+                w: 0.5,
+                h: 0.5,
+            },
+            ..Edit::default()
+        };
+        e.turn(true);
+        e.mirror();
+        let all = e.steps();
+        assert_eq!(all.len(), 7);
+        for (i, gone) in all.iter().enumerate() {
+            let left = e.without(i).steps();
+            assert_eq!(left.len(), 6, "{gone}: {left:?}");
+            assert!(!left.contains(gone));
+        }
+        assert_eq!(e.without(99), e);
+    }
+
+    #[test]
+    fn a_crop_is_dragged_within_the_photo_and_keeps_its_shape() {
+        let c = Crop {
+            x: 0.2,
+            y: 0.2,
+            w: 0.4,
+            h: 0.4,
+        };
+        assert_eq!(
+            drag_crop(c, 0, 9.0, -9.0, None),
+            Crop {
+                x: 0.6,
+                y: 0.0,
+                ..c
+            }
+        );
+        let r = drag_crop(c, 2 | 8, 0.1, 0.2, None);
+        assert!((r.w - 0.5).abs() < 1e-5 && (r.h - 0.6).abs() < 1e-5);
+        for sides in [1u8, 2, 4, 8, 5, 6, 9, 10] {
+            for (dx, dy) in [(0.3, 0.1), (-0.9, 0.9), (0.05, -0.5), (2.0, 2.0)] {
+                for ratio in [None, Some(1.0), Some(0.4), Some(3.0)] {
+                    let from = ratio.map_or(c, |r| crop_to(c, r));
+                    let d = drag_crop(from, sides, dx, dy, ratio);
+                    assert!(
+                        d.x >= 0.0 && d.y >= 0.0 && d.x + d.w <= 1.0001 && d.y + d.h <= 1.0001,
+                        "{sides} {dx} {dy} {ratio:?}: {d:?}"
+                    );
+                    assert!(d.w > 0.01 && d.h > 0.01);
+                    if let Some(r) = ratio {
+                        assert!(
+                            (d.w / d.h / r - 1.0).abs() < 0.01,
+                            "{sides} {ratio:?}: {d:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn auto_helps_a_dark_photo_and_leaves_a_good_one() {
+        let dark = RgbaImage::from_fn(64, 64, |x, y| Rgba([x as u8, y as u8, 30, 255]));
+        assert!(auto(&dark).exposure > 0.15);
+        let good = RgbaImage::from_fn(256, 64, |x, y| Rgba([x as u8, x as u8, (y * 2) as u8, 255]));
+        let l = auto(&good);
+        assert!(l.exposure.abs() < 0.12 && l.contrast < 0.1, "{l:?}");
+        assert_eq!(auto(&RgbaImage::new(0, 0)), Light::default());
     }
 
     #[test]

@@ -98,6 +98,12 @@ CREATE INDEX items_place ON items (latitude, longitude) WHERE latitude IS NOT NU
 ", "
 -- the time on the clock where it was taken, whatever the zone: 9 in the morning stays 9 in the morning
 UPDATE items SET taken = CAST(strftime('%s', substr(taken_text, 1, 19)) AS INTEGER) WHERE taken_text IS NOT NULL;
+", "
+-- photos edited in their place: the file with the original, in Photos' own folder
+CREATE TABLE originals (
+    id INTEGER PRIMARY KEY,
+    file TEXT NOT NULL
+);
 "];
 
 /// What a spot is called, as kept.
@@ -347,6 +353,39 @@ impl Library {
             "DELETE FROM items WHERE account = ?1 AND path = ?2",
             params![account, path],
         )?;
+        Ok(())
+    }
+
+    pub fn id_of(&self, account: &str, path: &str) -> rusqlite::Result<Option<i64>> {
+        self.db
+            .query_row(
+                "SELECT id FROM items WHERE account = ?1 AND path = ?2",
+                params![account, path],
+                |r| r.get(0),
+            )
+            .optional()
+    }
+
+    /// The file with the original of a photo that was edited in its place.
+    pub fn original(&self, id: i64) -> rusqlite::Result<Option<String>> {
+        self.db
+            .query_row("SELECT file FROM originals WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })
+            .optional()
+    }
+
+    /// Notes it, or with None that the photo is the original again.
+    pub fn set_original(&self, id: i64, file: Option<&str>) -> rusqlite::Result<()> {
+        match file {
+            Some(f) => self.db.execute(
+                "INSERT OR REPLACE INTO originals (id, file) VALUES (?1, ?2)",
+                params![id, f],
+            )?,
+            None => self
+                .db
+                .execute("DELETE FROM originals WHERE id = ?1", [id])?,
+        };
         Ok(())
     }
 

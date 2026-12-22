@@ -8,6 +8,7 @@ pub mod blur;
 pub mod changes;
 pub mod clipboard;
 pub mod desktop;
+pub mod editor;
 pub mod engine;
 pub mod glass;
 pub mod layout;
