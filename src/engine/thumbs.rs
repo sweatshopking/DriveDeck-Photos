@@ -16,7 +16,7 @@ pub fn cache_dir() -> PathBuf {
 }
 
 /// HEIC/HEIF/AVIF through the system's libheif (which turns them upright itself).
-fn decode_heif(path: &Path) -> Option<DynamicImage> {
+fn decode_heif(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     use libheif_rs::{ColorSpace, HeifContext, LibHeif, RgbChroma};
     let ctx = HeifContext::read_from_file(path.to_str()?).ok()?;
     let handle = ctx.primary_image_handle().ok()?;
@@ -31,11 +31,41 @@ fn decode_heif(path: &Path) -> Option<DynamicImage> {
         let start = row * p.stride;
         out.extend_from_slice(p.data.get(start..start + w as usize * 4)?);
     }
-    image::RgbaImage::from_raw(w, h, out).map(DynamicImage::ImageRgba8)
+    let colours = handle.color_profile_raw().map(|c| c.data);
+    image::RgbaImage::from_raw(w, h, out).map(|i| (DynamicImage::ImageRgba8(i), colours))
 }
 
 /// Opens a picture the right way up.
 pub fn decode(path: &Path) -> Option<DynamicImage> {
+    decode_with_colours(path).map(|d| d.0)
+}
+
+/// A photo as a PNG with every pixel, the right way up and in its own colours; and its size.
+/// Nothing else of the file goes along: no place, no time, no camera.
+pub fn full_png(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
+    use image::ImageEncoder;
+    use image::codecs::png::{CompressionType, FilterType, PngEncoder};
+    let (img, colours) = decode_with_colours(path)?;
+    // (what every program can read: 8 bits a colour)
+    let img = if img.color().has_alpha() {
+        DynamicImage::ImageRgba8(img.into_rgba8())
+    } else {
+        DynamicImage::ImageRgb8(img.into_rgb8())
+    };
+    let mut out = Vec::new();
+    let mut png =
+        PngEncoder::new_with_quality(&mut out, CompressionType::Fast, FilterType::Adaptive);
+    if let Some(c) = colours {
+        let _ = png.set_icc_profile(c);
+    }
+    let (w, h) = (img.width(), img.height());
+    png.write_image(img.as_bytes(), w, h, img.color().into())
+        .ok()?;
+    Some((out, w, h))
+}
+
+/// A picture the right way up, and the colour profile it's in.
+fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -50,11 +80,14 @@ pub fn decode(path: &Path) -> Option<DynamicImage> {
         .into_decoder()
         .ok()?;
     let orientation = d.orientation().ok();
+    let colours = d.icc_profile().ok().flatten();
     let mut img = DynamicImage::from_decoder(d).ok()?;
     if let Some(o) = orientation {
         img.apply_orientation(o);
     }
-    Some(img)
+    // (grey and print profiles don't fit the RGB it's made into)
+    let colours = colours.filter(|c| c.get(16..20) == Some(b"RGB "));
+    Some((img, colours))
 }
 
 /// The large (512 px) thumbnail of a local picture: from the cache when it's up to date, else
@@ -84,6 +117,35 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_copy_has_every_pixel_and_its_colours() {
+        use image::ImageEncoder;
+        let f = std::env::temp_dir().join(format!("ddp-copy-{}.jpg", std::process::id()));
+        // (the least that says "an RGB profile")
+        let mut icc = vec![0u8; 128];
+        icc[16..20].copy_from_slice(b"RGB ");
+        let mut e = image::codecs::jpeg::JpegEncoder::new_with_quality(
+            std::fs::File::create(&f).unwrap(),
+            95,
+        );
+        e.set_icc_profile(icc.clone()).unwrap();
+        e.write_image(
+            &[90; 300 * 200 * 3],
+            300,
+            200,
+            image::ExtendedColorType::Rgb8,
+        )
+        .unwrap();
+        let (png, w, h) = full_png(&f).unwrap();
+        assert_eq!((w, h), (300, 200));
+        std::fs::write(&f, &png).unwrap();
+        let (img, colours) = decode_with_colours(&f).unwrap();
+        std::fs::remove_file(&f).unwrap();
+        assert_eq!((img.width(), img.height()), (300, 200));
+        assert_eq!(colours, Some(icc));
+        assert!(full_png(&f).is_none(), "gone: nothing, no crash");
+    }
 
     #[test]
     fn reads_heic_through_libheif() {

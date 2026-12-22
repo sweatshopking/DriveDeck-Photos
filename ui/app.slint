@@ -270,6 +270,8 @@ export component PhotosWindow inherits Window {
     callback open-item(int);
     callback item-folder(int);
     callback item-in-files(int);
+    // -1 = the picked ones. A copy is the picture itself at full size; or the files, to paste in a folder
+    callback copy-photo(int); callback copy-file(int);
     callback folder-as-timeline(int);
     callback folder-in-files(int);
     in property <int> viewed-id;
@@ -552,7 +554,7 @@ export component PhotosWindow inherits Window {
         Mono { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 40px; text: root.selected-info; color: T.faint; font-size: 10px; }
         HorizontalLayout { x: 170px; y: 11px; spacing: 2px;
             // (each arrives with its step of the plan: shown, not yet usable)
-            Act { glyph: "↗"; label: "Move to…"; clicked => { root.ask-move(-1); } } Act { glyph: "▦"; label: "Album"; enabled: false; } Act { glyph: "⇪"; label: "Share"; enabled: false; }
+            Act { glyph: "↗"; label: "Move to…"; clicked => { root.ask-move(-1); } } Act { glyph: "▦"; label: "Album"; enabled: false; } Act { glyph: "⧉"; label: "Copy"; clicked => { root.copy-photo(-1); } }
             Act { glyph: "⟳"; label: "Rotate"; enabled: false; } Act { glyph: "✎"; label: "Edit"; enabled: false; } Act { glyph: "✕"; label: "Clear"; clicked => { root.clear-selection(); } } }
         Rectangle { x: 644px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
         Act { x: 668px; y: 11px; glyph: "⌫"; label: "Delete"; tone: T.danger; clicked => { root.ask-delete(-1); } }
@@ -662,14 +664,14 @@ export component PhotosWindow inherits Window {
                 Mono { text: root.v-file; color: T.ink; font-size: 10px; wrap: word-wrap; }
             } } }
         // bottom: the neighbours, the current one lifted
-        Glass { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 800px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
+        Glass { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 862px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
             HorizontalLayout { x: 14px; y: 12px; spacing: 6px;
                 for im[i] in root.strip: Rectangle { width: i == root.strip-current ? 72px : 52px; height: 52px; border-radius: 4px; clip: true; background: T.tile; opacity: i == root.strip-current ? 1 : 0.6;
                     Image { width: parent.width; height: parent.height; source: im; image-fit: cover; }
                     if i == root.strip-current: Rectangle { border-radius: 4px; border-width: 2px; border-color: T.ink; }
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
-                Act { glyph: "♡"; label: "Favourite"; width: 62px; enabled: false; } Act { glyph: "✎"; label: "Edit"; width: 62px; enabled: false; } Act { glyph: "⌫"; label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
+                Act { glyph: "⧉"; label: "Copy"; width: 62px; clicked => { root.copy-photo(root.viewed-id); } } Act { glyph: "♡"; label: "Favourite"; width: 62px; enabled: false; } Act { glyph: "✎"; label: "Edit"; width: 62px; enabled: false; } Act { glyph: "⌫"; label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
         ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
@@ -777,6 +779,9 @@ export component PhotosWindow inherits Window {
             MenuItem { title: "Open"; activated => { root.open-item(root.menu-id); } }
             MenuItem { title: root.menu-picked ? "Unselect" : "Select"; activated => { root.check-clicked(root.menu-id, false); } }
             MenuSeparator { }
+            if !root.menu-picked || root.selected < 2: MenuItem { title: "Copy"; activated => { root.copy-photo(root.menu-id); } }
+            MenuItem { title: root.menu-picked && root.selected > 1 ? "Copy files" : "Copy file"; activated => { root.copy-file(root.menu-id); } }
+            MenuSeparator { }
             MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.menu-id); } }
             MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.menu-id); } }
             MenuSeparator { }
@@ -808,6 +813,9 @@ export component PhotosWindow inherits Window {
         Menu {
             MenuItem { title: "Back to the photos"; activated => { root.back(); } }
             MenuSeparator { }
+            MenuItem { title: "Copy"; activated => { root.copy-photo(root.viewed-id); } }
+            MenuItem { title: "Copy file"; activated => { root.copy-file(root.viewed-id); } }
+            MenuSeparator { }
             MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.viewed-id); } }
             MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.viewed-id); } }
             MenuSeparator { }
@@ -822,6 +830,7 @@ export component PhotosWindow inherits Window {
         width: 0px; height: 0px;
         key-pressed(e) => {
             if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
+            if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || root.selected > 0) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
             if e.text == Key.Delete && (root.viewing || root.selected > 0) { root.ask-delete(root.viewing ? root.viewed-id : -1); return accept; }
             if e.text == Key.F2 && (root.viewing || root.selected == 1) { root.ask-rename(root.viewing ? root.viewed-id : -1); return accept; }

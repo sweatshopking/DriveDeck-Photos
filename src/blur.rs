@@ -40,28 +40,34 @@ pub struct Blur {
     effect: Effect,
 }
 
+/// The window's own connection to the desktop, and its surface. None: no window yet, or not Wayland.
+pub(crate) fn surface_of(window: &slint::Window) -> Option<(Connection, wl_surface::WlSurface)> {
+    let handle = window.window_handle();
+    let RawWindowHandle::Wayland(w) = handle.window_handle().ok()?.as_raw() else {
+        return None;
+    };
+    let RawDisplayHandle::Wayland(d) = handle.display_handle().ok()?.as_raw() else {
+        return None;
+    };
+    // SAFETY: the toolkit's own live connection and surface, used on its thread. Both outlive
+    // this: it's dropped with the app's state, before the window is.
+    let backend = unsafe { Backend::from_foreign_display(d.display.as_ptr().cast()) };
+    let connection = Connection::from_backend(backend);
+    let id = unsafe {
+        ObjectId::from_ptr(
+            wl_surface::WlSurface::interface(),
+            w.surface.as_ptr().cast(),
+        )
+    }
+    .ok()?;
+    let surface = wl_surface::WlSurface::from_id(&connection, id).ok()?;
+    Some((connection, surface))
+}
+
 impl Blur {
     /// None when there's no window yet, it isn't on Wayland, or the desktop has no such effect.
     pub fn new(window: &slint::Window) -> Option<Self> {
-        let handle = window.window_handle();
-        let RawWindowHandle::Wayland(w) = handle.window_handle().ok()?.as_raw() else {
-            return None;
-        };
-        let RawDisplayHandle::Wayland(d) = handle.display_handle().ok()?.as_raw() else {
-            return None;
-        };
-        // SAFETY: the toolkit's own live connection and surface, used on its thread. Both outlive
-        // this: it's dropped with the app's state, before the window is.
-        let backend = unsafe { Backend::from_foreign_display(d.display.as_ptr().cast()) };
-        let connection = Connection::from_backend(backend);
-        let id = unsafe {
-            ObjectId::from_ptr(
-                wl_surface::WlSurface::interface(),
-                w.surface.as_ptr().cast(),
-            )
-        }
-        .ok()?;
-        let surface = wl_surface::WlSurface::from_id(&connection, id).ok()?;
+        let (connection, surface) = surface_of(window)?;
         let (globals, mut queue) = registry_queue_init::<Can>(&connection).ok()?;
         let qh = queue.handle();
         let compositor = globals.bind(&qh, 1..=1, ()).ok()?;

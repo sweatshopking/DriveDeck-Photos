@@ -61,9 +61,12 @@ On a clean machine, with nothing set up by hand:
 - No DriveDeck, no accounts: the first window says what to do, and "Add a folder" is enough to start.
 - A system without libheif or a graphics driver: says so in plain words or falls back, never a blank window.
 - Everything it needs is in the package or a dependency of it. The world's place list (97 MB): offered in the app.
+- Copying photos on GNOME and on X11 (it speaks plain Wayland; X11 says it can't yet).
 - Every line of text translated. "Report a bug" in the app. Updates by themselves.
 
 ## Order
 1. `drivedeck-core` split out in the DriveDeck repo (DriveDeck unchanged, its tests pass). 2. Storage trait + OneDrive provider + scanner/DB.
 3. Library + timeline. 4. Viewer + map. 5. Folders. 6. Delete/move/rename with sync + Undo (done through the synced folder and the PC trash; the Recycle bin tab comes with Graph). 7. Editor + HDR kept.
-8. Video. 9. Animation pass. 10. DriveDeck link + "What's new" + packages. 11. Last: Nextcloud, Google Photos.
+8. Favourites and Albums. 9. Video (thumbnails, playback, locations).
+10. Recycle bin page, restore, versions (Graph). 11. Animation pass. 12. People (faces). 13. DriveDeck link + "What's new" +
+packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (josh 2026-12-22: everything else first).

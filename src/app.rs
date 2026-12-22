@@ -5,6 +5,7 @@
 //! blurred backdrop, selection. Everything here runs on the window's thread except the workers.
 
 use crate::changes::{self, Change, Target};
+use crate::clipboard::{Clipboard, Content, Later};
 use crate::settings::Background;
 use crate::storage::sources::{self, Source};
 use std::cell::RefCell;
@@ -98,6 +99,7 @@ struct State {
     row: f32,
     /// The blur behind the window, once there is a window. None: this desktop has none.
     blur: Option<crate::blur::Blur>,
+    clipboard: Option<Clipboard>,
     /// Nothing blurs now, but KDE's own blur could be switched on.
     blur_possible: bool,
     view_gen: u64,
@@ -222,6 +224,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 .unwrap_or_else(|| crate::settings::load().background),
             row: row_height(crate::settings::load().row.unwrap_or(layout::TARGET)),
             blur: None,
+            clipboard: None,
             blur_possible: false,
             view_gen: 0,
             maps: crate::settings::load().maps,
@@ -455,6 +458,12 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
         });
     });
+    ui.on_copy_photo(|id| {
+        with(|s, ui| copy(s, ui, id, false));
+    });
+    ui.on_copy_file(|id| {
+        with(|s, ui| copy(s, ui, id, true));
+    });
     ui.on_folder_in_files(|i| {
         with(|s, _| {
             if let Some(f) = s.folders.get(i as usize)
@@ -510,6 +519,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
         move || {
             waited.set(waited.get() + 1);
             with(|s, ui| {
+                if s.clipboard.is_none() {
+                    s.clipboard = Clipboard::new(ui.window());
+                }
                 if s.blur.is_none() {
                     s.blur = crate::blur::Blur::new(ui.window());
                 }
@@ -708,6 +720,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
         std::time::Duration::from_millis(40),
         || {
             with(|s, ui| {
+                if let Some(c) = &mut s.clipboard {
+                    c.tend();
+                }
                 // (the desktop's blur can be switched on or off while Photos is open)
                 let can = s.blur.as_mut().is_some_and(|b| b.works());
                 if can != ui.get_glass_can() {
@@ -1980,12 +1995,10 @@ fn show_options(s: &State, ui: &PhotosWindow) {
 /// syncing.
 const MOST: usize = 900;
 
-/// Asks before deleting (1), or for a new name (2) or folder (3). `id` -1: the picked photos; a
-/// picked photo stands for all of them.
-fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
-    let id = i64::from(id);
-    s.asked_for = if id < 0 || (s.selected.contains(&id) && !ui.get_viewing()) {
-        // (in the timeline's order)
+/// The photos meant by a menu or a key: -1 the picked ones, in the timeline's order; a picked
+/// photo stands for all of them.
+fn about(s: &State, ui: &PhotosWindow, id: i64) -> Vec<i64> {
+    if id < 0 || (s.selected.contains(&id) && !ui.get_viewing()) {
         s.items
             .iter()
             .map(|i| i.id)
@@ -1993,7 +2006,61 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
             .collect()
     } else {
         vec![id]
+    }
+}
+
+/// Copies one photo as a picture, every pixel of it; or, for several, videos, or when asked, the
+/// files themselves.
+fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
+    let ids = about(s, ui, i64::from(id));
+    let found: Vec<(PathBuf, bool)> = ids
+        .iter()
+        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
+        .filter_map(|i| Some((s.roots.get(&i.account)?.join(&i.path), i.video)))
+        .collect();
+    ui.set_note_undo(false);
+    let Some((first, video)) = found.first().cloned() else {
+        return;
     };
+    let Some(clipboard) = &mut s.clipboard else {
+        ui.set_note("Copying doesn't work on this desktop yet".into());
+        return;
+    };
+    if files || video || found.len() > 1 {
+        let n = found.len();
+        clipboard.copy(Content::Files(found.into_iter().map(|f| f.0).collect()));
+        ui.set_note(match n {
+            1 => "File copied. Paste it in a folder".into(),
+            n => format!("{n} files copied. Paste them in a folder").into(),
+        });
+        return;
+    }
+    // (copied right away, while the click counts; made ready meanwhile, and a paste waits for it)
+    let picture = Arc::new(Later::default());
+    clipboard.copy(Content::Picture(picture.clone()));
+    ui.set_note("Copying…".into());
+    std::thread::spawn(move || {
+        let made = thumbs::full_png(&first);
+        let note = match &made {
+            Some((_, w, h)) => format!("Copied at full size, {w} × {h}"),
+            None => "This photo can't be read, so it wasn't copied".into(),
+        };
+        picture.set(made.map(|m| m.0));
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|_, ui| {
+                if ui.get_note() == "Copying…" {
+                    ui.set_note(note.into());
+                }
+            });
+        });
+    });
+}
+
+/// Asks before deleting (1), or for a new name (2) or folder (3). `id` -1: the picked photos; a
+/// picked photo stands for all of them.
+fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
+    let id = i64::from(id);
+    s.asked_for = about(s, ui, id);
     let about: Vec<&Item> = s
         .asked_for
         .iter()
