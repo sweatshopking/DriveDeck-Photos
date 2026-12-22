@@ -950,6 +950,7 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: @tr("Accounts"); about: @tr("Turn off an account to keep its photos out of here. Its files and its sync stay as they are."); }
                     if root.o-accounts.length == 0: Text { text: @tr("No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."); font-size: 14px; color: T.dim; }
                     for a[i] in root.o-accounts: OptionLine { name: a.name; detail: a.detail; on: a.on; used => { root.option-account(i, !a.on); } }
+                    if root.o-accounts.length > 0 || root.share-results: OptionLine { name: @tr("Share with your other computers"); detail: @tr("Names, albums, favourites and what's found in your photos, through your OneDrive"); on: root.share-results; used => { root.toggle-share-results(); } }
                     OptionHead { title: @tr("Other folders on this PC"); about: @tr("Photos that aren't in an account, or one folder of an account that's turned off."); }
                     for f[i] in root.o-folders: OptionLine { name: f.name; detail: f.detail; action: @tr("Remove"); used => { root.option-remove-folder(i); } }
                     HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: @tr("Add a folder…"); clicked => { root.option-add-folder(); } } }
@@ -972,7 +973,6 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: @tr("Duplicates"); detail: @tr("Photos that are here twice. Nothing is deleted until you say so"); action: @tr("Find…"); used => { root.end-options(); C.open(); } }
                     OptionHead { title: @tr("Look"); }
                     OptionLine { name: @tr("Memories"); detail: @tr("Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"); on: root.memories-on; used => { root.toggle-memories(); } }
-                    OptionLine { name: @tr("Share with your other computers"); detail: @tr("Names, albums, favourites and what's found in your photos, through your OneDrive"); on: root.share-results; used => { root.toggle-share-results(); } }
                     OptionLine { name: @tr("Stacks"); detail: @tr("A burst, or a RAW and its JPEG, is one photo in the timeline"); on: root.stacks-on; used => { root.toggle-stacks(); } }
                     OptionLine { name: @tr("Background"); detail: root.glass-can ? @tr("Glass, Glow or Dark") : root.glass-possible ? @tr("Glass, Glow or Dark. Picking Glass switches on KDE's blur") : @tr("Glow or Dark. Glass comes by itself when the desktop's blur effect is on"); action: root.ground == 0 ? @tr("Glass") : root.ground == 1 ? @tr("Glow") : @tr("Dark"); used => { root.toggle-glass(); } }
                     OptionHead { title: @tr("Help"); }
