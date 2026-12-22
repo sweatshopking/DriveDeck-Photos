@@ -696,7 +696,7 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
                     out.push(e);
                 }
             }
-            out.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+            out.sort_by_key(|f| f.name.to_lowercase());
         }
         Some(acc) => {
             let mut here = FolderEntry {
@@ -746,7 +746,7 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
                 out.insert(0, here);
             }
             let skip = usize::from(out.first().is_some_and(|f| f.here));
-            out[skip..].sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+            out[skip..].sort_by_key(|f| f.name.to_lowercase());
         }
     }
     // (only one account has photos: no point showing a list of one)
