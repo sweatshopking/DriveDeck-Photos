@@ -11,7 +11,7 @@ use std::path::Path;
 
 use image::codecs::jpeg::JpegEncoder;
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
-use image::{DynamicImage, ImageEncoder};
+use image::{DynamicImage, ImageEncoder, RgbaImage};
 
 use super::edit::Edit;
 use super::thumbs;
@@ -61,15 +61,53 @@ pub fn same_kind(path: &Path) -> bool {
     matches!(ext_of(path).as_str(), "jpg" | "jpeg" | "png")
 }
 
+/// What a copy is to be like.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct How {
+    /// PNG or JPEG; None: what suits the photo.
+    pub png: Option<bool>,
+    /// No side longer than this; 0: as big as it is.
+    pub long: u32,
+    /// It may say where it was taken.
+    pub place: bool,
+}
+
+/// An edited photo, as big as it is.
 pub fn finish(path: &Path, edit: &Edit) -> Result<Finished, String> {
+    let how = How {
+        place: true,
+        ..How::default()
+    };
+    finish_as(path, edit, &how)
+}
+
+pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String> {
+    let ext = ext_of(path);
+    let jpeg = matches!(ext.as_str(), "jpg" | "jpeg");
+    // (nothing to change: the photo itself, not one more JPEG of a JPEG)
+    if how.png == Some(false) && how.place && jpeg && *edit == Edit::default() {
+        let fits = || {
+            let (w, h) = image::image_dimensions(path).ok()?;
+            (how.long == 0 || w.max(h) <= how.long).then_some(())
+        };
+        if fits().is_some() {
+            return Ok(Finished {
+                bytes: std::fs::read(path).map_err(|e| e.to_string())?,
+                ext: "jpg",
+                hdr_lost: false,
+            });
+        }
+    }
     let (img, colours) = thumbs::decode_with_colours(path).ok_or("This photo can't be read.")?;
     let clear = img.color().has_alpha();
-    let img = edit.apply(img.into_rgba8());
+    let img = smaller(edit.apply(img.into_rgba8()), how.long);
     let size = img.dimensions();
     let clear = clear && img.pixels().any(|p| p[3] != 255);
-    let exif = camera_notes(path, size);
-    let ext = ext_of(path);
-    if ext == "png" || clear {
+    let mut exif = camera_notes(path, size);
+    if !how.place {
+        exif = exif.and_then(without_place);
+    }
+    if how.png.unwrap_or(ext == "png" || clear) {
         let img = if clear {
             DynamicImage::ImageRgba8(img)
         } else {
@@ -93,13 +131,24 @@ pub fn finish(path: &Path, edit: &Edit) -> Result<Finished, String> {
         });
     }
 
-    let original = if matches!(ext.as_str(), "jpg" | "jpeg") {
+    // (a JPEG has no see-through parts: white there, as on paper)
+    let mut img = img;
+    if clear {
+        for p in img.pixels_mut() {
+            let a = u32::from(p[3]);
+            for c in 0..3 {
+                p[c] = ((u32::from(p[c]) * a + 255 * (255 - a)) / 255) as u8;
+            }
+            p[3] = 255;
+        }
+    }
+    let original = if jpeg {
         std::fs::read(path).map_err(|e| e.to_string())?
     } else {
         Vec::new()
     };
     let was_hdr = super::metadata::hdr_kind(path).is_some();
-    let layer = gain_map(&original).and_then(|g| edited_layer(g, edit));
+    let layer = gain_map(&original).and_then(|g| edited_layer(g, edit, how.long));
     let rgb = DynamicImage::ImageRgba8(img).into_rgb8();
     let mut main = Vec::new();
     let mut to = JpegEncoder::new_with_quality(&mut main, QUALITY);
@@ -113,7 +162,7 @@ pub fn finish(path: &Path, edit: &Edit) -> Result<Finished, String> {
     if let Some(e) = exif {
         before.push([EXIF, &e].concat());
     }
-    if layer.is_none() {
+    if layer.is_none() && how.place {
         before.extend(words(&original));
     }
     let hdr_lost = was_hdr && layer.is_none();
@@ -122,6 +171,43 @@ pub fn finish(path: &Path, edit: &Edit) -> Result<Finished, String> {
         ext: "jpg",
         hdr_lost,
     })
+}
+
+/// With no side longer than `long` (0: as it is). Never made bigger.
+fn smaller(img: RgbaImage, long: u32) -> RgbaImage {
+    let (w, h) = img.dimensions();
+    if long == 0 || w.max(h) <= long {
+        return img;
+    }
+    let side = |s: u32| {
+        let s = u64::from(s) * u64::from(long) + u64::from(w.max(h)) / 2;
+        (s / u64::from(w.max(h))).max(1) as u32
+    };
+    let mut out = RgbaImage::new(side(w), side(h));
+    let done = fast_image_resize::Resizer::new().resize(&img, &mut out, None);
+    if done.is_err() {
+        return image::imageops::thumbnail(&img, side(w), side(h));
+    }
+    out
+}
+
+/// The camera's notes with nothing about the place in them.
+fn without_place(mut raw: Vec<u8>) -> Option<Vec<u8>> {
+    let t = Tiff::new(&raw)?;
+    let mut blank = Vec::new();
+    for e in t.entries(t.long(4)? as usize) {
+        if e.tag == 0x8825 {
+            let list = t.long(e.at + 8)? as usize;
+            let all = t.entries(list);
+            blank.push((list, 2 + all.len() * 12));
+            blank.extend(all.iter().map(|e| (e.data, e.bytes())));
+        }
+    }
+    for (at, long) in blank {
+        let to = at.saturating_add(long).min(raw.len());
+        raw.get_mut(at..to)?.fill(0);
+    }
+    Some(raw)
 }
 
 /// The parts of a JPEG before its picture: each marker and what's in it. And where they end.
@@ -231,11 +317,11 @@ fn pictures(jpeg: &[u8], index: usize) -> Vec<&[u8]> {
 }
 
 /// The layer, turned and cropped like the photo.
-fn edited_layer(layer: &[u8], edit: &Edit) -> Option<Vec<u8>> {
+fn edited_layer(layer: &[u8], edit: &Edit, long: u32) -> Option<Vec<u8>> {
     let img = image::load_from_memory_with_format(layer, image::ImageFormat::Jpeg).ok()?;
     let grey = !img.color().has_color();
     // (its own turn is the photo's, which was already turned upright)
-    let img = DynamicImage::ImageRgba8(edit.shape(img.into_rgba8()));
+    let img = DynamicImage::ImageRgba8(smaller(edit.shape(img.into_rgba8()), long));
     let mut out = Vec::new();
     let to = JpegEncoder::new_with_quality(&mut out, QUALITY);
     let (w, h) = (img.width(), img.height());
@@ -653,6 +739,29 @@ mod tests {
         let i = image::load_from_memory(&f.bytes).unwrap().into_rgba8();
         assert_eq!(i.dimensions(), (10, 10));
         assert_eq!(i.get_pixel(3, 3).0, [200, 10, 10, 100]);
+    }
+
+    #[test]
+    fn a_copy_says_nothing_of_the_place_when_asked() {
+        // one list with a camera, and one with a place
+        let mut t: Vec<u8> = b"II*\0\x08\0\0\0".to_vec();
+        t.extend([2, 0]);
+        t.extend([0x0f, 1, 2, 0, 3, 0, 0, 0, b'M', b'e', 0, 0]);
+        t.extend([0x25, 0x88, 4, 0, 1, 0, 0, 0, 38, 0, 0, 0]);
+        t.extend([0; 4]);
+        t.extend([1, 0, 2, 0, 5, 0, 1, 0, 0, 0, 56, 0, 0, 0, 0, 0, 0, 0]);
+        t.extend([17, 0, 0, 0, 1, 0, 0, 0]);
+        let out = without_place(t.clone()).unwrap();
+        assert_eq!(out.len(), t.len());
+        assert_eq!(out[..38], t[..38]);
+        assert!(out[38..].iter().all(|b| *b == 0));
+        let none = t[..34].to_vec();
+        // (damaged: no notes at all, rather than a place that was asked to go)
+        assert!(without_place(none).is_none());
+        let big = RgbaImage::new(4000, 3000);
+        assert_eq!(smaller(big.clone(), 2048).dimensions(), (2048, 1536));
+        assert_eq!(smaller(big, 0).dimensions(), (4000, 3000));
+        assert_eq!(smaller(RgbaImage::new(5000, 1), 100).dimensions(), (100, 1));
     }
 
     #[test]

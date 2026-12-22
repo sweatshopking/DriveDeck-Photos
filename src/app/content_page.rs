@@ -137,7 +137,7 @@ pub(super) fn ask(s: &mut State, query: &str, typed: bool) {
             .any(|t| crate::search::matches(t, std::slice::from_ref(w)))
     });
     // (a number says nothing about a picture; neither does a letter or two, but 犬 does)
-    let whole = says(&query) && !query.chars().any(|c| c.is_ascii_digit());
+    let whole = says(&query);
     let rest = (!text.is_empty() && !rest.is_empty())
         .then(|| {
             // (as typed, with its accents)
@@ -147,7 +147,7 @@ pub(super) fn ask(s: &mut State, query: &str, typed: bool) {
                 .collect::<Vec<_>>()
                 .join(" ")
         })
-        .filter(|r| says(r) && !r.chars().any(|c| c.is_ascii_digit()));
+        .filter(|r| says(r));
     if !whole && rest.is_none() {
         return;
     }
@@ -189,6 +189,10 @@ pub(super) fn ask(s: &mut State, query: &str, typed: bool) {
 }
 
 fn says(phrase: &str) -> bool {
+    // (a file's name)
+    if phrase.contains(['_', '.', '/']) || phrase.contains(|c: char| c.is_ascii_digit()) {
+        return false;
+    }
     let n = phrase.chars().filter(|c| c.is_alphabetic()).count();
     n > 2
         || phrase
@@ -208,7 +212,13 @@ mod tests {
     #[test]
     fn only_phrases_that_say_something_are_looked_for() {
         assert!(says("dog") && says("犬") && says("собака") && says("개"));
-        assert!(!says("a") && !says("2024") && !says("12-24"));
+        assert!(
+            !says("a")
+                && !says("2024")
+                && !says("12-24")
+                && !says("sun.jpg")
+                && !says("two dogs 2024")
+        );
         let w: Vec<String> = ["dog", "2024"].map(String::from).to_vec();
         let (text, rest) = apart(&w, |w| w == "2024");
         assert_eq!((text, rest), (vec!["2024".into()], vec!["dog".into()]));

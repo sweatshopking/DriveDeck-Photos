@@ -151,3 +151,5 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
 - Item 11c done: RAW of 24 kinds (src/engine/raw.rs): the camera's own picture inside the file (quick, its colours); where that's under 2,000 px the RAW is
   developed by the system's libraw (loaded when needed, not required) and given the light and colours of the small one. Tried on 13 cameras'
   samples from raw.pixls.us. An edit of a RAW becomes a JPEG beside it. Not done: pictures inside that are in Adobe RGB are shown as sRGB.
+- Item 11d done: "Save a copy" (Ctrl S; src/app/save_copies.rs, ui/save.slint, `How` in src/engine/save.rs): as it is, 3840, 2048 or 1280 long, JPEG (HDR kept,
+  scaled too) or PNG, with or without the place, into Downloads or a folder of your choice; never over a file that's there; videos go as they are.

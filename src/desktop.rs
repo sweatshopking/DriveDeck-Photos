@@ -33,23 +33,32 @@ pub fn open_link(link: &str) {
 
 /// The Pictures folder, whatever it's called here, if there is one of its own.
 pub fn pictures() -> Option<PathBuf> {
+    folder_of("XDG_PICTURES_DIR=", "Pictures")
+}
+
+pub fn downloads() -> Option<PathBuf> {
+    folder_of("XDG_DOWNLOAD_DIR=", "Downloads")
+}
+
+/// One of the folders in the home folder every desktop knows, whatever its name is here.
+fn folder_of(which: &str, usually: &str) -> Option<PathBuf> {
     let home = PathBuf::from(std::env::var_os("HOME")?);
     let list = drivedeck_core::core::config_home().join("user-dirs.dirs");
     let dir = std::fs::read_to_string(list)
         .ok()
         .and_then(|t| {
             t.lines()
-                .find_map(|l| l.strip_prefix("XDG_PICTURES_DIR="))
+                .find_map(|l| l.strip_prefix(which))
                 .map(|v| v.trim_matches('"').to_string())
         })
         .map_or_else(
-            || home.join("Pictures"),
+            || home.join(usually),
             |v| match v.strip_prefix("$HOME") {
                 Some(rest) => home.join(rest.trim_start_matches('/')),
                 None => PathBuf::from(v),
             },
         );
-    // (with no folder of its own, the list says the home folder: that's not only pictures)
+    // (with no folder of its own, the list says the home folder: that's not only these)
     (dir != home && dir.is_dir()).then_some(dir)
 }
 

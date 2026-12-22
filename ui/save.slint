@@ -1,0 +1,61 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// "Save a copy": which format, how big, where to.
+
+import { T, PushButton, OptionLine } from "parts.slint";
+
+export global W {
+    in-out property <bool> open; in property <string> title; in property <string> error;
+    in-out property <bool> png; in-out property <int> size; in-out property <bool> place;
+    in property <string> folder;
+    in property <float> done: -1;       // 0 to 1 while copies are being made
+    callback ask(int); callback pick(); callback save(); callback stop();
+}
+
+component Choice inherits VerticalLayout {
+    in property <string> title; in property <[string]> names; in property <int> at; callback picked(int);
+    spacing: 8px;
+    Text { text: root.title; font-size: 13px; color: T.dim; }
+    Rectangle { height: 40px; border-radius: 12px; background: #0b0c0e;
+        HorizontalLayout { padding: 3px; spacing: 3px;
+            for n[i] in root.names: Rectangle { border-radius: 9px; background: i == root.at ? #7ee0c338 : ta.has-hover ? #ffffff14 : transparent; horizontal-stretch: 1;
+                accessible-role: radio-button; accessible-label: n; accessible-checked: i == root.at; accessible-action-default => { root.picked(i); }
+                Text { width: 100%; height: 100%; text: n; font-size: 14px; color: i == root.at ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; }
+                ta := TouchArea { mouse-cursor: pointer; clicked => { root.picked(i); } } } } }
+}
+
+export component SaveCopies inherits Rectangle {
+    callback closed();
+    background: #000000a6;
+    TouchArea { clicked => { root.closed(); } scroll-event(e) => { return accept; } }
+    keys := FocusScope { width: 0px; height: 0px; init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Escape { root.closed(); } else if e.text == Key.Return { W.save(); } return accept; } }
+    Rectangle { width: min(520px, parent.width - 40px); height: l.preferred-height; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+        TouchArea { }
+        l := VerticalLayout { padding: 26px; spacing: 16px;
+            Text { text: W.title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+            Choice { title: "Size"; names: ["As it is", "Large", "Medium", "Small"]; at: W.size; picked(i) => { W.size = i; } }
+            Text { text: W.size == 0 ? "Every pixel." : W.size == 1 ? "3840 pixels long. Sharp on a 4K screen." : W.size == 2 ? "2048 pixels long. Good for sending." : "1280 pixels long. For the web, or a slow connection."; font-size: 13px; color: T.dim; }
+            Choice { title: "Format"; names: ["JPEG", "PNG"]; at: W.png ? 1 : 0; picked(i) => { W.png = i == 1; } }
+            Text { text: W.png ? "Nothing is lost, but the files are much bigger." : "Opens everywhere. Keeps HDR when the photo has it."; font-size: 13px; color: T.dim; }
+            VerticalLayout {
+                OptionLine { name: "Say where it was taken"; detail: "Off: the copy has no location in it"; on: W.place; used => { W.place = !W.place; } }
+                OptionLine { name: "Save in “" + W.folder + "”"; action: "Change…"; used => { W.pick(); } } }
+            if W.error != "": Text { text: W.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
+            HorizontalLayout { alignment: end; spacing: 10px;
+                PushButton { text: "Cancel"; clicked => { root.closed(); } }
+                PushButton { text: "Save"; main: true; clicked => { W.save(); } } } } }
+}
+
+// how far it is
+export component Saving inherits Rectangle {
+    width: 250px; height: 44px; border-radius: 12px; background: #1b1e23f2; border-width: 1px; border-color: #ffffff24;
+    Text { x: 16px; y: 9px; text: "Saving copies"; font-size: 13px; color: T.ink; }
+    Rectangle { x: 16px; y: 32px; width: 160px; height: 3px; border-radius: 1.5px; background: #ffffff1f;
+        Rectangle { x: 0; width: parent.width * clamp(W.done, 0, 1); height: 3px; border-radius: 1.5px; background: T.accent; } }
+    Text { x: 192px; height: 100%; vertical-alignment: center; text: "Stop"; font-size: 13px; font-weight: 600; color: ta.has-hover ? T.ink : T.accent;
+        accessible-role: button; accessible-label: "Stop"; accessible-action-default => { W.stop(); }
+        ta := TouchArea { mouse-cursor: pointer; clicked => { W.stop(); } } }
+}

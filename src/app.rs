@@ -103,6 +103,7 @@ mod copies_page;
 mod map_page;
 mod marks;
 mod private_place;
+mod save_copies;
 mod slideshow;
 mod stacked;
 
@@ -702,6 +703,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     content_page::connect(&ui);
     marks::connect(&ui);
     albums::connect(&ui);
+    save_copies::connect(&ui);
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()
         .set_there(quick(|l| l.password()).flatten().is_some());

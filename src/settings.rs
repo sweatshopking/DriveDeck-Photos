@@ -68,6 +68,11 @@ pub struct Settings {
     pub memories_seen: Option<String>,
     /// How long the slideshow shows each photo.
     pub slide_seconds: Option<u32>,
+    /// Saving copies: as PNG, which of the sizes, without the place, and where to.
+    pub copy_png: bool,
+    pub copy_size: u64,
+    pub copy_no_place: bool,
+    pub copy_folder: Option<String>,
     /// Every shot of a burst by itself in the timeline.
     pub no_stacks: bool,
     /// The albums: 0 by name, 1 the newest first, 2 your own order.
@@ -184,6 +189,20 @@ fn from_json(text: &str) -> Settings {
             .get("slide_seconds")
             .and_then(Value::as_u64)
             .map(|n| n.clamp(1, 60) as u32),
+        copy_png: v.get("copy_png").and_then(Value::as_bool).unwrap_or(false),
+        copy_size: v
+            .get("copy_size")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
+            .min(3),
+        copy_no_place: v
+            .get("copy_no_place")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        copy_folder: v
+            .get("copy_folder")
+            .and_then(Value::as_str)
+            .map(String::from),
         album_order: v
             .get("album_order")
             .and_then(Value::as_u64)
@@ -231,6 +250,10 @@ pub fn save(s: &Settings) {
     v["people"] = json!(s.people);
     v["no_memories"] = json!(s.no_memories);
     v["slide_seconds"] = json!(s.slide_seconds);
+    v["copy_png"] = json!(s.copy_png);
+    v["copy_size"] = json!(s.copy_size);
+    v["copy_no_place"] = json!(s.copy_no_place);
+    v["copy_folder"] = json!(s.copy_folder);
     v["album_order"] = json!(s.album_order);
     v["no_stacks"] = json!(s.no_stacks);
     v["memories_seen"] = json!(s.memories_seen);
