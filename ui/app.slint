@@ -137,6 +137,15 @@ export component PhotosWindow inherits Window {
     // Moments: 0 every photo, 1 a stack for each month, 2 for each year
     in property <int> scale: 0; callback scale-clicked(int);
     property <bool> stacks: root.view != 0 || root.scale != 0;
+    in-out property <length> stacks-y <=> stack-flick.content-y;
+    callback travel(bool);      // back (true) or forward
+    // closes what's open on top of the page; true: there was something, so that was all
+    public function close-top(close: bool) -> bool {
+        if root.menu != 0 { if close { root.end-menu(); } return true; }
+        if root.ask != 0 { if close { root.end-ask(); } return true; }
+        if root.options { if close { root.end-options(); } return true; }
+        return false;
+    }
     public function stacks-to(i: int) { stack-flick.content-y = -min(floor(i / stack-flick.cols) * stack-flick.each-h, max(0px, stack-flick.content-height - stack-flick.height)); }
     // the filter: 0 everything, 1 photos, 2 videos; and one account (-1 all)
     in property <int> only-kind; in property <string> only-name;
@@ -962,6 +971,7 @@ export component PhotosWindow inherits Window {
     keys := FocusScope {
         width: 0px; height: 0px;
         key-pressed(e) => {
+            if e.modifiers.alt && (e.text == Key.LeftArrow || e.text == Key.RightArrow) { root.travel(e.text == Key.LeftArrow); return accept; }
             if e.text == Key.F11 { if !e.repeat { root.toggle-full(); } return accept; }
             if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
             if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || root.selected > 0) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }

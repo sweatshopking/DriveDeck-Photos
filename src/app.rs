@@ -23,6 +23,7 @@ use crate::engine::edit::Edit;
 use crate::engine::save;
 use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
+use crate::history::Spot;
 use crate::layout::{self, Layout};
 use crate::library::people::Person;
 use crate::library::yours::{self, Album};
@@ -138,6 +139,8 @@ struct State {
     /// The item open in the viewer (an index into items), and a number that changes with each
     /// opening, so a slow decode of the previous photo never lands on the next.
     viewing: Option<usize>,
+    /// Where the person has been, for back and forward.
+    history: crate::history::History,
     /// When another photo was last gone to.
     stepped: Option<std::time::Instant>,
     /// The library's background (kept in the settings file).
@@ -167,7 +170,116 @@ thread_local! {
 
 fn with<R>(f: impl FnOnce(&mut State, &PhotosWindow) -> R) -> Option<R> {
     let w = WINDOW.with(|w| w.borrow().as_ref().and_then(|w| w.upgrade()))?;
-    STATE.with(|s| s.borrow_mut().as_mut().map(|s| f(s, &w)))
+    STATE.with(|s| {
+        s.borrow_mut().as_mut().map(|s| {
+            let from = spot(s, &w);
+            let out = f(s, &w);
+            let to = spot(s, &w);
+            s.history.moved(from, &to);
+            out
+        })
+    })
+}
+
+/// Where the app is now.
+fn spot(s: &State, ui: &PhotosWindow) -> Spot {
+    Spot {
+        view: s.view,
+        scale: s.scale,
+        kind: s.kind,
+        only: s.only.clone(),
+        query: s.query.clone(),
+        filter: s.filter.clone(),
+        only_here: s.only_here,
+        album: s.album,
+        person: s.person,
+        browse: s.browse.clone(),
+        photo: s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id),
+        scroll: s.scroll,
+        stacks: ui.get_stacks_y(),
+    }
+}
+
+/// The mouse's back and forward buttons, and Alt with the arrows. Back first closes what's open on
+/// top: a menu, a question, Options, the editor (which asks when there's something to lose).
+fn travel(ui: &PhotosWindow, back: bool) {
+    if ui.invoke_close_top(back) {
+        return;
+    }
+    if ui.get_editing() {
+        if back {
+            let e = ui.global::<E>();
+            if e.get_leaving() {
+                e.set_leaving(false);
+            } else {
+                e.invoke_leave();
+            }
+        }
+        return;
+    }
+    if back && ui.get_viewing() {
+        return ui.invoke_back();
+    }
+    let w = WINDOW.with(|w| w.borrow().clone());
+    let Some(ui) = w.and_then(|w| w.upgrade()) else {
+        return;
+    };
+    // (not through `with`: this isn't a step of its own)
+    STATE.with(|s| {
+        if let Some(s) = s.borrow_mut().as_mut() {
+            let now = spot(s, &ui);
+            let mut h = std::mem::take(&mut s.history);
+            let to = h.go(back, now, |t| {
+                t.filter
+                    .as_ref()
+                    .is_none_or(|(a, _)| s.roots.contains_key(a))
+                    && t.album
+                        .is_none_or(|a| a == 0 || s.albums.iter().any(|x| x.id == a))
+                    && t.person.is_none_or(|p| s.people.iter().any(|x| x.id == p))
+            });
+            s.history = h;
+            if let Some(t) = to {
+                return_to(s, &ui, t);
+            }
+        }
+    });
+}
+
+/// Shows a place as it was left.
+fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
+    s.viewing = None;
+    s.view_gen += 1;
+    CURRENT.store(s.view_gen, Ordering::Relaxed);
+    ui.set_viewing(false);
+    crate::player::close(ui);
+    ui.set_search_text(t.query.as_str().into());
+    s.view = t.view;
+    s.scale = t.scale;
+    s.kind = t.kind;
+    s.only = t.only;
+    s.query = t.query;
+    s.filter = t.filter;
+    s.only_here = t.only_here;
+    s.album = t.album;
+    s.person = t.person;
+    s.browse = t.browse;
+    apply_filter(s);
+    if s.view == 2 {
+        folders(s, ui);
+    }
+    if s.view == 4 {
+        look_in_bin(s);
+    }
+    s.scroll = t.scroll.clamp(0.0, most_scroll(s, ui));
+    show(s, ui);
+    ui.set_scroll_y(-s.scroll);
+    ui.set_stacks_y(t.stacks);
+    if let Some(i) = t
+        .photo
+        .and_then(|id| s.items.iter().position(|i| i.id == id))
+    {
+        open(s, ui, i);
+    }
 }
 
 fn library_file() -> PathBuf {
@@ -336,6 +448,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             months: Vec::new(),
             scanning: false,
             viewing: None,
+            history: Default::default(),
             stepped: None,
             // (checks: DDP_GLASS=glass, glow or dark overrides the setting without touching it)
             ground: std::env::var("DDP_GLASS")
@@ -1171,6 +1284,30 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_close_note(|| {
         with(|_, ui| ui.set_note("".into()));
     });
+    ui.on_travel(|back| {
+        if let Some(ui) = WINDOW.with(|w| w.borrow().as_ref().and_then(|w| w.upgrade())) {
+            travel(&ui, back);
+        }
+    });
+    {
+        use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event};
+        let w = ui.as_weak();
+        ui.window().on_winit_window_event(move |_, e| {
+            let event::WindowEvent::MouseInput { state, button, .. } = e else {
+                return EventResult::Propagate;
+            };
+            let back = match button {
+                event::MouseButton::Back => true,
+                event::MouseButton::Forward => false,
+                _ => return EventResult::Propagate,
+            };
+            if *state == event::ElementState::Pressed {
+                // (once this event is dealt with: it may open or close things)
+                let _ = w.upgrade_in_event_loop(move |ui| travel(&ui, back));
+            }
+            EventResult::PreventDefault
+        });
+    }
     ui.on_back(|| {
         with(|s, ui| {
             if let Some(i) = s.viewing {
@@ -1648,6 +1785,20 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
     }
     for (n, click) in shot.clicks.iter().flat_map(|c| c.split(',')).enumerate() {
         use slint::platform::{PointerEventButton, WindowEvent};
+        // ("back" and "forward": the mouse's side buttons)
+        if let Some(back) = [("back", true), ("forward", false)]
+            .iter()
+            .find(|b| b.0 == click.trim())
+            .map(|b| b.1)
+        {
+            let w = ui.as_weak();
+            slint::Timer::single_shot(Duration::from_millis(5250 + 700 * n as u64), move || {
+                if let Some(ui) = w.upgrade() {
+                    travel(&ui, back);
+                }
+            });
+            continue;
+        }
         let mut parts = click.split_whitespace();
         let button = match parts.next() {
             Some("right") => PointerEventButton::Right,

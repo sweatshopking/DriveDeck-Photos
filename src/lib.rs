@@ -11,6 +11,7 @@ pub mod desktop;
 pub mod editor;
 pub mod engine;
 pub mod glass;
+pub mod history;
 pub mod layout;
 pub mod library;
 pub mod lookup;
