@@ -5,5 +5,8 @@
 //! names its authors), without anything tied to GTK.
 
 pub mod file_types;
+pub mod flatpak_path;
 pub mod gps;
 pub mod metadata;
+pub mod thumbnailify;
+pub mod thumbs;

@@ -72,25 +72,41 @@ pub struct Metadata {
     pub hdr: Option<Hdr>,
 }
 
+/// How much of each file is read: the camera's data sits at the start, so a scan reads this much
+/// and not whole pictures (on a spinning drive that is the difference between minutes and hours).
+const HEAD: u64 = 256 * 1024;
+
 /// Reads a picture's metadata. A file with no EXIF at all still gives its size and HDR kind.
 pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
-    let file = fs::File::open(path)?;
-    let mut m = match exif::Reader::new().read_from_container(&mut BufReader::new(file)) {
-        Ok(e) => from_exif(&e),
-        Err(_) => Metadata::default(),
-    };
-    if m.width.is_none()
-        && let Ok((w, h)) = image::image_dimensions(path)
-    {
-        (m.width, m.height) = (Some(w), Some(h));
-    }
-    m.hdr = hdr_kind(path);
-    // libheif turns HEIF pictures upright itself: turning them again would show them sideways
+    let mut head = Vec::with_capacity(HEAD as usize);
+    fs::File::open(path)?.take(HEAD).read_to_end(&mut head)?;
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase);
-    if matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif")) {
+    let heif = matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif"));
+    let exif = match exif::Reader::new().read_from_container(&mut std::io::Cursor::new(&head)) {
+        Ok(e) => Some(e),
+        // (HEIF may keep its EXIF further in: then, and only then, the whole file)
+        Err(_) if heif && head.len() as u64 == HEAD => fs::File::open(path).ok().and_then(|f| {
+            exif::Reader::new()
+                .read_from_container(&mut BufReader::new(f))
+                .ok()
+        }),
+        Err(_) => None,
+    };
+    let mut m = exif.as_ref().map(from_exif).unwrap_or_default();
+    if m.width.is_none()
+        && let Ok((w, h)) = image::ImageReader::new(std::io::Cursor::new(&head))
+            .with_guessed_format()
+            .map_err(image::ImageError::IoError)
+            .and_then(|r| r.into_dimensions())
+    {
+        (m.width, m.height) = (Some(w), Some(h));
+    }
+    m.hdr = hdr_in(&head);
+    // libheif turns HEIF pictures upright itself: turning them again would show them sideways
+    if heif {
         m.orientation = None;
     }
     Ok(m)
@@ -206,10 +222,10 @@ fn gps(e: &Exif) -> Option<GPSLocation> {
 
 /// The HDR kind, from the markers each format leaves in the file's first part.
 pub fn hdr_kind(path: &Path) -> Option<Hdr> {
-    let mut head = Vec::with_capacity(256 * 1024);
+    let mut head = Vec::with_capacity(HEAD as usize);
     fs::File::open(path)
         .ok()?
-        .take(256 * 1024)
+        .take(HEAD)
         .read_to_end(&mut head)
         .ok()?;
     hdr_in(&head)
