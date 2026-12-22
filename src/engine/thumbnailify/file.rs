@@ -138,8 +138,9 @@ pub fn is_thumbnail_up_to_date(thumb_path: &Path, host_path: &Path) -> bool {
 }
 
 pub fn get_failed_thumbnail_output(thumbnails_base_dir: &Path, hash: &str) -> PathBuf {
-    // FIXME don't hardcode app-id.
-    let fail_dir = thumbnails_base_dir.join("fail").join("app.fotema.Fotema");
+    // (DriveDeck Photos: its own folder, as the thumbnail standard asks; the number goes up when
+    // it learns to read more formats, so pictures it once couldn't read are tried again)
+    let fail_dir = thumbnails_base_dir.join("fail").join("drivedeck-photos-2");
     let output_file = format!("{}.png", hash);
     let path = fail_dir.join(output_file);
 

@@ -16,6 +16,8 @@ chrono = { version = "0.4.45", default-features = false, features = ["clock", "s
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
 kamadak-exif = "0.6.1"
 libc = "0.2"
+# HEIC/HEIF/AVIF through the system's libheif
+libheif-rs = "2"
 ureq = "3.4.2"
 # (thumbnailify, from Fotema)
 fast_image_resize = { version = "6.0.0", features = ["image"] }
