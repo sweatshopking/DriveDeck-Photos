@@ -12,2269 +12,2269 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 msgid "Select"
-msgstr ""
+msgstr "選択"
 
 msgid "Put away until tomorrow"
-msgstr ""
+msgstr "明日まで隠す"
 
 msgid "Show my Pictures folder"
-msgstr ""
+msgstr "自分のピクチャフォルダーを表示"
 
 msgid "Another folder…"
-msgstr ""
+msgstr "別のフォルダー…"
 
 msgid "Add a folder…"
-msgstr ""
+msgstr "フォルダーを追加…"
 
 msgid "Options"
-msgstr ""
+msgstr "オプション"
 
 msgid "Not in a subfolder"
-msgstr ""
+msgstr "サブフォルダーに入っていないもの"
 
 msgid "NOTHING YET"
-msgstr ""
+msgstr "まだありません"
 
 msgid "No folders with photos here."
-msgstr ""
+msgstr "ここには写真の入ったフォルダーがありません。"
 
 msgid "Folders"
-msgstr ""
+msgstr "フォルダー"
 
 msgid "Albums"
-msgstr ""
+msgstr "アルバム"
 
 msgid "People"
-msgstr ""
+msgstr "人物"
 
 msgid "Recycle bin"
-msgstr ""
+msgstr "ごみ箱"
 
 msgid "Map"
-msgstr ""
+msgstr "地図"
 
 msgid "IN {}"
-msgstr ""
+msgstr "{} の中"
 
 msgid "Save in “{}”"
-msgstr ""
+msgstr "「{}」に保存"
 
 msgid "Keep as an album"
-msgstr ""
+msgstr "アルバムとして残す"
 
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr ""
+msgstr "このPCのフォルダーから削除されました。最新は{}、ほかに{}件がPCのごみ箱にあります"
 
 msgid "Deleted from your folders on this PC"
-msgstr ""
+msgstr "このPCのフォルダーから削除されました"
 
 msgid "{} on the web"
-msgstr ""
+msgstr "ウェブ上の{}"
 
 msgid "OneDrive's bin on the web"
-msgstr ""
+msgstr "ウェブ上のOneDriveのごみ箱"
 
 msgid "This PC's trash"
-msgstr ""
+msgstr "このPCのごみ箱"
 
 msgid "Put all {} back"
-msgstr ""
+msgstr "{}件すべてを元に戻す"
 
 msgid "Nothing here"
-msgstr ""
+msgstr "何もありません"
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
-msgstr ""
+msgstr "削除した写真と動画は、PCのごみ箱が空になるまでここに残ります。元に戻すことができます。"
 
 msgid "Don't show the {} left out"
-msgstr ""
+msgstr "除外した{}件を表示しない"
 
 msgid "Show the {} left out"
-msgstr ""
+msgstr "除外した{}件を表示"
 
 msgid "Turn off"
-msgstr ""
+msgstr "オフにする"
 
 msgid "Something went wrong"
-msgstr ""
+msgstr "問題が発生しました"
 
 msgid "Getting ready"
-msgstr ""
+msgstr "準備しています"
 
 msgid "Looking through your photos"
-msgstr ""
+msgstr "写真を調べています"
 
 msgid "Nobody yet"
-msgstr ""
+msgstr "まだ誰もいません"
 
 msgid "Getting the files it needs, {}%."
-msgstr ""
+msgstr "必要なファイルを取得しています（{}%）"
 
 msgid "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."
-msgstr ""
+msgstr "3枚の写真に写っている人がここに表示されます。その間も「写真」をそのまま使えます。"
 
 msgid "Back"
-msgstr ""
+msgstr "戻る"
 
 msgid "PHOTOS YOU KEEP TOGETHER"
-msgstr ""
+msgstr "まとめておきたい写真"
 
 msgid "{n} ALBUM"
 msgid_plural "{n} ALBUMS"
-msgstr[0] ""
+msgstr[0] "アルバム{n}個"
 
 msgid "By name"
-msgstr ""
+msgstr "名前順"
 
 msgid "Newest first"
-msgstr ""
+msgstr "新しい順"
 
 msgid "Your order"
-msgstr ""
+msgstr "自分で決めた順"
 
 msgid "The order of the albums"
-msgstr ""
+msgstr "アルバムの並び順"
 
 msgid "New album"
-msgstr ""
+msgstr "新しいアルバム"
 
 msgid "The private place"
-msgstr ""
+msgstr "プライベートスペース"
 
 msgid "Back to the folder above"
-msgstr ""
+msgstr "上のフォルダーに戻る"
 
 msgid "View as a timeline"
-msgstr ""
+msgstr "タイムラインで表示"
 
 msgid "Moments"
-msgstr ""
+msgstr "思い出"
 
 msgid "Bin"
-msgstr ""
+msgstr "ごみ箱"
 
 msgid "Leave full screen"
-msgstr ""
+msgstr "全画面表示を終了"
 
 msgid "Full screen"
-msgstr ""
+msgstr "全画面表示"
 
 msgid "Window"
-msgstr ""
+msgstr "ウィンドウ"
 
 msgid "Full"
-msgstr ""
+msgstr "全画面"
 
 msgid "Background: {}"
-msgstr ""
+msgstr "背景: {}"
 
 msgid "Glass"
-msgstr ""
+msgstr "ガラス"
 
 msgid "Glow"
-msgstr ""
+msgstr "グロー"
 
 msgid "Dark"
-msgstr ""
+msgstr "ダーク"
 
 msgid "Search places, names, dates…"
-msgstr ""
+msgstr "場所、名前、日付を検索…"
 
 msgid "Search photos"
-msgstr ""
+msgstr "写真を検索"
 
 msgid "Clear search"
-msgstr ""
+msgstr "検索をクリア"
 
 msgid "Years"
-msgstr ""
+msgstr "年"
 
 msgid "Months"
-msgstr ""
+msgstr "月"
 
 msgid "All"
-msgstr ""
+msgstr "すべて"
 
 msgid "Filter"
-msgstr ""
+msgstr "フィルター"
 
 msgid "No filter"
-msgstr ""
+msgstr "フィルターなし"
 
 msgid "selected"
-msgstr ""
+msgstr "件を選択中"
 
 msgid "Favourite"
-msgstr ""
+msgstr "お気に入り"
 
 msgid "Album"
-msgstr ""
+msgstr "アルバム"
 
 msgid "Take out"
-msgstr ""
+msgstr "外す"
 
 msgid "Not them"
-msgstr ""
+msgstr "この人ではない"
 
 msgid "Move to…"
-msgstr ""
+msgstr "移動…"
 
 msgid "Copy"
-msgstr ""
+msgstr "コピー"
 
 msgid "Clear"
-msgstr ""
+msgstr "クリア"
 
 msgid "Delete"
-msgstr ""
+msgstr "削除"
 
 msgid "How to fix it"
-msgstr ""
+msgstr "解決方法"
 
 msgid "Back to all photos"
-msgstr ""
+msgstr "すべての写真に戻る"
 
 msgid "Go through this stack"
-msgstr ""
+msgstr "このスタックを順に見る"
 
 msgid "Play the moving photo"
-msgstr ""
+msgstr "動く写真を再生"
 
 msgid "Live"
-msgstr ""
+msgstr "Live"
 
 msgid "Details"
-msgstr ""
+msgstr "詳細"
 
 msgid "At this screen's full brightness. Edits keep it."
-msgstr ""
+msgstr "この画面の最大の明るさで表示しています。編集しても保たれます。"
 
 msgid "Shown toned for this screen. Edits keep the HDR."
-msgstr ""
+msgstr "この画面に合わせて表示しています。編集してもHDRは保たれます。"
 
 msgid "Where it was taken"
-msgstr ""
+msgstr "撮影場所"
 
 msgid "No location saved"
-msgstr ""
+msgstr "位置情報なし"
 
 msgid "Add a location"
-msgstr ""
+msgstr "位置情報を追加"
 
 msgid "Near {}"
-msgstr ""
+msgstr "{}付近"
 
 msgid "Added by you, saved in the photo"
-msgstr ""
+msgstr "自分で追加、写真に保存済み"
 
 msgid "Added by you, only Photos knows it"
-msgstr ""
+msgstr "自分で追加、「写真」だけに保存"
 
 msgid "Change"
-msgstr ""
+msgstr "変更"
 
 msgid "Take away"
-msgstr ""
+msgstr "取り除く"
 
 msgid "Finding the exact place…"
-msgstr ""
+msgstr "正確な場所を調べています…"
 
 msgid "Stop finding exact places"
-msgstr ""
+msgstr "正確な場所を調べない"
 
 msgid "Find the exact place"
-msgstr ""
+msgstr "正確な場所を調べる"
 
 msgid "Asks OpenStreetMap, which then sees roughly where each photo you open was taken."
-msgstr ""
+msgstr "OpenStreetMapに問い合わせます。開いた写真のおおよその撮影場所がOpenStreetMapに伝わります。"
 
 msgid "GEONAMES · © OPENSTREETMAP"
-msgstr ""
+msgstr "GEONAMES · © OPENSTREETMAP"
 
 msgid "PLACE NAMES: GEONAMES"
-msgstr ""
+msgstr "地名: GEONAMES"
 
 msgid "Show more of the map"
-msgstr ""
+msgstr "地図を広く表示"
 
 msgid "Closer"
-msgstr ""
+msgstr "近づく"
 
 msgid "Hide streets"
-msgstr ""
+msgstr "道路を隠す"
 
 msgid "Show streets"
-msgstr ""
+msgstr "道路を表示"
 
 msgid "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."
-msgstr ""
+msgstr "道路はOpenStreetMapから取得します。写真のおおよその撮影場所がOpenStreetMapに伝わります。"
 
 msgid "Who's in it"
-msgstr ""
+msgstr "写っている人"
 
 msgid "Who's in it ({})"
-msgstr ""
+msgstr "写っている人（{}）"
 
 msgid "File"
-msgstr ""
+msgstr "ファイル"
 
 msgid "Open in the file manager"
-msgstr ""
+msgstr "ファイルマネージャーで開く"
 
 msgid "Edit"
-msgstr ""
+msgstr "編集"
 
 msgid "Update"
-msgstr ""
+msgstr "更新"
 
 msgid "Undo"
-msgstr ""
+msgstr "元に戻す"
 
 msgid "Close"
-msgstr ""
+msgstr "閉じる"
 
 msgid "Done"
-msgstr ""
+msgstr "完了"
 
 msgid "Accounts"
-msgstr ""
+msgstr "アカウント"
 
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
-msgstr ""
+msgstr "アカウントをオフにすると、その写真はここに表示されません。ファイルと同期はそのままです。"
 
 msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr ""
+msgstr "OneDriveアカウントはありませんが、なくても使えます。下から好きなフォルダーを追加してください。アカウントはDriveDeckのものが表示されます。"
 
 msgid "Other folders on this PC"
-msgstr ""
+msgstr "このPCのその他のフォルダー"
 
 msgid "Photos that aren't in an account, or one folder of an account that's turned off."
-msgstr ""
+msgstr "アカウントに入っていない写真や、オフにしたアカウントの中の1つのフォルダー。"
 
 msgid "Remove"
-msgstr ""
+msgstr "外す"
 
 msgid "Left out"
-msgstr ""
+msgstr "除外中"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
-msgstr ""
+msgstr "「写真」に表示しないフォルダーです。「フォルダー」でフォルダーを右クリックし、「写真から除外」を選ぶこともできます。"
 
 msgid "Show again"
-msgstr ""
+msgstr "再び表示"
 
 msgid "Leave out a folder…"
-msgstr ""
+msgstr "フォルダーを除外…"
 
 msgid "Privacy"
-msgstr ""
+msgstr "プライバシー"
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere."
-msgstr ""
+msgstr "「写真」には独自のサーバーがなく、あなたに関する情報をどこにも送信しません。"
 
 msgid "Stay offline"
-msgstr ""
+msgstr "オフラインのままにする"
 
 msgid "Photos never connects to anything, whatever else is turned on"
-msgstr ""
+msgstr "ほかの設定に関係なく、「写真」はどこにも接続しません"
 
 msgid "Private place"
-msgstr ""
+msgstr "プライベートスペース"
 
 msgid "Photos that are nowhere else in Photos, behind a password"
-msgstr ""
+msgstr "「写真」のほかの場所には表示されない、パスワードで守られた写真"
 
 msgid "Open…"
-msgstr ""
+msgstr "開く…"
 
 msgid "Set up…"
-msgstr ""
+msgstr "設定する…"
 
 msgid "Its password"
-msgstr ""
+msgstr "パスワード"
 
 msgid "Change…"
-msgstr ""
+msgstr "変更…"
 
 msgid "Maps and places"
-msgstr ""
+msgstr "地図と場所"
 
 msgid "The built-in map and town names work offline. These two wait until Photos may go online."
-msgstr ""
+msgstr "内蔵の地図と町の名前はオフラインで使えます。この2つは「写真」がオンラインになるまで待ちます。"
 
 msgid "The built-in map and town names never go online. These two do."
-msgstr ""
+msgstr "内蔵の地図と町の名前はオンラインに接続しません。この2つは接続します。"
 
 msgid "Show streets on the map"
-msgstr ""
+msgstr "地図に道路を表示"
 
 msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr ""
+msgstr "開いた写真のおおよその撮影場所がOpenStreetMapに伝わります"
 
 msgid "Asks OpenStreetMap about each photo you open"
-msgstr ""
+msgstr "写真を開くたびにOpenStreetMapに問い合わせます"
 
 msgid "Names of beaches, parks and landmarks"
-msgstr ""
+msgstr "ビーチ、公園、名所の名前"
 
 msgid "Getting the list, {}%"
-msgstr ""
+msgstr "リストを取得しています（{}%）"
 
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
-msgstr ""
+msgstr "オン（全世界）。オフにすると97 MB空きます"
 
 msgid "Fetches 97 MB once, then never goes online"
-msgstr ""
+msgstr "一度だけ97 MBを取得し、その後はオンラインに接続しません"
 
 msgid "People, cats and dogs are found on this PC only. Turning it off forgets them all."
-msgstr ""
+msgstr "人物、猫、犬はこのPCの中だけで探します。オフにするとすべて忘れます。"
 
 msgid "Find the people and pets in your photos"
-msgstr ""
+msgstr "写真の中の人物とペットを見つける"
 
 msgid "On"
-msgstr ""
+msgstr "オン"
 
 msgid "Fetches 148 MB once, then never goes online"
-msgstr ""
+msgstr "一度だけ148 MBを取得し、その後はオンラインに接続しません"
 
 msgid "Search"
-msgstr ""
+msgstr "検索"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
-msgstr ""
+msgstr "「海辺の犬」のように日本語で入力できます。写真はこのPCの中だけで調べます。"
 
 msgid "Find photos by what's in them"
-msgstr ""
+msgstr "写っているもので写真を探す"
 
 msgid "On. Turning it off frees 755 MB"
-msgstr ""
+msgstr "オン。オフにすると755 MB空きます"
 
 msgid "Fetches 755 MB once, then never goes online"
-msgstr ""
+msgstr "一度だけ755 MBを取得し、その後はオンラインに接続しません"
 
 msgid "Tidy up"
-msgstr ""
+msgstr "整理"
 
 msgid "Duplicates"
-msgstr ""
+msgstr "重複"
 
 msgid "Photos that are here twice. Nothing is deleted until you say so"
-msgstr ""
+msgstr "2つ以上ある写真です。確認するまで何も削除されません"
 
 msgid "Find…"
-msgstr ""
+msgstr "探す…"
 
 msgid "Look"
-msgstr ""
+msgstr "外観"
 
 msgid "On this day"
-msgstr ""
+msgstr "この日の思い出"
 
 msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr ""
+msgstr "過去の同じ日の写真をタイムラインの上に表示します"
 
 msgid "Stacks"
-msgstr ""
+msgstr "スタック"
 
 msgid "A burst, or a RAW and its JPEG, is one photo in the timeline"
-msgstr ""
+msgstr "連写や、RAWとそのJPEGを、タイムラインで1枚として表示します"
 
 msgid "Background"
-msgstr ""
+msgstr "背景"
 
 msgid "Glass, Glow or Dark"
-msgstr ""
+msgstr "ガラス、グロー、ダーク"
 
 msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
-msgstr ""
+msgstr "ガラス、グロー、ダーク。ガラスを選ぶとKDEのぼかしがオンになります"
 
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
-msgstr ""
+msgstr "グロー、ダーク。デスクトップのぼかし効果がオンのときはガラスも選べます"
 
 msgid "Help"
-msgstr ""
+msgstr "ヘルプ"
 
 msgid "Photos {} is out"
-msgstr ""
+msgstr "「写真」{} が出ました"
 
 msgid "Getting the new version…"
-msgstr ""
+msgstr "新しいバージョンを取得しています…"
 
 msgid "You have {}. It asks for your password"
-msgstr ""
+msgstr "今は {} です。パスワードを求められます"
 
 msgid "Keep Photos up to date"
-msgstr ""
+msgstr "「写真」を最新に保つ"
 
 msgid "Photos {} is there the next time you open it"
-msgstr ""
+msgstr "次に開くと「写真」{} になります"
 
 msgid "Waits while Photos stays offline. You have {}"
-msgstr ""
+msgstr "「写真」がオフラインの間は待ちます。今は {} です"
 
 msgid "Asks GitHub once a day for a newer one. You have {}"
-msgstr ""
+msgstr "1日に1回、新しいバージョンがあるかGitHubに確認します。今は {} です"
 
 msgid "{} can't be shown yet"
-msgstr ""
+msgstr "{}はまだ表示できません"
 
 msgid "Your system is missing one part. It's free to add"
-msgstr ""
+msgstr "システムに部品が1つ足りません。無料で追加できます"
 
 msgid "Fix…"
-msgstr ""
+msgstr "解決する…"
 
 msgid "Report a bug"
-msgstr ""
+msgstr "バグを報告"
 
 msgid "You read it and send it yourself"
-msgstr ""
+msgstr "内容を確かめて自分で送信します"
 
 msgid "Report…"
-msgstr ""
+msgstr "報告…"
 
 msgid "Find a town"
-msgstr ""
+msgstr "町を探す"
 
 msgid "Name"
-msgstr ""
+msgstr "名前"
 
 msgid "What went wrong"
-msgstr ""
+msgstr "起きた問題"
 
 msgid "Find or make a tag"
-msgstr ""
+msgstr "タグを探す、または作る"
 
 msgid "Find or make an album"
-msgstr ""
+msgstr "アルバムを探す、または作る"
 
 msgid "Find or make a folder"
-msgstr ""
+msgstr "フォルダーを探す、または作る"
 
 msgid "A town, like Cairns"
-msgstr ""
+msgstr "町の名前（例: ケアンズ）"
 
 msgid "What went wrong?"
-msgstr ""
+msgstr "どんな問題が起きましたか？"
 
 msgid "Their name"
-msgstr ""
+msgstr "この人の名前"
 
 msgid "Its name"
-msgstr ""
+msgstr "この子の名前"
 
 msgid "Find a tag, or type a new one"
-msgstr ""
+msgstr "タグを探すか、新しい名前を入力"
 
 msgid "Find an album, or type a new one"
-msgstr ""
+msgstr "アルバムを探すか、新しい名前を入力"
 
 msgid "Find a folder, or type a new one"
-msgstr ""
+msgstr "フォルダーを探すか、新しい名前を入力"
 
 msgid "Make {}"
-msgstr ""
+msgstr "{}を作成"
 
 msgid "Make “{}”"
-msgstr ""
+msgstr "「{}」を作成"
 
 msgid "Make “{}” and move there"
-msgstr ""
+msgstr "「{}」を作成してそこに移動"
 
 msgid "None, just the Albums page"
-msgstr ""
+msgstr "なし（アルバムページだけ）"
 
 msgid "The top folder"
-msgstr ""
+msgstr "一番上のフォルダー"
 
 msgid "The line to copy"
-msgstr ""
+msgstr "コピーする行"
 
 msgid "The link"
-msgstr ""
+msgstr "リンク"
 
 msgid "Cancel"
-msgstr ""
+msgstr "キャンセル"
 
 msgid "Deleting…"
-msgstr ""
+msgstr "削除しています…"
 
 msgid "Making it…"
-msgstr ""
+msgstr "作成しています…"
 
 msgid "Make the link"
-msgstr ""
+msgstr "リンクを作成"
 
 msgid "Open GitHub"
-msgstr ""
+msgstr "GitHubを開く"
 
 msgid "Rename"
-msgstr ""
+msgstr "名前を変更"
 
 msgid "Open"
-msgstr ""
+msgstr "開く"
 
 msgid "Unselect"
-msgstr ""
+msgstr "選択を解除"
 
 msgid "Copy files"
-msgstr ""
+msgstr "ファイルをコピー"
 
 msgid "Copy file"
-msgstr ""
+msgstr "ファイルをコピー"
 
 msgid "Save copies…"
-msgstr ""
+msgstr "コピーを保存…"
 
 msgid "Save a copy…"
-msgstr ""
+msgstr "コピーを保存…"
 
 msgid "Share links…"
-msgstr ""
+msgstr "リンクを共有…"
 
 msgid "Share a link…"
-msgstr ""
+msgstr "リンクを共有…"
 
 msgid "Add to an album…"
-msgstr ""
+msgstr "アルバムに追加…"
 
 msgid "Stars…"
-msgstr ""
+msgstr "星…"
 
 msgid "Add a tag…"
-msgstr ""
+msgstr "タグを追加…"
 
 msgid "Add a location…"
-msgstr ""
+msgstr "位置情報を追加…"
 
 msgid "Take out of this album"
-msgstr ""
+msgstr "このアルバムから外す"
 
 msgid "This isn't them"
-msgstr ""
+msgstr "この人ではない"
 
 msgid "Show the stack apart"
-msgstr ""
+msgstr "スタックを1枚ずつ表示"
 
 msgid "Slideshow from here"
-msgstr ""
+msgstr "ここからスライドショー"
 
 msgid "Slideshow of these"
-msgstr ""
+msgstr "これらをスライドショー"
 
 msgid "See the rest of its folder"
-msgstr ""
+msgstr "同じフォルダーのほかの写真を見る"
 
 msgid "Take out of the private place"
-msgstr ""
+msgstr "プライベートスペースから出す"
 
 msgid "Hide in the private place"
-msgstr ""
+msgstr "プライベートスペースに隠す"
 
 msgid "Rename…"
-msgstr ""
+msgstr "名前を変更…"
 
 msgid "Delete…"
-msgstr ""
+msgstr "削除…"
 
 msgid "Back to the photos"
-msgstr ""
+msgstr "写真に戻る"
 
 msgid "Back to the original"
-msgstr ""
+msgstr "オリジナルに戻す"
 
 msgid "Show this one for the stack"
-msgstr ""
+msgstr "スタックの代表にする"
 
 msgid "Show them apart"
-msgstr ""
+msgstr "1枚ずつ表示"
 
 msgid "Keep only this one…"
-msgstr ""
+msgstr "これだけを残す…"
 
 msgid "No stars"
-msgstr ""
+msgstr "星なし"
 
 msgid "Put it back"
-msgstr ""
+msgstr "元に戻す"
 
 msgid "Open this PC's trash"
-msgstr ""
+msgstr "このPCのごみ箱を開く"
 
 msgid "Name…"
-msgstr ""
+msgstr "名前を付ける…"
 
 msgid "Show in People again"
-msgstr ""
+msgstr "「人物」に再び表示"
 
 msgid "Leave out of People"
-msgstr ""
+msgstr "「人物」から除外"
 
 msgid "Change its search"
-msgstr ""
+msgstr "検索条件を変更"
 
 msgid "Put in another album…"
-msgstr ""
+msgstr "別のアルバムに入れる…"
 
 msgid "Move to the front"
-msgstr ""
+msgstr "先頭に移動"
 
 msgid "Move earlier"
-msgstr ""
+msgstr "前に移動"
 
 msgid "Move later"
-msgstr ""
+msgstr "後ろに移動"
 
 msgid "Delete the album"
-msgstr ""
+msgstr "アルバムを削除"
 
 msgid "Leave out this folder"
-msgstr ""
+msgstr "このフォルダーを除外"
 
 msgid "Leave out of Photos"
-msgstr ""
+msgstr "写真から除外"
 
 msgid "These only look the same: smaller ones, ones sent through a messenger, edited ones. Look at them and tick what may go. Nothing is ticked for you."
-msgstr ""
+msgstr "見た目が似ているだけの写真です（小さいもの、メッセージアプリで送ったもの、編集したもの）。見比べて、消してよいものにチェックを付けてください。最初は何もチェックされていません。"
 
 msgid "These files are the same, every bit of them. The extra ones are ticked. Favourites, photos in albums and copies in another account are left for you to decide."
-msgstr ""
+msgstr "中身がまったく同じファイルです。余分なものにチェックが付いています。お気に入り、アルバムの写真、別のアカウントにあるコピーは、ご自分で決めてください。"
 
 msgid "The same"
-msgstr ""
+msgstr "同じ"
 
 msgid "Look alike"
-msgstr ""
+msgstr "似ている"
 
 msgid "You can close this. It carries on, and is quicker the next time."
-msgstr ""
+msgstr "閉じてもかまいません。処理は続き、次回は速くなります。"
 
 msgid "No photos that look the same"
-msgstr ""
+msgstr "似ている写真はありません"
 
 msgid "No duplicates"
-msgstr ""
+msgstr "重複はありません"
 
 msgid "Every photo here is one of its own."
-msgstr ""
+msgstr "ここの写真はすべて1枚ずつです。"
 
 msgid "No file is here twice."
-msgstr ""
+msgstr "2つあるファイルはありません。"
 
 msgid "Leave these"
-msgstr ""
+msgstr "これらは残す"
 
 msgid "These are meant to be here"
-msgstr ""
+msgstr "これらはこのままでよい"
 
 msgid "Delete {}, {}"
-msgstr ""
+msgstr "{}を削除（{}）"
 
 msgid "Keep"
-msgstr ""
+msgstr "残す"
 
 msgid "Look at it"
-msgstr ""
+msgstr "見る"
 
 msgid "{} left alone, as you said."
-msgstr ""
+msgstr "指定どおり{}件はそのままです。"
 
 msgid "Show them again"
-msgstr ""
+msgstr "再び表示"
 
 msgid "And {} more, once these are done."
-msgstr ""
+msgstr "これらが終わると、あと{}件あります。"
 
 msgid "{} ticked · {}"
-msgstr ""
+msgstr "{}件にチェック · {}"
 
 msgid "Delete it…"
-msgstr ""
+msgstr "削除…"
 
 msgid "Delete these {}…"
-msgstr ""
+msgstr "これら{}件を削除…"
 
 msgid "Before"
-msgstr ""
+msgstr "編集前"
 
 msgid "Opening at full size…"
-msgstr ""
+msgstr "フルサイズで開いています…"
 
 msgid "Straighten"
-msgstr ""
+msgstr "傾き補正"
 
 msgid "Reset"
-msgstr ""
+msgstr "リセット"
 
 msgid "Redo"
-msgstr ""
+msgstr "やり直す"
 
 msgid "Hold to compare"
-msgstr ""
+msgstr "押している間、比べられます"
 
 msgid "Save"
-msgstr ""
+msgstr "保存"
 
 msgid "Saving…"
-msgstr ""
+msgstr "保存しています…"
 
 msgid "Save a copy"
-msgstr ""
+msgstr "コピーを保存"
 
 msgid "Nothing changed yet. Your original is always kept."
-msgstr ""
+msgstr "まだ何も変更していません。オリジナルは必ず残ります。"
 
 msgid "Take away {}"
-msgstr ""
+msgstr "{}を取り除く"
 
 msgid "Start over"
-msgstr ""
+msgstr "最初からやり直す"
 
 msgid "Light"
-msgstr ""
+msgstr "ライト"
 
 msgid "Filters"
-msgstr ""
+msgstr "フィルター"
 
 msgid "Crop"
-msgstr ""
+msgstr "切り抜き"
 
 msgid "Draw"
-msgstr ""
+msgstr "描く"
 
 msgid "Improve it for me"
-msgstr ""
+msgstr "自動で補正"
 
 msgid "Exposure"
-msgstr ""
+msgstr "露出"
 
 msgid "Contrast"
-msgstr ""
+msgstr "コントラスト"
 
 msgid "Highlights"
-msgstr ""
+msgstr "ハイライト"
 
 msgid "Shadows"
-msgstr ""
+msgstr "シャドウ"
 
 msgid "Colour"
-msgstr ""
+msgstr "カラー"
 
 msgid "Warmth"
-msgstr ""
+msgstr "暖かさ"
 
 msgid "Tint"
-msgstr ""
+msgstr "色合い"
 
 msgid "Saturation"
-msgstr ""
+msgstr "彩度"
 
 msgid "Finish"
-msgstr ""
+msgstr "仕上げ"
 
 msgid "Sharpness"
-msgstr ""
+msgstr "シャープネス"
 
 msgid "Vignette"
-msgstr ""
+msgstr "周辺光量"
 
 msgid "How much"
-msgstr ""
+msgstr "強さ"
 
 msgid "Shape"
-msgstr ""
+msgstr "形"
 
 msgid "Free"
-msgstr ""
+msgstr "自由"
 
 msgid "Original"
-msgstr ""
+msgstr "元のまま"
 
 msgid "Square"
-msgstr ""
+msgstr "正方形"
 
 msgid "Upright. Make it wide"
-msgstr ""
+msgstr "縦長です。横長にする"
 
 msgid "Wide. Make it upright"
-msgstr ""
+msgstr "横長です。縦長にする"
 
 msgid "Turn"
-msgstr ""
+msgstr "回転"
 
 msgid "Left"
-msgstr ""
+msgstr "左"
 
 msgid "Right"
-msgstr ""
+msgstr "右"
 
 msgid "Mirror"
-msgstr ""
+msgstr "反転"
 
 msgid "Size when saved"
-msgstr ""
+msgstr "保存するサイズ"
 
 msgid "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."
-msgstr ""
+msgstr "角や辺をドラッグして調整し、中央をドラッグして動かします。中をダブルクリックすると写真全体に戻ります。"
 
 msgid "Draw with"
-msgstr ""
+msgstr "描く道具"
 
 msgid "Pen"
-msgstr ""
+msgstr "ペン"
 
 msgid "Highlighter"
-msgstr ""
+msgstr "蛍光ペン"
 
 msgid "Arrow"
-msgstr ""
+msgstr "矢印"
 
 msgid "Box"
-msgstr ""
+msgstr "枠"
 
 msgid "Colour {}"
-msgstr ""
+msgstr "色 {}"
 
 msgid "Thickness"
-msgstr ""
+msgstr "太さ"
 
 msgid "Take all drawings away"
-msgstr ""
+msgstr "描いたものをすべて消す"
 
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
-msgstr ""
+msgstr "描いたものは写真と一緒に切り抜かれ、回転します。「元に戻す」で最後の1つを消せます。"
 
 msgid "Throw away your changes?"
-msgstr ""
+msgstr "変更を破棄しますか？"
 
 msgid "The photo stays as it was."
-msgstr ""
+msgstr "写真は元のままです。"
 
 msgid "Keep editing"
-msgstr ""
+msgstr "編集を続ける"
 
 msgid "Throw away"
-msgstr ""
+msgstr "破棄"
 
 msgid "1 photo"
-msgstr ""
+msgstr "写真1枚"
 
 msgid "{} photos"
-msgstr ""
+msgstr "写真{}枚"
 
 msgid "No photo says where it was taken yet"
-msgstr ""
+msgstr "撮影場所のわかる写真がまだありません"
 
 msgid "You can add a location yourself: right-click a photo, “Add a location…”"
-msgstr ""
+msgstr "自分で追加することもできます。写真を右クリックして「位置情報を追加…」"
 
 msgid "Further out"
-msgstr ""
+msgstr "遠ざかる"
 
 msgid "All the photos"
-msgstr ""
+msgstr "すべての写真"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
-msgstr ""
+msgstr "地図: NATURAL EARTH · GEONAMES"
 
 msgid "{n} star"
 msgid_plural "{n} stars"
-msgstr[0] ""
+msgstr[0] "星{n}つ"
 
 msgid "Find photos tagged {}"
-msgstr ""
+msgstr "タグ「{}」の写真を探す"
 
 msgid "Take away the tag {}"
-msgstr ""
+msgstr "タグ「{}」を外す"
 
 msgid "Add a tag"
-msgstr ""
+msgstr "タグを追加"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "縮小"
 
 msgid "Zoom {}, back to the usual size"
-msgstr ""
+msgstr "ズーム {}、通常のサイズに戻す"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "拡大"
 
 msgid "Someone without a name"
-msgstr ""
+msgstr "名前のない人"
 
 msgid "Who's this?"
-msgstr ""
+msgstr "これは誰？"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr ""
+msgstr "「写真」は、同じ人、猫、犬の写真をまとめ、名前を付けて探せるようにします。すべてこのPCの中で行われ、写真も顔もどこにも送信されません。オフにするとすべて忘れます。"
 
 msgid "Turn on"
-msgstr ""
+msgstr "オンにする"
 
 msgid "Try again"
-msgstr ""
+msgstr "もう一度試す"
 
 msgid "Getting what it needs…"
-msgstr ""
+msgstr "必要なものを取得しています…"
 
 msgid "It fetches 148 MB once. After that it never goes online."
-msgstr ""
+msgstr "一度だけ148 MBを取得します。その後はオンラインに接続しません。"
 
 msgid "Play again"
-msgstr ""
+msgstr "もう一度再生"
 
 msgid "Pause"
-msgstr ""
+msgstr "一時停止"
 
 msgid "Play"
-msgstr ""
+msgstr "再生"
 
 msgid "Where it is"
-msgstr ""
+msgstr "再生位置"
 
 msgid "Sound on"
-msgstr ""
+msgstr "音を出す"
 
 msgid "Sound off"
-msgstr ""
+msgstr "音を消す"
 
 msgid "How loud"
-msgstr ""
+msgstr "音量"
 
 msgid "A new password"
-msgstr ""
+msgstr "新しいパスワード"
 
 msgid "A password for the private place"
-msgstr ""
+msgstr "プライベートスペースのパスワード"
 
 msgid "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."
-msgstr ""
+msgstr "ここに入れた写真は「写真」のほかの場所には表示されません。ファイルはそのままです。同期も続き、フォルダーやOneDriveを開いた人には見えます。ほかのアプリからも見えます。"
 
 msgid "Password"
-msgstr ""
+msgstr "パスワード"
 
 msgid "New password"
-msgstr ""
+msgstr "新しいパスワード"
 
 msgid "Once more"
-msgstr ""
+msgstr "もう一度"
 
 msgid "One moment…"
-msgstr ""
+msgstr "お待ちください…"
 
 msgid "Size"
-msgstr ""
+msgstr "サイズ"
 
 msgid "As it is"
-msgstr ""
+msgstr "そのまま"
 
 msgid "Large"
-msgstr ""
+msgstr "大"
 
 msgid "Medium"
-msgstr ""
+msgstr "中"
 
 msgid "Small"
-msgstr ""
+msgstr "小"
 
 msgid "Every pixel."
-msgstr ""
+msgstr "すべての画素。"
 
 msgid "3840 pixels long. Sharp on a 4K screen."
-msgstr ""
+msgstr "長辺3840ピクセル。4K画面でも鮮明です。"
 
 msgid "2048 pixels long. Good for sending."
-msgstr ""
+msgstr "長辺2048ピクセル。送るのに向いています。"
 
 msgid "1280 pixels long. For the web, or a slow connection."
-msgstr ""
+msgstr "長辺1280ピクセル。ウェブや遅い回線に。"
 
 msgid "Format"
-msgstr ""
+msgstr "形式"
 
 msgid "Nothing is lost, but the files are much bigger."
-msgstr ""
+msgstr "何も失われませんが、ファイルはずっと大きくなります。"
 
 msgid "Opens everywhere. Keeps HDR when the photo has it."
-msgstr ""
+msgstr "どこでも開けます。写真がHDRならHDRも残ります。"
 
 msgid "Say where it was taken"
-msgstr ""
+msgstr "撮影場所を含める"
 
 msgid "Off: the copy has no location in it"
-msgstr ""
+msgstr "オフ: コピーに位置情報は入りません"
 
 msgid "Saving copies"
-msgstr ""
+msgstr "コピーを保存しています"
 
 msgid "Stop"
-msgstr ""
+msgstr "停止"
 
 msgid "The one before"
-msgstr ""
+msgstr "前へ"
 
 msgid "Go on"
-msgstr ""
+msgstr "再開"
 
 msgid "The next one"
-msgstr ""
+msgstr "次へ"
 
 msgid "{} s"
-msgstr ""
+msgstr "{}秒"
 
 msgid "End the slideshow"
-msgstr ""
+msgstr "スライドショーを終了"
 
 msgid "Put “{}” in another album"
-msgstr ""
+msgstr "「{}」を別のアルバムに入れる"
 
 msgid "It keeps its own photos. The other album shows them too."
-msgstr ""
+msgstr "このアルバムの写真はそのままです。入れた先のアルバムにも表示されます。"
 
 msgid "“{}” holds what's found here now"
-msgstr ""
+msgstr "「{}」には今ここで見つかるものが入ります"
 
 msgid "That didn't work: {}"
-msgstr ""
+msgstr "うまくいきませんでした: {}"
 
 msgid "Keep this as an album"
-msgstr ""
+msgstr "アルバムとして残す"
 
 msgid "New photos that fit come into it by themselves."
-msgstr ""
+msgstr "条件に合う新しい写真は自動で加わります。"
 
 msgid "Rename this album"
-msgstr ""
+msgstr "このアルバムの名前を変更"
 
 msgid "A new album in “{}”"
-msgstr ""
+msgstr "「{}」の中の新しいアルバム"
 
 msgid "A new album"
-msgstr ""
+msgstr "新しいアルバム"
 
 msgid "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder."
-msgstr ""
+msgstr "写真はあとで選べます。1枚の写真を複数のアルバムに入れられ、元のフォルダーにも残ります。"
 
 msgid "Type a name first."
-msgstr ""
+msgstr "先に名前を入力してください。"
 
 msgid "There's an album called that already."
-msgstr ""
+msgstr "その名前のアルバムはすでにあります。"
 
 msgid "“{}” is with your albums"
-msgstr ""
+msgstr "「{}」がアルバムに加わりました"
 
 msgid "“{}” is on the Albums page again"
-msgstr ""
+msgstr "「{}」がアルバムページに戻りました"
 
 msgid "“{}” is in “{}” now"
-msgstr ""
+msgstr "「{}」を「{}」に入れました"
 
 msgid "Favourites"
-msgstr ""
+msgstr "お気に入り"
 
 msgid "Everything in it"
-msgstr ""
+msgstr "中のものすべて"
 
 msgid "FILLS ITSELF"
-msgstr ""
+msgstr "自動で追加"
 
 msgid "Fetching what it needs, {} % of 755 MB"
-msgstr ""
+msgstr "必要なものを取得しています（755 MBの{}%）"
 
 msgid "Looking at your photos, 1 to go"
-msgstr ""
+msgstr "写真を調べています。残り1枚"
 
 msgid "Looking at your photos, {} to go"
-msgstr ""
+msgstr "写真を調べています。残り{}枚"
 
 msgid "Waiting till it's plugged in"
-msgstr ""
+msgstr "電源につながるのを待っています"
 
 msgid "That couldn't be saved"
-msgstr ""
+msgstr "保存できませんでした"
 
 msgid "Looking through your photos…"
-msgstr ""
+msgstr "写真を調べています…"
 
 msgid "Comparing what they look like… {} of {}"
-msgstr ""
+msgstr "見た目を比べています… {} / {}"
 
 msgid "Comparing files of the same size…"
-msgstr ""
+msgstr "同じ大きさのファイルを比べています…"
 
 msgid "No duplicates found"
-msgstr ""
+msgstr "重複は見つかりませんでした"
 
 msgid "{n} photo is here more than once"
 msgid_plural "{n} photos are here more than once"
-msgstr[0] ""
+msgstr[0] "{n}枚の写真が2つ以上あります"
 
 msgid "Looking for duplicates stopped: {}"
-msgstr ""
+msgstr "重複を探すのを中止しました: {}"
 
 msgid "{} · {} EACH"
-msgstr ""
+msgstr "{} · 各{}"
 
 msgid "One of them has to stay. Untick another one first"
-msgstr ""
+msgstr "1つは残す必要があります。先に別のチェックを外してください"
 
 msgid " One of each stays."
-msgstr ""
+msgstr " それぞれ1つは残ります。"
 
 msgid "Delete this duplicate?"
-msgstr ""
+msgstr "この重複を削除しますか？"
 
 msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
-msgstr[0] ""
+msgstr[0] "重複{n}件を削除しますか？"
 
 msgid "Stars taken away"
-msgstr ""
+msgstr "星を外しました"
 
 msgid "Stars taken away from {}"
-msgstr ""
+msgstr "星を外しました: {}"
 
 msgid "Tagged “{}” already"
-msgstr ""
+msgstr "すでにタグ「{}」が付いています"
 
 msgid "{} tagged “{}”"
-msgstr ""
+msgstr "{}にタグ「{}」を付けました"
 
 msgid "“{}” taken away from {}"
-msgstr ""
+msgstr "「{}」を外しました: {}"
 
 msgid "That didn't work: a photo that's new has to be read first"
-msgstr ""
+msgstr "うまくいきませんでした。新しい写真は先に読み込む必要があります"
 
 msgid "Hidden. It's in the private place, on the Albums page"
-msgstr ""
+msgstr "隠しました。アルバムページのプライベートスペースにあります"
 
 msgid "{} hidden. They're in the private place, on the Albums page"
-msgstr ""
+msgstr "{}を隠しました。アルバムページのプライベートスペースにあります"
 
 msgid "It's with your other photos again"
-msgstr ""
+msgstr "ほかの写真と一緒に表示されるようになりました"
 
 msgid "{} are with your other photos again"
-msgstr ""
+msgstr "{}がほかの写真と一緒に表示されるようになりました"
 
 msgid "At least 4 characters"
-msgstr ""
+msgstr "4文字以上"
 
 msgid "The two aren't the same"
-msgstr ""
+msgstr "2つが一致しません"
 
 msgid "That's not it"
-msgstr ""
+msgstr "パスワードが違います"
 
 msgid "The password is changed"
-msgstr ""
+msgstr "パスワードを変更しました"
 
 msgid "Save a copy of {}"
-msgstr ""
+msgstr "{}のコピーを保存"
 
 msgid "Where to save copies"
-msgstr ""
+msgstr "コピーの保存先"
 
 msgid "The folder picker didn't open: {}"
-msgstr ""
+msgstr "フォルダーの選択画面が開きませんでした: {}"
 
 msgid "The last copies are still being saved. One moment."
-msgstr ""
+msgstr "前のコピーをまだ保存しています。お待ちください。"
 
 msgid "Nothing was saved"
-msgstr ""
+msgstr "何も保存されませんでした"
 
 msgid "{} copy saved in “{}”"
 msgid_plural "{} copies saved in “{}”"
-msgstr[0] ""
+msgstr[0] "コピー{0}件を「{1}」に保存しました"
 
 msgid "There are too many files with that name."
-msgstr ""
+msgstr "同じ名前のファイルが多すぎます。"
 
 msgid "RAW + JPEG"
-msgstr ""
+msgstr "RAW + JPEG"
 
 msgid "{n} shot"
 msgid_plural "{n} shots"
-msgstr[0] ""
+msgstr[0] "{n}枚"
 
 msgid "This one is shown for the stack now"
-msgstr ""
+msgstr "これがスタックの代表になりました"
 
 msgid "They're shown apart now"
-msgstr ""
+msgstr "1枚ずつ表示するようになりました"
 
 msgid "Delete the other one?"
-msgstr ""
+msgstr "もう1枚を削除しますか？"
 
 msgid "Keep this one and delete the other {}?"
-msgstr ""
+msgstr "これを残して、ほかの{}枚を削除しますか？"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
-msgstr ""
+msgstr "「写真」{} の準備ができました。次に開いたときに新しくなります"
 
 msgid "It couldn't be removed: {}"
-msgstr ""
+msgstr "削除できませんでした: {}"
 
 msgid "the list of places"
-msgstr ""
+msgstr "場所のリスト"
 
 msgid "Something went wrong with that file. Nothing more was done."
-msgstr ""
+msgstr "このファイルで問題が発生しました。ほかには何もしていません。"
 
 msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
-msgstr ""
+msgstr "設定を読み込めなかったため、「写真」は初期状態で始まります。以前の設定は {} にあります"
 
 msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
-msgstr ""
+msgstr "アルバムとお気に入りが壊れていたため、1日ほど前の状態に戻しました。写真は無事です。"
 
 msgid "The list of your photos was damaged, so it's being made again. Your photos are fine."
-msgstr ""
+msgstr "写真の一覧が壊れていたため、作り直しています。写真は無事です。"
 
 msgid "No picture taken: {}"
-msgstr ""
+msgstr "画像を取り込めませんでした: {}"
 
 msgid "Put away until tomorrow. Options can switch it off for good"
-msgstr ""
+msgstr "明日まで隠します。オプションで完全にオフにできます"
 
 msgid "Where was this taken?"
-msgstr ""
+msgstr "どこで撮影しましたか？"
 
 msgid "Where were these {} taken?"
-msgstr ""
+msgstr "{}はどこで撮影しましたか？"
 
 msgid "It's saved in the photo, so other apps see it too."
-msgstr ""
+msgstr "写真に保存されるので、ほかのアプリからも見えます。"
 
 msgid "This kind of file can't hold it yet, so only Photos will know."
-msgstr ""
+msgstr "この種類のファイルにはまだ保存できないため、「写真」だけが覚えます。"
 
 msgid "These kinds of files can't hold it yet, so only Photos will know."
-msgstr ""
+msgstr "これらの種類のファイルにはまだ保存できないため、「写真」だけが覚えます。"
 
 msgid "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."
-msgstr ""
+msgstr "写真に保存されるので、ほかのアプリからも見えます。動画など一部の種類にはまだ保存できないため、それらは「写真」だけが覚えます。"
 
 msgid "Type a town, or paste coordinates from a map. {}"
-msgstr ""
+msgstr "町の名前を入力するか、地図の座標を貼り付けてください。{}"
 
 msgid "Pick a place from the list."
-msgstr ""
+msgstr "リストから場所を選んでください。"
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
-msgstr ""
+msgstr "このデスクトップではまだコピーできません。行を選択して Ctrl C を押してください。"
 
 msgid "Copied. Paste it in a terminal with Ctrl Shift V"
-msgstr ""
+msgstr "コピーしました。端末に Ctrl Shift V で貼り付けてください"
 
 msgid "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
-msgstr ""
+msgstr "このデスクトップではまだコピーできません。リンクを選択して Ctrl C を押してください。"
 
 msgid "Link copied. Paste it in a message"
-msgstr ""
+msgstr "リンクをコピーしました。メッセージに貼り付けてください"
 
 msgid "{n} link copied. Paste it in a message"
 msgid_plural "{n} links copied. Paste them in a message"
-msgstr[0] ""
+msgstr[0] "リンク{n}件をコピーしました。メッセージに貼り付けてください"
 
 msgid "{} taken out of “{}”. Nothing was deleted"
-msgstr ""
+msgstr "{}を「{}」から外しました。何も削除されていません"
 
 msgid "The album “{}” is gone. Its photos are where they were"
-msgstr ""
+msgstr "アルバム「{}」はなくなりました。写真は元の場所にあります"
 
 msgid "Turn People off?"
-msgstr ""
+msgstr "「人物」をオフにしますか？"
 
 msgid "Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone."
-msgstr ""
+msgstr "すべての顔と、付けた名前をすべて忘れます。写真はそのままです。この操作は元に戻せません。"
 
 msgid "Left out of People"
-msgstr ""
+msgstr "「人物」から除外しました"
 
 msgid "Shown in People again"
-msgstr ""
+msgstr "「人物」に再び表示しました"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
-msgstr ""
+msgstr "何が起きたか書いてください。次の内容を含む新しい報告がGitHubで開くので、確かめて送信してください。\n\n{}"
 
 msgid "Say in a few words what went wrong."
-msgstr ""
+msgstr "何が起きたか、短く書いてください。"
 
 msgid "This is {}"
-msgstr ""
+msgstr "{}です"
 
 msgid "Not {}: {} taken out"
-msgstr ""
+msgstr "{}ではありません: {}を外しました"
 
 msgid "Some have changed since they were compared, so they stayed. Look again"
-msgstr ""
+msgstr "比べたあとに変わったものがあるため、残しました。もう一度確かめてください"
 
 msgid "Add a folder to Photos"
-msgstr ""
+msgstr "「写真」にフォルダーを追加"
 
 msgid "Leave a folder out of Photos"
-msgstr ""
+msgstr "「写真」からフォルダーを除外"
 
 msgid "{} is left out of Photos. You can bring it back in Options"
-msgstr ""
+msgstr "{}を「写真」から除外しました。オプションで元に戻せます"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
-msgstr ""
+msgstr "この動画には撮影場所の情報がありません。位置情報がオフだったか、それを取り除くアプリで送られた可能性があります。"
 
 msgid "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
-msgstr ""
+msgstr "この写真には撮影場所の情報がありません。カメラの位置情報がオフだったか、編集や共有のときに取り除かれた可能性があります。"
 
 msgid "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
-msgstr ""
+msgstr "この写真には撮影場所やカメラの情報がありません。ダウンロードした画像やスクリーンショットか、そうした情報を取り除くアプリで送られた可能性があります。"
 
 msgid "+ {} more"
-msgstr ""
+msgstr "+ ほか{}件"
 
 msgid "{} · {} OF {}"
-msgstr ""
+msgstr "{} · {} / {}"
 
 msgid "On OneDrive"
-msgstr ""
+msgstr "OneDriveにあります"
 
 msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr ""
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
 
 msgid "HDR · APPLE GAIN MAP"
-msgstr ""
+msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
-msgstr ""
+msgstr "HDR · PQ / HLG"
 
 msgid "On OneDrive and this PC"
-msgstr ""
+msgstr "OneDriveとこのPCにあります"
 
 msgid "Only on this PC"
-msgstr ""
+msgstr "このPCだけにあります"
 
 msgid "Not here just now"
-msgstr ""
+msgstr "今はここにありません"
 
 msgid "HEIC photos"
-msgstr ""
+msgstr "HEIC写真"
 
 msgid "AVIF photos"
-msgstr ""
+msgstr "AVIF写真"
 
 msgid "Videos"
-msgstr ""
+msgstr "動画"
 
 msgid "{} photos and videos"
-msgstr ""
+msgstr "写真と動画{}件"
 
 msgid "{} can't be shown on this system yet"
-msgstr ""
+msgstr "{}はこのシステムではまだ表示できません"
 
 msgid "FOLDERS"
-msgstr ""
+msgstr "フォルダー"
 
 msgid "{n} FOLDER"
 msgid_plural "{n} FOLDERS"
-msgstr[0] ""
+msgstr[0] "フォルダー{n}個"
 
 msgid "TODAY"
-msgstr ""
+msgstr "今日"
 
 msgid "YESTERDAY"
-msgstr ""
+msgstr "昨日"
 
 msgid "{n} DAY AGO"
 msgid_plural "{n} DAYS AGO"
-msgstr[0] ""
+msgstr[0] "{n}日前"
 
 msgid "DELETED {}"
-msgstr ""
+msgstr "{}に削除"
 
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
-msgstr ""
+msgstr "「{}」は、表示中のフォルダーにありません。オプションでフォルダーを追加してください"
 
 msgid "The folder picker couldn't be opened."
-msgstr ""
+msgstr "フォルダーの選択画面を開けませんでした。"
 
 msgid "no photos yet"
-msgstr ""
+msgstr "まだ写真がありません"
 
 msgid "An account that's gone"
-msgstr ""
+msgstr "なくなったアカウント"
 
 msgid "No town called that. Try a bigger one close by."
-msgstr ""
+msgstr "その名前の町が見つかりません。近くの大きな町で試してください。"
 
 msgid "Same as a photo taken that minute"
-msgstr ""
+msgstr "同じ時刻に撮った写真と同じ場所"
 
 msgid "{n} minute"
 msgid_plural "{n} minutes"
-msgstr[0] ""
+msgstr[0] "{n}分"
 
 msgid "{n} hour"
 msgid_plural "{n} hours"
-msgstr[0] ""
+msgstr[0] "{n}時間"
 
 msgid "Same as a photo taken {} before"
-msgstr ""
+msgstr "{}前に撮った写真と同じ場所"
 
 msgid "Same as a photo taken {} later"
-msgstr ""
+msgstr "{}後に撮った写真と同じ場所"
 
 msgid "Saving the location…"
-msgstr ""
+msgstr "位置情報を保存しています…"
 
 msgid "The photo couldn't be changed, so its location stays"
-msgstr ""
+msgstr "写真を変更できなかったため、位置情報はそのままです"
 
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
-msgstr ""
+msgstr "変更はありません。写真に元からの位置情報があるか、変更できませんでした"
 
 msgid "Location taken away"
-msgstr ""
+msgstr "位置情報を取り除きました"
 
 msgid "Location added"
-msgstr ""
+msgstr "位置情報を追加しました"
 
 msgid "Location added to {}"
-msgstr ""
+msgstr "位置情報を追加しました: {}"
 
 msgid "Location added to {}. {} had one of their own"
-msgstr ""
+msgstr "位置情報を追加しました: {}。{}枚には元からありました"
 
 msgid ". Only Photos knows it: the file can't hold it"
-msgstr ""
+msgstr "。ファイルには保存できないため、「写真」だけが覚えています"
 
 msgid ". Only Photos knows it: the files can't hold it"
-msgstr ""
+msgstr "。ファイルには保存できないため、「写真」だけが覚えています"
 
 msgid ". For {} of them only Photos knows it"
-msgstr ""
+msgstr "。そのうち{}件は「写真」だけが覚えています"
 
 msgid "this photo"
-msgstr ""
+msgstr "この写真"
 
 msgid "this video"
-msgstr ""
+msgstr "この動画"
 
 msgid "these {}"
-msgstr ""
+msgstr "{}"
 
 msgid "these {} photos and videos"
-msgstr ""
+msgstr "写真と動画{}件"
 
 msgid "That would be {} links. Pick {} or fewer, or share their folder."
-msgstr ""
+msgstr "リンクが{}件になります。{}件以下を選ぶか、フォルダーを共有してください。"
 
 msgid "Share {}?"
-msgstr ""
+msgstr "{}を共有しますか？"
 
 msgid "OneDrive didn't answer."
-msgstr ""
+msgstr "OneDriveから応答がありません。"
 
 msgid "No link was made. {}"
-msgstr ""
+msgstr "リンクは作成されませんでした。{}"
 
 msgid "The link was made. Share it again to see it"
-msgstr ""
+msgstr "リンクを作成しました。もう一度共有すると表示されます"
 
 msgid "Your link is ready"
-msgstr ""
+msgstr "リンクの準備ができました"
 
 msgid "Your {n} link is ready"
 msgid_plural "Your {n} links are ready"
-msgstr[0] ""
+msgstr[0] "リンク{n}件の準備ができました"
 
 msgid "Copying doesn't work on this desktop yet"
-msgstr ""
+msgstr "このデスクトップではまだコピーできません"
 
 msgid "File copied. Paste it in a folder"
-msgstr ""
+msgstr "ファイルをコピーしました。フォルダーに貼り付けてください"
 
 msgid "{n} file copied. Paste it in a folder"
 msgid_plural "{n} files copied. Paste them in a folder"
-msgstr[0] ""
+msgstr[0] "ファイル{n}件をコピーしました。フォルダーに貼り付けてください"
 
 msgid "Copying…"
-msgstr ""
+msgstr "コピーしています…"
 
 msgid "Copied at full size, {} × {}"
-msgstr ""
+msgstr "フルサイズでコピーしました（{} × {}）"
 
 msgid "This photo can't be read, so it wasn't copied"
-msgstr ""
+msgstr "この写真は読み込めないため、コピーしませんでした"
 
 msgid "Add {} to an album"
-msgstr ""
+msgstr "{}をアルバムに追加"
 
 msgid "Tag {}"
-msgstr ""
+msgstr "{}にタグを付ける"
 
 msgid "That's a lot at once. Pick fewer than 900 to delete."
-msgstr ""
+msgstr "一度に選ぶには多すぎます。900件未満を選んで削除してください。"
 
 msgid "Delete {}?"
-msgstr ""
+msgstr "{}を削除しますか？"
 
 msgid "Rename {}"
-msgstr ""
+msgstr "{}の名前を変更"
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
-msgstr ""
+msgstr "別々のアカウントに入っています。アカウントごとに移動してください。"
 
 msgid "Move {} to…"
-msgstr ""
+msgstr "{}の移動先…"
 
 msgid "This PC keeps deleted files in its trash. You can undo this."
-msgstr ""
+msgstr "削除したファイルはこのPCのごみ箱に残ります。元に戻せます。"
 
 msgid "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this."
-msgstr ""
+msgstr "このPCのごみ箱に入ります。このアカウントは削除をOneDriveに送らない設定なので、OneDriveには残ります。元に戻せます。"
 
 msgid "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
-msgstr ""
+msgstr "すべてのデバイスから削除されます。OneDriveのごみ箱には約1か月、このPCのごみ箱にも残ります。元に戻せます。"
 
 msgid "The moving part of this photo isn't there any more"
-msgstr ""
+msgstr "この写真の動く部分はもうありません"
 
 msgid "That can't be saved just now. Try again in a moment."
-msgstr ""
+msgstr "今は保存できません。少し待ってからもう一度お試しください。"
 
 msgid "The copy isn't HDR any more; the original still is."
-msgstr ""
+msgstr "コピーはHDRではなくなりました。オリジナルはHDRのままです。"
 
 msgid "Private"
-msgstr ""
+msgstr "プライベート"
 
 msgid "On the map"
-msgstr ""
+msgstr "地図上"
 
 msgid "this person"
-msgstr ""
+msgstr "この人"
 
 msgid "LOOKING FOR PEOPLE AND PETS, {} PHOTO TO GO"
 msgid_plural "LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO"
-msgstr[0] ""
+msgstr[0] "人物とペットを探しています。残り{}枚"
 
 msgid "WAITING UNTIL THIS PC IS PLUGGED IN"
-msgstr ""
+msgstr "PCが電源につながるのを待っています"
 
 msgid "{} PERSON"
 msgid_plural "{} PEOPLE"
-msgstr[0] ""
+msgstr[0] "{}人"
 
 msgid "{} PET"
 msgid_plural "{} PETS"
-msgstr[0] ""
+msgstr[0] "ペット{}匹"
 
 msgid "Another name"
-msgstr ""
+msgstr "別の名前"
 
 msgid "Who is this?"
-msgstr ""
+msgstr "これは誰ですか？"
 
 msgid "If it's someone with a name already, pick them: their photos go together."
-msgstr ""
+msgstr "すでに名前のある人なら、その名前を選んでください。写真がまとまります。"
 
 msgid "People is off. Every face and name is forgotten"
-msgstr ""
+msgstr "「人物」はオフです。すべての顔と名前を忘れました"
 
 msgid "Some of it couldn't be removed: {}"
-msgstr ""
+msgstr "一部を削除できませんでした: {}"
 
 msgid "Added to your favourites"
-msgstr ""
+msgstr "お気に入りに追加しました"
 
 msgid "{} added to your favourites"
-msgstr ""
+msgstr "{}をお気に入りに追加しました"
 
 msgid "Not a favourite any more"
-msgstr ""
+msgstr "お気に入りから外しました"
 
 msgid "{} taken out of your favourites"
-msgstr ""
+msgstr "{}をお気に入りから外しました"
 
 msgid "Already in “{}”"
-msgstr ""
+msgstr "すでに「{}」に入っています"
 
 msgid "{} added to “{}”"
-msgstr ""
+msgstr "{}を「{}」に追加しました"
 
 msgid "Deleted"
-msgstr ""
+msgstr "削除しました"
 
 msgid "{} deleted"
-msgstr ""
+msgstr "{}を削除しました"
 
 msgid "Renamed"
-msgstr ""
+msgstr "名前を変更しました"
 
 msgid "Moved"
-msgstr ""
+msgstr "移動しました"
 
 msgid "Saved as {}"
-msgstr ""
+msgstr "{}として保存しました"
 
 msgid "Saved"
-msgstr ""
+msgstr "保存しました"
 
 msgid "{} moved"
-msgstr ""
+msgstr "{}を移動しました"
 
 msgid ". Not all of them: {}"
-msgstr ""
+msgstr "。すべてではありません: {}"
 
 msgid "It's back as it was"
-msgstr ""
+msgstr "元の状態に戻りました"
 
 msgid "{} are back where they were"
-msgstr ""
+msgstr "{}を元の場所に戻しました"
 
 msgid "{} couldn't be put back: {}"
-msgstr ""
+msgstr "{}件を戻せませんでした: {}"
 
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
-msgstr[0] ""
+msgstr[0] "{n}年前"
 
 msgid "ON THIS DAY"
-msgstr ""
+msgstr "この日の思い出"
 
 msgid "AROUND THIS DAY"
-msgstr ""
+msgstr "このころの思い出"
 
 msgid "Photos"
-msgstr ""
+msgstr "写真"
 
 msgid "Photos and videos"
-msgstr ""
+msgstr "写真と動画"
 
 msgid "Photos only"
-msgstr ""
+msgstr "写真だけ"
 
 msgid "Videos only"
-msgstr ""
+msgstr "動画だけ"
 
 msgid "{} and up"
-msgstr ""
+msgstr "{}以上"
 
 msgid "Every account and folder"
-msgstr ""
+msgstr "すべてのアカウントとフォルダー"
 
 msgid "Find duplicates…"
-msgstr ""
+msgstr "重複を探す…"
 
 msgid "{} THIS MONTH"
-msgstr ""
+msgstr "今月 {}"
 
 msgid "{} FOUND"
-msgstr ""
+msgstr "{} 見つかりました"
 
 msgid "Where are your photos?"
-msgstr ""
+msgstr "写真はどこにありますか？"
 
 msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr ""
+msgstr "写真の入ったフォルダーを追加してください。写真はその場所に残り、このコンピューターの外には何も出ません。"
 
 msgid "Looking for your photos…"
-msgstr ""
+msgstr "写真を探しています…"
 
 msgid "They appear here as they're found."
-msgstr ""
+msgstr "見つかったものからここに表示されます。"
 
 msgid "Nothing found for “{}”"
-msgstr ""
+msgstr "「{}」は見つかりませんでした"
 
 msgid "Try a place, part of a file or folder name, a month, a year or a camera."
-msgstr ""
+msgstr "場所、ファイル名やフォルダー名の一部、月、年、カメラなどで試してください。"
 
 msgid "Nothing matches the filter"
-msgstr ""
+msgstr "フィルターに合うものがありません"
 
 msgid "Change the filter, or press ✕ beside it."
-msgstr ""
+msgstr "フィルターを変えるか、横の ✕ を押してください。"
 
 msgid "No favourites yet"
-msgstr ""
+msgstr "お気に入りはまだありません"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
-msgstr ""
+msgstr "好きな写真で F を押すか、ハートをクリックしてください。ここにまとまります。"
 
 msgid "No photos here"
-msgstr ""
+msgstr "ここには写真がありません"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
-msgstr ""
+msgstr "この人の写真は、今表示しているアカウントとフォルダーにはありません。"
 
 msgid "Nothing in the private place"
-msgstr ""
+msgstr "プライベートスペースは空です"
 
 msgid "Right-click a photo and choose “Hide in the private place”."
-msgstr ""
+msgstr "写真を右クリックして「プライベートスペースに隠す」を選んでください。"
 
 msgid "This album is empty"
-msgstr ""
+msgstr "このアルバムは空です"
 
 msgid "In Moments, pick photos and click “Album” in the bar that comes up."
-msgstr ""
+msgstr "「思い出」で写真を選び、表示されるバーの「アルバム」をクリックしてください。"
 
 msgid "No photos found"
-msgstr ""
+msgstr "写真が見つかりません"
 
 msgid "Photos and videos in the accounts and folders you chose in Options show here."
-msgstr ""
+msgstr "オプションで選んだアカウントとフォルダーの写真と動画がここに表示されます。"
 
 msgid "The file isn't there any more."
-msgstr ""
+msgstr "ファイルはもうありません。"
 
 msgid "This PC doesn't allow changing it."
-msgstr ""
+msgstr "このPCでは変更が許可されていません。"
 
 msgid "The drive is full."
-msgstr ""
+msgstr "ドライブがいっぱいです。"
 
 msgid "The photo was changed again since then, so it was left as it is."
-msgstr ""
+msgstr "その後に写真がまた変わったため、そのままにしました。"
 
 msgid "The library doesn't have it."
-msgstr ""
+msgstr "ライブラリにありません。"
 
 msgid "The library doesn't have this photo yet."
-msgstr ""
+msgstr "この写真はまだライブラリにありません。"
 
 msgid "The original couldn't be kept."
-msgstr ""
+msgstr "オリジナルを残せませんでした。"
 
 msgid "Photos doesn't have the original of this photo."
-msgstr ""
+msgstr "この写真のオリジナルがありません。"
 
 msgid "not there yet"
-msgstr ""
+msgstr "まだありません"
 
 msgid "not there"
-msgstr ""
+msgstr "ありません"
 
 msgid "This photo can't be read, so it can't be edited."
-msgstr ""
+msgstr "この写真は読み込めないため、編集できません。"
 
 msgid "The files couldn't be prepared: {}"
-msgstr ""
+msgstr "ファイルを準備できませんでした: {}"
 
 msgid "The files can't be used: {}"
-msgstr ""
+msgstr "ファイルを使えません: {}"
 
 msgid "Vivid"
-msgstr ""
+msgstr "ビビッド"
 
 msgid "Warm"
-msgstr ""
+msgstr "暖色"
 
 msgid "Cool"
-msgstr ""
+msgstr "寒色"
 
 msgid "Fade"
-msgstr ""
+msgstr "フェード"
 
 msgid "Film"
-msgstr ""
+msgstr "フィルム"
 
 msgid "Mono"
-msgstr ""
+msgstr "モノクロ"
 
 msgid "Noir"
-msgstr ""
+msgstr "ノワール"
 
 msgid "Sepia"
-msgstr ""
+msgstr "セピア"
 
 msgid "{} filter"
-msgstr ""
+msgstr "フィルター「{}」"
 
 msgid "{} filter {}%"
-msgstr ""
+msgstr "フィルター「{}」{}%"
 
 msgid "{n} drawing"
 msgid_plural "{n} drawings"
-msgstr[0] ""
+msgstr[0] "描画{n}件"
 
 msgid "Mirrored"
-msgstr ""
+msgstr "左右反転"
 
 msgid "Turned {}°"
-msgstr ""
+msgstr "{}°回転"
 
 msgid "Straightened {}°"
-msgstr ""
+msgstr "{}°傾き補正"
 
 msgid "Cropped"
-msgstr ""
+msgstr "切り抜き"
 
 msgid "The face files can't be used: {}"
-msgstr ""
+msgstr "顔認識用のファイルを使えません: {}"
 
 msgid "The files couldn't be saved: {}"
-msgstr ""
+msgstr "ファイルを保存できませんでした: {}"
 
 msgid "Photos is set to stay offline, and {} needs some files once. Turn that off in Options for a minute, then try again."
-msgstr ""
+msgstr "「写真」はオフラインの設定ですが、{}には一度だけファイルが必要です。オプションで少しの間オフにして、もう一度お試しください。"
 
 msgid "The download didn't work. Check the connection and try again."
-msgstr ""
+msgstr "ダウンロードできませんでした。接続を確かめて、もう一度お試しください。"
 
 msgid "The download stopped halfway. Try again."
-msgstr ""
+msgstr "ダウンロードが途中で止まりました。もう一度お試しください。"
 
 msgid "What was downloaded isn't what it should be, so it wasn't used."
-msgstr ""
+msgstr "ダウンロードしたものが正しくないため、使いませんでした。"
 
 msgid "This video can't be played yet: your system is missing mpv, a free player."
-msgstr ""
+msgstr "この動画はまだ再生できません。無料のプレーヤーmpvがシステムにありません。"
 
 msgid "The files for cats and dogs can't be used: {}"
-msgstr ""
+msgstr "猫と犬用のファイルを使えません: {}"
 
 msgid "This photo's notes can't be changed safely."
-msgstr ""
+msgstr "この写真の情報は安全に変更できません。"
 
 msgid "This photo can't be read."
-msgstr ""
+msgstr "この写真は読み込めません。"
 
 msgid "The file isn't there. The drive it's on may not be connected."
-msgstr ""
+msgstr "ファイルがありません。ドライブが接続されていない可能性があります。"
 
 msgid "This photo can't be shown yet: your system is missing the part that opens this kind."
-msgstr ""
+msgstr "この写真はまだ表示できません。この種類を開く部品がシステムにありません。"
 
 msgid "This photo can't be read. The file may be damaged, or not all of it is here yet."
-msgstr ""
+msgstr "この写真は読み込めません。ファイルが壊れているか、まだ全部そろっていない可能性があります。"
 
 msgid "it can't be read"
-msgstr ""
+msgstr "読み込めません"
 
 msgid "A newer DriveDeck Photos made your albums. Update Photos to open them."
-msgstr ""
+msgstr "アルバムは、より新しいDriveDeck Photosで作られています。開くには「写真」を更新してください。"
 
 msgid "HEIC photos need one more thing"
-msgstr ""
+msgstr "HEIC写真にはあと1つ必要です"
 
 msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr ""
+msgstr "HEICはiPhoneの写真の保存形式です。多くのLinuxでは、ライセンスの都合で開くための部品が入っていません。無料で追加できます。"
 
 msgid "AVIF photos need one more thing"
-msgstr ""
+msgstr "AVIF写真にはあと1つ必要です"
 
 msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr ""
+msgstr "この写真を開く部品がシステムにまだありません。無料で追加できます。"
 
 msgid "Videos need one more thing"
-msgstr ""
+msgstr "動画にはあと1つ必要です"
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
-msgstr ""
+msgstr "「写真」は無料のプレーヤーmpvで動画を再生しますが、システムにまだ入っていません。"
 
 msgid "In your system's software app, install mpv. Then open Photos again."
-msgstr ""
+msgstr "システムのソフトウェアアプリでmpvをインストールし、「写真」を開き直してください。"
 
 msgid "In your system's software app, install libheif and libde265. Then open Photos again."
-msgstr ""
+msgstr "システムのソフトウェアアプリでlibheifとlibde265をインストールし、「写真」を開き直してください。"
 
 msgid "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
-msgstr ""
+msgstr "この行をコピーして端末に貼り付け、Enterを押してください。そのあとコンピューターを再起動してください。"
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
-msgstr ""
+msgstr "この行をコピーして端末に貼り付け、Enterを押してください。パスワードを求められます。そのあと「写真」を閉じて開き直してください。"
 
 msgid "The moving part of this photo can't be played"
-msgstr ""
+msgstr "この写真の動く部分は再生できません"
 
 msgid "This video can't be played. It may be damaged."
-msgstr ""
+msgstr "この動画は再生できません。壊れている可能性があります。"
 
 msgid "This video can't be shown on this screen."
-msgstr ""
+msgstr "この動画はこの画面では表示できません。"
 
 msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr ""
+msgstr "リンクで共有できるのは、OneDriveアカウントの中にあるものだけです。"
 
 msgid "OneDrive can't use that file's name."
-msgstr ""
+msgstr "OneDriveではそのファイルの名前を使えません。"
 
 msgid "That's the whole account. Share a folder inside it instead."
-msgstr ""
+msgstr "それはアカウント全体です。中のフォルダーを共有してください。"
 
 msgid "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "リンクを知っている人は誰でも、{}の中身をすべて見られます。あとから追加したものも含みます。変更はできません。"
 
 msgid "Anyone who has the link can see {}. They can't change it."
-msgstr ""
+msgstr "リンクを知っている人は誰でも{}を見られます。変更はできません。"
 
 msgid "People in your organization who have the link can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "組織内でリンクを知っている人は、{}の中身をすべて見られます。あとから追加したものも含みます。変更はできません。"
 
 msgid "People in your organization who have the link can see {}. They can't change it."
-msgstr ""
+msgstr "組織内でリンクを知っている人は{}を見られます。変更はできません。"
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "リンクを知っている人（職場や学校のアカウントでは組織内の人だけ）は、{}の中身をすべて見られます。あとから追加したものも含みます。変更はできません。"
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
-msgstr ""
+msgstr "リンクを知っている人（職場や学校のアカウントでは組織内の人だけ）は{}を見られます。変更はできません。"
 
 msgid "Photos can hold where they were taken. That goes along."
-msgstr ""
+msgstr "写真には撮影場所が入っていることがあります。それも一緒に共有されます。"
 
 msgid "It holds the place where it was taken. That goes along."
-msgstr ""
+msgstr "撮影場所が入っています。それも一緒に共有されます。"
 
 msgid "{n} of them holds the place where it was taken. That goes along."
 msgid_plural "{n} of them hold the place where they were taken. That goes along."
-msgstr[0] ""
+msgstr[0] "そのうち{n}件に撮影場所が入っています。それも一緒に共有されます。"
 
 msgid "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
-msgstr ""
+msgstr "「写真」はオフラインの設定です。リンクにはOneDriveが必要です。オプションで許可できます。"
 
 msgid "No link for “{}”: {}"
-msgstr ""
+msgstr "「{}」のリンクがありません: {}"
 
 msgid "Anyone with it can look, not change anything."
-msgstr ""
+msgstr "リンクを知っている人は見ることだけできます。変更はできません。"
 
 msgid "Anyone with them can look, not change anything."
-msgstr ""
+msgstr "リンクを知っている人は見ることだけできます。変更はできません。"
 
 msgid "People in your organization with it can look, not change anything."
-msgstr ""
+msgstr "組織内でリンクを知っている人は見ることだけできます。変更はできません。"
 
 msgid "People in your organization with them can look, not change anything."
-msgstr ""
+msgstr "組織内でリンクを知っている人は見ることだけできます。変更はできません。"
 
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
-msgstr ""
+msgstr "リンクを知っている人（職場や学校のものは組織内の人だけ）は見ることだけできます。変更はできません。"
 
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
-msgstr ""
+msgstr "共有はOneDriveのウェブサイトで停止できます。そこで右クリックして「アクセス許可の管理」を選んでください。"
 
 msgid "It isn't a file."
-msgstr ""
+msgstr "ファイルではありません。"
 
 msgid "The file changed while it was being moved."
-msgstr ""
+msgstr "移動中にファイルが変わりました。"
 
 msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr ""
+msgstr "OneDriveの名前には次の記号を使えません: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
-msgstr ""
+msgstr "名前の最初と最後に空白や点は使えません。"
 
 msgid "That name is too long."
-msgstr ""
+msgstr "名前が長すぎます。"
 
 msgid "OneDrive keeps that name for itself."
-msgstr ""
+msgstr "その名前はOneDriveが使っています。"
 
 msgid "That isn't in the synced folder."
-msgstr ""
+msgstr "同期しているフォルダーの中にありません。"
 
 msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr ""
+msgstr "OneDriveは大文字と小文字を区別しません。ほかの部分も変えてください。"
 
 msgid "There's already a file with that name in this folder."
-msgstr ""
+msgstr "このフォルダーには同じ名前のファイルがすでにあります。"
 
 msgid "The file changed meanwhile. Try again."
-msgstr ""
+msgstr "その間にファイルが変わりました。もう一度お試しください。"
 
 msgid "This service can't do that."
-msgstr ""
+msgstr "このサービスではできません。"
 
 msgid "Personal"
-msgstr ""
+msgstr "個人用"
 
 msgid "Work or school"
-msgstr ""
+msgstr "職場または学校"
 
 msgid "Pick a folder with photos in it."
-msgstr ""
+msgstr "写真の入ったフォルダーを選んでください。"
 
 msgid "That folder's name can't be read."
-msgstr ""
+msgstr "そのフォルダーの名前を読み取れません。"
 
 msgid "That folder is in Photos already, in {}."
-msgstr ""
+msgstr "そのフォルダーはすでに{}の中にあります。"
 
 msgid "Photos doesn't show that folder, so there's nothing to leave out."
-msgstr ""
+msgstr "「写真」はそのフォルダーを表示していないので、除外するものがありません。"
 
 msgid "The folder {} isn't there. Is its drive connected?"
-msgstr ""
+msgstr "フォルダー {} がありません。ドライブは接続されていますか？"
 
 msgid "Photos is set to stay offline."
-msgstr ""
+msgstr "「写真」はオフラインの設定です。"
 
 msgid "This copy of Photos is updated by where it came from."
-msgstr ""
+msgstr "この「写真」は、入手した場所から更新されます。"
 
 msgid "There's no newer version just now."
-msgstr ""
+msgstr "今は新しいバージョンがありません。"
 
 msgid "It's being updated already."
-msgstr ""
+msgstr "すでに更新しています。"
 
 msgid "This version has no file for this PC."
-msgstr ""
+msgstr "このバージョンにはこのPC用のファイルがありません。"
 
 msgid "It couldn't be saved: {}"
-msgstr ""
+msgstr "保存できませんでした: {}"
 
 msgid "The system couldn't install it. The download page has it too."
-msgstr ""
+msgstr "システムがインストールできませんでした。ダウンロードページからも入手できます。"
 
 msgid "The new version doesn't start on this PC, so this one stays."
-msgstr ""
+msgstr "新しいバージョンはこのPCで起動しないため、今のままにします。"
 
 msgid "January"
-msgstr ""
+msgstr "1月"
 
 msgid "February"
-msgstr ""
+msgstr "2月"
 
 msgid "March"
-msgstr ""
+msgstr "3月"
 
 msgid "April"
-msgstr ""
+msgstr "4月"
 
 msgid "May"
-msgstr ""
+msgstr "5月"
 
 msgid "June"
-msgstr ""
+msgstr "6月"
 
 msgid "July"
-msgstr ""
+msgstr "7月"
 
 msgid "August"
-msgstr ""
+msgstr "8月"
 
 msgid "September"
-msgstr ""
+msgstr "9月"
 
 msgid "October"
-msgstr ""
+msgstr "10月"
 
 msgid "November"
-msgstr ""
+msgstr "11月"
 
 msgid "December"
-msgstr ""
+msgstr "12月"
 
 msgid "Jan"
-msgstr ""
+msgstr "1月"
 
 msgid "Feb"
-msgstr ""
+msgstr "2月"
 
 msgid "Mar"
-msgstr ""
+msgstr "3月"
 
 msgid "Apr"
-msgstr ""
+msgstr "4月"
 
 msgid "May."
-msgstr ""
+msgstr "5月"
 
 msgid "Jun"
-msgstr ""
+msgstr "6月"
 
 msgid "Jul"
-msgstr ""
+msgstr "7月"
 
 msgid "Aug"
-msgstr ""
+msgstr "8月"
 
 msgid "Sep"
-msgstr ""
+msgstr "9月"
 
 msgid "Oct"
-msgstr ""
+msgstr "10月"
 
 msgid "Nov"
-msgstr ""
+msgstr "11月"
 
 msgid "Dec"
-msgstr ""
+msgstr "12月"
 
 msgid "Mon"
-msgstr ""
+msgstr "月"
 
 msgid "Tue"
-msgstr ""
+msgstr "火"
 
 msgid "Wed"
-msgstr ""
+msgstr "水"
 
 msgid "Thu"
-msgstr ""
+msgstr "木"
 
 msgid "Fri"
-msgstr ""
+msgstr "金"
 
 msgid "Sat"
-msgstr ""
+msgstr "土"
 
 msgid "Sun"
-msgstr ""
+msgstr "日"
 
 msgid "Monday"
-msgstr ""
+msgstr "月曜日"
 
 msgid "Tuesday"
-msgstr ""
+msgstr "火曜日"
 
 msgid "Wednesday"
-msgstr ""
+msgstr "水曜日"
 
 msgid "Thursday"
-msgstr ""
+msgstr "木曜日"
 
 msgid "Friday"
-msgstr ""
+msgstr "金曜日"
 
 msgid "Saturday"
-msgstr ""
+msgstr "土曜日"
 
 msgid "Sunday"
-msgstr ""
+msgstr "日曜日"
 
 msgid "{month} {y}"
-msgstr ""
+msgstr "{y}年{month}"
 
 msgid "{m} {y}"
-msgstr ""
+msgstr "{y}年{m}"
 
 msgid "{d} {m}"
-msgstr ""
+msgstr "{m}{d}日"
 
 msgid "{d} {m} {y}"
-msgstr ""
+msgstr "{y}年{m}{d}日"
 
 msgid "{weekday} {date}"
-msgstr ""
+msgstr "{date}（{weekday}）"
 
 msgid "video videos (all the words someone may type to find videos)"
-msgstr ""
+msgstr "動画 ビデオ 映像 ムービー"
 
 msgid "photo photos picture pictures (all the words someone may type to find photos)"
-msgstr ""
+msgstr "写真 フォト 画像 ピクチャ"
 
 msgid "{} photo"
 msgid_plural "{} photos"
-msgstr[0] ""
+msgstr[0] "写真{}枚"
 
 msgid "{} video"
 msgid_plural "{} videos"
-msgstr[0] ""
+msgstr[0] "動画{}本"

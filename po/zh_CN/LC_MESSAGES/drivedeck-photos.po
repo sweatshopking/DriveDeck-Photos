@@ -12,2269 +12,2269 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 msgid "Select"
-msgstr ""
+msgstr "选择"
 
 msgid "Put away until tomorrow"
-msgstr ""
+msgstr "隐藏到明天"
 
 msgid "Show my Pictures folder"
-msgstr ""
+msgstr "显示我的“图片”文件夹"
 
 msgid "Another folder…"
-msgstr ""
+msgstr "其他文件夹…"
 
 msgid "Add a folder…"
-msgstr ""
+msgstr "添加文件夹…"
 
 msgid "Options"
-msgstr ""
+msgstr "选项"
 
 msgid "Not in a subfolder"
-msgstr ""
+msgstr "不在子文件夹中"
 
 msgid "NOTHING YET"
-msgstr ""
+msgstr "还没有内容"
 
 msgid "No folders with photos here."
-msgstr ""
+msgstr "这里没有含照片的文件夹。"
 
 msgid "Folders"
-msgstr ""
+msgstr "文件夹"
 
 msgid "Albums"
-msgstr ""
+msgstr "相册"
 
 msgid "People"
-msgstr ""
+msgstr "人物"
 
 msgid "Recycle bin"
-msgstr ""
+msgstr "回收站"
 
 msgid "Map"
-msgstr ""
+msgstr "地图"
 
 msgid "IN {}"
-msgstr ""
+msgstr "位于 {}"
 
 msgid "Save in “{}”"
-msgstr ""
+msgstr "保存到“{}”"
 
 msgid "Keep as an album"
-msgstr ""
+msgstr "保留为相册"
 
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr ""
+msgstr "已从这台电脑的文件夹中删除。最近一项：{}，电脑回收站中还有 {} 项"
 
 msgid "Deleted from your folders on this PC"
-msgstr ""
+msgstr "已从这台电脑的文件夹中删除"
 
 msgid "{} on the web"
-msgstr ""
+msgstr "网页上的 {}"
 
 msgid "OneDrive's bin on the web"
-msgstr ""
+msgstr "网页上的 OneDrive 回收站"
 
 msgid "This PC's trash"
-msgstr ""
+msgstr "这台电脑的回收站"
 
 msgid "Put all {} back"
-msgstr ""
+msgstr "将 {} 项全部放回"
 
 msgid "Nothing here"
-msgstr ""
+msgstr "这里什么都没有"
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
-msgstr ""
+msgstr "删除的照片和视频会留在这里，直到电脑清空回收站。你可以把它们放回去。"
 
 msgid "Don't show the {} left out"
-msgstr ""
+msgstr "不显示已排除的 {} 个"
 
 msgid "Show the {} left out"
-msgstr ""
+msgstr "显示已排除的 {} 个"
 
 msgid "Turn off"
-msgstr ""
+msgstr "关闭"
 
 msgid "Something went wrong"
-msgstr ""
+msgstr "出了点问题"
 
 msgid "Getting ready"
-msgstr ""
+msgstr "正在准备"
 
 msgid "Looking through your photos"
-msgstr ""
+msgstr "正在查看你的照片"
 
 msgid "Nobody yet"
-msgstr ""
+msgstr "还没有人"
 
 msgid "Getting the files it needs, {}%."
-msgstr ""
+msgstr "正在获取所需的文件，{}%。"
 
 msgid "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."
-msgstr ""
+msgstr "出现在三张照片中的人会显示在这里。在此期间你可以照常使用“照片”。"
 
 msgid "Back"
-msgstr ""
+msgstr "返回"
 
 msgid "PHOTOS YOU KEEP TOGETHER"
-msgstr ""
+msgstr "你放在一起的照片"
 
 msgid "{n} ALBUM"
 msgid_plural "{n} ALBUMS"
-msgstr[0] ""
+msgstr[0] "{n} 个相册"
 
 msgid "By name"
-msgstr ""
+msgstr "按名称"
 
 msgid "Newest first"
-msgstr ""
+msgstr "最新的在前"
 
 msgid "Your order"
-msgstr ""
+msgstr "你的顺序"
 
 msgid "The order of the albums"
-msgstr ""
+msgstr "相册的顺序"
 
 msgid "New album"
-msgstr ""
+msgstr "新建相册"
 
 msgid "The private place"
-msgstr ""
+msgstr "私密空间"
 
 msgid "Back to the folder above"
-msgstr ""
+msgstr "返回上一级文件夹"
 
 msgid "View as a timeline"
-msgstr ""
+msgstr "以时间线查看"
 
 msgid "Moments"
-msgstr ""
+msgstr "时刻"
 
 msgid "Bin"
-msgstr ""
+msgstr "回收站"
 
 msgid "Leave full screen"
-msgstr ""
+msgstr "退出全屏"
 
 msgid "Full screen"
-msgstr ""
+msgstr "全屏"
 
 msgid "Window"
-msgstr ""
+msgstr "窗口"
 
 msgid "Full"
-msgstr ""
+msgstr "全屏"
 
 msgid "Background: {}"
-msgstr ""
+msgstr "背景：{}"
 
 msgid "Glass"
-msgstr ""
+msgstr "玻璃"
 
 msgid "Glow"
-msgstr ""
+msgstr "柔光"
 
 msgid "Dark"
-msgstr ""
+msgstr "深色"
 
 msgid "Search places, names, dates…"
-msgstr ""
+msgstr "搜索地点、名称、日期…"
 
 msgid "Search photos"
-msgstr ""
+msgstr "搜索照片"
 
 msgid "Clear search"
-msgstr ""
+msgstr "清除搜索"
 
 msgid "Years"
-msgstr ""
+msgstr "年"
 
 msgid "Months"
-msgstr ""
+msgstr "月"
 
 msgid "All"
-msgstr ""
+msgstr "全部"
 
 msgid "Filter"
-msgstr ""
+msgstr "筛选"
 
 msgid "No filter"
-msgstr ""
+msgstr "不筛选"
 
 msgid "selected"
-msgstr ""
+msgstr "项已选"
 
 msgid "Favourite"
-msgstr ""
+msgstr "收藏"
 
 msgid "Album"
-msgstr ""
+msgstr "相册"
 
 msgid "Take out"
-msgstr ""
+msgstr "移出"
 
 msgid "Not them"
-msgstr ""
+msgstr "不是此人"
 
 msgid "Move to…"
-msgstr ""
+msgstr "移动到…"
 
 msgid "Copy"
-msgstr ""
+msgstr "复制"
 
 msgid "Clear"
-msgstr ""
+msgstr "清空"
 
 msgid "Delete"
-msgstr ""
+msgstr "删除"
 
 msgid "How to fix it"
-msgstr ""
+msgstr "如何解决"
 
 msgid "Back to all photos"
-msgstr ""
+msgstr "返回所有照片"
 
 msgid "Go through this stack"
-msgstr ""
+msgstr "逐张查看这一叠"
 
 msgid "Play the moving photo"
-msgstr ""
+msgstr "播放动态照片"
 
 msgid "Live"
-msgstr ""
+msgstr "实况"
 
 msgid "Details"
-msgstr ""
+msgstr "详细信息"
 
 msgid "At this screen's full brightness. Edits keep it."
-msgstr ""
+msgstr "以此屏幕的最高亮度显示。编辑时会保留。"
 
 msgid "Shown toned for this screen. Edits keep the HDR."
-msgstr ""
+msgstr "已针对此屏幕调整显示。编辑时会保留 HDR。"
 
 msgid "Where it was taken"
-msgstr ""
+msgstr "拍摄地点"
 
 msgid "No location saved"
-msgstr ""
+msgstr "没有保存位置"
 
 msgid "Add a location"
-msgstr ""
+msgstr "添加位置"
 
 msgid "Near {}"
-msgstr ""
+msgstr "{} 附近"
 
 msgid "Added by you, saved in the photo"
-msgstr ""
+msgstr "由你添加，已保存在照片中"
 
 msgid "Added by you, only Photos knows it"
-msgstr ""
+msgstr "由你添加，只有“照片”知道"
 
 msgid "Change"
-msgstr ""
+msgstr "更改"
 
 msgid "Take away"
-msgstr ""
+msgstr "去掉"
 
 msgid "Finding the exact place…"
-msgstr ""
+msgstr "正在查找确切地点…"
 
 msgid "Stop finding exact places"
-msgstr ""
+msgstr "不再查找确切地点"
 
 msgid "Find the exact place"
-msgstr ""
+msgstr "查找确切地点"
 
 msgid "Asks OpenStreetMap, which then sees roughly where each photo you open was taken."
-msgstr ""
+msgstr "会询问 OpenStreetMap，对方因此会大致知道你打开的每张照片是在哪里拍的。"
 
 msgid "GEONAMES · © OPENSTREETMAP"
-msgstr ""
+msgstr "GEONAMES · © OPENSTREETMAP"
 
 msgid "PLACE NAMES: GEONAMES"
-msgstr ""
+msgstr "地名：GEONAMES"
 
 msgid "Show more of the map"
-msgstr ""
+msgstr "显示更大范围"
 
 msgid "Closer"
-msgstr ""
+msgstr "拉近"
 
 msgid "Hide streets"
-msgstr ""
+msgstr "隐藏街道"
 
 msgid "Show streets"
-msgstr ""
+msgstr "显示街道"
 
 msgid "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."
-msgstr ""
+msgstr "街道来自 OpenStreetMap，对方因此会大致知道照片是在哪里拍的。"
 
 msgid "Who's in it"
-msgstr ""
+msgstr "照片中的人"
 
 msgid "Who's in it ({})"
-msgstr ""
+msgstr "照片中的人（{}）"
 
 msgid "File"
-msgstr ""
+msgstr "文件"
 
 msgid "Open in the file manager"
-msgstr ""
+msgstr "在文件管理器中打开"
 
 msgid "Edit"
-msgstr ""
+msgstr "编辑"
 
 msgid "Update"
-msgstr ""
+msgstr "更新"
 
 msgid "Undo"
-msgstr ""
+msgstr "撤销"
 
 msgid "Close"
-msgstr ""
+msgstr "关闭"
 
 msgid "Done"
-msgstr ""
+msgstr "完成"
 
 msgid "Accounts"
-msgstr ""
+msgstr "帐户"
 
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
-msgstr ""
+msgstr "关闭某个帐户后，这里不再显示其照片。它的文件和同步保持不变。"
 
 msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr ""
+msgstr "没有 OneDrive 帐户，也不需要：在下方添加任意文件夹即可。帐户来自 DriveDeck。"
 
 msgid "Other folders on this PC"
-msgstr ""
+msgstr "这台电脑上的其他文件夹"
 
 msgid "Photos that aren't in an account, or one folder of an account that's turned off."
-msgstr ""
+msgstr "不在帐户中的照片，或已关闭帐户中的某一个文件夹。"
 
 msgid "Remove"
-msgstr ""
+msgstr "移除"
 
 msgid "Left out"
-msgstr ""
+msgstr "已排除"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
-msgstr ""
+msgstr "“照片”不显示的文件夹。你也可以在“文件夹”中右键单击某个文件夹，然后选择“从照片中排除”。"
 
 msgid "Show again"
-msgstr ""
+msgstr "重新显示"
 
 msgid "Leave out a folder…"
-msgstr ""
+msgstr "排除文件夹…"
 
 msgid "Privacy"
-msgstr ""
+msgstr "隐私"
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere."
-msgstr ""
+msgstr "“照片”没有自己的服务器，不会把任何关于你的信息发送到任何地方。"
 
 msgid "Stay offline"
-msgstr ""
+msgstr "保持离线"
 
 msgid "Photos never connects to anything, whatever else is turned on"
-msgstr ""
+msgstr "无论开启了什么，“照片”都不会连接任何地方"
 
 msgid "Private place"
-msgstr ""
+msgstr "私密空间"
 
 msgid "Photos that are nowhere else in Photos, behind a password"
-msgstr ""
+msgstr "在“照片”其他地方都看不到、由密码保护的照片"
 
 msgid "Open…"
-msgstr ""
+msgstr "打开…"
 
 msgid "Set up…"
-msgstr ""
+msgstr "设置…"
 
 msgid "Its password"
-msgstr ""
+msgstr "它的密码"
 
 msgid "Change…"
-msgstr ""
+msgstr "更改…"
 
 msgid "Maps and places"
-msgstr ""
+msgstr "地图和地点"
 
 msgid "The built-in map and town names work offline. These two wait until Photos may go online."
-msgstr ""
+msgstr "内置地图和城镇名称可离线使用。这两项要等“照片”可以联网后才能使用。"
 
 msgid "The built-in map and town names never go online. These two do."
-msgstr ""
+msgstr "内置地图和城镇名称从不联网。这两项会联网。"
 
 msgid "Show streets on the map"
-msgstr ""
+msgstr "在地图上显示街道"
 
 msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr ""
+msgstr "OpenStreetMap 因此会大致知道你打开的每张照片是在哪里拍的"
 
 msgid "Asks OpenStreetMap about each photo you open"
-msgstr ""
+msgstr "每次打开照片时询问 OpenStreetMap"
 
 msgid "Names of beaches, parks and landmarks"
-msgstr ""
+msgstr "海滩、公园和地标的名称"
 
 msgid "Getting the list, {}%"
-msgstr ""
+msgstr "正在获取列表，{}%"
 
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
-msgstr ""
+msgstr "已开启，覆盖全世界。关闭可释放 97 MB"
 
 msgid "Fetches 97 MB once, then never goes online"
-msgstr ""
+msgstr "只下载一次 97 MB，之后不再联网"
 
 msgid "People, cats and dogs are found on this PC only. Turning it off forgets them all."
-msgstr ""
+msgstr "人、猫和狗只在这台电脑上识别。关闭后会全部忘记。"
 
 msgid "Find the people and pets in your photos"
-msgstr ""
+msgstr "找出照片中的人和宠物"
 
 msgid "On"
-msgstr ""
+msgstr "已开启"
 
 msgid "Fetches 148 MB once, then never goes online"
-msgstr ""
+msgstr "只下载一次 148 MB，之后不再联网"
 
 msgid "Search"
-msgstr ""
+msgstr "搜索"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
-msgstr ""
+msgstr "用中文输入，例如“沙滩上的狗”。你的照片只在这台电脑上查看。"
 
 msgid "Find photos by what's in them"
-msgstr ""
+msgstr "按照片内容查找"
 
 msgid "On. Turning it off frees 755 MB"
-msgstr ""
+msgstr "已开启。关闭可释放 755 MB"
 
 msgid "Fetches 755 MB once, then never goes online"
-msgstr ""
+msgstr "只下载一次 755 MB，之后不再联网"
 
 msgid "Tidy up"
-msgstr ""
+msgstr "整理"
 
 msgid "Duplicates"
-msgstr ""
+msgstr "重复项"
 
 msgid "Photos that are here twice. Nothing is deleted until you say so"
-msgstr ""
+msgstr "有两份的照片。未经你同意不会删除任何内容"
 
 msgid "Find…"
-msgstr ""
+msgstr "查找…"
 
 msgid "Look"
-msgstr ""
+msgstr "外观"
 
 msgid "On this day"
-msgstr ""
+msgstr "往年今日"
 
 msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr ""
+msgstr "在时间线上方显示往年同一天的照片"
 
 msgid "Stacks"
-msgstr ""
+msgstr "叠放"
 
 msgid "A burst, or a RAW and its JPEG, is one photo in the timeline"
-msgstr ""
+msgstr "连拍的照片，或 RAW 及其 JPEG，在时间线中显示为一张"
 
 msgid "Background"
-msgstr ""
+msgstr "背景"
 
 msgid "Glass, Glow or Dark"
-msgstr ""
+msgstr "玻璃、柔光或深色"
 
 msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
-msgstr ""
+msgstr "玻璃、柔光或深色。选择玻璃会开启 KDE 的模糊效果"
 
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
-msgstr ""
+msgstr "柔光或深色。桌面的模糊效果开启时，玻璃会自动出现"
 
 msgid "Help"
-msgstr ""
+msgstr "帮助"
 
 msgid "Photos {} is out"
-msgstr ""
+msgstr "“照片”{} 已发布"
 
 msgid "Getting the new version…"
-msgstr ""
+msgstr "正在获取新版本…"
 
 msgid "You have {}. It asks for your password"
-msgstr ""
+msgstr "你现在用的是 {}。需要输入密码"
 
 msgid "Keep Photos up to date"
-msgstr ""
+msgstr "让“照片”保持最新"
 
 msgid "Photos {} is there the next time you open it"
-msgstr ""
+msgstr "下次打开时就是“照片”{}"
 
 msgid "Waits while Photos stays offline. You have {}"
-msgstr ""
+msgstr "“照片”离线期间会等待。你现在用的是 {}"
 
 msgid "Asks GitHub once a day for a newer one. You have {}"
-msgstr ""
+msgstr "每天向 GitHub 查询一次是否有新版本。你现在用的是 {}"
 
 msgid "{} can't be shown yet"
-msgstr ""
+msgstr "{}暂时无法显示"
 
 msgid "Your system is missing one part. It's free to add"
-msgstr ""
+msgstr "你的系统缺少一个组件，可免费添加"
 
 msgid "Fix…"
-msgstr ""
+msgstr "解决…"
 
 msgid "Report a bug"
-msgstr ""
+msgstr "报告错误"
 
 msgid "You read it and send it yourself"
-msgstr ""
+msgstr "由你自己阅读并发送"
 
 msgid "Report…"
-msgstr ""
+msgstr "报告…"
 
 msgid "Find a town"
-msgstr ""
+msgstr "查找城镇"
 
 msgid "Name"
-msgstr ""
+msgstr "名称"
 
 msgid "What went wrong"
-msgstr ""
+msgstr "出了什么问题"
 
 msgid "Find or make a tag"
-msgstr ""
+msgstr "查找或新建标签"
 
 msgid "Find or make an album"
-msgstr ""
+msgstr "查找或新建相册"
 
 msgid "Find or make a folder"
-msgstr ""
+msgstr "查找或新建文件夹"
 
 msgid "A town, like Cairns"
-msgstr ""
+msgstr "城镇，例如凯恩斯"
 
 msgid "What went wrong?"
-msgstr ""
+msgstr "出了什么问题？"
 
 msgid "Their name"
-msgstr ""
+msgstr "此人的姓名"
 
 msgid "Its name"
-msgstr ""
+msgstr "它的名字"
 
 msgid "Find a tag, or type a new one"
-msgstr ""
+msgstr "查找标签，或输入新标签"
 
 msgid "Find an album, or type a new one"
-msgstr ""
+msgstr "查找相册，或输入新相册"
 
 msgid "Find a folder, or type a new one"
-msgstr ""
+msgstr "查找文件夹，或输入新文件夹"
 
 msgid "Make {}"
-msgstr ""
+msgstr "新建 {}"
 
 msgid "Make “{}”"
-msgstr ""
+msgstr "新建“{}”"
 
 msgid "Make “{}” and move there"
-msgstr ""
+msgstr "新建“{}”并移动到那里"
 
 msgid "None, just the Albums page"
-msgstr ""
+msgstr "无，只放在“相册”页面"
 
 msgid "The top folder"
-msgstr ""
+msgstr "最上层文件夹"
 
 msgid "The line to copy"
-msgstr ""
+msgstr "要复制的命令"
 
 msgid "The link"
-msgstr ""
+msgstr "链接"
 
 msgid "Cancel"
-msgstr ""
+msgstr "取消"
 
 msgid "Deleting…"
-msgstr ""
+msgstr "正在删除…"
 
 msgid "Making it…"
-msgstr ""
+msgstr "正在创建…"
 
 msgid "Make the link"
-msgstr ""
+msgstr "创建链接"
 
 msgid "Open GitHub"
-msgstr ""
+msgstr "打开 GitHub"
 
 msgid "Rename"
-msgstr ""
+msgstr "重命名"
 
 msgid "Open"
-msgstr ""
+msgstr "打开"
 
 msgid "Unselect"
-msgstr ""
+msgstr "取消选择"
 
 msgid "Copy files"
-msgstr ""
+msgstr "复制文件"
 
 msgid "Copy file"
-msgstr ""
+msgstr "复制文件"
 
 msgid "Save copies…"
-msgstr ""
+msgstr "保存副本…"
 
 msgid "Save a copy…"
-msgstr ""
+msgstr "保存副本…"
 
 msgid "Share links…"
-msgstr ""
+msgstr "分享链接…"
 
 msgid "Share a link…"
-msgstr ""
+msgstr "分享链接…"
 
 msgid "Add to an album…"
-msgstr ""
+msgstr "添加到相册…"
 
 msgid "Stars…"
-msgstr ""
+msgstr "星级…"
 
 msgid "Add a tag…"
-msgstr ""
+msgstr "添加标签…"
 
 msgid "Add a location…"
-msgstr ""
+msgstr "添加位置…"
 
 msgid "Take out of this album"
-msgstr ""
+msgstr "从此相册移出"
 
 msgid "This isn't them"
-msgstr ""
+msgstr "不是此人"
 
 msgid "Show the stack apart"
-msgstr ""
+msgstr "将这一叠分开显示"
 
 msgid "Slideshow from here"
-msgstr ""
+msgstr "从这里开始放映"
 
 msgid "Slideshow of these"
-msgstr ""
+msgstr "放映这些照片"
 
 msgid "See the rest of its folder"
-msgstr ""
+msgstr "查看所在文件夹的其他照片"
 
 msgid "Take out of the private place"
-msgstr ""
+msgstr "移出私密空间"
 
 msgid "Hide in the private place"
-msgstr ""
+msgstr "隐藏到私密空间"
 
 msgid "Rename…"
-msgstr ""
+msgstr "重命名…"
 
 msgid "Delete…"
-msgstr ""
+msgstr "删除…"
 
 msgid "Back to the photos"
-msgstr ""
+msgstr "返回照片"
 
 msgid "Back to the original"
-msgstr ""
+msgstr "恢复原图"
 
 msgid "Show this one for the stack"
-msgstr ""
+msgstr "用这张代表这一叠"
 
 msgid "Show them apart"
-msgstr ""
+msgstr "分开显示"
 
 msgid "Keep only this one…"
-msgstr ""
+msgstr "只保留这张…"
 
 msgid "No stars"
-msgstr ""
+msgstr "无星级"
 
 msgid "Put it back"
-msgstr ""
+msgstr "放回去"
 
 msgid "Open this PC's trash"
-msgstr ""
+msgstr "打开这台电脑的回收站"
 
 msgid "Name…"
-msgstr ""
+msgstr "命名…"
 
 msgid "Show in People again"
-msgstr ""
+msgstr "重新在“人物”中显示"
 
 msgid "Leave out of People"
-msgstr ""
+msgstr "从“人物”中排除"
 
 msgid "Change its search"
-msgstr ""
+msgstr "更改搜索条件"
 
 msgid "Put in another album…"
-msgstr ""
+msgstr "放入其他相册…"
 
 msgid "Move to the front"
-msgstr ""
+msgstr "移到最前"
 
 msgid "Move earlier"
-msgstr ""
+msgstr "前移"
 
 msgid "Move later"
-msgstr ""
+msgstr "后移"
 
 msgid "Delete the album"
-msgstr ""
+msgstr "删除相册"
 
 msgid "Leave out this folder"
-msgstr ""
+msgstr "排除此文件夹"
 
 msgid "Leave out of Photos"
-msgstr ""
+msgstr "从照片中排除"
 
 msgid "These only look the same: smaller ones, ones sent through a messenger, edited ones. Look at them and tick what may go. Nothing is ticked for you."
-msgstr ""
+msgstr "这些只是看起来一样：较小的、通过聊天软件发送的、编辑过的。请查看并勾选可以删除的。没有替你勾选任何一项。"
 
 msgid "These files are the same, every bit of them. The extra ones are ticked. Favourites, photos in albums and copies in another account are left for you to decide."
-msgstr ""
+msgstr "这些文件完全相同，多余的已勾选。收藏、相册中的照片和其他帐户中的副本由你决定。"
 
 msgid "The same"
-msgstr ""
+msgstr "相同"
 
 msgid "Look alike"
-msgstr ""
+msgstr "相似"
 
 msgid "You can close this. It carries on, and is quicker the next time."
-msgstr ""
+msgstr "可以关闭此页面。工作会继续，下次会更快。"
 
 msgid "No photos that look the same"
-msgstr ""
+msgstr "没有相似的照片"
 
 msgid "No duplicates"
-msgstr ""
+msgstr "没有重复项"
 
 msgid "Every photo here is one of its own."
-msgstr ""
+msgstr "这里的每张照片都只有一份。"
 
 msgid "No file is here twice."
-msgstr ""
+msgstr "没有文件出现两次。"
 
 msgid "Leave these"
-msgstr ""
+msgstr "保留这些"
 
 msgid "These are meant to be here"
-msgstr ""
+msgstr "这些本来就该在这里"
 
 msgid "Delete {}, {}"
-msgstr ""
+msgstr "删除 {}，{}"
 
 msgid "Keep"
-msgstr ""
+msgstr "保留"
 
 msgid "Look at it"
-msgstr ""
+msgstr "查看"
 
 msgid "{} left alone, as you said."
-msgstr ""
+msgstr "已按你的意思保留 {} 项。"
 
 msgid "Show them again"
-msgstr ""
+msgstr "重新显示"
 
 msgid "And {} more, once these are done."
-msgstr ""
+msgstr "处理完这些后，还有 {} 项。"
 
 msgid "{} ticked · {}"
-msgstr ""
+msgstr "已勾选 {} 项 · {}"
 
 msgid "Delete it…"
-msgstr ""
+msgstr "删除…"
 
 msgid "Delete these {}…"
-msgstr ""
+msgstr "删除这 {} 项…"
 
 msgid "Before"
-msgstr ""
+msgstr "原图"
 
 msgid "Opening at full size…"
-msgstr ""
+msgstr "正在以完整尺寸打开…"
 
 msgid "Straighten"
-msgstr ""
+msgstr "校正倾斜"
 
 msgid "Reset"
-msgstr ""
+msgstr "重置"
 
 msgid "Redo"
-msgstr ""
+msgstr "重做"
 
 msgid "Hold to compare"
-msgstr ""
+msgstr "按住以比较"
 
 msgid "Save"
-msgstr ""
+msgstr "保存"
 
 msgid "Saving…"
-msgstr ""
+msgstr "正在保存…"
 
 msgid "Save a copy"
-msgstr ""
+msgstr "保存副本"
 
 msgid "Nothing changed yet. Your original is always kept."
-msgstr ""
+msgstr "尚未更改。你的原图始终会保留。"
 
 msgid "Take away {}"
-msgstr ""
+msgstr "去掉{}"
 
 msgid "Start over"
-msgstr ""
+msgstr "重新开始"
 
 msgid "Light"
-msgstr ""
+msgstr "光线"
 
 msgid "Filters"
-msgstr ""
+msgstr "滤镜"
 
 msgid "Crop"
-msgstr ""
+msgstr "裁剪"
 
 msgid "Draw"
-msgstr ""
+msgstr "绘图"
 
 msgid "Improve it for me"
-msgstr ""
+msgstr "自动改善"
 
 msgid "Exposure"
-msgstr ""
+msgstr "曝光"
 
 msgid "Contrast"
-msgstr ""
+msgstr "对比度"
 
 msgid "Highlights"
-msgstr ""
+msgstr "高光"
 
 msgid "Shadows"
-msgstr ""
+msgstr "阴影"
 
 msgid "Colour"
-msgstr ""
+msgstr "颜色"
 
 msgid "Warmth"
-msgstr ""
+msgstr "色温"
 
 msgid "Tint"
-msgstr ""
+msgstr "色调"
 
 msgid "Saturation"
-msgstr ""
+msgstr "饱和度"
 
 msgid "Finish"
-msgstr ""
+msgstr "润饰"
 
 msgid "Sharpness"
-msgstr ""
+msgstr "锐度"
 
 msgid "Vignette"
-msgstr ""
+msgstr "暗角"
 
 msgid "How much"
-msgstr ""
+msgstr "强度"
 
 msgid "Shape"
-msgstr ""
+msgstr "形状"
 
 msgid "Free"
-msgstr ""
+msgstr "自由"
 
 msgid "Original"
-msgstr ""
+msgstr "原始比例"
 
 msgid "Square"
-msgstr ""
+msgstr "正方形"
 
 msgid "Upright. Make it wide"
-msgstr ""
+msgstr "竖向。改为横向"
 
 msgid "Wide. Make it upright"
-msgstr ""
+msgstr "横向。改为竖向"
 
 msgid "Turn"
-msgstr ""
+msgstr "旋转"
 
 msgid "Left"
-msgstr ""
+msgstr "向左"
 
 msgid "Right"
-msgstr ""
+msgstr "向右"
 
 msgid "Mirror"
-msgstr ""
+msgstr "镜像"
 
 msgid "Size when saved"
-msgstr ""
+msgstr "保存时的尺寸"
 
 msgid "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."
-msgstr ""
+msgstr "拖动四角或边缘进行调整，拖动中间可移动。在里面双击可恢复整张照片。"
 
 msgid "Draw with"
-msgstr ""
+msgstr "绘图工具"
 
 msgid "Pen"
-msgstr ""
+msgstr "钢笔"
 
 msgid "Highlighter"
-msgstr ""
+msgstr "荧光笔"
 
 msgid "Arrow"
-msgstr ""
+msgstr "箭头"
 
 msgid "Box"
-msgstr ""
+msgstr "方框"
 
 msgid "Colour {}"
-msgstr ""
+msgstr "颜色 {}"
 
 msgid "Thickness"
-msgstr ""
+msgstr "粗细"
 
 msgid "Take all drawings away"
-msgstr ""
+msgstr "去掉所有绘图"
 
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
-msgstr ""
+msgstr "绘图会随照片一起裁剪和旋转。“撤销”会去掉最后一笔。"
 
 msgid "Throw away your changes?"
-msgstr ""
+msgstr "要放弃更改吗？"
 
 msgid "The photo stays as it was."
-msgstr ""
+msgstr "照片会保持原样。"
 
 msgid "Keep editing"
-msgstr ""
+msgstr "继续编辑"
 
 msgid "Throw away"
-msgstr ""
+msgstr "放弃"
 
 msgid "1 photo"
-msgstr ""
+msgstr "1 张照片"
 
 msgid "{} photos"
-msgstr ""
+msgstr "{} 张照片"
 
 msgid "No photo says where it was taken yet"
-msgstr ""
+msgstr "还没有照片记录了拍摄地点"
 
 msgid "You can add a location yourself: right-click a photo, “Add a location…”"
-msgstr ""
+msgstr "你可以自己添加位置：右键单击照片，选择“添加位置…”"
 
 msgid "Further out"
-msgstr ""
+msgstr "拉远"
 
 msgid "All the photos"
-msgstr ""
+msgstr "所有照片"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
-msgstr ""
+msgstr "地图：NATURAL EARTH · GEONAMES"
 
 msgid "{n} star"
 msgid_plural "{n} stars"
-msgstr[0] ""
+msgstr[0] "{n} 星"
 
 msgid "Find photos tagged {}"
-msgstr ""
+msgstr "查找带有标签“{}”的照片"
 
 msgid "Take away the tag {}"
-msgstr ""
+msgstr "去掉标签“{}”"
 
 msgid "Add a tag"
-msgstr ""
+msgstr "添加标签"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "缩小"
 
 msgid "Zoom {}, back to the usual size"
-msgstr ""
+msgstr "缩放 {}，恢复正常大小"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "放大"
 
 msgid "Someone without a name"
-msgstr ""
+msgstr "未命名的人"
 
 msgid "Who's this?"
-msgstr ""
+msgstr "这是谁？"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr ""
+msgstr "“照片”可以把同一个人、猫或狗的照片放在一起，方便你命名和查找。一切都在这台电脑上完成：照片和面孔绝不会发送到任何地方，关闭后会全部忘记。"
 
 msgid "Turn on"
-msgstr ""
+msgstr "开启"
 
 msgid "Try again"
-msgstr ""
+msgstr "重试"
 
 msgid "Getting what it needs…"
-msgstr ""
+msgstr "正在获取所需内容…"
 
 msgid "It fetches 148 MB once. After that it never goes online."
-msgstr ""
+msgstr "只下载一次 148 MB，之后不再联网。"
 
 msgid "Play again"
-msgstr ""
+msgstr "重新播放"
 
 msgid "Pause"
-msgstr ""
+msgstr "暂停"
 
 msgid "Play"
-msgstr ""
+msgstr "播放"
 
 msgid "Where it is"
-msgstr ""
+msgstr "播放位置"
 
 msgid "Sound on"
-msgstr ""
+msgstr "打开声音"
 
 msgid "Sound off"
-msgstr ""
+msgstr "关闭声音"
 
 msgid "How loud"
-msgstr ""
+msgstr "音量"
 
 msgid "A new password"
-msgstr ""
+msgstr "新密码"
 
 msgid "A password for the private place"
-msgstr ""
+msgstr "私密空间的密码"
 
 msgid "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."
-msgstr ""
+msgstr "其中的照片在“照片”的其他地方都看不到。文件保持不变：仍会同步，任何打开你的文件夹或 OneDrive 的人都能看到。其他应用也能看到。"
 
 msgid "Password"
-msgstr ""
+msgstr "密码"
 
 msgid "New password"
-msgstr ""
+msgstr "新密码"
 
 msgid "Once more"
-msgstr ""
+msgstr "再输入一次"
 
 msgid "One moment…"
-msgstr ""
+msgstr "请稍候…"
 
 msgid "Size"
-msgstr ""
+msgstr "尺寸"
 
 msgid "As it is"
-msgstr ""
+msgstr "原尺寸"
 
 msgid "Large"
-msgstr ""
+msgstr "大"
 
 msgid "Medium"
-msgstr ""
+msgstr "中"
 
 msgid "Small"
-msgstr ""
+msgstr "小"
 
 msgid "Every pixel."
-msgstr ""
+msgstr "保留每个像素。"
 
 msgid "3840 pixels long. Sharp on a 4K screen."
-msgstr ""
+msgstr "长边 3840 像素。在 4K 屏幕上依然清晰。"
 
 msgid "2048 pixels long. Good for sending."
-msgstr ""
+msgstr "长边 2048 像素。适合发送。"
 
 msgid "1280 pixels long. For the web, or a slow connection."
-msgstr ""
+msgstr "长边 1280 像素。适合网页或较慢的网络。"
 
 msgid "Format"
-msgstr ""
+msgstr "格式"
 
 msgid "Nothing is lost, but the files are much bigger."
-msgstr ""
+msgstr "没有任何损失，但文件大得多。"
 
 msgid "Opens everywhere. Keeps HDR when the photo has it."
-msgstr ""
+msgstr "到处都能打开。照片有 HDR 时会保留。"
 
 msgid "Say where it was taken"
-msgstr ""
+msgstr "包含拍摄地点"
 
 msgid "Off: the copy has no location in it"
-msgstr ""
+msgstr "已关闭：副本中不含位置"
 
 msgid "Saving copies"
-msgstr ""
+msgstr "正在保存副本"
 
 msgid "Stop"
-msgstr ""
+msgstr "停止"
 
 msgid "The one before"
-msgstr ""
+msgstr "上一张"
 
 msgid "Go on"
-msgstr ""
+msgstr "继续"
 
 msgid "The next one"
-msgstr ""
+msgstr "下一张"
 
 msgid "{} s"
-msgstr ""
+msgstr "{} 秒"
 
 msgid "End the slideshow"
-msgstr ""
+msgstr "结束放映"
 
 msgid "Put “{}” in another album"
-msgstr ""
+msgstr "将“{}”放入其他相册"
 
 msgid "It keeps its own photos. The other album shows them too."
-msgstr ""
+msgstr "它自己的照片保持不变，另一个相册也会显示这些照片。"
 
 msgid "“{}” holds what's found here now"
-msgstr ""
+msgstr "“{}”现在包含这里找到的内容"
 
 msgid "That didn't work: {}"
-msgstr ""
+msgstr "未能完成：{}"
 
 msgid "Keep this as an album"
-msgstr ""
+msgstr "保留为相册"
 
 msgid "New photos that fit come into it by themselves."
-msgstr ""
+msgstr "符合条件的新照片会自动加入。"
 
 msgid "Rename this album"
-msgstr ""
+msgstr "重命名此相册"
 
 msgid "A new album in “{}”"
-msgstr ""
+msgstr "“{}”中的新相册"
 
 msgid "A new album"
-msgstr ""
+msgstr "新相册"
 
 msgid "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder."
-msgstr ""
+msgstr "之后再挑选照片。一张照片可以在多个相册中，并且仍留在原来的文件夹里。"
 
 msgid "Type a name first."
-msgstr ""
+msgstr "请先输入名称。"
 
 msgid "There's an album called that already."
-msgstr ""
+msgstr "已有同名相册。"
 
 msgid "“{}” is with your albums"
-msgstr ""
+msgstr "“{}”已在你的相册中"
 
 msgid "“{}” is on the Albums page again"
-msgstr ""
+msgstr "“{}”已回到“相册”页面"
 
 msgid "“{}” is in “{}” now"
-msgstr ""
+msgstr "“{}”现在位于“{}”中"
 
 msgid "Favourites"
-msgstr ""
+msgstr "收藏"
 
 msgid "Everything in it"
-msgstr ""
+msgstr "其中的所有内容"
 
 msgid "FILLS ITSELF"
-msgstr ""
+msgstr "自动填充"
 
 msgid "Fetching what it needs, {} % of 755 MB"
-msgstr ""
+msgstr "正在获取所需内容，755 MB 的 {}%"
 
 msgid "Looking at your photos, 1 to go"
-msgstr ""
+msgstr "正在查看你的照片，还剩 1 张"
 
 msgid "Looking at your photos, {} to go"
-msgstr ""
+msgstr "正在查看你的照片，还剩 {} 张"
 
 msgid "Waiting till it's plugged in"
-msgstr ""
+msgstr "等待接通电源"
 
 msgid "That couldn't be saved"
-msgstr ""
+msgstr "未能保存"
 
 msgid "Looking through your photos…"
-msgstr ""
+msgstr "正在查看你的照片…"
 
 msgid "Comparing what they look like… {} of {}"
-msgstr ""
+msgstr "正在比较外观… {} / {}"
 
 msgid "Comparing files of the same size…"
-msgstr ""
+msgstr "正在比较大小相同的文件…"
 
 msgid "No duplicates found"
-msgstr ""
+msgstr "没有找到重复项"
 
 msgid "{n} photo is here more than once"
 msgid_plural "{n} photos are here more than once"
-msgstr[0] ""
+msgstr[0] "{n} 张照片有多份"
 
 msgid "Looking for duplicates stopped: {}"
-msgstr ""
+msgstr "查找重复项已停止：{}"
 
 msgid "{} · {} EACH"
-msgstr ""
+msgstr "{} · 每个 {}"
 
 msgid "One of them has to stay. Untick another one first"
-msgstr ""
+msgstr "必须保留一个。请先取消勾选另一个"
 
 msgid " One of each stays."
-msgstr ""
+msgstr " 每样会保留一份。"
 
 msgid "Delete this duplicate?"
-msgstr ""
+msgstr "要删除此重复项吗？"
 
 msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
-msgstr[0] ""
+msgstr[0] "要删除这 {n} 个重复项吗？"
 
 msgid "Stars taken away"
-msgstr ""
+msgstr "已去掉星级"
 
 msgid "Stars taken away from {}"
-msgstr ""
+msgstr "已去掉星级：{}"
 
 msgid "Tagged “{}” already"
-msgstr ""
+msgstr "已有标签“{}”"
 
 msgid "{} tagged “{}”"
-msgstr ""
+msgstr "{}已加上标签“{}”"
 
 msgid "“{}” taken away from {}"
-msgstr ""
+msgstr "已去掉“{}”：{}"
 
 msgid "That didn't work: a photo that's new has to be read first"
-msgstr ""
+msgstr "未能完成：新照片需要先读取"
 
 msgid "Hidden. It's in the private place, on the Albums page"
-msgstr ""
+msgstr "已隐藏。它在“相册”页面的私密空间中"
 
 msgid "{} hidden. They're in the private place, on the Albums page"
-msgstr ""
+msgstr "已隐藏{}，位于“相册”页面的私密空间中"
 
 msgid "It's with your other photos again"
-msgstr ""
+msgstr "它又和其他照片在一起了"
 
 msgid "{} are with your other photos again"
-msgstr ""
+msgstr "又和其他照片在一起了：{}"
 
 msgid "At least 4 characters"
-msgstr ""
+msgstr "至少 4 个字符"
 
 msgid "The two aren't the same"
-msgstr ""
+msgstr "两次输入不一致"
 
 msgid "That's not it"
-msgstr ""
+msgstr "密码不对"
 
 msgid "The password is changed"
-msgstr ""
+msgstr "密码已更改"
 
 msgid "Save a copy of {}"
-msgstr ""
+msgstr "保存副本：{}"
 
 msgid "Where to save copies"
-msgstr ""
+msgstr "副本保存到哪里"
 
 msgid "The folder picker didn't open: {}"
-msgstr ""
+msgstr "文件夹选择窗口未能打开：{}"
 
 msgid "The last copies are still being saved. One moment."
-msgstr ""
+msgstr "上一批副本仍在保存，请稍候。"
 
 msgid "Nothing was saved"
-msgstr ""
+msgstr "没有保存任何内容"
 
 msgid "{} copy saved in “{}”"
 msgid_plural "{} copies saved in “{}”"
-msgstr[0] ""
+msgstr[0] "已将 {} 个副本保存到“{}”"
 
 msgid "There are too many files with that name."
-msgstr ""
+msgstr "同名文件太多。"
 
 msgid "RAW + JPEG"
-msgstr ""
+msgstr "RAW + JPEG"
 
 msgid "{n} shot"
 msgid_plural "{n} shots"
-msgstr[0] ""
+msgstr[0] "{n} 张"
 
 msgid "This one is shown for the stack now"
-msgstr ""
+msgstr "现在用这张代表这一叠"
 
 msgid "They're shown apart now"
-msgstr ""
+msgstr "现在分开显示"
 
 msgid "Delete the other one?"
-msgstr ""
+msgstr "要删除另一张吗？"
 
 msgid "Keep this one and delete the other {}?"
-msgstr ""
+msgstr "要保留这张并删除另外 {} 张吗？"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
-msgstr ""
+msgstr "“照片”{} 已就绪，下次打开时生效"
 
 msgid "It couldn't be removed: {}"
-msgstr ""
+msgstr "未能移除：{}"
 
 msgid "the list of places"
-msgstr ""
+msgstr "地点列表"
 
 msgid "Something went wrong with that file. Nothing more was done."
-msgstr ""
+msgstr "该文件出了问题。没有再做其他操作。"
 
 msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
-msgstr ""
+msgstr "无法读取你的设置，因此“照片”以全新状态启动。旧设置在 {}"
 
 msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
-msgstr ""
+msgstr "你的相册和收藏已损坏，因此恢复到约一天前的状态。你的照片没有问题。"
 
 msgid "The list of your photos was damaged, so it's being made again. Your photos are fine."
-msgstr ""
+msgstr "你的照片列表已损坏，正在重新建立。你的照片没有问题。"
 
 msgid "No picture taken: {}"
-msgstr ""
+msgstr "未能截取画面：{}"
 
 msgid "Put away until tomorrow. Options can switch it off for good"
-msgstr ""
+msgstr "已隐藏到明天。可在“选项”中彻底关闭"
 
 msgid "Where was this taken?"
-msgstr ""
+msgstr "这是在哪里拍的？"
 
 msgid "Where were these {} taken?"
-msgstr ""
+msgstr "{}是在哪里拍的？"
 
 msgid "It's saved in the photo, so other apps see it too."
-msgstr ""
+msgstr "位置会保存在照片中，其他应用也能看到。"
 
 msgid "This kind of file can't hold it yet, so only Photos will know."
-msgstr ""
+msgstr "这类文件暂时无法保存位置，因此只有“照片”知道。"
 
 msgid "These kinds of files can't hold it yet, so only Photos will know."
-msgstr ""
+msgstr "这几类文件暂时无法保存位置，因此只有“照片”知道。"
 
 msgid "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."
-msgstr ""
+msgstr "位置会保存在照片中，其他应用也能看到。视频和少数其他类型暂时无法保存位置：这些只有“照片”知道。"
 
 msgid "Type a town, or paste coordinates from a map. {}"
-msgstr ""
+msgstr "输入城镇名称，或粘贴地图上的坐标。{}"
 
 msgid "Pick a place from the list."
-msgstr ""
+msgstr "请从列表中选择地点。"
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
-msgstr ""
+msgstr "在此桌面上暂时无法复制。请选中这一行，然后按 Ctrl C。"
 
 msgid "Copied. Paste it in a terminal with Ctrl Shift V"
-msgstr ""
+msgstr "已复制。在终端中用 Ctrl Shift V 粘贴"
 
 msgid "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
-msgstr ""
+msgstr "在此桌面上暂时无法复制。请选中链接，然后按 Ctrl C。"
 
 msgid "Link copied. Paste it in a message"
-msgstr ""
+msgstr "链接已复制，可粘贴到消息中"
 
 msgid "{n} link copied. Paste it in a message"
 msgid_plural "{n} links copied. Paste them in a message"
-msgstr[0] ""
+msgstr[0] "已复制 {n} 个链接，可粘贴到消息中"
 
 msgid "{} taken out of “{}”. Nothing was deleted"
-msgstr ""
+msgstr "已将{}移出“{}”。没有删除任何内容"
 
 msgid "The album “{}” is gone. Its photos are where they were"
-msgstr ""
+msgstr "相册“{}”已不在。其中的照片仍在原处"
 
 msgid "Turn People off?"
-msgstr ""
+msgstr "要关闭“人物”吗？"
 
 msgid "Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone."
-msgstr ""
+msgstr "“照片”会忘记所有面孔和你起的所有名字。你的照片不受影响。此操作无法撤销。"
 
 msgid "Left out of People"
-msgstr ""
+msgstr "已从“人物”中排除"
 
 msgid "Shown in People again"
-msgstr ""
+msgstr "已重新在“人物”中显示"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
-msgstr ""
+msgstr "请说明出了什么问题。随后会在 GitHub 上打开一份包含以下内容的新报告，由你阅读并发送：\n\n{}"
 
 msgid "Say in a few words what went wrong."
-msgstr ""
+msgstr "请用几句话说明出了什么问题。"
 
 msgid "This is {}"
-msgstr ""
+msgstr "这是{}"
 
 msgid "Not {}: {} taken out"
-msgstr ""
+msgstr "不是{}：已移出{}"
 
 msgid "Some have changed since they were compared, so they stayed. Look again"
-msgstr ""
+msgstr "有些文件在比较后发生了变化，因此保留了下来。请再查看一次"
 
 msgid "Add a folder to Photos"
-msgstr ""
+msgstr "向“照片”添加文件夹"
 
 msgid "Leave a folder out of Photos"
-msgstr ""
+msgstr "从“照片”中排除文件夹"
 
 msgid "{} is left out of Photos. You can bring it back in Options"
-msgstr ""
+msgstr "{} 已从“照片”中排除。可在“选项”中恢复"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
-msgstr ""
+msgstr "此视频没有记录拍摄地点。可能当时关闭了定位，或者通过会去掉位置的应用发送过。"
 
 msgid "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
-msgstr ""
+msgstr "此照片没有记录拍摄地点。可能相机没有开启定位，或者在编辑或分享时去掉了。"
 
 msgid "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
-msgstr ""
+msgstr "此照片没有记录拍摄地点和相机。它可能是下载的图片或屏幕截图，或者通过会去掉这些信息的应用发送过。"
 
 msgid "+ {} more"
-msgstr ""
+msgstr "+ 还有 {} 个"
 
 msgid "{} · {} OF {}"
-msgstr ""
+msgstr "{} · {} / {}"
 
 msgid "On OneDrive"
-msgstr ""
+msgstr "在 OneDrive 上"
 
 msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr ""
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
 
 msgid "HDR · APPLE GAIN MAP"
-msgstr ""
+msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
-msgstr ""
+msgstr "HDR · PQ / HLG"
 
 msgid "On OneDrive and this PC"
-msgstr ""
+msgstr "在 OneDrive 和这台电脑上"
 
 msgid "Only on this PC"
-msgstr ""
+msgstr "仅在这台电脑上"
 
 msgid "Not here just now"
-msgstr ""
+msgstr "目前不在这里"
 
 msgid "HEIC photos"
-msgstr ""
+msgstr "HEIC 照片"
 
 msgid "AVIF photos"
-msgstr ""
+msgstr "AVIF 照片"
 
 msgid "Videos"
-msgstr ""
+msgstr "视频"
 
 msgid "{} photos and videos"
-msgstr ""
+msgstr "{} 个照片和视频"
 
 msgid "{} can't be shown on this system yet"
-msgstr ""
+msgstr "{}暂时无法在此系统上显示"
 
 msgid "FOLDERS"
-msgstr ""
+msgstr "文件夹"
 
 msgid "{n} FOLDER"
 msgid_plural "{n} FOLDERS"
-msgstr[0] ""
+msgstr[0] "{n} 个文件夹"
 
 msgid "TODAY"
-msgstr ""
+msgstr "今天"
 
 msgid "YESTERDAY"
-msgstr ""
+msgstr "昨天"
 
 msgid "{n} DAY AGO"
 msgid_plural "{n} DAYS AGO"
-msgstr[0] ""
+msgstr[0] "{n} 天前"
 
 msgid "DELETED {}"
-msgstr ""
+msgstr "{}删除"
 
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
-msgstr ""
+msgstr "“{}”不在“照片”显示的文件夹中。请在“选项”中添加其文件夹"
 
 msgid "The folder picker couldn't be opened."
-msgstr ""
+msgstr "无法打开文件夹选择窗口。"
 
 msgid "no photos yet"
-msgstr ""
+msgstr "还没有照片"
 
 msgid "An account that's gone"
-msgstr ""
+msgstr "已不存在的帐户"
 
 msgid "No town called that. Try a bigger one close by."
-msgstr ""
+msgstr "没有叫这个名字的城镇。请试试附近较大的城镇。"
 
 msgid "Same as a photo taken that minute"
-msgstr ""
+msgstr "与同一分钟拍摄的照片相同"
 
 msgid "{n} minute"
 msgid_plural "{n} minutes"
-msgstr[0] ""
+msgstr[0] "{n} 分钟"
 
 msgid "{n} hour"
 msgid_plural "{n} hours"
-msgstr[0] ""
+msgstr[0] "{n} 小时"
 
 msgid "Same as a photo taken {} before"
-msgstr ""
+msgstr "与 {} 前拍摄的照片相同"
 
 msgid "Same as a photo taken {} later"
-msgstr ""
+msgstr "与 {} 后拍摄的照片相同"
 
 msgid "Saving the location…"
-msgstr ""
+msgstr "正在保存位置…"
 
 msgid "The photo couldn't be changed, so its location stays"
-msgstr ""
+msgstr "无法更改照片，因此其位置保持不变"
 
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
-msgstr ""
+msgstr "没有更改：照片有自己的位置，或者无法更改"
 
 msgid "Location taken away"
-msgstr ""
+msgstr "已去掉位置"
 
 msgid "Location added"
-msgstr ""
+msgstr "已添加位置"
 
 msgid "Location added to {}"
-msgstr ""
+msgstr "已添加位置：{}"
 
 msgid "Location added to {}. {} had one of their own"
-msgstr ""
+msgstr "已添加位置：{}。其中 {} 张原本就有"
 
 msgid ". Only Photos knows it: the file can't hold it"
-msgstr ""
+msgstr "。只有“照片”知道：文件无法保存位置"
 
 msgid ". Only Photos knows it: the files can't hold it"
-msgstr ""
+msgstr "。只有“照片”知道：这些文件无法保存位置"
 
 msgid ". For {} of them only Photos knows it"
-msgstr ""
+msgstr "。其中 {} 个只有“照片”知道"
 
 msgid "this photo"
-msgstr ""
+msgstr "这张照片"
 
 msgid "this video"
-msgstr ""
+msgstr "这个视频"
 
 msgid "these {}"
-msgstr ""
+msgstr "这 {}"
 
 msgid "these {} photos and videos"
-msgstr ""
+msgstr "这 {} 个照片和视频"
 
 msgid "That would be {} links. Pick {} or fewer, or share their folder."
-msgstr ""
+msgstr "这会产生 {} 个链接。请选择不超过 {} 个，或分享其文件夹。"
 
 msgid "Share {}?"
-msgstr ""
+msgstr "要分享{}吗？"
 
 msgid "OneDrive didn't answer."
-msgstr ""
+msgstr "OneDrive 没有响应。"
 
 msgid "No link was made. {}"
-msgstr ""
+msgstr "没有创建链接。{}"
 
 msgid "The link was made. Share it again to see it"
-msgstr ""
+msgstr "链接已创建。再次分享即可看到"
 
 msgid "Your link is ready"
-msgstr ""
+msgstr "你的链接已准备好"
 
 msgid "Your {n} link is ready"
 msgid_plural "Your {n} links are ready"
-msgstr[0] ""
+msgstr[0] "你的 {n} 个链接已准备好"
 
 msgid "Copying doesn't work on this desktop yet"
-msgstr ""
+msgstr "在此桌面上暂时无法复制"
 
 msgid "File copied. Paste it in a folder"
-msgstr ""
+msgstr "文件已复制，可粘贴到文件夹中"
 
 msgid "{n} file copied. Paste it in a folder"
 msgid_plural "{n} files copied. Paste them in a folder"
-msgstr[0] ""
+msgstr[0] "已复制 {n} 个文件，可粘贴到文件夹中"
 
 msgid "Copying…"
-msgstr ""
+msgstr "正在复制…"
 
 msgid "Copied at full size, {} × {}"
-msgstr ""
+msgstr "已按完整尺寸复制，{} × {}"
 
 msgid "This photo can't be read, so it wasn't copied"
-msgstr ""
+msgstr "无法读取这张照片，因此没有复制"
 
 msgid "Add {} to an album"
-msgstr ""
+msgstr "将{}添加到相册"
 
 msgid "Tag {}"
-msgstr ""
+msgstr "为{}添加标签"
 
 msgid "That's a lot at once. Pick fewer than 900 to delete."
-msgstr ""
+msgstr "一次太多了。请选择少于 900 个再删除。"
 
 msgid "Delete {}?"
-msgstr ""
+msgstr "要删除{}吗？"
 
 msgid "Rename {}"
-msgstr ""
+msgstr "重命名 {}"
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
-msgstr ""
+msgstr "它们在不同的帐户中。请分别移动每个帐户的照片。"
 
 msgid "Move {} to…"
-msgstr ""
+msgstr "将{}移动到…"
 
 msgid "This PC keeps deleted files in its trash. You can undo this."
-msgstr ""
+msgstr "删除的文件会留在这台电脑的回收站中。可以撤销。"
 
 msgid "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this."
-msgstr ""
+msgstr "它们会进入这台电脑的回收站。此帐户的同步设置不会把删除操作发送到 OneDrive，因此那里的文件会保留。可以撤销。"
 
 msgid "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
-msgstr ""
+msgstr "这会从所有设备上删除：OneDrive 会把删除的文件在回收站中保留约一个月，这台电脑也会保留在回收站中。可以撤销。"
 
 msgid "The moving part of this photo isn't there any more"
-msgstr ""
+msgstr "这张照片的动态部分已不存在"
 
 msgid "That can't be saved just now. Try again in a moment."
-msgstr ""
+msgstr "现在无法保存。请稍后再试。"
 
 msgid "The copy isn't HDR any more; the original still is."
-msgstr ""
+msgstr "副本不再是 HDR，原图仍然是。"
 
 msgid "Private"
-msgstr ""
+msgstr "私密"
 
 msgid "On the map"
-msgstr ""
+msgstr "地图上"
 
 msgid "this person"
-msgstr ""
+msgstr "此人"
 
 msgid "LOOKING FOR PEOPLE AND PETS, {} PHOTO TO GO"
 msgid_plural "LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO"
-msgstr[0] ""
+msgstr[0] "正在查找人和宠物，还剩 {} 张照片"
 
 msgid "WAITING UNTIL THIS PC IS PLUGGED IN"
-msgstr ""
+msgstr "等待这台电脑接通电源"
 
 msgid "{} PERSON"
 msgid_plural "{} PEOPLE"
-msgstr[0] ""
+msgstr[0] "{} 个人"
 
 msgid "{} PET"
 msgid_plural "{} PETS"
-msgstr[0] ""
+msgstr[0] "{} 只宠物"
 
 msgid "Another name"
-msgstr ""
+msgstr "其他名字"
 
 msgid "Who is this?"
-msgstr ""
+msgstr "这是谁？"
 
 msgid "If it's someone with a name already, pick them: their photos go together."
-msgstr ""
+msgstr "如果此人已有名字，请选择该名字：照片会合并在一起。"
 
 msgid "People is off. Every face and name is forgotten"
-msgstr ""
+msgstr "“人物”已关闭。所有面孔和名字都已忘记"
 
 msgid "Some of it couldn't be removed: {}"
-msgstr ""
+msgstr "有一部分未能移除：{}"
 
 msgid "Added to your favourites"
-msgstr ""
+msgstr "已添加到收藏"
 
 msgid "{} added to your favourites"
-msgstr ""
+msgstr "已添加到收藏：{}"
 
 msgid "Not a favourite any more"
-msgstr ""
+msgstr "已取消收藏"
 
 msgid "{} taken out of your favourites"
-msgstr ""
+msgstr "已取消收藏：{}"
 
 msgid "Already in “{}”"
-msgstr ""
+msgstr "已在“{}”中"
 
 msgid "{} added to “{}”"
-msgstr ""
+msgstr "已将{}添加到“{}”"
 
 msgid "Deleted"
-msgstr ""
+msgstr "已删除"
 
 msgid "{} deleted"
-msgstr ""
+msgstr "已删除{}"
 
 msgid "Renamed"
-msgstr ""
+msgstr "已重命名"
 
 msgid "Moved"
-msgstr ""
+msgstr "已移动"
 
 msgid "Saved as {}"
-msgstr ""
+msgstr "已保存为 {}"
 
 msgid "Saved"
-msgstr ""
+msgstr "已保存"
 
 msgid "{} moved"
-msgstr ""
+msgstr "已移动{}"
 
 msgid ". Not all of them: {}"
-msgstr ""
+msgstr "。并非全部：{}"
 
 msgid "It's back as it was"
-msgstr ""
+msgstr "已恢复原样"
 
 msgid "{} are back where they were"
-msgstr ""
+msgstr "已放回原处：{}"
 
 msgid "{} couldn't be put back: {}"
-msgstr ""
+msgstr "有 {} 项未能放回：{}"
 
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
-msgstr[0] ""
+msgstr[0] "{n} 年前"
 
 msgid "ON THIS DAY"
-msgstr ""
+msgstr "往年今日"
 
 msgid "AROUND THIS DAY"
-msgstr ""
+msgstr "往年此时"
 
 msgid "Photos"
-msgstr ""
+msgstr "照片"
 
 msgid "Photos and videos"
-msgstr ""
+msgstr "照片和视频"
 
 msgid "Photos only"
-msgstr ""
+msgstr "仅照片"
 
 msgid "Videos only"
-msgstr ""
+msgstr "仅视频"
 
 msgid "{} and up"
-msgstr ""
+msgstr "{} 及以上"
 
 msgid "Every account and folder"
-msgstr ""
+msgstr "所有帐户和文件夹"
 
 msgid "Find duplicates…"
-msgstr ""
+msgstr "查找重复项…"
 
 msgid "{} THIS MONTH"
-msgstr ""
+msgstr "本月 {}"
 
 msgid "{} FOUND"
-msgstr ""
+msgstr "找到 {}"
 
 msgid "Where are your photos?"
-msgstr ""
+msgstr "你的照片在哪里？"
 
 msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr ""
+msgstr "添加照片所在的文件夹。照片会留在原处，没有任何内容会离开这台电脑。"
 
 msgid "Looking for your photos…"
-msgstr ""
+msgstr "正在查找你的照片…"
 
 msgid "They appear here as they're found."
-msgstr ""
+msgstr "找到后会显示在这里。"
 
 msgid "Nothing found for “{}”"
-msgstr ""
+msgstr "没有找到“{}”"
 
 msgid "Try a place, part of a file or folder name, a month, a year or a camera."
-msgstr ""
+msgstr "试试地点、文件或文件夹名称的一部分、月份、年份或相机。"
 
 msgid "Nothing matches the filter"
-msgstr ""
+msgstr "没有符合筛选条件的内容"
 
 msgid "Change the filter, or press ✕ beside it."
-msgstr ""
+msgstr "请更改筛选条件，或按旁边的 ✕。"
 
 msgid "No favourites yet"
-msgstr ""
+msgstr "还没有收藏"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
-msgstr ""
+msgstr "在喜欢的照片上按 F，或点击它的心形。它们会集中在这里。"
 
 msgid "No photos here"
-msgstr ""
+msgstr "这里没有照片"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
-msgstr ""
+msgstr "此人的照片不在当前显示的帐户和文件夹中。"
 
 msgid "Nothing in the private place"
-msgstr ""
+msgstr "私密空间中没有内容"
 
 msgid "Right-click a photo and choose “Hide in the private place”."
-msgstr ""
+msgstr "右键单击照片，选择“隐藏到私密空间”。"
 
 msgid "This album is empty"
-msgstr ""
+msgstr "此相册是空的"
 
 msgid "In Moments, pick photos and click “Album” in the bar that comes up."
-msgstr ""
+msgstr "在“时刻”中选择照片，然后点击出现的工具栏中的“相册”。"
 
 msgid "No photos found"
-msgstr ""
+msgstr "没有找到照片"
 
 msgid "Photos and videos in the accounts and folders you chose in Options show here."
-msgstr ""
+msgstr "你在“选项”中选择的帐户和文件夹里的照片和视频会显示在这里。"
 
 msgid "The file isn't there any more."
-msgstr ""
+msgstr "文件已不存在。"
 
 msgid "This PC doesn't allow changing it."
-msgstr ""
+msgstr "这台电脑不允许更改它。"
 
 msgid "The drive is full."
-msgstr ""
+msgstr "磁盘已满。"
 
 msgid "The photo was changed again since then, so it was left as it is."
-msgstr ""
+msgstr "此后照片又发生了变化，因此保持原样。"
 
 msgid "The library doesn't have it."
-msgstr ""
+msgstr "图库中没有它。"
 
 msgid "The library doesn't have this photo yet."
-msgstr ""
+msgstr "图库中还没有这张照片。"
 
 msgid "The original couldn't be kept."
-msgstr ""
+msgstr "未能保留原图。"
 
 msgid "Photos doesn't have the original of this photo."
-msgstr ""
+msgstr "“照片”没有这张照片的原图。"
 
 msgid "not there yet"
-msgstr ""
+msgstr "还没有"
 
 msgid "not there"
-msgstr ""
+msgstr "不存在"
 
 msgid "This photo can't be read, so it can't be edited."
-msgstr ""
+msgstr "无法读取这张照片，因此无法编辑。"
 
 msgid "The files couldn't be prepared: {}"
-msgstr ""
+msgstr "未能准备文件：{}"
 
 msgid "The files can't be used: {}"
-msgstr ""
+msgstr "无法使用这些文件：{}"
 
 msgid "Vivid"
-msgstr ""
+msgstr "鲜艳"
 
 msgid "Warm"
-msgstr ""
+msgstr "暖色"
 
 msgid "Cool"
-msgstr ""
+msgstr "冷色"
 
 msgid "Fade"
-msgstr ""
+msgstr "褪色"
 
 msgid "Film"
-msgstr ""
+msgstr "胶片"
 
 msgid "Mono"
-msgstr ""
+msgstr "单色"
 
 msgid "Noir"
-msgstr ""
+msgstr "黑白电影"
 
 msgid "Sepia"
-msgstr ""
+msgstr "怀旧"
 
 msgid "{} filter"
-msgstr ""
+msgstr "“{}”滤镜"
 
 msgid "{} filter {}%"
-msgstr ""
+msgstr "“{}”滤镜 {}%"
 
 msgid "{n} drawing"
 msgid_plural "{n} drawings"
-msgstr[0] ""
+msgstr[0] "{n} 处绘图"
 
 msgid "Mirrored"
-msgstr ""
+msgstr "已镜像"
 
 msgid "Turned {}°"
-msgstr ""
+msgstr "已旋转 {}°"
 
 msgid "Straightened {}°"
-msgstr ""
+msgstr "已校正 {}°"
 
 msgid "Cropped"
-msgstr ""
+msgstr "已裁剪"
 
 msgid "The face files can't be used: {}"
-msgstr ""
+msgstr "无法使用面孔识别文件：{}"
 
 msgid "The files couldn't be saved: {}"
-msgstr ""
+msgstr "未能保存文件：{}"
 
 msgid "Photos is set to stay offline, and {} needs some files once. Turn that off in Options for a minute, then try again."
-msgstr ""
+msgstr "“照片”设置为保持离线，但{}需要下载一次文件。请在“选项”中暂时关闭该设置，然后重试。"
 
 msgid "The download didn't work. Check the connection and try again."
-msgstr ""
+msgstr "下载失败。请检查网络连接，然后重试。"
 
 msgid "The download stopped halfway. Try again."
-msgstr ""
+msgstr "下载中途停止。请重试。"
 
 msgid "What was downloaded isn't what it should be, so it wasn't used."
-msgstr ""
+msgstr "下载的内容不正确，因此没有使用。"
 
 msgid "This video can't be played yet: your system is missing mpv, a free player."
-msgstr ""
+msgstr "暂时无法播放此视频：你的系统缺少免费播放器 mpv。"
 
 msgid "The files for cats and dogs can't be used: {}"
-msgstr ""
+msgstr "无法使用猫狗识别文件：{}"
 
 msgid "This photo's notes can't be changed safely."
-msgstr ""
+msgstr "无法安全更改这张照片的信息。"
 
 msgid "This photo can't be read."
-msgstr ""
+msgstr "无法读取这张照片。"
 
 msgid "The file isn't there. The drive it's on may not be connected."
-msgstr ""
+msgstr "文件不存在。它所在的磁盘可能没有连接。"
 
 msgid "This photo can't be shown yet: your system is missing the part that opens this kind."
-msgstr ""
+msgstr "暂时无法显示这张照片：你的系统缺少打开此类文件的组件。"
 
 msgid "This photo can't be read. The file may be damaged, or not all of it is here yet."
-msgstr ""
+msgstr "无法读取这张照片。文件可能已损坏，或者还没有完全到位。"
 
 msgid "it can't be read"
-msgstr ""
+msgstr "无法读取"
 
 msgid "A newer DriveDeck Photos made your albums. Update Photos to open them."
-msgstr ""
+msgstr "你的相册由更新版本的 DriveDeck Photos 创建。请更新“照片”以打开它们。"
 
 msgid "HEIC photos need one more thing"
-msgstr ""
+msgstr "HEIC 照片还需要一样东西"
 
 msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr ""
+msgstr "HEIC 是 iPhone 保存照片的格式。由于许可证的原因，许多 Linux 系统没有附带打开它的组件，可免费添加。"
 
 msgid "AVIF photos need one more thing"
-msgstr ""
+msgstr "AVIF 照片还需要一样东西"
 
 msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr ""
+msgstr "你的系统还没有打开这些照片的组件，可免费添加。"
 
 msgid "Videos need one more thing"
-msgstr ""
+msgstr "视频还需要一样东西"
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
-msgstr ""
+msgstr "“照片”使用免费播放器 mpv 播放视频，你的系统上还没有它。"
 
 msgid "In your system's software app, install mpv. Then open Photos again."
-msgstr ""
+msgstr "请在系统的软件应用中安装 mpv，然后重新打开“照片”。"
 
 msgid "In your system's software app, install libheif and libde265. Then open Photos again."
-msgstr ""
+msgstr "请在系统的软件应用中安装 libheif 和 libde265，然后重新打开“照片”。"
 
 msgid "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
-msgstr ""
+msgstr "复制这一行，粘贴到终端中并按回车键，然后重新启动电脑。"
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
-msgstr ""
+msgstr "复制这一行，粘贴到终端中并按回车键。需要输入密码。然后关闭“照片”并重新打开。"
 
 msgid "The moving part of this photo can't be played"
-msgstr ""
+msgstr "无法播放这张照片的动态部分"
 
 msgid "This video can't be played. It may be damaged."
-msgstr ""
+msgstr "无法播放此视频。它可能已损坏。"
 
 msgid "This video can't be shown on this screen."
-msgstr ""
+msgstr "此视频无法在此屏幕上显示。"
 
 msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr ""
+msgstr "只有你的 OneDrive 帐户中的内容才能用链接分享。"
 
 msgid "OneDrive can't use that file's name."
-msgstr ""
+msgstr "OneDrive 无法使用该文件的名称。"
 
 msgid "That's the whole account. Share a folder inside it instead."
-msgstr ""
+msgstr "那是整个帐户。请改为分享其中的某个文件夹。"
 
 msgid "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "任何拥有此链接的人都能看到 {} 中的所有内容，包括以后添加的内容，但不能更改。"
 
 msgid "Anyone who has the link can see {}. They can't change it."
-msgstr ""
+msgstr "任何拥有此链接的人都能看到{}，但不能更改。"
 
 msgid "People in your organization who have the link can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "组织中拥有此链接的人员能看到 {} 中的所有内容，包括以后添加的内容，但不能更改。"
 
 msgid "People in your organization who have the link can see {}. They can't change it."
-msgstr ""
+msgstr "组织中拥有此链接的人员能看到{}，但不能更改。"
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "任何拥有此链接的人（工作或学校帐户则仅限组织中的人员）都能看到 {} 中的所有内容，包括以后添加的内容，但不能更改。"
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
-msgstr ""
+msgstr "任何拥有此链接的人（工作或学校帐户则仅限组织中的人员）都能看到{}，但不能更改。"
 
 msgid "Photos can hold where they were taken. That goes along."
-msgstr ""
+msgstr "照片可能记录了拍摄地点，这也会一并分享。"
 
 msgid "It holds the place where it was taken. That goes along."
-msgstr ""
+msgstr "其中记录了拍摄地点，这也会一并分享。"
 
 msgid "{n} of them holds the place where it was taken. That goes along."
 msgid_plural "{n} of them hold the place where they were taken. That goes along."
-msgstr[0] ""
+msgstr[0] "其中 {n} 个记录了拍摄地点，这也会一并分享。"
 
 msgid "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
-msgstr ""
+msgstr "“照片”设置为保持离线。链接需要 OneDrive：可在“选项”中允许。"
 
 msgid "No link for “{}”: {}"
-msgstr ""
+msgstr "“{}”没有链接：{}"
 
 msgid "Anyone with it can look, not change anything."
-msgstr ""
+msgstr "任何拥有此链接的人都可以查看，但不能更改。"
 
 msgid "Anyone with them can look, not change anything."
-msgstr ""
+msgstr "任何拥有这些链接的人都可以查看，但不能更改。"
 
 msgid "People in your organization with it can look, not change anything."
-msgstr ""
+msgstr "组织中拥有此链接的人员可以查看，但不能更改。"
 
 msgid "People in your organization with them can look, not change anything."
-msgstr ""
+msgstr "组织中拥有这些链接的人员可以查看，但不能更改。"
 
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
-msgstr ""
+msgstr "任何拥有这些链接的人（工作或学校帐户则仅限组织中的人员）都可以查看，但不能更改。"
 
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
-msgstr ""
+msgstr "可以在 OneDrive 网站上停止分享：在那里右键单击它，然后选择“管理访问权限”。"
 
 msgid "It isn't a file."
-msgstr ""
+msgstr "它不是文件。"
 
 msgid "The file changed while it was being moved."
-msgstr ""
+msgstr "文件在移动过程中发生了变化。"
 
 msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr ""
+msgstr "OneDrive 的名称中不允许使用这些符号：\" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
-msgstr ""
+msgstr "名称不能以空格或句点开头或结尾。"
 
 msgid "That name is too long."
-msgstr ""
+msgstr "名称太长。"
 
 msgid "OneDrive keeps that name for itself."
-msgstr ""
+msgstr "OneDrive 保留了该名称。"
 
 msgid "That isn't in the synced folder."
-msgstr ""
+msgstr "它不在同步的文件夹中。"
 
 msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr ""
+msgstr "对 OneDrive 来说，大小写字母是一样的：请再改动其他地方。"
 
 msgid "There's already a file with that name in this folder."
-msgstr ""
+msgstr "此文件夹中已有同名文件。"
 
 msgid "The file changed meanwhile. Try again."
-msgstr ""
+msgstr "文件在此期间发生了变化。请重试。"
 
 msgid "This service can't do that."
-msgstr ""
+msgstr "此服务无法做到。"
 
 msgid "Personal"
-msgstr ""
+msgstr "个人"
 
 msgid "Work or school"
-msgstr ""
+msgstr "工作或学校"
 
 msgid "Pick a folder with photos in it."
-msgstr ""
+msgstr "请选择含有照片的文件夹。"
 
 msgid "That folder's name can't be read."
-msgstr ""
+msgstr "无法读取该文件夹的名称。"
 
 msgid "That folder is in Photos already, in {}."
-msgstr ""
+msgstr "该文件夹已在“照片”中，位于 {}。"
 
 msgid "Photos doesn't show that folder, so there's nothing to leave out."
-msgstr ""
+msgstr "“照片”没有显示该文件夹，因此无需排除。"
 
 msgid "The folder {} isn't there. Is its drive connected?"
-msgstr ""
+msgstr "文件夹 {} 不存在。它所在的磁盘连接了吗？"
 
 msgid "Photos is set to stay offline."
-msgstr ""
+msgstr "“照片”设置为保持离线。"
 
 msgid "This copy of Photos is updated by where it came from."
-msgstr ""
+msgstr "此“照片”由其安装来源进行更新。"
 
 msgid "There's no newer version just now."
-msgstr ""
+msgstr "目前没有更新的版本。"
 
 msgid "It's being updated already."
-msgstr ""
+msgstr "已在更新中。"
 
 msgid "This version has no file for this PC."
-msgstr ""
+msgstr "此版本没有适用于这台电脑的文件。"
 
 msgid "It couldn't be saved: {}"
-msgstr ""
+msgstr "未能保存：{}"
 
 msgid "The system couldn't install it. The download page has it too."
-msgstr ""
+msgstr "系统未能安装它。下载页面上也有。"
 
 msgid "The new version doesn't start on this PC, so this one stays."
-msgstr ""
+msgstr "新版本无法在这台电脑上启动，因此保留当前版本。"
 
 msgid "January"
-msgstr ""
+msgstr "1月"
 
 msgid "February"
-msgstr ""
+msgstr "2月"
 
 msgid "March"
-msgstr ""
+msgstr "3月"
 
 msgid "April"
-msgstr ""
+msgstr "4月"
 
 msgid "May"
-msgstr ""
+msgstr "5月"
 
 msgid "June"
-msgstr ""
+msgstr "6月"
 
 msgid "July"
-msgstr ""
+msgstr "7月"
 
 msgid "August"
-msgstr ""
+msgstr "8月"
 
 msgid "September"
-msgstr ""
+msgstr "9月"
 
 msgid "October"
-msgstr ""
+msgstr "10月"
 
 msgid "November"
-msgstr ""
+msgstr "11月"
 
 msgid "December"
-msgstr ""
+msgstr "12月"
 
 msgid "Jan"
-msgstr ""
+msgstr "1月"
 
 msgid "Feb"
-msgstr ""
+msgstr "2月"
 
 msgid "Mar"
-msgstr ""
+msgstr "3月"
 
 msgid "Apr"
-msgstr ""
+msgstr "4月"
 
 msgid "May."
-msgstr ""
+msgstr "5月"
 
 msgid "Jun"
-msgstr ""
+msgstr "6月"
 
 msgid "Jul"
-msgstr ""
+msgstr "7月"
 
 msgid "Aug"
-msgstr ""
+msgstr "8月"
 
 msgid "Sep"
-msgstr ""
+msgstr "9月"
 
 msgid "Oct"
-msgstr ""
+msgstr "10月"
 
 msgid "Nov"
-msgstr ""
+msgstr "11月"
 
 msgid "Dec"
-msgstr ""
+msgstr "12月"
 
 msgid "Mon"
-msgstr ""
+msgstr "周一"
 
 msgid "Tue"
-msgstr ""
+msgstr "周二"
 
 msgid "Wed"
-msgstr ""
+msgstr "周三"
 
 msgid "Thu"
-msgstr ""
+msgstr "周四"
 
 msgid "Fri"
-msgstr ""
+msgstr "周五"
 
 msgid "Sat"
-msgstr ""
+msgstr "周六"
 
 msgid "Sun"
-msgstr ""
+msgstr "周日"
 
 msgid "Monday"
-msgstr ""
+msgstr "星期一"
 
 msgid "Tuesday"
-msgstr ""
+msgstr "星期二"
 
 msgid "Wednesday"
-msgstr ""
+msgstr "星期三"
 
 msgid "Thursday"
-msgstr ""
+msgstr "星期四"
 
 msgid "Friday"
-msgstr ""
+msgstr "星期五"
 
 msgid "Saturday"
-msgstr ""
+msgstr "星期六"
 
 msgid "Sunday"
-msgstr ""
+msgstr "星期日"
 
 msgid "{month} {y}"
-msgstr ""
+msgstr "{y}年{month}"
 
 msgid "{m} {y}"
-msgstr ""
+msgstr "{y}年{m}"
 
 msgid "{d} {m}"
-msgstr ""
+msgstr "{m}{d}日"
 
 msgid "{d} {m} {y}"
-msgstr ""
+msgstr "{y}年{m}{d}日"
 
 msgid "{weekday} {date}"
-msgstr ""
+msgstr "{date} {weekday}"
 
 msgid "video videos (all the words someone may type to find videos)"
-msgstr ""
+msgstr "视频 录像 影片 短片"
 
 msgid "photo photos picture pictures (all the words someone may type to find photos)"
-msgstr ""
+msgstr "照片 相片 图片 图像"
 
 msgid "{} photo"
 msgid_plural "{} photos"
-msgstr[0] ""
+msgstr[0] "{} 张照片"
 
 msgid "{} video"
 msgid_plural "{} videos"
-msgstr[0] ""
+msgstr[0] "{} 个视频"

@@ -12,2269 +12,2269 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 msgid "Select"
-msgstr ""
+msgstr "선택"
 
 msgid "Put away until tomorrow"
-msgstr ""
+msgstr "내일까지 숨기기"
 
 msgid "Show my Pictures folder"
-msgstr ""
+msgstr "내 사진 폴더 보기"
 
 msgid "Another folder…"
-msgstr ""
+msgstr "다른 폴더…"
 
 msgid "Add a folder…"
-msgstr ""
+msgstr "폴더 추가…"
 
 msgid "Options"
-msgstr ""
+msgstr "옵션"
 
 msgid "Not in a subfolder"
-msgstr ""
+msgstr "하위 폴더에 없는 항목"
 
 msgid "NOTHING YET"
-msgstr ""
+msgstr "아직 없음"
 
 msgid "No folders with photos here."
-msgstr ""
+msgstr "여기에는 사진이 든 폴더가 없습니다."
 
 msgid "Folders"
-msgstr ""
+msgstr "폴더"
 
 msgid "Albums"
-msgstr ""
+msgstr "앨범"
 
 msgid "People"
-msgstr ""
+msgstr "인물"
 
 msgid "Recycle bin"
-msgstr ""
+msgstr "휴지통"
 
 msgid "Map"
-msgstr ""
+msgstr "지도"
 
 msgid "IN {}"
-msgstr ""
+msgstr "{} 안"
 
 msgid "Save in “{}”"
-msgstr ""
+msgstr "“{}”에 저장"
 
 msgid "Keep as an album"
-msgstr ""
+msgstr "앨범으로 보관"
 
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr ""
+msgstr "이 PC의 폴더에서 삭제됨. 최근 항목: {}, PC 휴지통에 {}개 더 있음"
 
 msgid "Deleted from your folders on this PC"
-msgstr ""
+msgstr "이 PC의 폴더에서 삭제됨"
 
 msgid "{} on the web"
-msgstr ""
+msgstr "웹의 {}"
 
 msgid "OneDrive's bin on the web"
-msgstr ""
+msgstr "웹의 OneDrive 휴지통"
 
 msgid "This PC's trash"
-msgstr ""
+msgstr "이 PC의 휴지통"
 
 msgid "Put all {} back"
-msgstr ""
+msgstr "{}개 모두 되돌리기"
 
 msgid "Nothing here"
-msgstr ""
+msgstr "아무것도 없습니다"
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
-msgstr ""
+msgstr "삭제한 사진과 동영상은 PC가 휴지통을 비울 때까지 여기에 남아 있습니다. 다시 되돌릴 수 있습니다."
 
 msgid "Don't show the {} left out"
-msgstr ""
+msgstr "제외한 {}개 숨기기"
 
 msgid "Show the {} left out"
-msgstr ""
+msgstr "제외한 {}개 보기"
 
 msgid "Turn off"
-msgstr ""
+msgstr "끄기"
 
 msgid "Something went wrong"
-msgstr ""
+msgstr "문제가 생겼습니다"
 
 msgid "Getting ready"
-msgstr ""
+msgstr "준비 중"
 
 msgid "Looking through your photos"
-msgstr ""
+msgstr "사진을 살펴보는 중"
 
 msgid "Nobody yet"
-msgstr ""
+msgstr "아직 아무도 없습니다"
 
 msgid "Getting the files it needs, {}%."
-msgstr ""
+msgstr "필요한 파일을 가져오는 중, {}%."
 
 msgid "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."
-msgstr ""
+msgstr "사진 세 장에 나온 사람이 여기에 표시됩니다. 그동안 사진 앱을 계속 쓸 수 있습니다."
 
 msgid "Back"
-msgstr ""
+msgstr "뒤로"
 
 msgid "PHOTOS YOU KEEP TOGETHER"
-msgstr ""
+msgstr "함께 모아 두는 사진"
 
 msgid "{n} ALBUM"
 msgid_plural "{n} ALBUMS"
-msgstr[0] ""
+msgstr[0] "앨범 {n}개"
 
 msgid "By name"
-msgstr ""
+msgstr "이름순"
 
 msgid "Newest first"
-msgstr ""
+msgstr "최신순"
 
 msgid "Your order"
-msgstr ""
+msgstr "내가 정한 순서"
 
 msgid "The order of the albums"
-msgstr ""
+msgstr "앨범 순서"
 
 msgid "New album"
-msgstr ""
+msgstr "새 앨범"
 
 msgid "The private place"
-msgstr ""
+msgstr "비공개 공간"
 
 msgid "Back to the folder above"
-msgstr ""
+msgstr "위 폴더로 돌아가기"
 
 msgid "View as a timeline"
-msgstr ""
+msgstr "타임라인으로 보기"
 
 msgid "Moments"
-msgstr ""
+msgstr "순간"
 
 msgid "Bin"
-msgstr ""
+msgstr "휴지통"
 
 msgid "Leave full screen"
-msgstr ""
+msgstr "전체 화면 끝내기"
 
 msgid "Full screen"
-msgstr ""
+msgstr "전체 화면"
 
 msgid "Window"
-msgstr ""
+msgstr "창"
 
 msgid "Full"
-msgstr ""
+msgstr "전체"
 
 msgid "Background: {}"
-msgstr ""
+msgstr "배경: {}"
 
 msgid "Glass"
-msgstr ""
+msgstr "유리"
 
 msgid "Glow"
-msgstr ""
+msgstr "은은한 빛"
 
 msgid "Dark"
-msgstr ""
+msgstr "어둡게"
 
 msgid "Search places, names, dates…"
-msgstr ""
+msgstr "장소, 이름, 날짜 검색…"
 
 msgid "Search photos"
-msgstr ""
+msgstr "사진 검색"
 
 msgid "Clear search"
-msgstr ""
+msgstr "검색 지우기"
 
 msgid "Years"
-msgstr ""
+msgstr "연도"
 
 msgid "Months"
-msgstr ""
+msgstr "월"
 
 msgid "All"
-msgstr ""
+msgstr "전체"
 
 msgid "Filter"
-msgstr ""
+msgstr "필터"
 
 msgid "No filter"
-msgstr ""
+msgstr "필터 없음"
 
 msgid "selected"
-msgstr ""
+msgstr "개 선택됨"
 
 msgid "Favourite"
-msgstr ""
+msgstr "즐겨찾기"
 
 msgid "Album"
-msgstr ""
+msgstr "앨범"
 
 msgid "Take out"
-msgstr ""
+msgstr "빼기"
 
 msgid "Not them"
-msgstr ""
+msgstr "이 사람 아님"
 
 msgid "Move to…"
-msgstr ""
+msgstr "이동…"
 
 msgid "Copy"
-msgstr ""
+msgstr "복사"
 
 msgid "Clear"
-msgstr ""
+msgstr "지우기"
 
 msgid "Delete"
-msgstr ""
+msgstr "삭제"
 
 msgid "How to fix it"
-msgstr ""
+msgstr "해결 방법"
 
 msgid "Back to all photos"
-msgstr ""
+msgstr "모든 사진으로 돌아가기"
 
 msgid "Go through this stack"
-msgstr ""
+msgstr "이 묶음 넘겨 보기"
 
 msgid "Play the moving photo"
-msgstr ""
+msgstr "움직이는 사진 재생"
 
 msgid "Live"
-msgstr ""
+msgstr "Live"
 
 msgid "Details"
-msgstr ""
+msgstr "세부 정보"
 
 msgid "At this screen's full brightness. Edits keep it."
-msgstr ""
+msgstr "이 화면의 최대 밝기로 표시됩니다. 편집해도 유지됩니다."
 
 msgid "Shown toned for this screen. Edits keep the HDR."
-msgstr ""
+msgstr "이 화면에 맞춰 표시됩니다. 편집해도 HDR이 유지됩니다."
 
 msgid "Where it was taken"
-msgstr ""
+msgstr "찍은 곳"
 
 msgid "No location saved"
-msgstr ""
+msgstr "저장된 위치 없음"
 
 msgid "Add a location"
-msgstr ""
+msgstr "위치 추가"
 
 msgid "Near {}"
-msgstr ""
+msgstr "{} 근처"
 
 msgid "Added by you, saved in the photo"
-msgstr ""
+msgstr "직접 추가함, 사진에 저장됨"
 
 msgid "Added by you, only Photos knows it"
-msgstr ""
+msgstr "직접 추가함, 사진 앱에만 저장됨"
 
 msgid "Change"
-msgstr ""
+msgstr "변경"
 
 msgid "Take away"
-msgstr ""
+msgstr "제거"
 
 msgid "Finding the exact place…"
-msgstr ""
+msgstr "정확한 장소를 찾는 중…"
 
 msgid "Stop finding exact places"
-msgstr ""
+msgstr "정확한 장소 찾기 중지"
 
 msgid "Find the exact place"
-msgstr ""
+msgstr "정확한 장소 찾기"
 
 msgid "Asks OpenStreetMap, which then sees roughly where each photo you open was taken."
-msgstr ""
+msgstr "OpenStreetMap에 물어봅니다. 그러면 여는 사진마다 대략 어디서 찍었는지 OpenStreetMap이 알 수 있습니다."
 
 msgid "GEONAMES · © OPENSTREETMAP"
-msgstr ""
+msgstr "GEONAMES · © OPENSTREETMAP"
 
 msgid "PLACE NAMES: GEONAMES"
-msgstr ""
+msgstr "지명: GEONAMES"
 
 msgid "Show more of the map"
-msgstr ""
+msgstr "지도 더 넓게 보기"
 
 msgid "Closer"
-msgstr ""
+msgstr "가까이"
 
 msgid "Hide streets"
-msgstr ""
+msgstr "거리 숨기기"
 
 msgid "Show streets"
-msgstr ""
+msgstr "거리 보기"
 
 msgid "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."
-msgstr ""
+msgstr "거리 정보는 OpenStreetMap에서 가져옵니다. 그러면 사진을 대략 어디서 찍었는지 OpenStreetMap이 알 수 있습니다."
 
 msgid "Who's in it"
-msgstr ""
+msgstr "나온 사람"
 
 msgid "Who's in it ({})"
-msgstr ""
+msgstr "나온 사람({})"
 
 msgid "File"
-msgstr ""
+msgstr "파일"
 
 msgid "Open in the file manager"
-msgstr ""
+msgstr "파일 관리자에서 열기"
 
 msgid "Edit"
-msgstr ""
+msgstr "편집"
 
 msgid "Update"
-msgstr ""
+msgstr "업데이트"
 
 msgid "Undo"
-msgstr ""
+msgstr "실행 취소"
 
 msgid "Close"
-msgstr ""
+msgstr "닫기"
 
 msgid "Done"
-msgstr ""
+msgstr "완료"
 
 msgid "Accounts"
-msgstr ""
+msgstr "계정"
 
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
-msgstr ""
+msgstr "계정을 끄면 그 사진이 여기에 나오지 않습니다. 파일과 동기화는 그대로입니다."
 
 msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr ""
+msgstr "OneDrive 계정이 없지만 없어도 됩니다. 아래에서 아무 폴더나 추가하세요. 계정은 DriveDeck에서 가져옵니다."
 
 msgid "Other folders on this PC"
-msgstr ""
+msgstr "이 PC의 다른 폴더"
 
 msgid "Photos that aren't in an account, or one folder of an account that's turned off."
-msgstr ""
+msgstr "계정에 없는 사진이나, 꺼 둔 계정의 폴더 하나."
 
 msgid "Remove"
-msgstr ""
+msgstr "제거"
 
 msgid "Left out"
-msgstr ""
+msgstr "제외됨"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
-msgstr ""
+msgstr "사진 앱에 표시하지 않는 폴더입니다. ‘폴더’에서 폴더를 마우스 오른쪽 버튼으로 클릭하고 “사진에서 제외”를 선택해도 됩니다."
 
 msgid "Show again"
-msgstr ""
+msgstr "다시 표시"
 
 msgid "Leave out a folder…"
-msgstr ""
+msgstr "폴더 제외…"
 
 msgid "Privacy"
-msgstr ""
+msgstr "개인 정보 보호"
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere."
-msgstr ""
+msgstr "사진 앱은 자체 서버가 없으며 사용자에 관한 어떤 것도 보내지 않습니다."
 
 msgid "Stay offline"
-msgstr ""
+msgstr "오프라인 유지"
 
 msgid "Photos never connects to anything, whatever else is turned on"
-msgstr ""
+msgstr "다른 설정과 관계없이 사진 앱은 어디에도 연결하지 않습니다"
 
 msgid "Private place"
-msgstr ""
+msgstr "비공개 공간"
 
 msgid "Photos that are nowhere else in Photos, behind a password"
-msgstr ""
+msgstr "사진 앱의 다른 곳에는 나오지 않는, 암호로 보호된 사진"
 
 msgid "Open…"
-msgstr ""
+msgstr "열기…"
 
 msgid "Set up…"
-msgstr ""
+msgstr "설정…"
 
 msgid "Its password"
-msgstr ""
+msgstr "암호"
 
 msgid "Change…"
-msgstr ""
+msgstr "변경…"
 
 msgid "Maps and places"
-msgstr ""
+msgstr "지도와 장소"
 
 msgid "The built-in map and town names work offline. These two wait until Photos may go online."
-msgstr ""
+msgstr "내장 지도와 도시 이름은 오프라인에서 작동합니다. 이 두 가지는 사진 앱이 온라인에 연결할 수 있을 때까지 기다립니다."
 
 msgid "The built-in map and town names never go online. These two do."
-msgstr ""
+msgstr "내장 지도와 도시 이름은 온라인에 연결하지 않습니다. 이 두 가지는 연결합니다."
 
 msgid "Show streets on the map"
-msgstr ""
+msgstr "지도에 거리 표시"
 
 msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr ""
+msgstr "여는 사진마다 대략 어디서 찍었는지 OpenStreetMap이 알 수 있습니다"
 
 msgid "Asks OpenStreetMap about each photo you open"
-msgstr ""
+msgstr "사진을 열 때마다 OpenStreetMap에 물어봅니다"
 
 msgid "Names of beaches, parks and landmarks"
-msgstr ""
+msgstr "해변, 공원, 명소 이름"
 
 msgid "Getting the list, {}%"
-msgstr ""
+msgstr "목록을 가져오는 중, {}%"
 
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
-msgstr ""
+msgstr "켜짐, 전 세계. 끄면 97MB가 비워집니다"
 
 msgid "Fetches 97 MB once, then never goes online"
-msgstr ""
+msgstr "97MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
 
 msgid "People, cats and dogs are found on this PC only. Turning it off forgets them all."
-msgstr ""
+msgstr "사람, 고양이, 개는 이 PC에서만 찾습니다. 끄면 모두 잊습니다."
 
 msgid "Find the people and pets in your photos"
-msgstr ""
+msgstr "사진 속 사람과 반려동물 찾기"
 
 msgid "On"
-msgstr ""
+msgstr "켜짐"
 
 msgid "Fetches 148 MB once, then never goes online"
-msgstr ""
+msgstr "148MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
 
 msgid "Search"
-msgstr ""
+msgstr "검색"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
-msgstr ""
+msgstr "“해변의 개”처럼 한국어로 입력하세요. 사진은 이 PC에서만 살펴봅니다."
 
 msgid "Find photos by what's in them"
-msgstr ""
+msgstr "사진에 담긴 내용으로 찾기"
 
 msgid "On. Turning it off frees 755 MB"
-msgstr ""
+msgstr "켜짐. 끄면 755MB가 비워집니다"
 
 msgid "Fetches 755 MB once, then never goes online"
-msgstr ""
+msgstr "755MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
 
 msgid "Tidy up"
-msgstr ""
+msgstr "정리"
 
 msgid "Duplicates"
-msgstr ""
+msgstr "중복"
 
 msgid "Photos that are here twice. Nothing is deleted until you say so"
-msgstr ""
+msgstr "두 번 들어 있는 사진입니다. 직접 정하기 전에는 아무것도 삭제되지 않습니다"
 
 msgid "Find…"
-msgstr ""
+msgstr "찾기…"
 
 msgid "Look"
-msgstr ""
+msgstr "모양"
 
 msgid "On this day"
-msgstr ""
+msgstr "이날의 추억"
 
 msgid "Your photos of today's date in earlier years, above the timeline"
-msgstr ""
+msgstr "지난 해 같은 날의 사진을 타임라인 위에 표시"
 
 msgid "Stacks"
-msgstr ""
+msgstr "묶음"
 
 msgid "A burst, or a RAW and its JPEG, is one photo in the timeline"
-msgstr ""
+msgstr "연속 촬영이나 RAW와 JPEG를 타임라인에서 사진 한 장으로 표시"
 
 msgid "Background"
-msgstr ""
+msgstr "배경"
 
 msgid "Glass, Glow or Dark"
-msgstr ""
+msgstr "유리, 은은한 빛 또는 어둡게"
 
 msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
-msgstr ""
+msgstr "유리, 은은한 빛 또는 어둡게. 유리를 고르면 KDE의 흐림 효과가 켜집니다"
 
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
-msgstr ""
+msgstr "은은한 빛 또는 어둡게. 데스크톱의 흐림 효과가 켜져 있으면 유리도 나옵니다"
 
 msgid "Help"
-msgstr ""
+msgstr "도움말"
 
 msgid "Photos {} is out"
-msgstr ""
+msgstr "사진 {} 버전이 나왔습니다"
 
 msgid "Getting the new version…"
-msgstr ""
+msgstr "새 버전을 가져오는 중…"
 
 msgid "You have {}. It asks for your password"
-msgstr ""
+msgstr "현재 {} 버전입니다. 암호를 묻습니다"
 
 msgid "Keep Photos up to date"
-msgstr ""
+msgstr "사진 앱을 최신으로 유지"
 
 msgid "Photos {} is there the next time you open it"
-msgstr ""
+msgstr "다음에 열면 사진 {} 버전이 됩니다"
 
 msgid "Waits while Photos stays offline. You have {}"
-msgstr ""
+msgstr "사진 앱이 오프라인인 동안 기다립니다. 현재 {} 버전입니다"
 
 msgid "Asks GitHub once a day for a newer one. You have {}"
-msgstr ""
+msgstr "하루에 한 번 GitHub에 새 버전이 있는지 확인합니다. 현재 {} 버전입니다"
 
 msgid "{} can't be shown yet"
-msgstr ""
+msgstr "{}: 아직 표시할 수 없음"
 
 msgid "Your system is missing one part. It's free to add"
-msgstr ""
+msgstr "시스템에 구성 요소 하나가 없습니다. 무료로 추가할 수 있습니다"
 
 msgid "Fix…"
-msgstr ""
+msgstr "해결…"
 
 msgid "Report a bug"
-msgstr ""
+msgstr "버그 신고"
 
 msgid "You read it and send it yourself"
-msgstr ""
+msgstr "직접 읽어 보고 보냅니다"
 
 msgid "Report…"
-msgstr ""
+msgstr "신고…"
 
 msgid "Find a town"
-msgstr ""
+msgstr "도시 찾기"
 
 msgid "Name"
-msgstr ""
+msgstr "이름"
 
 msgid "What went wrong"
-msgstr ""
+msgstr "생긴 문제"
 
 msgid "Find or make a tag"
-msgstr ""
+msgstr "태그 찾기 또는 만들기"
 
 msgid "Find or make an album"
-msgstr ""
+msgstr "앨범 찾기 또는 만들기"
 
 msgid "Find or make a folder"
-msgstr ""
+msgstr "폴더 찾기 또는 만들기"
 
 msgid "A town, like Cairns"
-msgstr ""
+msgstr "도시 이름(예: 케언스)"
 
 msgid "What went wrong?"
-msgstr ""
+msgstr "어떤 문제가 생겼나요?"
 
 msgid "Their name"
-msgstr ""
+msgstr "이 사람의 이름"
 
 msgid "Its name"
-msgstr ""
+msgstr "이 동물의 이름"
 
 msgid "Find a tag, or type a new one"
-msgstr ""
+msgstr "태그를 찾거나 새로 입력하세요"
 
 msgid "Find an album, or type a new one"
-msgstr ""
+msgstr "앨범을 찾거나 새로 입력하세요"
 
 msgid "Find a folder, or type a new one"
-msgstr ""
+msgstr "폴더를 찾거나 새로 입력하세요"
 
 msgid "Make {}"
-msgstr ""
+msgstr "{} 만들기"
 
 msgid "Make “{}”"
-msgstr ""
+msgstr "“{}” 만들기"
 
 msgid "Make “{}” and move there"
-msgstr ""
+msgstr "“{}” 만들고 그곳으로 이동"
 
 msgid "None, just the Albums page"
-msgstr ""
+msgstr "없음, 앨범 페이지에만"
 
 msgid "The top folder"
-msgstr ""
+msgstr "맨 위 폴더"
 
 msgid "The line to copy"
-msgstr ""
+msgstr "복사할 줄"
 
 msgid "The link"
-msgstr ""
+msgstr "링크"
 
 msgid "Cancel"
-msgstr ""
+msgstr "취소"
 
 msgid "Deleting…"
-msgstr ""
+msgstr "삭제 중…"
 
 msgid "Making it…"
-msgstr ""
+msgstr "만드는 중…"
 
 msgid "Make the link"
-msgstr ""
+msgstr "링크 만들기"
 
 msgid "Open GitHub"
-msgstr ""
+msgstr "GitHub 열기"
 
 msgid "Rename"
-msgstr ""
+msgstr "이름 바꾸기"
 
 msgid "Open"
-msgstr ""
+msgstr "열기"
 
 msgid "Unselect"
-msgstr ""
+msgstr "선택 해제"
 
 msgid "Copy files"
-msgstr ""
+msgstr "파일 복사"
 
 msgid "Copy file"
-msgstr ""
+msgstr "파일 복사"
 
 msgid "Save copies…"
-msgstr ""
+msgstr "사본 저장…"
 
 msgid "Save a copy…"
-msgstr ""
+msgstr "사본 저장…"
 
 msgid "Share links…"
-msgstr ""
+msgstr "링크 공유…"
 
 msgid "Share a link…"
-msgstr ""
+msgstr "링크 공유…"
 
 msgid "Add to an album…"
-msgstr ""
+msgstr "앨범에 추가…"
 
 msgid "Stars…"
-msgstr ""
+msgstr "별점…"
 
 msgid "Add a tag…"
-msgstr ""
+msgstr "태그 추가…"
 
 msgid "Add a location…"
-msgstr ""
+msgstr "위치 추가…"
 
 msgid "Take out of this album"
-msgstr ""
+msgstr "이 앨범에서 빼기"
 
 msgid "This isn't them"
-msgstr ""
+msgstr "이 사람이 아님"
 
 msgid "Show the stack apart"
-msgstr ""
+msgstr "묶음을 따로 표시"
 
 msgid "Slideshow from here"
-msgstr ""
+msgstr "여기부터 슬라이드쇼"
 
 msgid "Slideshow of these"
-msgstr ""
+msgstr "이 사진들로 슬라이드쇼"
 
 msgid "See the rest of its folder"
-msgstr ""
+msgstr "같은 폴더의 나머지 보기"
 
 msgid "Take out of the private place"
-msgstr ""
+msgstr "비공개 공간에서 꺼내기"
 
 msgid "Hide in the private place"
-msgstr ""
+msgstr "비공개 공간에 숨기기"
 
 msgid "Rename…"
-msgstr ""
+msgstr "이름 바꾸기…"
 
 msgid "Delete…"
-msgstr ""
+msgstr "삭제…"
 
 msgid "Back to the photos"
-msgstr ""
+msgstr "사진으로 돌아가기"
 
 msgid "Back to the original"
-msgstr ""
+msgstr "원본으로 되돌리기"
 
 msgid "Show this one for the stack"
-msgstr ""
+msgstr "이 사진을 묶음 대표로"
 
 msgid "Show them apart"
-msgstr ""
+msgstr "따로 표시"
 
 msgid "Keep only this one…"
-msgstr ""
+msgstr "이 사진만 남기기…"
 
 msgid "No stars"
-msgstr ""
+msgstr "별점 없음"
 
 msgid "Put it back"
-msgstr ""
+msgstr "되돌리기"
 
 msgid "Open this PC's trash"
-msgstr ""
+msgstr "이 PC의 휴지통 열기"
 
 msgid "Name…"
-msgstr ""
+msgstr "이름 붙이기…"
 
 msgid "Show in People again"
-msgstr ""
+msgstr "인물에 다시 표시"
 
 msgid "Leave out of People"
-msgstr ""
+msgstr "인물에서 제외"
 
 msgid "Change its search"
-msgstr ""
+msgstr "검색 조건 변경"
 
 msgid "Put in another album…"
-msgstr ""
+msgstr "다른 앨범에 넣기…"
 
 msgid "Move to the front"
-msgstr ""
+msgstr "맨 앞으로"
 
 msgid "Move earlier"
-msgstr ""
+msgstr "앞으로 이동"
 
 msgid "Move later"
-msgstr ""
+msgstr "뒤로 이동"
 
 msgid "Delete the album"
-msgstr ""
+msgstr "앨범 삭제"
 
 msgid "Leave out this folder"
-msgstr ""
+msgstr "이 폴더 제외"
 
 msgid "Leave out of Photos"
-msgstr ""
+msgstr "사진에서 제외"
 
 msgid "These only look the same: smaller ones, ones sent through a messenger, edited ones. Look at them and tick what may go. Nothing is ticked for you."
-msgstr ""
+msgstr "비슷해 보이기만 하는 사진입니다. 작은 것, 메신저로 보낸 것, 편집한 것들입니다. 살펴보고 지워도 되는 것에 표시하세요. 미리 표시된 것은 없습니다."
 
 msgid "These files are the same, every bit of them. The extra ones are ticked. Favourites, photos in albums and copies in another account are left for you to decide."
-msgstr ""
+msgstr "내용이 완전히 같은 파일입니다. 남는 파일에 표시되어 있습니다. 즐겨찾기, 앨범의 사진, 다른 계정의 사본은 직접 정하세요."
 
 msgid "The same"
-msgstr ""
+msgstr "같음"
 
 msgid "Look alike"
-msgstr ""
+msgstr "비슷함"
 
 msgid "You can close this. It carries on, and is quicker the next time."
-msgstr ""
+msgstr "닫아도 됩니다. 작업은 계속되고 다음에는 더 빠릅니다."
 
 msgid "No photos that look the same"
-msgstr ""
+msgstr "비슷한 사진이 없습니다"
 
 msgid "No duplicates"
-msgstr ""
+msgstr "중복이 없습니다"
 
 msgid "Every photo here is one of its own."
-msgstr ""
+msgstr "여기 있는 사진은 모두 하나씩입니다."
 
 msgid "No file is here twice."
-msgstr ""
+msgstr "두 번 들어 있는 파일이 없습니다."
 
 msgid "Leave these"
-msgstr ""
+msgstr "그대로 두기"
 
 msgid "These are meant to be here"
-msgstr ""
+msgstr "여기 있어야 하는 것들임"
 
 msgid "Delete {}, {}"
-msgstr ""
+msgstr "{} 삭제, {}"
 
 msgid "Keep"
-msgstr ""
+msgstr "남기기"
 
 msgid "Look at it"
-msgstr ""
+msgstr "보기"
 
 msgid "{} left alone, as you said."
-msgstr ""
+msgstr "말씀하신 대로 {}개는 그대로 두었습니다."
 
 msgid "Show them again"
-msgstr ""
+msgstr "다시 표시"
 
 msgid "And {} more, once these are done."
-msgstr ""
+msgstr "이것들을 마치면 {}개 더 있습니다."
 
 msgid "{} ticked · {}"
-msgstr ""
+msgstr "{}개 표시됨 · {}"
 
 msgid "Delete it…"
-msgstr ""
+msgstr "삭제…"
 
 msgid "Delete these {}…"
-msgstr ""
+msgstr "이 {}개 삭제…"
 
 msgid "Before"
-msgstr ""
+msgstr "원본"
 
 msgid "Opening at full size…"
-msgstr ""
+msgstr "전체 크기로 여는 중…"
 
 msgid "Straighten"
-msgstr ""
+msgstr "수평 맞추기"
 
 msgid "Reset"
-msgstr ""
+msgstr "초기화"
 
 msgid "Redo"
-msgstr ""
+msgstr "다시 실행"
 
 msgid "Hold to compare"
-msgstr ""
+msgstr "누르고 있으면 비교"
 
 msgid "Save"
-msgstr ""
+msgstr "저장"
 
 msgid "Saving…"
-msgstr ""
+msgstr "저장 중…"
 
 msgid "Save a copy"
-msgstr ""
+msgstr "사본 저장"
 
 msgid "Nothing changed yet. Your original is always kept."
-msgstr ""
+msgstr "아직 바뀐 것이 없습니다. 원본은 항상 보관됩니다."
 
 msgid "Take away {}"
-msgstr ""
+msgstr "{} 제거"
 
 msgid "Start over"
-msgstr ""
+msgstr "처음부터 다시"
 
 msgid "Light"
-msgstr ""
+msgstr "빛"
 
 msgid "Filters"
-msgstr ""
+msgstr "필터"
 
 msgid "Crop"
-msgstr ""
+msgstr "자르기"
 
 msgid "Draw"
-msgstr ""
+msgstr "그리기"
 
 msgid "Improve it for me"
-msgstr ""
+msgstr "자동으로 보정"
 
 msgid "Exposure"
-msgstr ""
+msgstr "노출"
 
 msgid "Contrast"
-msgstr ""
+msgstr "대비"
 
 msgid "Highlights"
-msgstr ""
+msgstr "밝은 영역"
 
 msgid "Shadows"
-msgstr ""
+msgstr "어두운 영역"
 
 msgid "Colour"
-msgstr ""
+msgstr "색상"
 
 msgid "Warmth"
-msgstr ""
+msgstr "따뜻함"
 
 msgid "Tint"
-msgstr ""
+msgstr "색조"
 
 msgid "Saturation"
-msgstr ""
+msgstr "채도"
 
 msgid "Finish"
-msgstr ""
+msgstr "마무리"
 
 msgid "Sharpness"
-msgstr ""
+msgstr "선명도"
 
 msgid "Vignette"
-msgstr ""
+msgstr "비네트"
 
 msgid "How much"
-msgstr ""
+msgstr "세기"
 
 msgid "Shape"
-msgstr ""
+msgstr "모양"
 
 msgid "Free"
-msgstr ""
+msgstr "자유"
 
 msgid "Original"
-msgstr ""
+msgstr "원본"
 
 msgid "Square"
-msgstr ""
+msgstr "정사각형"
 
 msgid "Upright. Make it wide"
-msgstr ""
+msgstr "세로입니다. 가로로 바꾸기"
 
 msgid "Wide. Make it upright"
-msgstr ""
+msgstr "가로입니다. 세로로 바꾸기"
 
 msgid "Turn"
-msgstr ""
+msgstr "회전"
 
 msgid "Left"
-msgstr ""
+msgstr "왼쪽"
 
 msgid "Right"
-msgstr ""
+msgstr "오른쪽"
 
 msgid "Mirror"
-msgstr ""
+msgstr "뒤집기"
 
 msgid "Size when saved"
-msgstr ""
+msgstr "저장할 크기"
 
 msgid "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."
-msgstr ""
+msgstr "모서리나 가장자리를 끌어 조절하고, 가운데를 끌어 옮기세요. 안쪽을 두 번 클릭하면 사진 전체로 돌아갑니다."
 
 msgid "Draw with"
-msgstr ""
+msgstr "그리기 도구"
 
 msgid "Pen"
-msgstr ""
+msgstr "펜"
 
 msgid "Highlighter"
-msgstr ""
+msgstr "형광펜"
 
 msgid "Arrow"
-msgstr ""
+msgstr "화살표"
 
 msgid "Box"
-msgstr ""
+msgstr "상자"
 
 msgid "Colour {}"
-msgstr ""
+msgstr "색 {}"
 
 msgid "Thickness"
-msgstr ""
+msgstr "굵기"
 
 msgid "Take all drawings away"
-msgstr ""
+msgstr "그림 모두 지우기"
 
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
-msgstr ""
+msgstr "그림은 사진과 함께 잘리고 회전합니다. 실행 취소를 누르면 마지막 것이 지워집니다."
 
 msgid "Throw away your changes?"
-msgstr ""
+msgstr "변경 내용을 버릴까요?"
 
 msgid "The photo stays as it was."
-msgstr ""
+msgstr "사진은 원래대로 남습니다."
 
 msgid "Keep editing"
-msgstr ""
+msgstr "계속 편집"
 
 msgid "Throw away"
-msgstr ""
+msgstr "버리기"
 
 msgid "1 photo"
-msgstr ""
+msgstr "사진 1장"
 
 msgid "{} photos"
-msgstr ""
+msgstr "사진 {}장"
 
 msgid "No photo says where it was taken yet"
-msgstr ""
+msgstr "찍은 곳을 알 수 있는 사진이 아직 없습니다"
 
 msgid "You can add a location yourself: right-click a photo, “Add a location…”"
-msgstr ""
+msgstr "위치를 직접 추가할 수 있습니다. 사진을 마우스 오른쪽 버튼으로 클릭하고 “위치 추가…”"
 
 msgid "Further out"
-msgstr ""
+msgstr "멀리"
 
 msgid "All the photos"
-msgstr ""
+msgstr "모든 사진"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
-msgstr ""
+msgstr "지도: NATURAL EARTH · GEONAMES"
 
 msgid "{n} star"
 msgid_plural "{n} stars"
-msgstr[0] ""
+msgstr[0] "별 {n}개"
 
 msgid "Find photos tagged {}"
-msgstr ""
+msgstr "{} 태그가 있는 사진 찾기"
 
 msgid "Take away the tag {}"
-msgstr ""
+msgstr "{} 태그 제거"
 
 msgid "Add a tag"
-msgstr ""
+msgstr "태그 추가"
 
 msgid "Zoom out"
-msgstr ""
+msgstr "축소"
 
 msgid "Zoom {}, back to the usual size"
-msgstr ""
+msgstr "확대/축소 {}, 원래 크기로"
 
 msgid "Zoom in"
-msgstr ""
+msgstr "확대"
 
 msgid "Someone without a name"
-msgstr ""
+msgstr "이름 없는 사람"
 
 msgid "Who's this?"
-msgstr ""
+msgstr "누구인가요?"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr ""
+msgstr "사진 앱은 같은 사람, 고양이, 개의 사진을 모아 이름을 붙이고 찾을 수 있게 해 줍니다. 모두 이 PC에서 이루어지며 사진도 얼굴도 어디로도 보내지 않습니다. 끄면 모두 잊습니다."
 
 msgid "Turn on"
-msgstr ""
+msgstr "켜기"
 
 msgid "Try again"
-msgstr ""
+msgstr "다시 시도"
 
 msgid "Getting what it needs…"
-msgstr ""
+msgstr "필요한 것을 가져오는 중…"
 
 msgid "It fetches 148 MB once. After that it never goes online."
-msgstr ""
+msgstr "148MB를 한 번 받습니다. 그 뒤에는 온라인에 연결하지 않습니다."
 
 msgid "Play again"
-msgstr ""
+msgstr "다시 재생"
 
 msgid "Pause"
-msgstr ""
+msgstr "일시 정지"
 
 msgid "Play"
-msgstr ""
+msgstr "재생"
 
 msgid "Where it is"
-msgstr ""
+msgstr "재생 위치"
 
 msgid "Sound on"
-msgstr ""
+msgstr "소리 켜기"
 
 msgid "Sound off"
-msgstr ""
+msgstr "소리 끄기"
 
 msgid "How loud"
-msgstr ""
+msgstr "음량"
 
 msgid "A new password"
-msgstr ""
+msgstr "새 암호"
 
 msgid "A password for the private place"
-msgstr ""
+msgstr "비공개 공간의 암호"
 
 msgid "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."
-msgstr ""
+msgstr "이곳의 사진은 사진 앱의 다른 곳에 나오지 않습니다. 파일은 그대로입니다. 계속 동기화되고, 폴더나 OneDrive를 여는 사람은 볼 수 있습니다. 다른 앱도 마찬가지입니다."
 
 msgid "Password"
-msgstr ""
+msgstr "암호"
 
 msgid "New password"
-msgstr ""
+msgstr "새 암호"
 
 msgid "Once more"
-msgstr ""
+msgstr "한 번 더"
 
 msgid "One moment…"
-msgstr ""
+msgstr "잠시만요…"
 
 msgid "Size"
-msgstr ""
+msgstr "크기"
 
 msgid "As it is"
-msgstr ""
+msgstr "그대로"
 
 msgid "Large"
-msgstr ""
+msgstr "크게"
 
 msgid "Medium"
-msgstr ""
+msgstr "중간"
 
 msgid "Small"
-msgstr ""
+msgstr "작게"
 
 msgid "Every pixel."
-msgstr ""
+msgstr "모든 픽셀."
 
 msgid "3840 pixels long. Sharp on a 4K screen."
-msgstr ""
+msgstr "긴 쪽 3840픽셀. 4K 화면에서도 선명합니다."
 
 msgid "2048 pixels long. Good for sending."
-msgstr ""
+msgstr "긴 쪽 2048픽셀. 보내기에 좋습니다."
 
 msgid "1280 pixels long. For the web, or a slow connection."
-msgstr ""
+msgstr "긴 쪽 1280픽셀. 웹이나 느린 연결에 알맞습니다."
 
 msgid "Format"
-msgstr ""
+msgstr "형식"
 
 msgid "Nothing is lost, but the files are much bigger."
-msgstr ""
+msgstr "잃는 것이 없지만 파일이 훨씬 큽니다."
 
 msgid "Opens everywhere. Keeps HDR when the photo has it."
-msgstr ""
+msgstr "어디서나 열립니다. 사진에 HDR이 있으면 유지합니다."
 
 msgid "Say where it was taken"
-msgstr ""
+msgstr "찍은 곳 포함"
 
 msgid "Off: the copy has no location in it"
-msgstr ""
+msgstr "꺼짐: 사본에 위치가 들어가지 않음"
 
 msgid "Saving copies"
-msgstr ""
+msgstr "사본을 저장하는 중"
 
 msgid "Stop"
-msgstr ""
+msgstr "중지"
 
 msgid "The one before"
-msgstr ""
+msgstr "이전"
 
 msgid "Go on"
-msgstr ""
+msgstr "계속"
 
 msgid "The next one"
-msgstr ""
+msgstr "다음"
 
 msgid "{} s"
-msgstr ""
+msgstr "{}초"
 
 msgid "End the slideshow"
-msgstr ""
+msgstr "슬라이드쇼 끝내기"
 
 msgid "Put “{}” in another album"
-msgstr ""
+msgstr "“{}”을(를) 다른 앨범에 넣기"
 
 msgid "It keeps its own photos. The other album shows them too."
-msgstr ""
+msgstr "이 앨범의 사진은 그대로입니다. 다른 앨범에도 함께 표시됩니다."
 
 msgid "“{}” holds what's found here now"
-msgstr ""
+msgstr "“{}”에는 지금 여기서 찾은 것이 들어갑니다"
 
 msgid "That didn't work: {}"
-msgstr ""
+msgstr "잘되지 않았습니다: {}"
 
 msgid "Keep this as an album"
-msgstr ""
+msgstr "앨범으로 보관"
 
 msgid "New photos that fit come into it by themselves."
-msgstr ""
+msgstr "조건에 맞는 새 사진은 저절로 들어옵니다."
 
 msgid "Rename this album"
-msgstr ""
+msgstr "이 앨범 이름 바꾸기"
 
 msgid "A new album in “{}”"
-msgstr ""
+msgstr "“{}” 안의 새 앨범"
 
 msgid "A new album"
-msgstr ""
+msgstr "새 앨범"
 
 msgid "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder."
-msgstr ""
+msgstr "사진은 나중에 고르세요. 사진 한 장이 여러 앨범에 들어갈 수 있고, 원래 폴더에도 그대로 있습니다."
 
 msgid "Type a name first."
-msgstr ""
+msgstr "먼저 이름을 입력하세요."
 
 msgid "There's an album called that already."
-msgstr ""
+msgstr "그 이름의 앨범이 이미 있습니다."
 
 msgid "“{}” is with your albums"
-msgstr ""
+msgstr "“{}”이(가) 앨범에 있습니다"
 
 msgid "“{}” is on the Albums page again"
-msgstr ""
+msgstr "“{}”이(가) 앨범 페이지로 돌아왔습니다"
 
 msgid "“{}” is in “{}” now"
-msgstr ""
+msgstr "이제 “{}”이(가) “{}” 안에 있습니다"
 
 msgid "Favourites"
-msgstr ""
+msgstr "즐겨찾기"
 
 msgid "Everything in it"
-msgstr ""
+msgstr "안에 있는 모든 것"
 
 msgid "FILLS ITSELF"
-msgstr ""
+msgstr "저절로 채워짐"
 
 msgid "Fetching what it needs, {} % of 755 MB"
-msgstr ""
+msgstr "필요한 것을 가져오는 중, 755MB 중 {}%"
 
 msgid "Looking at your photos, 1 to go"
-msgstr ""
+msgstr "사진을 살펴보는 중, 1장 남음"
 
 msgid "Looking at your photos, {} to go"
-msgstr ""
+msgstr "사진을 살펴보는 중, {}장 남음"
 
 msgid "Waiting till it's plugged in"
-msgstr ""
+msgstr "전원 연결을 기다리는 중"
 
 msgid "That couldn't be saved"
-msgstr ""
+msgstr "저장하지 못했습니다"
 
 msgid "Looking through your photos…"
-msgstr ""
+msgstr "사진을 살펴보는 중…"
 
 msgid "Comparing what they look like… {} of {}"
-msgstr ""
+msgstr "모습을 비교하는 중… {}/{}"
 
 msgid "Comparing files of the same size…"
-msgstr ""
+msgstr "크기가 같은 파일을 비교하는 중…"
 
 msgid "No duplicates found"
-msgstr ""
+msgstr "중복을 찾지 못했습니다"
 
 msgid "{n} photo is here more than once"
 msgid_plural "{n} photos are here more than once"
-msgstr[0] ""
+msgstr[0] "사진 {n}장이 두 번 이상 있습니다"
 
 msgid "Looking for duplicates stopped: {}"
-msgstr ""
+msgstr "중복 찾기가 중지되었습니다: {}"
 
 msgid "{} · {} EACH"
-msgstr ""
+msgstr "{} · 각각 {}"
 
 msgid "One of them has to stay. Untick another one first"
-msgstr ""
+msgstr "하나는 남아야 합니다. 먼저 다른 것의 표시를 해제하세요"
 
 msgid " One of each stays."
-msgstr ""
+msgstr " 각각 하나는 남습니다."
 
 msgid "Delete this duplicate?"
-msgstr ""
+msgstr "이 중복을 삭제할까요?"
 
 msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
-msgstr[0] ""
+msgstr[0] "중복 {n}개를 삭제할까요?"
 
 msgid "Stars taken away"
-msgstr ""
+msgstr "별점을 지웠습니다"
 
 msgid "Stars taken away from {}"
-msgstr ""
+msgstr "별점을 지움: {}"
 
 msgid "Tagged “{}” already"
-msgstr ""
+msgstr "이미 “{}” 태그가 있습니다"
 
 msgid "{} tagged “{}”"
-msgstr ""
+msgstr "{}에 “{}” 태그를 붙였습니다"
 
 msgid "“{}” taken away from {}"
-msgstr ""
+msgstr "“{}” 제거됨: {}"
 
 msgid "That didn't work: a photo that's new has to be read first"
-msgstr ""
+msgstr "잘되지 않았습니다. 새 사진은 먼저 읽어야 합니다"
 
 msgid "Hidden. It's in the private place, on the Albums page"
-msgstr ""
+msgstr "숨겼습니다. 앨범 페이지의 비공개 공간에 있습니다"
 
 msgid "{} hidden. They're in the private place, on the Albums page"
-msgstr ""
+msgstr "{} 숨김. 앨범 페이지의 비공개 공간에 있습니다"
 
 msgid "It's with your other photos again"
-msgstr ""
+msgstr "다시 다른 사진과 함께 표시됩니다"
 
 msgid "{} are with your other photos again"
-msgstr ""
+msgstr "다시 다른 사진과 함께 표시됨: {}"
 
 msgid "At least 4 characters"
-msgstr ""
+msgstr "4자 이상"
 
 msgid "The two aren't the same"
-msgstr ""
+msgstr "두 암호가 다릅니다"
 
 msgid "That's not it"
-msgstr ""
+msgstr "암호가 맞지 않습니다"
 
 msgid "The password is changed"
-msgstr ""
+msgstr "암호를 변경했습니다"
 
 msgid "Save a copy of {}"
-msgstr ""
+msgstr "{}의 사본 저장"
 
 msgid "Where to save copies"
-msgstr ""
+msgstr "사본을 저장할 곳"
 
 msgid "The folder picker didn't open: {}"
-msgstr ""
+msgstr "폴더 선택 창이 열리지 않았습니다: {}"
 
 msgid "The last copies are still being saved. One moment."
-msgstr ""
+msgstr "이전 사본을 아직 저장하고 있습니다. 잠시만요."
 
 msgid "Nothing was saved"
-msgstr ""
+msgstr "저장된 것이 없습니다"
 
 msgid "{} copy saved in “{}”"
 msgid_plural "{} copies saved in “{}”"
-msgstr[0] ""
+msgstr[0] "사본 {0}개를 “{1}”에 저장했습니다"
 
 msgid "There are too many files with that name."
-msgstr ""
+msgstr "같은 이름의 파일이 너무 많습니다."
 
 msgid "RAW + JPEG"
-msgstr ""
+msgstr "RAW + JPEG"
 
 msgid "{n} shot"
 msgid_plural "{n} shots"
-msgstr[0] ""
+msgstr[0] "{n}장"
 
 msgid "This one is shown for the stack now"
-msgstr ""
+msgstr "이제 이 사진이 묶음을 대표합니다"
 
 msgid "They're shown apart now"
-msgstr ""
+msgstr "이제 따로 표시됩니다"
 
 msgid "Delete the other one?"
-msgstr ""
+msgstr "다른 하나를 삭제할까요?"
 
 msgid "Keep this one and delete the other {}?"
-msgstr ""
+msgstr "이 사진을 남기고 나머지 {}장을 삭제할까요?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
-msgstr ""
+msgstr "사진 {} 버전이 준비되었습니다. 다음에 사진 앱을 열면 적용됩니다"
 
 msgid "It couldn't be removed: {}"
-msgstr ""
+msgstr "제거하지 못했습니다: {}"
 
 msgid "the list of places"
-msgstr ""
+msgstr "장소 목록"
 
 msgid "Something went wrong with that file. Nothing more was done."
-msgstr ""
+msgstr "이 파일에 문제가 생겼습니다. 그 밖에는 아무것도 하지 않았습니다."
 
 msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
-msgstr ""
+msgstr "설정을 읽을 수 없어 사진 앱이 처음 상태로 시작합니다. 이전 설정은 {}에 있습니다"
 
 msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
-msgstr ""
+msgstr "앨범과 즐겨찾기가 손상되어 하루쯤 전 상태로 되돌렸습니다. 사진은 괜찮습니다."
 
 msgid "The list of your photos was damaged, so it's being made again. Your photos are fine."
-msgstr ""
+msgstr "사진 목록이 손상되어 다시 만들고 있습니다. 사진은 괜찮습니다."
 
 msgid "No picture taken: {}"
-msgstr ""
+msgstr "장면을 저장하지 못했습니다: {}"
 
 msgid "Put away until tomorrow. Options can switch it off for good"
-msgstr ""
+msgstr "내일까지 숨깁니다. 옵션에서 완전히 끌 수 있습니다"
 
 msgid "Where was this taken?"
-msgstr ""
+msgstr "어디서 찍었나요?"
 
 msgid "Where were these {} taken?"
-msgstr ""
+msgstr "{}, 어디서 찍었나요?"
 
 msgid "It's saved in the photo, so other apps see it too."
-msgstr ""
+msgstr "사진에 저장되므로 다른 앱에서도 보입니다."
 
 msgid "This kind of file can't hold it yet, so only Photos will know."
-msgstr ""
+msgstr "이 종류의 파일에는 아직 저장할 수 없어 사진 앱만 알고 있습니다."
 
 msgid "These kinds of files can't hold it yet, so only Photos will know."
-msgstr ""
+msgstr "이런 종류의 파일에는 아직 저장할 수 없어 사진 앱만 알고 있습니다."
 
 msgid "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."
-msgstr ""
+msgstr "사진에 저장되므로 다른 앱에서도 보입니다. 동영상과 몇몇 종류에는 아직 저장할 수 없어 사진 앱만 알고 있습니다."
 
 msgid "Type a town, or paste coordinates from a map. {}"
-msgstr ""
+msgstr "도시 이름을 입력하거나 지도의 좌표를 붙여 넣으세요. {}"
 
 msgid "Pick a place from the list."
-msgstr ""
+msgstr "목록에서 장소를 고르세요."
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
-msgstr ""
+msgstr "이 데스크톱에서는 아직 복사가 되지 않습니다. 줄을 선택하고 Ctrl C를 누르세요."
 
 msgid "Copied. Paste it in a terminal with Ctrl Shift V"
-msgstr ""
+msgstr "복사했습니다. 터미널에 Ctrl Shift V로 붙여 넣으세요"
 
 msgid "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
-msgstr ""
+msgstr "이 데스크톱에서는 아직 복사가 되지 않습니다. 링크를 선택하고 Ctrl C를 누르세요."
 
 msgid "Link copied. Paste it in a message"
-msgstr ""
+msgstr "링크를 복사했습니다. 메시지에 붙여 넣으세요"
 
 msgid "{n} link copied. Paste it in a message"
 msgid_plural "{n} links copied. Paste them in a message"
-msgstr[0] ""
+msgstr[0] "링크 {n}개를 복사했습니다. 메시지에 붙여 넣으세요"
 
 msgid "{} taken out of “{}”. Nothing was deleted"
-msgstr ""
+msgstr "{} 항목을 “{}”에서 뺐습니다. 삭제된 것은 없습니다"
 
 msgid "The album “{}” is gone. Its photos are where they were"
-msgstr ""
+msgstr "앨범 “{}”이(가) 없어졌습니다. 사진은 원래 자리에 있습니다"
 
 msgid "Turn People off?"
-msgstr ""
+msgstr "인물을 끌까요?"
 
 msgid "Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone."
-msgstr ""
+msgstr "그러면 모든 얼굴과 붙인 이름을 모두 잊습니다. 사진은 그대로입니다. 되돌릴 수 없습니다."
 
 msgid "Left out of People"
-msgstr ""
+msgstr "인물에서 제외했습니다"
 
 msgid "Shown in People again"
-msgstr ""
+msgstr "인물에 다시 표시합니다"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
-msgstr ""
+msgstr "무엇이 잘못됐는지 알려 주세요. 그러면 다음 내용이 담긴 새 신고가 GitHub에서 열리고, 읽어 본 뒤 직접 보내면 됩니다.\n\n{}"
 
 msgid "Say in a few words what went wrong."
-msgstr ""
+msgstr "무엇이 잘못됐는지 짧게 적어 주세요."
 
 msgid "This is {}"
-msgstr ""
+msgstr "{}입니다"
 
 msgid "Not {}: {} taken out"
-msgstr ""
+msgstr "{} 아님: {} 뺌"
 
 msgid "Some have changed since they were compared, so they stayed. Look again"
-msgstr ""
+msgstr "비교한 뒤에 바뀐 것이 있어 그대로 두었습니다. 다시 확인하세요"
 
 msgid "Add a folder to Photos"
-msgstr ""
+msgstr "사진 앱에 폴더 추가"
 
 msgid "Leave a folder out of Photos"
-msgstr ""
+msgstr "사진 앱에서 폴더 제외"
 
 msgid "{} is left out of Photos. You can bring it back in Options"
-msgstr ""
+msgstr "{} 폴더를 사진 앱에서 제외했습니다. 옵션에서 되돌릴 수 있습니다"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
-msgstr ""
+msgstr "이 동영상에는 찍은 곳이 없습니다. 위치가 꺼져 있었거나, 위치를 지우는 앱으로 보냈을 수 있습니다."
 
 msgid "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
-msgstr ""
+msgstr "이 사진에는 찍은 곳이 없습니다. 카메라의 위치가 꺼져 있었거나, 편집하거나 공유할 때 지워졌을 수 있습니다."
 
 msgid "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
-msgstr ""
+msgstr "이 사진에는 찍은 곳이나 카메라 정보가 없습니다. 내려받은 그림이나 화면 캡처이거나, 그런 정보를 지우는 앱으로 보냈을 수 있습니다."
 
 msgid "+ {} more"
-msgstr ""
+msgstr "+ {}개 더"
 
 msgid "{} · {} OF {}"
-msgstr ""
+msgstr "{} · {} / {}"
 
 msgid "On OneDrive"
-msgstr ""
+msgstr "OneDrive에 있음"
 
 msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr ""
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
 
 msgid "HDR · APPLE GAIN MAP"
-msgstr ""
+msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
-msgstr ""
+msgstr "HDR · PQ / HLG"
 
 msgid "On OneDrive and this PC"
-msgstr ""
+msgstr "OneDrive와 이 PC에 있음"
 
 msgid "Only on this PC"
-msgstr ""
+msgstr "이 PC에만 있음"
 
 msgid "Not here just now"
-msgstr ""
+msgstr "지금은 여기에 없음"
 
 msgid "HEIC photos"
-msgstr ""
+msgstr "HEIC 사진"
 
 msgid "AVIF photos"
-msgstr ""
+msgstr "AVIF 사진"
 
 msgid "Videos"
-msgstr ""
+msgstr "동영상"
 
 msgid "{} photos and videos"
-msgstr ""
+msgstr "사진과 동영상 {}개"
 
 msgid "{} can't be shown on this system yet"
-msgstr ""
+msgstr "{}: 이 시스템에서는 아직 표시할 수 없음"
 
 msgid "FOLDERS"
-msgstr ""
+msgstr "폴더"
 
 msgid "{n} FOLDER"
 msgid_plural "{n} FOLDERS"
-msgstr[0] ""
+msgstr[0] "폴더 {n}개"
 
 msgid "TODAY"
-msgstr ""
+msgstr "오늘"
 
 msgid "YESTERDAY"
-msgstr ""
+msgstr "어제"
 
 msgid "{n} DAY AGO"
 msgid_plural "{n} DAYS AGO"
-msgstr[0] ""
+msgstr[0] "{n}일 전"
 
 msgid "DELETED {}"
-msgstr ""
+msgstr "{} 삭제됨"
 
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
-msgstr ""
+msgstr "“{}”은(는) 사진 앱이 표시하는 폴더에 없습니다. 옵션에서 폴더를 추가하세요"
 
 msgid "The folder picker couldn't be opened."
-msgstr ""
+msgstr "폴더 선택 창을 열지 못했습니다."
 
 msgid "no photos yet"
-msgstr ""
+msgstr "아직 사진 없음"
 
 msgid "An account that's gone"
-msgstr ""
+msgstr "없어진 계정"
 
 msgid "No town called that. Try a bigger one close by."
-msgstr ""
+msgstr "그런 이름의 도시가 없습니다. 가까운 더 큰 도시로 해 보세요."
 
 msgid "Same as a photo taken that minute"
-msgstr ""
+msgstr "같은 시각에 찍은 사진과 같은 곳"
 
 msgid "{n} minute"
 msgid_plural "{n} minutes"
-msgstr[0] ""
+msgstr[0] "{n}분"
 
 msgid "{n} hour"
 msgid_plural "{n} hours"
-msgstr[0] ""
+msgstr[0] "{n}시간"
 
 msgid "Same as a photo taken {} before"
-msgstr ""
+msgstr "{} 전에 찍은 사진과 같은 곳"
 
 msgid "Same as a photo taken {} later"
-msgstr ""
+msgstr "{} 뒤에 찍은 사진과 같은 곳"
 
 msgid "Saving the location…"
-msgstr ""
+msgstr "위치 저장 중…"
 
 msgid "The photo couldn't be changed, so its location stays"
-msgstr ""
+msgstr "사진을 바꿀 수 없어 위치가 그대로입니다"
 
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
-msgstr ""
+msgstr "바뀐 것이 없습니다. 사진에 원래 위치가 있거나 바꿀 수 없었습니다"
 
 msgid "Location taken away"
-msgstr ""
+msgstr "위치를 제거했습니다"
 
 msgid "Location added"
-msgstr ""
+msgstr "위치를 추가했습니다"
 
 msgid "Location added to {}"
-msgstr ""
+msgstr "위치 추가됨: {}"
 
 msgid "Location added to {}. {} had one of their own"
-msgstr ""
+msgstr "위치 추가됨: {}. {}장에는 원래 위치가 있었습니다"
 
 msgid ". Only Photos knows it: the file can't hold it"
-msgstr ""
+msgstr ". 파일에 저장할 수 없어 사진 앱만 알고 있습니다"
 
 msgid ". Only Photos knows it: the files can't hold it"
-msgstr ""
+msgstr ". 파일에 저장할 수 없어 사진 앱만 알고 있습니다"
 
 msgid ". For {} of them only Photos knows it"
-msgstr ""
+msgstr ". 그중 {}개는 사진 앱만 알고 있습니다"
 
 msgid "this photo"
-msgstr ""
+msgstr "이 사진"
 
 msgid "this video"
-msgstr ""
+msgstr "이 동영상"
 
 msgid "these {}"
-msgstr ""
+msgstr "{}"
 
 msgid "these {} photos and videos"
-msgstr ""
+msgstr "사진과 동영상 {}개"
 
 msgid "That would be {} links. Pick {} or fewer, or share their folder."
-msgstr ""
+msgstr "링크가 {}개가 됩니다. {}개 이하로 고르거나 폴더를 공유하세요."
 
 msgid "Share {}?"
-msgstr ""
+msgstr "{} 공유할까요?"
 
 msgid "OneDrive didn't answer."
-msgstr ""
+msgstr "OneDrive가 응답하지 않습니다."
 
 msgid "No link was made. {}"
-msgstr ""
+msgstr "링크를 만들지 못했습니다. {}"
 
 msgid "The link was made. Share it again to see it"
-msgstr ""
+msgstr "링크를 만들었습니다. 다시 공유하면 볼 수 있습니다"
 
 msgid "Your link is ready"
-msgstr ""
+msgstr "링크가 준비되었습니다"
 
 msgid "Your {n} link is ready"
 msgid_plural "Your {n} links are ready"
-msgstr[0] ""
+msgstr[0] "링크 {n}개가 준비되었습니다"
 
 msgid "Copying doesn't work on this desktop yet"
-msgstr ""
+msgstr "이 데스크톱에서는 아직 복사가 되지 않습니다"
 
 msgid "File copied. Paste it in a folder"
-msgstr ""
+msgstr "파일을 복사했습니다. 폴더에 붙여 넣으세요"
 
 msgid "{n} file copied. Paste it in a folder"
 msgid_plural "{n} files copied. Paste them in a folder"
-msgstr[0] ""
+msgstr[0] "파일 {n}개를 복사했습니다. 폴더에 붙여 넣으세요"
 
 msgid "Copying…"
-msgstr ""
+msgstr "복사 중…"
 
 msgid "Copied at full size, {} × {}"
-msgstr ""
+msgstr "전체 크기로 복사했습니다, {} × {}"
 
 msgid "This photo can't be read, so it wasn't copied"
-msgstr ""
+msgstr "이 사진은 읽을 수 없어 복사하지 않았습니다"
 
 msgid "Add {} to an album"
-msgstr ""
+msgstr "앨범에 추가: {}"
 
 msgid "Tag {}"
-msgstr ""
+msgstr "태그 붙이기: {}"
 
 msgid "That's a lot at once. Pick fewer than 900 to delete."
-msgstr ""
+msgstr "한 번에 너무 많습니다. 삭제하려면 900개보다 적게 고르세요."
 
 msgid "Delete {}?"
-msgstr ""
+msgstr "{} 삭제할까요?"
 
 msgid "Rename {}"
-msgstr ""
+msgstr "{} 이름 바꾸기"
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
-msgstr ""
+msgstr "서로 다른 계정에 있습니다. 계정마다 따로 옮기세요."
 
 msgid "Move {} to…"
-msgstr ""
+msgstr "{} 옮길 곳…"
 
 msgid "This PC keeps deleted files in its trash. You can undo this."
-msgstr ""
+msgstr "삭제한 파일은 이 PC의 휴지통에 남습니다. 되돌릴 수 있습니다."
 
 msgid "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this."
-msgstr ""
+msgstr "이 PC의 휴지통으로 갑니다. 이 계정은 삭제를 OneDrive로 보내지 않도록 설정되어 있어 OneDrive에는 남아 있습니다. 되돌릴 수 있습니다."
 
 msgid "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
-msgstr ""
+msgstr "모든 기기에서 삭제됩니다. OneDrive는 삭제한 파일을 휴지통에 한 달쯤 보관하고, 이 PC도 휴지통에 보관합니다. 되돌릴 수 있습니다."
 
 msgid "The moving part of this photo isn't there any more"
-msgstr ""
+msgstr "이 사진의 움직이는 부분이 이제 없습니다"
 
 msgid "That can't be saved just now. Try again in a moment."
-msgstr ""
+msgstr "지금은 저장할 수 없습니다. 잠시 뒤 다시 시도하세요."
 
 msgid "The copy isn't HDR any more; the original still is."
-msgstr ""
+msgstr "사본은 이제 HDR이 아닙니다. 원본은 그대로 HDR입니다."
 
 msgid "Private"
-msgstr ""
+msgstr "비공개"
 
 msgid "On the map"
-msgstr ""
+msgstr "지도에 있음"
 
 msgid "this person"
-msgstr ""
+msgstr "이 사람"
 
 msgid "LOOKING FOR PEOPLE AND PETS, {} PHOTO TO GO"
 msgid_plural "LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO"
-msgstr[0] ""
+msgstr[0] "사람과 반려동물을 찾는 중, 사진 {}장 남음"
 
 msgid "WAITING UNTIL THIS PC IS PLUGGED IN"
-msgstr ""
+msgstr "이 PC의 전원 연결을 기다리는 중"
 
 msgid "{} PERSON"
 msgid_plural "{} PEOPLE"
-msgstr[0] ""
+msgstr[0] "{}명"
 
 msgid "{} PET"
 msgid_plural "{} PETS"
-msgstr[0] ""
+msgstr[0] "반려동물 {}마리"
 
 msgid "Another name"
-msgstr ""
+msgstr "다른 이름"
 
 msgid "Who is this?"
-msgstr ""
+msgstr "누구인가요?"
 
 msgid "If it's someone with a name already, pick them: their photos go together."
-msgstr ""
+msgstr "이미 이름이 있는 사람이면 그 이름을 고르세요. 사진이 합쳐집니다."
 
 msgid "People is off. Every face and name is forgotten"
-msgstr ""
+msgstr "인물이 꺼졌습니다. 모든 얼굴과 이름을 잊었습니다"
 
 msgid "Some of it couldn't be removed: {}"
-msgstr ""
+msgstr "일부를 제거하지 못했습니다: {}"
 
 msgid "Added to your favourites"
-msgstr ""
+msgstr "즐겨찾기에 추가했습니다"
 
 msgid "{} added to your favourites"
-msgstr ""
+msgstr "즐겨찾기에 추가됨: {}"
 
 msgid "Not a favourite any more"
-msgstr ""
+msgstr "이제 즐겨찾기가 아닙니다"
 
 msgid "{} taken out of your favourites"
-msgstr ""
+msgstr "즐겨찾기에서 뺌: {}"
 
 msgid "Already in “{}”"
-msgstr ""
+msgstr "이미 “{}”에 있습니다"
 
 msgid "{} added to “{}”"
-msgstr ""
+msgstr "{}, “{}”에 추가됨"
 
 msgid "Deleted"
-msgstr ""
+msgstr "삭제했습니다"
 
 msgid "{} deleted"
-msgstr ""
+msgstr "{} 삭제됨"
 
 msgid "Renamed"
-msgstr ""
+msgstr "이름을 바꿨습니다"
 
 msgid "Moved"
-msgstr ""
+msgstr "옮겼습니다"
 
 msgid "Saved as {}"
-msgstr ""
+msgstr "{}(으)로 저장했습니다"
 
 msgid "Saved"
-msgstr ""
+msgstr "저장했습니다"
 
 msgid "{} moved"
-msgstr ""
+msgstr "{} 옮김"
 
 msgid ". Not all of them: {}"
-msgstr ""
+msgstr ". 전부는 아닙니다: {}"
 
 msgid "It's back as it was"
-msgstr ""
+msgstr "원래대로 돌아왔습니다"
 
 msgid "{} are back where they were"
-msgstr ""
+msgstr "원래 자리로 돌아옴: {}"
 
 msgid "{} couldn't be put back: {}"
-msgstr ""
+msgstr "{}개를 되돌리지 못했습니다: {}"
 
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
-msgstr[0] ""
+msgstr[0] "{n}년 전"
 
 msgid "ON THIS DAY"
-msgstr ""
+msgstr "이날의 추억"
 
 msgid "AROUND THIS DAY"
-msgstr ""
+msgstr "이맘때의 추억"
 
 msgid "Photos"
-msgstr ""
+msgstr "사진"
 
 msgid "Photos and videos"
-msgstr ""
+msgstr "사진과 동영상"
 
 msgid "Photos only"
-msgstr ""
+msgstr "사진만"
 
 msgid "Videos only"
-msgstr ""
+msgstr "동영상만"
 
 msgid "{} and up"
-msgstr ""
+msgstr "{} 이상"
 
 msgid "Every account and folder"
-msgstr ""
+msgstr "모든 계정과 폴더"
 
 msgid "Find duplicates…"
-msgstr ""
+msgstr "중복 찾기…"
 
 msgid "{} THIS MONTH"
-msgstr ""
+msgstr "이번 달 {}"
 
 msgid "{} FOUND"
-msgstr ""
+msgstr "{} 찾음"
 
 msgid "Where are your photos?"
-msgstr ""
+msgstr "사진이 어디에 있나요?"
 
 msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr ""
+msgstr "사진이 든 폴더를 추가하세요. 사진은 그 자리에 그대로 있고, 이 컴퓨터 밖으로 나가는 것은 없습니다."
 
 msgid "Looking for your photos…"
-msgstr ""
+msgstr "사진을 찾는 중…"
 
 msgid "They appear here as they're found."
-msgstr ""
+msgstr "찾는 대로 여기에 나타납니다."
 
 msgid "Nothing found for “{}”"
-msgstr ""
+msgstr "“{}”에 대한 결과가 없습니다"
 
 msgid "Try a place, part of a file or folder name, a month, a year or a camera."
-msgstr ""
+msgstr "장소, 파일이나 폴더 이름의 일부, 월, 연도, 카메라로 찾아보세요."
 
 msgid "Nothing matches the filter"
-msgstr ""
+msgstr "필터에 맞는 것이 없습니다"
 
 msgid "Change the filter, or press ✕ beside it."
-msgstr ""
+msgstr "필터를 바꾸거나 옆의 ✕ 를 누르세요."
 
 msgid "No favourites yet"
-msgstr ""
+msgstr "아직 즐겨찾기가 없습니다"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
-msgstr ""
+msgstr "마음에 드는 사진에서 F를 누르거나 하트를 클릭하세요. 여기에 함께 모입니다."
 
 msgid "No photos here"
-msgstr ""
+msgstr "여기에는 사진이 없습니다"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
-msgstr ""
+msgstr "이 사람의 사진은 지금 표시된 계정과 폴더에 없습니다."
 
 msgid "Nothing in the private place"
-msgstr ""
+msgstr "비공개 공간이 비어 있습니다"
 
 msgid "Right-click a photo and choose “Hide in the private place”."
-msgstr ""
+msgstr "사진을 마우스 오른쪽 버튼으로 클릭하고 “비공개 공간에 숨기기”를 고르세요."
 
 msgid "This album is empty"
-msgstr ""
+msgstr "이 앨범은 비어 있습니다"
 
 msgid "In Moments, pick photos and click “Album” in the bar that comes up."
-msgstr ""
+msgstr "‘순간’에서 사진을 고르고 나타나는 막대에서 “앨범”을 클릭하세요."
 
 msgid "No photos found"
-msgstr ""
+msgstr "사진을 찾지 못했습니다"
 
 msgid "Photos and videos in the accounts and folders you chose in Options show here."
-msgstr ""
+msgstr "옵션에서 고른 계정과 폴더의 사진과 동영상이 여기에 표시됩니다."
 
 msgid "The file isn't there any more."
-msgstr ""
+msgstr "파일이 이제 없습니다."
 
 msgid "This PC doesn't allow changing it."
-msgstr ""
+msgstr "이 PC에서는 변경이 허용되지 않습니다."
 
 msgid "The drive is full."
-msgstr ""
+msgstr "드라이브가 가득 찼습니다."
 
 msgid "The photo was changed again since then, so it was left as it is."
-msgstr ""
+msgstr "그 뒤에 사진이 또 바뀌어 그대로 두었습니다."
 
 msgid "The library doesn't have it."
-msgstr ""
+msgstr "라이브러리에 없습니다."
 
 msgid "The library doesn't have this photo yet."
-msgstr ""
+msgstr "이 사진은 아직 라이브러리에 없습니다."
 
 msgid "The original couldn't be kept."
-msgstr ""
+msgstr "원본을 보관하지 못했습니다."
 
 msgid "Photos doesn't have the original of this photo."
-msgstr ""
+msgstr "이 사진의 원본이 없습니다."
 
 msgid "not there yet"
-msgstr ""
+msgstr "아직 없음"
 
 msgid "not there"
-msgstr ""
+msgstr "없음"
 
 msgid "This photo can't be read, so it can't be edited."
-msgstr ""
+msgstr "이 사진은 읽을 수 없어 편집할 수 없습니다."
 
 msgid "The files couldn't be prepared: {}"
-msgstr ""
+msgstr "파일을 준비하지 못했습니다: {}"
 
 msgid "The files can't be used: {}"
-msgstr ""
+msgstr "파일을 쓸 수 없습니다: {}"
 
 msgid "Vivid"
-msgstr ""
+msgstr "선명하게"
 
 msgid "Warm"
-msgstr ""
+msgstr "따뜻하게"
 
 msgid "Cool"
-msgstr ""
+msgstr "차갑게"
 
 msgid "Fade"
-msgstr ""
+msgstr "바랜 느낌"
 
 msgid "Film"
-msgstr ""
+msgstr "필름"
 
 msgid "Mono"
-msgstr ""
+msgstr "모노"
 
 msgid "Noir"
-msgstr ""
+msgstr "누아르"
 
 msgid "Sepia"
-msgstr ""
+msgstr "세피아"
 
 msgid "{} filter"
-msgstr ""
+msgstr "{} 필터"
 
 msgid "{} filter {}%"
-msgstr ""
+msgstr "{} 필터 {}%"
 
 msgid "{n} drawing"
 msgid_plural "{n} drawings"
-msgstr[0] ""
+msgstr[0] "그림 {n}개"
 
 msgid "Mirrored"
-msgstr ""
+msgstr "좌우 뒤집음"
 
 msgid "Turned {}°"
-msgstr ""
+msgstr "{}° 회전"
 
 msgid "Straightened {}°"
-msgstr ""
+msgstr "수평 {}° 맞춤"
 
 msgid "Cropped"
-msgstr ""
+msgstr "잘라 냄"
 
 msgid "The face files can't be used: {}"
-msgstr ""
+msgstr "얼굴용 파일을 쓸 수 없습니다: {}"
 
 msgid "The files couldn't be saved: {}"
-msgstr ""
+msgstr "파일을 저장하지 못했습니다: {}"
 
 msgid "Photos is set to stay offline, and {} needs some files once. Turn that off in Options for a minute, then try again."
-msgstr ""
+msgstr "사진 앱이 오프라인으로 설정되어 있는데, 여기에는 파일이 한 번 필요합니다: {}. 옵션에서 잠시 끄고 다시 시도하세요."
 
 msgid "The download didn't work. Check the connection and try again."
-msgstr ""
+msgstr "내려받지 못했습니다. 연결을 확인하고 다시 시도하세요."
 
 msgid "The download stopped halfway. Try again."
-msgstr ""
+msgstr "내려받기가 중간에 멈췄습니다. 다시 시도하세요."
 
 msgid "What was downloaded isn't what it should be, so it wasn't used."
-msgstr ""
+msgstr "내려받은 것이 올바르지 않아 쓰지 않았습니다."
 
 msgid "This video can't be played yet: your system is missing mpv, a free player."
-msgstr ""
+msgstr "이 동영상은 아직 재생할 수 없습니다. 시스템에 무료 플레이어 mpv가 없습니다."
 
 msgid "The files for cats and dogs can't be used: {}"
-msgstr ""
+msgstr "고양이와 개용 파일을 쓸 수 없습니다: {}"
 
 msgid "This photo's notes can't be changed safely."
-msgstr ""
+msgstr "이 사진의 정보는 안전하게 바꿀 수 없습니다."
 
 msgid "This photo can't be read."
-msgstr ""
+msgstr "이 사진은 읽을 수 없습니다."
 
 msgid "The file isn't there. The drive it's on may not be connected."
-msgstr ""
+msgstr "파일이 없습니다. 드라이브가 연결되지 않았을 수 있습니다."
 
 msgid "This photo can't be shown yet: your system is missing the part that opens this kind."
-msgstr ""
+msgstr "이 사진은 아직 표시할 수 없습니다. 이 종류를 여는 구성 요소가 시스템에 없습니다."
 
 msgid "This photo can't be read. The file may be damaged, or not all of it is here yet."
-msgstr ""
+msgstr "이 사진은 읽을 수 없습니다. 파일이 손상됐거나 아직 다 받지 못했을 수 있습니다."
 
 msgid "it can't be read"
-msgstr ""
+msgstr "읽을 수 없음"
 
 msgid "A newer DriveDeck Photos made your albums. Update Photos to open them."
-msgstr ""
+msgstr "앨범이 더 새로운 DriveDeck Photos에서 만들어졌습니다. 열려면 사진 앱을 업데이트하세요."
 
 msgid "HEIC photos need one more thing"
-msgstr ""
+msgstr "HEIC 사진에는 한 가지가 더 필요합니다"
 
 msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr ""
+msgstr "HEIC는 iPhone이 사진을 저장하는 형식입니다. 많은 Linux 시스템이 라이선스 때문에 여는 데 필요한 구성 요소를 빼 둡니다. 무료로 추가할 수 있습니다."
 
 msgid "AVIF photos need one more thing"
-msgstr ""
+msgstr "AVIF 사진에는 한 가지가 더 필요합니다"
 
 msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr ""
+msgstr "이 사진을 여는 구성 요소가 시스템에 아직 없습니다. 무료로 추가할 수 있습니다."
 
 msgid "Videos need one more thing"
-msgstr ""
+msgstr "동영상에는 한 가지가 더 필요합니다"
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
-msgstr ""
+msgstr "사진 앱은 무료 플레이어 mpv로 동영상을 재생하는데, 시스템에 아직 없습니다."
 
 msgid "In your system's software app, install mpv. Then open Photos again."
-msgstr ""
+msgstr "시스템의 소프트웨어 앱에서 mpv를 설치하세요. 그런 다음 사진 앱을 다시 여세요."
 
 msgid "In your system's software app, install libheif and libde265. Then open Photos again."
-msgstr ""
+msgstr "시스템의 소프트웨어 앱에서 libheif와 libde265를 설치하세요. 그런 다음 사진 앱을 다시 여세요."
 
 msgid "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
-msgstr ""
+msgstr "이 줄을 복사해 터미널에 붙여 넣고 Enter를 누르세요. 그런 다음 컴퓨터를 다시 시작하세요."
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
-msgstr ""
+msgstr "이 줄을 복사해 터미널에 붙여 넣고 Enter를 누르세요. 암호를 묻습니다. 그런 다음 사진 앱을 닫고 다시 여세요."
 
 msgid "The moving part of this photo can't be played"
-msgstr ""
+msgstr "이 사진의 움직이는 부분은 재생할 수 없습니다"
 
 msgid "This video can't be played. It may be damaged."
-msgstr ""
+msgstr "이 동영상은 재생할 수 없습니다. 손상됐을 수 있습니다."
 
 msgid "This video can't be shown on this screen."
-msgstr ""
+msgstr "이 동영상은 이 화면에 표시할 수 없습니다."
 
 msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr ""
+msgstr "OneDrive 계정에 있는 것만 링크로 공유할 수 있습니다."
 
 msgid "OneDrive can't use that file's name."
-msgstr ""
+msgstr "OneDrive에서 그 파일 이름을 쓸 수 없습니다."
 
 msgid "That's the whole account. Share a folder inside it instead."
-msgstr ""
+msgstr "그것은 계정 전체입니다. 대신 안에 있는 폴더를 공유하세요."
 
 msgid "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "링크가 있는 사람은 누구나 {}의 모든 내용을 볼 수 있습니다. 나중에 추가한 것도 포함됩니다. 바꿀 수는 없습니다."
 
 msgid "Anyone who has the link can see {}. They can't change it."
-msgstr ""
+msgstr "링크가 있는 사람은 누구나 볼 수 있습니다: {}. 바꿀 수는 없습니다."
 
 msgid "People in your organization who have the link can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "링크가 있는 조직 내 사용자는 {}의 모든 내용을 볼 수 있습니다. 나중에 추가한 것도 포함됩니다. 바꿀 수는 없습니다."
 
 msgid "People in your organization who have the link can see {}. They can't change it."
-msgstr ""
+msgstr "링크가 있는 조직 내 사용자는 볼 수 있습니다: {}. 바꿀 수는 없습니다."
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see everything in {}, also what's added to it later. They can't change it."
-msgstr ""
+msgstr "링크가 있는 사람(회사나 학교 계정은 조직 내 사용자만)은 {}의 모든 내용을 볼 수 있습니다. 나중에 추가한 것도 포함됩니다. 바꿀 수는 없습니다."
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
-msgstr ""
+msgstr "링크가 있는 사람(회사나 학교 계정은 조직 내 사용자만)은 볼 수 있습니다: {}. 바꿀 수는 없습니다."
 
 msgid "Photos can hold where they were taken. That goes along."
-msgstr ""
+msgstr "사진에는 찍은 곳이 들어 있을 수 있습니다. 그것도 함께 공유됩니다."
 
 msgid "It holds the place where it was taken. That goes along."
-msgstr ""
+msgstr "찍은 곳이 들어 있습니다. 그것도 함께 공유됩니다."
 
 msgid "{n} of them holds the place where it was taken. That goes along."
 msgid_plural "{n} of them hold the place where they were taken. That goes along."
-msgstr[0] ""
+msgstr[0] "그중 {n}개에 찍은 곳이 들어 있습니다. 그것도 함께 공유됩니다."
 
 msgid "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
-msgstr ""
+msgstr "사진 앱이 오프라인으로 설정되어 있습니다. 링크에는 OneDrive가 필요합니다. 옵션에서 허용할 수 있습니다."
 
 msgid "No link for “{}”: {}"
-msgstr ""
+msgstr "“{}”의 링크 없음: {}"
 
 msgid "Anyone with it can look, not change anything."
-msgstr ""
+msgstr "링크가 있는 사람은 누구나 볼 수만 있고 바꿀 수는 없습니다."
 
 msgid "Anyone with them can look, not change anything."
-msgstr ""
+msgstr "링크가 있는 사람은 누구나 볼 수만 있고 바꿀 수는 없습니다."
 
 msgid "People in your organization with it can look, not change anything."
-msgstr ""
+msgstr "링크가 있는 조직 내 사용자는 볼 수만 있고 바꿀 수는 없습니다."
 
 msgid "People in your organization with them can look, not change anything."
-msgstr ""
+msgstr "링크가 있는 조직 내 사용자는 볼 수만 있고 바꿀 수는 없습니다."
 
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
-msgstr ""
+msgstr "링크가 있는 사람(회사나 학교의 것은 조직 내 사용자만)은 볼 수만 있고 바꿀 수는 없습니다."
 
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
-msgstr ""
+msgstr "공유는 OneDrive 웹사이트에서 멈출 수 있습니다. 그곳에서 마우스 오른쪽 버튼으로 클릭하고 ‘액세스 관리’를 고르세요."
 
 msgid "It isn't a file."
-msgstr ""
+msgstr "파일이 아닙니다."
 
 msgid "The file changed while it was being moved."
-msgstr ""
+msgstr "옮기는 동안 파일이 바뀌었습니다."
 
 msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr ""
+msgstr "OneDrive는 이름에 다음 기호를 허용하지 않습니다: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
-msgstr ""
+msgstr "이름은 공백이나 점으로 시작하거나 끝날 수 없습니다."
 
 msgid "That name is too long."
-msgstr ""
+msgstr "이름이 너무 깁니다."
 
 msgid "OneDrive keeps that name for itself."
-msgstr ""
+msgstr "그 이름은 OneDrive가 쓰고 있습니다."
 
 msgid "That isn't in the synced folder."
-msgstr ""
+msgstr "동기화된 폴더 안에 없습니다."
 
 msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr ""
+msgstr "OneDrive는 대문자와 소문자를 같게 봅니다. 다른 부분도 바꾸세요."
 
 msgid "There's already a file with that name in this folder."
-msgstr ""
+msgstr "이 폴더에 같은 이름의 파일이 이미 있습니다."
 
 msgid "The file changed meanwhile. Try again."
-msgstr ""
+msgstr "그사이 파일이 바뀌었습니다. 다시 시도하세요."
 
 msgid "This service can't do that."
-msgstr ""
+msgstr "이 서비스에서는 할 수 없습니다."
 
 msgid "Personal"
-msgstr ""
+msgstr "개인"
 
 msgid "Work or school"
-msgstr ""
+msgstr "회사 또는 학교"
 
 msgid "Pick a folder with photos in it."
-msgstr ""
+msgstr "사진이 든 폴더를 고르세요."
 
 msgid "That folder's name can't be read."
-msgstr ""
+msgstr "그 폴더의 이름을 읽을 수 없습니다."
 
 msgid "That folder is in Photos already, in {}."
-msgstr ""
+msgstr "그 폴더는 이미 {} 안에 있습니다."
 
 msgid "Photos doesn't show that folder, so there's nothing to leave out."
-msgstr ""
+msgstr "사진 앱이 그 폴더를 표시하지 않으므로 제외할 것이 없습니다."
 
 msgid "The folder {} isn't there. Is its drive connected?"
-msgstr ""
+msgstr "{} 폴더가 없습니다. 드라이브가 연결되어 있나요?"
 
 msgid "Photos is set to stay offline."
-msgstr ""
+msgstr "사진 앱이 오프라인으로 설정되어 있습니다."
 
 msgid "This copy of Photos is updated by where it came from."
-msgstr ""
+msgstr "이 사진 앱은 설치한 곳에서 업데이트됩니다."
 
 msgid "There's no newer version just now."
-msgstr ""
+msgstr "지금은 더 새로운 버전이 없습니다."
 
 msgid "It's being updated already."
-msgstr ""
+msgstr "이미 업데이트하고 있습니다."
 
 msgid "This version has no file for this PC."
-msgstr ""
+msgstr "이 버전에는 이 PC용 파일이 없습니다."
 
 msgid "It couldn't be saved: {}"
-msgstr ""
+msgstr "저장하지 못했습니다: {}"
 
 msgid "The system couldn't install it. The download page has it too."
-msgstr ""
+msgstr "시스템이 설치하지 못했습니다. 다운로드 페이지에도 있습니다."
 
 msgid "The new version doesn't start on this PC, so this one stays."
-msgstr ""
+msgstr "새 버전이 이 PC에서 시작되지 않아 지금 버전을 그대로 씁니다."
 
 msgid "January"
-msgstr ""
+msgstr "1월"
 
 msgid "February"
-msgstr ""
+msgstr "2월"
 
 msgid "March"
-msgstr ""
+msgstr "3월"
 
 msgid "April"
-msgstr ""
+msgstr "4월"
 
 msgid "May"
-msgstr ""
+msgstr "5월"
 
 msgid "June"
-msgstr ""
+msgstr "6월"
 
 msgid "July"
-msgstr ""
+msgstr "7월"
 
 msgid "August"
-msgstr ""
+msgstr "8월"
 
 msgid "September"
-msgstr ""
+msgstr "9월"
 
 msgid "October"
-msgstr ""
+msgstr "10월"
 
 msgid "November"
-msgstr ""
+msgstr "11월"
 
 msgid "December"
-msgstr ""
+msgstr "12월"
 
 msgid "Jan"
-msgstr ""
+msgstr "1월"
 
 msgid "Feb"
-msgstr ""
+msgstr "2월"
 
 msgid "Mar"
-msgstr ""
+msgstr "3월"
 
 msgid "Apr"
-msgstr ""
+msgstr "4월"
 
 msgid "May."
-msgstr ""
+msgstr "5월"
 
 msgid "Jun"
-msgstr ""
+msgstr "6월"
 
 msgid "Jul"
-msgstr ""
+msgstr "7월"
 
 msgid "Aug"
-msgstr ""
+msgstr "8월"
 
 msgid "Sep"
-msgstr ""
+msgstr "9월"
 
 msgid "Oct"
-msgstr ""
+msgstr "10월"
 
 msgid "Nov"
-msgstr ""
+msgstr "11월"
 
 msgid "Dec"
-msgstr ""
+msgstr "12월"
 
 msgid "Mon"
-msgstr ""
+msgstr "월"
 
 msgid "Tue"
-msgstr ""
+msgstr "화"
 
 msgid "Wed"
-msgstr ""
+msgstr "수"
 
 msgid "Thu"
-msgstr ""
+msgstr "목"
 
 msgid "Fri"
-msgstr ""
+msgstr "금"
 
 msgid "Sat"
-msgstr ""
+msgstr "토"
 
 msgid "Sun"
-msgstr ""
+msgstr "일"
 
 msgid "Monday"
-msgstr ""
+msgstr "월요일"
 
 msgid "Tuesday"
-msgstr ""
+msgstr "화요일"
 
 msgid "Wednesday"
-msgstr ""
+msgstr "수요일"
 
 msgid "Thursday"
-msgstr ""
+msgstr "목요일"
 
 msgid "Friday"
-msgstr ""
+msgstr "금요일"
 
 msgid "Saturday"
-msgstr ""
+msgstr "토요일"
 
 msgid "Sunday"
-msgstr ""
+msgstr "일요일"
 
 msgid "{month} {y}"
-msgstr ""
+msgstr "{y}년 {month}"
 
 msgid "{m} {y}"
-msgstr ""
+msgstr "{y}년 {m}"
 
 msgid "{d} {m}"
-msgstr ""
+msgstr "{m} {d}일"
 
 msgid "{d} {m} {y}"
-msgstr ""
+msgstr "{y}년 {m} {d}일"
 
 msgid "{weekday} {date}"
-msgstr ""
+msgstr "{date} ({weekday})"
 
 msgid "video videos (all the words someone may type to find videos)"
-msgstr ""
+msgstr "동영상 비디오 영상 영화"
 
 msgid "photo photos picture pictures (all the words someone may type to find photos)"
-msgstr ""
+msgstr "사진 그림 이미지"
 
 msgid "{} photo"
 msgid_plural "{} photos"
-msgstr[0] ""
+msgstr[0] "사진 {}장"
 
 msgid "{} video"
 msgid_plural "{} videos"
-msgstr[0] ""
+msgstr[0] "동영상 {}개"
