@@ -153,3 +153,11 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   samples from raw.pixls.us. An edit of a RAW becomes a JPEG beside it. Not done: pictures inside that are in Adobe RGB are shown as sRGB.
 - Item 11d done: "Save a copy" (Ctrl S; src/app/save_copies.rs, ui/save.slint, `How` in src/engine/save.rs): as it is, 3840, 2048 or 1280 long, JPEG (HDR kept,
   scaled too) or PNG, with or without the place, into Downloads or a folder of your choice; never over a file that's there; videos go as they are.
+- Item 11e done, pets in People: YOLOX-tiny finds cats and dogs (src/engine/pets.rs), DINOv2-small tells them apart (both Apache 2.0; People now fetches
+  148 MB). On 1,800 public photos nine in ten are found, 1 false one in 1,500 photos of people. In homes made of public dogs: one group a pet,
+  91 % of its photos, 95 % right. A pet and a person can share a name and stay two.
+- Item 12 done, better matching: `faces::usual` + data/strangers.ddp (57 KB, tools/strangers.py). Measured with the app's own code on LFW + FairFace
+  (19,000 faces): right of what's put together **47 % -> 98.8 %**, biggest mixed group 291 -> 40 (the most photos anyone has in the set), still
+  together of what's right 98.7 -> 97.6 %. Children 3-9 put with a stranger: 44-68 % -> 0-25 %; grown-ups 13-23 % -> 4-12 % (FairFace has real repeats in it,
+  so never 0), and no group is far worse off now. Small children stay the hardest; how often one child ends up in two groups couldn't be measured
+  (no public set). AuraFace (250 MB more) gave less than these 57 KB. Everyone with People on is looked at again once, by itself; names stay.

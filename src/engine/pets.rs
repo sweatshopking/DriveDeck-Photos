@@ -1,0 +1,303 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Finds cats and dogs in photos, and says how alike two are, on this computer only, like `faces`.
+//! Two models: YOLOX (Apache 2.0) finds the animals, DINOv2 (Apache 2.0) turns each into 384
+//! numbers that are close for the same one.
+
+use std::path::Path;
+
+use image::RgbImage;
+use image::imageops::{self, FilterType};
+use tract_onnx::prelude::*;
+
+use super::faces::{Face, Kind, MODELS, one_long};
+use super::fetch::File;
+
+/// The picture an animal is looked for in.
+const SIDE: usize = 416;
+/// The picture it's told by.
+const TELL: usize = 224;
+/// How sure it has to be: what's hardly seen can't be told apart either.
+const SURE: f32 = 0.5;
+/// Animals smaller than this (in pixels of the photo as it's looked at) say too little.
+const LEAST: f32 = 90.0;
+
+type Plan = SimplePlan<TypedFact, Box<dyn TypedOp>, Graph<TypedFact, Box<dyn TypedOp>>>;
+
+pub struct Finder {
+    find: Plan,
+    tell: Plan,
+}
+
+/// An animal that was found, in pixels.
+#[derive(Debug, Clone, Copy)]
+struct Found {
+    kind: Kind,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    sure: f32,
+}
+
+impl Finder {
+    pub fn open(dir: &Path) -> Result<Finder, String> {
+        let plan = |m: &File, side: usize| -> TractResult<Plan> {
+            let onnx = tract_onnx::onnx();
+            let mut said = onnx.proto_model_for_path(dir.join(m.name))?;
+            // (its map of places is made to fit the picture by a curve, which tract hasn't got: a
+            // straight line does it as well)
+            // (and what it says about sizes on the way is for any picture, not this size)
+            if let Some(g) = &mut said.graph {
+                g.value_info.clear();
+                for o in &mut g.output {
+                    o.r#type = None;
+                }
+            }
+            for n in said.graph.iter_mut().flat_map(|g| &mut g.node) {
+                if n.op_type == "Resize" {
+                    for a in n.attribute.iter_mut().filter(|a| a.name == "mode") {
+                        a.s = b"linear".to_vec();
+                    }
+                }
+            }
+            onnx.model_for_proto_model(&said)?
+                .with_input_fact(0, f32::fact([1, 3, side, side]).into())?
+                .into_optimized()?
+                .into_runnable()
+        };
+        let no = |e: TractError| format!("The files for cats and dogs can't be used: {e}");
+        Ok(Finder {
+            find: plan(&MODELS[2], SIDE).map_err(no)?,
+            tell: plan(&MODELS[3], TELL).map_err(no)?,
+        })
+    }
+
+    /// The cats and dogs of a photo (upright, `faces::LOOK` long at most).
+    pub fn pets(&self, img: &RgbImage) -> Result<Vec<Face>, String> {
+        let (w, h) = (img.width() as f32, img.height() as f32);
+        let mut out = Vec::new();
+        for f in self.find(img).map_err(|e| e.to_string())? {
+            if f.w.min(f.h) < LEAST {
+                continue;
+            }
+            let part = imageops::crop_imm(img, f.x as u32, f.y as u32, f.w as u32, f.h as u32);
+            let like = self.tell(&part.to_image()).map_err(|e| e.to_string())?;
+            out.push(Face {
+                kind: f.kind,
+                x: f.x / w,
+                y: f.y / h,
+                w: f.w / w,
+                h: f.h / h,
+                sure: f.sure,
+                like,
+            });
+        }
+        Ok(out)
+    }
+
+    fn find(&self, img: &RgbImage) -> TractResult<Vec<Found>> {
+        // (as big as fits, from the top left; the rest is grey, as it learned)
+        let k = SIDE as f32 / img.width().max(img.height()) as f32;
+        let side = |v: u32| ((v as f32 * k).round() as u32).clamp(1, SIDE as u32);
+        let small = imageops::resize(
+            img,
+            side(img.width()),
+            side(img.height()),
+            FilterType::Triangle,
+        );
+        let mut input = Tensor::zero::<f32>(&[1, 3, SIDE, SIDE])?;
+        {
+            let to = input.as_slice_mut::<f32>()?;
+            to.fill(114.0);
+            for (x, y, p) in small.enumerate_pixels() {
+                let at = y as usize * SIDE + x as usize;
+                // (blue first)
+                for c in 0..3 {
+                    to[c * SIDE * SIDE + at] = f32::from(p[2 - c]);
+                }
+            }
+        }
+        let said = self.find.run(tvec!(input.into()))?;
+        let rows = said[0].as_slice::<f32>()?;
+        Ok(one_each(read(
+            rows,
+            k,
+            (img.width() as f32, img.height() as f32),
+        )))
+    }
+
+    fn tell(&self, pet: &RgbImage) -> TractResult<Vec<f32>> {
+        const MID: [f32; 3] = [0.485, 0.456, 0.406];
+        const WIDE: [f32; 3] = [0.229, 0.224, 0.225];
+        let small = imageops::resize(pet, TELL as u32, TELL as u32, FilterType::Triangle);
+        let mut input = Tensor::zero::<f32>(&[1, 3, TELL, TELL])?;
+        {
+            let to = input.as_slice_mut::<f32>()?;
+            for (x, y, p) in small.enumerate_pixels() {
+                for c in 0..3 {
+                    to[c * TELL * TELL + y as usize * TELL + x as usize] =
+                        (f32::from(p[c]) / 255.0 - MID[c]) / WIDE[c];
+                }
+            }
+        }
+        let said = self.tell.run(tvec!(input.into()))?;
+        // (the first row is about the whole picture)
+        Ok(one_long(
+            said[0].as_slice::<f32>()?[..Kind::Dog.long()].to_vec(),
+        ))
+    }
+}
+
+/// What the model said, a row for every spot of three grids: where, how sure it's anything, and
+/// how much it's each of 80 things.
+fn read(rows: &[f32], k: f32, (w, h): (f32, f32)) -> Vec<Found> {
+    const LONG: usize = 85;
+    const CAT: usize = 5 + 15;
+    const DOG: usize = 5 + 16;
+    let mut out = Vec::new();
+    let mut at = 0;
+    for step in [8usize, 16, 32] {
+        let wide = SIDE / step;
+        let s = step as f32;
+        for i in 0..wide * wide {
+            let Some(r) = rows.get(at..at + LONG) else {
+                return out;
+            };
+            at += LONG;
+            let (kind, much) = if r[CAT] > r[DOG] {
+                (Kind::Cat, r[CAT])
+            } else {
+                (Kind::Dog, r[DOG])
+            };
+            let sure = r[4] * much;
+            // (a bear, a sheep or a cushion that's only a little like one isn't one)
+            if sure < SURE || r[5..].iter().any(|v| *v > much) {
+                continue;
+            }
+            let (cx, cy) = (
+                (r[0] + (i % wide) as f32) * s / k,
+                (r[1] + (i / wide) as f32) * s / k,
+            );
+            let (fw, fh) = (r[2].exp() * s / k, r[3].exp() * s / k);
+            let (x, y) = (
+                (cx - fw / 2.0).clamp(0.0, w - 1.0),
+                (cy - fh / 2.0).clamp(0.0, h - 1.0),
+            );
+            out.push(Found {
+                kind,
+                x,
+                y,
+                w: (cx + fw / 2.0).min(w) - x,
+                h: (cy + fh / 2.0).min(h) - y,
+                sure,
+            });
+        }
+    }
+    out
+}
+
+/// Many boxes for one animal: only the surest.
+fn one_each(mut all: Vec<Found>) -> Vec<Found> {
+    all.sort_by(|a, b| b.sure.total_cmp(&a.sure));
+    let mut out: Vec<Found> = Vec::new();
+    for f in all {
+        let same = out.iter().any(|o| {
+            let w = (f.x + f.w).min(o.x + o.w) - f.x.max(o.x);
+            let h = (f.y + f.h).min(o.y + o.h) - f.y.max(o.y);
+            let both = w.max(0.0) * h.max(0.0);
+            both / (f.w * f.h + o.w * o.h - both) > 0.45
+        });
+        if !same {
+            out.push(f);
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rows_become_boxes_in_the_photo() {
+        let mut rows = vec![0.0f32; 3549 * 85];
+        // the middle grid's spot 3, 2: a dog 64 by 32, seen twice; and a cat that's more a bear
+        let at = |n: usize| (52 * 52 + n) * 85;
+        for (n, sure) in [(2 * 26 + 3, 0.9), (2 * 26 + 4, 0.8)] {
+            let r = &mut rows[at(n)..at(n) + 85];
+            r[0] = if n == 55 { 0.5 } else { -0.5 };
+            r[1] = 0.5;
+            r[2] = 4f32.ln();
+            r[3] = 2f32.ln();
+            r[4] = 1.0;
+            r[5 + 16] = sure;
+        }
+        let r = &mut rows[at(400)..at(400) + 85];
+        (r[4], r[5 + 15], r[5 + 21]) = (1.0, 0.7, 0.8);
+        let found = one_each(read(&rows, 0.5, (1280.0, 960.0)));
+        assert_eq!(found.len(), 1);
+        let f = found[0];
+        assert_eq!((f.kind, f.sure), (Kind::Dog, 0.9));
+        // (3.5 · 16 / 0.5 = 112, less half of 128; and it stays inside the photo)
+        assert!((f.x - 48.0).abs() < 0.1 && (f.w - 128.0).abs() < 0.1);
+        assert!((f.y - 48.0).abs() < 0.1 && (f.h - 64.0).abs() < 0.1);
+    }
+
+    /// Every cat and dog in the photos listed in `DDP_LIST`, into `DDP_OUT` (as
+    /// `faces::numbers_of_a_list`): for measuring, on public photos.
+    #[test]
+    #[ignore = "needs the models and a list of photos"]
+    fn numbers_of_a_list() {
+        use std::io::Write;
+        let var = |k: &str| std::path::PathBuf::from(std::env::var_os(k).unwrap());
+        let list = std::fs::read_to_string(var("DDP_LIST")).unwrap();
+        let list: Vec<&str> = list.lines().collect();
+        let whole = std::env::var_os("DDP_WHOLE").is_some();
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let out = std::sync::Mutex::new(std::fs::File::create(var("DDP_OUT")).unwrap());
+        let f = Finder::open(&var("DDP_PETS")).unwrap();
+        let began = std::time::Instant::now();
+        std::thread::scope(|s| {
+            for _ in 0..5 {
+                s.spawn(|| {
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(p) = list.get(i) else { break };
+                        let img = image::open(p).unwrap().to_rgb8();
+                        let found = if whole {
+                            // (the photo is the animal already)
+                            let like = f.tell(&img).unwrap();
+                            vec![Face {
+                                kind: Kind::Dog,
+                                x: 0.0,
+                                y: 0.0,
+                                w: 1.0,
+                                h: 1.0,
+                                sure: 1.0,
+                                like,
+                            }]
+                        } else {
+                            f.pets(&img).unwrap()
+                        };
+                        for a in found {
+                            let at = [a.x, a.y, a.w, a.h, a.sure].map(|v| v.to_string());
+                            let like: Vec<String> = a.like.iter().map(f32::to_string).collect();
+                            let mut out = out.lock().unwrap();
+                            writeln!(
+                                out,
+                                "{i} {} {} {}",
+                                a.kind as i64,
+                                at.join(" "),
+                                like.join(" ")
+                            )
+                            .unwrap();
+                        }
+                    }
+                });
+            }
+        });
+        println!("{:?} for {}", began.elapsed(), list.len());
+    }
+}

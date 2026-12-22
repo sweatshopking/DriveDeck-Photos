@@ -19,6 +19,7 @@ pub mod metadata;
 pub mod motion;
 pub mod movie;
 pub mod mpv;
+pub mod pets;
 pub mod place_in;
 pub mod raw;
 pub mod save;

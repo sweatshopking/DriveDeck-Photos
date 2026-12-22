@@ -20,6 +20,7 @@ use image::{RgbaImage, imageops};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
 use crate::engine::edit::Edit;
+use crate::engine::faces::Kind;
 use crate::engine::save;
 use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
@@ -4427,8 +4428,8 @@ fn people_news(s: &mut State, ui: &PhotosWindow, news: News) {
         _ => -1.0,
     });
     let line = match news {
-        News::ToGo(1) => "LOOKING FOR FACES, 1 PHOTO TO GO".into(),
-        News::ToGo(n) => format!("LOOKING FOR FACES, {} PHOTOS TO GO", grouped(n)),
+        News::ToGo(1) => "LOOKING FOR PEOPLE AND PETS, 1 PHOTO TO GO".into(),
+        News::ToGo(n) => format!("LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO", grouped(n)),
         News::Waiting => "WAITING UNTIL THIS PC IS PLUGGED IN".into(),
         News::Problem(why) => {
             // (it couldn't start: it can be tried again)
@@ -4496,7 +4497,7 @@ const OFTEN: usize = 3;
 /// A face as the page shows it, asked for if it isn't there yet.
 fn face_of(s: &mut State, id: i64, wanted: &mut Vec<(i64, PathBuf)>) -> Option<Folder> {
     let p = s.people.iter().find(|p| p.id == id)?;
-    let key = people::face_key(p.face.0, p.face.2);
+    let key = p.picture();
     let n = p.items.len();
     let hidden = s.private.ids.contains(&p.face.1);
     let out = Folder {
@@ -4531,13 +4532,35 @@ fn ask_for(s: &State, wanted: Vec<(i64, PathBuf)>) {
     cv.notify_all();
 }
 
+fn people_say(n: usize) -> String {
+    if n == 1 {
+        "1 PERSON".into()
+    } else {
+        format!("{} PEOPLE", grouped(n))
+    }
+}
+
+fn pets_say(n: usize) -> String {
+    if n == 1 {
+        "1 PET".into()
+    } else {
+        format!("{} PETS", grouped(n))
+    }
+}
+
 /// The People page: those with a name first, then the others, each by how often they're seen.
 fn show_people(s: &mut State, ui: &PhotosWindow) {
     let seen = |p: &&Person| !p.name.is_empty() || p.items.len() >= OFTEN;
     let mut who: Vec<&Person> = s.people.iter().filter(seen).collect();
     let hidden = who.iter().filter(|p| p.hidden).count();
     who.retain(|p| s.hidden_too || !p.hidden);
-    who.sort_by_key(|p| (p.hidden, p.name.is_empty()));
+    who.sort_by_key(|p| (p.hidden, p.name.is_empty(), p.kind != Kind::Person));
+    let pets = who.iter().filter(|p| p.kind != Kind::Person).count();
+    let count = match (who.len() - pets, pets) {
+        (n, 0) => people_say(n),
+        (0, n) => pets_say(n),
+        (n, m) => format!("{}, {}", people_say(n), pets_say(m)),
+    };
     let ids: Vec<i64> = who.into_iter().map(|p| p.id).collect();
     let mut wanted = Vec::new();
     let list: Vec<Folder> = ids
@@ -4548,6 +4571,7 @@ fn show_people(s: &mut State, ui: &PhotosWindow) {
     let p = ui.global::<P>();
     p.set_on(s.people_on);
     p.set_hidden(hidden as i32);
+    p.set_count(count.into());
     p.set_show_hidden(s.hidden_too);
     ui.set_folders(ModelRc::new(VecModel::from(list)));
     ask_for(s, wanted);
@@ -4609,10 +4633,17 @@ fn ask_who(s: &mut State, ui: &PhotosWindow, id: i64) {
 fn offer_people(s: &State, ui: &PhotosWindow, typed: &str) {
     let t = typed.trim().to_lowercase();
     let this = s.asked_for.first();
+    // (people for a person, pets for a pet)
+    let pet = |p: &Person| p.kind != Kind::Person;
+    let is = s
+        .people
+        .iter()
+        .find(|p| Some(&p.id) == this)
+        .is_some_and(pet);
     let mut names: Vec<slint::SharedString> = s
         .people
         .iter()
-        .filter(|p| !p.name.is_empty() && Some(&p.id) != this)
+        .filter(|p| !p.name.is_empty() && Some(&p.id) != this && pet(p) == is)
         .filter(|p| p.name.to_lowercase().contains(&t))
         .map(|p| p.name.as_str().into())
         .collect();
@@ -5550,7 +5581,7 @@ fn evict(s: &mut State, view_h: f32) {
             s.people
                 .iter()
                 .filter(|p| s.faces.contains(&p.id) || s.faces_here.contains(&p.id))
-                .map(|p| people::face_key(p.face.0, p.face.2)),
+                .map(Person::picture),
         )
         .collect();
     let keep: HashSet<i64> = keep.union(&s.copies.near).copied().collect();

@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 
 use image::RgbaImage;
 
-use crate::engine::{faces, thumbs};
+use crate::engine::{faces, pets, thumbs};
 use crate::library::Library;
 use crate::library::people::ToLook;
 
@@ -23,7 +23,7 @@ pub type Place = (String, PathBuf, Vec<String>);
 /// How it's going.
 #[derive(Debug, Clone, PartialEq)]
 pub enum News {
-    /// The two files it needs are being fetched, 0 to 1.
+    /// The files it needs are being fetched, 0 to 1.
     Fetching(f32),
     /// Photos still to look at.
     ToGo(usize),
@@ -129,7 +129,7 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
         return Ok(());
     }
     tell(News::ToGo(todo.len()));
-    let finder = faces::Finder::open(&dir)?;
+    let finder = (faces::Finder::open(&dir)?, pets::Finder::open(&dir)?);
     let next = AtomicUsize::new(0);
     // (each thread holds one whole photo: a few at a time)
     let threads = std::thread::available_parallelism()
@@ -211,9 +211,9 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
     })
 }
 
-/// The faces of one photo; none where it can't be read. None: it isn't there (a drive that's not
+/// The faces and pets of one photo; none where it can't be read. None: it isn't there (a drive that's not
 /// plugged in), so it's looked at another time.
-fn look_at(finder: &faces::Finder, file: &Path) -> Option<Vec<faces::Face>> {
+fn look_at((faces, pets): &(faces::Finder, pets::Finder), file: &Path) -> Option<Vec<faces::Face>> {
     // (its own room: what's on screen never waits for this)
     static ROOM: thumbs::Room = thumbs::Room::new(50_000_000);
     let _place = ROOM.for_photo(file);
@@ -223,15 +223,21 @@ fn look_at(finder: &faces::Finder, file: &Path) -> Option<Vec<faces::Face>> {
         return None;
     }
     let small = |i: image::DynamicImage| {
-        if i.width().max(i.height()) > faces::LOOK {
-            i.thumbnail(faces::LOOK, faces::LOOK).to_rgb8()
+        if i.width().max(i.height()) > crate::engine::faces::LOOK {
+            i.thumbnail(crate::engine::faces::LOOK, crate::engine::faces::LOOK)
+                .to_rgb8()
         } else {
             i.to_rgb8()
         }
     };
     Some(
-        img.and_then(|i| finder.faces(&small(i)).ok())
-            .unwrap_or_default(),
+        img.map(|i| {
+            let i = small(i);
+            let mut all = faces.faces(&i).unwrap_or_default();
+            all.extend(pets.pets(&i).unwrap_or_default());
+            all
+        })
+        .unwrap_or_default(),
     )
 }
 
@@ -288,6 +294,11 @@ pub fn face_key(face: i64, at: [f32; 4]) -> i64 {
     let mut c = COVERS.lock().unwrap();
     c.get_or_insert_default().insert(key, at);
     key
+}
+
+/// Where to cut out a pet: it's all of the animal that was found, and its head is mostly up.
+pub fn pet_face([x, y, w, h]: [f32; 4]) -> [f32; 4] {
+    [x + w * 0.2, y + h * 0.08, w * 0.6, h * 0.6]
 }
 
 /// A face cut out of its photo, kept for the next time.

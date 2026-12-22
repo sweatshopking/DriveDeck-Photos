@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// People: everyone found in the photos, each a round picture. Off until it's turned on.
+// People: everyone found in the photos, pets too, each a round picture. Off until it's turned on.
 
 import { T, Mono, Icon, Folder, PushButton, Link } from "parts.slint";
 
 export global P {
     in property <bool> on;
     in property <string> line;             // how it's going, in a few words
+    in property <string> count;            // "4 PEOPLE, 1 PET"
     in property <float> fetched: -1;       // 0 to 1 while the files it needs come in
     in property <string> problem;
     in property <int> hidden;              // how many are left out
@@ -39,11 +40,11 @@ export component FaceTile inherits Rectangle {
 export component PeopleStart inherits VerticalLayout {
     alignment: start; spacing: 14px;
     HorizontalLayout { alignment: center; Icon { width: 56px; height: 56px; source: @image-url("icons/people.svg"); tone: T.accent; } }
-    Text { text: "Find the people in your photos"; font-size: 28px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
-    Text { text: "Photos can put pictures of the same person together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."; font-size: 15px; color: T.dim; wrap: word-wrap; horizontal-alignment: center; }
+    Text { text: "Find the people and pets in your photos"; font-size: 28px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
+    Text { text: "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."; font-size: 15px; color: T.dim; wrap: word-wrap; horizontal-alignment: center; }
     if P.fetched < 0: HorizontalLayout { alignment: center; padding-top: 8px; PushButton { text: P.problem == "" ? "Turn on" : "Try again"; main: true; clicked => { P.turn-on(); } } }
     if P.fetched >= 0: HorizontalLayout { alignment: center; padding-top: 22px;
         Rectangle { width: 260px; height: 4px; border-radius: 2px; background: #ffffff1f;
             Rectangle { x: 0; width: parent.width * P.fetched; height: 4px; border-radius: 2px; background: T.accent; animate width { duration: 200ms; } } } }
-    Text { text: P.problem != "" ? P.problem : P.fetched >= 0 ? "Getting what it needs…" : "It fetches 39 MB once, from the makers of OpenCV."; font-size: 12px; color: P.problem != "" ? T.danger : T.faint; wrap: word-wrap; horizontal-alignment: center; }
+    Text { text: P.problem != "" ? P.problem : P.fetched >= 0 ? "Getting what it needs…" : "It fetches 148 MB once. After that it never goes online."; font-size: 12px; color: P.problem != "" ? T.danger : T.faint; wrap: word-wrap; horizontal-alignment: center; }
 }

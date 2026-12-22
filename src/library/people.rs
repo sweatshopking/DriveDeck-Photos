@@ -12,14 +12,18 @@ use std::collections::{HashMap, HashSet};
 use rusqlite::{OptionalExtension, params};
 
 use super::Library;
-use crate::engine::faces::{self, Face, LONG, alike};
+use crate::engine::faces::{self, Face, Kind, LONG, alike};
 
-/// This much alike and it's the same person. (Two photos of one person are mostly 0.5 to 0.8,
-/// strangers under 0.3; a mix-up is worse than a person in two groups, which naming joins.)
-const SAME: f32 = 0.5;
-
-/// Two groups this much alike are one.
-const ONE: f32 = 0.64;
+/// This much alike, less what's usual (`faces::usual`), and it's the same one; and this much for
+/// two groups to be one. A mix-up is worse than someone in two groups, which naming joins.
+fn limits(pet: bool) -> (f32, f32) {
+    #[cfg(test)]
+    if let Ok(v) = std::env::var("DDP_LIMITS") {
+        let v: Vec<f32> = v.split(' ').map(|v| v.parse().unwrap()).collect();
+        return (v[0], v[1]);
+    }
+    if pet { (0.45, 0.5) } else { (0.38, 0.45) }
+}
 
 /// How many faces a named person is remembered by.
 const LOOKS: usize = 24;
@@ -30,6 +34,8 @@ pub struct Person {
     /// "" until it's given.
     pub name: String,
     pub hidden: bool,
+    /// A person, or the kind of pet.
+    pub kind: Kind,
     /// The library's numbers of the photos.
     pub items: HashSet<i64>,
     /// Their best face: its number, its photo, and where in it.
@@ -69,6 +75,10 @@ fn numbers(b: &[u8]) -> Vec<f32> {
 /// A group while sorting: the sum of its faces, how they are on average, and its photos.
 struct Group {
     id: i64,
+    /// (never compared with people)
+    pet: bool,
+    /// See `faces::usual`.
+    usual: f32,
     sum: Vec<f32>,
     mid: Vec<f32>,
     items: HashSet<i64>,
@@ -77,11 +87,13 @@ struct Group {
 }
 
 impl Group {
-    fn new(id: i64) -> Self {
+    fn new(id: i64, long: usize) -> Self {
         Group {
             id,
-            sum: vec![0.0; LONG],
-            mid: vec![0.0; LONG],
+            pet: long != LONG,
+            usual: 0.0,
+            sum: vec![0.0; long],
+            mid: vec![0.0; long],
             items: HashSet::new(),
             new: false,
         }
@@ -93,6 +105,19 @@ impl Group {
 
     fn settle(&mut self) {
         self.mid = faces::one_long(self.sum.clone());
+        self.usual = faces::usual(&self.mid);
+    }
+}
+
+impl Person {
+    /// The number of the picture of them, for the window (`crate::people::face_key`).
+    pub fn picture(&self) -> i64 {
+        let at = if self.kind == Kind::Person {
+            self.face.2
+        } else {
+            crate::people::pet_face(self.face.2)
+        };
+        crate::people::face_key(self.face.0, at)
     }
 }
 
@@ -134,8 +159,8 @@ impl Library {
             .execute("DELETE FROM main.faces WHERE item = ?1", [t.item])?;
         for f in found {
             self.db.execute(
-                "INSERT INTO main.faces (item, x, y, w, h, sure, like) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                params![t.item, f.x, f.y, f.w, f.h, f.sure, bytes(&f.like)],
+                "INSERT INTO main.faces (item, x, y, w, h, sure, like, kind) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                params![t.item, f.x, f.y, f.w, f.h, f.sure, bytes(&f.like), f.kind as i64],
             )?;
         }
         self.db.execute(
@@ -174,14 +199,14 @@ impl Library {
         }
         let mut groups: Vec<Group> = Vec::new();
         let mut at: HashMap<i64, usize> = HashMap::new();
-        let mut group = |id: i64, groups: &mut Vec<Group>| {
+        let mut group = |id: i64, long: usize, groups: &mut Vec<Group>| {
             *at.entry(id).or_insert_with(|| {
-                groups.push(Group::new(id));
+                groups.push(Group::new(id, long));
                 groups.len() - 1
             })
         };
         // (the people named come first, also ones with no photo here just now)
-        let mut not: HashMap<i64, Vec<Vec<f32>>> = HashMap::new();
+        let mut not: HashMap<i64, Vec<(f32, Vec<f32>)>> = HashMap::new();
         for row in self
             .db
             .prepare(
@@ -198,40 +223,45 @@ impl Library {
         {
             let (person, like, them) = row?;
             if them {
-                let g = group(person, &mut groups);
+                let g = group(person, like.len(), &mut groups);
                 groups[g].add(&like);
             } else {
-                not.entry(person).or_default().push(like);
+                not.entry(person)
+                    .or_default()
+                    .push((faces::usual(&like), like));
             }
         }
         for (_, item, g, like) in &all {
             if let Some(g) = g {
-                let g = group(*g, &mut groups);
+                let g = group(*g, like.len(), &mut groups);
                 groups[g].add(like);
                 groups[g].items.insert(*item);
             }
         }
         groups.iter_mut().for_each(Group::settle);
         // (someone said this isn't them: nor is a face more like that one than like them)
-        let barred = |g: &Group, like: &[f32], fits: f32| {
+        let barred = |g: &Group, like: &[f32], usual: f32, fits: f32| {
+            let least = fits.max(limits(g.pet).0);
             not.get(&g.id)
-                .is_some_and(|n| n.iter().any(|x| alike(x, like) > fits.max(SAME)))
+                .is_some_and(|n| n.iter().any(|(u, x)| alike(x, like) - u - usual > least))
         };
         let mut put = self
             .db
             .prepare("UPDATE main.faces SET grp = ?2 WHERE id = ?1")?;
         for (id, item, _, like) in all.iter().filter(|f| f.2.is_none()) {
+            let (usual, pet) = (faces::usual(like), like.len() != LONG);
+            let same = limits(pet).0;
             // (nobody is in a photo twice)
             let best = groups
                 .iter()
                 .enumerate()
-                .filter(|(_, g)| !g.items.contains(item))
-                .map(|(i, g)| (i, alike(&g.mid, like)))
-                .filter(|(i, fits)| *fits > SAME && !barred(&groups[*i], like, *fits))
+                .filter(|(_, g)| g.pet == pet && !g.items.contains(item))
+                .map(|(i, g)| (i, alike(&g.mid, like) - g.usual - usual))
+                .filter(|(i, fits)| *fits > same && !barred(&groups[*i], like, usual, *fits))
                 .max_by(|a, b| a.1.total_cmp(&b.1));
             let i = best.map_or_else(
                 || {
-                    groups.push(Group::new(-id));
+                    groups.push(Group::new(-id, like.len()));
                     groups.len() - 1
                 },
                 |b| b.0,
@@ -257,16 +287,20 @@ impl Library {
             while i < groups.len() {
                 let mut k = i + 1;
                 while k < groups.len() {
-                    if groups[k].id > 0 || !(groups[i].new || groups[k].new) {
+                    if groups[k].id > 0
+                        || groups[i].pet != groups[k].pet
+                        || !(groups[i].new || groups[k].new)
+                    {
                         k += 1;
                         continue;
                     }
-                    let fits = alike(&groups[i].mid, &groups[k].mid);
+                    let fits =
+                        alike(&groups[i].mid, &groups[k].mid) - groups[i].usual - groups[k].usual;
                     // (two people that were both named stay two; so do two often seen together)
                     let both = groups[i].items.intersection(&groups[k].items).count();
-                    if fits > ONE
+                    if fits > limits(groups[i].pet).1
                         && both * 20 <= groups[k].items.len()
-                        && !barred(&groups[i], &groups[k].mid, fits)
+                        && !barred(&groups[i], &groups[k].mid, groups[k].usual, fits)
                     {
                         let g = groups.swap_remove(k);
                         join.execute([g.id, groups[i].id])?;
@@ -301,7 +335,7 @@ impl Library {
         let mut at: HashMap<i64, usize> = HashMap::new();
         let mut rows = self.db.prepare(
             // (the best face: big and sure, but one of many small ones isn't)
-            "SELECT f.grp, f.id, f.item, f.x, f.y, f.w, f.h FROM main.faces f
+            "SELECT f.grp, f.id, f.item, f.x, f.y, f.w, f.h, f.kind FROM main.faces f
              JOIN main.items i ON i.id = f.item
              WHERE f.grp IS NOT NULL ORDER BY f.sure * MIN(f.h, 0.4) DESC",
         )?;
@@ -319,6 +353,7 @@ impl Library {
                 let (name, hidden) = named.get(&id).cloned().unwrap_or_default();
                 out[i].name = name;
                 out[i].hidden = hidden > 0;
+                out[i].kind = Kind::of(r.get(7)?);
                 out[i].face = (
                     r.get(1)?,
                     r.get(2)?,
@@ -369,18 +404,38 @@ impl Library {
         Ok(added)
     }
 
+    /// Whether a group is a pet (what those are like is said in more numbers).
+    fn is_pet(&self, group: i64) -> rusqlite::Result<bool> {
+        let long: Option<i64> = self
+            .db
+            .query_row(
+                "SELECT length(like) FROM main.faces WHERE grp = ?1
+                 UNION ALL SELECT length(like) FROM yours.looks WHERE person = ?1 LIMIT 1",
+                [group],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(long.is_some_and(|l| l != LONG as i64 * 4))
+    }
+
     /// Gives a group a name. With the name of someone there already, they're the same person: their
     /// photos go together. Says who it is now.
     pub fn name_person(&self, group: i64, name: &str) -> rusqlite::Result<(i64, Before)> {
         self.batch(|_| {
-            let other: Option<i64> = self
+            let pet = self.is_pet(group)?;
+            // (a dog called like someone is still a dog)
+            let mut other = None;
+            for (id, n) in self
                 .db
                 .prepare("SELECT id, name FROM yours.people WHERE hidden < 2 AND id <> ?1")?
                 .query_map([group], |r| Ok((r.get(0)?, r.get::<_, String>(1)?)))?
                 .collect::<rusqlite::Result<Vec<(i64, String)>>>()?
-                .into_iter()
-                .find(|p| p.1.to_lowercase() == name.to_lowercase())
-                .map(|p| p.0);
+            {
+                if n.to_lowercase() == name.to_lowercase() && self.is_pet(id)? == pet {
+                    other = Some(id);
+                    break;
+                }
+            }
             let mut before = Before {
                 person: self.person(group)?,
                 ..Before::default()
@@ -530,6 +585,7 @@ mod tests {
         like[who] = 1.0;
         like[40 + (who * 7 + n) % 80] = 0.6;
         Face {
+            kind: Kind::Person,
             x: 0.2,
             y: 0.2,
             w: 0.2,
@@ -587,7 +643,7 @@ mod tests {
                 let like = who[n % 3000].iter().map(|v| v + rnd() * 0.5).collect();
                 let t = ToLook { item: n as i64, account: "a".into(), path: format!("{n}"), modified: 1 };
                 l.db.execute("INSERT INTO items (id, account, path, video, size, modified, meta_version) VALUES (?1,'a',?2,0,1,1,1)", params![n as i64, t.path])?;
-                l.put_faces(&t, &[Face { x: 0.1, y: 0.1, w: 0.2, h: 0.2, sure: 0.9, like: faces::one_long(like) }])?;
+                l.put_faces(&t, &[Face { kind: Kind::Person, x: 0.1, y: 0.1, w: 0.2, h: 0.2, sure: 0.9, like: faces::one_long(like) }])?;
             }
             Ok(())
         }).unwrap();
@@ -608,6 +664,37 @@ mod tests {
             t.elapsed(),
             lib.people().unwrap().len()
         );
+    }
+
+    /// The app's own grouping of known faces: `DDP_TRUTH` has a line for each ("0" or "1" for a
+    /// pet, then its numbers), `DDP_OUT` gets the group of each. See `tools/strangers.py`.
+    #[test]
+    #[ignore = "needs a list of faces"]
+    fn groups_of_a_list() {
+        let read = std::fs::read_to_string(std::env::var("DDP_TRUTH").unwrap()).unwrap();
+        let lib = Library::in_memory().unwrap();
+        lib.batch(|l| {
+            for (n, line) in read.lines().enumerate() {
+                let mut v = line.split(' ').map(|v| v.parse::<f32>().unwrap());
+                let kind = if v.next() == Some(1.0) { Kind::Dog } else { Kind::Person };
+                let t = ToLook { item: n as i64, account: "a".into(), path: format!("{n}"), modified: 1 };
+                l.db.execute("INSERT INTO items (id, account, path, video, size, modified, meta_version) VALUES (?1,'a',?2,0,1,1,1)", params![n as i64, t.path])?;
+                l.put_faces(&t, &[Face { kind, x: 0.1, y: 0.1, w: 0.2, h: 0.2, sure: 0.9, like: v.collect() }])?;
+            }
+            Ok(())
+        }).unwrap();
+        let t = std::time::Instant::now();
+        lib.sort_faces().unwrap();
+        println!("sorted in {:?}", t.elapsed());
+        let mut out = String::new();
+        let mut q = lib
+            .db
+            .prepare("SELECT grp FROM faces ORDER BY item")
+            .unwrap();
+        for g in q.query_map([], |r| r.get::<_, i64>(0)).unwrap() {
+            out += &format!("{}\n", g.unwrap());
+        }
+        std::fs::write(std::env::var("DDP_OUT").unwrap(), out).unwrap();
     }
 
     #[test]
@@ -643,6 +730,55 @@ mod tests {
         lib.people_back(&first).unwrap();
         lib.sort_faces().unwrap();
         assert_eq!(sizes(&lib)[0], (none, 5));
+    }
+
+    #[test]
+    fn a_pet_is_never_a_person() {
+        let lib = library(&[&[1], &[1], &[1]]);
+        let pet = |n: usize| {
+            let mut like = vec![0.0; Kind::Dog.long()];
+            (like[1], like[200 + n]) = (1.0, 0.4);
+            // (a dog that's taken for a cat now and then is still the same one)
+            let kind = if n == 2 { Kind::Cat } else { Kind::Dog };
+            Face {
+                kind,
+                like: faces::one_long(like),
+                ..face(1, n)
+            }
+        };
+        for n in 0..3 {
+            lib.db
+                .execute(
+                    "INSERT INTO items (account, path, size, modified) VALUES ('a', ?1, 1, 1)",
+                    [format!("dog{n}.jpg")],
+                )
+                .unwrap();
+            let t = lib.to_look(1).unwrap().remove(0);
+            // (both in the same photo: a face and a dog)
+            lib.put_faces(&t, &[face(1, 20 + n), pet(n)]).unwrap();
+        }
+        lib.sort_faces().unwrap();
+        let who = lib.people().unwrap();
+        assert_eq!(
+            who.iter().map(|p| p.items.len()).collect::<Vec<_>>(),
+            [6, 3]
+        );
+        assert_eq!(who[0].kind, Kind::Person);
+        assert_ne!(who[1].kind, Kind::Person);
+
+        // two called Max: he and the dog stay two, also when it's all found again
+        let (he, _) = lib.name_person(who[0].id, "Max").unwrap();
+        let (dog, _) = lib.name_person(who[1].id, "max").unwrap();
+        assert_ne!(he, dog);
+        lib.db.execute("UPDATE faces SET grp = NULL", []).unwrap();
+        lib.sort_faces().unwrap();
+        let now = lib.people().unwrap();
+        assert_eq!(
+            now.iter()
+                .map(|p| (p.id, p.items.len()))
+                .collect::<Vec<_>>(),
+            [(he, 6), (dog, 3)]
+        );
     }
 
     #[test]

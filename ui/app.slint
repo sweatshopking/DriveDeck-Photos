@@ -505,7 +505,7 @@ export component PhotosWindow inherits Window {
         Text { text: "Nothing here"; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: "Photos and videos you delete wait here until your PC empties its trash. You can put them back."; font-size: 14px; color: T.dim; horizontal-alignment: center; } }
     if root.view == 3 && P.on: HorizontalLayout { x: 42px; y: 76px; height: 24px; spacing: 18px; alignment: start;
-        VerticalLayout { alignment: center; Mono { text: P.line != "" ? P.line : root.folders.length == 1 ? "1 PERSON" : root.folders.length + " PEOPLE"; } }
+        VerticalLayout { alignment: center; Mono { text: P.line != "" ? P.line : P.count; } }
         if P.hidden > 0: Link { text: P.show-hidden ? "Don't show the " + P.hidden + " left out" : "Show the " + P.hidden + " left out"; clicked => { P.show-them(!P.show-hidden); } }
         Link { text: "Turn off"; clicked => { P.ask-off(); } } }
     if root.view == 3 && P.on && root.folders.length == 0: VerticalLayout { opacity: root.page-shows; x: root.page-x; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
@@ -925,8 +925,8 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: "Maps and places"; about: root.offline ? "The built-in map and town names work offline. These two wait until Photos may go online." : "The built-in map and town names never go online. These two do."; }
                     OptionLine { name: "Show streets on the map"; detail: "OpenStreetMap then sees roughly where each photo you open was taken"; on: root.maps; used => { root.toggle-maps(); } }
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
-                    OptionHead { title: "People"; about: "Faces are found on this PC only. Turning it off forgets them all."; }
-                    OptionLine { name: "Find the people in your photos"; detail: "Fetches 39 MB once, then never goes online"; on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
+                    OptionHead { title: "People"; about: "People, cats and dogs are found on this PC only. Turning it off forgets them all."; }
+                    OptionLine { name: "Find the people and pets in your photos"; detail: P.on ? "On" : "Fetches 148 MB once, then never goes online"; on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
                     OptionHead { title: "Search"; about: "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."; }
                     OptionLine { name: "Find photos by what's in them"; detail: F.line != "" ? F.line : F.on ? "On. Turning it off frees 755 MB" : "Fetches 755 MB once, then never goes online"; on: F.on; used => { F.turn(); } }
                     OptionHead { title: "Tidy up"; }

@@ -148,6 +148,12 @@ CREATE TABLE seen (
 -- the words a photo's notes sort it under, one a line
 ALTER TABLE items ADD COLUMN tags TEXT;
 CREATE INDEX items_marked ON items(id) WHERE stars IS NOT NULL OR tags IS NOT NULL;
+", "
+-- pets too, and people told apart better: all looked at again, so that old mix-ups don't stay
+-- (the names, and what those named look like, are in yours)
+DELETE FROM faces;
+DELETE FROM faced;
+ALTER TABLE faces ADD COLUMN kind INTEGER NOT NULL DEFAULT 0;
 "];
 
 /// What a spot is called, as kept.

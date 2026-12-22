@@ -13,10 +13,37 @@ use tract_onnx::prelude::*;
 use super::fetch::{self, File};
 
 /// Raised when faces have to be looked for again (another model, or a better way).
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 /// How many numbers a face is.
 pub const LONG: usize = 128;
+
+/// Whose face: a person's, or a pet's (all of the animal then: see `pets`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum Kind {
+    #[default]
+    Person = 0,
+    Cat = 1,
+    Dog = 2,
+}
+
+impl Kind {
+    pub fn of(n: i64) -> Kind {
+        match n {
+            1 => Kind::Cat,
+            2 => Kind::Dog,
+            _ => Kind::Person,
+        }
+    }
+
+    /// How many numbers say what one is like.
+    pub fn long(self) -> usize {
+        match self {
+            Kind::Person => LONG,
+            Kind::Cat | Kind::Dog => 384,
+        }
+    }
+}
 
 /// The picture a face is looked for in.
 const SIDE: usize = 640;
@@ -27,7 +54,8 @@ const LEAST: f32 = 36.0;
 /// The size a photo is looked at.
 pub const LOOK: u32 = 1600;
 
-const MODELS: [File; 2] = [
+/// The two for faces, and the two for `pets`.
+pub(super) const MODELS: [File; 4] = [
     File {
         name: "face_detection_yunet_2023mar.onnx",
         link: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
@@ -39,6 +67,18 @@ const MODELS: [File; 2] = [
         link: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
         sum: "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
         size: 38_696_353,
+    },
+    File {
+        name: "yolox_tiny.onnx",
+        link: "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx",
+        sum: "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7",
+        size: 20_219_662,
+    },
+    File {
+        name: "dinov2_small.onnx",
+        link: "https://huggingface.co/onnx-community/dinov2-small/resolve/main/onnx/model.onnx",
+        sum: "f22797eabf810a75e41de68d378541ebea372122b25c4ce3ef25ff618250c20a",
+        size: 88_532_934,
     },
 ];
 
@@ -56,6 +96,7 @@ pub fn fetch(dir: &Path, far: &mut dyn FnMut(f32) -> bool) -> Result<(), String>
 /// A face in a photo: where, in parts of its width and height, and its numbers.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Face {
+    pub kind: Kind,
     pub x: f32,
     pub y: f32,
     pub w: f32,
@@ -111,6 +152,7 @@ impl Finder {
                 .tell(&upright(img, &f.points))
                 .map_err(|e| e.to_string())?;
             out.push(Face {
+                kind: Kind::Person,
                 x: (f.x / w).clamp(0.0, 1.0),
                 y: (f.y / h).clamp(0.0, 1.0),
                 w: (f.w / w).min(1.0),
@@ -198,6 +240,35 @@ pub fn one_long(mut v: Vec<f32>) -> Vec<f32> {
 /// 1 the same, about 0 strangers.
 pub fn alike(a: &[f32], b: &[f32]) -> f32 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
+}
+
+/// How much one looks like just anybody, to be taken off how alike two are (`usual` of both).
+///
+/// Models know grown-ups from some parts of the world best. To them, small children are all much
+/// alike, and so are people of some groups and cats. So each is compared with 256 kinds of
+/// strangers (64 for pets): who's close to several of those has to be more alike to someone to
+/// be them. The kinds are averages over groups of public photos, FairFace (CC BY 4.0) and COCO;
+/// nobody's own face is in them. Made and measured with `tools/strangers.py`.
+pub fn usual(like: &[f32]) -> f32 {
+    static KINDS: std::sync::LazyLock<[Vec<f32>; 2]> = std::sync::LazyLock::new(|| {
+        let all = include_bytes!("../../data/strangers.ddp");
+        let (people, pets) = all.split_at(256 * LONG);
+        let row = |r: &[u8]| one_long(r.iter().map(|b| f32::from(*b as i8)).collect());
+        [
+            people.chunks(LONG).flat_map(row).collect(),
+            pets.chunks(Kind::Cat.long()).flat_map(row).collect(),
+        ]
+    });
+    let kinds = &KINDS[usize::from(like.len() != LONG)];
+    let mut most = [-1.0f32; 4];
+    for k in kinds.chunks(like.len()) {
+        let v = alike(k, like);
+        if v > most[0] {
+            most[0] = v;
+            most.sort_by(f32::total_cmp);
+        }
+    }
+    most.iter().sum::<f32>() / 4.0 / 4.0
 }
 
 /// Many boxes for one face: only the surest.
@@ -303,7 +374,23 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "downloads 39 MB"]
+    fn like_everybody_counts_for_less() {
+        let all = include_bytes!("../../data/strangers.ddp");
+        assert_eq!(all.len(), 256 * LONG + 64 * Kind::Cat.long());
+        let row = |r: &[u8]| one_long(r.iter().map(|b| f32::from(*b as i8)).collect::<Vec<f32>>());
+        // a kind of stranger is very usual; what's like nobody isn't
+        for r in [&all[..LONG], &all[256 * LONG..][..384]] {
+            let one = row(r);
+            let odd: Vec<f32> = (0..one.len())
+                .map(|i| if i == 5 { 1.0 } else { 0.0 })
+                .collect();
+            assert!(usual(&one) > 0.12 && usual(&one) <= 0.25, "{}", usual(&one));
+            assert!(usual(&odd) < 0.1, "{}", usual(&odd));
+        }
+    }
+
+    #[test]
+    #[ignore = "downloads 148 MB"]
     fn the_models_can_be_fetched() {
         let d = tempfile::tempdir().unwrap();
         let mut last = 0.0;
@@ -314,6 +401,7 @@ mod tests {
         .unwrap();
         assert!(ready(d.path()) && last > 0.99);
         Finder::open(d.path()).unwrap();
+        crate::engine::pets::Finder::open(d.path()).unwrap();
     }
 
     /// The numbers of every face in the photos listed in `DDP_LIST` (a line each), into `DDP_OUT`:
@@ -331,7 +419,7 @@ mod tests {
             std::sync::Mutex::new(std::fs::File::create(var("DDP_OUT")).unwrap()),
         );
         std::thread::scope(|s| {
-            for _ in 0..8 {
+            for _ in 0..5 {
                 s.spawn(|| {
                     let f = Finder::open(&var("DDP_FACES")).unwrap();
                     loop {
