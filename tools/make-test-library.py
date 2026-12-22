@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Makes the made-up library that every check of the window uses: landscapes drawn by this script,
+with invented dates, camera and places. It reads no photos at all, and must stay that way."""
+import colorsys, json, math, pathlib, random, shutil, sys
+from datetime import datetime, timedelta
+from PIL import Image, ImageDraw, ImageFilter
+
+COUNT = 36
+out = pathlib.Path(__file__).resolve().parent.parent / ".testlib"
+if out.exists():
+    if not (out / "MADE-UP-LIBRARY").is_file():
+        sys.exit(f"{out} exists but isn't the test library: left alone.")
+    shutil.rmtree(out)
+home = out / "home"
+cfg, cache = home / ".config", home / ".cache"
+for d in (cfg / "drivedeck", cache, home / ".local/share", out / "shots"):
+    d.mkdir(parents=True)
+(out / "MADE-UP-LIBRARY").write_text("Drawn by tools/make-test-library.py. No real photos.\n")
+
+rnd = random.Random(7)
+PLACES = [(-43.89, 170.51), (-44.67, 167.93), (-39.29, 175.56), (-40.90, 172.97)]
+FOLDERS = ["Pictures/South Island", "Pictures/Camera Roll", "Pictures/Camera Roll/Lakes", "Trips/North"]
+accounts = {}
+for conf, folder, name in (("onedrive", "OneDrive", None), ("onedrive-work", "OneDrive Work", "Work")):
+    c = cfg / conf
+    c.mkdir()
+    (home / folder).mkdir()
+    (c / "config").write_text(f'sync_dir = "/ddp-test/home/{folder}"\n')
+    accounts[f"/ddp-test/home/.config/{conf}"] = {"name": name} if name else {}
+(cfg / "drivedeck/settings.json").write_text(json.dumps({"accounts": accounts}))
+
+def landscape(r):
+    """Sky, sun, ridges fading into haze and sometimes a lake."""
+    w, h = r.choice([(1500, 1000), (1500, 1000), (1000, 1500), (1600, 900), (2000, 800)])
+    hue, warm = r.random(), r.random()
+    def col(hu, sa, va):
+        return tuple(int(c * 255) for c in colorsys.hsv_to_rgb(hu % 1, sa, va))
+    top, low = col(0.55 + 0.12 * hue, 0.65, 0.35 + 0.5 * warm), col(0.04 + 0.1 * hue, 0.45, 0.95)
+    img = Image.new("RGB", (w, h))
+    dr = ImageDraw.Draw(img)
+    for y in range(h):
+        f = min(1, y / (h * 0.65))
+        dr.line((0, y, w, y), fill=tuple(int(a + (b - a) * f) for a, b in zip(top, low)))
+    sx, sy, sr = r.uniform(0.15, 0.85) * w, r.uniform(0.15, 0.45) * h, h * 0.035
+    glow = Image.new("L", (w, h))
+    ImageDraw.Draw(glow).ellipse((sx - sr * 4, sy - sr * 4, sx + sr * 4, sy + sr * 4), fill=150)
+    img.paste((255, 236, 200), mask=glow.filter(ImageFilter.GaussianBlur(sr * 2)))
+    dr.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill=(255, 246, 225))
+    land = 0.28 + 0.3 * r.random()
+    for k in range(5):
+        base, amp = h * (0.42 + 0.11 * k), h * (0.15 - 0.02 * k)
+        ph = [r.uniform(0, 6.3) for _ in range(5)]
+        pts = [(x, base - amp * sum(math.sin(x / w * (2.3 ** j) * 4 + ph[j]) / 1.7 ** j for j in range(5)) / 2)
+               for x in range(0, w + 8, 8)]
+        dr.polygon(pts + [(w, h), (0, h)], fill=col(land + 0.25 * (4 - k) / 4, 0.25 + 0.1 * k, 0.72 - 0.13 * k))
+    if r.random() < 0.5:
+        y0 = int(h * 0.8)
+        lake = img.crop((0, y0 - (h - y0), w, y0)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        img.paste(Image.blend(lake.filter(ImageFilter.GaussianBlur(5)), Image.new("RGB", lake.size, top), 0.35), (0, y0))
+    return img
+
+def dms(v):
+    v = abs(v); d = int(v); m = int((v - d) * 60)
+    return (float(d), float(m), round(((v - d) * 60 - m) * 60, 2))
+
+when = datetime(2026, 12, 14, 17, 20)
+for i in range(COUNT):
+    img = landscape(rnd)
+    ex = Image.Exif()
+    ex[0x010F], ex[0x0110] = "Testcam", "Testcam One"
+    sub = ex.get_ifd(0x8769)
+    sub[0x9003] = when.strftime("%Y:%m:%d %H:%M:%S")
+    sub[0x829A], sub[0x829D] = 1 / rnd.choice([60, 125, 250, 500]), rnd.choice([1.8, 2.8, 5.6])
+    sub[0x8827], sub[0x920A] = rnd.choice([50, 100, 400]), 24.0
+    if i % 3 != 2:
+        lat, lon = PLACES[i % len(PLACES)]
+        g = ex.get_ifd(0x8825)
+        g[1], g[2], g[3], g[4] = "S", dms(lat), "E", dms(lon)
+    d = home / ("OneDrive Work/Site visits" if i % 9 == 8 else f"OneDrive/{FOLDERS[i % 4]}")
+    d.mkdir(parents=True, exist_ok=True)
+    img.save(d / f"sample-{i + 1:02}.jpg", quality=90, exif=ex)
+    when -= timedelta(days=rnd.choice([0, 0, 1, 3, 17, 40]), hours=rnd.randint(1, 5))
+
+# drawn map tiles, so the map can be checked with no network
+for lat, lon in PLACES:
+    n = 2 ** 14
+    x = int((lon + 180) / 360 * n)
+    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+    for tx in range(x - 2, x + 3):
+        for ty in range(y - 2, y + 3):
+            t = Image.new("RGB", (256, 256), (242, 239, 233))
+            dr = ImageDraw.Draw(t)
+            dr.line((0, 128, 256, 128), fill=(250, 200, 120), width=8)
+            dr.line((128, 0, 128, 256), fill=(255, 255, 255), width=6)
+            f = cache / f"drivedeck-photos/tiles/14/{tx}/{ty}.png"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            t.save(f)
+print(f"Made-up library: {COUNT} pictures in {out}")

@@ -1,0 +1,26 @@
+#!/bin/sh
+# A picture of the window with the MADE-UP library, for checks:  tools/shot.sh name [DDP_SHOT_OPEN=3 ...]
+# It runs in a sandbox with no home folder, no network and no desktop session, so real photos
+# can't be in it. Make the library first: tools/make-test-library.py
+set -eu
+cd "$(dirname "$0")/.."
+name=$1; shift
+case $name in *[!a-z0-9-]*|'') echo "Name: small letters, digits and - only" >&2; exit 2;; esac
+[ -f .testlib/MADE-UP-LIBRARY ] || { echo "No made-up library yet: run tools/make-test-library.py" >&2; exit 1; }
+for v in "$@"; do case $v in DDP_SHOT_AFTER=*|DDP_SHOT_TAB=*|DDP_SHOT_FOLDER=*|DDP_SHOT_OPEN=*|DDP_GLASS=*) ;; *) echo "Not allowed: $v" >&2; exit 2;; esac; done
+cargo build -q --features shots --target-dir target/shots
+rm -f ".testlib/shots/$name.png"
+T=/ddp-test
+timeout 90 bwrap --unshare-all --die-with-parent --new-session --clearenv \
+  --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin --symlink usr/bin /sbin \
+  --ro-bind /etc/fonts /etc/fonts --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
+  --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --perms 0700 --dir /run/user \
+  --bind .testlib $T --ro-bind target/shots/debug/drivedeck-photos /app/drivedeck-photos \
+  --setenv PATH /usr/bin --setenv HOME $T/home --setenv LANG C.UTF-8 --setenv TZ Pacific/Auckland \
+  --setenv XDG_CONFIG_HOME $T/home/.config --setenv XDG_DATA_HOME $T/home/.local/share \
+  --setenv XDG_CACHE_HOME $T/home/.cache --setenv XDG_RUNTIME_DIR /run/user \
+  --setenv KWIN_COMPOSE Q --setenv SLINT_BACKEND winit-software --setenv DDP_SHOT "$T/shots/$name.png" \
+  -- /usr/bin/env "$@" dbus-run-session -- kwin_wayland --virtual --no-lockscreen --width 1600 --height 1000 \
+     --socket ddp-shot --exit-with-session /app/drivedeck-photos >.testlib/shots/log.txt 2>&1 || true
+[ -f ".testlib/shots/$name.png" ] || { echo "No picture. The end of the log:" >&2; tail -20 .testlib/shots/log.txt >&2; exit 1; }
+echo "$PWD/.testlib/shots/$name.png"

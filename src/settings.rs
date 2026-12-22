@@ -10,6 +10,9 @@ use std::path::PathBuf;
 pub struct Settings {
     /// The library's background is glass (the photos' light, blurred) instead of dark.
     pub glass_library: bool,
+    /// Show maps in the viewer. Off until asked for: fetching one tells OpenStreetMap's server
+    /// roughly where the photo was taken.
+    pub maps: bool,
 }
 
 fn file() -> PathBuf {
@@ -32,6 +35,7 @@ fn from_json(text: &str) -> Settings {
             .get("glass_library")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
     }
 }
 
@@ -46,6 +50,7 @@ pub fn save(s: &Settings) {
         v = json!({});
     }
     v["glass_library"] = json!(s.glass_library);
+    v["maps"] = json!(s.maps);
     if let Some(dir) = f.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -64,6 +69,11 @@ mod tests {
     #[test]
     fn reads_what_it_knows_and_survives_junk() {
         assert!(from_json(r#"{"glass_library": true, "later": 1}"#).glass_library);
+        assert!(
+            !from_json(r#"{"glass_library": true}"#).maps,
+            "off until asked for"
+        );
+        assert!(from_json(r#"{"maps": true}"#).maps);
         assert_eq!(from_json("not json"), Settings::default());
         assert_eq!(
             from_json(r#"{"glass_library": "yes"}"#),

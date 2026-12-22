@@ -32,6 +32,10 @@ serde_json = "1.0.154"
 walkdir = "2.5"
 slint = { version = "1.18.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
 
+[features]
+# pictures of the window for checks (tools/shot.sh only; never in a release)
+shots = []
+
 [build-dependencies]
 slint-build = "1.18.1"
 

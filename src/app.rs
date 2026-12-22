@@ -72,6 +72,9 @@ struct State {
     /// The library's glass background is on (kept in the settings file).
     glass: bool,
     view_gen: u64,
+    /// Maps are on (off until asked for), and where the viewed photo was taken.
+    maps: bool,
+    place: Option<(f64, f64)>,
 }
 
 thread_local! {
@@ -135,8 +138,15 @@ fn counted(photos: u64, videos: u64) -> String {
 }
 
 pub fn run() -> Result<(), slint::PlatformError> {
-    let ui = PhotosWindow::new()?;
     let accounts = crate::storage::onedrive::accounts();
+    // (before there's a window: a picture is only ever taken of the made-up library)
+    #[cfg(feature = "shots")]
+    let shot = {
+        let roots: Vec<PathBuf> = accounts.iter().map(|a| a.root().to_path_buf()).collect();
+        crate::shot::from_env(&roots)
+            .map_err(|e| slint::PlatformError::Other(format!("No picture taken: {e}")))?
+    };
+    let ui = PhotosWindow::new()?;
     let roots = accounts
         .iter()
         .map(|a| (a.id().to_string(), a.root().to_path_buf()))
@@ -174,6 +184,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 .map(|v| v == "1")
                 .unwrap_or_else(|_| crate::settings::load().glass_library),
             view_gen: 0,
+            maps: crate::settings::load().maps,
+            place: None,
         })
     });
 
@@ -318,6 +330,18 @@ pub fn run() -> Result<(), slint::PlatformError> {
             backdrop_now(s, ui);
         });
     });
+    with(|s, ui| ui.set_maps(s.maps));
+    ui.on_toggle_maps(|| {
+        with(|s, ui| {
+            s.maps = !s.maps;
+            ui.set_maps(s.maps);
+            ui.set_v_has_map(false);
+            let mut st = crate::settings::load();
+            st.maps = s.maps;
+            crate::settings::save(&st);
+            draw_map(s);
+        });
+    });
     ui.on_back(|| {
         with(|s, ui| {
             s.viewing = None;
@@ -359,71 +383,79 @@ pub fn run() -> Result<(), slint::PlatformError> {
             with(backdrop);
         },
     );
-    // (tests and checks: DDP_SHOT=file.png saves what the window shows after a few seconds, then quits)
-    let shot_timer = slint::Timer::default();
-    if let Some(out) = std::env::var_os("DDP_SHOT") {
-        let w = ui.as_weak();
-        let secs = std::env::var("DDP_SHOT_AFTER")
-            .ok()
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(8);
-        shot_timer.start(
-            slint::TimerMode::SingleShot,
-            std::time::Duration::from_secs(secs),
-            move || {
-                if let Some(ui) = w.upgrade()
-                    && let Ok(shot) = ui.window().take_snapshot()
-                    && let Some(img) =
-                        RgbaImage::from_raw(shot.width(), shot.height(), shot.as_bytes().to_vec())
-                {
-                    let _ = img.save(&out);
-                }
-                let _ = slint::quit_event_loop();
-            },
-        );
-    }
-    // (checks: DDP_SHOT_TAB=2 shows Folders; DDP_SHOT_FOLDER=n then opens its n-th folder)
-    let tab_timer = slint::Timer::default();
-    if let Some(v) = std::env::var("DDP_SHOT_TAB")
-        .ok()
-        .and_then(|n| n.parse::<i32>().ok())
-    {
-        let w = ui.as_weak();
-        tab_timer.start(
-            slint::TimerMode::SingleShot,
-            std::time::Duration::from_secs(3),
-            move || {
-                if let Some(ui) = w.upgrade() {
-                    ui.invoke_tab_clicked(v);
-                    if let Some(n) = std::env::var("DDP_SHOT_FOLDER")
-                        .ok()
-                        .and_then(|n| n.parse::<i32>().ok())
-                    {
-                        ui.invoke_folder_clicked(n);
-                    }
-                }
-            },
-        );
-    }
-    // (checks: DDP_SHOT_OPEN=n opens the n-th photo in the viewer first)
-    let open_timer = slint::Timer::default();
-    if let Some(n) = std::env::var("DDP_SHOT_OPEN")
-        .ok()
-        .and_then(|n| n.parse::<usize>().ok())
-    {
-        open_timer.start(
-            slint::TimerMode::SingleShot,
-            std::time::Duration::from_secs(4),
-            move || {
-                with(|s, ui| {
-                    if n < s.items.len() {
-                        open(s, ui, n);
-                    }
-                });
-            },
-        );
-    }
+    #[cfg(feature = "shots")]
+    let _shot_timers = shot.map(|shot| take_shot(&ui, shot));
     ui.run()
+}
+
+/// Fetches and shows the map around the photo being viewed, if maps are on. Off, nothing is asked
+/// of the map's server: its tiles would tell it where the photo was taken.
+fn draw_map(s: &State) {
+    let Some((lat, lon)) = s.place.filter(|_| s.maps) else {
+        return;
+    };
+    let opened = s.view_gen;
+    std::thread::spawn(move || {
+        let Some(m) = crate::map::render(lat, lon, 14, 592, 240) else {
+            return;
+        };
+        let buf =
+            SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(m.as_raw(), m.width(), m.height());
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if s.view_gen == opened && s.maps {
+                    ui.set_v_map(Image::from_rgba8(buf));
+                    ui.set_v_has_map(true);
+                }
+            });
+        });
+    });
+}
+
+/// Saves what the window shows after a few seconds, then quits. `shot::from_env` has checked that
+/// it's the made-up library.
+#[cfg(feature = "shots")]
+fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
+    use slint::TimerMode::SingleShot;
+    use std::time::Duration;
+    let timers = [
+        slint::Timer::default(),
+        slint::Timer::default(),
+        slint::Timer::default(),
+    ];
+    let w = ui.as_weak();
+    let out = shot.out;
+    timers[0].start(SingleShot, Duration::from_secs(shot.after), move || {
+        if let Some(ui) = w.upgrade()
+            && let Ok(shot) = ui.window().take_snapshot()
+            && let Some(img) =
+                RgbaImage::from_raw(shot.width(), shot.height(), shot.as_bytes().to_vec())
+        {
+            let _ = img.save(&out);
+        }
+        let _ = slint::quit_event_loop();
+    });
+    if let Some(tab) = shot.tab {
+        let w = ui.as_weak();
+        timers[1].start(SingleShot, Duration::from_secs(3), move || {
+            if let Some(ui) = w.upgrade() {
+                ui.invoke_tab_clicked(tab);
+                if let Some(n) = shot.folder {
+                    ui.invoke_folder_clicked(n);
+                }
+            }
+        });
+    }
+    if let Some(n) = shot.open {
+        timers[2].start(SingleShot, Duration::from_secs(4), move || {
+            with(|s, ui| {
+                if n < s.items.len() {
+                    open(s, ui, n);
+                }
+            });
+        });
+    }
+    timers
 }
 
 /// Opens item `i` in the viewer: its thumbnail at once, the full picture and the map when ready.
@@ -481,6 +513,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .into(),
     );
     ui.set_v_has_map(false);
+    s.place = None;
     match (d.latitude, d.longitude) {
         (Some(lat), Some(lon)) => {
             ui.set_v_place("Where it was taken".into());
@@ -494,26 +527,8 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
                 )
                 .into(),
             );
-            std::thread::spawn(move || {
-                let map = crate::map::render(lat, lon, 14, 592, 240);
-                let buf = map.map(|m| {
-                    SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
-                        m.as_raw(),
-                        m.width(),
-                        m.height(),
-                    )
-                });
-                let _ = slint::invoke_from_event_loop(move || {
-                    with(|s, ui| {
-                        if s.view_gen == opened
-                            && let Some(buf) = buf
-                        {
-                            ui.set_v_map(Image::from_rgba8(buf));
-                            ui.set_v_has_map(true);
-                        }
-                    });
-                });
-            });
+            s.place = Some((lat, lon));
+            draw_map(s);
         }
         _ => {
             ui.set_v_place("".into());

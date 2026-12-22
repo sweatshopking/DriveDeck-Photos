@@ -9,4 +9,6 @@ pub mod layout;
 pub mod library;
 pub mod map;
 pub mod settings;
+#[cfg(feature = "shots")]
+pub mod shot;
 pub mod storage;
