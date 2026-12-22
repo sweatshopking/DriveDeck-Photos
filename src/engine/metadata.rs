@@ -121,7 +121,12 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     let heif = matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif"));
     // (these may keep their EXIF further in, or at the end: then, and only then, the whole file)
     let anywhere = heif || matches!(ext.as_deref(), Some("webp" | "png" | "tif" | "tiff"));
+    let raw = super::file_types::is_raw(path);
     let exif = match read_exif(&mut std::io::Cursor::new(&head)) {
+        // (most RAWs say it all in their first part, others need the whole file)
+        _ if raw => super::raw::notes(&head)
+            .filter(|e| when(e).1.is_some() || when(e).0.is_some())
+            .or_else(|| super::raw::notes(&fs::read(path).ok()?)),
         None if anywhere && head.len() as u64 == HEAD => fs::File::open(path)
             .ok()
             .and_then(|f| read_exif(&mut BufReader::new(f))),
@@ -129,14 +134,18 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     };
     let mut m = exif.as_ref().map(from_exif).unwrap_or_default();
     // (what the picture is, not what its notes say: those stay as they were when it's cut or shrunk)
-    if let Ok((w, h)) = image::ImageReader::new(std::io::Cursor::new(&head))
+    if raw {
+        // (the size of the photo, not of the small picture the file starts with)
+        let known = m.width.zip(m.height).filter(|(w, _)| *w > 1000);
+        (m.width, m.height) = known.or_else(|| super::raw::size(path)).unzip();
+    } else if let Ok((w, h)) = image::ImageReader::new(std::io::Cursor::new(&head))
         .with_guessed_format()
         .map_err(image::ImageError::IoError)
         .and_then(|r| r.into_dimensions())
     {
         (m.width, m.height) = (Some(w), Some(h));
     }
-    m.hdr = hdr_in(&head);
+    m.hdr = hdr_in(&head).filter(|_| !raw);
     let said = motion::said(&head);
     // (Samsung's phones have written the notes since 2021)
     let year = m.taken.map(|t| t.year());

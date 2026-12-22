@@ -39,10 +39,21 @@ fn ext_of(path: &Path) -> String {
 
 /// Can Photos edit this kind? (A GIF may move, and would stop.)
 pub fn editable(path: &Path) -> bool {
-    matches!(
-        ext_of(path).as_str(),
-        "jpg" | "jpeg" | "png" | "webp" | "tif" | "tiff" | "bmp" | "heic" | "heif" | "hif" | "avif"
-    )
+    super::file_types::is_raw(path)
+        || matches!(
+            ext_of(path).as_str(),
+            "jpg"
+                | "jpeg"
+                | "png"
+                | "webp"
+                | "tif"
+                | "tiff"
+                | "bmp"
+                | "heic"
+                | "heif"
+                | "hif"
+                | "avif"
+        )
 }
 
 /// Can the result take the photo's place? Other kinds become a JPEG or PNG beside it.
@@ -309,6 +320,11 @@ fn put_together(
 /// What the camera wrote, made true again for the edited photo: upright, the new size, and
 /// without the old preview and the maker's private notes.
 fn camera_notes(path: &Path, (w, h): (u32, u32)) -> Option<Vec<u8>> {
+    if super::file_types::is_raw(path) {
+        let mut raw = super::raw::notes_for_a_copy(path)?;
+        clean(&mut raw, w, h)?;
+        return (raw.len() < 65000).then_some(raw);
+    }
     let f = std::fs::File::open(path).ok()?;
     let exif = exif::Reader::new()
         .continue_on_error(true)

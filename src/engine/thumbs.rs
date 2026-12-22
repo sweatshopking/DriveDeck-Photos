@@ -45,6 +45,10 @@ impl Room {
     /// Waits until there's room for this photo. In turn, so a big one isn't passed over for ever;
     /// one bigger than all the room goes in alone.
     pub fn for_photo(&self, path: &Path) -> Place<'_> {
+        if super::file_types::is_raw(path) {
+            // (the whole file and the picture in it)
+            return self.take(40_000_000);
+        }
         let size = ImageReader::open(path)
             .ok()
             .and_then(|r| r.with_guessed_format().ok()?.into_dimensions().ok());
@@ -125,6 +129,9 @@ fn read(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     if matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif")) {
         return super::heif::decode(path).map(|(i, c)| (DynamicImage::ImageRgba8(i), c));
     }
+    if super::file_types::is_raw(path) {
+        return super::raw::read(path).map(|i| (i, None));
+    }
     let mut d = ImageReader::open(path)
         .ok()?
         .with_guessed_format()
@@ -162,6 +169,8 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
     let _place = (!video).then(|| ROOM.for_photo(path));
     let img = if video {
         super::mpv::still(path, 512).map(DynamicImage::ImageRgba8)
+    } else if super::file_types::is_raw(path) {
+        std::panic::catch_unwind(|| super::raw::quick(path)).unwrap_or_default()
     } else {
         decode(path)
     };

@@ -148,3 +148,6 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   are kept in Photos like favourites (src/library/marks.rs, src/app/marks.rs, ui/marks.slint). Not read: the older IPTC keywords.
 - Item 11b done: albums that fill themselves ("Keep as an album" beside a search or filter; "Change its search"), albums in albums, and their order
   (by name, newest first, your own with "Move earlier/later"): src/app/albums.rs, ui/albums.slint, `Rule` in src/library/yours.rs.
+- Item 11c done: RAW of 24 kinds (src/engine/raw.rs): the camera's own picture inside the file (quick, its colours); where that's under 2,000 px the RAW is
+  developed by the system's libraw (loaded when needed, not required) and given the light and colours of the small one. Tried on 13 cameras'
+  samples from raw.pixls.us. An edit of a RAW becomes a JPEG beside it. Not done: pictures inside that are in Adobe RGB are shown as sRGB.

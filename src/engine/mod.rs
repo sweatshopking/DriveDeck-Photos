@@ -20,6 +20,7 @@ pub mod motion;
 pub mod movie;
 pub mod mpv;
 pub mod place_in;
+pub mod raw;
 pub mod save;
 #[allow(clippy::all)]
 pub mod thumbnailify;

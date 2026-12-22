@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::path::Path;
-// From Fotema (core/src/file_types.rs); HEIF (.heif/.hif) and DNG added.
+// From Fotema (core/src/file_types.rs); HEIF (.heif/.hif) and RAW added.
 
-const PICTURES_SUFFIXES: [&str; 15] = [
+const PICTURES_SUFFIXES: [&str; 14] = [
     "avif", "exr", "heic", "heif", "hif", "jpeg", "jpg", "jxl", "png", "qoi", "tiff", "tif",
-    "webp", "gif", "dng",
+    "webp", "gif",
 ];
 
 // Broad set of video container extensions that FFmpeg (used by the enrich,
@@ -25,6 +25,9 @@ pub fn is_supported_picture(path: &Path) -> bool {
         return false;
     };
 
+    if is_raw(path) {
+        return true;
+    }
     for pic_ext in PICTURES_SUFFIXES {
         if path_ext.eq_ignore_ascii_case(pic_ext) {
             return true;
@@ -34,10 +37,16 @@ pub fn is_supported_picture(path: &Path) -> bool {
     false
 }
 
+/// Every camera maker's own.
+const RAW_SUFFIXES: &[&str] = &[
+    "dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "sr2", "srf", "raf", "orf", "rw2", "rwl",
+    "pef", "srw", "3fr", "fff", "iiq", "erf", "mrw", "dcr", "kdc", "mef", "mos",
+];
+
 /// What the camera saw, before it made a picture of it.
 pub fn is_raw(path: &Path) -> bool {
     path.extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("dng"))
+        .is_some_and(|e| RAW_SUFFIXES.iter().any(|r| e.eq_ignore_ascii_case(r)))
 }
 
 /// ".ts" and ".mod" are videos of TV recorders and old camcorders, but also program code. Those
