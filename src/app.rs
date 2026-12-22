@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 
-use chrono::{Datelike, Local, TimeZone, Utc};
+use chrono::{Datelike, Local, NaiveDate, TimeZone, Utc};
 use image::{RgbaImage, imageops};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
@@ -28,6 +28,7 @@ use crate::layout::{self, Layout};
 use crate::library::people::Person;
 use crate::library::yours::{self, Album};
 use crate::library::{Item, Library};
+use crate::memories::Memory;
 use crate::need;
 use crate::people::{self, News};
 
@@ -162,6 +163,13 @@ struct State {
     queue: Queue,
     /// Month key (year * 12 + month0) of each day label, and per month: (photos, videos, first item).
     months: Vec<(i32, u64, u64, usize)>,
+    /// On this day, in earlier years; whether they're from the very day; which day that was for;
+    /// and whether they're shown above the timeline.
+    memories: Vec<Memory>,
+    memory_items: HashMap<i64, Item>,
+    memories_exact: bool,
+    today: NaiveDate,
+    memories_on: bool,
     scanning: bool,
     /// The library was read at least once.
     loaded: bool,
@@ -282,7 +290,7 @@ fn travel(ui: &PhotosWindow, back: bool) {
                     .as_ref()
                     .is_none_or(|(a, _)| s.roots.contains_key(a))
                     && t.album
-                        .is_none_or(|a| a == 0 || s.albums.iter().any(|x| x.id == a))
+                        .is_none_or(|a| a <= 0 || s.albums.iter().any(|x| x.id == a))
                     && t.person.is_none_or(|p| s.people.iter().any(|x| x.id == p))
             });
             s.history = h;
@@ -507,6 +515,11 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             asked: HashSet::new(),
             queue,
             months: Vec::new(),
+            memories: Vec::new(),
+            memory_items: HashMap::new(),
+            memories_exact: false,
+            today: Local::now().date_naive(),
+            memories_on: memories_wanted(),
             scanning: false,
             loaded: false,
             viewing: None,
@@ -757,6 +770,33 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             }
         });
     });
+    ui.on_memory_clicked(|i| {
+        with(|s, ui| open_memory(s, ui, i as usize));
+    });
+    ui.on_memories_away(|| {
+        with(|s, ui| {
+            let mut st = crate::settings::load();
+            st.memories_seen = Some(s.today.to_string());
+            crate::settings::save(&st);
+            s.memories_on = false;
+            memories_changed(s, ui);
+            ui.set_note("Put away until tomorrow. Options can switch it off for good".into());
+            ui.set_note_undo(false);
+        });
+    });
+    ui.set_memories_on(!crate::settings::load().no_memories);
+    ui.on_toggle_memories(|| {
+        with(|s, ui| {
+            let mut st = crate::settings::load();
+            st.no_memories = !st.no_memories;
+            // (switched on again: today's too)
+            st.memories_seen = None;
+            crate::settings::save(&st);
+            s.memories_on = !st.no_memories;
+            ui.set_memories_on(s.memories_on);
+            memories_changed(s, ui);
+        });
+    });
     ui.on_folder_timeline(|| {
         with(|s, ui| {
             if let (Some(acc), prefix) = s.browse.clone() {
@@ -767,7 +807,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_clear_filter(|| {
         with(|s, ui| {
             // (out of an album: back to the albums)
-            if s.album.take().is_some() {
+            if s.album.take().is_some_and(|a| a >= 0) {
                 s.view = 1;
             }
             if s.person.take().is_some() {
@@ -1570,6 +1610,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         std::time::Duration::from_millis(40),
         || {
             with(|s, ui| {
+                new_day(s, ui);
                 if crate::bright::changed(ui) {
                     light_again(s, ui);
                 }
@@ -2572,12 +2613,13 @@ impl Read {
     fn now() -> Self {
         let lib = Library::open(&library_file()).ok();
         let lib = lib.as_ref();
+        let items = lib.and_then(|l| l.timeline().ok()).unwrap_or_default();
         Read {
             towns: lib.map(towns).unwrap_or_default(),
             hearts: lib.and_then(|l| l.hearts().ok()).unwrap_or_default(),
             albums: lib.and_then(|l| l.albums().ok()).unwrap_or_default(),
             people: lib.and_then(|l| l.people().ok()).unwrap_or_default(),
-            items: lib.and_then(|l| l.timeline().ok()).unwrap_or_default(),
+            items,
         }
     }
 }
@@ -2595,7 +2637,7 @@ fn loaded(read: Read) {
         s.hearts = hearts;
         s.albums = albums;
         if s.album
-            .is_some_and(|a| a != 0 && !s.albums.iter().any(|x| x.id == a))
+            .is_some_and(|a| a > 0 && !s.albums.iter().any(|x| x.id == a))
         {
             s.album = None;
             s.person = None;
@@ -2628,6 +2670,9 @@ fn loaded(read: Read) {
         }
         s.texts.clear();
         s.people = people;
+        // (only of what's shown: never a photo of an account that's turned off)
+        s.today = Local::now().date_naive();
+        find_memories(s);
         apply_filter(s);
         // (the photo being viewed is gone: back to the timeline)
         if s.viewing.is_none() && ui.get_viewing() {
@@ -2877,8 +2922,13 @@ fn apply_filter(s: &mut State) {
         s.items.retain(|i| of.is_some_and(|o| o.contains(&i.id)));
     }
     if let Some(a) = s.album {
+        let day: HashSet<i64>;
         let of = match a {
             0 => Some(&s.hearts),
+            ON_THIS_DAY => {
+                day = s.memories.iter().flat_map(|m| m.items.clone()).collect();
+                Some(&day)
+            }
             a => s.albums.iter().find(|x| x.id == a).map(|x| &x.items),
         };
         s.items.retain(|i| of.is_some_and(|o| o.contains(&i.id)));
@@ -4077,6 +4127,7 @@ fn clock(seconds: f64) -> String {
 fn album_name(s: &State, id: i64) -> String {
     match id {
         0 => "Favourites".into(),
+        ON_THIS_DAY => "On this day".into(),
         _ => s
             .albums
             .iter()
@@ -4767,10 +4818,148 @@ fn zoom_timeline(s: &mut State, ui: &PhotosWindow, by: f32, y: f32) {
     });
 }
 
+/// The album that's made of today's memories.
+const ON_THIS_DAY: i64 = -2;
+/// How much room the row of memories takes above the timeline.
+const MEMORIES: f32 = 216.0;
+
+fn find_memories(s: &mut State) {
+    let days = s
+        .all
+        .iter()
+        .map(|i| (i.id, local_time(i.when).date_naive()));
+    (s.memories, s.memories_exact) = crate::memories::of(days, s.today);
+    let ids: HashSet<i64> = s
+        .memories
+        .iter()
+        .flat_map(|m| m.items.iter().copied())
+        .collect();
+    let them = s.all.iter().filter(|i| ids.contains(&i.id));
+    s.memory_items = them.map(|i| (i.id, i.clone())).collect();
+}
+
+/// They're wanted, and weren't put away today.
+fn memories_wanted() -> bool {
+    let st = crate::settings::load();
+    let today = Local::now().date_naive().to_string();
+    !st.no_memories && st.memories_seen.as_deref() != Some(&today)
+}
+
+/// The row of memories is there: over all of Moments only, never over a search, a filter or an album.
+fn memories_shown(s: &State) -> bool {
+    s.memories_on
+        && !s.memories.is_empty()
+        && s.filter.is_none()
+        && s.album.is_none()
+        && s.person.is_none()
+        && s.kind == 0
+        && s.only.is_none()
+        && s.query.is_empty()
+}
+
+/// After midnight: another day's.
+fn new_day(s: &mut State, ui: &PhotosWindow) {
+    let today = Local::now().date_naive();
+    if today == s.today || !s.loaded {
+        return;
+    }
+    s.today = today;
+    find_memories(s);
+    s.memories_on = memories_wanted();
+    memories_changed(s, ui);
+}
+
+/// The row came or went: what's being looked at stays where it is.
+fn memories_changed(s: &mut State, ui: &PhotosWindow) {
+    let height = s.layout.height;
+    relayout(s);
+    if s.scroll > 0.0 {
+        s.scroll = (s.scroll + s.layout.height - height).max(0.0);
+    }
+    ui.set_content_height(s.layout.height + 140.0);
+    ui.set_scroll_y(-s.scroll);
+    show(s, ui);
+}
+
+/// The cards: the latest years, as many as fit side by side.
+fn show_memories(s: &mut State, ui: &PhotosWindow) {
+    if !memories_shown(s) || s.view != 0 || s.scale > 0 {
+        ui.set_memories(ModelRc::default());
+        return;
+    }
+    let most = ((s.width + 12.0) / 244.0).max(1.0) as usize;
+    let mut cards = Vec::new();
+    let mut wanted = Vec::new();
+    for m in s.memories.iter().take(most) {
+        let of = || m.items.iter().filter_map(|id| s.memory_items.get(id));
+        // (one you love, else a photo rather than a video)
+        let cover = of()
+            .find(|i| s.hearts.contains(&i.id))
+            .or_else(|| of().find(|i| !i.video))
+            .or_else(|| of().next());
+        let Some(cover) = cover else { continue };
+        let img = s.images.get(&cover.id).cloned();
+        if img.is_none()
+            && !s.asked.contains(&cover.id)
+            && let Some(root) = s.roots.get(&cover.account)
+        {
+            wanted.push((cover.id, root.join(&cover.path)));
+        }
+        let (v, p): (Vec<&Item>, Vec<&Item>) = of().partition(|i| i.video);
+        let town = of().find_map(|i| s.towns.get(&i.id)).cloned();
+        let count = counted(p.len() as u64, v.len() as u64).to_lowercase();
+        cards.push(MemoryCard {
+            loaded: img.is_some(),
+            img: img.unwrap_or_default(),
+            title: if m.years == 1 {
+                "1 year ago".into()
+            } else {
+                format!("{} years ago", m.years).into()
+            },
+            about: town
+                .into_iter()
+                .chain([count])
+                .collect::<Vec<_>>()
+                .join(" · ")
+                .into(),
+        });
+    }
+    for w in &wanted {
+        s.asked.insert(w.0);
+    }
+    if !wanted.is_empty() {
+        ask_for(s, wanted);
+    }
+    ui.set_memories_title(
+        if s.memories_exact {
+            "ON THIS DAY"
+        } else {
+            "AROUND THIS DAY"
+        }
+        .into(),
+    );
+    ui.set_memories(ModelRc::new(VecModel::from(cards)));
+}
+
+/// A card was clicked: that day in every year, at the one that was clicked.
+fn open_memory(s: &mut State, ui: &PhotosWindow, i: usize) {
+    let first = s.memories.get(i).and_then(|m| m.items.first().copied());
+    s.album = Some(ON_THIS_DAY);
+    from_the_top(s, ui);
+    let at = first.and_then(|id| s.items.iter().position(|i| i.id == id));
+    let y = at.and_then(|k| s.layout.labels.iter().rfind(|l| l.first <= k));
+    if let Some(y) = y.map(|l| l.y) {
+        go_to(s, ui, y.min(most_scroll(s, ui)));
+    }
+}
+
 fn relayout(s: &mut State) {
     let ratios: Vec<f32> = s.items.iter().map(Item::ratio).collect();
     let days: Vec<i64> = s.items.iter().map(|i| day_key(i.when)).collect();
     s.layout = layout::justify(&ratios, &days, s.width, s.row);
+    if memories_shown(s) {
+        s.layout.lower(MEMORIES);
+    }
 }
 
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
@@ -4890,6 +5079,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         cv.notify_all();
     }
     ui.set_tiles(ModelRc::new(VecModel::from(tiles)));
+    show_memories(s, ui);
     evict(s, view_h);
 
     let labels: Vec<Label> = s
@@ -5064,6 +5254,7 @@ fn evict(s: &mut State, view_h: f32) {
         // (the stacks' pictures too, or they'd be made again and again)
         .chain(stacks.flat_map(|f| f.samples.iter().copied()))
         .chain(s.bin.iter().map(|b| b.id))
+        .chain(s.memories.iter().flat_map(|m| m.items.iter().copied()))
         // (and the film strip's, wherever the timeline is)
         .chain(
             s.viewing

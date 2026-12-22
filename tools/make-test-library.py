@@ -81,6 +81,15 @@ for i in range(COUNT):
     img.save(d / f"sample-{i + 1:02}.jpg", quality=90, exif=ex)
     when -= timedelta(days=rnd.choice([0, 0, 1, 3, 17, 40]), hours=rnd.randint(1, 5))
 
+# some of today's date in earlier years, for "On this day"
+for n, years in enumerate((1, 1, 1, 4, 9)):
+    img = landscape(rnd)
+    ex = Image.Exif()
+    ex[0x010F], ex[0x0110] = "Testcam", "Testcam One"
+    now = datetime.now()
+    ex.get_ifd(0x8769)[0x9003] = (now - timedelta(days=round(365.25 * years))).strftime(f"{now.year - years}:%m:{now.day:02} 1{n}:00:00")
+    img.save(home / f"OneDrive/Trips/North/memory-{n + 1}.jpg", quality=90, exif=ex)
+
 # an HDR photo, whose sun and squares go past white
 import hdr_sample
 hdr_sample.make(home / "OneDrive/Pictures/Camera Roll/hdr-sun.jpg", "2026:12:20 18:00:00")

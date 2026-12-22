@@ -35,6 +35,15 @@ pub struct Layout {
     pub height: f32,
 }
 
+impl Layout {
+    /// Leaves room above everything.
+    pub fn lower(&mut self, by: f32) {
+        self.tiles.iter_mut().for_each(|t| t.y += by);
+        self.labels.iter_mut().for_each(|l| l.y += by);
+        self.height += by;
+    }
+}
+
 /// `ratios`: each item's width / height. `days`: each item's day (any number, the same for one
 /// day); items come newest first, so a day's items are next to each other. `target`: the row height
 /// aimed for.

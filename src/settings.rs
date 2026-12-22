@@ -63,6 +63,9 @@ pub struct Settings {
     pub exact_places: bool,
     /// Never connect to anything.
     pub offline: bool,
+    /// No "On this day" above the timeline: never, or not on this day any more ("2026-12-22").
+    pub no_memories: bool,
+    pub memories_seen: Option<String>,
     /// Find the people in the photos. Off until asked for.
     pub people: bool,
     /// DriveDeck accounts that are turned off here, by their settings folder.
@@ -161,6 +164,14 @@ fn from_json(text: &str) -> Settings {
             let full = w.get("full").and_then(Value::as_bool).unwrap_or(false);
             Some((side("width")?, side("height")?, full))
         }),
+        no_memories: v
+            .get("no_memories")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        memories_seen: v
+            .get("memories_seen")
+            .and_then(Value::as_str)
+            .map(str::to_string),
         offline: v.get("offline").and_then(Value::as_bool).unwrap_or(false),
         people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
@@ -198,6 +209,8 @@ pub fn save(s: &Settings) {
     v["glass_picked"] = json!(s.glass_picked);
     v["maps"] = json!(s.maps);
     v["people"] = json!(s.people);
+    v["no_memories"] = json!(s.no_memories);
+    v["memories_seen"] = json!(s.memories_seen);
     v["offline"] = json!(s.offline);
     if let Some((width, height, full)) = s.window {
         v["window"] = json!({"width": width, "height": height, "full": full});

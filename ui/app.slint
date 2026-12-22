@@ -3,7 +3,7 @@
 //
 // DriveDeck Photos' window, as the approved mockups (docs/mockups) draw it.
 import { Palette } from "std-widgets.slint";
-import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive, Around } from "parts.slint";
+import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive, Around, MemoryCard } from "parts.slint";
 import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
@@ -236,6 +236,8 @@ export component PhotosWindow inherits Window {
     in property <string> v-exact;
     in property <bool> v-exact-busy;
     in property <bool> exact-on;
+    in property <[MemoryCard]> memories; in property <string> memories-title; in property <bool> memories-on;
+    callback memory-clicked(int); callback memories-away(); callback toggle-memories();
     callback toggle-exact(); callback people-off(); callback ask-report(); callback do-report(string); callback do-person(string); callback not-them(int);
     in property <string> v-file;           // its folder
     in property <string> v-file-name;
@@ -356,6 +358,25 @@ export component PhotosWindow inherits Window {
                     if t.long != "": Mono { text: t.long; color: white; font-size: 10px; vertical-alignment: center; } } }
         }
         for l in root.labels: Mono { x: l.x; y: l.y; text: l.text; }
+        // on this day, in earlier years
+        if root.memories.length > 0: Rectangle { x: 0; y: 0; width: root.grid-w; height: 200px;
+            HorizontalLayout { x: 0; y: 0; height: 24px; spacing: 10px; alignment: start;
+                Mono { text: root.memories-title; color: T.accent; }
+                Rectangle { width: 18px; height: 16px; accessible-role: button; accessible-label: "Put away until tomorrow"; accessible-action-default => { root.memories-away(); }
+                    Icon { y: -1px; width: 15px; height: 15px; source: @image-url("icons/close.svg"); tone: away-ta.has-hover ? T.ink : T.faint; }
+                    away-ta := TouchArea { mouse-cursor: pointer; clicked => { root.memories-away(); } } } }
+            for m[i] in root.memories: Rectangle { x: i * 244px; y: 24px; width: 232px; height: 164px; border-radius: 6px; clip: true; background: T.tile;
+                accessible-role: button; accessible-label: m.title + ", " + m.about; accessible-action-default => { root.memory-clicked(i); }
+                if m.loaded: Image { width: 100%; height: 100%; source: m.img; image-fit: cover; }
+                Rectangle { y: parent.height - 84px; height: 84px; background: @linear-gradient(180deg, #0b0c0e00 0%, #0b0c0ed9 100%); }
+                Text { x: 14px; y: parent.height - 48px; width: parent.width - 28px; text: m.title; font-size: 16px; font-weight: 600; color: white; overflow: elide; }
+                Text { x: 14px; y: parent.height - 26px; width: parent.width - 28px; text: m.about; font-size: 12px; color: #ffffffcc; overflow: elide; }
+                if mem-ta.has-hover: Rectangle { border-radius: 6px; border-width: 2px; border-color: T.accent; }
+                mem-ta := TouchArea { mouse-cursor: pointer; clicked => { root.memory-clicked(i); }
+                    scroll-event(e) => {
+                        if e.modifiers.control { root.zoom-timeline(pow(1.12, e.delta-y / 60px), 0px); return accept; }
+                        return root.wheel(e.delta-y) ? accept : reject;
+                    } } } }
     }
 
     // nothing yet: say why, and what to do
@@ -436,7 +457,7 @@ export component PhotosWindow inherits Window {
         Mono { text: root.subtitle; vertical-alignment: center; }
         // a folder's own timeline: say which, and the way back to everything
         if root.filter-name != "": Rectangle { height: 20px; width: chip-t.preferred-width + 34px; border-radius: 10px; background: chip-ta.has-hover ? #7ee0c333 : #7ee0c31f;
-            chip-t := Mono { x: 10px; text: (root.in-album == 0 || P.inside ? "" : "IN ") + root.filter-name; color: T.accent; vertical-alignment: center; height: parent.height; }
+            chip-t := Mono { x: 10px; text: (root.in-album == 0 || root.in-album < -1 || P.inside ? "" : "IN ") + root.filter-name; color: T.accent; vertical-alignment: center; height: parent.height; }
             Icon { source: @image-url("icons/close.svg"); width: 14px; height: 14px; tone: T.accent; x: parent.width - 21px; y: (parent.height - self.height) / 2; }
             chip-ta := TouchArea { mouse-cursor: pointer; clicked => { root.clear-filter(); } } }
     }
@@ -831,6 +852,7 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: "People"; about: "Faces are found on this PC only. Turning it off forgets them all."; }
                     OptionLine { name: "Find the people in your photos"; detail: "Fetches 39 MB once, then never goes online"; on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
                     OptionHead { title: "Look"; }
+                    OptionLine { name: "On this day"; detail: "Your photos of today's date in earlier years, above the timeline"; on: root.memories-on; used => { root.toggle-memories(); } }
                     OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : root.glass-possible ? "Glass, Glow or Dark. Picking Glass switches on KDE's blur" : "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } }
                     OptionHead { title: "Help"; }
                     for n in root.needs: OptionLine { name: n.name + " can't be shown yet"; detail: "Your system is missing one part. It's free to add"; action: "Fix…"; used => { root.options = false; root.ask-need(n.kind); } }
