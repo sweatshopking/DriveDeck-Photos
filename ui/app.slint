@@ -58,7 +58,7 @@ component Glass inherits Rectangle {
 // a control in the heading: nothing is ever under it
 component Flat inherits Rectangle { border-radius: 12px; border-width: 1px; border-color: #ffffff1a; background: #ffffff0f; }
 
-// a small control over the photos: the same frosted glass as the panels, with a plain edge
+// what lies over the photos: frosted glass with a plain edge, big and small alike
 component Frost inherits Glass { edge: false; shade: 0.6; border-radius: 12px; }
 
 component Mono inherits Text { font-family: T.mono; color: T.dim; font-size: 11px; letter-spacing: 0.6px; }
@@ -544,7 +544,7 @@ export component PhotosWindow inherits Window {
         less => { root.zoom-timeline(1 / 1.2, 0px); } more => { root.zoom-timeline(1.2, 0px); } reset => { root.zoom-timeline(0, 0px); } }
 
     // the selection bar: comes up from the bottom when something is picked
-    sel-bar := Glass {
+    sel-bar := Frost {
         width: 776px; height: 76px; x: (root.width - 80px - self.width) / 2;
         y: root.selected > 0 ? root.height - 108px : root.height + 10px;
         animate y { duration: 220ms; easing: ease-out; }
@@ -600,7 +600,7 @@ export component PhotosWindow inherits Window {
             }
         }
         // top: the way back, the name, where it lives
-        Glass { x: 24px; y: 22px; width: min(620px, root.width - 420px); height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        Frost { x: 24px; y: 22px; width: min(620px, root.width - 420px); height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             back-ta := TouchArea { x: 0; width: 40px; mouse-cursor: pointer; clicked => { root.back(); } }
             Text { x: 16px; y: 13px; text: "‹"; font-size: 24px; color: back-ta.has-hover ? T.accent : T.ink; }
             Text { x: 44px; y: 9px; text: root.v-title; font-size: 17px; font-weight: 600; color: T.ink; overflow: elide; width: parent.width - 290px; }
@@ -609,7 +609,7 @@ export component PhotosWindow inherits Window {
             Rectangle { x: parent.width - 214px; y: 21px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             Text { x: parent.width - 194px; y: 18px; text: root.v-where-kept; font-size: 12px; color: T.dim; } }
         // right: the facts, as a camera would print them
-        Glass { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        Frost { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             // (a small window: the facts scroll)
             Flickable { width: parent.width; height: parent.height; content-width: self.width; content-height: max(self.height, facts.preferred-height + 40px);
             facts := VerticalLayout { x: 22px; y: 20px; width: 296px; height: self.preferred-height; spacing: 14px; alignment: start;
@@ -664,7 +664,7 @@ export component PhotosWindow inherits Window {
                 Mono { text: root.v-file; color: T.ink; font-size: 10px; wrap: word-wrap; }
             } } }
         // bottom: the neighbours, the current one lifted
-        Glass { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 862px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
+        Frost { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 862px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
             HorizontalLayout { x: 14px; y: 12px; spacing: 6px;
                 for im[i] in root.strip: Rectangle { width: i == root.strip-current ? 72px : 52px; height: 52px; border-radius: 4px; clip: true; background: T.tile; opacity: i == root.strip-current ? 1 : 0.6;
                     Image { width: parent.width; height: parent.height; source: im; image-fit: cover; }
