@@ -54,6 +54,31 @@ impl Change {
         }
     }
 
+    /// As people count them: a Live Photo and its video are one.
+    pub fn things(&self) -> usize {
+        let paths: Vec<&Target> = match self {
+            Change::Deleted(v) => v.iter().map(|x| &x.0).collect(),
+            Change::Moved(v) => v.iter().map(|x| &x.0).collect(),
+            _ => return self.len(),
+        };
+        let name = |t: &Target| {
+            let stem = t.path.rsplit_once('.').map_or(t.path.as_str(), |p| p.0);
+            (t.account.clone(), stem.to_lowercase())
+        };
+        let video = |t: &Target| {
+            crate::engine::file_types::is_supported_video(std::path::Path::new(&t.path))
+        };
+        let photos: std::collections::HashSet<_> = paths
+            .iter()
+            .filter(|t| !video(t))
+            .map(|t| name(t))
+            .collect();
+        let theirs = paths
+            .iter()
+            .filter(|t| video(t) && photos.contains(&name(t)));
+        paths.len() - theirs.count()
+    }
+
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }

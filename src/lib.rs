@@ -30,4 +30,5 @@ pub mod share;
 #[cfg(feature = "shots")]
 pub mod shot;
 pub mod storage;
+pub mod together;
 pub mod world;

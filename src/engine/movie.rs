@@ -235,6 +235,7 @@ impl Notes {
             width: self.size.map(|s| s.0),
             height: self.size.map(|s| s.1),
             seconds: self.seconds,
+            pair: said(&["quicktime.content.identifier"]),
             ..Metadata::default()
         }
     }
@@ -249,7 +250,7 @@ fn with_zone(t: &str) -> Option<DateTime<FixedOffset>> {
 
 /// "20240105_140309.mp4", "VID_20240105_140309.mp4", "2024-01-05 14.03.09.mov": the time on the
 /// phone. (Not Google's "PXL_…", which is UTC.) Only when it's within a zone of `made`.
-fn in_name(name: &str, made: Option<DateTime<Utc>>) -> Option<NaiveDateTime> {
+pub(super) fn in_name(name: &str, made: Option<DateTime<Utc>>) -> Option<NaiveDateTime> {
     if name.starts_with("PXL_") {
         return None;
     }

@@ -130,3 +130,7 @@ if shutil.which("ffmpeg"):
 # photos that are there twice: the same files under other names, and one made smaller
 import make_twins
 make_twins.make(home / "OneDrive")
+
+# photos that move
+import make_motion
+make_motion.make(home / "OneDrive")

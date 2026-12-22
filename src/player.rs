@@ -21,6 +21,8 @@ use crate::engine::mpv::{self, Event, Mpv, Picture};
 struct Playing {
     mpv: Arc<Mpv>,
     file: PathBuf,
+    /// A video that's only in memory: there as long as this is.
+    _held: Option<std::fs::File>,
     stop: Arc<AtomicBool>,
     /// Draws it; made when the window's OpenGL is there.
     picture: Option<Picture>,
@@ -192,9 +194,30 @@ fn sound(ui: &PhotosWindow, keep: bool) {
 
 /// Starts the opened video.
 pub fn open(ui: &PhotosWindow, file: PathBuf) {
+    start(ui, file, None, false);
+}
+
+/// Plays the few seconds of a photo that moves, once, over the photo: from a file beside it, or
+/// from one in memory.
+pub fn open_motion(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>) {
+    start(ui, file, held, true);
+}
+
+/// A new picture of what plays.
+fn show(ui: &PhotosWindow, i: Image) {
+    if ui.global::<V>().get_motion() {
+        ui.set_moving(i);
+        ui.global::<V>().set_moving(true);
+    } else {
+        ui.set_photo(i);
+    }
+}
+
+fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: bool) {
     close(ui);
     let g = ui.global::<V>();
-    g.set_active(true);
+    g.set_active(!motion);
+    g.set_motion(motion);
     g.set_ended(false);
     g.set_at(0.0);
     g.set_length(0.0);
@@ -213,6 +236,7 @@ pub fn open(ui: &PhotosWindow, file: PathBuf) {
         ("keepaspect", "no"),
     ]) else {
         g.set_problem(mpv::MISSING.into());
+        g.set_motion(false);
         ui.set_v_need(3);
         return;
     };
@@ -225,6 +249,7 @@ pub fn open(ui: &PhotosWindow, file: PathBuf) {
         p.now = Some(Playing {
             mpv: mpv.clone(),
             file: file.clone(),
+            _held: held,
             stop: stop.clone(),
             picture: None,
             size: None,
@@ -246,6 +271,8 @@ pub fn open(ui: &PhotosWindow, file: PathBuf) {
 pub fn close(ui: &PhotosWindow) {
     let g = ui.global::<V>();
     g.set_active(false);
+    g.set_motion(false);
+    g.set_moving(false);
     g.set_playing(false);
     g.set_problem("".into());
     let was = PLAYER.with(|p| {
@@ -293,6 +320,22 @@ fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64
                     return;
                 }
                 let g = ui.global::<V>();
+                // (a photo that moved: once through, and it's the photo again)
+                if g.get_motion() {
+                    match e {
+                        Event::Ended(true) => close(&ui),
+                        Event::Failed => {
+                            close(&ui);
+                            ui.set_note("The moving part of this photo can't be played".into());
+                            ui.set_note_undo(false);
+                        }
+                        Event::Size(w, h, turn) => {
+                            with(|n| (n.size, n.turn) = (Some((w, h)), turn))
+                        }
+                        _ => {}
+                    }
+                    return;
+                }
                 match e {
                     Event::At(t) => g.set_at(t as f32),
                     Event::Length(t) => g.set_length(t as f32),
@@ -363,7 +406,7 @@ fn draw(ui: &PhotosWindow, address: &dyn Fn(&std::ffi::CStr) -> *const std::ffi:
         out
     });
     if let Some(i) = image {
-        ui.set_photo(i);
+        show(ui, i);
     }
 }
 
@@ -580,7 +623,7 @@ fn in_memory(ui: &PhotosWindow, mpv: Arc<Mpv>, file: PathBuf, stop: Arc<AtomicBo
                 if NUMBER.load(Ordering::Relaxed) == number
                     && PLAYER.with(|p| p.borrow().now.is_some())
                 {
-                    ui.set_photo(Image::from_rgba8(buf));
+                    show(&ui, Image::from_rgba8(buf));
                 }
             });
         }

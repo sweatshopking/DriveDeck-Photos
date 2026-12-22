@@ -14,6 +14,7 @@ pub mod flatpak_path;
 pub mod gps;
 pub mod hdr;
 pub mod metadata;
+pub mod motion;
 pub mod movie;
 pub mod mpv;
 pub mod place_in;

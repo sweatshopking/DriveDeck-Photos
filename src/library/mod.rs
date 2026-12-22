@@ -128,6 +128,12 @@ CREATE TABLE compared (
     sum BLOB,
     look BLOB
 );
+", "
+-- photos that move, and what belongs together: a burst, a Live Photo and its video. And stars
+ALTER TABLE items ADD COLUMN moves INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE items ADD COLUMN burst TEXT;
+ALTER TABLE items ADD COLUMN pair TEXT;
+ALTER TABLE items ADD COLUMN stars INTEGER;
 "];
 
 /// What a spot is called, as kept.
@@ -161,6 +167,12 @@ pub struct Item {
     pub orientation: Option<u32>,
     /// How long a video is, when it says.
     pub seconds: Option<f64>,
+    /// It has a few seconds of video inside.
+    pub moves: bool,
+    /// What it belongs with: the shots of a burst, a Live Photo's other half.
+    pub burst: Option<String>,
+    pub pair: Option<String>,
+    pub model: Option<String>,
 }
 
 /// What the viewer's Details panel shows.
@@ -363,19 +375,22 @@ impl Library {
             .map(|t| t.format("%Y-%m-%dT%H:%M:%S").to_string()));
         self.db.execute(
             "INSERT INTO items (account, path, video, size, modified, remote_id, taken, taken_text, latitude, longitude,
-                 make, model, lens, f_number, exposure, iso, focal_length, width, height, orientation, hdr, meta_version, seconds)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)
+                 make, model, lens, f_number, exposure, iso, focal_length, width, height, orientation, hdr, meta_version, seconds,
+                 moves, burst, pair, stars)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27)
              ON CONFLICT (account, path) DO UPDATE SET video = excluded.video, size = excluded.size,
                  modified = excluded.modified, remote_id = COALESCE(excluded.remote_id, remote_id), taken = excluded.taken,
                  taken_text = excluded.taken_text, latitude = excluded.latitude, longitude = excluded.longitude,
                  make = excluded.make, model = excluded.model, lens = excluded.lens, f_number = excluded.f_number,
                  exposure = excluded.exposure, iso = excluded.iso, focal_length = excluded.focal_length,
                  width = excluded.width, height = excluded.height, orientation = excluded.orientation,
-                 hdr = excluded.hdr, meta_version = excluded.meta_version, seconds = excluded.seconds",
+                 hdr = excluded.hdr, meta_version = excluded.meta_version, seconds = excluded.seconds,
+                 moves = excluded.moves, burst = excluded.burst, pair = excluded.pair, stars = excluded.stars",
             params![
                 account, path, video, size, modified, remote_id, taken, taken_text, m.latitude, m.longitude,
                 m.make, m.model, m.lens, m.f_number, m.exposure, m.iso, m.focal_length, m.width, m.height,
-                m.orientation, m.hdr.map(Hdr::as_str), meta_version, m.seconds
+                m.orientation, m.hdr.map(Hdr::as_str), meta_version, m.seconds,
+                m.moves, m.burst, m.pair, m.stars
             ],
         )?;
         Ok(())
@@ -442,7 +457,8 @@ impl Library {
     /// The timeline, newest first.
     pub fn timeline(&self) -> rusqlite::Result<Vec<Item>> {
         let mut q = self.db.prepare(
-            "SELECT id, account, path, video, size, taken, width, height, hdr, orientation, modified, seconds FROM items",
+            "SELECT id, account, path, video, size, taken, width, height, hdr, orientation, modified, seconds,
+                 moves, burst, pair, model FROM items",
         )?;
         let mut all = q
             .query_map([], |r| {
@@ -464,6 +480,10 @@ impl Library {
                         .and_then(Hdr::parse),
                     orientation: r.get(9)?,
                     seconds: r.get(11)?,
+                    moves: r.get(12)?,
+                    burst: r.get(13)?,
+                    pair: r.get(14)?,
+                    model: r.get(15)?,
                 })
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;

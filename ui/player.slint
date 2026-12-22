@@ -8,6 +8,7 @@ import { T, Mono, Icon, Frost } from "parts.slint";
 export global V {
     in property <bool> active;              // the opened one is a video that can be played
     in property <bool> playing; in property <bool> ended;
+    in property <bool> motion; in property <bool> moving;     // a photo that moves is playing; and there are pictures of it
     in property <float> at; in property <float> length;     // seconds
     in property <float> volume: 1; in property <bool> muted;
     in property <string> problem;

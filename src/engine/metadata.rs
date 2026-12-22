@@ -10,13 +10,14 @@ use std::fs;
 use std::io::{BufReader, Read};
 use std::path::Path;
 
-use chrono::{DateTime, FixedOffset, NaiveDate, NaiveTime, TimeZone};
+use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, NaiveTime, TimeZone};
 use exif::{Exif, In, Tag};
 
 use super::gps::GPSLocation;
+use super::motion;
 
 /// Bump when what is read changes: items scanned with an older version are read again.
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 /// The kind of HDR a picture carries. Every kind is kept when editing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,6 +73,14 @@ pub struct Metadata {
     pub hdr: Option<Hdr>,
     /// How long a video is.
     pub seconds: Option<f64>,
+    /// A photo with a few seconds of video inside.
+    pub moves: bool,
+    /// Which burst it's of.
+    pub burst: Option<String>,
+    /// The name an iPhone gave to both the photo and the video of a Live Photo.
+    pub pair: Option<String>,
+    /// How many stars it was given.
+    pub stars: Option<u8>,
 }
 
 /// How much of each file is read: the camera's data sits at the start, so a scan reads this much
@@ -117,15 +126,31 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
         e => e,
     };
     let mut m = exif.as_ref().map(from_exif).unwrap_or_default();
-    if m.width.is_none()
-        && let Ok((w, h)) = image::ImageReader::new(std::io::Cursor::new(&head))
-            .with_guessed_format()
-            .map_err(image::ImageError::IoError)
-            .and_then(|r| r.into_dimensions())
+    // (what the picture is, not what its notes say: those stay as they were when it's cut or shrunk)
+    if let Ok((w, h)) = image::ImageReader::new(std::io::Cursor::new(&head))
+        .with_guessed_format()
+        .map_err(image::ImageError::IoError)
+        .and_then(|r| r.into_dimensions())
     {
         (m.width, m.height) = (Some(w), Some(h));
     }
     m.hdr = hdr_in(&head);
+    let said = motion::said(&head);
+    // (Samsung's phones have written the notes since 2021)
+    let year = m.taken.map(|t| t.year());
+    let year = year.or(m.taken_local.map(|t| t.year()));
+    let samsung = m
+        .make
+        .as_deref()
+        .is_some_and(|m| m.eq_ignore_ascii_case("samsung"));
+    let old = samsung && year.is_some_and(|y| (2016..2022).contains(&y));
+    m.moves = motion::has(path, &said, old);
+    m.burst = m.burst.or(said.burst);
+    m.stars = m.stars.or(said.stars);
+    if m.taken.is_none() && m.taken_local.is_none() {
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        m.taken_local = super::movie::in_name(name, None);
+    }
     // libheif turns HEIF pictures upright itself: turning them again would show them sideways
     if heif {
         if m.orientation.is_some_and(|o| o >= 5) {
@@ -166,12 +191,18 @@ fn rational(e: &Exif, tag: Tag) -> Option<f64> {
 /// Where it was taken, if it says so.
 pub(super) fn place_of(e: &Exif) -> Option<(f64, f64)> {
     let l = gps(e)?;
-    Some((l.latitude.to_f64_safe()?, l.longitude.to_f64_safe()?))
+    let at = (l.latitude.to_f64_safe()?, l.longitude.to_f64_safe()?);
+    // (0, 0 is what a phone without a fix writes)
+    (at != (0.0, 0.0)).then_some(at)
 }
 
 fn from_exif(e: &Exif) -> Metadata {
     let (taken, taken_local) = when(e);
-    let location = gps(e);
+    let location = place_of(e);
+    let (burst, pair) = match e.get_field(Tag::MakerNote, In::PRIMARY).map(|f| &f.value) {
+        Some(exif::Value::Undefined(n, _)) => motion::apple(n),
+        _ => (None, None),
+    };
     let uint = |tag| {
         e.get_field(tag, In::PRIMARY)
             .and_then(|f| f.value.get_uint(0))
@@ -179,8 +210,8 @@ fn from_exif(e: &Exif) -> Metadata {
     Metadata {
         taken,
         taken_local,
-        latitude: location.and_then(|l| l.latitude.to_f64_safe()),
-        longitude: location.and_then(|l| l.longitude.to_f64_safe()),
+        latitude: location.map(|l| l.0),
+        longitude: location.map(|l| l.1),
         make: text(e, Tag::Make),
         model: text(e, Tag::Model),
         lens: text(e, Tag::LensModel),
@@ -193,13 +224,21 @@ fn from_exif(e: &Exif) -> Metadata {
         orientation: uint(Tag::Orientation).filter(|o| (1..=8).contains(o)),
         hdr: None,
         seconds: None,
+        moves: false,
+        burst,
+        pair,
+        stars: uint(Tag(exif::Context::Tiff, 0x4746))
+            .and_then(|n| u8::try_from(n).ok())
+            .filter(|n| (1..=5).contains(n)),
     }
 }
 
 /// When it was taken: with its time zone when the camera wrote one (OffsetTimeOriginal), else as
 /// a local time.
 fn when(e: &Exif) -> (Option<DateTime<FixedOffset>>, Option<chrono::NaiveDateTime>) {
-    let Some(f) = e.get_field(Tag::DateTimeOriginal, In::PRIMARY) else {
+    // (a scan of an old photo says only when it was scanned)
+    let taken = e.get_field(Tag::DateTimeOriginal, In::PRIMARY);
+    let Some(f) = taken.or_else(|| e.get_field(Tag::DateTimeDigitized, In::PRIMARY)) else {
         return (None, None);
     };
     let exif::Value::Ascii(ref v) = f.value else {

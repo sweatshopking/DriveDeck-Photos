@@ -111,6 +111,8 @@ struct State {
     /// The Duplicates page; and the lot of it that's being looked at in the viewer.
     copies: copies_page::Page,
     lot: Option<HashSet<i64>>,
+    /// The videos of Live Photos, by their photo: they aren't shown apart.
+    live: HashMap<i64, Item>,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -483,6 +485,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             done: Vec::new(),
             copies: copies_page::Page::default(),
             lot: None,
+            live: HashMap::new(),
             all: Vec::new(),
             items: Vec::new(),
             view: 0,
@@ -1454,8 +1457,10 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             let mut targets = targets(s);
             let check = copies_page::to_check(s);
+            let live = live_of(s);
             change(s, ui, move |lib| {
                 let held = check.map_or(0, |c| c.keep_safe(&mut targets));
+                live.add(&mut targets);
                 let (done, problem) = changes::delete(lib, targets, &files::home_trash());
                 let why = || {
                     "Some have changed since they were compared, so they stayed. Look again".into()
@@ -1467,18 +1472,38 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_do_rename(|name| {
         with(|s, ui| {
             if let Some(t) = targets(s).pop() {
-                change(s, ui, move |lib| changes::rename(lib, t, &name));
+                let live = live_of(s);
+                change(s, ui, move |lib| {
+                    let done = changes::rename(lib, t.clone(), &name);
+                    // (a Live Photo's video keeps the photo's name)
+                    let now = match &done.0 {
+                        Change::Moved(v) => v.first().map(|m| m.0.path.clone()),
+                        _ => None,
+                    };
+                    let stem = now.and_then(|p| {
+                        let name = p.rsplit('/').next()?.to_string();
+                        Some(name.rsplit_once('.').map_or(name.clone(), |n| n.0.into()))
+                    });
+                    match (live.of(&t), stem) {
+                        (Some(v), Some(stem)) => both(done, changes::rename(lib, v, &stem)),
+                        _ => done,
+                    }
+                });
             }
         });
     });
     ui.on_do_move(|dir| {
         with(|s, ui| {
-            let targets = targets(s);
+            let mut targets = targets(s);
+            live_of(s).add(&mut targets);
             change(s, ui, move |lib| changes::move_to(lib, targets, &dir));
         });
     });
     ui.on_undo(|| {
         with(undo);
+    });
+    ui.on_play_motion(|| {
+        with(|s, ui| play_motion(s, ui));
     });
     ui.on_close_note(|| {
         with(|_, ui| ui.set_note("".into()));
@@ -2213,6 +2238,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_problem("".into());
     ui.set_v_need(0);
     ui.set_v_can_edit(false);
+    ui.set_v_moves(it.moves || s.live.contains_key(&it.id));
     ui.set_v_heart(s.hearts.contains(&it.id));
     let id = it.id;
     show_faces_here(s, ui, id);
@@ -2672,6 +2698,17 @@ fn loaded(read: Read) {
                 !skip.is_some_and(|k| k.iter().any(|f| i.path.starts_with(f.as_str())))
             })
             .collect();
+        let live = crate::together::live(&s.all);
+        s.live.clear();
+        if !live.is_empty() {
+            let of: HashMap<i64, i64> = live.into_iter().map(|(p, v)| (v, p)).collect();
+            let (videos, rest) = std::mem::take(&mut s.all)
+                .into_iter()
+                .partition(|i| of.contains_key(&i.id));
+            s.all = rest;
+            let videos: Vec<Item> = videos;
+            s.live = videos.into_iter().map(|v| (of[&v.id], v)).collect();
+        }
         // (a folder being looked at that isn't in Photos any more: back to everything)
         let gone = |account: &str, prefix: &str| {
             !s.roots.contains_key(account)
@@ -2739,11 +2776,10 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
             s.to_open = None;
             timeline_of(s, ui, account, prefix, false);
         }
-    } else if let Some(i) = s
-        .items
-        .iter()
-        .position(|i| i.account == account && i.path == rel)
-    {
+    } else if let Some(i) = s.items.iter().position(|i| {
+        let is = |i: &Item| i.account == account && i.path == rel;
+        is(i) || s.live.get(&i.id).is_some_and(is)
+    }) {
         s.to_open = None;
         open(s, ui, i);
     }
@@ -4083,6 +4119,85 @@ fn those<'a>(all: &'a [Item], ids: &[i64]) -> Vec<&'a Item> {
     ids.iter().filter_map(|id| at.get(id).copied()).collect()
 }
 
+/// The videos of the Live Photos a question is about: what happens to the photo happens to them.
+struct Live(HashMap<(String, String), Target>);
+
+fn live_of(s: &State) -> Live {
+    let mut out = HashMap::new();
+    for i in those(&s.all, &s.asked_for) {
+        if let (Some(v), Some(root)) = (s.live.get(&i.id), s.roots.get(&i.account)) {
+            let video = Target {
+                account: v.account.clone(),
+                root: root.clone(),
+                path: v.path.clone(),
+            };
+            out.insert((i.account.clone(), i.path.clone()), video);
+        }
+    }
+    Live(out)
+}
+
+impl Live {
+    fn of(&self, photo: &Target) -> Option<Target> {
+        let key = (photo.account.clone(), photo.path.clone());
+        self.0.get(&key).cloned()
+    }
+
+    fn add(&self, photos: &mut Vec<Target>) {
+        let more: Vec<Target> = photos.iter().filter_map(|t| self.of(t)).collect();
+        photos.extend(more);
+    }
+}
+
+/// Two changes that are taken back together.
+fn both(a: changes::Outcome, b: changes::Outcome) -> changes::Outcome {
+    match (a, b) {
+        ((Change::Moved(mut x), p), (Change::Moved(y), q)) => {
+            x.extend(y);
+            (Change::Moved(x), p.or(q))
+        }
+        (a, _) => a,
+    }
+}
+
+/// Plays the opened photo's few seconds of video; pressed again, stops.
+fn play_motion(s: &State, ui: &PhotosWindow) {
+    if ui.global::<V>().get_motion() {
+        return crate::player::close(ui);
+    }
+    let Some(it) = s.viewing.and_then(|i| s.items.get(i)) else {
+        return;
+    };
+    let Some(root) = s.roots.get(&it.account) else {
+        return;
+    };
+    if let Some(v) = s.live.get(&it.id) {
+        return crate::player::open_motion(ui, root.join(&v.path), None);
+    }
+    let (file, opened) = (root.join(&it.path), s.view_gen);
+    std::thread::spawn(move || {
+        let video = crate::engine::motion::video(&file);
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if s.view_gen != opened {
+                    return;
+                }
+                match video {
+                    Some(v) => {
+                        use std::os::fd::AsRawFd;
+                        let at = PathBuf::from(format!("/proc/self/fd/{}", v.as_raw_fd()));
+                        crate::player::open_motion(ui, at, Some(v));
+                    }
+                    None => {
+                        ui.set_note("The moving part of this photo isn't there any more".into());
+                        ui.set_note_undo(false);
+                    }
+                }
+            });
+        });
+    });
+}
+
 fn targets(s: &State) -> Vec<Target> {
     those(&s.all, &s.asked_for)
         .into_iter()
@@ -4640,7 +4755,7 @@ fn change(
                 Ok(d) => d,
                 Err(e) => (Change::Moved(Vec::new()), Some(e)),
             };
-            let n = change.len();
+            let n = change.things();
             if n == 0 {
                 // (nothing changed: the question stays, with the reason; there already: it goes)
                 with(|_, ui| match problem {
@@ -4770,11 +4885,13 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 return;
             }
         };
+        let things = last.things();
         let (back, left) = changes::undo(&lib, last, &files::home_trash());
         CHANGES.fetch_add(1, Ordering::AcqRel);
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 ui.set_busy(false);
+                let back = if left.is_none() { things } else { back };
                 let text = match (&left, back) {
                     (None, 1) => "It's back as it was".to_string(),
                     (None, n) => format!("{n} are back where they were"),
@@ -5120,6 +5237,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             video: it.video,
             long: it.seconds.map(clock).unwrap_or_default().into(),
             heart: s.hearts.contains(&it.id),
+            moves: it.moves || s.live.contains_key(&it.id),
         });
     }
     if !wanted.is_empty() {

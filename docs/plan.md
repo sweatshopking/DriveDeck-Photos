@@ -124,3 +124,7 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
 - Item 5 done: Duplicates (src/copies.rs, src/app/copies_page.rs, ui/copies.slint; Filter menu and Options). Same bytes: extras ticked, never a
   favourite/in an album/the only one in an account. Alike: listed apart, nothing ticked. Checked again right before deleting, at most 800 at once,
   undo works. 100,000 photos: under 5 minutes the first time, seconds after. Made-up twins: tools/make_twins.py.
+- Item 6 done: photos that move (src/engine/motion.rs: Google, Samsung old and new, HEIC box; src/together.rs: a Live Photo and its video are
+  one, for deleting, moving and renaming too). "Live" in the viewer, or L. Read again on the next scan (metadata version 3: real size, digitized
+  time, time from the name, burst and pair names, stars). Not checked on real phone files: josh's S24 can tell (josh only looks, not Claude).
+  Test scripts: "wait" is a click at 0,0: it cancels an open question.
