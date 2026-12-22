@@ -889,11 +889,14 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         };
         let position = slint::LogicalPosition::new(at(), at());
         let wheel = at();
+        let typed = click.trim().strip_prefix("type ").map(str::to_string);
         let w = ui.as_weak();
         slint::Timer::single_shot(Duration::from_millis(5000 + 700 * n as u64), move || {
             let Some(ui) = w.upgrade() else { return };
             let send = |e| ui.window().dispatch_event(e);
-            send(WindowEvent::PointerMoved { position });
+            if typed.is_none() {
+                send(WindowEvent::PointerMoved { position });
+            }
             // (the click comes a moment after, as a hand's does: what a hover changes has changed)
             let w = ui.as_weak();
             slint::Timer::single_shot(Duration::from_millis(250), move || {
@@ -902,7 +905,14 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                 if let Some(k) = held {
                     send(WindowEvent::KeyPressed { text: k.into() });
                 }
-                if wheel == 0.0 {
+                if let Some(text) = &typed {
+                    // ("type words": into whatever has the keyboard; ~ is Enter)
+                    for c in text.chars() {
+                        let c = if c == '~' { '\n' } else { c };
+                        send(WindowEvent::KeyPressed { text: c.into() });
+                        send(WindowEvent::KeyReleased { text: c.into() });
+                    }
+                } else if wheel == 0.0 {
                     send(WindowEvent::PointerPressed { position, button });
                     send(WindowEvent::PointerReleased { position, button });
                 } else {
