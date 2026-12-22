@@ -6,6 +6,21 @@
 A photo library, viewer and editor for the Linux desktop, for the photos you keep in the cloud. It is an optional
 companion to [DriveDeck](https://github.com/sweatshopking/DriveDeck), and it works with the same accounts.
 
+## How it will look
+
+These are mockups, drawn by the same toolkit (Slint) the app is built with, so the app can match them exactly.
+
+![Timeline](docs/mockups/1-library.png)
+![Viewer with details and map](docs/mockups/2-viewer.png)
+
+<details><summary>More: the editor, deleting, folders</summary>
+
+![Editor](docs/mockups/3-editor.png)
+![Delete](docs/mockups/4-delete.png)
+![Folders](docs/mockups/5-folders.png)
+
+</details>
+
 ## What it will do
 
 - **Timeline** of every photo and video, with a **Folders** view for the times you want one folder.

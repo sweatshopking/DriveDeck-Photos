@@ -1,8 +1,7 @@
 # DriveDeck Photos — plan (agreed 2026-12-22)
 
 A photo library, viewer and editor for your cloud photos: its own optional app beside DriveDeck, in its own repo.
-The look is fixed by the approved Slint mockups (five screens, built in Slint itself so the app can match them exactly);
-they will be added under `docs/mockups/` once their sample pictures are credited or replaced.
+The look is fixed by the approved mockups in `docs/mockups/` (five screens, drawn by Slint itself so the app can match them exactly).
 
 ## Shape
 - **Two repos, one shared core.** The DriveDeck repo becomes a Cargo workspace: DriveDeck builds exactly as now, and a
