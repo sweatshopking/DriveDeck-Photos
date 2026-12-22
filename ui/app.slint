@@ -52,8 +52,11 @@ export component PhotosWindow inherits Window {
     in property <float> v-full-width; in property <float> v-full-height;
     callback need-full();
     property <bool> asked-full;
-    property <length> box-w: root.width - 404px;
-    property <length> box-h: root.height - 220px;
+    // (a video in full screen has the whole of it, and nothing around it, as in any player)
+    property <bool> cinema: root.viewing && root.full && V.active && V.problem == "";
+    property <length> box-x: root.cinema ? 0px : 24px; property <length> box-y: root.cinema ? 0px : 96px;
+    property <length> box-w: root.cinema ? root.width : root.width - 404px;
+    property <length> box-h: root.cinema ? root.height : root.height - 220px;
     // the photo's size on screen when it fits, and the zoom at which one of its pixels is one of the screen's
     property <float> ph-w: root.photo.width > 0 ? root.photo.width : 1;
     property <float> ph-h: root.photo.height > 0 ? root.photo.height : 1;
@@ -604,7 +607,7 @@ export component PhotosWindow inherits Window {
         } }
         // the photo: as big as fits beside the details
         // Ctrl and the wheel (or two fingers) zoom, a double click goes to its real size and back, dragging moves it
-        Rectangle { x: 24px; y: 96px; width: root.box-w; height: root.box-h; clip: true;
+        Rectangle { x: root.box-x; y: root.box-y; width: root.box-w; height: root.box-h; clip: true; background: root.cinema ? black : transparent;
             // (two, one after the other: each step to another photo comes in anew, from the side it's on)
             if mod(root.steps-taken, 2) == 0: Arrive { from-x: root.step-from; from-y: 0px; time: root.step-time; visible: !root.flying;
                 Image { width: root.fit-w * root.zoom; height: root.fit-h * root.zoom; source: root.photo; image-fit: fill;
@@ -618,13 +621,13 @@ export component PhotosWindow inherits Window {
                 updated => { root.zoom-to(self.from * self.scale, self.center.x - self.width / 2, self.center.y - self.height / 2); }
                 drag := TouchArea {
                     property <length> px; property <length> py;
-                    mouse-cursor: root.zoom > 1 ? (self.pressed ? grabbing : grab) : default;
+                    mouse-cursor: root.zoom > 1 ? (self.pressed ? grabbing : grab) : root.cinema && V.playing && !root.moved-lately ? none : default;
                     changed mouse-x => { root.moved-lately = true; rest.restart(); }
                     changed mouse-y => { root.moved-lately = true; rest.restart(); }
                     clicked => { if V.active && root.zoom == 1 { V.toggle(); } }
                     moved => { if self.pressed && root.zoom > 1 { root.pan-to(self.px + self.mouse-x - self.pressed-x, self.py + self.mouse-y - self.pressed-y); } }
                     double-clicked => {
-                        if V.active { return; }
+                        if V.active { root.toggle-full(); return; }
                         root.zoom-to(root.zoom > 1 ? 1 : (root.actual > 1.05 ? root.actual : 2), self.mouse-x - self.width / 2, self.mouse-y - self.height / 2);
                     }
                     pointer-event(e) => {
@@ -642,21 +645,22 @@ export component PhotosWindow inherits Window {
             }
         }
         // a video: what plays it, over its lower edge
-        if V.active && V.problem == "": PlayerBar { x: 24px + (root.box-w - self.width) / 2; y: 96px + root.box-h - 70px; width: min(720px, root.box-w - 32px); backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
-            awake: root.moved-lately; }
-        if V.active && V.ended: Rectangle { x: 24px + root.box-w / 2 - 36px; y: 96px + root.box-h / 2 - 36px; width: 72px; height: 72px; border-radius: 36px; background: again-ta.has-hover ? #0b0c0ee6 : #0b0c0eb3;
+        if V.active && V.problem == "": PlayerBar { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h - 70px; width: min(720px, root.box-w - 32px); backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+            awake: root.moved-lately; full: root.full; toggle-full => { root.toggle-full(); } }
+        if V.active && V.ended: Rectangle { x: root.box-x + root.box-w / 2 - 36px; y: root.box-y + root.box-h / 2 - 36px; width: 72px; height: 72px; border-radius: 36px; background: again-ta.has-hover ? #0b0c0ee6 : #0b0c0eb3;
             Icon { x: 22px; y: 22px; width: 28px; height: 28px; source: @image-url("icons/turn-right.svg"); tone: T.ink; }
             again-ta := TouchArea { mouse-cursor: pointer; clicked => { V.toggle(); } } }
-        if V.problem != "": Rectangle { x: 24px + (root.box-w - self.width) / 2; y: 96px + (root.box-h - self.height) / 2; width: min(460px, root.box-w); height: prob-t.preferred-height + 36px; border-radius: 16px; background: #0b0c0ed9;
+        if V.problem != "": Rectangle { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + (root.box-h - self.height) / 2; width: min(460px, root.box-w); height: prob-t.preferred-height + 36px; border-radius: 16px; background: #0b0c0ed9;
             prob-t := Text { x: 22px; y: 18px; width: parent.width - 44px; text: V.problem; font-size: 14px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; }
             if root.v-need != 0: PushButton { x: (parent.width - self.width) / 2; y: parent.height + 14px; text: "How to fix it"; main: true; clicked => { root.ask-need(root.v-need); } } }
         rest := Timer { interval: 2600ms; running: V.active && root.moved-lately; triggered => { root.moved-lately = false; } }
         // top: the way back, the name, where it lives
-        Frost { x: 24px + min(620px, root.width - 486px) + 10px; y: 22px; width: 56px; height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        // (a video has its full-screen button in its own bar)
+        if !V.active || V.problem != "": Frost { x: 24px + min(620px, root.width - 486px) + 10px; y: 22px; width: 56px; height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             accessible-role: button; accessible-label: root.full ? "Leave full screen" : "Full screen"; accessible-action-default => { root.toggle-full(); }
             Icon { source: root.full ? @image-url("icons/unfull.svg") : @image-url("icons/full.svg"); width: 21px; height: 21px; tone: vfs-ta.has-hover ? T.accent : T.ink; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
             vfs-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-full(); } } }
-        Frost { x: 24px; y: 22px; width: min(620px, root.width - 486px); height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        Frost { visible: !root.cinema; x: 24px; y: 22px; width: min(620px, root.width - 486px); height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             back-ta := TouchArea { x: 0; width: 40px; mouse-cursor: pointer; clicked => { root.back(); } }
             Text { x: 16px; y: 13px; text: "‹"; font-size: 24px; color: back-ta.has-hover ? T.accent : T.ink; }
             Text { x: 44px; y: 9px; text: root.v-title; font-size: 17px; font-weight: 600; color: T.ink; overflow: elide; width: parent.width - 290px; }
@@ -664,12 +668,12 @@ export component PhotosWindow inherits Window {
             Rectangle { x: parent.width - 230px; y: 14px; width: 1px; height: 28px; background: #ffffff1f; }
             Rectangle { x: parent.width - 214px; y: 21px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             Text { x: parent.width - 194px; y: 18px; text: root.v-where-kept; font-size: 12px; color: T.dim; } }
-        if root.v-problem != "": VerticalLayout { x: 24px + (root.box-w - self.width) / 2; y: 96px + root.box-h / 2 - 70px; width: min(480px, root.box-w - 40px); spacing: 14px; alignment: start;
+        if root.v-problem != "": VerticalLayout { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h / 2 - 70px; width: min(480px, root.box-w - 40px); spacing: 14px; alignment: start;
             HorizontalLayout { alignment: center; Icon { width: 44px; height: 44px; source: @image-url("icons/photo.svg"); tone: #ffffff59; } }
             Text { text: root.v-problem; font-size: 15px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; }
             if root.v-need != 0: HorizontalLayout { alignment: center; PushButton { text: "How to fix it"; main: true; clicked => { root.ask-need(root.v-need); } } } }
         // right: the facts, as a camera would print them
-        Frost { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        Frost { visible: !root.cinema; x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             // (a small window: the facts scroll)
             Flickable { width: parent.width; height: parent.height; content-width: self.width; content-height: max(self.height, facts.preferred-height + 40px);
             facts := VerticalLayout { x: 22px; y: 20px; width: 296px; height: self.preferred-height; spacing: 14px; alignment: start;
@@ -738,7 +742,7 @@ export component PhotosWindow inherits Window {
                             files-ta := TouchArea { x: -21px; width: parent.width + 21px; mouse-cursor: pointer; clicked => { root.item-in-files(root.viewed-id); } } } } }
             } } }
         // bottom: the neighbours, the current one lifted
-        Frost { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 862px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
+        Frost { visible: !root.cinema; x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 862px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
             HorizontalLayout { x: 14px; y: 12px; spacing: 6px;
                 for im[i] in root.strip: Rectangle { width: i == root.strip-current ? 72px : 52px; height: 52px; border-radius: 4px; clip: true; background: T.tile; opacity: i == root.strip-current ? 1 : 0.6;
                     Image { width: parent.width; height: parent.height; source: im; image-fit: cover; }
@@ -746,12 +750,12 @@ export component PhotosWindow inherits Window {
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
                 Act { icon: @image-url("icons/copy.svg"); label: "Copy"; width: 62px; clicked => { root.copy-photo(root.viewed-id); } } Act { icon: root.v-heart ? @image-url("icons/heart-full.svg") : @image-url("icons/heart.svg"); label: "Favourite"; width: 62px; tone: root.v-heart ? T.accent : T.ink; clicked => { root.heart(root.viewed-id); } } Act { icon: @image-url("icons/edit.svg"); label: "Edit"; width: 62px; enabled: root.v-can-edit; clicked => { root.edit-photo(); } } Act { icon: @image-url("icons/delete.svg"); label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
-        if root.v-problem == "": ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
+        if root.v-problem == "" && !root.cinema: ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
-        prev-ta := TouchArea { visible: root.zoom == 1; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
+        prev-ta := TouchArea { visible: root.zoom == 1 && !root.cinema; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
             Text { x: 16px; text: "‹"; font-size: 44px; color: prev-ta.has-hover ? T.ink : #ffffff8c; } }
-        next-ta := TouchArea { visible: root.zoom == 1; x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
+        next-ta := TouchArea { visible: root.zoom == 1 && !root.cinema; x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
             Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
     }
 
@@ -816,7 +820,7 @@ export component PhotosWindow inherits Window {
     if root.flying: Rectangle { x: 0; y: 0; width: root.width; height: root.height; clip: true;
         // (back in the timeline it lands under the top bar)
         Flight { source: root.flown;
-            property <length> vx: 24px + (root.box-w - root.fit-w) / 2; property <length> vy: 96px + (root.box-h - root.fit-h) / 2;
+            property <length> vx: root.box-x + (root.box-w - root.fit-w) / 2; property <length> vy: root.box-y + (root.box-h - root.fit-h) / 2;
             x0: root.flying-in ? root.tile-x : self.vx; y0: root.flying-in ? root.tile-y : self.vy; w0: root.flying-in ? root.tile-w : root.fit-w; h0: root.flying-in ? root.tile-h : root.fit-h;
             x1: root.flying-in ? self.vx : root.tile-x; y1: root.flying-in ? self.vy : root.tile-y; w1: root.flying-in ? root.fit-w : root.tile-w; h1: root.flying-in ? root.fit-h : root.tile-h;
             landed => { root.flying = false; } } }
@@ -1034,6 +1038,7 @@ export component PhotosWindow inherits Window {
             if root.viewing {
                 if e.text == Key.Escape && root.zoom > 1 { root.zoom-to(1, 0px, 0px); return accept; }
                 if e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift) { root.show-menu(4, 60px, 120px); return accept; }
+                if e.text == Key.Escape && root.cinema { root.toggle-full(); return accept; }
                 if e.text == Key.Escape || e.text == Key.Backspace { root.back(); return accept; }
                 if (e.text == "e" || e.text == "E") && !e.modifiers.control { root.edit-photo(); return accept; }
                 if V.active {

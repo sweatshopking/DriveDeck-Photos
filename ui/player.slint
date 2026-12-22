@@ -49,13 +49,13 @@ component Line inherits Rectangle {
 }
 
 export component PlayerBar inherits Frost {
-    in property <bool> awake: true;
+    in property <bool> awake: true; in property <bool> full; callback toggle-full();
     out property <bool> used: hover-ta.has-hover || line.held || vol.held;
     height: 54px; viewer: true; border-radius: 16px;
     visible: self.opacity > 0; opacity: root.awake || root.used || !V.playing ? 1 : 0; animate opacity { duration: 220ms; }
     // (the bar takes its own clicks: beside a button isn't on the video)
     hover-ta := TouchArea { scroll-event(e) => { return accept; } }
-    HorizontalLayout { padding-left: 10px; padding-right: 14px; spacing: 10px;
+    HorizontalLayout { padding-left: 10px; padding-right: 10px; spacing: 10px;
         VerticalLayout { alignment: center; Round { icon: V.ended ? @image-url("icons/turn-right.svg") : V.playing ? @image-url("icons/pause.svg") : @image-url("icons/play.svg"); label: V.ended ? "Play again" : V.playing ? "Pause" : "Play"; clicked => { V.toggle(); } } }
         Mono { text: V.clock(V.at); color: T.ink; font-size: 12px; vertical-alignment: center; }
         line := Line { horizontal-stretch: 1; label: "Where it is"; shown: V.clock(V.at); value: V.length > 0 ? V.at / V.length : 0;
@@ -64,6 +64,8 @@ export component PlayerBar inherits Frost {
         VerticalLayout { alignment: center; Round { icon: V.muted || V.volume == 0 ? @image-url("icons/mute.svg") : @image-url("icons/sound.svg"); label: V.muted ? "Sound on" : "Sound off"; clicked => { V.mute(); } } }
         vol := Line { width: 84px; label: "How loud"; shown: round(V.volume * 100) + "%"; value: V.muted ? 0 : V.volume;
             set(v, done) => { V.set-volume(v, done); } step(n) => { V.set-volume(clamp(V.volume + n * 0.05, 0, 1), true); } }
+        // (last, in the corner, where every player has it)
+        VerticalLayout { alignment: center; Round { icon: root.full ? @image-url("icons/unfull.svg") : @image-url("icons/full.svg"); label: root.full ? "Leave full screen" : "Full screen"; clicked => { root.toggle-full(); } } }
     }
     // the time under the pointer
     if line.hover && V.length > 0: Rectangle { x: clamp(line.x + line.under * line.width - self.width / 2, 0px, root.width - self.width); y: -34px; width: tip.preferred-width + 20px; height: 26px; border-radius: 13px; background: #0b0c0ed9;
