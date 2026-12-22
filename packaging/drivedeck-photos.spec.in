@@ -36,6 +36,6 @@ cp -a %{stage}/. %{buildroot}/
 /usr/bin/drivedeck-photos
 /usr/share/applications/drivedeck-photos.desktop
 /usr/share/metainfo/io.github.sweatshopking.DriveDeckPhotos.metainfo.xml
-/usr/share/icons/hicolor/scalable/apps/drivedeck-photos.svg
-/usr/share/icons/hicolor/256x256/apps/drivedeck-photos.png
+/usr/share/icons/hicolor/scalable/apps/io.github.sweatshopking.DriveDeckPhotos.svg
+/usr/share/icons/hicolor/256x256/apps/io.github.sweatshopking.DriveDeckPhotos.png
 /usr/share/kio/servicemenus/drivedeck-photos.desktop

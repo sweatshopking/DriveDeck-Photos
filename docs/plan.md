@@ -185,3 +185,9 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   at once, with Undo; "Not in a subfolder" can be left out by itself (`"Trips/*"` in the settings' `left_out`; `sources::is_out` is the one place that
   decides). People follows: what's left out isn't counted, isn't anyone's picture, and a scan that's running drops it at once (`people::CHANGED`; this last
   one read through, not seen happening). "Look again" on the People page forgets the faces in what's left out and sorts everyone afresh; names stay.
+- 23 Dec, more: **a photo's own place can be changed** when it's wrong ("Wrong place? Change it" in the details, or right click; several at once when all of
+  them have one: in a mixed pick only those without get it). What the photo said is kept (`taken_at.own_lat/own_lon`): "Put the photo's own back". Before a place
+  is written into a file a copy goes to ~/.local/share/drivedeck-photos/before-places (a month), the picture has to be the same byte for byte
+  (`place_in::same_picture`), and the file is read again afterwards. Deleting many was slow (19 took 15 s on a hard drive that People was reading from):
+  the drive's confirmations are asked for together now (`changes::together`), and the People scan waits while files are changed (`people::HOLD`).
+  The icon is called io.github.sweatshopking.DriveDeckPhotos: as "drivedeck-photos" KDE showed DriveDeck's in some themes. Packages not built since.

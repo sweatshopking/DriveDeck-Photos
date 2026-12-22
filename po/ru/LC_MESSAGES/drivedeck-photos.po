@@ -284,8 +284,14 @@ msgstr "Добавлено вами, известно только «Фото»"
 msgid "Change"
 msgstr "Изменить"
 
+msgid "Put the photo's own back"
+msgstr "Вернуть место из самого фото"
+
 msgid "Take away"
 msgstr "Убрать"
+
+msgid "Wrong place? Change it"
+msgstr "Место неверное? Изменить"
 
 msgid "Finding the exact place…"
 msgstr "Поиск точного места…"
@@ -691,6 +697,9 @@ msgstr "Назад к фото"
 
 msgid "Back to the original"
 msgstr "Назад к оригиналу"
+
+msgid "Change the location…"
+msgstr "Изменить место…"
 
 msgid "Show this one for the stack"
 msgstr "Показывать это вместо стопки"
@@ -1385,6 +1394,9 @@ msgstr "Место сохраняется в фото, поэтому его в�
 msgid "Type a town, or paste coordinates from a map. {}"
 msgstr "Введите город или вставьте координаты с карты. {}"
 
+msgid "It replaces the location that's there now."
+msgstr "Оно заменит нынешнее место."
+
 msgid "Pick a place from the list."
 msgstr "Выберите место из списка."
 
@@ -1595,8 +1607,17 @@ msgstr "Фото не удалось изменить, поэтому место
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Ничего не изменилось: у фото есть своё место или его не удалось изменить"
 
+msgid "The photo's own location is back"
+msgstr "Место из самого фото возвращено"
+
 msgid "Location taken away"
 msgstr "Место убрано"
+
+msgid "Location changed"
+msgstr "Место изменено"
+
+msgid "Location changed for {}"
+msgstr "Место изменено: {}"
 
 msgid "Location added"
 msgstr "Место добавлено"
@@ -1922,6 +1943,9 @@ msgstr "Оригинал сохранить не удалось."
 msgid "Photos doesn't have the original of this photo."
 msgstr "У «Фото» нет оригинала этого снимка."
 
+msgid "The file changed meanwhile. Try again."
+msgstr "Файл тем временем изменился. Попробуйте снова."
+
 msgid "not there yet"
 msgstr "пока нет"
 
@@ -2161,9 +2185,6 @@ msgstr "Для OneDrive заглавные и строчные буквы оди
 
 msgid "There's already a file with that name in this folder."
 msgstr "В этой папке уже есть файл с таким именем."
-
-msgid "The file changed meanwhile. Try again."
-msgstr "Файл тем временем изменился. Попробуйте снова."
 
 msgid "This service can't do that."
 msgstr "Эта служба так не умеет."

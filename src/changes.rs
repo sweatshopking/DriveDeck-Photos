@@ -47,7 +47,7 @@ pub enum Change {
     /// An album was deleted (its photos never are).
     AlbumGone(i64),
     /// You told where photos were taken: what was noted before.
-    Places(Vec<(Target, Option<(f64, f64)>)>),
+    Places(Vec<(Target, Option<(f64, f64)>)>, std::path::PathBuf),
     /// Someone was named, left out, or taken out of photos.
     People(crate::library::people::Before),
 }
@@ -58,7 +58,7 @@ impl Change {
             Change::Deleted(v) => v.len(),
             Change::Moved(v) => v.len(),
             Change::Hearts(v, _) | Change::Private(v, _) | Change::Album(_, v, _) => v.len(),
-            Change::Places(v) => v.len(),
+            Change::Places(v, _) => v.len(),
             Change::Marked(b) => b.stars.len() + b.tags.len(),
             Change::Made(_)
             | Change::Edited(..)
@@ -111,17 +111,44 @@ fn first(problem: &mut Option<String>, e: std::io::Error) {
     });
 }
 
+/// Does it for each, several at a time, and gives what came of them in the same order. What takes
+/// long is waiting for the drive to say that something is really written: a hard drive says so for
+/// all that wait in about the time it takes for one.
+fn together<T: Sync, R: Send>(all: &[T], most: usize, how: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let mut out: Vec<(usize, R)> = std::thread::scope(|s| {
+        let run = || {
+            let mut mine = Vec::new();
+            loop {
+                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let Some(t) = all.get(i) else { break mine };
+                mine.push((i, how(t)));
+            }
+        };
+        let threads: Vec<_> = (0..most.min(all.len())).map(|_| s.spawn(run)).collect();
+        let done = threads.into_iter().map(|t| t.join());
+        done.flat_map(|r| r.unwrap_or_else(|e| std::panic::resume_unwind(e)))
+            .collect()
+    });
+    out.sort_by_key(|r| r.0);
+    out.into_iter().map(|r| r.1).collect()
+}
+
 pub fn delete(lib: &Library, targets: Vec<Target>, trash: &std::path::Path) -> Outcome {
     let (mut done, mut problem) = (Vec::new(), None);
-    for t in targets {
-        match files::trash(&t.root.join(&t.path), &t.root, trash) {
-            Ok(trashed) => {
-                let _ = lib.forget(&t.account, &t.path);
-                done.push((t, trashed));
-            }
+    let gone = together(&targets, 16, |t| {
+        files::trash(&t.root.join(&t.path), &t.root, trash)
+    });
+    for (t, gone) in targets.into_iter().zip(gone) {
+        match gone {
+            Ok(trashed) => done.push((t, trashed)),
             Err(e) => first(&mut problem, e),
         }
     }
+    let _ = lib.batch(|l| {
+        done.iter()
+            .try_for_each(|(t, _)| l.forget(&t.account, &t.path))
+    });
     (Change::Deleted(done), problem)
 }
 
@@ -301,32 +328,123 @@ pub fn to_original(lib: &Library, target: Target, kept: &std::path::Path) -> Out
     }
 }
 
-/// Notes where photos were taken (None: not known after all): in the photo itself where that's
-/// possible, else beside it. Those that say it themselves are left alone. The changed ones, with
-/// what was noted before, and for how many it's only kept beside.
+/// How long a photo is kept as it was before its place was written into it.
+const KEPT: std::time::Duration = std::time::Duration::from_secs(30 * 24 * 3600);
+
+/// Copies in Photos' own folder for that, older than they need to be.
+fn clear_kept(kept: &std::path::Path) {
+    for e in std::fs::read_dir(kept).into_iter().flatten().flatten() {
+        let old = e.metadata().ok().filter(|m| m.is_file()).is_some_and(|m| {
+            m.modified()
+                .is_ok_and(|t| t.elapsed().is_ok_and(|t| t > KEPT))
+        });
+        let ours = e.file_name().to_string_lossy().starts_with("before-");
+        if old && ours {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
+
+/// Writes a place into the photo: a copy of it is kept and checked first, and what's on the drive
+/// afterwards is read again. If that isn't what it should be, the photo is put back.
+fn write_place(
+    file: &std::path::Path,
+    at: Option<(f64, f64)>,
+    kept: &std::path::Path,
+) -> std::io::Result<()> {
+    use std::io::{Error, Write};
+    let was = std::fs::read(file)?;
+    let new = crate::engine::place_in::with_place(&was, at).map_err(Error::other)?;
+    if new == was {
+        return Ok(());
+    }
+    std::fs::create_dir_all(kept)?;
+    let name = file.file_name().unwrap_or_default().to_string_lossy();
+    let name: String = name
+        .chars()
+        .skip(name.chars().count().saturating_sub(60))
+        .collect();
+    let now = chrono::Local::now().format("%Y%m%d-%H%M%S");
+    let mut n = 1;
+    let copy = loop {
+        let copy = kept.join(format!("before-{now}-{n}-{name}"));
+        match std::fs::File::create_new(&copy) {
+            Ok(mut f) => {
+                f.write_all(&was)?;
+                f.sync_all()?;
+                break copy;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
+            Err(e) => return Err(e),
+        }
+    };
+    // (the copy is right, and the photo is still the one it's of)
+    if std::fs::read(&copy)? != was || std::fs::read(file)? != was {
+        return Err(Error::other(tr!("The file changed meanwhile. Try again.")));
+    }
+    files::write_over(file, &new)?;
+    if std::fs::read(file)? != new {
+        files::write_over(file, &was)?;
+        return Err(Error::other(tr!("The original couldn't be kept.")));
+    }
+    Ok(())
+}
+
+/// Notes where photos were taken (None: what the photo said itself, if it did): in the photo itself
+/// where that's possible, else beside it. The changed ones, with what was noted before, and for how
+/// many it's only kept beside. `kept`: where photos stay as they were for a month.
 #[allow(clippy::type_complexity)]
 pub fn tell_places(
     lib: &Library,
     of: Vec<(Target, Option<(f64, f64)>)>,
+    kept: &std::path::Path,
 ) -> rusqlite::Result<(Vec<(Target, Option<(f64, f64)>)>, usize)> {
     use crate::engine::place_in;
+    clear_kept(kept);
     let (mut changed, mut beside) = (Vec::new(), 0);
+    struct Told {
+        t: Target,
+        id: i64,
+        at: Option<(f64, f64)>,
+        before: Option<(f64, f64)>,
+        own: Option<(f64, f64)>,
+        was_in: bool,
+    }
+    let mut all = Vec::new();
     for (t, at) in of {
         let Some(id) = lib.id_of(&t.account, &t.path)? else {
             continue;
         };
         let was_in = lib.place_in_file(id)?;
+        let own = lib.own_place(id)?;
         let Some((_, before)) = lib.tell_places(&[(id, at)])?.pop() else {
             continue;
         };
-        let file = t.root.join(&t.path);
+        all.push(Told {
+            t,
+            id,
+            at,
+            before,
+            own,
+            was_in,
+        });
+    }
+    let written = together(&all, 8, |o| {
+        let file = o.t.root.join(&o.t.path);
         // (taken away: only from a photo it was put in)
-        let write = place_in::can(&file) && (at.is_some() || was_in);
-        let written = write
-            && std::fs::read(&file)
-                .ok()
-                .and_then(|b| place_in::with_place(&b, at).ok())
-                .is_some_and(|new| files::write_over(&file, &new).is_ok());
+        let write = place_in::can(&file) && (o.at.is_some() || o.was_in);
+        write && write_place(&file, o.at.or(o.own), kept).is_ok()
+    });
+    for (o, written) in all.into_iter().zip(written) {
+        let Told {
+            t,
+            id,
+            at,
+            before,
+            was_in,
+            ..
+        } = o;
+        let file = t.root.join(&t.path);
         if written {
             let _ = scan::add(lib, &t.account, &file, &t.path);
             if at.is_some() {
@@ -436,11 +554,11 @@ pub fn undo(
                 Change::AlbumGone(album)
             }
         },
-        Change::Places(before) => match tell_places(lib, before.clone()) {
+        Change::Places(before, kept) => match tell_places(lib, before.clone(), &kept) {
             Ok(_) => Change::Moved(Vec::new()),
             Err(e) => {
                 problem = Some(e.to_string());
-                Change::Places(before)
+                Change::Places(before, kept)
             }
         },
         Change::People(before) => match lib.people_back(&before) {
@@ -548,6 +666,40 @@ mod tests {
     }
 
     #[test]
+    fn many_go_at_once_and_all_come_back() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, trash) = (d.path().join("root"), d.path().join("trash"));
+        let lib = Library::in_memory().unwrap();
+        // (forty in two folders with the same names: each needs one of its own in the trash)
+        let targets: Vec<Target> = (0..80)
+            .map(|n| Target {
+                account: "a".into(),
+                root: root.clone(),
+                path: format!("{}/{}.jpg", n % 2, n / 2),
+            })
+            .collect();
+        for t in &targets {
+            let f = t.root.join(&t.path);
+            fs::create_dir_all(f.parent().unwrap()).unwrap();
+            fs::write(&f, &t.path).unwrap();
+            scan::add(&lib, "a", &f, &t.path).unwrap();
+        }
+        fs::remove_file(root.join("1/7.jpg")).unwrap();
+        let (change, problem) = delete(&lib, targets.clone(), &trash);
+        assert!(change.len() == 79 && problem.is_some());
+        assert_eq!(
+            lib.timeline().unwrap().len(),
+            1,
+            "the one that wasn't there"
+        );
+        assert_eq!(fs::read_dir(trash.join("files")).unwrap().count(), 79);
+        assert!(undo(&lib, change, &trash).1.is_none());
+        for t in targets.iter().filter(|t| t.path != "1/7.jpg") {
+            assert_eq!(fs::read_to_string(t.root.join(&t.path)).unwrap(), t.path);
+        }
+    }
+
+    #[test]
     fn a_told_place_is_written_into_the_photo_and_taken_out_again() {
         let d = tempfile::tempdir().unwrap();
         let root = d.path().join("root");
@@ -572,19 +724,63 @@ mod tests {
             m.latitude.map(|l| (l * 1000.0).round() / 1000.0)
         };
         let (one, two) = (Some((-16.918551, 145.778055)), Some((51.5, -0.1)));
-        let (done, beside) = tell_places(&lib, vec![(t("1.jpg"), one), (t("2.mp4"), one)]).unwrap();
+        let kept = d.path().join("kept");
+        let (done, beside) =
+            tell_places(&lib, vec![(t("1.jpg"), one), (t("2.mp4"), one)], &kept).unwrap();
         assert_eq!((done.len(), beside, says()), (2, 1, Some(-16.919)));
         assert_eq!(fs::read(root.join("2.mp4")).unwrap(), b"a video");
         assert!(lib.place_in_file(id).unwrap() && lib.told_place(id).unwrap() == one);
-        let (again, _) = tell_places(&lib, vec![(t("1.jpg"), two)]).unwrap();
+        let (again, _) = tell_places(&lib, vec![(t("1.jpg"), two)], &kept).unwrap();
         assert_eq!(says(), Some(51.5));
-        undo(&lib, Change::Places(again), d.path());
+        undo(&lib, Change::Places(again, kept.clone()), d.path());
         assert_eq!((says(), lib.told_place(id).unwrap()), (Some(-16.919), one));
-        undo(&lib, Change::Places(done), d.path());
+        undo(&lib, Change::Places(done, kept.clone()), d.path());
         assert_eq!((says(), lib.told_place(id).unwrap()), (None, None));
         let now = fs::read(root.join("1.jpg")).unwrap();
         let shown = |b: &[u8]| image::load_from_memory(b).unwrap().into_rgb8();
         assert_eq!(shown(&now), shown(&plain));
+        // (as it was before anything: kept)
+        let copies = || {
+            let mut v: Vec<_> = fs::read_dir(&kept).unwrap().flatten().collect();
+            v.sort_by_key(|e| e.path());
+            v
+        };
+        assert!(
+            copies()
+                .iter()
+                .any(|c| fs::read(c.path()).unwrap() == plain)
+        );
+
+        // a place the photo came with, and it's wrong: another instead, and its own again
+        let own = crate::engine::place_in::with_place(&plain, two).unwrap();
+        fs::write(root.join("3.jpg"), &own).unwrap();
+        scan::add(&lib, "a", &root.join("3.jpg"), "3.jpg").unwrap();
+        let id = lib.id_of("a", "3.jpg").unwrap().unwrap();
+        let says = || {
+            let m = crate::engine::metadata::from_path(&root.join("3.jpg")).unwrap();
+            (m.latitude.unwrap() * 1000.0).round() / 1000.0
+        };
+        let (done, _) = tell_places(&lib, vec![(t("3.jpg"), one)], &kept).unwrap();
+        assert_eq!((says(), lib.told_place(id).unwrap()), (-16.919, one));
+        undo(&lib, Change::Places(done, kept.clone()), d.path());
+        assert_eq!((says(), lib.told_place(id).unwrap()), (51.5, None));
+
+        // no copy can be kept: the photo isn't touched, and only Photos knows
+        let before = fs::read(root.join("3.jpg")).unwrap();
+        let (done, beside) =
+            tell_places(&lib, vec![(t("3.jpg"), one)], &root.join("3.jpg")).unwrap();
+        assert_eq!((done.len(), beside), (1, 1));
+        assert_eq!(fs::read(root.join("3.jpg")).unwrap(), before);
+
+        // the copies go after a month, and nothing else does
+        let old = std::time::SystemTime::now() - KEPT - std::time::Duration::from_secs(9);
+        fs::write(kept.join("else.jpg"), "x").unwrap();
+        for e in copies().iter().skip(1) {
+            let f = fs::File::options().write(true).open(e.path()).unwrap();
+            f.set_modified(old).unwrap();
+        }
+        clear_kept(&kept);
+        assert_eq!(copies().len(), 2);
     }
 
     #[test]

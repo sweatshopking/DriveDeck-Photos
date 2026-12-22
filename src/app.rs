@@ -55,12 +55,14 @@ struct Working;
 impl Working {
     fn new() -> Self {
         WORKING.fetch_add(1, Ordering::AcqRel);
+        people::HOLD.fetch_add(1, Ordering::SeqCst);
         Working
     }
 }
 
 impl Drop for Working {
     fn drop(&mut self) {
+        people::HOLD.fetch_sub(1, Ordering::SeqCst);
         WORKING.fetch_sub(1, Ordering::AcqRel);
     }
 }
@@ -1149,9 +1151,18 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 (0, _) => tr!("These kinds of files can't hold it yet, so only Photos will know."),
                 _ => tr!("It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."),
             };
-            ui.set_ask_text(
-                tr!("Type a town, or paste coordinates from a map. {}", kept).into(),
-            );
+            let lib = Library::open(&library_file()).ok();
+            let has = |id: &i64| {
+                lib.as_ref()
+                    .and_then(|l| l.details(*id).ok().flatten())
+                    .is_some_and(|d| d.latitude.is_some())
+            };
+            let mut text = tr!("Type a town, or paste coordinates from a map. {}", kept);
+            if s.asked_for.iter().all(has) {
+                text.push(' ');
+                text.push_str(&tr!("It replaces the location that's there now."));
+            }
+            ui.set_ask_text(text.into());
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
             ui.set_ask_new("".into());
@@ -2384,6 +2395,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_towns(ModelRc::default());
     s.place = None;
     ui.set_v_told_in(quick(|l| l.place_in_file(it.id)).unwrap_or(false));
+    ui.set_v_own(quick(|l| l.own_place(it.id)).flatten().is_some());
     ui.set_v_told(d.latitude.is_some() && quick(|l| l.told_place(it.id)).flatten().is_some());
     ui.set_v_no_place(no_place(it.video, d.make.is_some() || d.model.is_some()).into());
     if let (Some(lat), Some(lon)) = (d.latitude, d.longitude) {
@@ -3911,7 +3923,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
     ui.set_busy(true);
     let shown = s.viewing.map(|i| s.items[i].id);
     s.asked_for = ids.clone();
-    let of = targets(s).into_iter().map(|t| (t, at)).collect();
+    let mut of: Vec<_> = targets(s).into_iter().map(|t| (t, at)).collect();
     if ids.len() > 20 {
         ui.set_note(tr!("Saving the location…").into());
         ui.set_note_undo(false);
@@ -3922,7 +3934,23 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
     std::thread::spawn(move || {
         let _working = working;
         let done = Library::open(&library_file()).and_then(|l| {
-            let told = changes::tell_places(&l, of);
+            // (some have a place and some don't: it's for those that don't. All have one: it's wrong)
+            let has = |t: &Target| {
+                let id = l.id_of(&t.account, &t.path).ok().flatten()?;
+                let has = l.details(id).ok().flatten()?.latitude.is_some();
+                Some((has, l.told_place(id).ok().flatten().is_some()))
+            };
+            let known: Vec<_> = of.iter().map(|o| has(&o.0).unwrap_or_default()).collect();
+            let wrong = known.iter().all(|k| k.0);
+            if at.is_some() && !wrong {
+                let mut k = known.iter();
+                of.retain(|_| k.next().is_some_and(|k| !k.0 || k.1));
+            }
+            let own = of.iter().any(|(t, _)| {
+                let id = l.id_of(&t.account, &t.path).ok().flatten();
+                id.is_some_and(|id| l.own_place(id).is_ok_and(|o| o.is_some()))
+            });
+            let told = changes::tell_places(&l, of, &before_places());
             CHANGES.fetch_add(1, Ordering::AcqRel);
             let (changed, beside) = told?;
             // (its names too, right away: search and the headings go by them)
@@ -3932,13 +3960,13 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 let named = p.name(lat, lon).unwrap_or_default();
                 l.put_spot(crate::places::spot(lat, lon), p.version(), &named)?;
             }
-            Ok((changed, beside, towns(&l)))
+            Ok((changed, beside, towns(&l), wrong, own))
         });
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 ui.set_busy(false);
                 ui.set_note_undo(false);
-                let (changed, beside, towns) = match done {
+                let (changed, beside, towns, wrong, own) = match done {
                     Ok(d) => d,
                     Err(e) => return ui.set_note(tr!("That didn't work: {}", e).into()),
                 };
@@ -3948,7 +3976,10 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                     (_, 0, _) => tr!(
                         "Nothing changed: the photo has a location of its own, or couldn't be changed"
                     ),
+                    (None, ..) if own => tr!("The photo's own location is back"),
                     (None, ..) => tr!("Location taken away"),
+                    (_, 1, 0) if wrong => tr!("Location changed"),
+                    (_, n, 0) if wrong => tr!("Location changed for {}", words::photos(n)),
                     (_, 1, 0) => tr!("Location added"),
                     (_, n, 0) => tr!("Location added to {}", words::photos(n)),
                     (_, n, l) => {
@@ -3970,7 +4001,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 }
                 ui.set_note(text.into());
                 if !changed.is_empty() {
-                    s.done.push(Change::Places(changed));
+                    s.done.push(Change::Places(changed, before_places()));
                     ui.set_note_undo(true);
                 }
                 known_changed();
@@ -4003,6 +4034,10 @@ fn place_again(s: &mut State, ui: &PhotosWindow, id: i64) {
         lib.as_ref()
             .is_some_and(|l| l.place_in_file(id).unwrap_or(false)),
     );
+    ui.set_v_own(
+        lib.as_ref()
+            .is_some_and(|l| l.own_place(id).is_ok_and(|o| o.is_some())),
+    );
     ui.set_v_told(lib.and_then(|l| l.told_place(id).ok().flatten()).is_some());
     ui.set_v_has_map(false);
     ui.set_v_map(Image::default());
@@ -4032,7 +4067,8 @@ fn ask_share(s: &mut State, ui: &PhotosWindow, id: i64) {
                 // (one you told only counts when it's in the file too)
                 place.is_some_and(|d| d.latitude.is_some())
                     && (l.told_place(i.id).ok().flatten().is_none()
-                        || l.place_in_file(i.id).unwrap_or(false))
+                        || l.place_in_file(i.id).unwrap_or(false)
+                        || l.own_place(i.id).is_ok_and(|o| o.is_some()))
             };
             these.iter().filter(has).count()
         });
@@ -4444,6 +4480,11 @@ fn targets(s: &State) -> Vec<Target> {
             })
         })
         .collect()
+}
+
+/// Where photos are kept for a month as they were before a place was written into them.
+fn before_places() -> PathBuf {
+    drivedeck_core::core::data_home().join("drivedeck-photos/before-places")
 }
 
 /// Where the originals of photos edited in their place are kept.
@@ -5104,7 +5145,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
     let Some(last) = s.done.pop() else { return };
     ui.set_busy(true);
     CHANGES.fetch_add(1, Ordering::AcqRel);
-    let placed = matches!(last, Change::Places(_));
+    let placed = matches!(last, Change::Places(..));
     let edited = match &last {
         Change::Edited(t, ..) => Some(t.clone()),
         _ => None,

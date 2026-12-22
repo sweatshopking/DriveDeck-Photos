@@ -282,8 +282,14 @@ msgstr "직접 추가함, 사진 앱에만 저장됨"
 msgid "Change"
 msgstr "변경"
 
+msgid "Put the photo's own back"
+msgstr "사진의 원래 위치로 되돌리기"
+
 msgid "Take away"
 msgstr "제거"
+
+msgid "Wrong place? Change it"
+msgstr "장소가 틀렸나요? 변경"
 
 msgid "Finding the exact place…"
 msgstr "정확한 장소를 찾는 중…"
@@ -689,6 +695,9 @@ msgstr "사진으로 돌아가기"
 
 msgid "Back to the original"
 msgstr "원본으로 되돌리기"
+
+msgid "Change the location…"
+msgstr "위치 변경…"
 
 msgid "Show this one for the stack"
 msgstr "이 사진을 묶음 대표로"
@@ -1373,6 +1382,9 @@ msgstr "사진에 저장되므로 다른 앱에서도 보입니다. 동영상과
 msgid "Type a town, or paste coordinates from a map. {}"
 msgstr "도시 이름을 입력하거나 지도의 좌표를 붙여 넣으세요. {}"
 
+msgid "It replaces the location that's there now."
+msgstr "지금 있는 위치를 대신합니다."
+
 msgid "Pick a place from the list."
 msgstr "목록에서 장소를 고르세요."
 
@@ -1571,8 +1583,17 @@ msgstr "사진을 바꿀 수 없어 위치가 그대로입니다"
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "바뀐 것이 없습니다. 사진에 원래 위치가 있거나 바꿀 수 없었습니다"
 
+msgid "The photo's own location is back"
+msgstr "사진의 원래 위치로 되돌렸습니다"
+
 msgid "Location taken away"
 msgstr "위치를 제거했습니다"
+
+msgid "Location changed"
+msgstr "위치를 변경했습니다"
+
+msgid "Location changed for {}"
+msgstr "{}의 위치를 변경했습니다"
 
 msgid "Location added"
 msgstr "위치를 추가했습니다"
@@ -1886,6 +1907,9 @@ msgstr "원본을 보관하지 못했습니다."
 msgid "Photos doesn't have the original of this photo."
 msgstr "이 사진의 원본이 없습니다."
 
+msgid "The file changed meanwhile. Try again."
+msgstr "그사이 파일이 바뀌었습니다. 다시 시도하세요."
+
 msgid "not there yet"
 msgstr "아직 없음"
 
@@ -2121,9 +2145,6 @@ msgstr "OneDrive는 대문자와 소문자를 같게 봅니다. 다른 부분도
 
 msgid "There's already a file with that name in this folder."
 msgstr "이 폴더에 같은 이름의 파일이 이미 있습니다."
-
-msgid "The file changed meanwhile. Try again."
-msgstr "그사이 파일이 바뀌었습니다. 다시 시도하세요."
 
 msgid "This service can't do that."
 msgstr "이 서비스에서는 할 수 없습니다."

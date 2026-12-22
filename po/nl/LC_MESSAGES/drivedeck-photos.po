@@ -283,8 +283,14 @@ msgstr "Door jou toegevoegd, alleen Foto's kent hem"
 msgid "Change"
 msgstr "Wijzigen"
 
+msgid "Put the photo's own back"
+msgstr "Die van de foto zelf terugzetten"
+
 msgid "Take away"
 msgstr "Weghalen"
+
+msgid "Wrong place? Change it"
+msgstr "Verkeerde plaats? Wijzigen"
 
 msgid "Finding the exact place…"
 msgstr "De precieze plek wordt gezocht…"
@@ -690,6 +696,9 @@ msgstr "Terug naar de foto's"
 
 msgid "Back to the original"
 msgstr "Terug naar het origineel"
+
+msgid "Change the location…"
+msgstr "De locatie wijzigen…"
 
 msgid "Show this one for the stack"
 msgstr "Deze voor de stapel tonen"
@@ -1379,6 +1388,9 @@ msgstr "De locatie wordt in de foto's opgeslagen, dus andere apps zien hem ook. 
 msgid "Type a town, or paste coordinates from a map. {}"
 msgstr "Typ een plaats, of plak coördinaten van een kaart. {}"
 
+msgid "It replaces the location that's there now."
+msgstr "Die vervangt de locatie die er nu staat."
+
 msgid "Pick a place from the list."
 msgstr "Kies een plaats uit de lijst."
 
@@ -1583,8 +1595,17 @@ msgstr "De foto kon niet worden gewijzigd, dus de locatie blijft"
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Er is niets gewijzigd: de foto heeft een eigen locatie, of kon niet worden gewijzigd"
 
+msgid "The photo's own location is back"
+msgstr "De eigen locatie van de foto is terug"
+
 msgid "Location taken away"
 msgstr "Locatie weggehaald"
+
+msgid "Location changed"
+msgstr "Locatie gewijzigd"
+
+msgid "Location changed for {}"
+msgstr "Locatie gewijzigd voor {}"
 
 msgid "Location added"
 msgstr "Locatie toegevoegd"
@@ -1904,6 +1925,9 @@ msgstr "Het origineel kon niet worden bewaard."
 msgid "Photos doesn't have the original of this photo."
 msgstr "Foto's heeft het origineel van deze foto niet."
 
+msgid "The file changed meanwhile. Try again."
+msgstr "Het bestand is intussen gewijzigd. Probeer het opnieuw."
+
 msgid "not there yet"
 msgstr "nog niet hier"
 
@@ -2141,9 +2165,6 @@ msgstr "Voor OneDrive zijn hoofdletters en kleine letters gelijk: wijzig ook iet
 
 msgid "There's already a file with that name in this folder."
 msgstr "Er staat al een bestand met die naam in deze map."
-
-msgid "The file changed meanwhile. Try again."
-msgstr "Het bestand is intussen gewijzigd. Probeer het opnieuw."
 
 msgid "This service can't do that."
 msgstr "Deze dienst kan dat niet."

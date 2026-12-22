@@ -74,8 +74,8 @@ stage_tree() {
     install -Dm755 "$BIN" "$dest/usr/bin/$APP"
     install -Dm644 "$ROOT/packaging/$APP.desktop" "$dest/usr/share/applications/$APP.desktop"
     install -Dm644 "$ROOT/packaging/$APPSTREAM_ID.metainfo.xml" "$dest/usr/share/metainfo/$APPSTREAM_ID.metainfo.xml"
-    install -Dm644 "$ROOT/assets/$APP.svg" "$dest/usr/share/icons/hicolor/scalable/apps/$APP.svg"
-    install -Dm644 "$ROOT/assets/$APP.png" "$dest/usr/share/icons/hicolor/256x256/apps/$APP.png"
+    install -Dm644 "$ROOT/assets/$APP.svg" "$dest/usr/share/icons/hicolor/scalable/apps/$APPSTREAM_ID.svg"
+    install -Dm644 "$ROOT/assets/$APP.png" "$dest/usr/share/icons/hicolor/256x256/apps/$APPSTREAM_ID.png"
     # "Open in Photos" in Dolphin's menu (it only starts what's marked as runnable)
     install -Dm755 "$ROOT/packaging/$APP-servicemenu.desktop" "$dest/usr/share/kio/servicemenus/$APP.desktop"
     install -Dm644 "$ROOT/LICENSE" "$dest/usr/share/licenses/$APP/LICENSE"
@@ -199,7 +199,7 @@ build_appimage() {
             "$ld" --appdir "$appdir" \
             --executable "$BIN" "${dlopened[@]}" \
             --desktop-file "$ROOT/packaging/$APP.desktop" \
-            --icon-file "$ROOT/assets/$APP.svg" >"$WORK/linuxdeploy.log" 2>&1 || { tail -40 "$WORK/linuxdeploy.log"; exit 1; }
+            --icon-file "$ROOT/assets/$APP.svg" --icon-filename "$APPSTREAM_ID" >"$WORK/linuxdeploy.log" 2>&1 || { tail -40 "$WORK/linuxdeploy.log"; exit 1; }
         bundled_sources "$appdir" >"$appdir/usr/share/licenses/$APP/BUNDLED-LIBRARIES.txt"
         LDAI_OUTPUT="$DIST/DriveDeck-Photos-${VERSION}-${ARCH}.AppImage" \
             "$ld" --appdir "$appdir" --output appimage >>"$WORK/linuxdeploy.log" 2>&1 || { tail -40 "$WORK/linuxdeploy.log"; exit 1; }

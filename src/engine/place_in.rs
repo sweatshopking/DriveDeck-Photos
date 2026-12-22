@@ -32,8 +32,58 @@ pub fn with_place(file: &[u8], at: Option<(f64, f64)>) -> Result<Vec<u8>, String
     } else {
         None
     };
-    new.filter(|n| only_that_changed(file, n, at))
+    new.filter(|n| only_that_changed(file, n, at) && same_picture(file, n))
         .ok_or_else(no)
+}
+
+/// Byte for byte the same picture, and everything else in the file too, but for the camera's notes
+/// and the index that says where a second picture begins.
+fn same_picture(old: &[u8], new: &[u8]) -> bool {
+    match (rest_of(old), rest_of(new)) {
+        (Some(a), Some(b)) => !a.is_empty() && a == b,
+        _ => false,
+    }
+}
+
+fn rest_of(file: &[u8]) -> Option<Vec<&[u8]>> {
+    let mut out = Vec::new();
+    if file.starts_with(b"\x89PNG") {
+        let (mut i, mut notes) = (8, false);
+        while i < file.len() {
+            let long = u32::from_be_bytes(file.get(i..i + 4)?.try_into().ok()?) as usize;
+            let end = i.checked_add(long)?.checked_add(12)?;
+            let part = file.get(i..end)?;
+            if notes || &part[4..8] != b"eXIf" {
+                out.push(part);
+            } else {
+                notes = true;
+            }
+            i = end;
+        }
+        return Some(out);
+    }
+    let (mut i, mut notes, mut index) = (2, false, false);
+    while let &[0xff, kind] = file.get(i..i + 2)? {
+        if kind == 0xff {
+            i += 1;
+            continue;
+        }
+        if kind == 0xda || kind == 0xd9 {
+            break;
+        }
+        let long = usize::from(u16::from_be_bytes(file.get(i + 2..i + 4)?.try_into().ok()?));
+        let part = file.get(i..i + 2 + long.max(2))?;
+        if !notes && kind == 0xe1 && part[4..].starts_with(EXIF) {
+            notes = true;
+        } else if !index && kind == 0xe2 && part[4..].starts_with(MPF) {
+            index = true;
+        } else {
+            out.push(part);
+        }
+        i += part.len();
+    }
+    out.push(file.get(i..)?);
+    Some(out)
 }
 
 /// Reads both again, as any app would: the place is there, and everything else as it was.
@@ -325,6 +375,21 @@ mod tests {
         }
         assert!(with_place(b"not a picture", Some((1.0, 2.0))).is_err());
         assert!(with_place(&[0xff, 0xd8, 0xff, 0xe1, 0xff], Some((1.0, 2.0))).is_err());
+    }
+
+    #[test]
+    fn a_picture_that_changed_in_any_way_is_noticed() {
+        for ext in ["jpg", "png"] {
+            let plain = picture(ext);
+            let good = with_place(&plain, Some((51.5, -0.1))).unwrap();
+            assert!(same_picture(&plain, &good));
+            for n in [good.len() - 30, good.len() - 1] {
+                let mut bad = good.clone();
+                bad[n] ^= 1;
+                assert!(!same_picture(&plain, &bad), "{ext} {n}");
+            }
+            assert!(!same_picture(&plain, &good[..good.len() - 9]));
+        }
     }
 
     /// Both byte orders, with a maker's note, a preview, and a GPS list that only has a date.

@@ -3,7 +3,7 @@ Type=Service
 MimeType=image/jpeg;image/png;image/webp;image/gif;image/tiff;image/bmp;image/heic;image/heif;image/avif;image/x-dcraw;image/x-adobe-dng;image/x-canon-cr2;image/x-canon-cr3;image/x-nikon-nef;image/x-sony-arw;image/x-fuji-raf;image/x-olympus-orf;image/x-panasonic-rw2;image/x-pentax-pef;image/x-samsung-srw;video/mp4;video/quicktime;video/x-matroska;video/webm;inode/directory;
 Actions=openInPhotos;
 X-KDE-Priority=TopLevel
-Icon=drivedeck-photos
+Icon=io.github.sweatshopking.DriveDeckPhotos
 
 [Desktop Action openInPhotos]
 Name=Open in Photos
@@ -18,5 +18,5 @@ Name[pt_BR]=Abrir no Fotos
 Name[ru]=Открыть в «Фото»
 Name[tr]=Fotoğraflar’da aç
 Name[zh_CN]=在“照片”中打开
-Icon=drivedeck-photos
+Icon=io.github.sweatshopking.DriveDeckPhotos
 Exec=drivedeck-photos %f

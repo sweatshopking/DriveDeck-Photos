@@ -283,8 +283,14 @@ msgstr "Aggiunta da te, la conosce solo Foto"
 msgid "Change"
 msgstr "Cambia"
 
+msgid "Put the photo's own back"
+msgstr "Rimetti quello della foto"
+
 msgid "Take away"
 msgstr "Togli"
+
+msgid "Wrong place? Change it"
+msgstr "Luogo sbagliato? Cambialo"
 
 msgid "Finding the exact place…"
 msgstr "Ricerca del luogo esatto…"
@@ -690,6 +696,9 @@ msgstr "Torna alle foto"
 
 msgid "Back to the original"
 msgstr "Torna all'originale"
+
+msgid "Change the location…"
+msgstr "Cambia il luogo…"
 
 msgid "Show this one for the stack"
 msgstr "Mostra questa per la pila"
@@ -1379,6 +1388,9 @@ msgstr "È salvata nelle foto, quindi la vedono anche le altre app. I video e po
 msgid "Type a town, or paste coordinates from a map. {}"
 msgstr "Scrivi una località, o incolla le coordinate da una mappa. {}"
 
+msgid "It replaces the location that's there now."
+msgstr "Sostituisce il luogo attuale."
+
 msgid "Pick a place from the list."
 msgstr "Scegli un luogo dall'elenco."
 
@@ -1583,8 +1595,17 @@ msgstr "La foto non si è potuta modificare, quindi la sua posizione resta"
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Niente è cambiato: la foto ha già una sua posizione, o non si è potuta modificare"
 
+msgid "The photo's own location is back"
+msgstr "È tornato il luogo originale della foto"
+
 msgid "Location taken away"
 msgstr "Posizione tolta"
+
+msgid "Location changed"
+msgstr "Luogo cambiato"
+
+msgid "Location changed for {}"
+msgstr "Luogo cambiato per {}"
 
 msgid "Location added"
 msgstr "Posizione aggiunta"
@@ -1904,6 +1925,9 @@ msgstr "L'originale non si è potuto conservare."
 msgid "Photos doesn't have the original of this photo."
 msgstr "Foto non ha l'originale di questa foto."
 
+msgid "The file changed meanwhile. Try again."
+msgstr "Nel frattempo il file è cambiato. Riprova."
+
 msgid "not there yet"
 msgstr "non ancora qui"
 
@@ -2141,9 +2165,6 @@ msgstr "Per OneDrive maiuscole e minuscole sono uguali: cambia anche qualcos'alt
 
 msgid "There's already a file with that name in this folder."
 msgstr "In questa cartella c'è già un file con quel nome."
-
-msgid "The file changed meanwhile. Try again."
-msgstr "Nel frattempo il file è cambiato. Riprova."
 
 msgid "This service can't do that."
 msgstr "Questo servizio non può farlo."

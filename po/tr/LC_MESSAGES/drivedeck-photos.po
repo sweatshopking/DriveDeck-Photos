@@ -283,8 +283,14 @@ msgstr "Siz eklediniz, yalnızca Fotoğraflar biliyor"
 msgid "Change"
 msgstr "Değiştir"
 
+msgid "Put the photo's own back"
+msgstr "Fotoğrafın kendi konumunu geri getir"
+
 msgid "Take away"
 msgstr "Kaldır"
+
+msgid "Wrong place? Change it"
+msgstr "Yer yanlış mı? Değiştirin"
 
 msgid "Finding the exact place…"
 msgstr "Tam yer aranıyor…"
@@ -690,6 +696,9 @@ msgstr "Fotoğraflara dön"
 
 msgid "Back to the original"
 msgstr "Özgün haline dön"
+
+msgid "Change the location…"
+msgstr "Konumu değiştir…"
 
 msgid "Show this one for the stack"
 msgstr "Yığın için bunu göster"
@@ -1379,6 +1388,9 @@ msgstr "Fotoğraflara kaydedilir, böylece diğer uygulamalar da görür. Videol
 msgid "Type a town, or paste coordinates from a map. {}"
 msgstr "Bir şehir yazın ya da haritadan koordinat yapıştırın. {}"
 
+msgid "It replaces the location that's there now."
+msgstr "Şu anki konumun yerini alır."
+
 msgid "Pick a place from the list."
 msgstr "Listeden bir yer seçin."
 
@@ -1583,8 +1595,17 @@ msgstr "Fotoğraf değiştirilemedi, bu yüzden konumu kalıyor"
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Hiçbir şey değişmedi: fotoğrafın kendi konumu var ya da değiştirilemedi"
 
+msgid "The photo's own location is back"
+msgstr "Fotoğrafın kendi konumu geri geldi"
+
 msgid "Location taken away"
 msgstr "Konum kaldırıldı"
+
+msgid "Location changed"
+msgstr "Konum değiştirildi"
+
+msgid "Location changed for {}"
+msgstr "Konum değiştirildi: {}"
 
 msgid "Location added"
 msgstr "Konum eklendi"
@@ -1904,6 +1925,9 @@ msgstr "Özgün hali saklanamadı."
 msgid "Photos doesn't have the original of this photo."
 msgstr "Bu fotoğrafın özgün hali Fotoğraflar’da yok."
 
+msgid "The file changed meanwhile. Try again."
+msgstr "Dosya bu arada değişti. Yeniden deneyin."
+
 msgid "not there yet"
 msgstr "henüz yok"
 
@@ -2141,9 +2165,6 @@ msgstr "OneDrive için büyük ve küçük harfler aynıdır: başka bir şeyi d
 
 msgid "There's already a file with that name in this folder."
 msgstr "Bu klasörde aynı adda bir dosya zaten var."
-
-msgid "The file changed meanwhile. Try again."
-msgstr "Dosya bu arada değişti. Yeniden deneyin."
 
 msgid "This service can't do that."
 msgstr "Bu hizmet bunu yapamıyor."

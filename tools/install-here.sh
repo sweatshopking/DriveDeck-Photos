@@ -8,8 +8,10 @@ mkdir -p "$bin"
 # (a new file in its place: the running one is left alone)
 install -m755 target/release/drivedeck-photos "$bin/.drivedeck-photos.new"
 mv -f "$bin/.drivedeck-photos.new" "$bin/drivedeck-photos"
-install -Dm644 assets/drivedeck-photos.svg "$data/icons/hicolor/scalable/apps/drivedeck-photos.svg"
-install -Dm644 assets/drivedeck-photos.png "$data/icons/hicolor/256x256/apps/drivedeck-photos.png"
+install -Dm644 assets/drivedeck-photos.svg "$data/icons/hicolor/scalable/apps/io.github.sweatshopking.DriveDeckPhotos.svg"
+install -Dm644 assets/drivedeck-photos.png "$data/icons/hicolor/256x256/apps/io.github.sweatshopking.DriveDeckPhotos.png"
+# (its first name: KDE cut it short to "drivedeck" with themes that have an icon for that, and showed DriveDeck's)
+rm -f "$data/icons/hicolor/scalable/apps/drivedeck-photos.svg" "$data/icons/hicolor/256x256/apps/drivedeck-photos.png"
 mkdir -p "$data/applications" "$data/kio/servicemenus"
 for f in applications/drivedeck-photos.desktop kio/servicemenus/drivedeck-photos.desktop; do
     case $f in kio/*) from=packaging/drivedeck-photos-servicemenu.desktop mode=755 ;; *) from=packaging/drivedeck-photos.desktop mode=644 ;; esac

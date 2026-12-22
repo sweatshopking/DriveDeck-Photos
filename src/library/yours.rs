@@ -91,6 +91,11 @@ ALTER TABLE yours.albums ADD COLUMN rule TEXT;
 ALTER TABLE yours.albums ADD COLUMN inside INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE yours.albums ADD COLUMN place INTEGER;
 ",
+    "
+-- where the photo itself said it was taken, before you said otherwise
+ALTER TABLE yours.taken_at ADD COLUMN own_lat REAL;
+ALTER TABLE yours.taken_at ADD COLUMN own_lon REAL;
+",
 ];
 
 /// What the timeline can be narrowed to, and what an album can hold by itself.
@@ -556,6 +561,19 @@ impl Library {
             .optional()
     }
 
+    /// Where the photo itself said it was taken, before you said otherwise.
+    pub fn own_place(&self, item: i64) -> rusqlite::Result<Option<(f64, f64)>> {
+        self.db
+            .query_row(
+                "SELECT t.own_lat, t.own_lon FROM yours.taken_at t JOIN yours.files f ON f.id = t.file
+                 JOIN main.items i ON i.account = f.account AND i.path = f.path WHERE i.id = ?1",
+                [item],
+                |r| Ok(r.get::<_, Option<f64>>(0)?.zip(r.get(1)?)),
+            )
+            .optional()
+            .map(Option::flatten)
+    }
+
     /// Whether the place you told is in the photo itself.
     pub fn place_in_file(&self, item: i64) -> rusqlite::Result<bool> {
         // (only looks: a photo that's opened leaves nothing behind)
@@ -580,39 +598,47 @@ impl Library {
         Ok(())
     }
 
-    /// Notes where photos were taken (or, with None, that it isn't known after all). Those whose
-    /// file says so itself are left alone. The changed ones, with what was noted before.
+    /// Notes where photos were taken, or, with None, takes that back: then it's what the photo said
+    /// itself, if it did. The changed ones, with what was noted before.
     pub fn tell_places(&self, items: &[(i64, Option<(f64, f64)>)]) -> rusqlite::Result<Told> {
         self.batch(|_| {
             let mut changed = Vec::new();
             for &(item, at) in items {
                 let before = self.told_place(item)?;
-                let has: Option<bool> = self
+                let now: Option<Option<(f64, f64)>> = self
                     .db
                     .query_row(
-                        "SELECT latitude IS NOT NULL FROM main.items WHERE id = ?1",
+                        "SELECT latitude, longitude FROM main.items WHERE id = ?1",
                         [item],
-                        |r| r.get(0),
+                        |r| Ok(r.get::<_, Option<f64>>(0)?.zip(r.get(1)?)),
                     )
                     .optional()?;
-                if has.is_none() || (has == Some(true) && before.is_none()) || before == at {
+                let Some(now) = now else { continue };
+                if before == at || (before.is_none() && now == at) {
                     continue;
                 }
+                // (what the photo says itself: there now, or noted when it was first told otherwise)
+                let own = match before {
+                    None => now,
+                    Some(_) => self.own_place(item)?,
+                };
                 let Some(file) = self.yours_id(item)? else {
                     continue;
                 };
                 match at {
                     Some((lat, lon)) => self.db.execute(
-                        "INSERT OR REPLACE INTO yours.taken_at (file, lat, lon) VALUES (?1, ?2, ?3)",
-                        params![file, lat, lon],
+                        "INSERT OR REPLACE INTO yours.taken_at (file, lat, lon, own_lat, own_lon)
+                         VALUES (?1, ?2, ?3, ?4, ?5)",
+                        params![file, lat, lon, own.map(|o| o.0), own.map(|o| o.1)],
                     )?,
                     None => self
                         .db
                         .execute("DELETE FROM yours.taken_at WHERE file = ?1", [file])?,
                 };
+                let is = at.or(own);
                 self.db.execute(
                     "UPDATE main.items SET latitude = ?2, longitude = ?3 WHERE id = ?1",
-                    params![item, at.map(|a| a.0), at.map(|a| a.1)],
+                    params![item, is.map(|a| a.0), is.map(|a| a.1)],
                 )?;
                 changed.push((item, before));
             }
@@ -620,14 +646,17 @@ impl Library {
         })
     }
 
-    /// What you told is put back in the library: a scan reads the files, which don't say it.
+    /// What you told is put back in the library: a scan reads the files, which don't say it, or
+    /// still say what you said is wrong.
     pub(super) fn places_again(&self, account: &str) -> rusqlite::Result<()> {
         self.db.execute(
             "UPDATE main.items SET (latitude, longitude) = (SELECT t.lat, t.lon FROM yours.taken_at t
                  JOIN yours.files f ON f.id = t.file
                  WHERE f.account = main.items.account AND f.path = main.items.path)
-             WHERE account = ?1 AND latitude IS NULL AND path IN (SELECT f.path FROM yours.files f
-                 JOIN yours.taken_at t ON t.file = f.id WHERE f.account = ?1)",
+             WHERE account = ?1 AND path IN (SELECT f.path FROM yours.files f
+                 JOIN yours.taken_at t ON t.file = f.id WHERE f.account = ?1
+                 AND (main.items.latitude IS NULL OR (ABS(main.items.latitude - t.own_lat) < 1e-5
+                      AND ABS(main.items.longitude - t.own_lon) < 1e-5)))",
             [account],
         )?;
         Ok(())
@@ -737,7 +766,7 @@ mod tests {
     }
 
     #[test]
-    fn a_place_you_told_stays_and_never_replaces_the_files_own() {
+    fn a_place_you_told_stays_and_the_files_own_comes_back() {
         let lib = Library::in_memory().unwrap();
         let (one, own) = (put(&lib, "1.jpg", 1), put(&lib, "own.jpg", 2));
         let says = Metadata {
@@ -749,7 +778,17 @@ mod tests {
             .unwrap();
         let (c, d) = (Some((-16.9, 145.8)), Some((51.5, -0.1)));
         let done = lib.tell_places(&[(one, c), (own, c), (99, c)]).unwrap();
-        assert_eq!(done, [(one, None)]);
+        assert_eq!(done, [(one, None), (own, None)]);
+        assert_eq!(lib.coordinates().unwrap()[&own], (-16.9, 145.8));
+        // (read again, and the file still says the wrong one: yours counts)
+        lib.put("a", "own.jpg", false, 2, 7, None, &says, 1)
+            .unwrap();
+        lib.follow("a").unwrap();
+        assert_eq!(lib.told_place(own).unwrap(), c);
+        // (changed twice: what the photo said is still known, and comes back)
+        lib.tell_places(&[(own, d)]).unwrap();
+        assert_eq!(lib.own_place(own).unwrap(), Some((1.0, 2.0)));
+        lib.tell_places(&[(own, None)]).unwrap();
         assert_eq!(lib.coordinates().unwrap()[&own], (1.0, 2.0));
         assert_eq!(
             (lib.told_place(one).unwrap(), lib.told_place(own).unwrap()),

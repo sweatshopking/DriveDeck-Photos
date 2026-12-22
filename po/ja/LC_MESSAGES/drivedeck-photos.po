@@ -282,8 +282,14 @@ msgstr "自分で追加、「写真」だけに保存"
 msgid "Change"
 msgstr "変更"
 
+msgid "Put the photo's own back"
+msgstr "写真に元からある場所に戻す"
+
 msgid "Take away"
 msgstr "取り除く"
+
+msgid "Wrong place? Change it"
+msgstr "場所が違いますか?変更する"
 
 msgid "Finding the exact place…"
 msgstr "正確な場所を調べています…"
@@ -689,6 +695,9 @@ msgstr "写真に戻る"
 
 msgid "Back to the original"
 msgstr "オリジナルに戻す"
+
+msgid "Change the location…"
+msgstr "場所を変更…"
 
 msgid "Show this one for the stack"
 msgstr "スタックの代表にする"
@@ -1373,6 +1382,9 @@ msgstr "写真に保存されるので、ほかのアプリからも見えます
 msgid "Type a town, or paste coordinates from a map. {}"
 msgstr "町の名前を入力するか、地図の座標を貼り付けてください。{}"
 
+msgid "It replaces the location that's there now."
+msgstr "今の場所と置き換わります。"
+
 msgid "Pick a place from the list."
 msgstr "リストから場所を選んでください。"
 
@@ -1571,8 +1583,17 @@ msgstr "写真を変更できなかったため、位置情報はそのままで
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "変更はありません。写真に元からの位置情報があるか、変更できませんでした"
 
+msgid "The photo's own location is back"
+msgstr "写真に元からある場所に戻しました"
+
 msgid "Location taken away"
 msgstr "位置情報を取り除きました"
+
+msgid "Location changed"
+msgstr "場所を変更しました"
+
+msgid "Location changed for {}"
+msgstr "{}の場所を変更しました"
 
 msgid "Location added"
 msgstr "位置情報を追加しました"
@@ -1886,6 +1907,9 @@ msgstr "オリジナルを残せませんでした。"
 msgid "Photos doesn't have the original of this photo."
 msgstr "この写真のオリジナルがありません。"
 
+msgid "The file changed meanwhile. Try again."
+msgstr "その間にファイルが変わりました。もう一度お試しください。"
+
 msgid "not there yet"
 msgstr "まだありません"
 
@@ -2121,9 +2145,6 @@ msgstr "OneDriveは大文字と小文字を区別しません。ほかの部分�
 
 msgid "There's already a file with that name in this folder."
 msgstr "このフォルダーには同じ名前のファイルがすでにあります。"
-
-msgid "The file changed meanwhile. Try again."
-msgstr "その間にファイルが変わりました。もう一度お試しください。"
 
 msgid "This service can't do that."
 msgstr "このサービスではできません。"

@@ -91,6 +91,9 @@ pub fn afresh() {
     AFRESH.store(true, Ordering::SeqCst);
 }
 
+/// Files are being changed (more than 0: how many times): the drive is left to that.
+pub static HOLD: AtomicUsize = AtomicUsize::new(0);
+
 /// Stops, and waits for it (a photo's time). Not on the window's thread.
 pub fn stop() {
     // (each time round: one that was started again meanwhile stops too)
@@ -181,6 +184,9 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
                     let same = || on(run) && !CHANGED.load(Ordering::SeqCst);
                     while same() && on_battery() {
                         std::thread::sleep(Duration::from_secs(2));
+                    }
+                    while same() && HOLD.load(Ordering::SeqCst) > 0 {
+                        std::thread::sleep(Duration::from_millis(50));
                     }
                     if !same() {
                         break;

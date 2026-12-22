@@ -274,7 +274,13 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
+msgid "Put the photo's own back"
+msgstr ""
+
 msgid "Take away"
+msgstr ""
+
+msgid "Wrong place? Change it"
 msgstr ""
 
 msgid "Finding the exact place…"
@@ -680,6 +686,9 @@ msgid "Back to the photos"
 msgstr ""
 
 msgid "Back to the original"
+msgstr ""
+
+msgid "Change the location…"
 msgstr ""
 
 msgid "Show this one for the stack"
@@ -1370,6 +1379,9 @@ msgstr ""
 msgid "Type a town, or paste coordinates from a map. {}"
 msgstr ""
 
+msgid "It replaces the location that's there now."
+msgstr ""
+
 msgid "Pick a place from the list."
 msgstr ""
 
@@ -1574,7 +1586,16 @@ msgstr ""
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr ""
 
+msgid "The photo's own location is back"
+msgstr ""
+
 msgid "Location taken away"
+msgstr ""
+
+msgid "Location changed"
+msgstr ""
+
+msgid "Location changed for {}"
 msgstr ""
 
 msgid "Location added"
@@ -1895,6 +1916,9 @@ msgstr ""
 msgid "Photos doesn't have the original of this photo."
 msgstr ""
 
+msgid "The file changed meanwhile. Try again."
+msgstr ""
+
 msgid "not there yet"
 msgstr ""
 
@@ -2131,9 +2155,6 @@ msgid "To OneDrive, capital and small letters are the same: change something els
 msgstr ""
 
 msgid "There's already a file with that name in this folder."
-msgstr ""
-
-msgid "The file changed meanwhile. Try again."
 msgstr ""
 
 msgid "This service can't do that."

@@ -282,8 +282,14 @@ msgstr "由你添加，只有“照片”知道"
 msgid "Change"
 msgstr "更改"
 
+msgid "Put the photo's own back"
+msgstr "恢复照片自带的位置"
+
 msgid "Take away"
 msgstr "去掉"
+
+msgid "Wrong place? Change it"
+msgstr "地点不对？更改"
 
 msgid "Finding the exact place…"
 msgstr "正在查找确切地点…"
@@ -689,6 +695,9 @@ msgstr "返回照片"
 
 msgid "Back to the original"
 msgstr "恢复原图"
+
+msgid "Change the location…"
+msgstr "更改位置…"
 
 msgid "Show this one for the stack"
 msgstr "用这张代表这一叠"
@@ -1373,6 +1382,9 @@ msgstr "位置会保存在照片中，其他应用也能看到。视频和少数
 msgid "Type a town, or paste coordinates from a map. {}"
 msgstr "输入城镇名称，或粘贴地图上的坐标。{}"
 
+msgid "It replaces the location that's there now."
+msgstr "它会替换现在的位置。"
+
 msgid "Pick a place from the list."
 msgstr "请从列表中选择地点。"
 
@@ -1571,8 +1583,17 @@ msgstr "无法更改照片，因此其位置保持不变"
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "没有更改：照片有自己的位置，或者无法更改"
 
+msgid "The photo's own location is back"
+msgstr "已恢复照片自带的位置"
+
 msgid "Location taken away"
 msgstr "已去掉位置"
+
+msgid "Location changed"
+msgstr "位置已更改"
+
+msgid "Location changed for {}"
+msgstr "已更改{}的位置"
 
 msgid "Location added"
 msgstr "已添加位置"
@@ -1886,6 +1907,9 @@ msgstr "未能保留原图。"
 msgid "Photos doesn't have the original of this photo."
 msgstr "“照片”没有这张照片的原图。"
 
+msgid "The file changed meanwhile. Try again."
+msgstr "文件在此期间发生了变化。请重试。"
+
 msgid "not there yet"
 msgstr "还没有"
 
@@ -2121,9 +2145,6 @@ msgstr "对 OneDrive 来说，大小写字母是一样的：请再改动其他�
 
 msgid "There's already a file with that name in this folder."
 msgstr "此文件夹中已有同名文件。"
-
-msgid "The file changed meanwhile. Try again."
-msgstr "文件在此期间发生了变化。请重试。"
 
 msgid "This service can't do that."
 msgstr "此服务无法做到。"

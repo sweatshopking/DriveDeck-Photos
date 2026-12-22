@@ -41,6 +41,7 @@ export component PhotosWindow inherits Window {
     in property <string> ask-links;
     callback ask-place(int); callback do-place(string); callback no-place(int);
     in property <bool> v-told-in;           // and the file says it too
+    in property <bool> v-own;               // the photo said something else itself
     in property <bool> v-told;              // where it was taken is what you said, not the file
     callback ask-share(int); callback ask-share-folder(int); callback do-share(); callback copy-links();
     in property <string> ask-new;           // the folder that would be made ("" = none)
@@ -843,7 +844,8 @@ export component PhotosWindow inherits Window {
                     if root.v-near != "": Text { text: @tr("Near {}", root.v-near); font-size: 12px; color: T.dim; wrap: word-wrap; }
                     Mono { text: root.v-coords; color: T.faint; font-size: 10px; }
                     if root.v-told: Text { text: root.v-told-in ? @tr("Added by you, saved in the photo") : @tr("Added by you, only Photos knows it"); font-size: 12px; color: T.dim; }
-                    if root.v-told: HorizontalLayout { alignment: start; spacing: 16px; Link { text: @tr("Change"); clicked => { root.ask-place(root.viewed-id); } } Link { text: @tr("Take away"); clicked => { root.no-place(root.viewed-id); } } }
+                    if root.v-told: HorizontalLayout { alignment: start; spacing: 16px; Link { text: @tr("Change"); clicked => { root.ask-place(root.viewed-id); } } Link { text: root.v-own ? @tr("Put the photo's own back") : @tr("Take away"); clicked => { root.no-place(root.viewed-id); } } }
+                    if !root.v-told: HorizontalLayout { alignment: start; Link { text: @tr("Wrong place? Change it"); clicked => { root.ask-place(root.viewed-id); } } }
                     if root.v-exact-busy: Text { text: @tr("Finding the exact place…"); font-size: 12px; color: T.dim; }
                     exact-link := Text { text: root.exact-on ? @tr("Stop finding exact places") : @tr("Find the exact place"); font-size: 13px; font-weight: 600; color: exact-ta.has-hover ? T.ink : T.accent;
                         accessible-role: button; accessible-label: self.text; accessible-action-default => { root.toggle-exact(); }
@@ -1113,7 +1115,7 @@ export component PhotosWindow inherits Window {
             { id: 13, icon: @image-url("icons/album-add.svg"), text: @tr("Add to an album…"), keys: "A" },
             { id: 23, icon: @image-url("icons/star.svg"), text: @tr("Stars…"), keys: "1-5" },
             { id: 24, icon: @image-url("icons/tag.svg"), text: @tr("Add a tag…"), keys: "T" },
-            { id: 17, icon: @image-url("icons/pin.svg"), text: @tr("Add a location…"), away: root.v-coords != "" && !root.v-told },
+            { id: 17, icon: @image-url("icons/pin.svg"), text: root.v-coords != "" ? @tr("Change the location…") : @tr("Add a location…") },
             { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.in-album <= 0 },
             { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: !P.inside },
             { line: true, away: root.v-stack < 2 },
