@@ -109,3 +109,9 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
 ## Tonight's log (2026-12-22/23)
 - WHEN ALL WORK IS DONE: `systemctl --user stop claude-awake claude-awake-2` (josh asked for the PC to sleep normally again).
 - josh asked: does video play smoothly up to 4K and 8K at 120 fps, and does the graphics card do the work? Answer with a measurement (item 2).
+- Item 1 done (eb264d4). Item 2 done: 100,000 photos (tools/make-huge-library.py; DDP_LIB=.testlib-huge DDP_FAST=1 tools/shot.sh says what
+  kept the window's thread, "SLOW"): scrolling, stepping, search and headings never hold it; loading 40 ms, twice at the start.
+- Video, measured on the RTX 5070 Ti with the app's own settings, drawn off-screen: 4K 120 fps H.264/HEVC 118-119 of 120 pictures a second,
+  10-14 % of ONE core (processor alone: 244 %); 8K 60 HEVC 60/s, 9-12 % (processor alone: 1063 %); 8K 120 HEVC 119-120/s, 11-21 %.
+  In the app's window: 4K120 13 %, 8K60 12 % of a core. 8K 120 AV1 is more than the card's decoder can do (10/s; no camera makes it).
+  8K needs 5.5-8 GB of the card's memory: when a game or a model holds it, 8K drops to 10-20/s (4K needs 2 GB).
