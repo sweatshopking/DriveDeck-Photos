@@ -182,6 +182,9 @@ msgstr "Тёмный"
 msgid "Search places, names, dates…"
 msgstr "Места, имена, даты…"
 
+msgid "Search"
+msgstr "Поиск"
+
 msgid "Search photos"
 msgstr "Поиск фотографий"
 
@@ -439,9 +442,6 @@ msgstr "Включено"
 
 msgid "Fetches 148 MB once, then never goes online"
 msgstr "Один раз загружает 148 МБ и больше не выходит в сеть"
-
-msgid "Search"
-msgstr "Поиск"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
 msgstr "Введите «собака на пляже» на своём языке. Ваши фото просматриваются только на этом ПК."

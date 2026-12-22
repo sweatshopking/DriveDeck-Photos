@@ -181,6 +181,9 @@ msgstr "Scuro"
 msgid "Search places, names, dates…"
 msgstr "Cerca luoghi, nomi, date…"
 
+msgid "Search"
+msgstr "Ricerca"
+
 msgid "Search photos"
 msgstr "Cerca foto"
 
@@ -438,9 +441,6 @@ msgstr "Attivo"
 
 msgid "Fetches 148 MB once, then never goes online"
 msgstr "Scarica 148 MB una volta, poi non va mai online"
-
-msgid "Search"
-msgstr "Ricerca"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
 msgstr "Scrivi «cane in spiaggia», nella tua lingua. Le tue foto vengono guardate solo su questo PC."

@@ -594,7 +594,7 @@ export component PhotosWindow inherits Window {
         gb-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-glass(); } } }
     Flat { x: root.width - root.right-w - self.width; y: 30px; width: root.search-w; height: 46px; background: search-in.has-focus ? #ffffff1a : #ffffff0f; border-color: search-in.has-focus ? T.accent : #ffffff1a; animate border-color, background { duration: 120ms; }
         Icon { source: @image-url("icons/search.svg"); width: 18px; height: 18px; tone: T.dim; x: 15px; y: 14px; }
-        if search-in.text == "": Text { x: 42px; y: 14px; text: @tr("Search places, names, dates…"); font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
+        if search-in.text == "": Text { x: 42px; y: 14px; text: root.search-w > 230px ? @tr("Search places, names, dates…") : @tr("Search"); font-size: 14px; color: T.faint; overflow: elide; width: parent.width - (root.search-w > 230px ? 110px : 50px); }
         FocusScope {
             x: 42px; width: parent.width - 84px; height: parent.height;
             // (what the box itself doesn't use arrives here)

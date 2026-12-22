@@ -180,6 +180,9 @@ msgstr "ダーク"
 msgid "Search places, names, dates…"
 msgstr "場所、名前、日付を検索…"
 
+msgid "Search"
+msgstr "検索"
+
 msgid "Search photos"
 msgstr "写真を検索"
 
@@ -437,9 +440,6 @@ msgstr "オン"
 
 msgid "Fetches 148 MB once, then never goes online"
 msgstr "一度だけ148 MBを取得し、その後はオンラインに接続しません"
-
-msgid "Search"
-msgstr "検索"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
 msgstr "「海辺の犬」のように日本語で入力できます。写真はこのPCの中だけで調べます。"

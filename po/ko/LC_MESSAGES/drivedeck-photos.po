@@ -180,6 +180,9 @@ msgstr "어둡게"
 msgid "Search places, names, dates…"
 msgstr "장소, 이름, 날짜 검색…"
 
+msgid "Search"
+msgstr "검색"
+
 msgid "Search photos"
 msgstr "사진 검색"
 
@@ -437,9 +440,6 @@ msgstr "켜짐"
 
 msgid "Fetches 148 MB once, then never goes online"
 msgstr "148MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
-
-msgid "Search"
-msgstr "검색"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
 msgstr "“해변의 개”처럼 한국어로 입력하세요. 사진은 이 PC에서만 살펴봅니다."

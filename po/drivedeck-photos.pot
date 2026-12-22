@@ -172,6 +172,9 @@ msgstr ""
 msgid "Search places, names, dates…"
 msgstr ""
 
+msgid "Search"
+msgstr ""
+
 msgid "Search photos"
 msgstr ""
 
@@ -428,9 +431,6 @@ msgid "On"
 msgstr ""
 
 msgid "Fetches 148 MB once, then never goes online"
-msgstr ""
-
-msgid "Search"
 msgstr ""
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."

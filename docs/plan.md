@@ -178,3 +178,6 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   ones into po/, `--left de` lists what's missing); tests fail when a language lacks a text or a placeholder. Search finds months, days and "photos" in
   the language too. Pictures: `tools/shot.sh name LANGUAGE=de`. Looked at: de ru fr ja tr, some of ko and zh_CN; es it nl pt_BR only by the checks.
   No native speaker has read them. Country names and the bug report stay English.
+- Item 17 done: reviewed line by line; packages built and tried on clean Ubuntu 22.04/24.04, Debian 13, Fedora 41/43 and as an AppImage (all open and draw).
+  Fedora leaves the HEIC decoder out: Photos says so, and the line it gives (RPM Fusion's libheif-freeworld) was tried on 41 and 43 and works.
+  Installed on josh's PC. The search box says just "Search" when the window is narrow (dist/ was built before that small change).

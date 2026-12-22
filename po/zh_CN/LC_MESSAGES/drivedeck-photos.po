@@ -180,6 +180,9 @@ msgstr "深色"
 msgid "Search places, names, dates…"
 msgstr "搜索地点、名称、日期…"
 
+msgid "Search"
+msgstr "搜索"
+
 msgid "Search photos"
 msgstr "搜索照片"
 
@@ -437,9 +440,6 @@ msgstr "已开启"
 
 msgid "Fetches 148 MB once, then never goes online"
 msgstr "只下载一次 148 MB，之后不再联网"
-
-msgid "Search"
-msgstr "搜索"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
 msgstr "用中文输入，例如“沙滩上的狗”。你的照片只在这台电脑上查看。"

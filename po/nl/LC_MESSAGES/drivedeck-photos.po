@@ -181,6 +181,9 @@ msgstr "Donker"
 msgid "Search places, names, dates…"
 msgstr "Zoek plaatsen, namen, datums…"
 
+msgid "Search"
+msgstr "Zoeken"
+
 msgid "Search photos"
 msgstr "Foto's zoeken"
 
@@ -438,9 +441,6 @@ msgstr "Aan"
 
 msgid "Fetches 148 MB once, then never goes online"
 msgstr "Haalt één keer 148 MB op en gaat daarna nooit online"
-
-msgid "Search"
-msgstr "Zoeken"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
 msgstr "Typ “hond op het strand”, in je eigen taal. Je foto's worden alleen op deze pc bekeken."

@@ -46,7 +46,8 @@ esac
 
 log "On $SYSTEM"
 "${app[@]}" --check | tee /tmp/check
-grep -q 'no$' /tmp/check && { echo "error: something it needs didn't come along" >&2; bad=1; }
+# Fedora leaves the HEIC decoder out of its own packages: Photos says so and gives the line that adds it (src/need.rs)
+grep -v "$([[ $SYSTEM = fedora-* ]] && echo '^HEIC photos: no$' || echo '^$')" /tmp/check | grep -q 'no$' && { echo "error: something it needs didn't come along" >&2; bad=1; }
 
 export XDG_RUNTIME_DIR=/tmp/smoke-runtime HOME=/tmp/smoke-home
 rm -rf "$XDG_RUNTIME_DIR" "$HOME"; mkdir -p -m 700 "$XDG_RUNTIME_DIR" "$HOME"

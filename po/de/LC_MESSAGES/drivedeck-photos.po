@@ -175,6 +175,9 @@ msgstr "Dunkel"
 msgid "Search places, names, dates…"
 msgstr "Orte, Namen, Daten suchen …"
 
+msgid "Search"
+msgstr "Suche"
+
 msgid "Search photos"
 msgstr "Fotos suchen"
 
@@ -432,9 +435,6 @@ msgstr "Ein"
 
 msgid "Fetches 148 MB once, then never goes online"
 msgstr "Holt einmal 148 MB und geht danach nie online"
-
-msgid "Search"
-msgstr "Suche"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
 msgstr "Tippe „Hund am Strand“ in deiner Sprache. Deine Fotos werden nur auf diesem PC angesehen."

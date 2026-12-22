@@ -181,6 +181,9 @@ msgstr "Koyu"
 msgid "Search places, names, dates…"
 msgstr "Yer, ad, tarih arayın…"
 
+msgid "Search"
+msgstr "Arama"
+
 msgid "Search photos"
 msgstr "Fotoğraflarda ara"
 
@@ -438,9 +441,6 @@ msgstr "Açık"
 
 msgid "Fetches 148 MB once, then never goes online"
 msgstr "Bir kez 148 MB indirir, sonra hiç çevrimiçi olmaz"
-
-msgid "Search"
-msgstr "Arama"
 
 msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
 msgstr "Kendi dilinizde “plajda köpek” yazın. Fotoğraflarınıza yalnızca bu bilgisayarda bakılır."
