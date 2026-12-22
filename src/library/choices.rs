@@ -91,6 +91,17 @@ fn unhex(t: &str) -> Option<Vec<u8>> {
         .collect()
 }
 
+/// A private photo is told by this only: who doesn't have the photo can't tell which it is.
+pub(super) fn veiled(path: &str) -> String {
+    hex(&Sha256::digest(format!("DriveDeck Photos private\0{path}")))
+}
+
+/// When the first round counts as: before any change that's made after it, and the computer that
+/// began sharing first before the others.
+fn first_time(now: i64) -> i64 {
+    ((4_000_000_000_000 - now) / 1000).max(1)
+}
+
 /// An account as every computer calls it: its settings folder without whose home it's in.
 fn anywhere(account: &str) -> String {
     let home = std::env::var("HOME").unwrap_or_default();
@@ -254,7 +265,7 @@ impl Library {
         for (k, v) in &now {
             let new = Fact {
                 value: Some(v.clone()),
-                at: if first { 1 } else { c.now },
+                at: if first { first_time(c.now) } else { c.now },
                 by: c.me.into(),
                 local: Some(v.clone()),
             };
@@ -284,7 +295,8 @@ impl Library {
             for (o, (k, value, at, by)) in todo {
                 let p = parts(&k);
                 let what = p.first().map(String::as_str).unwrap_or_default();
-                let of_none = ["person", "look", "album", "nocopy", "set"].contains(&what);
+                let of_none =
+                    ["person", "look", "album", "nocopy", "set", "password"].contains(&what);
                 let k: Key = (if of_none { "" } else { &o.account }.into(), k);
                 if p.len() < 2 || c.closed(&private, &k) {
                     continue;
@@ -442,6 +454,12 @@ impl Library {
             let album = albums.get(&r.get("album")?).cloned().unwrap_or_default();
             Ok((key(&["in", &album, p]), "1".into()))
         })?;
+        for (account, path) in private {
+            all.insert(
+                (account.clone(), key(&["private", &veiled(path)])),
+                "1".into(),
+            );
+        }
         let mut mine = |k: &[&str], v: String| {
             all.insert((String::new(), key(k)), v);
         };
@@ -471,6 +489,10 @@ impl Library {
                 "place": r.get::<_, Option<i64>>(5)?,
             });
             mine(&["album", &r.get::<_, String>(0)?], v.to_string());
+        }
+        if let Some(k) = self.password()? {
+            let v = json!([hex(&k.salt), k.rounds, hex(&k.sum)]);
+            mine(&["password", "1"], v.to_string());
         }
         let mut q = self.db.prepare("SELECT key FROM yours.no_copies")?;
         for k in q.query_map([], |r| r.get::<_, Vec<u8>>(0))? {
@@ -620,6 +642,8 @@ impl Library {
                 )?;
                 true
             }
+            "private" => self.apply_private(account, &p[1], value.is_some())?,
+            "password" => self.apply_password(value.map(|_| &v))?,
             "album" => self.apply_album(&p[1], value.map(|_| &v))?,
             "person" => {
                 came.people = true;
@@ -638,6 +662,72 @@ impl Library {
         };
         came.choices |= done;
         Ok(done)
+    }
+
+    /// Hides a photo, or shows it again. (One that isn't here yet: the scan that finds it asks.)
+    fn apply_private(&self, account: &str, veil: &str, on: bool) -> rusqlite::Result<bool> {
+        let sql = if on {
+            "SELECT path FROM main.items WHERE account = ?1"
+        } else {
+            "SELECT f.path FROM yours.files f JOIN yours.private p ON p.file = f.id WHERE f.account = ?1"
+        };
+        let all: Vec<String> = self
+            .db
+            .prepare_cached(sql)?
+            .query_map([account], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        for path in all.iter().filter(|p| veiled(p) == veil) {
+            let file = self.file_of(account, path)?;
+            self.db.execute(
+                if on {
+                    "INSERT OR IGNORE INTO yours.private (file) VALUES (?1)"
+                } else {
+                    "DELETE FROM yours.private WHERE file = ?1"
+                },
+                [file],
+            )?;
+        }
+        Ok(true)
+    }
+
+    fn apply_password(&self, v: Option<&Value>) -> rusqlite::Result<bool> {
+        let Some(v) = v else {
+            return self.forget_password().map(|_| true);
+        };
+        let part = |i: usize| v[i].as_str().and_then(unhex).filter(|b| !b.is_empty());
+        let (Some(salt), Some(rounds), Some(sum)) = (
+            part(0),
+            v[1].as_u64()
+                .filter(|r| (1..=10_000_000).contains(r))
+                .and_then(|r| r.try_into().ok()),
+            part(2),
+        ) else {
+            return Ok(false);
+        };
+        self.set_password(&crate::private::Kept { salt, rounds, sum })?;
+        Ok(true)
+    }
+
+    /// Photos another computer says are private, by what they're told by.
+    pub(super) fn told_private(&self, account: &str) -> rusqlite::Result<HashSet<String>> {
+        self.db
+            .prepare(
+                "SELECT key FROM yours.facts WHERE account = ?1 AND value IS NOT NULL
+                 AND key LIKE '[\"private\"%'",
+            )?
+            .query_map([account], |r| r.get::<_, String>(0))?
+            .map(|k| k.map(|k| parts(&k).pop().unwrap_or_default()))
+            .collect()
+    }
+
+    #[cfg(test)]
+    pub(super) fn say(&self, account: &str, key: &str) {
+        self.db
+            .execute(
+                "INSERT INTO yours.facts (account, key, value, at, who) VALUES (?1, ?2, '1', 5, 'x')",
+                [account, key],
+            )
+            .unwrap();
     }
 
     fn apply_place(&self, account: &str, path: &str, v: Option<&Value>) -> rusqlite::Result<bool> {
@@ -886,7 +976,7 @@ mod tests {
                     me: self.me,
                     people: self.people,
                     settings: self.settings.clone(),
-                    now,
+                    now: 1_800_000_000_000 + now,
                 })
                 .unwrap()
         }
@@ -1010,6 +1100,51 @@ mod tests {
         assert_eq!(other.share(f, 2002).out.len(), 1);
         assert_eq!(pc.share(f, 2003), Came::default());
         assert_eq!(pc.hearts(), 3);
+    }
+
+    #[test]
+    fn private_is_private_everywhere_with_one_password() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path();
+        let (pc, other) = (
+            Pc::new("zz", &["1.jpg", "2.jpg"]),
+            Pc::new("aa", &["1.jpg"]),
+        );
+        let word = |n: u8| crate::private::Kept {
+            salt: vec![n; 16],
+            rounds: 9,
+            sum: vec![n; 32],
+        };
+        pc.lib.set_password(&word(1)).unwrap();
+        other.lib.set_password(&word(2)).unwrap();
+        pc.lib
+            .set_private(&[pc.id("1.jpg"), pc.id("2.jpg")], true)
+            .unwrap();
+        pc.share(f, 1000);
+        let said = read(&f.join("zz.ddpchoices")).unwrap();
+        assert!(!said.iter().any(|s| s.0.contains("jpg")), "never by name");
+        assert!(other.share(f, 2000).choices);
+        // (the one that shared first has the password)
+        assert_eq!(other.lib.password().unwrap(), Some(word(1)));
+        assert!(other.lib.private().unwrap().contains(&other.id("1.jpg")));
+        pc.share(f, 2500);
+        assert_eq!(pc.lib.password().unwrap(), Some(word(1)));
+        // a photo that comes later is known by the scan
+        assert!(
+            other
+                .lib
+                .told_private(A)
+                .unwrap()
+                .contains(&veiled("2.jpg"))
+        );
+        // nothing new, and a new password goes over, and so does showing one again
+        assert_eq!(other.share(f, 3000), Came::default());
+        other.lib.set_password(&word(3)).unwrap();
+        other.lib.set_private(&[other.id("1.jpg")], false).unwrap();
+        other.share(f, 4000);
+        pc.share(f, 5000);
+        assert_eq!(pc.lib.password().unwrap(), Some(word(3)));
+        assert_eq!(pc.lib.private().unwrap(), [pc.id("2.jpg")].into());
     }
 
     #[test]

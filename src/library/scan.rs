@@ -103,6 +103,18 @@ fn keep_private(
     kept: &[String],
 ) -> rusqlite::Result<HashSet<String>> {
     let mut maybe = HashSet::new();
+    // (private on another computer: here from the first moment)
+    let told = lib.told_private(account)?;
+    if !told.is_empty() {
+        for e in entries {
+            // (only a new one: one that's here may have been shown again since)
+            if told.contains(&super::choices::veiled(&e.path))
+                && lib.known(account, &e.path)?.is_none()
+            {
+                maybe.insert(e.path.clone());
+            }
+        }
+    }
     let mut lost = lib.private_files(account)?;
     if lost.is_empty() {
         return Ok(maybe);
@@ -243,6 +255,26 @@ mod tests {
         ];
         scan(&lib, &fake, &mut || {}).unwrap();
         assert_eq!(seen(&lib), ["b.jpg"]);
+    }
+
+    #[test]
+    fn private_on_another_computer_is_private_before_its_seen() {
+        let lib = Library::in_memory().unwrap();
+        let said = format!(
+            r#"["private","{}"]"#,
+            crate::library::choices::veiled("a.jpg")
+        );
+        lib.say("fake", &said);
+        let fake = Fake(
+            Mutex::new(vec![entry("a.jpg", 1, None), entry("b.jpg", 2, None)]),
+            Mutex::default(),
+        );
+        scan(&lib, &fake, &mut || {
+            let id = lib.id_of("fake", "a.jpg").unwrap().unwrap();
+            assert!(lib.private().unwrap().contains(&id));
+        })
+        .unwrap();
+        assert_eq!(lib.private().unwrap().len(), 1);
     }
 
     #[test]
