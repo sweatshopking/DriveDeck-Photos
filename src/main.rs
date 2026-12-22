@@ -28,6 +28,8 @@ fn main() {
         println!("HEIC photos: {}", say(works(Kind::Heic)));
         println!("AVIF photos: {}", say(works(Kind::Avif)));
         println!("Videos (mpv's library): {}", say(works(Kind::Video)));
+        let raw = drivedeck_photos::engine::raw::develops();
+        println!("RAW photos at full size (libraw): {}", say(raw));
         return;
     }
     // (the private place's password was forgotten: the next opening asks for a new one)

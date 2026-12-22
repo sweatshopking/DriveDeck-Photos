@@ -15,6 +15,8 @@ Requires:       libheif.so.1()(64bit)
 Requires:       xdg-utils
 # videos: looked for when one is opened
 Recommends:     libmpv.so.2()(64bit)
+# develops RAW photos that hold only a small picture
+Recommends:     LibRaw
 Recommends:     xdg-desktop-portal
 
 %global debug_package %{nil}

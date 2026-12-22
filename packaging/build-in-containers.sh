@@ -18,6 +18,7 @@ for t in ${targets[*]}; do
     "$ENGINE" run --rm -v "$ROOT:/src/photos" -v "$CORE:/src/drivedeck-photos:ro" -w /src/photos \
         -e CARGO_TARGET_DIR="/src/photos/target/container-$t" \
         -e CARGO_HOME=/src/photos/target/container-cargo-home \
+        ${CARGO_BUILD_JOBS:+-e CARGO_BUILD_JOBS="$CARGO_BUILD_JOBS"} \
         "$image" bash -c "packaging/build.sh $t"
 done
 ls -la "$ROOT/dist"

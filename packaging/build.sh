@@ -39,7 +39,7 @@ install_deps_ubuntu() {
         xz-utils libdbus-1-dev \
         libfontconfig1-dev libfreetype-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
         libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libegl1-mesa-dev \
-        libheif-dev libmpv-dev \
+        libheif-dev libmpv-dev libraw-dev \
         desktop-file-utils appstream >/dev/null
 }
 
@@ -101,7 +101,7 @@ Priority: optional
 Architecture: $DEB_ARCH
 Maintainer: sweatshopking <336541686+sweatshopking@users.noreply.github.com>
 Depends: $linked, $runtime
-Recommends: libmpv2 | libmpv1, libheif-plugin-libde265 | libheif1 (<< 1.17), xdg-desktop-portal
+Recommends: libmpv2 | libmpv1, libheif-plugin-libde265 | libheif1 (<< 1.17), libraw23t64 | libraw24 | libraw23 | libraw20, xdg-desktop-portal
 Homepage: https://github.com/sweatshopking/DriveDeck-Photos
 Description: DriveDeck Photos: see, find and edit the photos you keep in the cloud
  A photo library, viewer and editor for the photos and videos you keep in the
@@ -187,6 +187,8 @@ build_appimage() {
     local dlopened=(--library "/usr/lib/$multiarch/libxkbcommon.so.0" --library "/usr/lib/$multiarch/libxkbcommon-x11.so.0")
     # (HEIC photos and videos: Photos looks for these when one is opened)
     dlopened+=(--library "/usr/lib/$multiarch/libheif.so.1")
+    # (develops RAW photos that hold only a small picture)
+    dlopened+=(--library "/usr/lib/$multiarch/libraw_r.so.20")
     # (mpv's library needs these, and not every desktop has them)
     dlopened+=(--library "/usr/lib/$multiarch/libjack.so.0" --library "/usr/lib/$multiarch/libusb-1.0.so.0")
     dlopened+=(--library "/usr/lib/$multiarch/libcom_err.so.2" --library "/usr/lib/$multiarch/libgpg-error.so.0")

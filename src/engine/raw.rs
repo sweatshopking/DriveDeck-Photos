@@ -308,20 +308,31 @@ struct Made {
 
 type Any = *mut c_void;
 
+/// The system's libraw, if there is one.
+fn library() -> Option<&'static libloading::Library> {
+    // (it stays: the threads it starts may outlive the photo)
+    static LIBRARY: OnceLock<libloading::Library> = OnceLock::new();
+    if LIBRARY.get().is_none() {
+        let l = ["25", "24", "23", "22", "20", "19"]
+            .iter()
+            // SAFETY: opening it only runs its own start, which does nothing of note
+            .find_map(|n| unsafe { libloading::Library::new(format!("libraw_r.so.{n}")) }.ok())?;
+        let _ = LIBRARY.set(l);
+    }
+    LIBRARY.get()
+}
+
+/// Whether RAW photos that hold only a small picture can be developed.
+pub fn develops() -> bool {
+    library().is_some()
+}
+
 /// Develops it with libraw: the camera's white, in sRGB, the right way up.
 fn develop(file: &[u8]) -> Option<DynamicImage> {
+    let l = library()?;
     // SAFETY: the names and types are those of libraw's own C header (the same since 0.17); what
     // it gives is given back below, whatever happens; `file` outlives it
     unsafe {
-        // (it stays: the threads it starts may outlive the photo)
-        static LIBRARY: OnceLock<libloading::Library> = OnceLock::new();
-        if LIBRARY.get().is_none() {
-            let l = ["25", "24", "23", "22", "20", "19"]
-                .iter()
-                .find_map(|n| libloading::Library::new(format!("libraw_r.so.{n}")).ok())?;
-            let _ = LIBRARY.set(l);
-        }
-        let l = LIBRARY.get()?;
         macro_rules! get {
             ($n:literal, $t:ty) => {
                 *l.get::<$t>($n.to_bytes_with_nul()).ok()?
