@@ -195,6 +195,16 @@ pub fn leave_out(settings: &mut Settings, id: &str, prefix: &str) {
     }
 }
 
+/// Takes back what one step made of a list (`old` became `new`), whatever else changed since.
+pub fn step_back<T: PartialEq + Clone>(now: &mut Vec<T>, old: &[T], new: &[T]) {
+    now.retain(|x| old.contains(x) || !new.contains(x));
+    for x in old {
+        if !new.contains(x) && !now.contains(x) {
+            now.push(x.clone());
+        }
+    }
+}
+
 /// Leaves out only the photos that are in a folder itself ("" = the top), not in its subfolders.
 pub fn leave_out_loose(settings: &mut Settings, id: &str, prefix: &str) {
     let it = (id.to_string(), format!("{prefix}*"));
@@ -327,6 +337,14 @@ impl Storage for Source {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_step_back_leaves_what_came_after() {
+        // ("b" went and "c" came; later "d" came and "a" went)
+        let mut now = vec!["c", "d"];
+        step_back(&mut now, &["a", "b"], &["a", "c"]);
+        assert_eq!(now, ["d", "b"]);
+    }
     use std::fs;
 
     #[test]

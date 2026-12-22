@@ -399,9 +399,32 @@ pub fn tell_places(
     of: Vec<(Target, Option<(f64, f64)>)>,
     kept: &std::path::Path,
 ) -> rusqlite::Result<(Vec<(Target, Option<(f64, f64)>)>, usize)> {
-    use crate::engine::place_in;
     clear_kept(kept);
     let (mut changed, mut beside) = (Vec::new(), 0);
+    // (a few at a time, each finished before the next: if the computer stops halfway, what Photos
+    // knows and what the files say still belong together)
+    let mut of = of.into_iter();
+    loop {
+        let some: Vec<_> = of.by_ref().take(16).collect();
+        if some.is_empty() {
+            break;
+        }
+        match tell_some(lib, some, kept, &mut changed) {
+            Ok(n) => beside += n,
+            // (what's done is done, and can be undone)
+            Err(e) if changed.is_empty() => return Err(e),
+            Err(_) => break,
+        }
+    }
+    Ok((changed, beside))
+}
+
+fn tell_some(
+    lib: &Library,
+    of: Vec<(Target, Option<(f64, f64)>)>,
+    kept: &std::path::Path,
+    changed: &mut Vec<(Target, Option<(f64, f64)>)>,
+) -> rusqlite::Result<usize> {
     struct Told {
         t: Target,
         id: i64,
@@ -409,6 +432,7 @@ pub fn tell_places(
         before: Option<(f64, f64)>,
         own: Option<(f64, f64)>,
         was_in: bool,
+        write: bool,
     }
     let mut all = Vec::new();
     for (t, at) in of {
@@ -417,9 +441,18 @@ pub fn tell_places(
         };
         let was_in = lib.place_in_file(id)?;
         let own = lib.own_place(id)?;
-        let Some((_, before)) = lib.tell_places(&[(id, at)])?.pop() else {
+        let before = lib.told_place(id)?;
+        // (taken away: only from a photo it was put in)
+        let write = crate::engine::place_in::can(&t.root.join(&t.path)) && (at.is_some() || was_in);
+        if at.is_some() {
+            if lib.tell_places(&[(id, at)])?.is_empty() {
+                continue;
+            }
+            // (said before it's written: stopped in between, it can still be taken out again)
+            lib.set_place_in_file(id, write || was_in)?;
+        } else if before.is_none() {
             continue;
-        };
+        }
         all.push(Told {
             t,
             id,
@@ -427,40 +460,37 @@ pub fn tell_places(
             before,
             own,
             was_in,
+            write,
         });
     }
     let written = together(&all, 8, |o| {
         let file = o.t.root.join(&o.t.path);
-        // (taken away: only from a photo it was put in)
-        let write = place_in::can(&file) && (o.at.is_some() || o.was_in);
-        write && write_place(&file, o.at.or(o.own), kept).is_ok()
+        o.write && write_place(&file, o.at.or(o.own), kept).is_ok()
     });
+    let mut beside = 0;
     for (o, written) in all.into_iter().zip(written) {
-        let Told {
-            t,
-            id,
-            at,
-            before,
-            was_in,
-            ..
-        } = o;
-        let file = t.root.join(&t.path);
-        if written {
-            let _ = scan::add(lib, &t.account, &file, &t.path);
-            if at.is_some() {
-                lib.set_place_in_file(id)?;
-            }
-        } else if was_in {
+        let Told { t, id, at, .. } = o;
+        if !written && o.was_in {
             // (the photo still says the old one: so does Photos)
-            lib.tell_places(&[(id, before)])?;
-            lib.set_place_in_file(id)?;
+            if at.is_some() {
+                lib.tell_places(&[(id, o.before)])?;
+                lib.set_place_in_file(id, true)?;
+            }
             continue;
-        } else {
-            beside += usize::from(at.is_some());
         }
-        changed.push((t, before));
+        if at.is_none() {
+            // (only now that the photo says its own again)
+            lib.tell_places(&[(id, None)])?;
+        }
+        if written {
+            let _ = scan::add(lib, &t.account, &t.root.join(&t.path), &t.path);
+        } else if at.is_some() {
+            lib.set_place_in_file(id, false)?;
+            beside += 1;
+        }
+        changed.push((t, o.before));
     }
-    Ok((changed, beside))
+    Ok(beside)
 }
 
 /// Takes a change back. Says how many came back, and what's left when some couldn't.
@@ -764,6 +794,23 @@ mod tests {
         assert_eq!((says(), lib.told_place(id).unwrap()), (-16.919, one));
         undo(&lib, Change::Places(done, kept.clone()), d.path());
         assert_eq!((says(), lib.told_place(id).unwrap()), (51.5, None));
+
+        // stopped after it was noted and before it was written: its own can still be put back
+        lib.tell_places(&[(id, one)]).unwrap();
+        lib.set_place_in_file(id, true).unwrap();
+        assert_eq!(says(), 51.5);
+        tell_places(&lib, vec![(t("3.jpg"), None)], &kept).unwrap();
+        assert_eq!((says(), lib.told_place(id).unwrap()), (51.5, None));
+
+        // an edited copy that has the place in it already isn't told it again
+        let (told, _) = tell_places(&lib, vec![(t("1.jpg"), one)], &kept).unwrap();
+        assert_eq!(told.len(), 1);
+        let bytes = fs::read(root.join("1.jpg")).unwrap();
+        let (Change::Made(copy), None) = save_copy(&lib, t("1.jpg"), &bytes, "jpg") else {
+            panic!("no copy");
+        };
+        let copy = lib.id_of("a", &copy.path).unwrap().unwrap();
+        assert_eq!(lib.told_place(copy).unwrap(), None);
 
         // no copy can be kept: the photo isn't touched, and only Photos knows
         let before = fs::read(root.join("3.jpg")).unwrap();

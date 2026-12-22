@@ -913,7 +913,7 @@ export component PhotosWindow inherits Window {
     // ---------------- right-click menus ----------------
     // what was just done, and the way back
     if root.note != "": Rectangle {
-        x: (root.width - self.width) / 2; y: root.height - 108px - (!root.viewing && (C.on ? C.ticked > 0 : root.selected > 0) ? 64px : 0px) - (root.viewing ? 60px : 0px); height: 48px; border-radius: 14px;
+        x: (root.width - self.width) / 2; y: root.height - 108px - (!root.viewing && (C.on ? C.ticked > 0 : root.selected > 0 || (root.view == 2 && root.folders-picked > 0)) ? 64px : 0px) - (root.viewing ? 60px : 0px); height: 48px; border-radius: 14px;
         width: note-l.preferred-width; background: #1b1e23f5; border-width: 1px; border-color: #ffffff29;
         drop-shadow-blur: 24px; drop-shadow-color: #00000099; drop-shadow-offset-y: 6px;
         TouchArea { }

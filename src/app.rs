@@ -194,7 +194,7 @@ struct State {
     /// back when leaving out is undone: only while its note is still the one that shows.
     folder_picks: HashSet<FolderKey>,
     folder_last: Option<FolderKey>,
-    folders_before: Option<(String, crate::settings::Settings)>,
+    folders_before: Option<(String, [crate::settings::Settings; 2])>,
     names: HashMap<String, String>,
     roots: HashMap<String, PathBuf>,
     layout: Layout,
@@ -212,8 +212,11 @@ struct State {
     /// On this day, in earlier years; whether they're from the very day; which day that was for;
     /// and whether they're shown above the timeline.
     memories: Vec<Memory>,
+    /// A number for each time they're looked for, and whether that's going on just now.
+    memories_gen: u64,
+    memories_busy: bool,
     /// The one that's open: its photos, and what it's called.
-    memory_open: (HashSet<i64>, String),
+    memory_open: std::rc::Rc<crate::history::Opened>,
     /// Where each photo was taken, and what that's called in full.
     placed: HashMap<i64, Placed>,
     memory_items: HashMap<i64, Item>,
@@ -300,6 +303,7 @@ fn spot(s: &State, ui: &PhotosWindow) -> Spot {
         filter: s.filter.clone(),
         only_here: s.only_here,
         album: s.album,
+        memory: (s.album == Some(ON_THIS_DAY)).then(|| s.memory_open.clone()),
         person: s.person,
         browse: s.browse.clone(),
         photo: s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id),
@@ -342,6 +346,7 @@ fn travel(ui: &PhotosWindow, back: bool) {
                     .as_ref()
                     .is_none_or(|(a, _)| s.roots.contains_key(a))
                     && (t.album != Some(ON_PRIVATE) || s.private.open)
+                    && (s.people_on || !t.memory.as_ref().is_some_and(|m| m.person))
                     && t.album
                         .is_none_or(|a| a <= 0 || s.albums.iter().any(|x| x.id == a))
                     && t.person.is_none_or(|p| s.people.iter().any(|x| x.id == p))
@@ -375,6 +380,9 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     s.filter = t.filter;
     s.only_here = t.only_here;
     s.album = t.album;
+    if let Some(m) = t.memory {
+        s.memory_open = m;
+    }
     s.person = t.person;
     s.browse = t.browse;
     apply_filter(s);
@@ -565,6 +573,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             months: Vec::new(),
             memories: Vec::new(),
             memory_open: Default::default(),
+            memories_gen: 0,
+            memories_busy: false,
             placed: HashMap::new(),
             memory_items: HashMap::new(),
             memories_exact: false,
@@ -1563,14 +1573,15 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             s.folders_before
                 .take_if(|(note, _)| *note == ui.get_note().as_str())
         });
-        let Some(Some((_, old))) = before else {
+        let Some(Some((_, [old, new]))) = before else {
             with(undo);
             return;
         };
         change_sources(|st, _| {
-            st.left_out = old.left_out;
-            st.accounts_off = old.accounts_off;
-            st.folders = old.folders;
+            // (only that: what was changed in Options since then stays)
+            sources::step_back(&mut st.left_out, &old.left_out, &new.left_out);
+            sources::step_back(&mut st.accounts_off, &old.accounts_off, &new.accounts_off);
+            sources::step_back(&mut st.folders, &old.folders, &new.folders);
             None
         });
         with(|_, ui| {
@@ -1767,7 +1778,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             s.folder_picks.clear();
             s.folder_last = None;
             ui.set_folders_picked(0);
-            s.folders_before = Some((note.clone(), before));
+            s.folders_before = Some((note.clone(), [before, crate::settings::load()]));
             ui.set_note(note.into());
             ui.set_note_undo(true);
         });
@@ -2876,7 +2887,7 @@ fn loaded(read: Read) {
             })
             .collect();
         s.shown = items.iter().map(|i| i.id).collect();
-        people.retain_mut(|p| p.only(|i| s.shown.contains(&i) && !private.contains(&i)));
+        only_shown(&mut people, &s.shown, &private);
         s.people = people;
         s.all = private_place::sift(s, private, items);
         s.stacks.chosen(stacked);
@@ -3199,7 +3210,7 @@ fn apply_filter(s: &mut State) {
     let of = match s.album {
         None | Some(ON_PRIVATE) => None,
         Some(0) => Some(s.hearts.clone()),
-        Some(ON_THIS_DAY) => Some(s.memory_open.0.clone()),
+        Some(ON_THIS_DAY) => Some(s.memory_open.items.clone()),
         Some(ON_THE_MAP) => Some(s.atlas.inside.clone()),
         Some(a) => Some(albums::photos_of(s, a)),
     };
@@ -4584,7 +4595,7 @@ fn clock(seconds: f64) -> String {
 fn album_name(s: &State, id: i64) -> String {
     match id {
         0 => tr!("Favourites"),
-        ON_THIS_DAY => s.memory_open.1.clone(),
+        ON_THIS_DAY => s.memory_open.name.clone(),
         ON_PRIVATE => tr!("Private"),
         ON_THE_MAP => {
             let mut towns: HashMap<&str, usize> = HashMap::new();
@@ -4673,13 +4684,18 @@ fn people_news(s: &mut State, ui: &PhotosWindow, news: News) {
     p.set_on(s.people_on);
 }
 
+/// People with only the photos that are shown, those in the most of them first.
+fn only_shown(people: &mut Vec<Person>, shown: &HashSet<i64>, private: &HashSet<i64>) {
+    people.retain_mut(|p| p.only(|i| shown.contains(&i) && !private.contains(&i)));
+    people.sort_by_key(|p| std::cmp::Reverse(p.items.len()));
+}
+
 /// The groups changed: shows them as they are now.
 fn people_again(s: &mut State, ui: &PhotosWindow) {
     known_changed();
     if let Ok(p) = Library::open(&library_file()).and_then(|l| l.people()) {
         s.people = p;
-        s.people
-            .retain_mut(|p| p.only(|i| s.shown.contains(&i) && !s.private.ids.contains(&i)));
+        only_shown(&mut s.people, &s.shown, &s.private.ids);
     }
     memories_again(s, ui);
     forget_texts(s);
@@ -4881,12 +4897,13 @@ fn people_off(s: &mut State, ui: &PhotosWindow) {
     s.people.clear();
     s.done.retain(|c| !matches!(c, Change::People(_)));
     let mut of_one = s.person.take().is_some();
-    // (one of them may be about someone, by name)
-    if s.album == Some(ON_THIS_DAY) {
-        s.album = None;
-        of_one = true;
+    if s.memory_open.person {
+        if s.album == Some(ON_THIS_DAY) {
+            s.album = None;
+            of_one = true;
+        }
+        s.memory_open = Default::default();
     }
-    s.memory_open = Default::default();
     memories_again(s, ui);
     s.images.retain(|id, _| *id >= people::FACES);
     s.small.retain(|id, _| *id >= people::FACES);
@@ -4954,6 +4971,8 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
         s.marks = l.marks().unwrap_or(std::mem::take(&mut s.marks));
         s.albums = l.albums().unwrap_or(std::mem::take(&mut s.albums));
     }
+    // (a year's favourites, and which photo is on a card)
+    memories_again(s, ui);
     albums::shelves(s);
     if s.album.is_some() || s.stars > 0 {
         apply_filter(s);
@@ -5310,38 +5329,76 @@ const ON_PRIVATE: i64 = -4;
 /// How much room the row of memories takes above the timeline.
 const MEMORIES: f32 = 216.0;
 
+/// What the memories are made from, to look for them on a thread of their own: with a big library
+/// that takes longer than a frame.
+struct MadeFrom {
+    /// Each photo: which, when, whether it says so itself, and whether you love it.
+    photos: Vec<(i64, NaiveDate, bool, bool)>,
+    placed: HashMap<i64, Placed>,
+    people: Vec<(String, HashSet<i64>)>,
+    today: NaiveDate,
+}
+
+impl MadeFrom {
+    fn new(s: &State) -> Self {
+        let loved =
+            |id: &i64| s.hearts.contains(id) || s.marks.stars.get(id).is_some_and(|n| *n >= 4);
+        let all = s.all.iter();
+        let people = s.people.iter().filter(|p| s.people_on && !p.hidden);
+        MadeFrom {
+            photos: all
+                .map(|i| {
+                    let day = local_time(i.when).date_naive();
+                    (i.id, day, i.dated, loved(&i.id))
+                })
+                .collect(),
+            placed: s.placed.clone(),
+            people: people
+                .filter(|p| !p.name.is_empty())
+                .map(|p| (p.name.clone(), p.items.clone()))
+                .collect(),
+            today: s.today,
+        }
+    }
+
+    fn look(&self) -> (Vec<Memory>, bool) {
+        let days = self.photos.iter().map(|p| (p.0, p.1));
+        let (mut memories, exact) = crate::memories::of(days, self.today);
+        let photos: Vec<crate::memories::Photo> = self
+            .photos
+            .iter()
+            .map(|&(id, day, dated, loved)| {
+                let placed = self.placed.get(&id);
+                crate::memories::Photo {
+                    id,
+                    day,
+                    dated,
+                    at: placed.map(|p| p.0),
+                    place: placed.map_or("", |p| &p.1),
+                    loved,
+                }
+            })
+            .collect();
+        let people: Vec<(&str, &HashSet<i64>)> =
+            self.people.iter().map(|(n, p)| (n.as_str(), p)).collect();
+        let more = crate::memories::more(&photos, &people, self.today);
+        // (today's date first, but not all of the row: the others come after two years of it)
+        let at = memories.len().min(2);
+        memories.splice(at..at, more);
+        (memories, exact)
+    }
+}
+
+/// Looks for them at once: for when everything is made again anyway.
 fn find_memories(s: &mut State) {
-    let days = s
-        .all
-        .iter()
-        .map(|i| (i.id, local_time(i.when).date_naive()));
-    (s.memories, s.memories_exact) = crate::memories::of(days, s.today);
-    let photos: Vec<crate::memories::Photo> = s
-        .all
-        .iter()
-        .map(|i| {
-            let placed = s.placed.get(&i.id);
-            crate::memories::Photo {
-                id: i.id,
-                day: local_time(i.when).date_naive(),
-                dated: i.dated,
-                at: placed.map(|p| p.0),
-                place: placed.map_or("", |p| &p.1),
-                loved: s.hearts.contains(&i.id)
-                    || s.marks.stars.get(&i.id).is_some_and(|n| *n >= 4),
-            }
-        })
-        .collect();
-    let people: Vec<(&str, &HashSet<i64>)> = s
-        .people
-        .iter()
-        .filter(|p| s.people_on && !p.hidden)
-        .map(|p| (p.name.as_str(), &p.items))
-        .collect();
-    let more = crate::memories::more(&photos, &people, s.today);
-    // (today's date first, but not all of the row: the others come after two years of it)
-    let at = s.memories.len().min(2);
-    s.memories.splice(at..at, more);
+    s.memories_gen += 1;
+    let found = MadeFrom::new(s).look();
+    take_memories(s, found);
+}
+
+fn take_memories(s: &mut State, (memories, exact): (Vec<Memory>, bool)) {
+    s.memories = memories;
+    s.memories_exact = exact;
     let ids: HashSet<i64> = s
         .memories
         .iter()
@@ -5351,16 +5408,55 @@ fn find_memories(s: &mut State) {
     s.memory_items = them.map(|i| (i.id, i.clone())).collect();
 }
 
-/// What they're made from changed: names, places, people.
+/// What they're made from changed: names, places, people, favourites. They're looked for beside
+/// the window's thread, one time after the other, and only shown when they're others.
 fn memories_again(s: &mut State, ui: &PhotosWindow) {
     if !s.loaded {
         return;
     }
-    let was = memories_shown(s);
-    find_memories(s);
-    if was != memories_shown(s) {
-        memories_changed(s, ui);
+    // (someone who isn't known any more is off the row at once)
+    if s.memories.iter().any(|m| gone_from(s, m)) {
+        let was = memories_shown(s);
+        let mut left = std::mem::take(&mut s.memories);
+        left.retain(|m| !gone_from(s, m));
+        s.memories = left;
+        if was != memories_shown(s) {
+            memories_changed(s, ui);
+        }
     }
+    s.memories_gen += 1;
+    if s.memories_busy {
+        return;
+    }
+    s.memories_busy = true;
+    let (from, asked) = (MadeFrom::new(s), s.memories_gen);
+    std::thread::spawn(move || {
+        let found = from.look();
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                s.memories_busy = false;
+                if s.memories_gen != asked {
+                    return memories_again(s, ui);
+                }
+                if (&found.0, found.1) == (&s.memories, s.memories_exact) {
+                    return;
+                }
+                let was = memories_shown(s);
+                take_memories(s, found);
+                if was != memories_shown(s) {
+                    memories_changed(s, ui);
+                } else {
+                    show_memories(s, ui);
+                }
+            });
+        });
+    });
+}
+
+/// A memory of someone who isn't known (by that name) any more.
+fn gone_from(s: &State, m: &Memory) -> bool {
+    let known = |name: &str| s.people_on && s.people.iter().any(|p| !p.hidden && p.name == name);
+    matches!(&m.what, What::Person(name, ..) if !known(name))
 }
 
 /// What a card says: its title, and a second line about it.
@@ -5499,7 +5595,8 @@ fn show_memories(s: &mut State, ui: &PhotosWindow) {
 fn open_memory(s: &mut State, ui: &PhotosWindow, i: usize) {
     let Some(m) = s.memories.get(i) else { return };
     let first = m.items.first().copied();
-    s.memory_open = if let What::Years(_) = m.what {
+    let person = matches!(m.what, What::Person(..));
+    let (items, name) = if let What::Years(_) = m.what {
         let years = s
             .memories
             .iter()
@@ -5510,6 +5607,11 @@ fn open_memory(s: &mut State, ui: &PhotosWindow, i: usize) {
         let name = memory_words(&m.what, false).0;
         (m.items.iter().copied().collect(), name)
     };
+    s.memory_open = std::rc::Rc::new(crate::history::Opened {
+        items,
+        name,
+        person,
+    });
     s.album = Some(ON_THIS_DAY);
     from_the_top(s, ui);
     let at = first.and_then(|id| s.items.iter().position(|i| i.id == id));

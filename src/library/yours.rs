@@ -588,11 +588,11 @@ impl Library {
             .map(|v| v.unwrap_or(false))
     }
 
-    pub fn set_place_in_file(&self, item: i64) -> rusqlite::Result<()> {
+    pub fn set_place_in_file(&self, item: i64, is: bool) -> rusqlite::Result<()> {
         if let Some(file) = self.yours_id(item)? {
             self.db.execute(
-                "UPDATE yours.taken_at SET in_file = 1 WHERE file = ?1",
-                [file],
+                "UPDATE yours.taken_at SET in_file = ?2 WHERE file = ?1",
+                params![file, is],
             )?;
         }
         Ok(())
@@ -614,7 +614,15 @@ impl Library {
                     )
                     .optional()?;
                 let Some(now) = now else { continue };
-                if before == at || (before.is_none() && now == at) {
+                // (written in a photo, a place is rounded a little)
+                let near = |a: (f64, f64), b: (f64, f64)| {
+                    (a.0 - b.0).abs() < 1e-5 && (a.1 - b.1).abs() < 1e-5
+                };
+                let says_it = match (now, at) {
+                    (Some(now), Some(at)) => near(now, at),
+                    (now, at) => now == at,
+                };
+                if before == at || (before.is_none() && says_it) {
                     continue;
                 }
                 // (what the photo says itself: there now, or noted when it was first told otherwise)

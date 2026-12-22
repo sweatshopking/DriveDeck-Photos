@@ -12,6 +12,19 @@ use std::path::Path;
 use super::save::{EXIF, MPF, Tiff};
 
 const GPS: u16 = 0x8825;
+/// What stays when the place is another: when it was, and which way the camera looked. The rest
+/// (how high, how fast, where to, what the area is called) was about the old place.
+const STAY: [u16; 4] = [7, 16, 17, 29];
+const STAY_NAMED: [&[u8]; 4] = [
+    b"GPSTimeStamp",
+    b"GPSImgDirection",
+    b"GPSImgDirectionRef",
+    b"GPSVersionID",
+];
+const XMP: &[u8] = b"http://ns.adobe.com/xap/1.0/\0";
+const XMP_MORE: &[u8] = b"http://ns.adobe.com/xmp/extension/\0";
+const XMP_PNG: &[u8] = b"XML:com.adobe.xmp\0";
+
 fn no() -> String {
     tr!("This photo's notes can't be changed safely.")
 }
@@ -25,6 +38,11 @@ pub fn can(path: &Path) -> bool {
 
 /// The file with this place in it, or, with None, without one.
 pub fn with_place(file: &[u8], at: Option<(f64, f64)>) -> Result<Vec<u8>, String> {
+    let clean = match at {
+        Some(_) => without_old(file).ok_or_else(no)?,
+        None => file.to_vec(),
+    };
+    let file = &clean[..];
     let new = if file.starts_with(&[0xff, 0xd8]) {
         jpeg(file, at)
     } else if file.starts_with(b"\x89PNG\r\n\x1a\n") {
@@ -34,6 +52,90 @@ pub fn with_place(file: &[u8], at: Option<(f64, f64)>) -> Result<Vec<u8>, String
     };
     new.filter(|n| only_that_changed(file, n, at) && same_picture(file, n))
         .ok_or_else(no)
+}
+
+/// The file without the place its XMP gives (other apps may believe that one): spaces in its
+/// stead, so everything stays where it is. None: there's one that can't be taken out like that.
+fn without_old(file: &[u8]) -> Option<Vec<u8>> {
+    let mut out = file.to_vec();
+    if file.starts_with(b"\x89PNG") {
+        let mut i = 8;
+        while i < file.len() {
+            let long = u32::from_be_bytes(file.get(i..i + 4)?.try_into().ok()?) as usize;
+            let end = i.checked_add(long)?.checked_add(12)?;
+            let inside = file.get(i + 8..end - 4)?;
+            if &file[i + 4..i + 8] == b"iTXt" && inside.starts_with(XMP_PNG) {
+                if *inside.get(XMP_PNG.len())? != 0 {
+                    // (packed)
+                    return None;
+                }
+                blank(&mut out[i + 8..end - 4])?;
+                let sum = check(&out[i + 4..end - 4]).to_be_bytes();
+                out[end - 4..end].copy_from_slice(&sum);
+            }
+            i = end;
+        }
+        return Some(out);
+    }
+    let mut i = 2;
+    while let Some(&[0xff, kind]) = file.get(i..i + 2) {
+        if kind == 0xff {
+            i += 1;
+            continue;
+        }
+        if kind == 0xda || kind == 0xd9 {
+            break;
+        }
+        let long = usize::from(u16::from_be_bytes(file.get(i + 2..i + 4)?.try_into().ok()?));
+        let end = i + 2 + long.max(2);
+        let inside = out.get_mut(i + 4..end.max(i + 4))?;
+        if kind == 0xe1 && (inside.starts_with(XMP) || inside.starts_with(XMP_MORE)) {
+            blank(inside)?;
+        }
+        i = end;
+    }
+    Some(out)
+}
+
+/// Spaces for everything XMP says about the place, written as `exif:GPS…="…"` or between tags.
+fn blank(xmp: &mut [u8]) -> Option<()> {
+    const START: &[u8] = b"exif:GPS";
+    let find = |b: &[u8], what: &[u8]| b.windows(what.len()).position(|w| w == what);
+    let mut i = 0;
+    while let Some(n) = find(&xmp[i..], START) {
+        let from = i + n;
+        let name = from + 5;
+        let long = xmp[name..]
+            .iter()
+            .take_while(|c| c.is_ascii_alphanumeric())
+            .count();
+        let after = name + long;
+        i = after;
+        if STAY_NAMED.contains(&&xmp[name..after]) {
+            continue;
+        }
+        let (from, to) = if from > 0 && xmp[from - 1] == b'<' {
+            let close = [b"</", &xmp[from..after], b">"].concat();
+            (from - 1, after + find(&xmp[after..], &close)? + close.len())
+        } else {
+            let space = |at: usize| {
+                let rest = xmp[at..].iter();
+                at + rest.take_while(|c| c.is_ascii_whitespace()).count()
+            };
+            let is = space(after);
+            if xmp.get(is) != Some(&b'=') {
+                return None;
+            }
+            let open = space(is + 1);
+            let quote = *xmp.get(open).filter(|q| [b'"', b'\''].contains(q))?;
+            (from, open + 1 + find(&xmp[open + 1..], &[quote])? + 1)
+        };
+        xmp[from..to].fill(b' ');
+        i = to;
+    }
+    // (said in another way, under another name)
+    let left = find(xmp, b"GPSLatitude").or(find(xmp, b"GPSLongitude"));
+    left.is_none().then_some(())
 }
 
 /// Byte for byte the same picture, and everything else in the file too, but for the camera's notes
@@ -99,7 +201,14 @@ fn only_that_changed(old: &[u8], new: &[u8], at: Option<(f64, f64)>) -> bool {
         let mut v: Vec<String> = e
             .iter()
             .flat_map(|e| e.fields())
-            .filter(|f| f.tag.0 != exif::Context::Gps || f.tag.1 > 4)
+            .filter(|f| {
+                let stays = if at.is_some() {
+                    STAY.contains(&f.tag.1)
+                } else {
+                    f.tag.1 > 4
+                };
+                f.tag.0 != exif::Context::Gps || stays
+            })
             .map(|f| format!("{:?} {:?} {:?}", f.tag, f.ifd_num, f.value))
             .collect();
         v.sort();
@@ -143,7 +252,9 @@ fn notes(old: Option<&[u8]>, at: Option<(f64, f64)>) -> Option<Vec<u8>> {
         }
         for g in t.entries(t.long(e.at + 8)? as usize) {
             match g.tag {
-                0..=4 => blank.push((g.data, g.bytes())),
+                n if n <= 4 || (at.is_some() && !STAY.contains(&n)) => {
+                    blank.push((g.data, g.bytes()));
+                }
                 n => gps.push((n, as_is(g.at)?)),
             }
         }
@@ -390,6 +501,69 @@ mod tests {
             }
             assert!(!same_picture(&plain, &good[..good.len() - 9]));
         }
+    }
+
+    #[test]
+    fn the_old_place_is_nowhere_in_the_file() {
+        let xmp = br#"<x><rdf:Description exif:GPSLatitude="48,51.5N" exif:GPSLongitude = '2,21.1E' exif:GPSTimeStamp="2020" tiff:Make="Cam"><exif:GPSAltitude>350/1</exif:GPSAltitude></rdf:Description></x>"#;
+        let plain = picture("jpg");
+        let part = [XMP, xmp].concat();
+        let mut jpg = vec![0xff, 0xd8, 0xff, 0xe1];
+        jpg.extend((part.len() as u16 + 2).to_be_bytes());
+        jpg.extend(&part);
+        jpg.extend(&plain[2..]);
+        let plain = picture("png");
+        let chunk = [b"iTXt", XMP_PNG, &[0, 0, 0, 0], xmp].concat();
+        let mut png = plain[..33].to_vec();
+        png.extend((chunk.len() as u32 - 4).to_be_bytes());
+        png.extend(&chunk);
+        png.extend(check(&chunk).to_be_bytes());
+        png.extend(&plain[33..]);
+        let has = |b: &[u8], what: &str| b.windows(what.len()).any(|w| w == what.as_bytes());
+        for (file, ext) in [(jpg, "jpg"), (png, "png")] {
+            let new = with_place(&file, Some((-16.9, 145.7))).unwrap();
+            for gone in ["48,51.5N", "2,21.1E", "350/1", "GPSLatitude"] {
+                assert!(has(&file, gone) && !has(&new, gone), "{ext} {gone}");
+            }
+            assert!(has(&new, "exif:GPSTimeStamp=\"2020\" tiff:Make=\"Cam\""));
+            assert!((read(&new, ext).latitude.unwrap() + 16.9).abs() < 1e-6);
+            image::load_from_memory(&new).unwrap();
+            // (said in a way that isn't known: then the file is left alone)
+            let odd = String::from_utf8_lossy(xmp).replace("exif:GPSLat", "geo2:GPSLat");
+            assert!(blank(&mut odd.into_bytes()).is_none());
+        }
+    }
+
+    #[test]
+    fn how_high_the_old_place_was_goes_too() {
+        // a list with height, and which way the camera looked
+        let e = |tag: u16, kind: u16, n: u32, v: [u8; 4]| {
+            [
+                &tag.to_be_bytes()[..],
+                &kind.to_be_bytes(),
+                &n.to_be_bytes(),
+                &v,
+            ]
+            .concat()
+        };
+        let mut raw = b"MM\0\x2a\0\0\0\x08\0\x01".to_vec();
+        raw.extend(e(GPS, 4, 1, 26u32.to_be_bytes()));
+        raw.extend([0; 4]);
+        raw.extend([0, 2]);
+        raw.extend(e(6, 5, 1, 56u32.to_be_bytes()));
+        raw.extend(e(17, 5, 1, 64u32.to_be_bytes()));
+        raw.extend([0; 4]);
+        raw.extend([350u32, 1, 90, 1].iter().flat_map(|v| v.to_be_bytes()));
+        let new = notes(Some(&raw), Some((1.0, 2.0))).unwrap();
+        assert_eq!(new[56..64], [0; 8]);
+        let read = exif::Reader::new().read_raw(new).unwrap();
+        let has = |t| read.get_field(t, exif::In::PRIMARY).is_some();
+        assert!(!has(exif::Tag::GPSAltitude) && has(exif::Tag::GPSImgDirection));
+        assert!(has(exif::Tag::GPSLatitude));
+        assert_eq!(
+            notes(Some(&raw), None).unwrap()[56..60],
+            350u32.to_be_bytes()
+        );
     }
 
     /// Both byte orders, with a maker's note, a preview, and a GPS list that only has a date.

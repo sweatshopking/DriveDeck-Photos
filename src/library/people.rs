@@ -185,49 +185,108 @@ impl Library {
 
     /// Puts the faces that are in no group yet in the one they fit, or a new one. True if any were.
     pub fn sort_faces(&self) -> rusqlite::Result<bool> {
-        self.batch(|_| self.sort_them())
+        self.sort_with(false, |_, _| false)
     }
 
     /// Forgets how the faces were put together, and those in photos that aren't shown any more
     /// (`out`), and sorts what's left from the start. The names given stay, and so does what was
     /// said about who is who.
     pub fn sort_again(&self, out: impl Fn(&str, &str) -> bool) -> rusqlite::Result<()> {
-        self.batch(|_| {
-            let gone: Vec<i64> = self
-                .db
-                .prepare(
-                    "SELECT i.id, i.account, i.path FROM main.faced f
-                     JOIN main.items i ON i.id = f.item",
-                )?
-                .query_map([], |r| {
-                    Ok((r.get(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?))
-                })?
-                .filter_map(|r| {
-                    r.map(|(id, account, path)| out(&account, &path).then_some(id))
-                        .transpose()
-                })
-                .collect::<rusqlite::Result<_>>()?;
-            for id in gone {
-                self.db
-                    .execute("DELETE FROM main.faces WHERE item = ?1", [id])?;
-                self.db
-                    .execute("DELETE FROM main.faced WHERE item = ?1", [id])?;
+        self.sort_with(true, out).map(|_| ())
+    }
+
+    /// Works out who is who without keeping others from writing (with many faces it takes seconds,
+    /// and the window writes too), then notes it all at once, unless something changed meanwhile:
+    /// then again, and the third time nobody else gets in between.
+    fn sort_with(&self, afresh: bool, out: impl Fn(&str, &str) -> bool) -> rusqlite::Result<bool> {
+        let version = || -> rusqlite::Result<(i64, i64)> {
+            let one = |of: &str| {
+                let ask = format!("PRAGMA {of}.data_version");
+                self.db.query_row(&ask, [], |r| r.get(0))
+            };
+            Ok((one("main")?, one("yours")?))
+        };
+        for _ in 0..2 {
+            let was = version()?;
+            let gone = self.faces_out(afresh, &out)?;
+            let sorted = self.sorted(afresh, &gone)?;
+            let done = self.batch(|_| {
+                if version()? != was {
+                    return Ok(false);
+                }
+                self.put_sorted(&gone, sorted.as_deref().unwrap_or_default())?;
+                Ok(true)
+            })?;
+            if done {
+                return Ok(sorted.is_some());
             }
-            self.db.execute("UPDATE main.faces SET grp = NULL", [])?;
-            self.sort_them().map(|_| ())
+        }
+        self.batch(|_| {
+            let gone = self.faces_out(afresh, &out)?;
+            let sorted = self.sorted(afresh, &gone)?;
+            self.put_sorted(&gone, sorted.as_deref().unwrap_or_default())?;
+            Ok(sorted.is_some())
         })
     }
 
-    fn sort_them(&self) -> rusqlite::Result<bool> {
-        // (photos that are gone, and their faces)
+    /// The photos whose faces are to be forgotten: they aren't shown any more.
+    fn faces_out(
+        &self,
+        afresh: bool,
+        out: impl Fn(&str, &str) -> bool,
+    ) -> rusqlite::Result<HashSet<i64>> {
+        if !afresh {
+            return Ok(HashSet::new());
+        }
+        self.db
+            .prepare(
+                "SELECT i.id, i.account, i.path FROM main.faced f
+                 JOIN main.items i ON i.id = f.item",
+            )?
+            .query_map([], |r| {
+                Ok((r.get(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?))
+            })?
+            .filter_map(|r| {
+                r.map(|(id, account, path)| out(&account, &path).then_some(id))
+                    .transpose()
+            })
+            .collect()
+    }
+
+    /// Notes which group each face is in now, and forgets the faces of photos that are gone.
+    fn put_sorted(&self, gone: &HashSet<i64>, sorted: &[(i64, i64)]) -> rusqlite::Result<()> {
         self.db.execute_batch(
             "DELETE FROM main.faces WHERE item NOT IN (SELECT id FROM main.items);
              DELETE FROM main.faced WHERE item NOT IN (SELECT id FROM main.items);",
         )?;
-        type Row = (i64, i64, Option<i64>, Vec<f32>);
-        let all: Vec<Row> = self
+        for id in gone {
+            self.db
+                .execute("DELETE FROM main.faces WHERE item = ?1", [id])?;
+            self.db
+                .execute("DELETE FROM main.faced WHERE item = ?1", [id])?;
+        }
+        let mut put = self
             .db
-            .prepare("SELECT id, item, grp, like FROM main.faces ORDER BY w * h * sure DESC")?
+            .prepare("UPDATE main.faces SET grp = ?2 WHERE id = ?1")?;
+        for (face, group) in sorted {
+            put.execute([face, group])?;
+        }
+        Ok(())
+    }
+
+    /// The faces whose group is another now, with that group. None: there was nothing to sort.
+    fn sorted(
+        &self,
+        afresh: bool,
+        gone: &HashSet<i64>,
+    ) -> rusqlite::Result<Option<Vec<(i64, i64)>>> {
+        type Row = (i64, i64, Option<i64>, Vec<f32>);
+        let mut all: Vec<Row> = self
+            .db
+            .prepare(
+                "SELECT id, item, grp, like FROM main.faces
+                 WHERE item IN (SELECT id FROM main.items) ORDER BY w * h * sure DESC",
+            )?
             .query_map([], |r| {
                 Ok((
                     r.get(0)?,
@@ -237,9 +296,15 @@ impl Library {
                 ))
             })?
             .collect::<rusqlite::Result<_>>()?;
-        if all.iter().all(|f| f.2.is_some()) {
-            return Ok(false);
+        all.retain(|f| !gone.contains(&f.1));
+        let before: HashMap<i64, i64> = all.iter().filter_map(|f| Some((f.0, f.2?))).collect();
+        if afresh {
+            all.iter_mut().for_each(|f| f.2 = None);
         }
+        if all.iter().all(|f| f.2.is_some()) {
+            return Ok(None);
+        }
+        let mut now: HashMap<i64, i64> = all.iter().filter_map(|f| Some((f.0, f.2?))).collect();
         let mut groups: Vec<Group> = Vec::new();
         let mut at: HashMap<i64, usize> = HashMap::new();
         let mut group = |id: i64, long: usize, groups: &mut Vec<Group>| {
@@ -288,9 +353,6 @@ impl Library {
             not.get(&g.id)
                 .is_some_and(|n| n.iter().any(|(u, x)| alike(x, like) - u - usual > least))
         };
-        let mut put = self
-            .db
-            .prepare("UPDATE main.faces SET grp = ?2 WHERE id = ?1")?;
         for (id, item, _, like) in all.iter().filter(|f| f.2.is_none()) {
             let (usual, pet) = (faces::usual(like), like.len() != LONG);
             let same = limits(pet).0;
@@ -313,19 +375,18 @@ impl Library {
             groups[i].settle();
             groups[i].items.insert(*item);
             groups[i].new = true;
-            put.execute([*id, groups[i].id])?;
+            now.insert(*id, groups[i].id);
         }
         // Groups that turned out to be one: into the named one, else the bigger one.
         groups.sort_by_key(|g| (g.id < 0, std::cmp::Reverse(g.items.len())));
-        let mut join = self
-            .db
-            .prepare("UPDATE main.faces SET grp = ?2 WHERE grp = ?1")?;
+        // (which went into which: that one may go into another later)
+        let mut into: HashMap<i64, i64> = HashMap::new();
         // (groups nothing was added to were compared before: with thousands of them, going over all
         // of it again every time would take seconds. The named are few, and worth it.)
         groups.iter_mut().for_each(|g| g.new |= g.id > 0);
         // (again after any joined: what they became may be like one looked at before)
         loop {
-            let before = groups.len();
+            let count = groups.len();
             let mut i = 0;
             while i < groups.len() {
                 let mut k = i + 1;
@@ -346,7 +407,7 @@ impl Library {
                         && !barred(&groups[i], &groups[k].mid, groups[k].usual, fits)
                     {
                         let g = groups.swap_remove(k);
-                        join.execute([g.id, groups[i].id])?;
+                        into.insert(g.id, groups[i].id);
                         groups[i].add(&g.sum);
                         groups[i].settle();
                         groups[i].items.extend(g.items);
@@ -360,11 +421,17 @@ impl Library {
                 }
                 i += 1;
             }
-            if groups.len() == before {
+            if groups.len() == count {
                 break;
             }
         }
-        Ok(true)
+        for g in now.values_mut() {
+            while let Some(to) = into.get(g) {
+                *g = *to;
+            }
+        }
+        now.retain(|face, g| before.get(face) != Some(g));
+        Ok(Some(now.into_iter().collect()))
     }
 
     /// Everyone, those in the most photos first.

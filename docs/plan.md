@@ -207,3 +207,8 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   - Private photos and their password, and folders left out: never written to the shared file. Photos shared with others or in SharePoint: nothing written there.
   - Check first: whether `modified` is the same on both computers after a sync (to the second), else compare by size + the file's sum.
   - Tests: two made-up homes with one folder between them; both change things while apart; a half-written, an old and a newer-version file are left alone.
+- **High-effort review of `4772953..7b81057` (2026-12-23): 11 found, all fixed.** Message over the folder bar; Undo of leaving out takes back only its own step
+  (`sources::step_back`); each memory is a place of its own for Back (`history::Opened`); a changed place takes the old one out of the file for good (height, area, XMP;
+  the copy from before is kept a month); places are written 16 photos at a time, noted before written; People in order after leaving out; memories follow hearts and stars and are
+  looked for off the window's thread; sorting faces no longer locks the library while it works; an edited copy isn't told a place it has; a private photo moved
+  out of a left-out folder stays private.

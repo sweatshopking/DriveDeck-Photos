@@ -7,6 +7,14 @@
 /// How many places are remembered.
 const MOST: usize = 100;
 
+/// The memory that's open: its photos, what it's called, and whether it's about someone.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Opened {
+    pub items: std::collections::HashSet<i64>,
+    pub name: String,
+    pub person: bool,
+}
+
 /// A place in the app, and how it looked when it was left.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Spot {
@@ -21,6 +29,8 @@ pub struct Spot {
     pub filter: Option<(String, String)>,
     pub only_here: bool,
     pub album: Option<i64>,
+    /// Which memory it was, when the album is one.
+    pub memory: Option<std::rc::Rc<Opened>>,
     pub person: Option<i64>,
     pub browse: (Option<String>, String),
     /// The opened photo.
@@ -111,6 +121,26 @@ mod tests {
             view,
             ..Spot::default()
         }
+    }
+
+    #[test]
+    fn each_memory_is_a_place_of_its_own() {
+        let memory = |name: &str| Spot {
+            album: Some(-2),
+            memory: Some(std::rc::Rc::new(Opened {
+                name: name.into(),
+                ..Opened::default()
+            })),
+            ..page(0)
+        };
+        let mut h = History::default();
+        h.moved(page(0), &memory("Trip: Paris"));
+        h.moved(memory("Trip: Paris"), &memory("A big day"));
+        assert_eq!(
+            h.go(true, memory("A big day"), |_| true),
+            Some(memory("Trip: Paris"))
+        );
+        assert_eq!(h.go(true, memory("Trip: Paris"), |_| true), Some(page(0)));
     }
 
     #[test]

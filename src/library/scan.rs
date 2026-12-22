@@ -108,7 +108,7 @@ fn keep_private(
         return Ok(maybe);
     }
     let there: HashSet<&str> = entries.iter().map(|e| e.path.as_str()).collect();
-    lost.retain(|(p, ..)| !there.contains(p.as_str()) && !crate::storage::sources::is_out(kept, p));
+    lost.retain(|(p, ..)| !there.contains(p.as_str()));
     for (path, size, modified) in &lost {
         let mut new = Vec::new();
         for e in entries {
@@ -116,6 +116,12 @@ fn keep_private(
             {
                 new.push(&e.path);
             }
+        }
+        // (one in a folder that's left out, or that can't be read just now, may still be there:
+        // what's just like it is private too, and it stays what it is)
+        if crate::storage::sources::is_out(kept, path) {
+            maybe.extend(new.into_iter().cloned());
+            continue;
         }
         let alike = lost.iter().filter(|l| (l.1, l.2) == (*size, *modified));
         match new[..] {
@@ -237,6 +243,26 @@ mod tests {
         ];
         scan(&lib, &fake, &mut || {}).unwrap();
         assert_eq!(seen(&lib), ["b.jpg"]);
+    }
+
+    #[test]
+    fn a_private_photo_that_leaves_a_left_out_folder_stays_private() {
+        let lib = Library::in_memory().unwrap();
+        let a = entry("Trips/a.jpg", 1, None);
+        let fake = Fake(Mutex::new(vec![a]), Mutex::default());
+        scan(&lib, &fake, &mut || {}).unwrap();
+        let id = |p: &str| lib.id_of("fake", p).unwrap().unwrap();
+        lib.set_private(&[id("Trips/a.jpg")], true).unwrap();
+        // the loose photos of Trips are left out, and another app moves it to where it's shown
+        *fake.1.lock().unwrap() = vec!["Trips/*".into()];
+        *fake.0.lock().unwrap() = vec![
+            entry("Trips/North/a.jpg", 1, None),
+            entry("Trips/North/b.jpg", 2, None),
+        ];
+        scan(&lib, &fake, &mut || {}).unwrap();
+        let private = lib.private().unwrap();
+        assert!(private.contains(&id("Trips/North/a.jpg")));
+        assert!(!private.contains(&id("Trips/North/b.jpg")));
     }
 
     #[test]
