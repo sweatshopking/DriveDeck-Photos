@@ -80,7 +80,58 @@ component Act inherits Rectangle {
     ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 
+// − how much +, for the timeline and for a photo
+component ZoomBar inherits Glass {
+    in property <string> amount;
+    callback less(); callback more(); callback reset();
+    width: 142px; height: 34px; border-radius: 10px; shade: 0.55;
+    l := TouchArea { x: 0; width: 38px; mouse-cursor: pointer; clicked => { root.less(); }
+        accessible-role: button; accessible-label: "Zoom out"; accessible-action-default => { root.less(); }
+        Text { width: 100%; height: 100%; text: "−"; font-size: 19px; color: l.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+    m := TouchArea { x: 38px; width: 66px; mouse-cursor: pointer; clicked => { root.reset(); }
+        accessible-role: button; accessible-label: "Zoom " + root.amount + ", back to the usual size"; accessible-action-default => { root.reset(); }
+        Mono { width: 100%; height: 100%; text: root.amount; color: m.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+    p := TouchArea { x: 104px; width: 38px; mouse-cursor: pointer; clicked => { root.more(); }
+        accessible-role: button; accessible-label: "Zoom in"; accessible-action-default => { root.more(); }
+        Text { width: 100%; height: 100%; text: "+"; font-size: 19px; color: p.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+}
+
 export component PhotosWindow inherits Window {
+    // zoom: the timeline's by a factor (0 = back to the usual size) around a height in it
+    callback zoom-timeline(float, length);
+    in property <int> row-zoom: 100;
+    // the viewer's: 1 = the whole photo fits
+    property <float> zoom: 1;
+    property <length> pan-x; property <length> pan-y;
+    in property <float> v-full-width; in property <float> v-full-height;
+    callback need-full();
+    property <bool> asked-full;
+    property <length> box-w: root.width - 404px;
+    property <length> box-h: root.height - 220px;
+    // the photo's size on screen when it fits, and the zoom at which one of its pixels is one of the screen's
+    property <float> ph-w: root.photo.width > 0 ? root.photo.width : 1;
+    property <float> ph-h: root.photo.height > 0 ? root.photo.height : 1;
+    property <length> fit-w: min(root.box-w, root.box-h * (root.ph-w / root.ph-h));
+    property <length> fit-h: root.fit-w * (root.ph-h / root.ph-w);
+    property <float> actual: max(root.v-full-width, root.v-full-height, root.ph-w, root.ph-h) * 1phx / max(root.fit-w, root.fit-h, 1px);
+    property <float> most: max(8, root.actual * 4);
+    function pan-to(x: length, y: length) {
+        root.pan-x = clamp(x, -max(0px, (root.fit-w * root.zoom - root.box-w) / 2), max(0px, (root.fit-w * root.zoom - root.box-w) / 2));
+        root.pan-y = clamp(y, -max(0px, (root.fit-h * root.zoom - root.box-h) / 2), max(0px, (root.fit-h * root.zoom - root.box-h) / 2));
+    }
+    function zoom-set(z: float, x: length, y: length) {
+        root.pan-anchor(z / root.zoom, x, y, z);
+        if z > 1 && !root.asked-full { root.asked-full = true; root.need-full(); }
+    }
+    function pan-anchor(k: float, x: length, y: length, z: float) {
+        root.zoom = z;
+        root.pan-to(x - (x - root.pan-x) * k, y - (y - root.pan-y) * k);
+    }
+    // to a zoom, keeping what's at (x, y) from the photo's middle where it is
+    function zoom-to(z: float, x: length, y: length) {
+        root.zoom-set(clamp(z, 1, root.most), x, y);
+    }
+    public function zoom-reset() { root.zoom = 1; root.pan-x = 0px; root.pan-y = 0px; root.asked-full = false; }
     in property <[Tile]> tiles;
     in property <[Label]> labels;
     in property <[Bar]> bars;
@@ -195,11 +246,21 @@ export component PhotosWindow inherits Window {
         content-height: root.content-height;
         content-y <=> root.scroll-y;
         changed content-y => { root.scrolled(-self.content-y); }
+        // (Ctrl and the wheel zoom; without Ctrl the wheel is the timeline's own)
+        TouchArea { x: 0; y: 0; width: root.grid-w; height: max(root.content-height, root.height);
+            scroll-event(e) => {
+                if e.modifiers.control { root.zoom-timeline(pow(1.12, e.delta-y / 60px), self.mouse-y + root.scroll-y); return accept; }
+                return reject;
+            } }
         for t in root.tiles: Rectangle {
             x: t.x; y: t.y; width: t.w; height: t.h; border-radius: 3px; clip: true; background: T.tile;
             if t.loaded: Image { width: parent.width; height: parent.height; source: t.img; image-fit: cover; }
             tile-ta := TouchArea {
                 mouse-cursor: pointer;
+                scroll-event(e) => {
+                    if e.modifiers.control { root.zoom-timeline(pow(1.12, e.delta-y / 60px), t.y + self.mouse-y + root.scroll-y); return accept; }
+                    return reject;
+                }
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
                         root.tile-clicked(t.id, e.modifiers.control || e.modifiers.meta, e.modifiers.shift);
@@ -351,6 +412,10 @@ export component PhotosWindow inherits Window {
     if root.lens != "" && root.view == 0: Glass { x: root.width - 170px; y: root.lens-y; width: 92px; height: 30px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 8px; shade: 0.55;
         Mono { x: 0; width: parent.width; horizontal-alignment: center; y: 7px; text: root.lens; color: T.ink; font-size: 12px; } }
 
+    if root.view == 0 && root.empty-title == "": ZoomBar { x: root.width - 116px - self.width; y: root.height - 54px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y;
+        amount: root.row-zoom + "%";
+        less => { root.zoom-timeline(1 / 1.2, 0px); } more => { root.zoom-timeline(1.2, 0px); } reset => { root.zoom-timeline(0, 0px); } }
+
     // the selection bar: comes up from the bottom when something is picked
     sel-bar := Glass {
         width: 776px; height: 76px; x: (root.width - 80px - self.width) / 2;
@@ -378,7 +443,35 @@ export component PhotosWindow inherits Window {
             }
         } }
         // the photo: as big as fits beside the details
-        Image { x: 24px; y: 96px; width: root.width - 24px - 380px; height: root.height - 96px - 124px; source: root.photo; image-fit: contain; }
+        // Ctrl and the wheel (or two fingers) zoom, a double click goes to its real size and back, dragging moves it
+        Rectangle { x: 24px; y: 96px; width: root.box-w; height: root.box-h; clip: true;
+            Image { width: root.fit-w * root.zoom; height: root.fit-h * root.zoom; source: root.photo; image-fit: fill;
+                x: (parent.width - self.width) / 2 + root.pan-x; y: (parent.height - self.height) / 2 + root.pan-y; }
+            pinch := ScaleRotateGestureHandler {
+                property <float> from;
+                started => { self.from = root.zoom; }
+                updated => { root.zoom-to(self.from * self.scale, self.center.x - self.width / 2, self.center.y - self.height / 2); }
+                drag := TouchArea {
+                    property <length> px; property <length> py;
+                    mouse-cursor: root.zoom > 1 ? (self.pressed ? grabbing : grab) : default;
+                    moved => { if self.pressed && root.zoom > 1 { root.pan-to(self.px + self.mouse-x - self.pressed-x, self.py + self.mouse-y - self.pressed-y); } }
+                    double-clicked => {
+                        root.zoom-to(root.zoom > 1 ? 1 : (root.actual > 1.05 ? root.actual : 2), self.mouse-x - self.width / 2, self.mouse-y - self.height / 2);
+                    }
+                    pointer-event(e) => {
+                        if e.kind == PointerEventKind.down { self.px = root.pan-x; self.py = root.pan-y; }
+                        if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                            viewer-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                        }
+                    }
+                    scroll-event(e) => {
+                        if e.modifiers.control { root.zoom-to(root.zoom * pow(1.2, e.delta-y / 60px), self.mouse-x - self.width / 2, self.mouse-y - self.height / 2); return accept; }
+                        if root.zoom > 1 { root.pan-to(root.pan-x + e.delta-x, root.pan-y + e.delta-y); return accept; }
+                        return reject;
+                    }
+                }
+            }
+        }
         // top: the way back, the name, where it lives
         Glass { x: 24px; y: 22px; width: min(620px, root.width - 420px); height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             back-ta := TouchArea { x: 0; width: 40px; mouse-cursor: pointer; clicked => { root.back(); } }
@@ -440,9 +533,12 @@ export component PhotosWindow inherits Window {
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
                 Act { glyph: "♡"; label: "Favourite"; width: 62px; enabled: false; } Act { glyph: "✎"; label: "Edit"; width: 62px; enabled: false; } Act { glyph: "⌫"; label: "Delete"; tone: T.danger; width: 62px; enabled: false; } } }
-        prev-ta := TouchArea { x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
+        ZoomBar { x: root.width - 380px - self.width; y: root.height - 160px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+            amount: round(root.zoom / root.actual * 100) + "%";
+            less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
+        prev-ta := TouchArea { visible: root.zoom == 1; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
             Text { x: 16px; text: "‹"; font-size: 44px; color: prev-ta.has-hover ? T.ink : #ffffff8c; } }
-        next-ta := TouchArea { x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
+        next-ta := TouchArea { visible: root.zoom == 1; x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
             Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
     }
 
@@ -477,7 +573,13 @@ export component PhotosWindow inherits Window {
         width: 0px; height: 0px;
         key-pressed(e) => {
             if e.modifiers.control && (e.text == "g" || e.text == "G") { root.toggle-glass(); return accept; }
+            if e.modifiers.control && (e.text == "+" || e.text == "=" || e.text == "-" || e.text == "_" || e.text == "0") {
+                if root.viewing { root.zoom-to(e.text == "0" ? 1 : (e.text == "-" || e.text == "_") ? root.zoom / 1.25 : root.zoom * 1.25, 0px, 0px); }
+                else if root.view == 0 { root.zoom-timeline(e.text == "0" ? 0 : (e.text == "-" || e.text == "_") ? 1 / 1.2 : 1.2, 0px); }
+                return accept;
+            }
             if root.viewing {
+                if e.text == Key.Escape && root.zoom > 1 { root.zoom-to(1, 0px, 0px); return accept; }
                 if e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift) { viewer-menu.show({ x: 60px, y: 120px }); return accept; }
                 if e.text == Key.Escape || e.text == Key.Backspace { root.back(); return accept; }
                 if e.text == Key.LeftArrow { root.step(-1); return accept; }

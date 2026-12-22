@@ -5,7 +5,7 @@
 //! shape, every full row filling the width exactly (as in the mockup).
 
 pub const GAP: f32 = 6.0;
-/// The height a row aims for; full rows stretch or shrink a little from it.
+/// The height a row aims for, unless zoomed; full rows stretch or shrink a little from it.
 pub const TARGET: f32 = 196.0;
 const LABEL: f32 = 24.0;
 const DAY_GAP: f32 = 22.0;
@@ -36,10 +36,11 @@ pub struct Layout {
 }
 
 /// `ratios`: each item's width / height. `days`: each item's day (any number, the same for one
-/// day); items come newest first, so a day's items are next to each other.
-pub fn justify(ratios: &[f32], days: &[i64], width: f32) -> Layout {
+/// day); items come newest first, so a day's items are next to each other. `target`: the row height
+/// aimed for.
+pub fn justify(ratios: &[f32], days: &[i64], width: f32, target: f32) -> Layout {
     let mut out = Layout::default();
-    if width < TARGET {
+    if width < target {
         return out;
     }
     let mut y = 0.0f32;
@@ -59,7 +60,7 @@ pub fn justify(ratios: &[f32], days: &[i64], width: f32) -> Layout {
             row.push(k);
             sum += r;
             let gaps = GAP * (row.len() - 1) as f32;
-            if sum * TARGET + gaps >= width {
+            if sum * target + gaps >= width {
                 let h = (width - gaps) / sum;
                 place(&mut out.tiles, &row, ratios, y, h, Some(width));
                 y += h + GAP;
@@ -69,8 +70,8 @@ pub fn justify(ratios: &[f32], days: &[i64], width: f32) -> Layout {
         }
         if !row.is_empty() {
             // the day's last, short row keeps the usual height (never stretched to fill)
-            place(&mut out.tiles, &row, ratios, y, TARGET, None);
-            y += TARGET + GAP;
+            place(&mut out.tiles, &row, ratios, y, target, None);
+            y += target + GAP;
         }
         y += DAY_GAP;
         i = end;
@@ -124,7 +125,7 @@ mod tests {
     fn full_rows_fill_the_width_and_days_start_new_rows() {
         let ratios = [1.5, 1.5, 1.0, 0.75, 1.5, 1.5, 1.5, 1.5, 2.0];
         let days = [1, 1, 1, 1, 1, 1, 1, 2, 2];
-        let l = justify(&ratios, &days, 1000.0);
+        let l = justify(&ratios, &days, 1000.0, TARGET);
         assert_eq!(l.tiles.len(), ratios.len());
         assert_eq!(l.labels.len(), 2);
         // every row: tiles side by side with a gap, a full one ending at the edge
@@ -166,7 +167,7 @@ mod tests {
     fn visible_range_and_odd_inputs() {
         let ratios = vec![1.5; 200];
         let days: Vec<i64> = (0..200).map(|i| i / 10).collect();
-        let l = justify(&ratios, &days, 1200.0);
+        let l = justify(&ratios, &days, 1200.0, TARGET);
         let r = visible(&l, 1000.0, 1600.0);
         assert!(!r.is_empty());
         for t in &l.tiles[r.clone()] {
@@ -174,16 +175,16 @@ mod tests {
         }
         assert!(l.tiles[..r.start].iter().all(|t| t.y + t.h < 1000.0));
         assert_eq!(
-            justify(&[f32::NAN, 0.0, 50.0], &[1, 1, 1], 800.0)
+            justify(&[f32::NAN, 0.0, 50.0], &[1, 1, 1], 800.0, TARGET)
                 .tiles
                 .len(),
             3,
             "odd shapes still placed"
         );
         assert!(
-            justify(&[1.0], &[1], 10.0).tiles.is_empty(),
+            justify(&[1.0], &[1], 10.0, TARGET).tiles.is_empty(),
             "too narrow: nothing, no panic"
         );
-        assert_eq!(justify(&[], &[], 800.0), Layout::default());
+        assert_eq!(justify(&[], &[], 800.0, TARGET), Layout::default());
     }
 }

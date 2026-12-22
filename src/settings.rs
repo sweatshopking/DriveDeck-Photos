@@ -46,6 +46,8 @@ impl Background {
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Settings {
+    /// How tall the timeline's rows are (None: as they come).
+    pub row: Option<f32>,
     pub background: Background,
     /// Show maps in the viewer. Off until asked for: fetching one tells OpenStreetMap's server
     /// roughly where the photo was taken.
@@ -72,6 +74,7 @@ pub fn load() -> Settings {
 fn from_json(text: &str) -> Settings {
     let v: Value = serde_json::from_str(text).unwrap_or(Value::Null);
     Settings {
+        row: v.get("row").and_then(Value::as_f64).map(|r| r as f32),
         background: v
             .get("background")
             .and_then(Value::as_str)
@@ -99,6 +102,9 @@ pub fn save(s: &Settings) {
         .unwrap_or_else(|| json!({}));
     if !v.is_object() {
         v = json!({});
+    }
+    if let Some(r) = s.row {
+        v["row"] = json!(r.round());
     }
     v["background"] = json!(s.background.id());
     v["maps"] = json!(s.maps);

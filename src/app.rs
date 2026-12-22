@@ -81,6 +81,8 @@ struct State {
     viewing: Option<usize>,
     /// The library's background (kept in the settings file).
     ground: Background,
+    /// How tall the timeline's rows aim to be: its zoom.
+    row: f32,
     /// The blur behind the window, once there is a window. None: this desktop has none.
     blur: Option<crate::blur::Blur>,
     view_gen: u64,
@@ -201,6 +203,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 .ok()
                 .and_then(|v| Background::parse(&v))
                 .unwrap_or_else(|| crate::settings::load().background),
+            row: row_height(crate::settings::load().row.unwrap_or(layout::TARGET)),
             blur: None,
             view_gen: 0,
             maps: crate::settings::load().maps,
@@ -331,6 +334,16 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
             folders(s, ui);
             show(s, ui);
+        });
+    });
+    ui.on_zoom_timeline(|by, y| {
+        with(|s, ui| zoom_timeline(s, ui, by, y));
+    });
+    ui.on_need_full(|| {
+        with(|s, _| {
+            if let Some(i) = s.viewing {
+                full_size(s, i);
+            }
         });
     });
     ui.on_folder_timeline(|| {
@@ -752,12 +765,12 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         let mut parts = click.split_whitespace();
         let button = match parts.next() {
             Some("right") => PointerEventButton::Right,
-            // ("left", or "shift" and "ctrl": left with that key held)
+            // ("left"; "shift" and "ctrl": left with that key held; "zoom x y 120": Ctrl and the wheel)
             _ => PointerEventButton::Left,
         };
         let held = match click.split_whitespace().next() {
             Some("shift") => Some(slint::platform::Key::Shift),
-            Some("ctrl") => Some(slint::platform::Key::Control),
+            Some("ctrl" | "zoom") => Some(slint::platform::Key::Control),
             _ => None,
         };
         let mut at = || {
@@ -767,6 +780,7 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                 .unwrap_or(0.0)
         };
         let position = slint::LogicalPosition::new(at(), at());
+        let wheel = at();
         let w = ui.as_weak();
         slint::Timer::single_shot(Duration::from_millis(5000 + 700 * n as u64), move || {
             let Some(ui) = w.upgrade() else { return };
@@ -780,8 +794,16 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                 if let Some(k) = held {
                     send(WindowEvent::KeyPressed { text: k.into() });
                 }
-                send(WindowEvent::PointerPressed { position, button });
-                send(WindowEvent::PointerReleased { position, button });
+                if wheel == 0.0 {
+                    send(WindowEvent::PointerPressed { position, button });
+                    send(WindowEvent::PointerReleased { position, button });
+                } else {
+                    send(WindowEvent::PointerScrolled {
+                        position,
+                        delta_x: 0.0,
+                        delta_y: wheel,
+                    });
+                }
                 if let Some(k) = held {
                     send(WindowEvent::KeyReleased { text: k.into() });
                 }
@@ -950,31 +972,53 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     }
     ui.set_viewing(true);
 
+    ui.set_v_full_width(d.width.unwrap_or(0) as f32);
+    ui.set_v_full_height(d.height.unwrap_or(0) as f32);
+    ui.invoke_zoom_reset();
     if let (Some(path), false) = (path, it.video) {
-        std::thread::spawn(move || {
-            let Some(img) = thumbs::decode(&path) else {
-                return;
-            };
-            let img = if img.width() > 2560 || img.height() > 2560 {
-                img.thumbnail(2560, 2560)
-            } else {
-                img
-            };
-            let img = img.to_rgba8();
-            let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
-                img.as_raw(),
-                img.width(),
-                img.height(),
-            );
-            let _ = slint::invoke_from_event_loop(move || {
-                with(|s, ui| {
-                    if s.view_gen == opened {
-                        ui.set_photo(Image::from_rgba8(buf));
-                    }
-                });
+        read_photo(path, opened, 2560);
+    }
+}
+
+/// The photo being viewed at its own size, for zooming in.
+fn full_size(s: &State, i: usize) {
+    let it = &s.items[i];
+    if let (Some(root), false) = (s.roots.get(&it.account), it.video) {
+        // (as big as every graphics card takes)
+        read_photo(root.join(&it.path), s.view_gen, 8192);
+    }
+}
+
+/// Reads a photo off the window's thread and shows it, no side longer than `most`, if it's still
+/// the one being viewed.
+fn read_photo(path: PathBuf, opened: u64, most: u32) {
+    std::thread::spawn(move || {
+        let Some(img) = thumbs::decode(&path) else {
+            return;
+        };
+        let img = if img.width() > most || img.height() > most {
+            img.thumbnail(most, most)
+        } else {
+            img
+        };
+        let img = img.to_rgba8();
+        let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+            img.as_raw(),
+            img.width(),
+            img.height(),
+        );
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                // (the small one arriving after the full one must not take its place)
+                let now = ui.get_photo().size();
+                if s.view_gen == opened
+                    && now.width.max(now.height) <= buf.width().max(buf.height())
+                {
+                    ui.set_photo(Image::from_rgba8(buf));
+                }
             });
         });
-    }
+    });
 }
 
 /// The items from one to another, whichever comes first, both included.
@@ -1331,10 +1375,72 @@ fn scan_in_background(accounts: Vec<crate::storage::onedrive::OneDrive>) {
     });
 }
 
+/// A row height the timeline can have.
+fn row_height(v: f32) -> f32 {
+    if v.is_finite() {
+        v.clamp(90.0, 560.0)
+    } else {
+        layout::TARGET
+    }
+}
+
+/// Where a point of the timeline is after a new layout: the photo that was there stays there.
+fn follow(old: &layout::Layout, new: &layout::Layout, y: f32) -> f32 {
+    // (tiles come in order, row by row)
+    let i = old.tiles.partition_point(|t| t.y + t.h < y);
+    let Some((a, b)) = old.tiles.get(i).zip(new.tiles.get(i)) else {
+        return y;
+    };
+    // (above the photo, on its day's heading: the same distance above)
+    let part = (y - a.y) / a.h.max(1.0);
+    b.y + if part < 0.0 { y - a.y } else { part * b.h }
+}
+
+/// Zooms the timeline: `by` 0 is back to the usual size. What's at `y` (from the timeline's top)
+/// stays there.
+fn zoom_timeline(s: &mut State, ui: &PhotosWindow, by: f32, y: f32) {
+    let row = row_height(if by == 0.0 {
+        layout::TARGET
+    } else {
+        s.row * by
+    });
+    if row == s.row {
+        return;
+    }
+    s.row = row;
+    let old = std::mem::take(&mut s.layout);
+    relayout(s);
+    let top = if s.scroll <= 0.0 {
+        // (at the very top it stays at the top)
+        0.0
+    } else {
+        follow(&old, &s.layout, s.scroll + y) - y
+    };
+    let most = (s.layout.height + 140.0 - (ui.get_win_height() - ui.get_grid_top())).max(0.0);
+    s.scroll = top.clamp(0.0, most);
+    // (the length first: a place beyond the old one would be cut to it)
+    ui.set_content_height(s.layout.height + 140.0);
+    ui.set_scroll_y(-s.scroll);
+    show(s, ui);
+    // saved a moment after the last step
+    thread_local!(static SAVE: slint::Timer = slint::Timer::default());
+    SAVE.with(|t| {
+        t.start(
+            slint::TimerMode::SingleShot,
+            std::time::Duration::from_millis(600),
+            move || {
+                let mut st = crate::settings::load();
+                st.row = Some(row);
+                crate::settings::save(&st);
+            },
+        )
+    });
+}
+
 fn relayout(s: &mut State) {
     let ratios: Vec<f32> = s.items.iter().map(Item::ratio).collect();
     let days: Vec<i64> = s.items.iter().map(|i| day_key(i.when)).collect();
-    s.layout = layout::justify(&ratios, &days, s.width);
+    s.layout = layout::justify(&ratios, &days, s.width, s.row);
 }
 
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
@@ -1427,6 +1533,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         .collect();
     ui.set_labels(ModelRc::new(VecModel::from(labels)));
     ui.set_content_height(s.layout.height + 140.0);
+    ui.set_row_zoom((s.row / layout::TARGET * 100.0).round() as i32);
 
     // the heading and the ribbon's lens: the month at the top of the screen
     let top = s
@@ -1772,6 +1879,25 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zooming_keeps_the_photo_under_the_mouse() {
+        let ratios = vec![1.5; 200];
+        let days: Vec<i64> = (0..200).map(|i| i / 23).collect();
+        let at = |row| layout::justify(&ratios, &days, 1200.0, row);
+        let (old, new) = (at(196.0), at(300.0));
+        for i in [0, 40, 150] {
+            let (a, b) = (old.tiles[i], new.tiles[i]);
+            // (the first of that row is what's followed)
+            let first = old.tiles.iter().position(|t| t.y == a.y).unwrap();
+            let b = if first == i { b } else { new.tiles[first] };
+            let y = follow(&old, &new, a.y + a.h / 2.0);
+            assert!((y - (b.y + b.h / 2.0)).abs() < 1.0);
+        }
+        assert_eq!(follow(&old, &new, 1e9), 1e9, "past the end");
+        assert_eq!(row_height(f32::NAN), layout::TARGET);
+        assert_eq!(row_height(9000.0), 560.0);
+    }
 
     #[test]
     fn shift_picks_what_is_between() {
