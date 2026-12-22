@@ -1,0 +1,488 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Deleting, moving and renaming files in a synced folder, so that every step can be taken back:
+//! deleted files go to the desktop's trash (the service's client then puts its copy in the
+//! service's own bin), and nothing is ever written over or removed for good.
+
+use std::io::{Error, ErrorKind, Result, Write};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+use std::path::{Component, Path, PathBuf};
+
+use drivedeck_core::core::{data_home, rename_noreplace};
+
+/// A file in the trash, and where it was.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Trashed {
+    pub original: PathBuf,
+    pub file: PathBuf,
+    info: PathBuf,
+}
+
+/// The desktop's own trash.
+pub fn home_trash() -> PathBuf {
+    data_home().join("Trash")
+}
+
+fn device(p: &Path) -> Result<u64> {
+    Ok(std::fs::symlink_metadata(p)?.dev())
+}
+
+/// The top folder of the drive a file is on.
+fn drive_top(file: &Path) -> Result<PathBuf> {
+    let dev = device(file)?;
+    let mut top = file.parent().unwrap_or(file).to_path_buf();
+    while let Some(up) = top.parent() {
+        if device(up)? != dev {
+            break;
+        }
+        top = up.to_path_buf();
+    }
+    Ok(top)
+}
+
+fn private_dir(p: &Path) -> Result<()> {
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(p)
+}
+
+/// As the trash's notes want a path: everything but plain characters as %XX.
+fn escaped(p: &Path) -> String {
+    use std::os::unix::ffi::OsStrExt;
+    let mut out = String::new();
+    for &b in p.as_os_str().as_bytes() {
+        if b.is_ascii_alphanumeric() || b"/-_.~".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// "a.jpg" -> "a (2).jpg".
+fn numbered(name: &str, n: usize) -> String {
+    match name.rsplit_once('.') {
+        Some((stem, ext)) if !stem.is_empty() => format!("{stem} ({n}).{ext}"),
+        _ => format!("{name} ({n})"),
+    }
+}
+
+/// Puts one file in the trash (freedesktop.org's rules, so every file manager can bring it back).
+/// `root`: the synced folder. A trash inside it would only be synced too, so then, and when the
+/// drive can't have one, the file goes to the home folder's trash.
+pub fn trash(file: &Path, root: &Path, home: &Path) -> Result<Trashed> {
+    if !std::fs::symlink_metadata(file)?.is_file() {
+        return Err(Error::new(ErrorKind::InvalidInput, "It isn't a file."));
+    }
+    private_dir(home)?;
+    if device(home)? == device(file)? {
+        return put_in(file, home, file);
+    }
+    let top = drive_top(file)?;
+    // SAFETY: only asks who is running this
+    let own = top.join(format!(".Trash-{}", unsafe { libc::getuid() }));
+    if !own.starts_with(root) && private_dir(&own).is_ok() {
+        let from = file.strip_prefix(&top).unwrap_or(file);
+        return put_in(file, &own, from);
+    }
+    put_in(file, home, file)
+}
+
+fn put_in(file: &Path, trash: &Path, noted: &Path) -> Result<Trashed> {
+    let (files, infos) = (trash.join("files"), trash.join("info"));
+    private_dir(&files)?;
+    private_dir(&infos)?;
+    let name = file
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or(ErrorKind::InvalidInput)?;
+    let note = format!(
+        "[Trash Info]\nPath={}\nDeletionDate={}\n",
+        escaped(noted),
+        chrono::Local::now().format("%Y-%m-%dT%H:%M:%S")
+    );
+    for n in 1..10_000 {
+        let name = if n == 1 {
+            name.to_string()
+        } else {
+            numbered(name, n)
+        };
+        let info = infos.join(format!("{name}.trashinfo"));
+        // (making the note claims the name, as the rules say)
+        let mut f = match std::fs::File::create_new(&info) {
+            Ok(f) => f,
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        };
+        let to = files.join(&name);
+        let done = f
+            .write_all(note.as_bytes())
+            .and_then(|()| f.sync_all())
+            .and_then(|()| carry(file, &to));
+        match done {
+            Ok(()) => {
+                return Ok(Trashed {
+                    original: file.to_path_buf(),
+                    file: to,
+                    info,
+                });
+            }
+            Err(e) => {
+                let _ = std::fs::remove_file(&info);
+                if e.kind() != ErrorKind::AlreadyExists {
+                    return Err(e);
+                }
+            }
+        }
+    }
+    Err(ErrorKind::AlreadyExists.into())
+}
+
+/// Moves a file without ever replacing one. To another drive: copied, checked, and only then
+/// taken away from where it was.
+fn carry(from: &Path, to: &Path) -> Result<()> {
+    match rename_noreplace(from, to) {
+        Err(e) if e.kind() == ErrorKind::CrossesDevices => {}
+        done => return done,
+    }
+    let mut source = std::fs::File::open(from)?;
+    let before = source.metadata()?;
+    let mut copy = std::fs::File::create_new(to)?;
+    let done = (|| {
+        let n = std::io::copy(&mut source, &mut copy)?;
+        copy.set_modified(before.modified()?)?;
+        copy.set_permissions(before.permissions())?;
+        copy.sync_all()?;
+        let now = std::fs::metadata(from)?;
+        if n != before.len() || now.len() != before.len() || now.modified()? != before.modified()? {
+            return Err(Error::other("The file changed while it was being moved."));
+        }
+        std::fs::remove_file(from)
+    })();
+    if done.is_err() {
+        // (our own copy only: the original is still where it was)
+        let _ = std::fs::remove_file(to);
+    }
+    done
+}
+
+/// Brings a file back from the trash. If something else has its place by now, that stays, and
+/// the file comes back beside it as "name (2)". Says where it is.
+pub fn restore(t: &Trashed) -> Result<PathBuf> {
+    let dir = t.original.parent().ok_or(ErrorKind::InvalidInput)?;
+    std::fs::create_dir_all(dir)?;
+    let to = place(&t.file, dir, name_of(&t.original)?)?;
+    let _ = std::fs::remove_file(&t.info);
+    Ok(to)
+}
+
+fn name_of(p: &Path) -> Result<&str> {
+    Ok(p.file_name()
+        .and_then(|n| n.to_str())
+        .ok_or(ErrorKind::InvalidInput)?)
+}
+
+/// Moves a file into a folder under a name, or that name with a number when it's taken.
+fn place(from: &Path, dir: &Path, name: &str) -> Result<PathBuf> {
+    for n in 1..10_000 {
+        let name = if n == 1 {
+            name.to_string()
+        } else {
+            numbered(name, n)
+        };
+        if taken(dir, &name, None)? {
+            continue;
+        }
+        let to = dir.join(&name);
+        match carry(from, &to) {
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+            done => return done.map(|()| to),
+        }
+    }
+    Err(ErrorKind::AlreadyExists.into())
+}
+
+/// Whether a folder has something by that name, capital or small letters: to OneDrive they're
+/// the same, and one of the two would be lost there. `but`: a file that doesn't count.
+fn taken(dir: &Path, name: &str, but: Option<&Path>) -> Result<bool> {
+    let name = name.to_lowercase();
+    for e in std::fs::read_dir(dir)? {
+        let e = e?;
+        if e.file_name().to_string_lossy().to_lowercase() == name && but != Some(&*e.path()) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Why a file or folder can't be called that on OneDrive, in words. None: it can.
+pub fn bad_name(name: &str) -> Option<&'static str> {
+    let stem = name.split('.').next().unwrap_or("").to_uppercase();
+    let device = ["CON", "PRN", "AUX", "NUL"].contains(&stem.as_str())
+        || (stem.len() == 4
+            && (stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.ends_with(|c: char| c.is_ascii_digit()));
+    if name.trim().is_empty() {
+        Some("Type a name first.")
+    } else if name.contains(['"', '*', ':', '<', '>', '?', '/', '\\', '|'])
+        || name.chars().any(char::is_control)
+    {
+        Some("OneDrive doesn't allow these in a name: \" * : < > ? / \\ |")
+    } else if name != name.trim() || name.ends_with('.') || name.starts_with('.') {
+        Some("A name can't start or end with a space or a dot.")
+    } else if name.len() > 250 {
+        Some("That name is too long.")
+    } else if device
+        || name.starts_with("~$")
+        || name.contains("_vti_")
+        || name.eq_ignore_ascii_case("desktop.ini")
+        || name.to_lowercase().ends_with(".lock")
+    {
+        Some("OneDrive keeps that name for itself.")
+    } else {
+        None
+    }
+}
+
+/// A path inside the synced folder, or an error for one that would lead out of it.
+fn inside(root: &Path, rel: &str) -> Result<PathBuf> {
+    let plain = Path::new(rel)
+        .components()
+        .all(|c| matches!(c, Component::Normal(_)));
+    let bad = || Error::new(ErrorKind::InvalidInput, "That isn't in the synced folder.");
+    if !plain {
+        return Err(bad());
+    }
+    // (a link to a folder elsewhere leads out too)
+    let mut at = root.to_path_buf();
+    for c in Path::new(rel).components() {
+        at.push(c);
+        if at.is_symlink() {
+            return Err(bad());
+        }
+    }
+    Ok(at)
+}
+
+/// Gives a file another name in its own folder. Says its new path (inside the synced folder).
+pub fn rename(root: &Path, rel: &str, name: &str) -> Result<String> {
+    if let Some(why) = bad_name(name) {
+        return Err(Error::new(ErrorKind::InvalidInput, why));
+    }
+    let from = inside(root, rel)?;
+    let dir = from.parent().ok_or(ErrorKind::InvalidInput)?;
+    let old = name_of(&from)?;
+    if old == name {
+        return Ok(rel.to_string());
+    }
+    if old.to_lowercase() == name.to_lowercase() {
+        return Err(Error::new(
+            ErrorKind::InvalidInput,
+            "To OneDrive, capital and small letters are the same: change something else too.",
+        ));
+    }
+    if taken(dir, name, Some(&from))? {
+        return Err(Error::new(
+            ErrorKind::AlreadyExists,
+            "There's already a file with that name in this folder.",
+        ));
+    }
+    carry(&from, &dir.join(name))?;
+    Ok(join(rel.rsplit_once('/').map_or("", |(d, _)| d), name))
+}
+
+/// "a/b" and "c.jpg" -> "a/b/c.jpg".
+fn join(dir: &str, name: &str) -> String {
+    let dir = dir.trim_matches('/');
+    if dir.is_empty() {
+        name.to_string()
+    } else {
+        format!("{dir}/{name}")
+    }
+}
+
+/// Moves a file to another folder ("" is the top one), made if it isn't there. A name that's
+/// taken there gets a number. Says its new path.
+pub fn move_to(root: &Path, rel: &str, dir: &str) -> Result<String> {
+    let from = inside(root, rel)?;
+    let dir = dir.trim_matches('/');
+    let to = if dir.is_empty() {
+        root.to_path_buf()
+    } else {
+        if let Some(why) = dir.split('/').find_map(bad_name) {
+            return Err(Error::new(ErrorKind::InvalidInput, why));
+        }
+        inside(root, dir)?
+    };
+    // (a file that's gone must not leave a new, empty folder behind)
+    std::fs::symlink_metadata(&from)?;
+    if from.parent() == Some(&to) {
+        return Ok(rel.to_string());
+    }
+    std::fs::create_dir_all(&to)?;
+    let at = place(&from, &to, name_of(&from)?)?;
+    Ok(join(dir, name_of(&at)?))
+}
+
+/// Puts a moved or renamed file back exactly where it was; when that place is taken, beside it.
+pub fn put_back(root: &Path, now: &str, before: &str) -> Result<String> {
+    let from = inside(root, now)?;
+    let to = inside(root, before)?;
+    let dir = to.parent().ok_or(ErrorKind::InvalidInput)?;
+    std::fs::symlink_metadata(&from)?;
+    std::fs::create_dir_all(dir)?;
+    let at = place(&from, dir, name_of(&to)?)?;
+    Ok(join(
+        before.rsplit_once('/').map_or("", |(d, _)| d),
+        name_of(&at)?,
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    /// A throwaway synced folder and trash, gone again at the end.
+    struct Dir(PathBuf);
+    impl Dir {
+        fn new(name: &str) -> Self {
+            let d = std::env::temp_dir().join(format!("ddp-files-{name}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&d);
+            fs::create_dir_all(d.join("root/Trips")).unwrap();
+            Dir(d)
+        }
+        fn root(&self) -> PathBuf {
+            self.0.join("root")
+        }
+        fn trash(&self) -> PathBuf {
+            self.0.join("Trash")
+        }
+        fn put(&self, rel: &str, text: &str) -> PathBuf {
+            let p = self.root().join(rel);
+            fs::write(&p, text).unwrap();
+            p
+        }
+        fn read(&self, rel: &str) -> String {
+            fs::read_to_string(self.root().join(rel)).unwrap_or_else(|_| "nothing".into())
+        }
+    }
+    impl Drop for Dir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn deleted_files_come_back_as_they_were() {
+        let d = Dir::new("trash");
+        let a = d.put("Trips/Zoë 100%.jpg", "one");
+        let changed = fs::metadata(&a).unwrap().modified().unwrap();
+        let t = trash(&a, &d.root(), &d.trash()).unwrap();
+        assert!(!a.exists() && t.file.exists());
+        let note = fs::read_to_string(d.trash().join("info/Zoë 100%.jpg.trashinfo")).unwrap();
+        assert!(note.starts_with("[Trash Info]\nPath=/") && note.contains("Zo%C3%AB%20100%25.jpg"));
+        // another of the same name: both are kept
+        let b = d.put("Trips/Zoë 100%.jpg", "two");
+        let u = trash(&b, &d.root(), &d.trash()).unwrap();
+        assert_ne!(t.file, u.file);
+        assert_eq!(restore(&t).unwrap(), a);
+        assert_eq!(d.read("Trips/Zoë 100%.jpg"), "one");
+        assert_eq!(fs::metadata(&a).unwrap().modified().unwrap(), changed);
+        // its place is taken now: it comes back beside
+        let at = restore(&u).unwrap();
+        assert!(at.ends_with("Zoë 100% (2).jpg"));
+        assert_eq!(d.read("Trips/Zoë 100%.jpg"), "one", "not written over");
+        assert_eq!(fs::read_dir(d.trash().join("info")).unwrap().count(), 0);
+        assert!(restore(&t).is_err(), "only once");
+        assert!(trash(&d.root().join("Trips"), &d.root(), &d.trash()).is_err());
+        assert!(trash(&d.root().join("gone.jpg"), &d.root(), &d.trash()).is_err());
+    }
+
+    #[test]
+    fn the_folder_going_away_does_not_stop_undo() {
+        let d = Dir::new("folder");
+        let t = trash(&d.put("Trips/a.jpg", "a"), &d.root(), &d.trash()).unwrap();
+        fs::remove_dir(d.root().join("Trips")).unwrap();
+        restore(&t).unwrap();
+        assert_eq!(d.read("Trips/a.jpg"), "a");
+    }
+
+    #[test]
+    fn renaming_never_writes_over() {
+        let d = Dir::new("rename");
+        d.put("Trips/a.jpg", "a");
+        d.put("Trips/B.jpg", "b");
+        let r = d.root();
+        assert_eq!(rename(&r, "Trips/a.jpg", "c.jpg").unwrap(), "Trips/c.jpg");
+        for bad in [
+            "B.jpg", "b.JPG", "C.jpg", "", "x/y.jpg", "a?.jpg", ".a.jpg", "a.jpg ", "con.jpg",
+            "../a.jpg",
+        ] {
+            assert!(rename(&r, "Trips/c.jpg", bad).is_err(), "{bad}");
+        }
+        assert_eq!(
+            (d.read("Trips/c.jpg"), d.read("Trips/B.jpg")),
+            ("a".into(), "b".into())
+        );
+        assert_eq!(rename(&r, "Trips/c.jpg", "c.jpg").unwrap(), "Trips/c.jpg");
+        assert_eq!(
+            put_back(&r, "Trips/c.jpg", "Trips/a.jpg").unwrap(),
+            "Trips/a.jpg"
+        );
+    }
+
+    #[test]
+    fn moving_keeps_both_and_stays_inside() {
+        let d = Dir::new("move");
+        d.put("a.jpg", "top");
+        d.put("Trips/A.jpg", "there");
+        let r = d.root();
+        assert_eq!(move_to(&r, "a.jpg", "Trips").unwrap(), "Trips/a (2).jpg");
+        assert_eq!(d.read("Trips/A.jpg"), "there");
+        assert_eq!(put_back(&r, "Trips/a (2).jpg", "a.jpg").unwrap(), "a.jpg");
+        assert_eq!(move_to(&r, "a.jpg", "New/Deep").unwrap(), "New/Deep/a.jpg");
+        assert_eq!(
+            move_to(&r, "New/Deep/a.jpg", "New/Deep").unwrap(),
+            "New/Deep/a.jpg"
+        );
+        assert_eq!(move_to(&r, "New/Deep/a.jpg", "").unwrap(), "a.jpg");
+        std::os::unix::fs::symlink(&d.0, r.join("out")).unwrap();
+        for bad in ["..", "../x", "out", "out/x", "a|b", "Trips/../.."] {
+            assert!(move_to(&r, "a.jpg", bad).is_err(), "{bad}");
+        }
+        assert!(move_to(&r, "gone.jpg", "Empty").is_err() && !r.join("Empty").exists());
+        assert_eq!(d.read("a.jpg"), "top");
+    }
+
+    #[test]
+    fn across_drives_it_is_copied_checked_then_moved() {
+        let d = Dir::new("drives");
+        // (another drive on every Linux desktop; skipped where it's the same one)
+        let shm = Path::new("/dev/shm").join(format!("ddp-files-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&shm);
+        if fs::create_dir(&shm).is_err() || device(&shm).unwrap() == device(&d.0).unwrap() {
+            let _ = fs::remove_dir_all(&shm);
+            return;
+        }
+        let f = shm.join("a.jpg");
+        fs::write(&f, "far").unwrap();
+        let to = d.0.join("a.jpg");
+        fs::write(&to, "here").unwrap();
+        assert_eq!(carry(&f, &to).unwrap_err().kind(), ErrorKind::AlreadyExists);
+        assert_eq!(fs::read_to_string(&to).unwrap(), "here");
+        let to = d.0.join("b.jpg");
+        carry(&f, &to).unwrap();
+        assert!(!f.exists() && fs::read_to_string(&to).unwrap() == "far");
+        // the drive's top is the synced folder itself: its trash would be synced, so the home's
+        fs::write(&f, "again").unwrap();
+        let t = trash(&f, Path::new("/dev/shm"), &d.trash()).unwrap();
+        assert!(t.file.starts_with(d.trash()) && !Path::new("/dev/shm/.Trash-test").exists());
+        restore(&t).unwrap();
+        assert_eq!(fs::read_to_string(&f).unwrap(), "again");
+        fs::remove_dir_all(&shm).unwrap();
+    }
+}

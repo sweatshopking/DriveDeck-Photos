@@ -4,6 +4,7 @@
 //! One storage layer, several services (OneDrive, then Nextcloud and Google Photos). Each provider
 //! says what it can do (`caps`), and the screens offer only that.
 
+pub mod files;
 pub mod onedrive;
 
 use std::path::PathBuf;
