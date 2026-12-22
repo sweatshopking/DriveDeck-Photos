@@ -67,3 +67,8 @@ strip = true
 
 [profile.dev.package."*"]
 opt-level = 3
+
+# (test builds keep only what a crash report needs: full debug data had grown to 100 GB of josh's disk, 2026-12-22)
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
