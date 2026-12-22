@@ -105,6 +105,9 @@ export component PhotosWindow inherits Window {
     callback crumb-clicked(int);
     callback folder-timeline();
     callback clear-filter();
+    in-out property <string> search-text <=> search-in.text;
+    callback search(string);
+    function end-search() { search-in.text = ""; root.search(""); keys.focus(); }
 
     // the viewer
     in property <bool> viewing: false;
@@ -220,7 +223,7 @@ export component PhotosWindow inherits Window {
     Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
     month-t := Text { x: 40px; y: 28px; text: root.view == 2 ? "Folders" : root.month; font-size: 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
     if root.view == 0: Text { x: month-t.x + month-t.width + 18px; y: 28px; text: root.year; font-size: 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
-    if root.view == 0: HorizontalLayout { x: 42px; y: 78px; spacing: 14px; alignment: start;
+    if root.view == 0: HorizontalLayout { x: 42px; y: 78px; height: 20px; spacing: 14px; alignment: start;
         Mono { text: root.subtitle; vertical-alignment: center; }
         // a folder's own timeline: say which, and the way back to everything
         if root.filter-name != "": Rectangle { height: 20px; width: chip-t.preferred-width + 34px; border-radius: 10px; background: chip-ta.has-hover ? #7ee0c333 : #7ee0c31f;
@@ -252,8 +255,29 @@ export component PhotosWindow inherits Window {
         gb-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-glass(); } } }
     Glass { x: root.width - 116px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 12px;
         Text { x: 16px; y: 12px; text: "⌕"; font-size: 18px; color: T.dim; }
-        Text { x: 42px; y: 14px; text: "Search photos, places, things…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
-        Mono { x: parent.width - 54px; y: 16px; text: "Ctrl K"; color: T.faint; } }
+        if search-in.text == "": Text { x: 42px; y: 14px; text: "Search names, dates, cameras…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
+        FocusScope {
+            x: 42px; width: parent.width - 84px; height: parent.height;
+            // (what the box itself doesn't use arrives here)
+            key-pressed(e) => {
+                if e.text == Key.Escape { root.end-search(); return accept; }
+                if e.text == Key.DownArrow { keys.focus(); return accept; }
+                return reject;
+            }
+            search-in := TextInput {
+                width: parent.width; height: parent.height; vertical-alignment: center; single-line: true;
+                font-size: 14px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
+                accessible-label: "Search photos";
+                edited => { root.search(self.text); }
+                accepted => { keys.focus(); }
+            }
+        }
+        Rectangle { border-radius: 12px; border-width: search-in.has-focus ? 2px : 0px; border-color: T.accent; }
+        if search-in.text == "": Mono { x: parent.width - 54px; y: 16px; text: "Ctrl K"; color: T.faint; }
+        if search-in.text != "": Rectangle { x: parent.width - 40px; y: 8px; width: 30px; height: 30px; border-radius: 15px; background: clear-ta.has-hover ? #ffffff1f : transparent;
+            accessible-role: button; accessible-label: "Clear search"; accessible-action-default => { root.end-search(); }
+            Text { width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; text: "✕"; font-size: 13px; color: clear-ta.has-hover ? T.ink : T.dim; }
+            clear-ta := TouchArea { mouse-cursor: pointer; clicked => { root.end-search(); } } } }
 
     // the time ribbon: how many photos each month, years marked; the lens shows where you are
     Rectangle { x: root.width - 70px; y: root.grid-top; width: 1px; height: root.height - root.grid-top - 36px; background: #ffffff14; }
@@ -359,7 +383,9 @@ export component PhotosWindow inherits Window {
                 if e.text == Key.RightArrow || e.text == " " { root.step(1); return accept; }
                 return reject;
             }
+            if e.modifiers.control && (e.text == "k" || e.text == "K" || e.text == "f" || e.text == "F") { search-in.focus(); search-in.select-all(); return accept; }
             if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }
+            if e.text == Key.Escape && search-in.text != "" { root.end-search(); return accept; }
             return reject;
         }
     }

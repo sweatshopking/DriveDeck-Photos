@@ -18,6 +18,7 @@ pub struct Shot {
     pub tab: Option<i32>,
     pub folder: Option<i32>,
     pub open: Option<usize>,
+    pub search: Option<String>,
 }
 
 fn number<T: std::str::FromStr>(name: &str) -> Option<T> {
@@ -45,6 +46,7 @@ pub fn from_env(roots: &[PathBuf]) -> Result<Option<Shot>, String> {
         tab: number("DDP_SHOT_TAB"),
         folder: number("DDP_SHOT_FOLDER"),
         open: number("DDP_SHOT_OPEN"),
+        search: number("DDP_SHOT_SEARCH"),
     }))
 }
 

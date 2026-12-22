@@ -49,6 +49,9 @@ struct State {
     items: Vec<Item>,
     view: i32,
     filter: Option<(String, String)>,
+    /// What's typed in the search box, and what each item can be found by (made at the first search).
+    query: String,
+    texts: HashMap<i64, String>,
     /// The folder being browsed: (account, prefix); account None = the list of accounts.
     browse: (Option<String>, String),
     folders: Vec<FolderEntry>,
@@ -160,6 +163,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
             items: Vec::new(),
             view: 0,
             filter: None,
+            query: String::new(),
+            texts: HashMap::new(),
             browse: (None, String::new()),
             folders: Vec::new(),
             names: accounts
@@ -318,6 +323,19 @@ pub fn run() -> Result<(), slint::PlatformError> {
             show(s, ui);
         });
     });
+    ui.on_search(|text| {
+        with(|s, ui| {
+            if s.query == text.trim() {
+                return;
+            }
+            s.query = text.trim().to_string();
+            s.view = 0;
+            apply_filter(s);
+            ui.set_scroll_y(0.0);
+            s.scroll = 0.0;
+            show(s, ui);
+        });
+    });
     with(|s, ui| ui.set_glass_library(s.glass));
     ui.on_toggle_glass(|| {
         with(|s, ui| {
@@ -446,6 +464,17 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
             }
         });
     }
+    if let Some(text) = shot.search
+        && let Some(ui) = ui.as_weak().upgrade()
+    {
+        let w = ui.as_weak();
+        slint::Timer::single_shot(Duration::from_secs(3), move || {
+            if let Some(ui) = w.upgrade() {
+                ui.set_search_text(text.as_str().into());
+                ui.invoke_search(text.as_str().into());
+            }
+        });
+    }
     if let Some(n) = shot.open {
         timers[2].start(SingleShot, Duration::from_secs(4), move || {
             with(|s, ui| {
@@ -540,10 +569,17 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_default();
     ui.set_v_file(
-        if folder.is_empty() {
-            "OneDrive".to_string()
-        } else {
-            format!("OneDrive/{folder}")
+        {
+            // (with several accounts: which one)
+            let top = match s.names.get(&it.account) {
+                Some(n) if s.names.len() > 1 => n.as_str(),
+                _ => "OneDrive",
+            };
+            if folder.is_empty() {
+                top.to_string()
+            } else {
+                format!("{top}/{folder}")
+            }
         }
         .into(),
     );
@@ -642,15 +678,48 @@ fn load() {
         .and_then(|l| l.timeline(usize::MAX >> 1, 0))
         .unwrap_or_default();
     with(|s, ui| {
-        s.all = items;
+        // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
+        s.all = items
+            .into_iter()
+            .filter(|i| s.roots.contains_key(&i.account))
+            .collect();
+        s.texts.clear();
         apply_filter(s);
+        // (the photo being viewed is gone: back to the timeline)
+        if s.viewing.is_none() && ui.get_viewing() {
+            s.view_gen += 1;
+            ui.set_viewing(false);
+        }
         folders(s, ui);
         show(s, ui);
     });
 }
 
-/// The timeline's items: everything, or one folder's (and its subfolders').
+/// What each item can be found by.
+fn search_texts(s: &State) -> HashMap<i64, String> {
+    let cameras = Library::open(&library_file())
+        .and_then(|l| l.cameras())
+        .unwrap_or_default();
+    s.all
+        .iter()
+        .map(|i| {
+            let text = crate::search::text(
+                &i.path,
+                s.names.get(&i.account).map_or("", String::as_str),
+                cameras.get(&i.id).map_or("", String::as_str),
+                &local_time(i.when),
+                i.video,
+                i.hdr.is_some(),
+            );
+            (i.id, text)
+        })
+        .collect()
+}
+
+/// The timeline's items: everything, or one folder's (and its subfolders'), and of those what the
+/// search finds. The photo being viewed and the picked ones stay so only while they're in it.
 fn apply_filter(s: &mut State) {
+    let viewed = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id);
     s.items = match &s.filter {
         None => s.all.clone(),
         Some((acc, prefix)) => s
@@ -660,6 +729,23 @@ fn apply_filter(s: &mut State) {
             .cloned()
             .collect(),
     };
+    let words = crate::search::words(&s.query);
+    if !words.is_empty() {
+        if s.texts.is_empty() {
+            s.texts = search_texts(s);
+        }
+        let texts = &s.texts;
+        s.items.retain(|i| {
+            texts
+                .get(&i.id)
+                .is_some_and(|t| crate::search::matches(t, &words))
+        });
+    }
+    s.viewing = viewed.and_then(|id| s.items.iter().position(|i| i.id == id));
+    if !s.selected.is_empty() {
+        let here: HashSet<i64> = s.items.iter().map(|i| i.id).collect();
+        s.selected.retain(|id| here.contains(id));
+    }
     {
         let mut months: Vec<(i32, u64, u64, usize)> = Vec::new();
         for (i, it) in s.items.iter().enumerate() {
@@ -980,7 +1066,13 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             let (k, p, v, _) = s.months[mi];
             ui.set_month(MONTHS[k.rem_euclid(12) as usize].into());
             ui.set_year(k.div_euclid(12).to_string().into());
-            ui.set_subtitle(counted(p, v).into());
+            // (searching: how many were found, not how many that month)
+            let subtitle = if s.query.is_empty() {
+                counted(p, v)
+            } else {
+                format!("{} FOUND", s.items.len())
+            };
+            ui.set_subtitle(subtitle.into());
             ui.set_lens(
                 format!(
                     "{} {}",
@@ -1000,6 +1092,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         }
     }
 
+    let nothing = format!("Nothing found for “{}”", s.query);
     let (title, text) = if s.accounts == 0 {
         (
             "No OneDrive accounts yet",
@@ -1009,6 +1102,11 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         (
             "Looking for your photos…",
             "They appear here as they're found.",
+        )
+    } else if s.items.is_empty() && !s.query.is_empty() {
+        (
+            nothing.as_str(),
+            "Try part of a file or folder name, a month, a year or a camera.",
         )
     } else if s.items.is_empty() {
         (

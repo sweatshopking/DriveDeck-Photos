@@ -284,6 +284,15 @@ impl Library {
         .collect()
     }
 
+    /// Each item's camera and lens, as written, for search.
+    pub fn cameras(&self) -> rusqlite::Result<std::collections::HashMap<i64, String>> {
+        let mut q = self.db.prepare(
+            "SELECT id, COALESCE(make, '') || ' ' || COALESCE(model, '') || ' ' || COALESCE(lens, '') FROM items
+             WHERE make IS NOT NULL OR model IS NOT NULL OR lens IS NOT NULL",
+        )?;
+        q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect()
+    }
+
     /// Everything read from one item, for the viewer's details.
     pub fn details(&self, id: i64) -> rusqlite::Result<Option<Details>> {
         self.db

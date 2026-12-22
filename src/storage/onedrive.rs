@@ -49,21 +49,44 @@ fn accounts_in(settings: &Path) -> Vec<OneDrive> {
     let Some(map) = v["accounts"].as_object() else {
         return Vec::new();
     };
+    // (an account hidden in DriveDeck stays hidden here)
+    let hidden = |dir: &str| {
+        v["hidden"]
+            .as_array()
+            .is_some_and(|h| h.iter().any(|x| x.as_str() == Some(dir)))
+    };
     map.iter()
+        .filter(|(confdir, _)| !hidden(confdir))
         .map(|(confdir, prefs)| {
             let dir = Path::new(confdir);
-            let name = prefs["name"]
-                .as_str()
-                .filter(|s| !s.trim().is_empty())
-                .map(str::to_string)
-                .unwrap_or_else(|| {
-                    dir.file_name()
-                        .map(|n| n.to_string_lossy().into_owned())
-                        .unwrap_or_else(|| confdir.clone())
-                });
+            let name = shown_name(dir, prefs["name"].as_str(), prefs["kind"].as_str());
             OneDrive::new(dir, &name)
         })
         .collect()
+}
+
+/// What an account is called, as DriveDeck decides it: the name it was given, else its kind, else
+/// what sets its settings folder apart ("onedrive-work" is "work").
+fn shown_name(dir: &Path, name: Option<&str>, kind: Option<&str>) -> String {
+    if let Some(n) = name.map(str::trim).filter(|n| !n.is_empty()) {
+        return n.to_string();
+    }
+    let base = dir
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    if base == "onedrive" {
+        return match kind {
+            Some("personal") => "Personal",
+            Some("business") => "Work or school",
+            _ => "OneDrive",
+        }
+        .into();
+    }
+    let rest = base
+        .trim_start_matches("onedrive")
+        .trim_start_matches(['-', '_', '.']);
+    if rest.is_empty() { base } else { rest.into() }
 }
 
 impl Storage for OneDrive {
@@ -129,6 +152,27 @@ impl Storage for OneDrive {
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn accounts_have_names_people_know_and_hidden_ones_stay_hidden() {
+        let n = |dir: &str, name, kind| shown_name(Path::new(dir), name, kind);
+        assert_eq!(n("/c/onedrive", Some("Family"), Some("personal")), "Family");
+        assert_eq!(n("/c/onedrive", Some("  "), Some("personal")), "Personal");
+        assert_eq!(n("/c/onedrive", None, Some("business")), "Work or school");
+        assert_eq!(n("/c/onedrive", None, None), "OneDrive");
+        assert_eq!(n("/c/onedrive-work", None, None), "work");
+        assert_eq!(n("/c/onedrive-", None, None), "onedrive-");
+
+        let f = std::env::temp_dir().join(format!("ddp-hidden-{}.json", std::process::id()));
+        fs::write(
+            &f,
+            r#"{"accounts": {"/c/onedrive": {}, "/c/onedrive-old": {}}, "hidden": ["/c/onedrive-old"]}"#,
+        )
+        .unwrap();
+        let ids: Vec<String> = accounts_in(&f).iter().map(|a| a.id().into()).collect();
+        fs::remove_file(&f).unwrap();
+        assert_eq!(ids, ["/c/onedrive"]);
+    }
 
     #[test]
     fn lists_photos_and_videos_but_not_hidden_or_other_files() {
