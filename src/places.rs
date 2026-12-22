@@ -356,7 +356,7 @@ pub struct Town {
 }
 
 /// Small letters, and the usual accents gone: "malaga" finds Málaga.
-fn plain(s: &str) -> String {
+pub(crate) fn plain(s: &str) -> String {
     s.chars()
         .flat_map(char::to_lowercase)
         .map(|c| match c {

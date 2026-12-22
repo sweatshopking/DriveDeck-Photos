@@ -42,10 +42,9 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
             }) {
                 continue;
             }
-            let read = match (&e.local, e.video) {
-                (Some(p), false) => metadata::from_path(p),
-                (Some(p), true) => movie::from_path(p),
-                _ => Ok(Metadata::default()),
+            let read = match &e.local {
+                Some(p) => read(p, e.video),
+                None => Ok(Metadata::default()),
             };
             match read {
                 Ok(m) => found.push((e, m, metadata::VERSION)),
@@ -85,6 +84,17 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
     Ok(counts)
 }
 
+/// What a file says of itself. (One so damaged that it trips the reader up doesn't end the scan.)
+fn read(file: &std::path::Path, video: bool) -> std::io::Result<Metadata> {
+    let how = if video {
+        movie::from_path
+    } else {
+        metadata::from_path
+    };
+    std::panic::catch_unwind(|| how(file))
+        .unwrap_or_else(|_| Err(std::io::Error::other("it can't be read")))
+}
+
 /// Reads one file into the library (it came back from the trash).
 pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> Result<(), String> {
     let meta = std::fs::metadata(file).map_err(|e| e.to_string())?;
@@ -94,12 +104,8 @@ pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> 
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map_or(0, |d| d.as_secs() as i64);
     let video = crate::engine::file_types::is_supported_video(file);
-    let read = if video {
-        movie::from_path(file)
-    } else {
-        metadata::from_path(file)
-    };
-    let (m, version) = read.map_or((Metadata::default(), 0), |m| (m, metadata::VERSION));
+    let (m, version) =
+        read(file, video).map_or((Metadata::default(), 0), |m| (m, metadata::VERSION));
     lib.put(
         account,
         path,

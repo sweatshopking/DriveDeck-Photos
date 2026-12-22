@@ -105,3 +105,7 @@ Downloading the AI models and public test photos for 10-12 is approved. Nothing 
 8. Favourites and Albums. 9. Video (thumbnails, playback, locations).
 10. Recycle bin page (this PC's trash; OneDrive's own opens on the web; done). 11. Animation pass (done). 12. People (faces; done). 13. DriveDeck link (tray menu: done) + "What's new" +
 packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (josh 2026-12-22: everything else first).
+
+## Tonight's log (2026-12-22/23)
+- WHEN ALL WORK IS DONE: `systemctl --user stop claude-awake claude-awake-2` (josh asked for the PC to sleep normally again).
+- josh asked: does video play smoothly up to 4K and 8K at 120 fps, and does the graphics card do the work? Answer with a measurement (item 2).

@@ -284,7 +284,7 @@ export component PhotosWindow inherits Window {
                     return root.wheel(e.delta-y) ? accept : reject;
                 }
                 pointer-event(e) => {
-                    if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
+                    if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && self.has-hover {     // (let go beside it: changed your mind)
                         keys.focus();   // (out of the search box: Esc, Delete and Ctrl+A are about the photos now)
                         root.tile-clicked(t.id, e.modifiers.control || e.modifiers.meta, e.modifiers.shift);
                     }

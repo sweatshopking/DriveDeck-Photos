@@ -6,7 +6,7 @@
 
 use chrono::{DateTime, TimeZone};
 
-/// Everything one item can be found by, in small letters. `camera` is its maker, model and lens,
+/// Everything one item can be found by, in small letters and without accents. `camera` is its maker, model and lens,
 /// `places` the names of where it was taken.
 pub fn text<Tz: TimeZone>(
     path: &str,
@@ -20,18 +20,22 @@ pub fn text<Tz: TimeZone>(
 where
     Tz::Offset: std::fmt::Display,
 {
-    format!(
+    crate::places::plain(&format!(
         "{path}\n{account}\n{camera}\n{places}\n{}\n{}{}",
         when.format("%A %-d %B %Y %Y-%m-%d"),
         if video { "video" } else { "photo picture" },
         if hdr { " hdr" } else { "" }
-    )
-    .to_lowercase()
+    ))
 }
 
 /// The words of what was typed.
 pub fn words(query: &str) -> Vec<String> {
-    query.split_whitespace().map(str::to_lowercase).collect()
+    // ("malaga" finds Málaga; "2026-12-15" stays together)
+    query
+        .split_whitespace()
+        .map(|w| crate::places::plain(w).trim().to_string())
+        .filter(|w| !w.is_empty())
+        .collect()
 }
 
 /// Whether every word is in the item's text.
@@ -65,6 +69,8 @@ mod tests {
             true,
         );
         let found = |q: &str| matches(&t, &words(q));
+        assert!(found("muller") && found("MÜLLER"), "accents don't matter");
+        assert!(found("2026-11-24") && found("2026-11") && !found("2026-24"));
         for q in [
             "north",
             "MÜLLER",

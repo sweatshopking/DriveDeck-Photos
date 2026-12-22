@@ -218,7 +218,7 @@ fn look_at(finder: &faces::Finder, file: &Path) -> Option<Vec<faces::Face>> {
     static ROOM: thumbs::Room = thumbs::Room::new(50_000_000);
     let _place = ROOM.for_photo(file);
     // (a damaged photo that trips the decoder counts as one that can't be read)
-    let img = std::panic::catch_unwind(|| thumbs::decode(file)).unwrap_or_default();
+    let img = thumbs::decode(file);
     if img.is_none() && !file.exists() {
         return None;
     }

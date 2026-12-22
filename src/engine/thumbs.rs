@@ -111,8 +111,13 @@ pub fn why_not(path: &Path) -> &'static str {
     }
 }
 
-/// A picture the right way up, and the colour profile it's in.
+/// A picture the right way up, and the colour profile it's in. (A damaged file can trip a reader
+/// up: that's a photo that can't be read, never the end of the thread that tried.)
 pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
+    std::panic::catch_unwind(|| read(path)).unwrap_or_default()
+}
+
+fn read(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())

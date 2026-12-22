@@ -39,6 +39,34 @@ type Queue = Arc<(Mutex<Vec<(i64, PathBuf)>>, Condvar)>;
 /// The opening of the viewer that is on screen, for threads that wait before they ask the internet.
 static CURRENT: AtomicU64 = AtomicU64::new(0);
 
+/// Exact places may be asked for: a question still waiting isn't asked once this is off.
+static EXACT: AtomicBool = AtomicBool::new(false);
+
+/// Changes to files being made just now. Closing the window waits for them.
+static WORKING: AtomicU64 = AtomicU64::new(0);
+
+/// One of them, until it's dropped (also when it goes wrong).
+struct Working;
+
+impl Working {
+    fn new() -> Self {
+        WORKING.fetch_add(1, Ordering::AcqRel);
+        Working
+    }
+}
+
+impl Drop for Working {
+    fn drop(&mut self) {
+        WORKING.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
+/// Does something that may trip over a damaged file, and says so instead of never coming back.
+fn carefully<T>(f: impl FnOnce() -> T) -> Result<T, String> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f))
+        .map_err(|_| "Something went wrong with that file. Nothing more was done.".into())
+}
+
 /// Small copies for the glass backdrop (it's drawn at a quarter size and blurred).
 const SMALL: u32 = 64;
 /// How far past the screen tiles are kept made (one screen above and below).
@@ -169,7 +197,10 @@ thread_local! {
     static WINDOW: RefCell<Option<slint::Weak<PhotosWindow>>> = const { RefCell::new(None) };
 }
 
+#[cfg_attr(feature = "shots", track_caller)]
 fn with<R>(f: impl FnOnce(&mut State, &PhotosWindow) -> R) -> Option<R> {
+    #[cfg(feature = "shots")]
+    let _watch = Watch(std::time::Instant::now(), std::panic::Location::caller());
     let w = WINDOW.with(|w| w.borrow().as_ref().and_then(|w| w.upgrade()))?;
     STATE.with(|s| {
         s.borrow_mut().as_mut().map(|s| {
@@ -180,6 +211,20 @@ fn with<R>(f: impl FnOnce(&mut State, &PhotosWindow) -> R) -> Option<R> {
             out
         })
     })
+}
+
+/// For checks: says what kept the window's thread for longer than a frame may take.
+#[cfg(feature = "shots")]
+struct Watch(std::time::Instant, &'static std::panic::Location<'static>);
+
+#[cfg(feature = "shots")]
+impl Drop for Watch {
+    fn drop(&mut self) {
+        let ms = self.0.elapsed().as_secs_f64() * 1000.0;
+        if ms > 4.0 {
+            eprintln!("SLOW {ms:.1} ms, app.rs line {}", self.1.line());
+        }
+    }
 }
 
 /// Where the app is now.
@@ -916,12 +961,14 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             draw_own_map(s);
         });
     });
-    with(|s, ui| ui.set_exact_on(s.exact));
+    with(|s, ui| {
+        EXACT.store(s.exact, Ordering::Relaxed);
+        ui.set_exact_on(s.exact);
+    });
     ui.on_toggle_exact(|| {
         with(|s, ui| {
             s.exact = !s.exact;
-            // (a question still waiting to be asked isn't, once it's off)
-            CURRENT.store(u64::MAX, Ordering::Relaxed);
+            EXACT.store(s.exact, Ordering::Relaxed);
             ui.set_exact_on(s.exact);
             let mut st = crate::settings::load();
             st.exact_places = s.exact;
@@ -1520,7 +1567,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     );
     #[cfg(feature = "shots")]
     let _shot_timers = shot.map(|shot| take_shot(&ui, shot));
-    ui.run()
+    let ended = ui.run();
+    // (closed in the middle of a delete or a save: that's finished first)
+    while WORKING.load(Ordering::Acquire) > 0 {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    ended
 }
 
 /// How far across the little map can be, in km.
@@ -1530,7 +1582,7 @@ const MAP_KM: [f64; 5] = [40.0, 120.0, 450.0, 2000.0, 9000.0];
 fn draw_own_map(s: &State) {
     let Some((lat, lon)) = s.place else { return };
     let km = MAP_KM[s.map_step];
-    let opened = (s.view_gen, s.map_step);
+    let opened = (s.view_gen, s.map_step, s.place);
     std::thread::spawn(move || {
         // (twice its size in the window, for sharp screens)
         let view = crate::world::View {
@@ -1556,7 +1608,7 @@ fn draw_own_map(s: &State) {
             SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(m.as_raw(), m.width(), m.height());
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
-                if (s.view_gen, s.map_step) == opened {
+                if (s.view_gen, s.map_step, s.place) == opened {
                     ui.set_v_map(Image::from_rgba8(buf));
                     let towns: Vec<Town> = towns
                         .into_iter()
@@ -1665,7 +1717,7 @@ fn show_place(s: &State, ui: &PhotosWindow) {
         let server = crate::settings::load()
             .place_server
             .unwrap_or_else(|| crate::lookup::SERVER.into());
-        let wanted = || CURRENT.load(Ordering::Relaxed) == opened;
+        let wanted = || CURRENT.load(Ordering::Relaxed) == opened && EXACT.load(Ordering::Relaxed);
         let found = crate::lookup::ask(&server, spot, &wanted);
         if let Some(e) = &found
             && let Ok(l) = Library::open(&library_file())
@@ -3404,7 +3456,9 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
     }
     // (before and after: a scan that ends in between must look again too)
     CHANGES.fetch_add(1, Ordering::AcqRel);
+    let working = Working::new();
     std::thread::spawn(move || {
+        let _working = working;
         let done = Library::open(&library_file()).and_then(|l| {
             let told = changes::tell_places(&l, of);
             CHANGES.fetch_add(1, Ordering::AcqRel);
@@ -4281,7 +4335,14 @@ fn into_album(s: &mut State, ui: &PhotosWindow, name: &str) {
     if name.is_empty() {
         return;
     }
-    let there = s.albums.iter().find(|a| a.name == name).map(|a| a.id);
+    // (its very name first, else the same one in other capitals)
+    let low = name.to_lowercase();
+    let there = s
+        .albums
+        .iter()
+        .find(|a| a.name == name)
+        .or_else(|| s.albums.iter().find(|a| a.name.to_lowercase() == low))
+        .map(|a| a.id);
     let ids = std::mem::take(&mut s.asked_for);
     let said = name.clone();
     mark(
@@ -4318,14 +4379,18 @@ fn change(
     let from_viewer = s.viewing;
     // (before and after: a scan that ends in between must look again too)
     CHANGES.fetch_add(1, Ordering::AcqRel);
+    let working = Working::new();
     std::thread::spawn(move || {
-        let done = Library::open(&library_file()).map(|lib| make(&lib));
+        let done = Library::open(&library_file())
+            .map_err(|e| e.to_string())
+            .and_then(|lib| carefully(|| make(&lib)));
+        drop(working);
         CHANGES.fetch_add(1, Ordering::AcqRel);
         let _ = slint::invoke_from_event_loop(move || {
             with(|_, ui| ui.set_busy(false));
             let (change, problem) = match done {
                 Ok(d) => d,
-                Err(e) => (Change::Moved(Vec::new()), Some(e.to_string())),
+                Err(e) => (Change::Moved(Vec::new()), Some(e)),
             };
             let n = change.len();
             if n == 0 {
@@ -4388,11 +4453,14 @@ fn change(
                 ui.set_note_undo(true);
                 ui.invoke_end_ask();
             });
+            // (gone back to the photos, or on to another one, while it was being done: that stays)
+            let still =
+                with(|s, _| from_viewer.is_some() && s.viewing == from_viewer) == Some(true);
             load();
             with(|s, ui| {
                 // (an edited copy: it's the one to look at now)
                 if let Some(t) = &made
-                    && from_viewer.is_some()
+                    && still
                     && let Some(i) = s
                         .items
                         .iter()
@@ -4402,7 +4470,7 @@ fn change(
                 }
                 match from_viewer {
                     // (the one being viewed is gone: the next one, as when going through them)
-                    Some(i) if deleted && !s.items.is_empty() => {
+                    Some(i) if deleted && still && !s.items.is_empty() => {
                         open(s, ui, i.min(s.items.len() - 1))
                     }
                     Some(_) if s.viewing.is_some() => {
@@ -4430,7 +4498,9 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
         Change::Edited(t, ..) => Some(t.clone()),
         _ => None,
     };
+    let working = Working::new();
     std::thread::spawn(move || {
+        let _working = working;
         let lib = match Library::open(&library_file()) {
             Ok(l) => l,
             Err(e) => {
@@ -4837,6 +4907,13 @@ fn evict(s: &mut State, view_h: f32) {
         // (the stacks' pictures too, or they'd be made again and again)
         .chain(stacks.flat_map(|f| f.samples.iter().copied()))
         .chain(s.bin.iter().map(|b| b.id))
+        // (and the film strip's, wherever the timeline is)
+        .chain(
+            s.viewing
+                .into_iter()
+                .flat_map(|i| i.saturating_sub(4)..(i + 5).min(s.items.len()))
+                .map(|i| s.items[i].id),
+        )
         .chain(
             s.people
                 .iter()
@@ -5488,6 +5565,21 @@ mod tests {
         let many = ["A", "B", "C", "D", "E"].map(|t| (at(2026, 1, 1), Some(t)));
         assert_eq!(on_screen(many.into_iter()), "A, B, C + 2 MORE · 1 JAN 2026");
         assert_eq!(of(&[]), "");
+    }
+
+    #[test]
+    fn a_change_that_trips_up_is_said_and_never_waited_for() {
+        let before = WORKING.load(Ordering::Acquire);
+        let working = Working::new();
+        let made = carefully(|| {
+            let _w = working;
+            if before < u64::MAX {
+                panic!("a damaged file");
+            }
+        });
+        assert!(made.is_err());
+        assert_eq!(WORKING.load(Ordering::Acquire), before);
+        assert_eq!(carefully(|| 5), Ok(5));
     }
 
     #[test]

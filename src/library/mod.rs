@@ -301,7 +301,15 @@ impl Library {
             return Err(rusqlite::Error::InvalidQuery);
         }
         for (i, step) in MIGRATIONS.iter().enumerate().skip(done) {
-            let tx = db.unchecked_transaction()?;
+            let tx = rusqlite::Transaction::new_unchecked(
+                &db,
+                rusqlite::TransactionBehavior::Immediate,
+            )?;
+            // (two windows starting at once: only one does it)
+            let now: usize = tx.pragma_query_value(None, "user_version", |r| r.get(0))?;
+            if now > i {
+                continue;
+            }
             tx.execute_batch(step)?;
             tx.pragma_update(None, "user_version", i + 1)?;
             tx.commit()?;

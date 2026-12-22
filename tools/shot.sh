@@ -6,23 +6,26 @@ set -eu
 cd "$(dirname "$0")/.."
 name=$1; shift
 case $name in *[!a-z0-9-]*|'') echo "Name: small letters, digits and - only" >&2; exit 2;; esac
-[ -f .testlib/MADE-UP-LIBRARY ] || { echo "No made-up library yet: run tools/make-test-library.py" >&2; exit 1; }
+# (DDP_LIB=.testlib-huge: the big one, tools/make-huge-library.py; DDP_FAST=1: as quick as the real app)
+L=${DDP_LIB:-.testlib}; case $L in .testlib|.testlib-huge) ;; *) echo "Not a test library" >&2; exit 2;; esac
+B=debug; [ -z "${DDP_FAST:-}" ] || B=release
+[ -f $L/MADE-UP-LIBRARY ] || { echo "No made-up library yet: run tools/make-test-library.py" >&2; exit 1; }
 for v in "$@"; do case $v in DDP_SHOT_AFTER=*|DDP_SHOT_TAB=*|DDP_SHOT_FOLDER=*|DDP_SHOT_OPEN=*|DDP_SHOT_SEARCH=*|DDP_SHOT_TYPED=*|DDP_SHOT_CLICKS=*|DDP_GLASS=*|DDP_LACKS=1) ;; *) echo "Not allowed: $v" >&2; exit 2;; esac; done
-cargo build -q --features shots --target-dir target/shots
-rm -f ".testlib/shots/$name.png"
+cargo build -q $([ $B = debug ] || echo --release) --features shots --target-dir target/shots
+rm -f "$L/shots/$name.png"
 T=/ddp-test
 # (the message bus turns away anyone it can't look up)
-printf 'test:x:%s:%s::/ddp-test/home:/bin/sh\n' "$(id -u)" "$(id -g)" > .testlib/passwd
-timeout 90 bwrap --unshare-all --die-with-parent --new-session --clearenv \
+printf 'test:x:%s:%s::/ddp-test/home:/bin/sh\n' "$(id -u)" "$(id -g)" > $L/passwd
+timeout ${DDP_LIMIT:-90} bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin --symlink usr/bin /sbin \
-  --ro-bind .testlib/passwd /etc/passwd --ro-bind /etc/fonts /etc/fonts --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
+  --ro-bind $L/passwd /etc/passwd --ro-bind /etc/fonts /etc/fonts --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
   --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --perms 0700 --dir /run/user \
-  --bind .testlib $T --ro-bind target/shots/debug/drivedeck-photos /app/drivedeck-photos \
+  --bind $L $T --ro-bind target/shots/$B/drivedeck-photos /app/drivedeck-photos \
   --setenv PATH /usr/bin --setenv HOME $T/home --setenv LANG C.UTF-8 --setenv TZ Pacific/Auckland \
   --setenv XDG_CONFIG_HOME $T/home/.config --setenv XDG_DATA_HOME $T/home/.local/share \
   --setenv XDG_CACHE_HOME $T/home/.cache --setenv XDG_RUNTIME_DIR /run/user \
   --setenv KWIN_COMPOSE Q --setenv SLINT_BACKEND winit-software --setenv DDP_SHOT "$T/shots/$name.png" \
   -- /usr/bin/env "$@" dbus-run-session -- kwin_wayland --virtual --no-lockscreen --width 1600 --height 1000 \
-     --socket ddp-shot --exit-with-session /app/drivedeck-photos >.testlib/shots/log.txt 2>&1 || true
-[ -f ".testlib/shots/$name.png" ] || { echo "No picture. The end of the log:" >&2; tail -20 .testlib/shots/log.txt >&2; exit 1; }
-echo "$PWD/.testlib/shots/$name.png"
+     --socket ddp-shot --exit-with-session /app/drivedeck-photos >$L/shots/log.txt 2>&1 || true
+[ -f "$L/shots/$name.png" ] || { echo "No picture. The end of the log:" >&2; tail -20 $L/shots/log.txt >&2; exit 1; }
+echo "$PWD/$L/shots/$name.png"
