@@ -82,7 +82,8 @@ fn sample(scene: &RgbaImage, scale: f32, x: f32, y: f32) -> [f32; 4] {
 }
 
 /// One panel's glass. The scene is `scale` times smaller than the window. `scene` and the result have their colours multiplied by their alpha.
-pub fn pane(scene: &RgbaImage, scale: f32, p: Pane) -> Option<RgbaImage> {
+/// `edge` false: plain frosted glass, without the bent and shining edge.
+pub fn pane(scene: &RgbaImage, scale: f32, p: Pane, edge: bool) -> Option<RgbaImage> {
     let (w, h) = (p.w.round(), p.h.round());
     if !(1.0..=8192.0).contains(&w) || !(1.0..=8192.0).contains(&h) || scene.is_empty() {
         return None;
@@ -97,7 +98,7 @@ pub fn pane(scene: &RgbaImage, scale: f32, p: Pane) -> Option<RgbaImage> {
         let depth = -distance(c, half, r);
         let (x, y) = (p.x + at.0, p.y + at.1);
         // (the flat middle: straight through)
-        if depth > bezel.max(RIM_WIDTH * 5.0) {
+        if !edge || depth > bezel.max(RIM_WIDTH * 5.0) {
             return Rgba(sample(scene, scale, x, y).map(|v| v as u8));
         }
         let n = normal(c, half, r);
@@ -146,7 +147,9 @@ mod tests {
             h: 120.0,
             radius: 18.0,
         };
-        let g = pane(&scene, 4.0, at).unwrap();
+        let plain = pane(&scene, 4.0, at, false).unwrap();
+        assert_eq!(plain.get_pixel(150, 1), plain.get_pixel(150, 40), "no edge");
+        let g = pane(&scene, 4.0, at, true).unwrap();
         assert_eq!(g.dimensions(), (300, 120));
         assert_eq!(g.get_pixel(60, 60).0, [200, 0, 0, 255], "flat: as it is");
         assert_eq!(g.get_pixel(200, 60).0, [0, 0, 200, 255]);
@@ -165,11 +168,11 @@ mod tests {
             radius: 40.0,
         };
         for (w, h) in [(1.0, 1.0), (3.0, 200.0), (60.0, 30.0)] {
-            let g = pane(&clear, 4.0, at(w, h)).unwrap();
+            let g = pane(&clear, 4.0, at(w, h), true).unwrap();
             assert!(g.pixels().all(|p| p.0[..3].iter().all(|c| *c <= p.0[3])));
         }
-        assert!(pane(&clear, 4.0, at(0.0, 10.0)).is_none());
-        assert!(pane(&clear, 4.0, at(f32::NAN, 10.0)).is_none());
-        assert!(pane(&RgbaImage::new(0, 0), 4.0, at(5.0, 5.0)).is_none());
+        assert!(pane(&clear, 4.0, at(0.0, 10.0), true).is_none());
+        assert!(pane(&clear, 4.0, at(f32::NAN, 10.0), true).is_none());
+        assert!(pane(&RgbaImage::new(0, 0), 4.0, at(5.0, 5.0), true).is_none());
     }
 }

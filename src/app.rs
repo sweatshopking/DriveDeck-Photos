@@ -480,13 +480,13 @@ pub fn run() -> Result<(), slint::PlatformError> {
         });
     });
     ui.global::<Lens>()
-        .on_pane(|x, y, w, h, radius, viewer, _| {
+        .on_pane(|x, y, w, h, radius, viewer, edge, _| {
             // (`y` is where it is on the scene: the library's moves with the photos)
             let at = crate::glass::Pane { x, y, w, h, radius };
             SCENES.with(|s| {
                 s.borrow()[usize::from(viewer)]
                     .as_ref()
-                    .and_then(|(scene, scale)| crate::glass::pane(scene, *scale, at))
+                    .and_then(|(scene, scale)| crate::glass::pane(scene, *scale, at, edge))
                     .map(|p| {
                         Image::from_rgba8_premultiplied(
                             SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
@@ -798,6 +798,17 @@ fn draw_map(s: &State) {
 
 /// Says where the photo being viewed was taken: the names kept for its spot, else worked out now;
 /// and, if that's turned on, asks OpenStreetMap for the exact place, once per spot.
+/// Why a photo may have no location. `camera`: it says what took it, so it's likely the original.
+fn no_place(video: bool, camera: bool) -> &'static str {
+    if video {
+        "Photos can't read locations from videos yet."
+    } else if camera {
+        "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
+    } else {
+        "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
+    }
+}
+
 fn show_place(s: &State, ui: &PhotosWindow) {
     ui.set_v_place("".into());
     ui.set_v_near("".into());
@@ -1195,6 +1206,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_map(Image::default());
     ui.set_v_towns(ModelRc::default());
     s.place = None;
+    ui.set_v_no_place(no_place(it.video, d.make.is_some() || d.model.is_some()).into());
     if let (Some(lat), Some(lon)) = (d.latitude, d.longitude) {
         s.place = Some((lat, lon));
         draw_own_map(s);
@@ -2332,7 +2344,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         .as_ref()
         .and_then(|a| from.iter().position(|(id, _)| id == a));
     let name = [
-        ["", "photos", "videos"][s.kind.clamp(0, 2) as usize],
+        ["", "Photos", "Videos"][s.kind.clamp(0, 2) as usize],
         only.map_or("", |i| from[i].1.as_str()),
     ];
     ui.set_only_name(
@@ -2470,7 +2482,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             ui.set_lens(
                 format!(
                     "{} {}",
-                    MONTHS[k.rem_euclid(12) as usize][..3].to_uppercase(),
+                    &MONTHS[k.rem_euclid(12) as usize][..3],
                     k.div_euclid(12)
                 )
                 .into(),
@@ -2513,7 +2525,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     } else if s.items.is_empty() && (s.kind > 0 || s.only.is_some()) {
         (
             "Nothing matches the filter",
-            "Change it at the bottom left, or press ✕ beside it.",
+            "Change the filter, or press ✕ beside it.",
         )
     } else if s.items.is_empty() {
         (
@@ -2594,7 +2606,14 @@ fn ribbon(s: &State, ui: &PhotosWindow, here: usize) {
             }
         })
         .collect();
-    let lens_y = bars.get(here).map(|b| b.y - 14.0).unwrap_or(131.0);
+    let mut bars = bars;
+    let lens_y = bars.get(here).map(|b| b.y - 13.0).unwrap_or(131.0);
+    // (the date beside the ribbon would cover a year this close to it)
+    for b in &mut bars {
+        if (b.y - 13.0 - lens_y).abs() < 22.0 {
+            b.year = "".into();
+        }
+    }
     ui.set_lens_y(lens_y);
     ui.set_bars(ModelRc::new(VecModel::from(bars)));
 }

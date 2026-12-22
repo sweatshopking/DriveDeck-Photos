@@ -27,7 +27,7 @@ export global T {
 
 // the panes of glass, drawn by Photos (src/glass.rs) from what's under each; `version` changes with the scene
 export global Lens {
-    pure callback pane(length, length, length, length, length, bool, int) -> image;
+    pure callback pane(length, length, length, length, length, bool, bool, int) -> image;
     in property <int> version;
     in property <bool> on;
 }
@@ -41,17 +41,25 @@ component Glass inherits Rectangle {
     // where the scene starts, from the window's top (the library's moves with the photos)
     in property <length> shift: 0px;
     in property <float> shade: 0.42;
+    // the bent, shining edge: for panels. On small controls it would be all there is to see
+    in property <bool> edge: true;
     border-radius: 14px;
     clip: true;
     if !Lens.on: Image { x: -root.absolute-position.x; y: root.shift - root.absolute-position.y; width: root.win-w; height: root.win-h; source: root.backdrop; image-fit: fill; }
     if Lens.on: Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
     if Lens.on: Image { width: 100%; height: 100%; image-fit: fill; opacity: 0.72;
-        source: Lens.pane(root.absolute-position.x, root.absolute-position.y - root.shift, root.width, root.height, root.border-radius, root.viewer, Lens.version); }
+        source: Lens.pane(root.absolute-position.x, root.absolute-position.y - root.shift, root.width, root.height, root.border-radius, root.viewer, root.edge, Lens.version); }
     if !Lens.on: Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
-    Rectangle { y: 0; height: parent.height * 0.5; background: @linear-gradient(180deg, #ffffff14 0%, #ffffff00 100%); }
-    if !Lens.on: Rectangle { border-radius: root.border-radius; border-width: 1px; border-color: #ffffff21; }
+    if root.edge: Rectangle { y: 0; height: parent.height * 0.5; background: @linear-gradient(180deg, #ffffff14 0%, #ffffff00 100%); }
+    if !Lens.on || !root.edge: Rectangle { border-radius: root.border-radius; border-width: 1px; border-color: #ffffff21; }
     @children
 }
+
+// a control in the heading: nothing is ever under it
+component Flat inherits Rectangle { border-radius: 12px; border-width: 1px; border-color: #ffffff1a; background: #ffffff0f; }
+
+// a small control over the photos: the same frosted glass as the panels, with a plain edge
+component Frost inherits Glass { edge: false; shade: 0.6; border-radius: 12px; }
 
 component Mono inherits Text { font-family: T.mono; color: T.dim; font-size: 11px; letter-spacing: 0.6px; }
 
@@ -134,10 +142,10 @@ component Pick inherits Rectangle {
 }
 
 // − how much +, for the timeline and for a photo
-component ZoomBar inherits Glass {
+component ZoomBar inherits Frost {
     in property <string> amount;
     callback less(); callback more(); callback reset();
-    width: 142px; height: 34px; border-radius: 10px; shade: 0.55;
+    width: 142px; height: 38px;
     l := TouchArea { x: 0; width: 38px; mouse-cursor: pointer; clicked => { root.less(); }
         accessible-role: button; accessible-label: "Zoom out"; accessible-action-default => { root.less(); }
         Text { width: 100%; height: 100%; text: "−"; font-size: 19px; color: l.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
@@ -290,6 +298,7 @@ export component PhotosWindow inherits Window {
     in property <bool> maps;
     callback toggle-maps();
     in property <string> v-near;
+    in property <string> v-no-place;    // why there may be no location
     in property <string> v-exact;
     in property <bool> v-exact-busy;
     in property <bool> exact-on;
@@ -469,7 +478,7 @@ export component PhotosWindow inherits Window {
         Text { y: 5px; width: parent.width; horizontal-alignment: center; text: "◐"; font-size: 18px; color: root.ground != 2 ? T.accent : T.dim; }
         Text { y: 28px; width: parent.width; horizontal-alignment: center; text: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; font-size: 10px; color: T.dim; }
         gb-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-glass(); } } }
-    Glass { x: root.width - 184px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 12px;
+    Flat { x: root.width - 184px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; background: search-in.has-focus ? #ffffff1a : #ffffff0f; border-color: search-in.has-focus ? T.accent : #ffffff1a; animate border-color, background { duration: 120ms; }
         Text { x: 16px; y: 12px; text: "⌕"; font-size: 18px; color: T.dim; }
         if search-in.text == "": Text { x: 42px; y: 14px; text: "Search places, names, dates…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
         FocusScope {
@@ -489,7 +498,6 @@ export component PhotosWindow inherits Window {
                 accepted => { keys.focus(); }
             }
         }
-        Rectangle { border-radius: 12px; border-width: search-in.has-focus ? 2px : 0px; border-color: T.accent; }
         if search-in.text == "": Mono { x: parent.width - 54px; y: 16px; text: "Ctrl K"; color: T.faint; }
         if search-in.text != "": Rectangle { x: parent.width - 40px; y: 8px; width: 30px; height: 30px; border-radius: 15px; background: clear-ta.has-hover ? #ffffff1f : transparent;
             accessible-role: button; accessible-label: "Clear search"; accessible-action-default => { root.end-search(); }
@@ -507,21 +515,29 @@ export component PhotosWindow inherits Window {
         x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top - 36px; mouse-cursor: pointer;
         clicked => { root.ribbon-clicked(self.mouse-y); }
     }
-    if root.lens != "" && !root.stacks: Glass { x: root.width - 170px; y: root.lens-y; width: 92px; height: 30px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 8px; shade: 0.55;
-        Mono { x: 0; width: parent.width; horizontal-alignment: center; y: 7px; text: root.lens; color: T.ink; font-size: 12px; } }
+    if root.lens != "" && !root.stacks: Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 164px; y: root.lens-y; width: 86px; height: 28px; border-radius: 14px;
+        Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.lens; color: T.ink; font-size: 13px; font-weight: 600; } }
 
     // how much at once, and the filter
-    if root.view == 0 && root.selected == 0: Glass { x: 40px; y: root.height - 56px; width: sc-l.preferred-width; height: 38px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 11px; shade: 0.55;
+    // (at the top beside the search box; at the bottom where the window is too narrow for that)
+    scale-bar := Rectangle {
+        property <length> beside: root.width - 184px - min(380px, root.width * 0.24) - 16px - self.width;
+        property <bool> up: self.beside >= 560px;
+        visible: root.view == 0 && (self.up || root.selected == 0);
+        x: self.up ? self.beside : 40px; y: self.up ? 30px : root.height - 56px;
+        width: sc-l.preferred-width; height: self.up ? 46px : 38px;
+        if scale-bar.up: Flat { }
+        if !scale-bar.up: Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; }
         sc-l := HorizontalLayout { padding: 4px; spacing: 2px;
             Pick { text: "Years"; on: root.scale == 2; clicked => { root.scale-clicked(2); } }
             Pick { text: "Months"; on: root.scale == 1; clicked => { root.scale-clicked(1); } }
             Pick { text: "All"; on: root.scale == 0; clicked => { root.scale-clicked(0); } }
             Rectangle { width: 13px; Rectangle { width: 1px; background: #ffffff26; } }
-            fb := Pick { text: root.only-name == "" ? "Filter" : "Filter: " + root.only-name; on: root.only-name != "";
-                clicked => { filter-menu.show({ x: fb.absolute-position.x, y: fb.absolute-position.y - (root.sources.length > 1 ? 190px + root.sources.length * 32px : 110px) }); } }
+            fb := Pick { text: root.only-name == "" ? "Filter  ▾" : root.only-name + "  ▾"; on: root.only-name != "";
+                clicked => { filter-menu.show({ x: fb.absolute-position.x, y: scale-bar.up ? scale-bar.absolute-position.y + scale-bar.height + 6px : fb.absolute-position.y - (root.sources.length > 1 ? 190px + root.sources.length * 32px : 110px) }); } }
             if root.only-name != "": Pick { text: "✕"; clicked => { root.filter-off(); } } } }
 
-    if !root.stacks && root.empty-title == "": ZoomBar { x: root.width - 116px - self.width; y: root.height - 54px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y;
+    if !root.stacks && root.empty-title == "": ZoomBar { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 116px - self.width; y: root.height - 56px;
         amount: root.row-zoom + "%";
         less => { root.zoom-timeline(1 / 1.2, 0px); } more => { root.zoom-timeline(1.2, 0px); } reset => { root.zoom-timeline(0, 0px); } }
 
@@ -604,6 +620,10 @@ export component PhotosWindow inherits Window {
                 if root.v-hdr != "": Rectangle { height: 64px; border-radius: 10px; background: #ffd27a14; border-width: 1px; border-color: #ffd27a40;
                     Mono { x: 14px; y: 12px; text: root.v-hdr; color: #ffd27a; font-size: 11px; }
                     Text { x: 14px; y: 32px; width: 270px; wrap: word-wrap; text: "Shown toned for this screen. Edits keep the HDR."; font-size: 12px; color: T.dim; } }
+                if root.v-no-place != "" && root.v-coords == "": VerticalLayout { spacing: 5px;
+                    Text { text: "Where it was taken"; font-size: 13px; color: T.dim; }
+                    Text { text: "No location saved"; font-size: 15px; font-weight: 600; color: T.ink; }
+                    Text { text: root.v-no-place; font-size: 12px; color: T.dim; wrap: word-wrap; } }
                 if root.v-coords != "": VerticalLayout { spacing: 5px;
                     Text { text: "Where it was taken"; font-size: 13px; color: T.dim; }
                     if root.v-place != "": Text { text: root.v-place; font-size: 15px; font-weight: 600; color: T.ink; wrap: word-wrap; }
@@ -650,7 +670,7 @@ export component PhotosWindow inherits Window {
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
                 Act { glyph: "♡"; label: "Favourite"; width: 62px; enabled: false; } Act { glyph: "✎"; label: "Edit"; width: 62px; enabled: false; } Act { glyph: "⌫"; label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
-        ZoomBar { x: root.width - 380px - self.width; y: root.height - 160px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
         prev-ta := TouchArea { visible: root.zoom == 1; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
