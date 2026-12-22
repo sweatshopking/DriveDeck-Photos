@@ -168,3 +168,8 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   Not yet tried against a real release: there is none. josh's own copy (~/.local/bin) doesn't update itself: swap it for the AppImage at the release.
 - Item 14 done: copying on X11 (src/clipboard_x.rs; tools/x11-test.sh pastes into another program, 30 MB pictures too); the window on X11
   (DDP_X11=1 tools/shot.sh); a real GNOME 51 in a container (tools/gnome-shot.sh): opens, real glass, right click and copying with real clicks.
+- Item 15 done, on DriveDeck's branch `photos` (~/Projects/drivedeck-photos): nothing shows until Photos' first release that fits the computer is out
+  (DriveDeck asks GitHub itself, nothing to switch on). Then: "Also install DriveDeck Photos", ticked, with the first account; one notification, once
+  ever, to those who already use DriveDeck; App settings has Install / Open / Remove; panel, window, tray and right click on a synced picture open it.
+  Installed the way DriveDeck was (.deb/.rpm), else as an AppImage in ~/Applications that updates itself. In all 11 languages. Tested on the pretend
+  computer with a pretend release: ~/Projects/lodg-test-harness/phototest.sh. **DriveDeck's next version has to come out for people to see any of it.**
