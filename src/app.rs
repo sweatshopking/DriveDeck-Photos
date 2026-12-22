@@ -24,8 +24,10 @@ use crate::engine::save;
 use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
 use crate::layout::{self, Layout};
+use crate::library::people::Person;
 use crate::library::yours::{self, Album};
 use crate::library::{Item, Library};
+use crate::people::{self, News};
 
 slint::include_modules!();
 
@@ -75,6 +77,14 @@ struct State {
     filter: Option<(String, String)>,
     /// Not the folders inside that one.
     only_here: bool,
+    /// People is on; everyone found; whose photos are being looked at; the People page's tiles and
+    /// those in the opened photo, by the number of their group.
+    people_on: bool,
+    people: Vec<Person>,
+    person: Option<i64>,
+    faces: Vec<i64>,
+    faces_here: Vec<i64>,
+    hidden_too: bool,
     /// The album being looked at (0 = the favourites), all of them, and the favourites.
     album: Option<i64>,
     albums: Vec<Album>,
@@ -241,6 +251,12 @@ pub fn run() -> Result<(), slint::PlatformError> {
             view: 0,
             filter: None,
             only_here: false,
+            people_on: crate::settings::load().people,
+            people: Vec::new(),
+            person: None,
+            faces: Vec::new(),
+            faces_here: Vec::new(),
+            hidden_too: false,
             album: None,
             albums: Vec::new(),
             hearts: HashSet::new(),
@@ -423,7 +439,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             s.view = v;
             // (Moments, from inside an album: all of them)
-            if s.album.take().is_some() {
+            if s.album.take().is_some() | s.person.take().is_some() {
                 apply_filter(s);
             }
             if v == 2 {
@@ -444,6 +460,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             if s.view == 1 {
                 if let Some(a) = s.shelves.get(i as usize) {
                     s.album = a.prefix.parse().ok();
+                    s.person = None;
                     s.filter = None;
                     from_the_top(s, ui);
                 }
@@ -509,6 +526,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
             // (out of an album: back to the albums)
             if s.album.take().is_some() {
                 s.view = 1;
+            }
+            if s.person.take().is_some() {
+                s.view = 3;
             }
             s.filter = None;
             apply_filter(s);
@@ -740,6 +760,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     ui.on_folder_typed(|text| {
         with(|s, ui| match ui.get_ask() {
             4 => offer_albums(s, ui, &text),
+            6 => offer_people(s, ui, &text),
             _ => offer_folders(s, ui, &text),
         });
     });
@@ -832,6 +853,122 @@ pub fn run() -> Result<(), slint::PlatformError> {
                     |l| l.set_album_gone(id, true).map(|()| Change::AlbumGone(id)),
                 );
             }
+        });
+    });
+    let p = ui.global::<P>();
+    p.on_turn_on(|| {
+        with(|s, ui| {
+            s.people_on = true;
+            let mut st = crate::settings::load();
+            st.people = true;
+            crate::settings::save(&st);
+            ui.global::<P>().set_problem("".into());
+            find_people(s);
+            show(s, ui);
+        });
+    });
+    p.on_ask_off(|| {
+        with(|_, ui| {
+            ui.set_ask_title("Turn People off?".into());
+            ui.set_ask_text("Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone.".into());
+            ui.set_ask_error("".into());
+            ui.set_ask(7);
+        });
+    });
+    ui.on_people_off(|| {
+        with(people_off);
+    });
+    p.on_show_them(|on| {
+        with(|s, ui| {
+            s.hidden_too = on;
+            show(s, ui);
+        });
+    });
+    p.on_open(|i| {
+        with(|s, ui| {
+            if let Some(id) = s.faces.get(i as usize).copied() {
+                open_person(s, ui, id);
+            }
+        });
+    });
+    p.on_here_clicked(|i| {
+        with(|s, ui| {
+            let Some(id) = s.faces_here.get(i as usize).copied() else {
+                return;
+            };
+            if person_named(s, id) {
+                open_person(s, ui, id);
+            } else {
+                ask_who(s, ui, id);
+            }
+        });
+    });
+    p.on_name(|i| {
+        with(|s, ui| {
+            // (-1: the one whose photos are open)
+            let id = usize::try_from(i)
+                .ok()
+                .map_or(s.person, |i| s.faces.get(i).copied());
+            if let Some(id) = id {
+                ask_who(s, ui, id);
+            }
+        });
+    });
+    p.on_hide(|i| {
+        with(|s, ui| {
+            let Some(p) = s
+                .faces
+                .get(i as usize)
+                .and_then(|id| s.people.iter().find(|p| p.id == *id))
+            else {
+                return;
+            };
+            let (id, hide) = (p.id, !p.hidden);
+            mark_people(
+                s,
+                ui,
+                if hide {
+                    "Left out of People"
+                } else {
+                    "Shown in People again"
+                },
+                |l| l.hide_person(id, hide),
+            );
+        });
+    });
+    ui.on_do_person(|name| {
+        with(|s, ui| {
+            let name = name.trim().to_string();
+            if name.is_empty() {
+                return ui.set_ask_error("Type a name first.".into());
+            }
+            let Some(id) = s.asked_for.first().copied() else {
+                return;
+            };
+            ui.invoke_end_ask();
+            let mut now = id;
+            mark_people(s, ui, &format!("This is {name}"), |l| {
+                let (to, before) = l.name_person(id, &name)?;
+                now = to;
+                Ok(before)
+            });
+            // (their photos are open: still, under the new number)
+            if s.person == Some(id) {
+                s.person = Some(now);
+                apply_filter(s);
+                show(s, ui);
+            }
+        });
+    });
+    ui.on_not_them(|id| {
+        with(|s, ui| {
+            let Some(p) = s.person else { return };
+            let ids = about(s, ui, i64::from(id));
+            let who = person_name(s, p);
+            let text = format!("Not {who}: {} taken out", photos(ids.len()));
+            mark_people(s, ui, &text, |l| l.not_them(p, &ids));
+            s.selected.clear();
+            show(s, ui);
         });
     });
     ui.on_do_delete(|| {
@@ -1347,6 +1484,18 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         let to = slint::LogicalPosition::new(wheel, times);
         let (wheel, times) = (if drag { 0.0 } else { wheel }, times.max(1.0) as u64);
         let typed = click.trim().strip_prefix("type ").map(str::to_string);
+        // ("size 1200 800": the window that big)
+        if click.trim().starts_with("size ") {
+            let w = ui.as_weak();
+            let at = 5000 + 700 * n as u64;
+            slint::Timer::single_shot(Duration::from_millis(at), move || {
+                if let Some(ui) = w.upgrade() {
+                    let size = slint::LogicalSize::new(position.x, position.y);
+                    ui.window().set_size(size);
+                }
+            });
+            continue;
+        }
         // ("film": six pictures, 45 ms apart, of what the click after it does)
         if click.trim() == "film" {
             for k in 0..6u64 {
@@ -1504,6 +1653,8 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .is_some_and(|p| save::editable(p) && p.exists());
     ui.set_v_can_edit(!it.video && editable);
     ui.set_v_heart(s.hearts.contains(&it.id));
+    let id = it.id;
+    show_faces_here(s, ui, id);
     ui.set_v_edited(
         Library::open(&library_file())
             .ok()
@@ -1735,6 +1886,11 @@ fn load() {
             )
         })
         .unwrap_or_default();
+    let people = lib
+        .as_ref()
+        .ok()
+        .and_then(|l| l.people().ok())
+        .unwrap_or_default();
     let items = lib.and_then(|l| l.timeline()).unwrap_or_default();
     with(|s, ui| {
         s.hearts = hearts;
@@ -1743,6 +1899,7 @@ fn load() {
             .is_some_and(|a| a != 0 && !s.albums.iter().any(|x| x.id == a))
         {
             s.album = None;
+            s.person = None;
         }
         s.towns = towns;
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
@@ -1771,6 +1928,7 @@ fn load() {
             s.browse = (None, String::new());
         }
         s.texts.clear();
+        s.people = people;
         apply_filter(s);
         // (the photo being viewed is gone: back to the timeline)
         if s.viewing.is_none() && ui.get_viewing() {
@@ -1782,6 +1940,7 @@ fn load() {
         folders(s, ui);
         shelves(s);
         show(s, ui);
+        find_people(s);
     });
     name_places();
 }
@@ -1800,6 +1959,7 @@ fn folder_of(path: &str) -> &str {
 fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String, only_here: bool) {
     s.filter = Some((account, prefix));
     s.album = None;
+    s.person = None;
     s.only_here = only_here;
     from_the_top(s, ui);
 }
@@ -1838,6 +1998,14 @@ fn search_texts(s: &State) -> HashMap<i64, String> {
         .as_ref()
         .and_then(|l| l.spots().ok())
         .unwrap_or_default();
+    let mut names: HashMap<i64, String> = HashMap::new();
+    for p in s.people.iter().filter(|p| !p.name.is_empty()) {
+        for i in &p.items {
+            let n = names.entry(*i).or_default();
+            n.push('\n');
+            n.push_str(&p.name);
+        }
+    }
     s.all
         .iter()
         .map(|i| {
@@ -1845,7 +2013,8 @@ fn search_texts(s: &State) -> HashMap<i64, String> {
                 .get(&i.id)
                 .and_then(|&(lat, lon)| spots.get(&crate::places::spot(lat, lon)))
                 .map(|n| format!("{}\n{}", n.words, n.exact_words))
-                .unwrap_or_default();
+                .unwrap_or_default()
+                + names.get(&i.id).map_or("", String::as_str);
             let text = crate::search::text(
                 &i.path,
                 s.names.get(&i.account).map_or("", String::as_str),
@@ -1952,6 +2121,10 @@ fn apply_filter(s: &mut State) {
             .collect(),
     };
     let (kind, only) = (s.kind, s.only.clone());
+    if let Some(p) = s.person {
+        let of = s.people.iter().find(|x| x.id == p).map(|x| &x.items);
+        s.items.retain(|i| of.is_some_and(|o| o.contains(&i.id)));
+    }
     if let Some(a) = s.album {
         let of = match a {
             0 => Some(&s.hearts),
@@ -2131,6 +2304,9 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
     let mut wanted = Vec::new();
     if s.view == 4 {
         return show_bin(s, ui);
+    }
+    if s.view == 3 {
+        return show_people(s, ui);
     }
     let of = match s.view {
         0 => &s.groups,
@@ -2842,6 +3018,290 @@ fn shelves(s: &mut State) {
     s.shelves = all;
 }
 
+fn person_named(s: &State, id: i64) -> bool {
+    s.people.iter().any(|p| p.id == id && !p.name.is_empty())
+}
+
+fn person_name(s: &State, id: i64) -> String {
+    s.people
+        .iter()
+        .find(|p| p.id == id && !p.name.is_empty())
+        .map_or("this person".into(), |p| p.name.clone())
+}
+
+/// Looks for faces in what's new, when People is on. What comes of it is shown as it comes.
+fn find_people(s: &State) {
+    // (what's asked for by a test's settings is only ever looked at in its own library)
+    if !s.people_on {
+        return;
+    }
+    let places = s
+        .roots
+        .iter()
+        .map(|(a, r)| {
+            let skip = s.skip.get(a).cloned().unwrap_or_default();
+            (a.clone(), r.clone(), skip.into_iter().collect())
+        })
+        .collect();
+    people::start(library_file(), places, |news| {
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| people_news(s, ui, news));
+        });
+    });
+}
+
+fn people_news(s: &mut State, ui: &PhotosWindow, news: News) {
+    if !s.people_on {
+        return;
+    }
+    let p = ui.global::<P>();
+    p.set_fetched(match news {
+        News::Fetching(far) => far,
+        _ => -1.0,
+    });
+    let line = match news {
+        News::ToGo(1) => "LOOKING FOR FACES, 1 PHOTO TO GO".into(),
+        News::ToGo(n) => format!("LOOKING FOR FACES, {} PHOTOS TO GO", grouped(n)),
+        News::Waiting => "WAITING UNTIL THIS PC IS PLUGGED IN".into(),
+        News::Problem(why) => {
+            // (it couldn't start: it can be tried again)
+            if s.people.is_empty() {
+                s.people_on = false;
+            }
+            p.set_problem(why.into());
+            String::new()
+        }
+        News::Found => {
+            people_again(s, ui);
+            return;
+        }
+        News::Fetching(_) | News::Done => String::new(),
+    };
+    p.set_line(line.into());
+    p.set_on(s.people_on);
+}
+
+/// 12345 -> "12,345".
+fn grouped(n: usize) -> String {
+    let d = n.to_string();
+    let mut out = String::new();
+    for (i, c) in d.chars().enumerate() {
+        if i > 0 && (d.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// The groups changed: shows them as they are now.
+fn people_again(s: &mut State, ui: &PhotosWindow) {
+    if let Ok(p) = Library::open(&library_file()).and_then(|l| l.people()) {
+        s.people = p;
+    }
+    s.texts.clear();
+    if s.person
+        .is_some_and(|p| !s.people.iter().any(|x| x.id == p))
+    {
+        s.person = None;
+        s.view = 3;
+    }
+    if s.person.is_some() || !s.query.is_empty() {
+        apply_filter(s);
+        if s.viewing.is_none() && ui.get_viewing() {
+            ui.invoke_back();
+        }
+    }
+    if let Some(i) = s.viewing {
+        let id = s.items[i].id;
+        show_faces_here(s, ui, id);
+    }
+    show(s, ui);
+}
+
+/// How many photos someone without a name has to be in to be on the page: one that's in the
+/// background of a photo or two isn't who you're looking for.
+const OFTEN: usize = 3;
+
+/// A face as the page shows it, asked for if it isn't there yet.
+fn face_of(s: &mut State, id: i64, wanted: &mut Vec<(i64, PathBuf)>) -> Option<Folder> {
+    let p = s.people.iter().find(|p| p.id == id)?;
+    let key = people::face_key(p.face.0, p.face.2);
+    let n = p.items.len();
+    let out = Folder {
+        name: p.name.as_str().into(),
+        count: if n == 1 {
+            "1 PHOTO".into()
+        } else {
+            format!("{} PHOTOS", grouped(n)).into()
+        },
+        a: s.images.get(&key).cloned().unwrap_or_default(),
+        here: p.hidden,
+        ..Folder::default()
+    };
+    if !s.images.contains_key(&key)
+        && !s.asked.contains(&key)
+        && let Some(i) = s.all.iter().find(|i| i.id == p.face.1)
+        && let Some(root) = s.roots.get(&i.account)
+    {
+        wanted.push((key, root.join(&i.path)));
+        s.asked.insert(key);
+    }
+    Some(out)
+}
+
+fn ask_for(s: &State, wanted: Vec<(i64, PathBuf)>) {
+    let (q, cv) = &*s.queue;
+    q.lock().unwrap().extend(wanted.into_iter().rev());
+    cv.notify_all();
+}
+
+/// The People page: those with a name first, then the others, each by how often they're seen.
+fn show_people(s: &mut State, ui: &PhotosWindow) {
+    let seen = |p: &&Person| !p.name.is_empty() || p.items.len() >= OFTEN;
+    let mut who: Vec<&Person> = s.people.iter().filter(seen).collect();
+    let hidden = who.iter().filter(|p| p.hidden).count();
+    who.retain(|p| s.hidden_too || !p.hidden);
+    who.sort_by_key(|p| (p.hidden, p.name.is_empty()));
+    let ids: Vec<i64> = who.into_iter().map(|p| p.id).collect();
+    let mut wanted = Vec::new();
+    let list: Vec<Folder> = ids
+        .iter()
+        .filter_map(|id| face_of(s, *id, &mut wanted))
+        .collect();
+    s.faces = ids;
+    let p = ui.global::<P>();
+    p.set_on(s.people_on);
+    p.set_hidden(hidden as i32);
+    p.set_show_hidden(s.hidden_too);
+    ui.set_folders(ModelRc::new(VecModel::from(list)));
+    ask_for(s, wanted);
+}
+
+/// Who is in the opened photo, in its details.
+fn show_faces_here(s: &mut State, ui: &PhotosWindow, item: i64) {
+    let ids: Vec<i64> = s
+        .people
+        .iter()
+        .filter(|p| !p.hidden && p.items.contains(&item))
+        .map(|p| p.id)
+        .take(12)
+        .collect();
+    let mut wanted = Vec::new();
+    let list: Vec<Folder> = ids
+        .iter()
+        .filter_map(|id| face_of(s, *id, &mut wanted))
+        .collect();
+    s.faces_here = ids;
+    ui.global::<P>()
+        .set_here(ModelRc::new(VecModel::from(list)));
+    ask_for(s, wanted);
+}
+
+fn open_person(s: &mut State, ui: &PhotosWindow, id: i64) {
+    s.person = Some(id);
+    s.album = None;
+    s.filter = None;
+    from_the_top(s, ui);
+}
+
+/// "Who is this?", with the names there are.
+fn ask_who(s: &mut State, ui: &PhotosWindow, id: i64) {
+    s.asked_for = vec![id];
+    let named = person_named(s, id);
+    ui.set_ask_title(
+        if named {
+            "Another name"
+        } else {
+            "Who is this?"
+        }
+        .into(),
+    );
+    ui.set_ask_text(
+        "If it's someone with a name already, pick them: their photos go together.".into(),
+    );
+    ui.set_ask_error("".into());
+    let name = if named {
+        person_name(s, id)
+    } else {
+        String::new()
+    };
+    ui.set_ask_name(name.into());
+    offer_people(s, ui, "");
+    ui.set_ask(6);
+}
+
+fn offer_people(s: &State, ui: &PhotosWindow, typed: &str) {
+    let t = typed.trim().to_lowercase();
+    let this = s.asked_for.first();
+    let mut names: Vec<slint::SharedString> = s
+        .people
+        .iter()
+        .filter(|p| !p.name.is_empty() && Some(&p.id) != this)
+        .filter(|p| p.name.to_lowercase().contains(&t))
+        .map(|p| p.name.as_str().into())
+        .collect();
+    names.sort();
+    ui.set_ask_new("".into());
+    ui.set_ask_folders(ModelRc::new(VecModel::from(names)));
+}
+
+/// Changes who is who, with a way back.
+fn mark_people(
+    s: &mut State,
+    ui: &PhotosWindow,
+    say: &str,
+    make: impl FnOnce(&Library) -> rusqlite::Result<crate::library::people::Before>,
+) {
+    match Library::open(&library_file()).and_then(|l| make(&l)) {
+        Ok(before) => {
+            s.done.push(Change::People(before));
+            ui.set_note(say.into());
+            ui.set_note_undo(true);
+        }
+        Err(e) => {
+            ui.set_note(format!("That didn't work: {e}").into());
+            ui.set_note_undo(false);
+        }
+    }
+    people_again(s, ui);
+}
+
+/// Turns People off and forgets everything about faces.
+fn people_off(s: &mut State, ui: &PhotosWindow) {
+    ui.invoke_end_ask();
+    s.people_on = false;
+    s.people.clear();
+    s.done.retain(|c| !matches!(c, Change::People(_)));
+    if s.person.take().is_some() {
+        apply_filter(s);
+    }
+    s.images.retain(|id, _| *id >= people::FACES);
+    s.small.retain(|id, _| *id >= people::FACES);
+    s.asked.retain(|id| *id >= people::FACES);
+    s.texts.clear();
+    let mut st = crate::settings::load();
+    st.people = false;
+    crate::settings::save(&st);
+    ui.global::<P>().set_line("".into());
+    ui.global::<P>()
+        .set_here(ModelRc::new(VecModel::from(Vec::new())));
+    show(s, ui);
+    std::thread::spawn(|| {
+        let done = people::forget(&library_file());
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|_, ui| {
+                let text = match done {
+                    Ok(()) => "People is off. Every face and name is forgotten".to_string(),
+                    Err(e) => format!("Some of it couldn't be removed: {e}"),
+                };
+                ui.set_note(text.into());
+                ui.set_note_undo(false);
+            });
+        });
+    });
+}
+
 /// Changes favourites or albums (at once: it's only a note in a small file), with a way back.
 fn mark(
     s: &mut State,
@@ -3254,7 +3714,11 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     if slint::Model::iter(&ui.get_filter_rows()).ne(rows.iter().cloned()) {
         ui.set_filter_rows(ModelRc::new(VecModel::from(rows)));
     }
-    let album = s.album.map(|a| album_name(s, a));
+    let album = s
+        .album
+        .map(|a| album_name(s, a))
+        .or(s.person.map(|p| person_name(s, p)));
+    ui.global::<P>().set_inside(s.person.is_some());
     ui.set_in_album(s.album.map_or(-1, |a| a as i32));
     ui.set_filter_name(album.map(|n| n.to_uppercase().into()).unwrap_or_else(|| {
         s.filter
@@ -3426,6 +3890,11 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             "No favourites yet",
             "Press F on a photo you love, or click its heart. They're kept together here.",
         )
+    } else if s.items.is_empty() && s.person.is_some() {
+        (
+            "No photos here",
+            "The photos of this person aren't in the accounts and folders shown now.",
+        )
     } else if s.items.is_empty() && s.album.is_some() {
         (
             "This album is empty",
@@ -3472,6 +3941,12 @@ fn evict(s: &mut State, view_h: f32) {
         // (the stacks' pictures too, or they'd be made again and again)
         .chain(stacks.flat_map(|f| f.samples.iter().copied()))
         .chain(s.bin.iter().map(|b| b.id))
+        .chain(
+            s.people
+                .iter()
+                .filter(|p| s.faces.contains(&p.id) || s.faces_here.contains(&p.id))
+                .map(|p| people::face_key(p.face.0, p.face.2)),
+        )
         .collect();
     s.images.retain(|id, _| keep.contains(id));
     s.small.retain(|id, _| keep.contains(id));
@@ -3867,9 +4342,13 @@ fn start_workers(queue: &Queue) {
                         q = cv.wait(q).unwrap();
                     }
                 };
-                let img = thumbs::large(&th, &path)
-                    .and_then(|p| image::open(p).ok())
-                    .map(|i| i.to_rgba8());
+                let img = if id < people::FACES {
+                    people::cover(id, &path)
+                } else {
+                    thumbs::large(&th, &path)
+                        .and_then(|p| image::open(p).ok())
+                        .map(|i| i.to_rgba8())
+                };
                 let Some(img) = img else { continue };
                 let small = imageops::thumbnail(&img, SMALL, SMALL);
                 let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(

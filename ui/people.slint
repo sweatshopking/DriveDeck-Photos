@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// People: everyone found in the photos, each a round picture. Off until it's turned on.
+
+import { T, Mono, Icon, Folder, PushButton, Link } from "parts.slint";
+
+export global P {
+    in property <bool> on;
+    in property <string> line;             // how it's going, in a few words
+    in property <float> fetched: -1;       // 0 to 1 while the files it needs come in
+    in property <string> problem;
+    in property <int> hidden;              // how many are left out
+    in-out property <bool> show-hidden;
+    in property <bool> inside;             // the timeline is one person's
+    in property <[Folder]> here;           // who is in the opened photo
+    callback turn-on(); callback ask-off(); callback show-them(bool);
+    callback open(int); callback name(int); callback hide(int); callback here-clicked(int);
+}
+
+// a face in a circle, and whose it is
+export component FaceTile inherits Rectangle {
+    in property <Folder> who; in property <length> size: 132px; in property <bool> small;
+    callback clicked; callback menu(length, length); callback scrolled(length) -> bool;
+    accessible-role: button; accessible-label: root.who.name == "" ? "Someone without a name" : root.who.name;
+    accessible-action-default => { root.clicked(); }
+    Rectangle { x: (root.width - self.width) / 2; y: 4px; width: root.size; height: root.size; border-radius: root.size / 2; clip: true; background: T.tile;
+        Image { width: 100%; height: 100%; source: root.who.a; image-fit: cover; opacity: root.who.here ? 0.45 : 1; } }
+    Rectangle { x: (root.width - self.width) / 2; y: 4px; width: root.size; height: root.size; border-radius: root.size / 2; border-width: ta.has-hover ? 2px : 1px; border-color: ta.has-hover ? T.accent : #ffffff1f; }
+    Text { y: root.size + (root.small ? 9px : 16px); width: 100%; horizontal-alignment: center; overflow: elide; text: root.who.name == "" ? "Who's this?" : root.who.name;
+        font-size: root.small ? 12px : 15px; font-weight: root.who.name == "" ? 400 : 600; color: root.who.name == "" ? (ta.has-hover ? T.accent : T.dim) : T.ink; }
+    if !root.small: Mono { y: root.size + 38px; width: 100%; horizontal-alignment: center; text: root.who.count; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); }
+        scroll-event(e) => { return root.scrolled(e.delta-y) ? accept : reject; }
+        pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.right { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
+}
+
+// what it is, before it's on; and while the files come in
+export component PeopleStart inherits VerticalLayout {
+    alignment: start; spacing: 14px;
+    HorizontalLayout { alignment: center; Icon { width: 56px; height: 56px; source: @image-url("icons/people.svg"); tone: T.accent; } }
+    Text { text: "Find the people in your photos"; font-size: 28px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
+    Text { text: "Photos can put pictures of the same person together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."; font-size: 15px; color: T.dim; wrap: word-wrap; horizontal-alignment: center; }
+    if P.fetched < 0: HorizontalLayout { alignment: center; padding-top: 8px; PushButton { text: P.problem == "" ? "Turn on" : "Try again"; main: true; clicked => { P.turn-on(); } } }
+    if P.fetched >= 0: HorizontalLayout { alignment: center; padding-top: 22px;
+        Rectangle { width: 260px; height: 4px; border-radius: 2px; background: #ffffff1f;
+            Rectangle { x: 0; width: parent.width * P.fetched; height: 4px; border-radius: 2px; background: T.accent; animate width { duration: 200ms; } } } }
+    Text { text: P.problem != "" ? P.problem : P.fetched >= 0 ? "Getting what it needs…" : "It fetches 39 MB once, from the makers of OpenCV."; font-size: 12px; color: P.problem != "" ? T.danger : T.faint; wrap: word-wrap; horizontal-alignment: center; }
+}

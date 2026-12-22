@@ -7,7 +7,8 @@ import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, A
 import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V }
+import { P, FaceTile, PeopleStart } from "people.slint";
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P }
 
 export component PhotosWindow inherits Window {
     // Options: what Photos shows, and how
@@ -130,7 +131,7 @@ export component PhotosWindow inherits Window {
     // Moments: 0 every photo, 1 a stack for each month, 2 for each year
     in property <int> scale: 0; callback scale-clicked(int);
     property <bool> stacks: root.view != 0 || root.scale != 0;
-    public function stacks-to(i: int) { stack-flick.content-y = -min(floor(i / stack-flick.cols) * 280px, max(0px, stack-flick.content-height - stack-flick.height)); }
+    public function stacks-to(i: int) { stack-flick.content-y = -min(floor(i / stack-flick.cols) * stack-flick.each-h, max(0px, stack-flick.content-height - stack-flick.height)); }
     // the filter: 0 everything, 1 photos, 2 videos; and one account (-1 all)
     in property <int> only-kind; in property <string> only-name;
     callback filter-kind(int); callback filter-source(int); callback filter-off();
@@ -200,7 +201,7 @@ export component PhotosWindow inherits Window {
     in property <string> v-exact;
     in property <bool> v-exact-busy;
     in property <bool> exact-on;
-    callback toggle-exact();
+    callback toggle-exact(); callback people-off(); callback do-person(string); callback not-them(int);
     in property <string> v-file;           // its folder
     in property <string> v-file-name;
     in property <[image]> strip;
@@ -314,11 +315,17 @@ export component PhotosWindow inherits Window {
     stack-flick := Flickable {
         visible: root.stacks; opacity: root.page-in ? 1 : 0; animate opacity { duration: root.page-in ? 170ms : 0ms; easing: ease-out; }
         x: root.grid-x; y: root.grid-top + 20px; width: root.width - root.grid-x; height: root.height - root.grid-top - 20px;
-        out property <int> cols: max(1, floor((self.width - 20px) / 296px));
-        content-height: (floor((root.folders.length + self.cols - 1) / self.cols)) * 280px + 60px;
+        out property <length> each-w: root.view == 3 ? 176px : 296px; out property <length> each-h: root.view == 3 ? 212px : 280px;
+        out property <int> cols: max(1, floor((self.width - 20px) / self.each-w));
+        content-height: (floor((root.folders.length + self.cols - 1) / self.cols)) * self.each-h + 60px;
         TouchArea { x: 0; y: 0; width: stack-flick.width; height: max(stack-flick.content-height, stack-flick.height);
             scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; } }
-        for f[i] in root.stacks ? root.folders : []: Rectangle {
+        for f[i] in root.view == 3 && P.on ? root.folders : []: FaceTile {
+            x: mod(i, stack-flick.cols) * 176px; y: floor(i / stack-flick.cols) * 212px; width: 160px; height: 200px; who: f;
+            clicked => { P.open(i); }
+            scrolled(d) => { return root.wheel(d); }
+            menu(x, y) => { root.menu-folder = i; root.menu-folder-here = f.here; root.show-menu(3, x, y); } }
+        for f[i] in root.stacks && root.view != 3 ? root.folders : []: Rectangle {
             x: mod(i, stack-flick.cols) * 296px; y: floor(i / stack-flick.cols) * 280px; width: 272px; height: 256px;
             if f.n >= 3: Rectangle { x: 20px; y: 0; width: 232px; height: 168px; border-radius: 4px; clip: true; opacity: 0.45; background: T.tile;
                 Image { width: parent.width; height: parent.height; source: f.c; image-fit: cover; } }
@@ -343,19 +350,25 @@ export component PhotosWindow inherits Window {
                 } }
         }
     }
+    // (over the page: it takes the clicks)
+    if root.view == 3 && !P.on: PeopleStart { x: (root.width - self.width) / 2; y: root.height * 0.26; width: min(620px, root.width - 80px); }
     if root.view == 2 && root.folders.length == 0 && root.empty-title == "": Text {
         x: 0; y: root.grid-top + 120px; width: root.width; horizontal-alignment: center;
         text: "No folders with photos here."; font-size: 15px; color: T.dim; }
 
     // heading: the month, big; how many, in mono
     if root.ground != 0: Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
-    month-t := Text { x: 40px; y: 28px; text: root.view == 2 ? "Folders" : root.view == 1 ? "Albums" : root.view == 4 ? "Recycle bin" : root.month; font-size: 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
-    if root.view == 0: Text { x: month-t.x + month-t.width + 18px; y: 28px; text: root.year; font-size: 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
+    // (the top bar in a smaller window: smaller words first, then no year, then no Years and Months)
+    property <bool> tight: root.width < 1420px; property <bool> tighter: root.width < 1190px; property <bool> tightest: root.width < 1150px;
+    property <length> tabs-x: month-t.x + month-t.width + (root.view != 0 || root.tighter ? 40px : root.tight ? 90px : 136px);
+    property <length> search-w: max(130px, min(380px, root.width - 184px - 16px - (root.view == 0 && !root.tightest ? 262px : 200px) - 30px - root.tabs-x - tabs.preferred-width));
+    month-t := Text { x: 40px; y: root.tight ? 35px : 28px; text: root.view == 2 ? "Folders" : root.view == 1 ? "Albums" : root.view == 3 ? "People" : root.view == 4 ? "Recycle bin" : root.month; font-size: root.tight ? 29px : 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
+    if root.view == 0 && !root.tighter: Text { x: month-t.x + month-t.width + (root.tight ? 12px : 18px); y: root.tight ? 35px : 28px; text: root.year; font-size: root.tight ? 29px : 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
     if root.view == 0: HorizontalLayout { x: 42px; y: 78px; height: 20px; spacing: 14px; alignment: start;
         Mono { text: root.subtitle; vertical-alignment: center; }
         // a folder's own timeline: say which, and the way back to everything
         if root.filter-name != "": Rectangle { height: 20px; width: chip-t.preferred-width + 34px; border-radius: 10px; background: chip-ta.has-hover ? #7ee0c333 : #7ee0c31f;
-            chip-t := Mono { x: 10px; text: (root.in-album == 0 ? "♥ " : "IN ") + root.filter-name; color: T.accent; vertical-alignment: center; height: parent.height; }
+            chip-t := Mono { x: 10px; text: (root.in-album == 0 ? "♥ " : P.inside ? "" : "IN ") + root.filter-name; color: T.accent; vertical-alignment: center; height: parent.height; }
             Text { x: parent.width - 18px; text: "✕"; font-size: 10px; color: T.accent; vertical-alignment: center; height: parent.height; }
             chip-ta := TouchArea { mouse-cursor: pointer; clicked => { root.clear-filter(); } } }
     }
@@ -363,15 +376,22 @@ export component PhotosWindow inherits Window {
         Text { text: "Deleted from your folders on this PC" + (root.bin-more > 0 ? ". The latest " + root.folders.length + ", " + root.bin-more + " more in the PC's trash" : ""); font-size: 13px; color: T.dim; vertical-alignment: center; }
         for l[i] in root.bin-accounts: Link { text: root.bin-accounts.length > 1 ? l + " on the web" : "OneDrive's bin on the web"; clicked => { root.bin-link(i); } }
         Link { text: "This PC's trash"; clicked => { root.bin-link(-1); } } }
-    if root.view == 4 && root.folders.length > 1: Rectangle { x: root.width - 184px - 380px - 24px - self.width; y: 30px; width: all-t.preferred-width + 36px; height: 46px; border-radius: 12px; background: all-ta.has-hover ? #7ee0c333 : #7ee0c31f;
+    if root.view == 4 && root.folders.length > 1: Rectangle { x: root.width - 184px - root.search-w - 24px - self.width; y: 30px; width: all-t.preferred-width + 36px; height: 46px; border-radius: 12px; background: all-ta.has-hover ? #7ee0c333 : #7ee0c31f;
         accessible-role: button; accessible-label: all-t.text; accessible-action-default => { root.put-back(-1); }
         all-t := Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: "Put all " + root.folders.length + " back"; font-size: 14px; color: T.accent; }
         all-ta := TouchArea { mouse-cursor: pointer; clicked => { root.put-back(-1); } } }
     if root.view == 4 && root.folders.length == 0: VerticalLayout { x: 0; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
         Text { text: "Nothing here"; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: "Photos and videos you delete wait here until your PC empties its trash. You can put them back."; font-size: 14px; color: T.dim; horizontal-alignment: center; } }
+    if root.view == 3 && P.on: HorizontalLayout { x: 42px; y: 76px; height: 24px; spacing: 18px; alignment: start;
+        VerticalLayout { alignment: center; Mono { text: P.line != "" ? P.line : root.folders.length == 1 ? "1 PERSON" : root.folders.length + " PEOPLE"; } }
+        if P.hidden > 0: Link { text: P.show-hidden ? "Don't show the " + P.hidden + " left out" : "Show the " + P.hidden + " left out"; clicked => { P.show-them(!P.show-hidden); } }
+        Link { text: "Turn off"; clicked => { P.ask-off(); } } }
+    if root.view == 3 && P.on && root.folders.length == 0: VerticalLayout { x: 0; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
+        Text { text: P.problem != "" ? "Something went wrong" : P.fetched >= 0 ? "Getting ready" : P.line != "" ? "Looking through your photos" : "Nobody yet"; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
+        Text { text: P.problem != "" ? P.problem : P.fetched >= 0 ? "Getting the files it needs, " + round(P.fetched * 100) + "%." : "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."; font-size: 14px; color: T.dim; horizontal-alignment: center; } }
     if root.view == 1: Mono { x: 42px; y: 80px; text: root.folders.length <= 1 ? "PHOTOS YOU KEEP TOGETHER" : (root.folders.length - 1) + (root.folders.length == 2 ? " ALBUM" : " ALBUMS"); }
-    if root.view == 1: Rectangle { x: root.width - 184px - 380px - 24px - self.width; y: 30px; width: 144px; height: 46px; border-radius: 12px; background: na-ta.has-hover ? #7ee0c333 : #7ee0c31f;
+    if root.view == 1: Rectangle { x: root.width - 184px - root.search-w - 24px - self.width; y: 30px; width: 144px; height: 46px; border-radius: 12px; background: na-ta.has-hover ? #7ee0c333 : #7ee0c31f;
         accessible-role: button; accessible-label: "New album"; accessible-action-default => { root.ask-album-name(-1); }
         HorizontalLayout { alignment: center; spacing: 8px;
             VerticalLayout { alignment: center; Icon { source: @image-url("icons/album-add.svg"); tone: T.accent; } }
@@ -385,17 +405,18 @@ export component PhotosWindow inherits Window {
         Mono { text: "·   " + root.folder-info; }
     }
     if root.view == 2 && root.crumbs.length > 1: Rectangle {
-        x: root.width - 184px - 380px - 24px - self.width; y: 30px; width: 190px; height: 46px; border-radius: 12px;
+        x: root.width - 184px - root.search-w - 24px - self.width; y: 30px; width: 190px; height: 46px; border-radius: 12px;
         background: tl-ta.has-hover ? #7ee0c333 : #7ee0c31f;
         Text { width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; text: "View as a timeline"; font-size: 14px; color: T.accent; }
         tl-ta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-timeline(); } } }
 
-    HorizontalLayout { x: max(month-t.x + month-t.width + 160px, (root.width - self.width) / 2); y: 40px; spacing: 26px;
-        // (3 People: shown once it does something)
-        TextTab { label: "Moments"; current: root.view == 0 && root.in-album < 0; clicked => { root.page-anew(); root.tab-clicked(0); } }
+    // (in the middle where there is room)
+    tabs := HorizontalLayout { x: max(root.tabs-x, min((root.width - self.width) / 2, root.width - 184px - root.search-w - 16px - 262px - 30px - self.width)); y: 40px; spacing: root.tight ? 15px : 26px;
+        TextTab { label: "Moments"; current: root.view == 0 && root.in-album < 0 && !P.inside; clicked => { root.page-anew(); root.tab-clicked(0); } }
         TextTab { label: "Albums"; current: root.view == 1 || (root.view == 0 && root.in-album >= 0); clicked => { root.page-anew(); root.tab-clicked(1); } }
+        TextTab { label: "People"; current: root.view == 3 || (root.view == 0 && P.inside); clicked => { root.page-anew(); root.tab-clicked(3); } }
         TextTab { label: "Folders"; current: root.view == 2; clicked => { root.page-anew(); root.tab-clicked(2); } }
-        TextTab { label: "Recycle bin"; current: root.view == 4; clicked => { root.page-anew(); root.tab-clicked(4); } } }
+        TextTab { label: root.tight ? "Bin" : "Recycle bin"; current: root.view == 4; clicked => { root.page-anew(); root.tab-clicked(4); } } }
     // the background switch: glass, glow or dark
     Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
         background: op-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: #ffffff1a;
@@ -409,7 +430,7 @@ export component PhotosWindow inherits Window {
         Text { y: 5px; width: parent.width; horizontal-alignment: center; text: "◐"; font-size: 18px; color: root.ground != 2 ? T.accent : T.dim; }
         Text { y: 28px; width: parent.width; horizontal-alignment: center; text: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; font-size: 10px; color: T.dim; }
         gb-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-glass(); } } }
-    Flat { x: root.width - 184px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; background: search-in.has-focus ? #ffffff1a : #ffffff0f; border-color: search-in.has-focus ? T.accent : #ffffff1a; animate border-color, background { duration: 120ms; }
+    Flat { x: root.width - 184px - self.width; y: 30px; width: root.search-w; height: 46px; background: search-in.has-focus ? #ffffff1a : #ffffff0f; border-color: search-in.has-focus ? T.accent : #ffffff1a; animate border-color, background { duration: 120ms; }
         Text { x: 16px; y: 12px; text: "⌕"; font-size: 18px; color: T.dim; }
         if search-in.text == "": Text { x: 42px; y: 14px; text: "Search places, names, dates…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
         FocusScope {
@@ -429,7 +450,7 @@ export component PhotosWindow inherits Window {
                 accepted => { keys.focus(); }
             }
         }
-        if search-in.text == "": Mono { x: parent.width - 54px; y: 16px; text: "Ctrl K"; color: T.faint; }
+        if search-in.text == "" && root.search-w > 230px: Mono { x: parent.width - 54px; y: 16px; text: "Ctrl K"; color: T.faint; }
         if search-in.text != "": Rectangle { x: parent.width - 40px; y: 8px; width: 30px; height: 30px; border-radius: 15px; background: clear-ta.has-hover ? #ffffff1f : transparent;
             accessible-role: button; accessible-label: "Clear search"; accessible-action-default => { root.end-search(); }
             Text { width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; text: "✕"; font-size: 13px; color: clear-ta.has-hover ? T.ink : T.dim; }
@@ -455,8 +476,8 @@ export component PhotosWindow inherits Window {
     // how much at once, and the filter
     // (at the top beside the search box; at the bottom where the window is too narrow for that)
     scale-bar := Rectangle {
-        property <length> beside: root.width - 184px - min(380px, root.width * 0.24) - 16px - self.width;
-        property <bool> up: self.beside >= 560px;
+        property <length> beside: root.width - 184px - root.search-w - 16px - self.width;
+        property <bool> up: !root.tightest;
         visible: root.view == 0 && (self.up || root.selected == 0);
         x: self.up ? self.beside : 40px; y: self.up ? 30px : root.height - 56px;
         width: sc-l.preferred-width; height: self.up ? 46px : 38px;
@@ -488,6 +509,7 @@ export component PhotosWindow inherits Window {
             Act { icon: @image-url("icons/heart.svg"); label: "Favourite"; clicked => { root.heart(-1); } }
             Act { icon: @image-url("icons/album-add.svg"); label: "Album"; clicked => { root.ask-album(-1); } }
             if root.in-album > 0: Act { icon: @image-url("icons/album.svg"); label: "Take out"; clicked => { root.out-of-album(-1); } }
+            if P.inside: Act { icon: @image-url("icons/people.svg"); label: "Not them"; clicked => { root.not-them(-1); } }
             Act { icon: @image-url("icons/folder-go.svg"); label: "Move to…"; clicked => { root.ask-move(-1); } }
             Act { icon: @image-url("icons/copy.svg"); label: "Copy"; clicked => { root.copy-photo(-1); } }
             Act { icon: @image-url("icons/close.svg"); label: "Clear"; clicked => { root.clear-selection(); } } }
@@ -618,6 +640,10 @@ export component PhotosWindow inherits Window {
                     if hide-ta.has-hover && !root.maps: Rectangle { y: parent.height - 34px; height: 34px; background: #0b0c0ee6;
                         Text { x: 8px; width: parent.width - 16px; height: 100%; text: "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."; font-size: 10px; color: T.ink; wrap: word-wrap; vertical-alignment: center; } }
                     if !hide-ta.has-hover && root.v-has-map: Mono { x: parent.width - self.width - 6px; y: parent.height - 14px; text: "© OpenStreetMap"; font-size: 8px; color: T.dim; } }
+                if P.here.length > 0: Text { text: P.here.length == 1 ? "Who's in it" : "Who's in it (" + P.here.length + ")"; font-size: 13px; color: T.dim; }
+                if P.here.length > 0: Rectangle { height: (floor((P.here.length + 3) / 4)) * 94px;
+                    for f[i] in P.here: FaceTile { x: mod(i, 4) * 74px; y: floor(i / 4) * 94px; width: 74px; height: 90px; size: 56px; small: true; who: f;
+                        clicked => { P.here-clicked(i); } scrolled(d) => { return false; } menu(x, y) => { P.here-clicked(i); } } }
                 Text { text: "File"; font-size: 13px; color: T.dim; }
                 VerticalLayout { spacing: 5px;
                     Text { text: root.v-file-name; font-size: 14px; font-weight: 600; color: T.ink; wrap: char-wrap; }
@@ -703,12 +729,12 @@ export component PhotosWindow inherits Window {
             landed => { root.flying = false; } } }
 
     // ---------------- questions ----------------
-    function choose(name: string) { if root.ask == 4 { root.do-album(name); } else { root.do-move(name); } }
+    function choose(name: string) { if root.ask == 6 { root.do-person(name); } else if root.ask == 4 { root.do-album(name); } else { root.do-move(name); } }
     if root.ask != 0: Arrive { from-y: 0px; time: 130ms; width: root.width; height: root.height; background: #000000a6;
         // (nothing under it takes clicks or the wheel; a click beside it closes it)
         TouchArea { clicked => { root.end-ask(); } scroll-event(e) => { return accept; } }
         ask-keys := FocusScope { width: 0px; height: 0px;
-            init => { if root.ask == 1 { self.focus(); } }
+            init => { if root.ask == 1 || root.ask == 7 { self.focus(); } }
             key-pressed(e) => {
                 if e.text == Key.Escape { root.end-ask(); return accept; }
                 if e.text == Key.Return && root.ask == 1 { root.do-delete(); return accept; }
@@ -720,17 +746,17 @@ export component PhotosWindow inherits Window {
             ask-l := VerticalLayout { padding: 26px; spacing: 14px;
                 Text { text: root.ask-title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
                 if root.ask-text != "": Text { text: root.ask-text; font-size: 14px; color: T.dim; wrap: word-wrap; }
-                if root.ask >= 2: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
+                if root.ask >= 2 && root.ask != 7: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
                     FocusScope { x: 14px; width: parent.width - 28px;
                         key-pressed(e) => { if e.text == Key.Escape { root.end-ask(); return accept; } return reject; }
                         ask-in := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
                             text <=> root.ask-name;
-                            accessible-label: root.ask == 2 || root.ask == 5 ? "Name" : root.ask == 4 ? "Find or make an album" : "Find or make a folder";
+                            accessible-label: root.ask == 2 || root.ask == 5 || root.ask == 6 ? "Name" : root.ask == 4 ? "Find or make an album" : "Find or make a folder";
                             init => { self.focus(); self.select-all(); }
-                            edited => { if root.ask == 3 || root.ask == 4 { root.folder-typed(self.text); } }
-                            accepted => { if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 4 { if root.ask-new != "" { root.do-album(root.ask-new); } else if root.ask-folders.length > 0 { root.do-album(root.ask-folders[0]); } } } } }
-                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 5 ? "Its name" : root.ask == 4 ? "Find an album, or type a new one" : "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
-                if root.ask == 3 || root.ask == 4: Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
+                            edited => { if root.ask == 3 || root.ask == 4 || root.ask == 6 { root.folder-typed(self.text); } }
+                            accepted => { if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 6 { root.do-person(self.text); } if root.ask == 4 { if root.ask-new != "" { root.do-album(root.ask-new); } else if root.ask-folders.length > 0 { root.do-album(root.ask-folders[0]); } } } } }
+                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 6 ? "Their name" : root.ask == 5 ? "Its name" : root.ask == 4 ? "Find an album, or type a new one" : "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
+                if root.ask == 3 || root.ask == 4 || (root.ask == 6 && root.ask-folders.length > 0): Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
                     folder-l := VerticalLayout { alignment: start;
                         if root.ask-new != "": Rectangle { height: 38px; border-radius: 8px; background: new-ta.has-hover ? #ffffff1a : transparent;
                             accessible-role: button; accessible-label: "Make " + root.ask-new; accessible-action-default => { root.choose(root.ask-new); }
@@ -744,6 +770,8 @@ export component PhotosWindow inherits Window {
                 HorizontalLayout { alignment: end; spacing: 10px;
                     PushButton { text: "Cancel"; clicked => { root.end-ask(); } }
                     if root.ask == 1: PushButton { text: root.busy ? "Deleting…" : "Delete"; danger: true; enabled: !root.busy; clicked => { root.do-delete(); } }
+                    if root.ask == 7: PushButton { text: "Turn off"; danger: true; clicked => { root.people-off(); } }
+                    if root.ask == 6: PushButton { text: "Done"; main: true; clicked => { root.do-person(root.ask-name); } }
                     if root.ask == 5: PushButton { text: "Done"; main: true; clicked => { root.do-album-name(root.ask-name); } }
                     if root.ask == 2: PushButton { text: "Rename"; main: true; clicked => { root.do-rename(root.ask-name); } } } }
         }
@@ -775,6 +803,7 @@ export component PhotosWindow inherits Window {
             { id: 12, icon: @image-url("icons/heart.svg"), text: "Favourite", keys: "F" },
             { id: 13, icon: @image-url("icons/album-add.svg"), text: "Add to an album…", keys: "A" },
             { id: 14, icon: @image-url("icons/album.svg"), text: "Take out of this album", away: root.in-album <= 0 },
+            { id: 15, icon: @image-url("icons/people.svg"), text: "This isn't them", away: !P.inside },
             { line: true },
             { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
             { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
@@ -801,6 +830,7 @@ export component PhotosWindow inherits Window {
             { id: 12, icon: @image-url("icons/heart.svg"), text: "Favourite", keys: "F" },
             { id: 13, icon: @image-url("icons/album-add.svg"), text: "Add to an album…", keys: "A" },
             { id: 14, icon: @image-url("icons/album.svg"), text: "Take out of this album", away: root.in-album <= 0 },
+            { id: 15, icon: @image-url("icons/people.svg"), text: "This isn't them", away: !P.inside },
             { line: true },
             { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
             { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
@@ -823,12 +853,24 @@ export component PhotosWindow inherits Window {
         else if what == 12 { root.heart(id); }
         else if what == 13 { root.ask-album(id); }
         else if what == 14 { root.out-of-album(id); }
+        else if what == 15 { root.not-them(id); }
     }
     if root.menu == 3 && root.view == 4: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
         rows: [ { id: 1, icon: @image-url("icons/restore.svg"), text: "Put it back" }, { id: 2, icon: @image-url("icons/external.svg"), text: "Open this PC's trash" } ];
         closed => { root.end-menu(); }
         picked(i) => { root.end-menu(); if i == 1 { root.put-back(root.menu-folder); } else { root.bin-link(-1); } }
+    }
+    if root.menu == 3 && root.view == 3: GlassMenu {
+        at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
+        rows: [
+            { id: 1, icon: @image-url("icons/open.svg"), text: "Open" },
+            { id: 2, icon: @image-url("icons/rename.svg"), text: "Name…" },
+            { line: true },
+            { id: 3, icon: @image-url("icons/hide.svg"), text: root.menu-folder-here ? "Show in People again" : "Leave out of People" },
+        ];
+        closed => { root.end-menu(); }
+        picked(i) => { root.end-menu(); if i == 1 { P.open(root.menu-folder); } else if i == 2 { P.name(root.menu-folder); } else { P.hide(root.menu-folder); } }
     }
     if root.menu == 3 && root.view == 1: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;

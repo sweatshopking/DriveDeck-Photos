@@ -15,6 +15,7 @@ pub mod layout;
 pub mod library;
 pub mod lookup;
 pub mod map;
+pub mod people;
 pub mod places;
 pub mod player;
 pub mod search;

@@ -14,7 +14,8 @@ use rusqlite::{OptionalExtension, params};
 use super::Library;
 
 /// Each step brings an older file up to date, in order; never edit one that shipped.
-const MIGRATIONS: &[&str] = &["
+const MIGRATIONS: &[&str] = &[
+    "
 CREATE TABLE yours.files (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     account TEXT NOT NULL,
@@ -36,7 +37,17 @@ CREATE TABLE yours.members (
 ) WITHOUT ROWID;
 -- photos edited in their place: the file with the original, in Photos' own folder
 CREATE TABLE yours.originals (file INTEGER PRIMARY KEY, kept TEXT NOT NULL);
-"];
+",
+    "
+-- people: hidden 1 is left out, 2 is someone else now. And what they look like (or don't).
+CREATE TABLE yours.people (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL DEFAULT '',
+    hidden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE yours.looks (person INTEGER NOT NULL, like BLOB NOT NULL, them INTEGER NOT NULL);
+",
+];
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Album {

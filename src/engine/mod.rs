@@ -5,6 +5,7 @@
 //! names its authors), without anything tied to GTK.
 
 pub mod edit;
+pub mod faces;
 pub mod file_types;
 // (as Fotema wrote them, kept close to upstream: not held to this crate's lints)
 #[allow(clippy::all)]

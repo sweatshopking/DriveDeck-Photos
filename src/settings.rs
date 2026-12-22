@@ -59,6 +59,8 @@ pub struct Settings {
     pub maps: bool,
     /// Ask OpenStreetMap for the exact place of a photo that's opened. Off until asked for, like maps.
     pub exact_places: bool,
+    /// Find the people in the photos. Off until asked for.
+    pub people: bool,
     /// DriveDeck accounts that are turned off here, by their settings folder.
     pub accounts_off: Vec<String>,
     /// Folders on this computer added by hand.
@@ -133,6 +135,7 @@ fn from_json(text: &str) -> Settings {
             .get("glass_picked")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
         volume: v
             .get("volume")
@@ -167,6 +170,7 @@ pub fn save(s: &Settings) {
     v["background"] = json!(s.background.id());
     v["glass_picked"] = json!(s.glass_picked);
     v["maps"] = json!(s.maps);
+    v["people"] = json!(s.people);
     v["exact_places"] = json!(s.exact_places);
     v["volume"] = json!(s.volume);
     v["muted"] = json!(s.muted);

@@ -5,6 +5,7 @@
 //! from each (when and where it was taken, the camera…). It only ever mirrors the services: losing
 //! it loses nothing, the next scan builds it again.
 
+pub mod people;
 pub mod scan;
 pub mod yours;
 
@@ -102,6 +103,20 @@ UPDATE items SET taken = CAST(strftime('%s', substr(taken_text, 1, 19)) AS INTEG
 ", "
 -- how long a video is
 ALTER TABLE items ADD COLUMN seconds REAL;
+", "
+-- faces, once People is turned on: where in the photo (in parts of it), what they're like, whose
+CREATE TABLE faces (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    item INTEGER NOT NULL,
+    x REAL NOT NULL, y REAL NOT NULL, w REAL NOT NULL, h REAL NOT NULL,
+    sure REAL NOT NULL,
+    like BLOB NOT NULL,
+    grp INTEGER
+);
+CREATE INDEX faces_item ON faces (item);
+CREATE INDEX faces_grp ON faces (grp);
+-- the photos that were looked at, as they were then
+CREATE TABLE faced (item INTEGER PRIMARY KEY, version INTEGER NOT NULL, modified INTEGER NOT NULL);
 "];
 
 /// What a spot is called, as kept.

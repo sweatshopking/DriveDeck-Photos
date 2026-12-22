@@ -1,0 +1,340 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Looks for faces in the background, once People is turned on: gently, on this PC only, and not
+//! while it runs on its battery.
+
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Mutex, mpsc};
+use std::time::{Duration, Instant};
+
+use image::RgbaImage;
+
+use crate::engine::{faces, thumbs};
+use crate::library::Library;
+use crate::library::people::ToLook;
+
+/// An account, its folder on this PC, and the folders in it that are left out.
+pub type Place = (String, PathBuf, Vec<String>);
+
+/// How it's going.
+#[derive(Debug, Clone, PartialEq)]
+pub enum News {
+    /// The two files it needs are being fetched, 0 to 1.
+    Fetching(f32),
+    /// Photos still to look at.
+    ToGo(usize),
+    Waiting,
+    /// Groups changed.
+    Found,
+    Done,
+    Problem(String),
+}
+
+static RUN: AtomicU64 = AtomicU64::new(0);
+static BUSY: AtomicBool = AtomicBool::new(false);
+static AGAIN: AtomicBool = AtomicBool::new(false);
+static PLACES: Mutex<Vec<Place>> = Mutex::new(Vec::new());
+
+/// Pictures in the window's queue with a number below this are faces (`face_key`).
+pub const FACES: i64 = i64::MIN / 2;
+static COVERS: Mutex<Option<HashMap<i64, [f32; 4]>>> = Mutex::new(None);
+
+/// Looks at the photos of these places that weren't looked at yet. While it's at it already, it
+/// just goes round again.
+pub fn start(library: PathBuf, places: Vec<Place>, tell: impl Fn(News) + Send + 'static) {
+    *PLACES.lock().unwrap() = places;
+    AGAIN.store(true, Ordering::SeqCst);
+    if BUSY.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let run = RUN.load(Ordering::SeqCst);
+    std::thread::spawn(move || {
+        // (another start may come just as this one ends: it's seen, or it starts its own)
+        while AGAIN.swap(false, Ordering::SeqCst) && on(run) {
+            if let Err(e) = look(&library, run, &tell) {
+                tell(News::Problem(e));
+                break;
+            }
+        }
+        BUSY.store(false, Ordering::SeqCst);
+        if on(run) {
+            tell(News::Done);
+        }
+    });
+}
+
+/// Stops, and waits for it (a photo's time). Not on the window's thread.
+pub fn stop() {
+    RUN.fetch_add(1, Ordering::SeqCst);
+    AGAIN.store(false, Ordering::SeqCst);
+    while BUSY.load(Ordering::SeqCst) {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+fn on(run: u64) -> bool {
+    RUN.load(Ordering::SeqCst) == run
+}
+
+fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), String> {
+    let dir = faces::folder();
+    if !faces::ready(&dir) {
+        let mut said = -1.0;
+        faces::fetch(&dir, &mut |far| {
+            if far - said >= 0.01 {
+                said = far;
+                tell(News::Fetching(far));
+            }
+        })?;
+    }
+    let no = |e: rusqlite::Error| e.to_string();
+    let lib = Library::open(library).map_err(no)?;
+    let places: HashMap<String, (PathBuf, Vec<String>)> = {
+        let p = PLACES.lock().unwrap();
+        p.iter()
+            .map(|(a, r, k)| (a.clone(), (r.clone(), k.clone())))
+            .collect()
+    };
+    let todo: Vec<(ToLook, PathBuf)> = lib
+        .to_look(usize::MAX >> 1)
+        .map_err(no)?
+        .into_iter()
+        .filter_map(|t| {
+            let (root, out) = places.get(&t.account)?;
+            let left_out = out.iter().any(|f| t.path.starts_with(f.as_str()));
+            let file = root.join(&t.path);
+            (!left_out).then_some((t, file))
+        })
+        .collect();
+    if todo.is_empty() {
+        // (some may be waiting to be sorted: a change was taken back)
+        if lib.sort_faces().map_err(no)? {
+            tell(News::Found);
+        }
+        return Ok(());
+    }
+    tell(News::ToGo(todo.len()));
+    let finder = faces::Finder::open(&dir)?;
+    let next = AtomicUsize::new(0);
+    // (each thread holds one whole photo: a few at a time)
+    let threads = std::thread::available_parallelism()
+        .map_or(1, |n| n.get() / 4)
+        .clamp(1, 4);
+    let (send, found) = mpsc::sync_channel::<(usize, Option<Vec<faces::Face>>)>(16);
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            let (send, next, todo, finder) = (send.clone(), &next, &todo, &finder);
+            s.spawn(move || {
+                stand_back();
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some((_, file)) = todo.get(i) else { break };
+                    while on(run) && on_battery() {
+                        std::thread::sleep(Duration::from_secs(2));
+                    }
+                    if !on(run) {
+                        break;
+                    }
+                    if send.send((i, look_at(finder, file))).is_err() {
+                        break;
+                    }
+                }
+            });
+        }
+        drop(send);
+        let (mut some, mut left) = (Vec::new(), todo.len());
+        let (mut said, mut sorted) = (Instant::now(), Instant::now());
+        let keep = |some: &mut Vec<(usize, Vec<faces::Face>)>| {
+            if some.is_empty() || !on(run) {
+                return Ok(());
+            }
+            lib.batch(|l| {
+                some.drain(..)
+                    .try_for_each(|(i, f)| l.put_faces(&todo[i].0, &f))
+            })
+        };
+        let mut waiting = false;
+        loop {
+            match found.recv_timeout(Duration::from_secs(1)) {
+                Ok((i, f)) => {
+                    left -= 1;
+                    some.extend(f.map(|f| (i, f)));
+                }
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+            if some.len() >= 16 {
+                keep(&mut some).map_err(no)?;
+            }
+            let wait = on_battery_now();
+            if said.elapsed() > Duration::from_millis(900) || wait != waiting {
+                (said, waiting) = (Instant::now(), wait);
+                tell(if wait {
+                    News::Waiting
+                } else {
+                    News::ToGo(left)
+                });
+            }
+            // (often at first, when it's all new; then now and again)
+            let pause = Duration::from_secs(if todo.len() - left < 400 { 4 } else { 20 });
+            if sorted.elapsed() > pause {
+                keep(&mut some).map_err(no)?;
+                if on(run) && lib.sort_faces().map_err(no)? {
+                    tell(News::Found);
+                }
+                sorted = Instant::now();
+            }
+        }
+        keep(&mut some).map_err(no)?;
+        if on(run) && lib.sort_faces().map_err(no)? {
+            tell(News::Found);
+        }
+        Ok(())
+    })
+}
+
+/// The faces of one photo; none where it can't be read. None: it isn't there (a drive that's not
+/// plugged in), so it's looked at another time.
+fn look_at(finder: &faces::Finder, file: &Path) -> Option<Vec<faces::Face>> {
+    let img = thumbs::decode(file);
+    if img.is_none() && !file.exists() {
+        return None;
+    }
+    let small = |i: image::DynamicImage| {
+        if i.width().max(i.height()) > faces::LOOK {
+            i.thumbnail(faces::LOOK, faces::LOOK).to_rgb8()
+        } else {
+            i.to_rgb8()
+        }
+    };
+    Some(
+        img.and_then(|i| finder.faces(&small(i)).ok())
+            .unwrap_or_default(),
+    )
+}
+
+/// Everything else goes first.
+fn stand_back() {
+    // SAFETY: only changes this thread's own place in the line (on Linux "0" is the thread)
+    unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, 19) };
+}
+
+fn on_battery() -> bool {
+    let read = |p: &Path, n: &str| std::fs::read_to_string(p.join(n)).unwrap_or_default();
+    let mut plugged = None;
+    for e in std::fs::read_dir("/sys/class/power_supply")
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        let p = e.path();
+        // (a mouse's or a controller's battery isn't the PC's)
+        if read(&p, "scope").trim() == "Device" {
+            continue;
+        }
+        if matches!(read(&p, "type").trim(), "Mains" | "USB") {
+            plugged = Some(plugged.unwrap_or(false) || read(&p, "online").trim() == "1");
+        }
+    }
+    plugged == Some(false)
+}
+
+/// The same, asked for at most every few seconds.
+fn on_battery_now() -> bool {
+    static LAST: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
+    let mut last = LAST.lock().unwrap();
+    match *last {
+        Some((when, b)) if when.elapsed() < Duration::from_secs(2) => b,
+        _ => {
+            let b = on_battery();
+            *last = Some((Instant::now(), b));
+            b
+        }
+    }
+}
+
+fn covers() -> PathBuf {
+    drivedeck_core::core::cache_home().join("drivedeck-photos/faces")
+}
+
+/// The number a face has among the window's pictures; where it is in its photo is noted.
+pub fn face_key(face: i64, at: [f32; 4]) -> i64 {
+    let key = i64::MIN + face;
+    let mut c = COVERS.lock().unwrap();
+    c.get_or_insert_default().insert(key, at);
+    key
+}
+
+/// A face cut out of its photo, kept for the next time.
+pub fn cover(key: i64, photo: &Path) -> Option<RgbaImage> {
+    let at = *COVERS.lock().unwrap().as_ref()?.get(&key)?;
+    let mut h = DefaultHasher::new();
+    photo.hash(&mut h);
+    at.map(f32::to_bits).hash(&mut h);
+    let changed = std::fs::metadata(photo).ok()?.modified().ok();
+    changed.hash(&mut h);
+    let file = covers().join(format!("{:016x}.png", h.finish()));
+    if let Ok(i) = image::open(&file) {
+        return Some(i.to_rgba8());
+    }
+    let img = thumbs::decode(photo)?;
+    let (x, y, side) = square(at, img.width(), img.height());
+    let cut = img
+        .crop_imm(x, y, side, side)
+        .resize_exact(264, 264, image::imageops::FilterType::Triangle)
+        .to_rgba8();
+    let _ = std::fs::create_dir_all(covers());
+    let _ = cut.save(&file);
+    Some(cut)
+}
+
+/// A square around a face, with some room, inside the photo.
+fn square(at: [f32; 4], w: u32, h: u32) -> (u32, u32, u32) {
+    let (fw, fh) = (at[2] * w as f32, at[3] * h as f32);
+    let side = ((fw.max(fh) * 1.6) as u32).clamp(1, w.min(h));
+    let to =
+        |mid: f32, long: u32| ((mid - side as f32 / 2.0).round().max(0.0) as u32).min(long - side);
+    let x = to(at[0] * w as f32 + fw / 2.0, w);
+    // (a little higher: hair rather than neck)
+    let y = to(at[1] * h as f32 + fh * 0.45, h);
+    (x, y, side)
+}
+
+/// Leaves nothing of the faces: groups, names, pictures, and the day's copy that has them too.
+pub fn forget(library: &Path) -> Result<(), String> {
+    stop();
+    let lib = Library::open(library).map_err(|e| e.to_string())?;
+    lib.forget_people().map_err(|e| e.to_string())?;
+    *COVERS.lock().unwrap() = None;
+    let yours = crate::library::yours::beside(library);
+    let _ = std::fs::remove_file(yours.with_extension("copy.sqlite"));
+    for file in [library.to_path_buf(), yours] {
+        // (damaged ones that were put aside)
+        for end in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}.old{end}", file.display()));
+        }
+    }
+    // (a new copy, without them)
+    crate::library::yours::check(library);
+    match std::fs::remove_dir_all(covers()) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+        _ => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_face_is_cut_out_inside_its_photo() {
+        assert_eq!(square([0.4, 0.4, 0.1, 0.2], 1000, 500), (370, 165, 160));
+        // at the edge, and bigger than the photo
+        assert_eq!(square([0.0, 0.0, 0.1, 0.2], 1000, 500), (0, 0, 160));
+        assert_eq!(square([0.0, 0.0, 1.0, 1.0], 300, 200), (50, 0, 200));
+    }
+}
