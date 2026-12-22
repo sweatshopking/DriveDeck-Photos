@@ -85,6 +85,20 @@ DONE 2026-12-22 (kept in Photos, table yours.taken_at; the file is never changed
 saved", an "Add a location" (search a place by name or click the map; for a selection too). Offline place list first.
 Decide with him: written into the file (other apps see it) or kept beside it in yours.sqlite.
 
+## Approved by josh 2026-12-22 (this is the order; Nextcloud and Google Photos are left out for now)
+1. Finish the line-by-line review (done so far: changes, share, people, need, lookup, settings, files, sources, onedrive, yours,
+   library/people, clipboard, desktop, player, place_in, heif, map, report; still: app.rs, editor.rs, the rest of engine/, library/mod
+   and scan, places, world, glass, blur, history, layout, search, the .slint files). 2. Smoothness on a huge made-up library.
+3. HDR that glows. 4. On this day. 5. Duplicates (exact; alike ones apart). 6. Live/motion photos. 7. Stacks (bursts, RAW+JPEG).
+8. Slideshow, one map of all photos. 9. Private place (password; hidden in Photos only). 10. Search by content (off until turned on).
+11. Smart albums, albums in albums, album order, stars and tags, save in another size/format, RAW, pets. 12. Better face matching.
+13. Updates by itself + place list download. **Every app of josh's needs automatic updates**: DriveDeck and hwsight have an updater
+   (hwsight and DriveDeck ask first), Glaze has a plan; check GPU Task Manager. 14. GNOME + X11, copying on X11.
+15. DriveDeck: full integration (Open Photos in panel/window/tray, "Open in Photos"), a **one-time notification for existing users**
+   that Photos is out, and in DriveDeck's next version the **setup offers to install Photos, ticked by default, can be unticked**.
+   Not switched on until Photos is released. 16. Every text in the 12 languages. 17. Second full review, packages, install here.
+Downloading the AI models and public test photos for 10-12 is approved. Nothing is pushed or published without his word.
+
 ## Order
 1. `drivedeck-core` split out in the DriveDeck repo (DriveDeck unchanged, its tests pass). 2. Storage trait + OneDrive provider + scanner/DB.
 3. Library + timeline. 4. Viewer + map. 5. Folders. 6. Delete/move/rename with sync + Undo (done through the synced folder and the PC trash; the Recycle bin tab comes with Graph). 7. Editor + HDR kept.
