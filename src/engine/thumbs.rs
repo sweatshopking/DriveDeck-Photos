@@ -102,16 +102,10 @@ pub fn full_png(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
 
 /// Why a photo can't be shown, in plain words.
 pub fn why_not(path: &Path) -> &'static str {
-    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-    let heif = ["heic", "heif", "hif", "avif"]
-        .iter()
-        .any(|e| ext.eq_ignore_ascii_case(e));
     if !path.exists() {
         "The file isn't there. The drive it's on may not be connected."
-    } else if heif && !super::heif::there() {
-        super::heif::MISSING
-    } else if heif {
-        "This photo can't be read. If none of this kind can, your system's libheif came without its decoder: on Fedora, libheif-freeworld from RPM Fusion adds it."
+    } else if crate::need::kind(path).is_some_and(|k| !crate::need::works(k)) {
+        "This photo can't be shown yet: your system is missing the part that opens this kind."
     } else {
         "This photo can't be read. The file may be damaged, or not all of it is here yet."
     }
@@ -156,8 +150,8 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
     }
     let fp = FlatpakPathBuf::build(path, path);
     let video = super::file_types::is_supported_video(path);
-    if video && !super::mpv::there() {
-        // (not its fault: tried again once there's a player)
+    if crate::need::kind(path).is_some_and(|k| !crate::need::works(k)) {
+        // (not its fault: tried again once the system can)
         return None;
     }
     let _place = (!video).then(|| ROOM.for_photo(path));

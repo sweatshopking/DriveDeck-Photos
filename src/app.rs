@@ -28,6 +28,7 @@ use crate::layout::{self, Layout};
 use crate::library::people::Person;
 use crate::library::yours::{self, Album};
 use crate::library::{Item, Library};
+use crate::need;
 use crate::people::{self, News};
 
 slint::include_modules!();
@@ -1013,6 +1014,57 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             });
         });
     });
+    ui.on_ask_need(|n| {
+        let Some(k) = need_kind(n) else { return };
+        // (it asks the system what it has: not on the window's thread)
+        std::thread::spawn(move || {
+            let h = need::help(k);
+            let _ = slint::invoke_from_event_loop(move || {
+                with(|_, ui| {
+                    ui.set_note("".into());
+                    ui.set_ask_title(h.title.into());
+                    ui.set_ask_text(h.text.into());
+                    ui.set_ask_links(h.command.into());
+                    ui.set_ask_error("".into());
+                    ui.set_ask(12);
+                });
+            });
+        });
+    });
+    ui.on_copy_line(|| {
+        with(|s, ui| {
+            let Some(c) = &mut s.clipboard else {
+                return ui.set_ask_error(
+                    "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
+                        .into(),
+                );
+            };
+            c.copy(Content::Text(ui.get_ask_links().into()));
+            ui.set_ask_error("".into());
+            ui.invoke_end_ask();
+            ui.set_note_undo(false);
+            ui.set_note("Copied. Paste it in a terminal with Ctrl Shift V".into());
+        });
+    });
+    with(|_, ui| ui.set_offline(crate::settings::load().offline));
+    ui.on_toggle_offline(|| {
+        with(|_, ui| {
+            let mut st = crate::settings::load();
+            st.offline = !st.offline;
+            crate::settings::save(&st);
+            ui.set_offline(st.offline);
+        });
+    });
+    ui.on_add_pictures(|| {
+        std::thread::spawn(|| {
+            let Some(dir) = crate::desktop::pictures() else {
+                return;
+            };
+            let _ = slint::invoke_from_event_loop(move || {
+                change_sources(|st, accounts| sources::add_folder(st, accounts, &dir).err());
+            });
+        });
+    });
     ui.on_copy_links(|| {
         with(|s, ui| {
             let n = s.links.len();
@@ -1755,6 +1807,15 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
     let w = ui.as_weak();
     let film = shot.out.with_extension("");
     let out = shot.out;
+    // (one that isn't kept, a moment before: a still window isn't drawn again here, so what came last
+    // would only begin to fade in with the picture itself)
+    let first = ui.as_weak();
+    let at = Duration::from_millis(shot.after * 1000 - 600);
+    slint::Timer::single_shot(at, move || {
+        if let Some(ui) = first.upgrade() {
+            let _ = ui.window().take_snapshot();
+        }
+    });
     timers[0].start(SingleShot, Duration::from_secs(shot.after), move || {
         if let Some(ui) = w.upgrade()
             && let Ok(shot) = ui.window().take_snapshot()
@@ -2002,6 +2063,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .as_ref()
         .is_some_and(|p| save::editable(p) && p.exists());
     ui.set_v_problem("".into());
+    ui.set_v_need(0);
     ui.set_v_can_edit(!it.video && editable);
     ui.set_v_heart(s.hearts.contains(&it.id));
     let id = it.id;
@@ -2165,6 +2227,68 @@ fn full_size(s: &State, i: usize) {
     }
 }
 
+/// What this system lacks for a file: 0 nothing, else as `need_kind` counts.
+fn missing(path: &std::path::Path) -> i32 {
+    match need::kind(path) {
+        Some(k) if path.exists() && !need::works(k) => k as i32 + 1,
+        _ => 0,
+    }
+}
+
+fn need_kind(n: i32) -> Option<need::Kind> {
+    use need::Kind::{Avif, Heic, Video};
+    [Heic, Avif, Video]
+        .get(usize::try_from(n - 1).ok()?)
+        .copied()
+}
+
+/// Once the photos are there: says so when some of them can't be shown on this system, and how
+/// many, with the way to fix it. Once each time Photos is opened, and in Options until it's fixed.
+fn say_needs(s: &State) {
+    static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let mut of = [0usize; 3];
+    for i in &s.all {
+        if let Some(k) = need::kind(std::path::Path::new(&i.path)) {
+            of[k as usize] += 1;
+        }
+    }
+    if of == [0; 3] || DONE.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    std::thread::spawn(move || {
+        let lacks: Vec<(i32, usize)> = (1..=3)
+            .map(|n| (n, of[n as usize - 1]))
+            .filter(|&(n, count)| count > 0 && need_kind(n).is_some_and(|k| !need::works(k)))
+            .collect();
+        if lacks.is_empty() {
+            return;
+        }
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|_, ui| {
+                let row = |n: i32| Need {
+                    kind: n,
+                    name: ["HEIC photos", "AVIF photos", "Videos"][n as usize - 1].into(),
+                };
+                let count: usize = lacks.iter().map(|l| l.1).sum();
+                let what = match (lacks[0].0, lacks.len(), count) {
+                    (3, 1, 1) => "video",
+                    (3, 1, _) => "videos",
+                    (_, _, 1) => "photo",
+                    _ if lacks.iter().any(|l| l.0 == 3) => "photos and videos",
+                    _ => "photos",
+                };
+                let text = format!("{count} {what} can't be shown on this system yet");
+                ui.set_needs(ModelRc::new(VecModel::from(
+                    lacks.iter().map(|l| row(l.0)).collect::<Vec<_>>(),
+                )));
+                ui.set_need_note(text.clone().into());
+                ui.set_note_undo(false);
+                ui.set_note(text.into());
+            });
+        });
+    });
+}
+
 /// Reads a photo off the window's thread and shows it, no side longer than `most`, if it's still
 /// the one being viewed.
 fn read_photo(path: PathBuf, opened: u64, most: u32) {
@@ -2178,10 +2302,12 @@ fn read_photo(path: PathBuf, opened: u64, most: u32) {
         }
         let Some(img) = thumbs::decode(&path) else {
             let why = thumbs::why_not(&path);
+            let missing = missing(&path);
             let _ = slint::invoke_from_event_loop(move || {
                 with(|s, ui| {
                     if s.view_gen == opened {
                         ui.set_v_problem(why.into());
+                        ui.set_v_need(missing);
                         ui.set_v_can_edit(false);
                     }
                 });
@@ -2948,7 +3074,12 @@ fn scan_in_background(mut sources: Vec<Source>) {
         let _ = slint::invoke_from_event_loop(|| {
             // (a newer one may have started meanwhile: that one says when it's done)
             let running = SCAN.lock().is_ok_and(|s| s.0);
-            with(|s, _| s.scanning = running);
+            with(|s, _| {
+                s.scanning = running;
+                if !running {
+                    say_needs(s);
+                }
+            });
             load();
             with(|s, ui| {
                 // (everything was looked at, and it isn't there)
@@ -4613,7 +4744,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     let (title, text) = if s.roots.is_empty() {
         (
             "Where are your photos?",
-            "Add the folder they're in. OneDrive accounts you use with DriveDeck are in Options.",
+            "Add the folder they're in. They stay where they are, and nothing leaves this computer.",
         )
     } else if s.items.is_empty() && s.scanning {
         (
@@ -4654,6 +4785,9 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         ("", "")
     };
     ui.set_nothing_on(s.roots.is_empty());
+    if s.roots.is_empty() {
+        ui.set_pictures_there(crate::desktop::pictures().is_some());
+    }
     ui.set_empty_title(title.into());
     ui.set_empty_text(text.into());
 

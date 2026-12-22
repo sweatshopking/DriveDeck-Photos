@@ -72,6 +72,9 @@ pub fn fetch(dir: &Path, far: &mut dyn FnMut(f32)) -> Result<(), String> {
             before += m.size;
             continue;
         }
+        if !crate::settings::online() {
+            return Err("Photos is set to stay offline, and People needs two files once. Turn that off in Options for a minute, then try again.".into());
+        }
         let answer = ureq::get(m.link)
             .call()
             .map_err(|_| "The download didn't work. Check the connection and try again.")?;

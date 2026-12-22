@@ -7,12 +7,9 @@
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
-use std::sync::OnceLock;
+use std::sync::Mutex;
 
 use image::RgbaImage;
-
-pub const MISSING: &str =
-    "This kind of photo needs libheif, which isn't installed. It's called libheif1 or libheif.";
 
 const RGB: c_int = 1;
 const RGBA: c_int = 11;
@@ -45,8 +42,17 @@ struct Lib {
 }
 
 fn lib() -> Option<&'static Lib> {
-    static LIB: OnceLock<Option<Lib>> = OnceLock::new();
-    LIB.get_or_init(|| {
+    static LIB: Mutex<Option<&'static Lib>> = Mutex::new(None);
+    let mut l = LIB.lock().unwrap_or_else(|e| e.into_inner());
+    // (not there: looked for again next time, it may have been installed since)
+    if l.is_none() {
+        *l = find().map(|l| &*Box::leak(Box::new(l)));
+    }
+    *l
+}
+
+fn find() -> Option<Lib> {
+    {
         // SAFETY: the names and types are those of libheif's own header, and the library stays open
         unsafe {
             let l = libloading::Library::new("libheif.so.1").ok()?;
@@ -75,8 +81,7 @@ fn lib() -> Option<&'static Lib> {
                 _lib: l,
             })
         }
-    })
-    .as_ref()
+    }
 }
 
 pub fn there() -> bool {

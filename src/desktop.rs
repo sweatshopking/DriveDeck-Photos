@@ -31,6 +31,28 @@ pub fn open_link(link: &str) {
     let _ = std::process::Command::new("xdg-open").arg(link).status();
 }
 
+/// The Pictures folder, whatever it's called here, if there is one of its own.
+pub fn pictures() -> Option<PathBuf> {
+    let home = PathBuf::from(std::env::var_os("HOME")?);
+    let list = drivedeck_core::core::config_home().join("user-dirs.dirs");
+    let dir = std::fs::read_to_string(list)
+        .ok()
+        .and_then(|t| {
+            t.lines()
+                .find_map(|l| l.strip_prefix("XDG_PICTURES_DIR="))
+                .map(|v| v.trim_matches('"').to_string())
+        })
+        .map_or_else(
+            || home.join("Pictures"),
+            |v| match v.strip_prefix("$HOME") {
+                Some(rest) => home.join(rest.trim_start_matches('/')),
+                None => PathBuf::from(v),
+            },
+        );
+    // (with no folder of its own, the list says the home folder: that's not only pictures)
+    (dir != home && dir.is_dir()).then_some(dir)
+}
+
 /// This desktop asks for less movement (its accessibility settings, or animations turned off).
 /// Not on the window's thread.
 pub fn wants_calm() -> bool {

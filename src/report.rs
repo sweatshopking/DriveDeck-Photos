@@ -4,7 +4,7 @@
 //! "Report a bug": opens a new report on GitHub with what helps to find it, for the user to read,
 //! finish and send themselves. Nothing of the user's is in it: no names, files, places or accounts.
 
-use crate::engine::{heif, mpv};
+use crate::need::{Kind, works};
 
 /// What goes along, one thing a line.
 pub fn details() -> String {
@@ -22,8 +22,8 @@ pub fn details() -> String {
         system(&os),
         env("XDG_CURRENT_DESKTOP"),
         env("XDG_SESSION_TYPE"),
-        yes(heif::there()),
-        yes(mpv::there()),
+        yes(works(Kind::Heic)),
+        yes(works(Kind::Video)),
     )
 }
 

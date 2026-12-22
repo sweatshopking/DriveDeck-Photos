@@ -13,7 +13,8 @@ use std::time::{Duration, Instant};
 use image::RgbaImage;
 
 /// What to say when it isn't there.
-pub const MISSING: &str = "Install mpv to play videos (the package is called mpv, libmpv2 or mpv-libs). Then open this video again.";
+pub const MISSING: &str =
+    "This video can't be played yet: your system is missing mpv, a free player.";
 
 #[repr(C)]
 #[derive(Clone, Copy)]

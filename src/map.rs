@@ -41,7 +41,7 @@ fn tile(z: u32, x: i64, y: i64) -> Option<RgbaImage> {
         .ok()
         .and_then(|t| SystemTime::now().duration_since(t).ok())
         .is_some_and(|age| age < KEEP);
-    if !fresh {
+    if !fresh && crate::settings::online() {
         let url = format!("{SERVER}/{z}/{x}/{y}.png");
         let got = ureq::get(&url)
             .header("User-Agent", AGENT)

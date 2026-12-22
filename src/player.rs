@@ -196,6 +196,7 @@ pub fn open(ui: &PhotosWindow, file: PathBuf) {
         ("keepaspect", "no"),
     ]) else {
         g.set_problem(mpv::MISSING.into());
+        ui.set_v_need(3);
         return;
     };
     g.set_playing(true);

@@ -61,6 +61,8 @@ pub struct Settings {
     pub maps: bool,
     /// Ask OpenStreetMap for the exact place of a photo that's opened. Off until asked for, like maps.
     pub exact_places: bool,
+    /// Never connect to anything.
+    pub offline: bool,
     /// Find the people in the photos. Off until asked for.
     pub people: bool,
     /// DriveDeck accounts that are turned off here, by their settings folder.
@@ -75,6 +77,12 @@ pub struct Settings {
 
 fn file() -> PathBuf {
     drivedeck_core::core::config_home().join("drivedeck-photos/settings.json")
+}
+
+/// May Photos go online? Asked right before each thing that would, wherever it is, so nothing can
+/// slip past: the setting is read as it is now.
+pub fn online() -> bool {
+    !load().offline
 }
 
 pub fn load() -> Settings {
@@ -142,6 +150,7 @@ fn from_json(text: &str) -> Settings {
             let full = w.get("full").and_then(Value::as_bool).unwrap_or(false);
             Some((side("width")?, side("height")?, full))
         }),
+        offline: v.get("offline").and_then(Value::as_bool).unwrap_or(false),
         people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
         volume: v
@@ -178,6 +187,7 @@ pub fn save(s: &Settings) {
     v["glass_picked"] = json!(s.glass_picked);
     v["maps"] = json!(s.maps);
     v["people"] = json!(s.people);
+    v["offline"] = json!(s.offline);
     if let Some((width, height, full)) = s.window {
         v["window"] = json!({"width": width, "height": height, "full": full});
     }

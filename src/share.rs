@@ -111,6 +111,12 @@ pub fn make(spots: &[Spot]) -> (Vec<(String, LinkScope)>, Option<String>) {
         };
         return ((0..spots.len()).map(made).collect(), None);
     }
+    if !crate::settings::online() {
+        return (
+            Vec::new(),
+            Some("Photos is set to stay offline. A link needs OneDrive: you can allow it in Options.".into()),
+        );
+    }
     let mut made = Vec::new();
     let mut key: Option<(&str, graph::Token)> = None;
     for s in spots {

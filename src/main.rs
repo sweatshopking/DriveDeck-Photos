@@ -19,11 +19,12 @@ fn main() {
     }
     // (what this system has of what's looked for when it's needed)
     if args.first().is_some_and(|a| a == "--check") {
-        use drivedeck_photos::engine::{heif, mpv};
+        use drivedeck_photos::need::{Kind, works};
         let say = |there: bool| if there { "yes" } else { "no" };
         println!("DriveDeck Photos {}", env!("CARGO_PKG_VERSION"));
-        println!("HEIC photos (libheif): {}", say(heif::there()));
-        println!("Videos (mpv's library): {}", say(mpv::there()));
+        println!("HEIC photos: {}", say(works(Kind::Heic)));
+        println!("AVIF photos: {}", say(works(Kind::Avif)));
+        println!("Videos (mpv's library): {}", say(works(Kind::Video)));
         return;
     }
     if args.first().map(String::as_str) != Some("--scan") {

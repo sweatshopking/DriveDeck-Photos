@@ -41,7 +41,7 @@ pub fn ask(server: &str, spot: (i32, i32), wanted: &dyn Fn() -> bool) -> Option<
         }
         std::thread::sleep(wait);
     }
-    if !wanted() {
+    if !wanted() || !crate::settings::online() {
         return None;
     }
     let got = ureq::get(server)

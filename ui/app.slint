@@ -10,11 +10,16 @@ import { PlayerBar, V } from "player.slint";
 import { P, FaceTile, PeopleStart } from "people.slint";
 export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P }
 
+export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
     // Options: what Photos shows, and how
     in-out property <bool> options;
     in property <[OptionRow]> o-accounts; in property <[OptionRow]> o-folders; in property <[OptionRow]> o-left-out;
     in property <string> o-note;
+    in property <bool> offline; callback toggle-offline();
+    // what this system can't show yet (1 HEIC, 2 AVIF, 3 videos), and the way to fix it
+    in property <[Need]> needs; in property <int> v-need; in property <string> need-note; callback ask-need(int); callback copy-line();
+    in property <bool> pictures-there; callback add-pictures();
     callback options-open(); callback option-account(int, bool); callback option-remove-folder(int); callback option-show-again(int);
     callback option-add-folder(); callback option-leave-out(); callback folder-leave-out(int);
     function open-options() { root.options-open(); root.options = true; }
@@ -324,7 +329,8 @@ export component PhotosWindow inherits Window {
         Text { text: root.empty-title; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: root.empty-text; font-size: 15px; color: T.dim; horizontal-alignment: center; wrap: word-wrap; }
         if root.nothing-on: HorizontalLayout { alignment: center; padding-top: 14px; spacing: 10px;
-            PushButton { text: "Add a folder…"; main: true; clicked => { root.option-add-folder(); } }
+            if root.pictures-there: PushButton { text: "Show my Pictures folder"; main: true; clicked => { root.add-pictures(); } }
+            PushButton { text: root.pictures-there ? "Another folder…" : "Add a folder…"; main: !root.pictures-there; clicked => { root.option-add-folder(); } }
             PushButton { text: "Options"; clicked => { root.open-options(); } } }
     }
 
@@ -613,7 +619,8 @@ export component PhotosWindow inherits Window {
             Icon { x: 22px; y: 22px; width: 28px; height: 28px; source: @image-url("icons/turn-right.svg"); tone: T.ink; }
             again-ta := TouchArea { mouse-cursor: pointer; clicked => { V.toggle(); } } }
         if V.problem != "": Rectangle { x: 24px + (root.box-w - self.width) / 2; y: 96px + (root.box-h - self.height) / 2; width: min(460px, root.box-w); height: prob-t.preferred-height + 36px; border-radius: 16px; background: #0b0c0ed9;
-            prob-t := Text { x: 22px; y: 18px; width: parent.width - 44px; text: V.problem; font-size: 14px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; } }
+            prob-t := Text { x: 22px; y: 18px; width: parent.width - 44px; text: V.problem; font-size: 14px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; }
+            if root.v-need != 0: PushButton { x: (parent.width - self.width) / 2; y: parent.height + 14px; text: "How to fix it"; main: true; clicked => { root.ask-need(root.v-need); } } }
         rest := Timer { interval: 2600ms; running: V.active && root.moved-lately; triggered => { root.moved-lately = false; } }
         // top: the way back, the name, where it lives
         Frost { x: 24px + min(620px, root.width - 486px) + 10px; y: 22px; width: 56px; height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
@@ -630,7 +637,8 @@ export component PhotosWindow inherits Window {
             Text { x: parent.width - 194px; y: 18px; text: root.v-where-kept; font-size: 12px; color: T.dim; } }
         if root.v-problem != "": VerticalLayout { x: 24px + (root.box-w - self.width) / 2; y: 96px + root.box-h / 2 - 70px; width: min(480px, root.box-w - 40px); spacing: 14px; alignment: start;
             HorizontalLayout { alignment: center; Icon { width: 44px; height: 44px; source: @image-url("icons/photo.svg"); tone: #ffffff59; } }
-            Text { text: root.v-problem; font-size: 15px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; } }
+            Text { text: root.v-problem; font-size: 15px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; }
+            if root.v-need != 0: HorizontalLayout { alignment: center; PushButton { text: "How to fix it"; main: true; clicked => { root.ask-need(root.v-need); } } } }
         // right: the facts, as a camera would print them
         Frost { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             // (a small window: the facts scroll)
@@ -727,6 +735,9 @@ export component PhotosWindow inherits Window {
         TouchArea { }
         note-l := HorizontalLayout { padding-left: 20px; padding-right: 10px; spacing: 16px; alignment: start;
             Text { text: root.note; font-size: 14px; color: T.ink; vertical-alignment: center; }
+            if root.note == root.need-note && root.needs.length > 0: fix-t := Text { text: "How to fix it"; font-size: 14px; font-weight: 600; color: fix-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
+                accessible-role: button; accessible-label: self.text; accessible-action-default => { root.ask-need(root.needs[0].kind); }
+                fix-ta := TouchArea { mouse-cursor: pointer; clicked => { root.ask-need(root.needs[0].kind); } } }
             if root.note-undo: undo-t := Text { text: "Undo"; font-size: 14px; font-weight: 600; color: undo-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
                 accessible-role: button; accessible-label: "Undo"; accessible-action-default => { root.undo(); }
                 undo-ta := TouchArea { mouse-cursor: pointer; clicked => { root.undo(); } } }
@@ -750,7 +761,7 @@ export component PhotosWindow inherits Window {
                     if root.o-note != "": Rectangle { height: o-n.preferred-height + 20px; border-radius: 10px; background: #ff7a6b24;
                         o-n := Text { x: 14px; y: 10px; width: parent.width - 28px; text: root.o-note; font-size: 13px; color: T.ink; wrap: word-wrap; } }
                     OptionHead { title: "Accounts"; about: "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."; }
-                    if root.o-accounts.length == 0: Text { text: "No OneDrive accounts. Add one in DriveDeck."; font-size: 14px; color: T.dim; }
+                    if root.o-accounts.length == 0: Text { text: "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."; font-size: 14px; color: T.dim; }
                     for a[i] in root.o-accounts: OptionLine { name: a.name; detail: a.detail; on: a.on; used => { root.option-account(i, !a.on); } }
                     OptionHead { title: "Other folders on this PC"; about: "Photos that aren't in an account, or one folder of an account that's turned off."; }
                     for f[i] in root.o-folders: OptionLine { name: f.name; detail: f.detail; action: "Remove"; used => { root.option-remove-folder(i); } }
@@ -758,7 +769,9 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: "Left out"; about: "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."; }
                     for l[i] in root.o-left-out: OptionLine { name: l.name; detail: l.detail; action: "Show again"; used => { root.option-show-again(i); } }
                     HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: "Leave out a folder…"; clicked => { root.option-leave-out(); } } }
-                    OptionHead { title: "Maps and places"; about: "The built-in map and town names never go online. These two do."; }
+                    OptionHead { title: "Privacy"; about: "Photos has no servers of its own and sends nothing about you anywhere."; }
+                    OptionLine { name: "Stay offline"; detail: "Photos never connects to anything, whatever else is turned on"; on: root.offline; used => { root.toggle-offline(); } }
+                    OptionHead { title: "Maps and places"; about: root.offline ? "The built-in map and town names work offline. These two wait until Photos may go online." : "The built-in map and town names never go online. These two do."; }
                     OptionLine { name: "Show streets on the map"; detail: "OpenStreetMap then sees roughly where each photo you open was taken"; on: root.maps; used => { root.toggle-maps(); } }
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
                     OptionHead { title: "People"; about: "Faces are found on this PC only. Turning it off forgets them all."; }
@@ -766,6 +779,7 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: "Look"; }
                     OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : root.glass-possible ? "Glass, Glow or Dark. Picking Glass switches on KDE's blur" : "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } }
                     OptionHead { title: "Help"; }
+                    for n in root.needs: OptionLine { name: n.name + " can't be shown yet"; detail: "Your system is missing one part. It's free to add"; action: "Fix…"; used => { root.options = false; root.ask-need(n.kind); } }
                     OptionLine { name: "Report a bug"; detail: "You read it and send it yourself"; action: "Report…"; used => { root.ask-report(); } } } }
         }
     }
@@ -784,7 +798,7 @@ export component PhotosWindow inherits Window {
         // (nothing under it takes clicks or the wheel; a click beside it closes it)
         TouchArea { clicked => { root.end-ask(); } scroll-event(e) => { return accept; } }
         ask-keys := FocusScope { width: 0px; height: 0px;
-            init => { if root.ask == 1 || root.ask == 7 || root.ask == 9 || root.ask == 10 { self.focus(); } }
+            init => { if root.ask == 1 || root.ask == 7 || root.ask == 9 || root.ask == 10 || root.ask == 12 { self.focus(); } }
             key-pressed(e) => {
                 if e.text == Key.Escape { root.end-ask(); return accept; }
                 if e.text == Key.Return && root.ask == 1 { root.do-delete(); return accept; }
@@ -797,7 +811,7 @@ export component PhotosWindow inherits Window {
             ask-l := VerticalLayout { padding: 26px; spacing: 14px;
                 Text { text: root.ask-title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
                 if root.ask-text != "": Text { text: root.ask-text; font-size: 14px; color: T.dim; wrap: word-wrap; }
-                if root.ask >= 2 && root.ask != 7 && root.ask != 9 && root.ask != 10: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
+                if root.ask >= 2 && root.ask != 7 && root.ask != 9 && root.ask != 10 && root.ask != 12: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
                     FocusScope { x: 14px; width: parent.width - 28px;
                         key-pressed(e) => { if e.text == Key.Escape { root.end-ask(); return accept; } return reject; }
                         ask-in := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
@@ -817,14 +831,15 @@ export component PhotosWindow inherits Window {
                             accessible-role: button; accessible-label: f == "" ? "The top folder" : f; accessible-action-default => { root.choose(f); }
                             Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: f == "" ? "The top folder" : f; font-size: 14px; color: T.ink; overflow: elide; }
                             f-ta := TouchArea { mouse-cursor: pointer; clicked => { root.choose(f); } } } } }
-                if root.ask == 10: Rectangle { height: min(150px, links-t.preferred-height + 22px); border-radius: 10px; background: #0b0c0e; border-width: 1px; border-color: #ffffff29; clip: true;
-                    links-t := TextInput { x: 14px; y: 11px; width: parent.width - 28px; read-only: true; single-line: false; wrap: word-wrap; text: root.ask-links; font-size: 13px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink; accessible-label: "The link"; } }
+                if root.ask == 10 || (root.ask == 12 && root.ask-links != ""): Rectangle { height: min(150px, links-t.preferred-height + 22px); border-radius: 10px; background: #0b0c0e; border-width: 1px; border-color: #ffffff29; clip: true;
+                    links-t := TextInput { x: 14px; y: 11px; width: parent.width - 28px; read-only: true; single-line: false; wrap: word-wrap; text: root.ask-links; font-size: 13px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink; accessible-label: root.ask == 12 ? "The line to copy" : "The link"; } }
                 if root.ask-error != "": Text { text: root.ask-error; font-size: 13px; color: T.danger; wrap: word-wrap; }
                 HorizontalLayout { alignment: end; spacing: 10px;
-                    PushButton { text: root.ask == 10 ? "Close" : "Cancel"; clicked => { root.end-ask(); } }
+                    PushButton { text: root.ask == 10 || root.ask == 12 ? "Close" : "Cancel"; clicked => { root.end-ask(); } }
                     if root.ask == 1: PushButton { text: root.busy ? "Deleting…" : "Delete"; danger: true; enabled: !root.busy; clicked => { root.do-delete(); } }
                     if root.ask == 9: PushButton { text: root.busy ? "Making it…" : "Make the link"; main: true; enabled: !root.busy; clicked => { root.do-share(); } }
                     if root.ask == 10: PushButton { text: "Copy"; main: true; clicked => { root.copy-links(); } }
+                    if root.ask == 12 && root.ask-links != "": PushButton { text: "Copy"; main: true; clicked => { root.copy-line(); } }
                     if root.ask == 8: PushButton { text: "Open GitHub"; main: true; clicked => { root.do-report(root.ask-name); } }
                     if root.ask == 7: PushButton { text: "Turn off"; danger: true; clicked => { root.people-off(); } }
                     if root.ask == 6: PushButton { text: "Done"; main: true; clicked => { root.do-person(root.ask-name); } }
