@@ -55,6 +55,10 @@ CREATE TABLE yours.taken_at (file INTEGER PRIMARY KEY, lat REAL NOT NULL, lon RE
 -- 1: the photo itself says it too
 ALTER TABLE yours.taken_at ADD COLUMN in_file INTEGER NOT NULL DEFAULT 0;
 ",
+    "
+-- photos that are the same or look it, and are meant to be there
+CREATE TABLE yours.no_copies (key BLOB PRIMARY KEY) WITHOUT ROWID;
+",
 ];
 
 /// Photos, each with where you said it was taken (None: nothing said).
@@ -156,6 +160,30 @@ impl Library {
                 |r| r.get(0),
             )
             .optional()
+    }
+
+    /// Lots of the same photo that are meant to be there.
+    pub fn no_copies(&self) -> rusqlite::Result<HashSet<[u8; 32]>> {
+        self.db
+            .prepare("SELECT key FROM yours.no_copies")?
+            .query_map([], |r| r.get(0))?
+            .collect()
+    }
+
+    pub fn set_no_copy(&self, key: &[u8; 32]) -> rusqlite::Result<()> {
+        self.db
+            .execute(
+                "INSERT OR IGNORE INTO yours.no_copies (key) VALUES (?1)",
+                [key],
+            )
+            .map(|_| ())
+    }
+
+    /// Shows them all again.
+    pub fn forget_no_copies(&self) -> rusqlite::Result<()> {
+        self.db
+            .execute("DELETE FROM yours.no_copies", [])
+            .map(|_| ())
     }
 
     pub fn hearts(&self) -> rusqlite::Result<HashSet<i64>> {

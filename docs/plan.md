@@ -120,3 +120,7 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   JOSH TO JUDGE on the real screen: his white is 276 nits and the peak 315, so at full brightness there's hardly room to glow (1.14x); more when
   dimmed. Sample to look at: .testlib/home/OneDrive/Pictures/Camera Roll/hdr-sun.jpg (four squares, each twice as bright). Not yet: HDR *videos*
   (mpv tones them), wide colour (P3) photos without HDR.
+- Item 4 done: On this day (src/memories.rs), a row above the timeline; its cross puts it away until tomorrow; Options switches it off.
+- Item 5 done: Duplicates (src/copies.rs, src/app/copies_page.rs, ui/copies.slint; Filter menu and Options). Same bytes: extras ticked, never a
+  favourite/in an album/the only one in an account. Alike: listed apart, nothing ticked. Checked again right before deleting, at most 800 at once,
+  undo works. 100,000 photos: under 5 minutes the first time, seconds after. Made-up twins: tools/make_twins.py.

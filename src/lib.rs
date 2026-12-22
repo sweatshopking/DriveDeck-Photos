@@ -8,6 +8,7 @@ pub mod blur;
 pub mod bright;
 pub mod changes;
 pub mod clipboard;
+pub mod copies;
 pub mod desktop;
 pub mod editor;
 pub mod engine;

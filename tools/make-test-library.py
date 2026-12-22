@@ -126,3 +126,7 @@ if shutil.which("ffmpeg"):
     video("20261212_160000.mp4", ["-display_rotation", "90", "-i", str(roll / "flat.mp4"), "-c", "copy",
           "-metadata", "creation_time=2026-12-12T03:00:00Z", "-metadata", "location=-44.6414+167.8974/"], 1797044400)
     (roll / "flat.mp4").unlink()
+
+# photos that are there twice: the same files under other names, and one made smaller
+import make_twins
+make_twins.make(home / "OneDrive")

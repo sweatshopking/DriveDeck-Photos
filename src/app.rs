@@ -97,6 +97,8 @@ struct Binned {
     when: Option<chrono::NaiveDateTime>,
 }
 
+mod copies_page;
+
 struct State {
     /// What a question on screen is about, and the changes that can be taken back, latest last.
     asked_for: Vec<i64>,
@@ -106,6 +108,9 @@ struct State {
     /// The places offered for photos that don't say where they were taken.
     offered: Vec<crate::places::Town>,
     done: Vec<Change>,
+    /// The Duplicates page; and the lot of it that's being looked at in the viewer.
+    copies: copies_page::Page,
+    lot: Option<HashSet<i64>>,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -303,6 +308,7 @@ fn travel(ui: &PhotosWindow, back: bool) {
 
 /// Shows a place as it was left.
 fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
+    ui.global::<C>().set_on(false);
     s.viewing = None;
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
@@ -475,6 +481,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             links: Vec::new(),
             offered: Vec::new(),
             done: Vec::new(),
+            copies: copies_page::Page::default(),
+            lot: None,
             all: Vec::new(),
             items: Vec::new(),
             view: 0,
@@ -649,8 +657,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             }
         });
     });
+    copies_page::connect(&ui);
     ui.on_filter_kind(|k| {
         with(|s, ui| {
+            if k == 9 {
+                return copies_page::open(s, ui);
+            }
             s.kind = k;
             filtered(s, ui);
         });
@@ -1440,9 +1452,15 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_do_delete(|| {
         with(|s, ui| {
-            let targets = targets(s);
+            let mut targets = targets(s);
+            let check = copies_page::to_check(s);
             change(s, ui, move |lib| {
-                changes::delete(lib, targets, &files::home_trash())
+                let held = check.map_or(0, |c| c.keep_safe(&mut targets));
+                let (done, problem) = changes::delete(lib, targets, &files::home_trash());
+                let why = || {
+                    "Some have changed since they were compared, so they stayed. Look again".into()
+                };
+                (done, problem.or_else(|| (held > 0).then(why)))
             });
         });
     });
@@ -1491,7 +1509,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     }
     ui.on_back(|| {
         with(|s, ui| {
-            if let Some(i) = s.viewing {
+            if s.lot.is_some() {
+                copies_page::looked(s, ui);
+            } else if let Some(i) = s.viewing {
                 come_back_to(s, ui, i);
             }
             s.viewing = None;
@@ -2681,11 +2701,15 @@ fn loaded(read: Read) {
             ui.set_viewing(false);
             ui.set_light(false);
             crate::player::close(ui);
+            if s.lot.is_some() {
+                copies_page::looked(s, ui);
+            }
         }
         folders(s, ui);
         shelves(s);
         show(s, ui);
         find_people(s);
+        copies_page::still_there(s, ui);
         open_asked(s, ui);
     });
 }
@@ -2746,6 +2770,7 @@ fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String
 
 /// The timeline of what's now chosen, with everything else that could hide part of it off.
 fn from_the_top(s: &mut State, ui: &PhotosWindow) {
+    ui.global::<C>().set_on(false);
     s.kind = 0;
     s.only = None;
     s.query.clear();
@@ -2949,8 +2974,20 @@ fn apply_filter(s: &mut State) {
             });
         }
     }
+    // (duplicates being looked at: only those, whatever the photos under them are)
+    match &s.lot {
+        Some(lot) if viewed.is_some() => {
+            s.items = s
+                .all
+                .iter()
+                .filter(|i| lot.contains(&i.id))
+                .cloned()
+                .collect();
+        }
+        _ => s.lot = None,
+    }
     s.viewing = viewed.and_then(|id| s.items.iter().position(|i| i.id == id));
-    if !s.selected.is_empty() {
+    if !s.selected.is_empty() && s.lot.is_none() {
         let here: HashSet<i64> = s.items.iter().map(|i| i.id).collect();
         s.selected.retain(|id| here.contains(id));
     }
@@ -3892,6 +3929,7 @@ fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
 /// picked photo stands for all of them.
 fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
     let id = i64::from(id);
+    s.copies.asking = false;
     s.asked_for = about(s, ui, id);
     let about: Vec<&Item> = s
         .asked_for
@@ -4586,6 +4624,7 @@ fn change(
     }
     ui.set_busy(true);
     let from_viewer = s.viewing;
+    let lot = s.lot.clone();
     // (before and after: a scan that ends in between must look again too)
     CHANGES.fetch_add(1, Ordering::AcqRel);
     let working = Working::new();
@@ -4676,6 +4715,15 @@ fn change(
                 {
                     return open(s, ui, i);
                 }
+                if let Some(lot) = lot {
+                    // (one of the duplicates being looked at: on with the rest of them)
+                    if deleted {
+                        if still {
+                            copies_page::look(s, ui, lot, None);
+                        }
+                        return;
+                    }
+                }
                 match from_viewer {
                     // (the one being viewed is gone: the next one, as when going through them)
                     Some(i) if deleted && still && !s.items.is_empty() => {
@@ -4746,6 +4794,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 if s.view == 4 {
                     look_in_bin(s);
                 }
+                copies_page::again(s, ui);
                 if (edited.is_some() || placed)
                     && let Some(i) = s.viewing
                 {
@@ -5016,6 +5065,11 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             rows.push(row(11 + i as i32, name, only == Some(i)));
         }
     }
+    rows.push(MenuRow {
+        line: true,
+        ..MenuRow::default()
+    });
+    rows.push(row(9, "Find duplicates…", false));
     if slint::Model::iter(&ui.get_filter_rows()).ne(rows.iter().cloned()) {
         ui.set_filter_rows(ModelRc::new(VecModel::from(rows)));
     }
@@ -5269,6 +5323,7 @@ fn evict(s: &mut State, view_h: f32) {
                 .map(|p| people::face_key(p.face.0, p.face.2)),
         )
         .collect();
+    let keep: HashSet<i64> = keep.union(&s.copies.near).copied().collect();
     s.images.retain(|id, _| keep.contains(id));
     s.small.retain(|id, _| keep.contains(id));
     s.asked.retain(|id| keep.contains(id));
@@ -5830,6 +5885,7 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
         with(|s, ui| {
             show(s, ui);
             show_strip(s, ui);
+            copies_page::pictures(s, ui);
         });
     });
 }

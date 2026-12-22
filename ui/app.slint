@@ -8,7 +8,8 @@ import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
 import { P, FaceTile, PeopleStart } from "people.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P }
+import { C, Twin, Lot, CopiesPage } from "copies.slint";
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -164,6 +165,7 @@ export component PhotosWindow inherits Window {
         if root.menu != 0 { if close { root.end-menu(); } return true; }
         if root.ask != 0 { if close { root.end-ask(); } return true; }
         if root.options { if close { root.end-options(); } return true; }
+        if C.on && !root.viewing { if close { C.close(); } return true; }
         return false;
     }
     public function stacks-to(i: int) { stack-flick.content-y = -min(floor(i / stack-flick.cols) * stack-flick.each-h, max(0px, stack-flick.content-height - stack-flick.height)); }
@@ -630,6 +632,9 @@ export component PhotosWindow inherits Window {
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.ribbon-month(ribbon-ta.mouse-y); color: #0b0c0e; font-size: 13px; font-weight: 600; } }
 
     }
+    // ---------------- duplicates ----------------
+    if C.on: Arrive { from-y: 0px; time: 160ms; width: root.width; height: root.height; visible: !root.hole; CopiesPage { width: 100%; height: 100%; } }
+
     // ---------------- viewer ----------------
     if root.viewing: Arrive { from-y: 0px; time: 200ms; width: root.width; height: root.height;
         background: root.hole ? transparent : T.bg;
@@ -804,7 +809,7 @@ export component PhotosWindow inherits Window {
     // ---------------- right-click menus ----------------
     // what was just done, and the way back
     if root.note != "": Rectangle {
-        x: (root.width - self.width) / 2; y: root.height - 108px - (root.selected > 0 && !root.viewing ? 64px : 0px) - (root.viewing ? 60px : 0px); height: 48px; border-radius: 14px;
+        x: (root.width - self.width) / 2; y: root.height - 108px - (!root.viewing && (C.on ? C.ticked > 0 : root.selected > 0) ? 64px : 0px) - (root.viewing ? 60px : 0px); height: 48px; border-radius: 14px;
         width: note-l.preferred-width; background: #1b1e23f5; border-width: 1px; border-color: #ffffff29;
         drop-shadow-blur: 24px; drop-shadow-color: #00000099; drop-shadow-offset-y: 6px;
         TouchArea { }
@@ -851,6 +856,8 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
                     OptionHead { title: "People"; about: "Faces are found on this PC only. Turning it off forgets them all."; }
                     OptionLine { name: "Find the people in your photos"; detail: "Fetches 39 MB once, then never goes online"; on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
+                    OptionHead { title: "Tidy up"; }
+                    OptionLine { name: "Duplicates"; detail: "Photos that are here twice. Nothing is deleted until you say so"; action: "Find…"; used => { root.end-options(); C.open(); } }
                     OptionHead { title: "Look"; }
                     OptionLine { name: "On this day"; detail: "Your photos of today's date in earlier years, above the timeline"; on: root.memories-on; used => { root.toggle-memories(); } }
                     OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : root.glass-possible ? "Glass, Glow or Dark. Picking Glass switches on KDE's blur" : "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } }
@@ -1066,8 +1073,10 @@ export component PhotosWindow inherits Window {
             if e.modifiers.alt && (e.text == Key.LeftArrow || e.text == Key.RightArrow) { root.travel(e.text == Key.LeftArrow); return accept; }
             if e.text == Key.F11 { if !e.repeat { root.toggle-full(); } return accept; }
             if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
-            if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || root.selected > 0) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
+            if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || (root.selected > 0 && !C.on)) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
+            // (the photos under the duplicates page hear nothing)
+            if C.on && !root.viewing { if e.text == Key.Escape { C.close(); } return accept; }
             if e.text == Key.Delete && (root.viewing || root.selected > 0) { root.ask-delete(root.viewing ? root.viewed-id : -1); return accept; }
             if (e.text == "f" || e.text == "F") && !e.modifiers.control && !e.repeat && (root.viewing || root.selected > 0) { root.heart(root.viewing ? root.viewed-id : -1); return accept; }
             if (e.text == "a" || e.text == "A") && !e.modifiers.control && (root.viewing || root.selected > 0) { root.ask-album(root.viewing ? root.viewed-id : -1); return accept; }

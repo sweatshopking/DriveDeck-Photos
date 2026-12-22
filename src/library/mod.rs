@@ -5,6 +5,7 @@
 //! from each (when and where it was taken, the camera…). It only ever mirrors the services: losing
 //! it loses nothing, the next scan builds it again.
 
+pub mod compared;
 pub mod people;
 pub mod scan;
 pub mod yours;
@@ -117,6 +118,16 @@ CREATE INDEX faces_item ON faces (item);
 CREATE INDEX faces_grp ON faces (grp);
 -- the photos that were looked at, as they were then
 CREATE TABLE faced (item INTEGER PRIMARY KEY, version INTEGER NOT NULL, modified INTEGER NOT NULL);
+", "
+-- for finding duplicates: what a file is, byte for byte, and what it looks like (after how
+-- looks were taken then; nothing more: nothing to tell it by), as it was then
+CREATE TABLE compared (
+    item INTEGER PRIMARY KEY,
+    size INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    sum BLOB,
+    look BLOB
+);
 "];
 
 /// What a spot is called, as kept.
