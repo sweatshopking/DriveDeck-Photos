@@ -346,6 +346,124 @@ impl Places {
     }
 }
 
+/// A town found by its name.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Town {
+    /// "Cairns, Queensland, Australia".
+    pub name: String,
+    pub lat: f64,
+    pub lon: f64,
+}
+
+/// Small letters, and the usual accents gone: "malaga" finds Málaga.
+fn plain(s: &str) -> String {
+    s.chars()
+        .flat_map(char::to_lowercase)
+        .map(|c| match c {
+            'à'..='å' | 'ā' | 'ă' | 'ą' | 'ạ' | 'ả' | 'ấ'..='ặ' => 'a',
+            'ç' | 'ć' | 'č' => 'c',
+            'ď' | 'đ' => 'd',
+            'è'..='ë' | 'ē' | 'ė' | 'ę' | 'ě' | 'ẹ'..='ệ' => 'e',
+            'ğ' => 'g',
+            'ì'..='ï' | 'ī' | 'ı' | 'ỉ' | 'ị' => 'i',
+            'ł' => 'l',
+            'ñ' | 'ń' | 'ň' => 'n',
+            'ò'..='ö' | 'ø' | 'ō' | 'ő' | 'ơ' | 'ọ'..='ợ' => 'o',
+            'ř' => 'r',
+            'ś' | 'ş' | 'š' | 'ș' => 's',
+            'ť' | 'ţ' | 'ț' => 't',
+            'ù'..='ü' | 'ū' | 'ů' | 'ű' | 'ư' | 'ụ'..='ự' => 'u',
+            'ý' | 'ÿ' => 'y',
+            'ź' | 'ż' | 'ž' => 'z',
+            '-' | '’' | '\'' | ',' => ' ',
+            c => c,
+        })
+        // (letters written as one with a mark after it)
+        .filter(|c| !('\u{300}'..='\u{36f}').contains(c))
+        .collect()
+}
+
+/// The towns whose name starts with what's typed, the biggest first; more words say which one
+/// ("paris texas"). Looks through the app's whole list: not on the window's thread.
+pub fn find(typed: &str, most: usize) -> Vec<Town> {
+    let typed = plain(typed);
+    let words: Vec<&str> = typed.split_whitespace().collect();
+    let Some(first) = words.first() else {
+        return Vec::new();
+    };
+    let Some(list) = Places::towns() else {
+        return Vec::new();
+    };
+    let mut found: Vec<(bool, u32, Town)> = Vec::new();
+    for (key, ..) in &list.cells {
+        for s in list.read_cell(*key).unwrap_or_default() {
+            if s.kind != b'P' {
+                continue;
+            }
+            let name = plain(&s.name);
+            if !name.split_whitespace().any(|w| w.starts_with(first)) {
+                continue;
+            }
+            let mut parts = vec![s.name.clone()];
+            for p in [
+                s.region.and_then(|r| list.regions.get(&r)),
+                list.countries.get(&s.country),
+            ]
+            .into_iter()
+            .flatten()
+            {
+                if !parts.contains(p) {
+                    parts.push(p.clone());
+                }
+            }
+            let shown = parts.join(", ");
+            let all = plain(&shown);
+            if !words
+                .iter()
+                .all(|w| all.split_whitespace().any(|a| a.starts_with(w)))
+            {
+                continue;
+            }
+            // (its very name first: "Nice", not Nicetown)
+            let same = typed.trim() == name || all.starts_with(&format!("{} ", typed.trim()));
+            let town = Town {
+                name: shown,
+                lat: s.lat,
+                lon: s.lon,
+            };
+            found.push((same, s.thousands, town));
+        }
+    }
+    found.sort_by(|a, b| {
+        (b.0, b.1)
+            .cmp(&(a.0, a.1))
+            .then_with(|| a.2.name.cmp(&b.2.name))
+    });
+    let mut out: Vec<Town> = Vec::new();
+    for (_, _, t) in found {
+        if out.len() < most && !out.iter().any(|o| o.name == t.name) {
+            out.push(t);
+        }
+    }
+    out
+}
+
+/// Coordinates, as a map site gives them: "-16.92, 145.77", with N, S, E and W too.
+pub fn typed_point(typed: &str) -> Option<(f64, f64)> {
+    let t = typed.trim().replace(['°', '(', ')'], " ").to_uppercase();
+    let parts: Vec<&str> = match t.split_once([',', ';']) {
+        Some((a, b)) => vec![a.trim(), b.trim()],
+        None => t.split_whitespace().collect(),
+    };
+    let [lat, lon] = parts[..] else { return None };
+    let one = |s: &str, plus: char, minus: char, most: f64| {
+        let n: f64 = s.trim_end_matches([plus, minus]).trim().parse().ok()?;
+        let n = if s.ends_with(minus) { -n } else { n };
+        (n.is_finite() && n.abs() <= most).then_some(n)
+    };
+    Some((one(lat, 'N', 'S', 90.0)?, one(lon, 'E', 'W', 180.0)?))
+}
+
 /// Photos taken within about 100 metres of each other share one spot, and its names.
 pub fn spot(lat: f64, lon: f64) -> (i32, i32) {
     ((lat * 1000.0).round() as i32, (lon * 1000.0).round() as i32)
@@ -354,6 +472,36 @@ pub fn spot(lat: f64, lon: f64) -> (i32, i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn towns_are_found_by_name_the_biggest_first() {
+        let t = std::time::Instant::now();
+        let one = |q: &str| {
+            find(q, 8)
+                .into_iter()
+                .next()
+                .map(|t| t.name)
+                .unwrap_or_default()
+        };
+        assert_eq!(one("cairns"), "Cairns, Queensland, Australia");
+        assert_eq!(one("Paris"), "Paris, Île-de-France, France");
+        assert_eq!(one("paris, texas"), "Paris, Texas, United States");
+        assert!(one("malaga").starts_with("Málaga"));
+        assert!(one("Nice").ends_with("France"));
+        assert!(find("  ", 8).is_empty() && find("zzqqx", 8).is_empty());
+        println!("each: {:?}", t.elapsed() / 7);
+    }
+
+    #[test]
+    fn coordinates_can_be_typed() {
+        assert_eq!(typed_point("-16.92, 145.77"), Some((-16.92, 145.77)));
+        assert!(typed_point("16.92° S 145.77° E").is_none());
+        assert_eq!(typed_point("16.92° S, 145.77° E"), Some((-16.92, 145.77)));
+        assert_eq!(typed_point("-43.5 172.6"), Some((-43.5, 172.6)));
+        for bad in ["", "cairns", "95, 10", "1, 2, 3", "nan, 1", "1984"] {
+            assert_eq!(typed_point(bad), None, "{bad}");
+        }
+    }
 
     #[test]
     fn names_towns_suburbs_and_their_city() {

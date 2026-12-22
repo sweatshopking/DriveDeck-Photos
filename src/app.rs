@@ -72,6 +72,8 @@ struct State {
     /// What a link is being made for, and the links once they're there.
     share: Vec<crate::share::Spot>,
     links: Vec<String>,
+    /// The places offered for photos that don't say where they were taken.
+    offered: Vec<crate::places::Town>,
     done: Vec<Change>,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
@@ -290,6 +292,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             asked_for: Vec::new(),
             share: Vec::new(),
             links: Vec::new(),
+            offered: Vec::new(),
             done: Vec::new(),
             all: Vec::new(),
             items: Vec::new(),
@@ -821,6 +824,40 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_ask_move(|id| {
         with(|s, ui| ask(s, ui, id, 3));
     });
+    ui.on_ask_place(|id| {
+        with(|s, ui| {
+            let id = i64::from(id);
+            s.asked_for = about(s, ui, id);
+            let n = s.asked_for.len();
+            if n == 0 {
+                return;
+            }
+            ui.set_ask_title(match n {
+                1 => "Where was this taken?".into(),
+                n => format!("Where were these {n} taken?").into(),
+            });
+            ui.set_ask_text("Type a town, or paste coordinates from a map. Photos keeps it for itself: your file isn't changed.".into());
+            ui.set_ask_error("".into());
+            ui.set_ask_name("".into());
+            ui.set_ask_new("".into());
+            ui.set_ask(11);
+            offer_places(s, ui, "");
+        });
+    });
+    ui.on_do_place(|name| {
+        with(|s, ui| {
+            let Some(t) = s.offered.iter().find(|t| name == t.name.as_str()) else {
+                return ui.set_ask_error("Pick a place from the list.".into());
+            };
+            let at = (t.lat, t.lon);
+            let ids = std::mem::take(&mut s.asked_for);
+            ui.invoke_end_ask();
+            tell_place(s, ui, ids, Some(at));
+        });
+    });
+    ui.on_no_place(|id| {
+        with(|s, ui| tell_place(s, ui, vec![i64::from(id)], None));
+    });
     ui.on_ask_share(|id| {
         with(|s, ui| ask_share(s, ui, i64::from(id)));
     });
@@ -874,6 +911,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_folder_typed(|text| {
         with(|s, ui| match ui.get_ask() {
             4 => offer_albums(s, ui, &text),
+            11 => offer_places(s, ui, &text),
             6 => offer_people(s, ui, &text),
             _ => offer_folders(s, ui, &text),
         });
@@ -1836,6 +1874,13 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_map(Image::default());
     ui.set_v_towns(ModelRc::default());
     s.place = None;
+    ui.set_v_told(
+        d.latitude.is_some()
+            && Library::open(&library_file())
+                .ok()
+                .and_then(|l| l.told_place(it.id).ok().flatten())
+                .is_some(),
+    );
     ui.set_v_no_place(no_place(it.video, d.make.is_some() || d.model.is_some()).into());
     if let (Some(lat), Some(lon)) = (d.latitude, d.longitude) {
         s.place = Some((lat, lon));
@@ -2927,6 +2972,192 @@ fn about(s: &State, ui: &PhotosWindow, id: i64) -> Vec<i64> {
     }
 }
 
+/// The places to choose from: for nothing typed, where the photos just before and after were
+/// taken; else the towns called so. Looked up off the window's thread.
+fn offer_places(s: &mut State, ui: &PhotosWindow, typed: &str) {
+    static ASKED: AtomicU64 = AtomicU64::new(0);
+    let ask = ASKED.fetch_add(1, Ordering::AcqRel) + 1;
+    let typed = typed.trim().to_string();
+    let first = s
+        .asked_for
+        .iter()
+        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
+        .min_by_key(|i| i.when)
+        .map(|i| i.when);
+    // (the picked ones may have places themselves: those of others are offered)
+    let picked: HashSet<i64> = s.asked_for.iter().copied().collect();
+    let around: Vec<(i64, i64)> = first.map_or(Vec::new(), |t| {
+        let mut v: Vec<_> = s
+            .all
+            .iter()
+            .filter(|i| (i.when - t).abs() <= 12 * 3600 && !picked.contains(&i.id))
+            .map(|i| (i.id, i.when - t))
+            .collect();
+        v.sort_by_key(|x| x.1.abs());
+        v
+    });
+    ui.set_ask_error("".into());
+    std::thread::spawn(move || {
+        let found = if typed.is_empty() {
+            places_around(&around)
+        } else if let Some((lat, lon)) = crate::places::typed_point(&typed) {
+            let near = crate::places::Places::towns()
+                .and_then(|mut p| p.name(lat, lon))
+                .map(|p| format!(", {}", p.town))
+                .unwrap_or_default();
+            vec![crate::places::Town {
+                name: format!("{lat}, {lon}{near}"),
+                lat,
+                lon,
+            }]
+        } else {
+            // (typing goes on: only the last one is looked for)
+            std::thread::sleep(std::time::Duration::from_millis(120));
+            if ASKED.load(Ordering::Acquire) != ask {
+                return;
+            }
+            crate::places::find(&typed, 8)
+        };
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if ASKED.load(Ordering::Acquire) != ask || ui.get_ask() != 11 {
+                    return;
+                }
+                if found.is_empty() && !typed.is_empty() {
+                    ui.set_ask_error("No town called that. Try a bigger one close by.".into());
+                }
+                let names: Vec<slint::SharedString> =
+                    found.iter().map(|t| t.name.as_str().into()).collect();
+                s.offered = found;
+                ui.set_ask_folders(ModelRc::new(VecModel::from(names)));
+            });
+        });
+    });
+}
+
+/// Where the photos nearest in time were taken, each place once: "Same as 12 minutes later: Cairns".
+fn places_around(near: &[(i64, i64)]) -> Vec<crate::places::Town> {
+    let Ok(lib) = Library::open(&library_file()) else {
+        return Vec::new();
+    };
+    let (at, names) = (
+        lib.coordinates().unwrap_or_default(),
+        lib.spots().unwrap_or_default(),
+    );
+    let mut out: Vec<crate::places::Town> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    for (id, off) in near {
+        let Some(&(lat, lon)) = at.get(id) else {
+            continue;
+        };
+        let Some(n) = names.get(&crate::places::spot(lat, lon)) else {
+            continue;
+        };
+        if n.town.is_empty() || !seen.insert(n.town.clone()) {
+            continue;
+        }
+        out.push(crate::places::Town {
+            name: format!("{}: {}", apart(*off), n.town),
+            lat,
+            lon,
+        });
+        if out.len() == 4 {
+            break;
+        }
+    }
+    out
+}
+
+/// "Same as a photo 12 minutes later". `off`: seconds.
+fn apart(off: i64) -> String {
+    let minutes = (off.abs() + 30) / 60;
+    let long = match minutes {
+        0 => return "Same as a photo taken that minute".into(),
+        1 => "1 minute".to_string(),
+        2..=89 => format!("{minutes} minutes"),
+        m => format!("{} hours", (m + 30) / 60),
+    };
+    let which = if off < 0 { "before" } else { "later" };
+    format!("Same as a photo taken {long} {which}")
+}
+
+/// Notes where photos were taken (None: not known after all), and shows it.
+fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, f64)>) {
+    if ui.get_busy() {
+        return;
+    }
+    ui.set_busy(true);
+    let shown = s.viewing.map(|i| s.items[i].id);
+    std::thread::spawn(move || {
+        let done = Library::open(&library_file()).and_then(|l| {
+            let changed = l.tell_places(&ids.iter().map(|&i| (i, at)).collect::<Vec<_>>())?;
+            // (its names too, right away: search and the headings go by them)
+            if let Some((lat, lon)) = at
+                && let Some(mut p) = crate::places::Places::open()
+            {
+                let named = p.name(lat, lon).unwrap_or_default();
+                l.put_spot(crate::places::spot(lat, lon), p.version(), &named)?;
+            }
+            Ok((changed, towns(&l)))
+        });
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                ui.set_busy(false);
+                ui.set_note_undo(false);
+                let (changed, towns) = match done {
+                    Ok(d) => d,
+                    Err(e) => return ui.set_note(format!("That didn't work: {e}").into()),
+                };
+                let left = ids.len() - changed.len();
+                let text = match (at, changed.len(), left) {
+                    (_, 0, _) => "Nothing changed: the location is in the file already".into(),
+                    (None, ..) => "Location taken away".into(),
+                    (_, 1, 0) => "Location added".into(),
+                    (_, n, 0) => format!("Location added to {}", photos(n)),
+                    (_, n, l) => {
+                        format!("Location added to {}. {l} had one of their own", photos(n))
+                    }
+                };
+                ui.set_note(text.into());
+                if !changed.is_empty() {
+                    s.done.push(Change::Places(changed));
+                    ui.set_note_undo(true);
+                }
+                s.towns = towns;
+                s.texts.clear();
+                s.selected.clear();
+                if !s.query.is_empty() {
+                    apply_filter(s);
+                }
+                show(s, ui);
+                if let (Some(i), Some(id)) = (s.viewing, shown)
+                    && s.items.get(i).is_some_and(|x| x.id == id)
+                    && ids.contains(&id)
+                {
+                    place_again(s, ui, id);
+                }
+            });
+        });
+    });
+}
+
+/// The opened photo's place, after it changed.
+fn place_again(s: &mut State, ui: &PhotosWindow, id: i64) {
+    let lib = Library::open(&library_file()).ok();
+    let d = lib
+        .as_ref()
+        .and_then(|l| l.details(id).ok().flatten())
+        .unwrap_or_default();
+    ui.set_v_told(lib.and_then(|l| l.told_place(id).ok().flatten()).is_some());
+    ui.set_v_has_map(false);
+    ui.set_v_map(Image::default());
+    ui.set_v_towns(ModelRc::default());
+    s.place = d.latitude.zip(d.longitude);
+    draw_own_map(s);
+    draw_map(s);
+    show_place(s, ui);
+}
+
 /// Asks before links are made for a photo, or the picked ones (-1).
 fn ask_share(s: &mut State, ui: &PhotosWindow, id: i64) {
     let ids: HashSet<i64> = about(s, ui, id).into_iter().collect();
@@ -2942,10 +3173,10 @@ fn ask_share(s: &mut State, ui: &PhotosWindow, id: i64) {
         .filter(|_| few)
         .map_or(0, |l| {
             let has = |i: &&&Item| {
-                l.details(i.id)
-                    .ok()
-                    .flatten()
-                    .is_some_and(|d| d.latitude.is_some())
+                let place = l.details(i.id).ok().flatten();
+                // (one you told Photos isn't in the file)
+                place.is_some_and(|d| d.latitude.is_some())
+                    && l.told_place(i.id).ok().flatten().is_none()
             };
             these.iter().filter(has).count()
         });
@@ -3850,6 +4081,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
     let Some(last) = s.done.pop() else { return };
     ui.set_busy(true);
     CHANGES.fetch_add(1, Ordering::AcqRel);
+    let placed = matches!(last, Change::Places(_));
     let edited = match &last {
         Change::Edited(t, ..) => Some(t.clone()),
         _ => None,
@@ -3895,7 +4127,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 }
             });
             with(|s, ui| {
-                if edited.is_some()
+                if (edited.is_some() || placed)
                     && let Some(i) = s.viewing
                 {
                     open(s, ui, i);

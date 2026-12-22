@@ -25,6 +25,8 @@ export component PhotosWindow inherits Window {
     in-out property <string> ask-name;
     in property <[string]> ask-folders;
     in property <string> ask-links;
+    callback ask-place(int); callback do-place(string); callback no-place(int);
+    in property <bool> v-told;              // where it was taken is what you said, not the file
     callback ask-share(int); callback ask-share-folder(int); callback do-share(); callback copy-links();
     in property <string> ask-new;           // the folder that would be made ("" = none)
     // which photo: -1 = the picked ones (or the one being viewed)
@@ -636,13 +638,16 @@ export component PhotosWindow inherits Window {
                 if root.v-no-place != "" && root.v-coords == "": VerticalLayout { spacing: 5px;
                     Text { text: "Where it was taken"; font-size: 13px; color: T.dim; }
                     Text { text: "No location saved"; font-size: 15px; font-weight: 600; color: T.ink; }
-                    Text { text: root.v-no-place; font-size: 12px; color: T.dim; wrap: word-wrap; } }
+                    Text { text: root.v-no-place; font-size: 12px; color: T.dim; wrap: word-wrap; }
+                    HorizontalLayout { alignment: start; Link { text: "Add a location"; clicked => { root.ask-place(root.viewed-id); } } } }
                 if root.v-coords != "": VerticalLayout { spacing: 5px;
                     Text { text: "Where it was taken"; font-size: 13px; color: T.dim; }
                     if root.v-place != "": Text { text: root.v-place; font-size: 15px; font-weight: 600; color: T.ink; wrap: word-wrap; }
                     if root.v-exact != "": Text { text: root.v-exact; font-size: 13px; color: T.ink; wrap: word-wrap; }
                     if root.v-near != "": Text { text: "Near " + root.v-near; font-size: 12px; color: T.dim; wrap: word-wrap; }
                     Mono { text: root.v-coords; color: T.faint; font-size: 10px; }
+                    if root.v-told: Text { text: "Added by you, kept in Photos"; font-size: 12px; color: T.dim; }
+                    if root.v-told: HorizontalLayout { alignment: start; spacing: 16px; Link { text: "Change"; clicked => { root.ask-place(root.viewed-id); } } Link { text: "Take away"; clicked => { root.no-place(root.viewed-id); } } }
                     if root.v-exact-busy: Text { text: "Finding the exact place…"; font-size: 12px; color: T.dim; }
                     exact-link := Text { text: root.exact-on ? "Stop finding exact places" : "Find the exact place"; font-size: 13px; font-weight: 600; color: exact-ta.has-hover ? T.ink : T.accent;
                         accessible-role: button; accessible-label: self.text; accessible-action-default => { root.toggle-exact(); }
@@ -764,12 +769,12 @@ export component PhotosWindow inherits Window {
             landed => { root.flying = false; } } }
 
     // ---------------- questions ----------------
-    function choose(name: string) { if root.ask == 6 { root.do-person(name); } else if root.ask == 4 { root.do-album(name); } else { root.do-move(name); } }
+    function choose(name: string) { if root.ask == 11 { root.do-place(name); } else if root.ask == 6 { root.do-person(name); } else if root.ask == 4 { root.do-album(name); } else { root.do-move(name); } }
     if root.ask != 0: Arrive { from-y: 0px; time: 130ms; width: root.width; height: root.height; background: #000000a6;
         // (nothing under it takes clicks or the wheel; a click beside it closes it)
         TouchArea { clicked => { root.end-ask(); } scroll-event(e) => { return accept; } }
         ask-keys := FocusScope { width: 0px; height: 0px;
-            init => { if root.ask == 1 || root.ask == 7 || root.ask >= 9 { self.focus(); } }
+            init => { if root.ask == 1 || root.ask == 7 || root.ask == 9 || root.ask == 10 { self.focus(); } }
             key-pressed(e) => {
                 if e.text == Key.Escape { root.end-ask(); return accept; }
                 if e.text == Key.Return && root.ask == 1 { root.do-delete(); return accept; }
@@ -782,17 +787,17 @@ export component PhotosWindow inherits Window {
             ask-l := VerticalLayout { padding: 26px; spacing: 14px;
                 Text { text: root.ask-title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
                 if root.ask-text != "": Text { text: root.ask-text; font-size: 14px; color: T.dim; wrap: word-wrap; }
-                if root.ask >= 2 && root.ask != 7 && root.ask < 9: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
+                if root.ask >= 2 && root.ask != 7 && root.ask != 9 && root.ask != 10: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
                     FocusScope { x: 14px; width: parent.width - 28px;
                         key-pressed(e) => { if e.text == Key.Escape { root.end-ask(); return accept; } return reject; }
                         ask-in := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
                             text <=> root.ask-name;
-                            accessible-label: root.ask == 2 || root.ask == 5 || root.ask == 6 ? "Name" : root.ask == 8 ? "What went wrong" : root.ask == 4 ? "Find or make an album" : "Find or make a folder";
+                            accessible-label: root.ask == 11 ? "Find a town" : root.ask == 2 || root.ask == 5 || root.ask == 6 ? "Name" : root.ask == 8 ? "What went wrong" : root.ask == 4 ? "Find or make an album" : "Find or make a folder";
                             init => { self.focus(); self.select-all(); }
-                            edited => { if root.ask == 3 || root.ask == 4 || root.ask == 6 { root.folder-typed(self.text); } }
-                            accepted => { if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 6 { root.do-person(self.text); } if root.ask == 8 { root.do-report(self.text); } if root.ask == 4 { if root.ask-new != "" { root.do-album(root.ask-new); } else if root.ask-folders.length > 0 { root.do-album(root.ask-folders[0]); } } } } }
-                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 8 ? "What went wrong?" : root.ask == 6 ? "Their name" : root.ask == 5 ? "Its name" : root.ask == 4 ? "Find an album, or type a new one" : "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
-                if root.ask == 3 || root.ask == 4 || (root.ask == 6 && root.ask-folders.length > 0): Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
+                            edited => { if root.ask == 3 || root.ask == 4 || root.ask == 6 || root.ask == 11 { root.folder-typed(self.text); } }
+                            accepted => { if root.ask == 11 && root.ask-folders.length > 0 { root.do-place(root.ask-folders[0]); } if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 6 { root.do-person(self.text); } if root.ask == 8 { root.do-report(self.text); } if root.ask == 4 { if root.ask-new != "" { root.do-album(root.ask-new); } else if root.ask-folders.length > 0 { root.do-album(root.ask-folders[0]); } } } } }
+                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 11 ? "A town, like Cairns" : root.ask == 8 ? "What went wrong?" : root.ask == 6 ? "Their name" : root.ask == 5 ? "Its name" : root.ask == 4 ? "Find an album, or type a new one" : "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
+                if root.ask == 3 || root.ask == 4 || ((root.ask == 6 || root.ask == 11) && root.ask-folders.length > 0): Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
                     folder-l := VerticalLayout { alignment: start;
                         if root.ask-new != "": Rectangle { height: 38px; border-radius: 8px; background: new-ta.has-hover ? #ffffff1a : transparent;
                             accessible-role: button; accessible-label: "Make " + root.ask-new; accessible-action-default => { root.choose(root.ask-new); }
@@ -844,6 +849,7 @@ export component PhotosWindow inherits Window {
             { line: true },
             { id: 12, icon: @image-url("icons/heart.svg"), text: "Favourite", keys: "F" },
             { id: 13, icon: @image-url("icons/album-add.svg"), text: "Add to an album…", keys: "A" },
+            { id: 17, icon: @image-url("icons/pin.svg"), text: "Add a location…" },
             { id: 14, icon: @image-url("icons/album.svg"), text: "Take out of this album", away: root.in-album <= 0 },
             { id: 15, icon: @image-url("icons/people.svg"), text: "This isn't them", away: !P.inside },
             { line: true },
@@ -872,6 +878,7 @@ export component PhotosWindow inherits Window {
             { line: true },
             { id: 12, icon: @image-url("icons/heart.svg"), text: "Favourite", keys: "F" },
             { id: 13, icon: @image-url("icons/album-add.svg"), text: "Add to an album…", keys: "A" },
+            { id: 17, icon: @image-url("icons/pin.svg"), text: "Add a location…", away: root.v-coords != "" && !root.v-told },
             { id: 14, icon: @image-url("icons/album.svg"), text: "Take out of this album", away: root.in-album <= 0 },
             { id: 15, icon: @image-url("icons/people.svg"), text: "This isn't them", away: !P.inside },
             { line: true },
@@ -894,6 +901,7 @@ export component PhotosWindow inherits Window {
         else if what == 8 { root.ask-move(id); }
         else if what == 9 { root.ask-delete(id); }
         else if what == 16 { root.ask-share(id); }
+        else if what == 17 { root.ask-place(id); }
         else if what == 12 { root.heart(id); }
         else if what == 13 { root.ask-album(id); }
         else if what == 14 { root.out-of-album(id); }

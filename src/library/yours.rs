@@ -47,7 +47,14 @@ CREATE TABLE yours.people (
 );
 CREATE TABLE yours.looks (person INTEGER NOT NULL, like BLOB NOT NULL, them INTEGER NOT NULL);
 ",
+    "
+-- where a photo that doesn't say was taken, as you told
+CREATE TABLE yours.taken_at (file INTEGER PRIMARY KEY, lat REAL NOT NULL, lon REAL NOT NULL);
+",
 ];
+
+/// Photos, each with where you said it was taken (None: nothing said).
+pub type Told = Vec<(i64, Option<(f64, f64)>)>;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Album {
@@ -291,6 +298,72 @@ impl Library {
         Ok(())
     }
 
+    /// Where you said a photo was taken. None: you didn't, or it says so itself.
+    pub fn told_place(&self, item: i64) -> rusqlite::Result<Option<(f64, f64)>> {
+        self.db
+            .query_row(
+                "SELECT t.lat, t.lon FROM yours.taken_at t JOIN yours.files f ON f.id = t.file
+                 JOIN main.items i ON i.account = f.account AND i.path = f.path
+                 WHERE i.id = ?1 AND i.latitude = t.lat AND i.longitude = t.lon",
+                [item],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()
+    }
+
+    /// Notes where photos were taken (or, with None, that it isn't known after all). Those whose
+    /// file says so itself are left alone. The changed ones, with what was noted before.
+    pub fn tell_places(&self, items: &[(i64, Option<(f64, f64)>)]) -> rusqlite::Result<Told> {
+        self.batch(|_| {
+            let mut changed = Vec::new();
+            for &(item, at) in items {
+                let before = self.told_place(item)?;
+                let has: Option<bool> = self
+                    .db
+                    .query_row(
+                        "SELECT latitude IS NOT NULL FROM main.items WHERE id = ?1",
+                        [item],
+                        |r| r.get(0),
+                    )
+                    .optional()?;
+                if has.is_none() || (has == Some(true) && before.is_none()) || before == at {
+                    continue;
+                }
+                let Some(file) = self.yours_id(item)? else {
+                    continue;
+                };
+                match at {
+                    Some((lat, lon)) => self.db.execute(
+                        "INSERT OR REPLACE INTO yours.taken_at (file, lat, lon) VALUES (?1, ?2, ?3)",
+                        params![file, lat, lon],
+                    )?,
+                    None => self
+                        .db
+                        .execute("DELETE FROM yours.taken_at WHERE file = ?1", [file])?,
+                };
+                self.db.execute(
+                    "UPDATE main.items SET latitude = ?2, longitude = ?3 WHERE id = ?1",
+                    params![item, at.map(|a| a.0), at.map(|a| a.1)],
+                )?;
+                changed.push((item, before));
+            }
+            Ok(changed)
+        })
+    }
+
+    /// What you told is put back in the library: a scan reads the files, which don't say it.
+    fn places_again(&self, account: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "UPDATE main.items SET (latitude, longitude) = (SELECT t.lat, t.lon FROM yours.taken_at t
+                 JOIN yours.files f ON f.id = t.file
+                 WHERE f.account = main.items.account AND f.path = main.items.path)
+             WHERE account = ?1 AND latitude IS NULL AND path IN (SELECT f.path FROM yours.files f
+                 JOIN yours.taken_at t ON t.file = f.id WHERE f.account = ?1)",
+            [account],
+        )?;
+        Ok(())
+    }
+
     /// A photo is somewhere else now.
     pub(super) fn yours_moved(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
         // (what was known of a photo that used to be there isn't true of this one)
@@ -338,6 +411,7 @@ impl Library {
                     n += 1;
                 }
             }
+            self.places_again(account)?;
             Ok(n)
         })
     }
@@ -352,6 +426,48 @@ mod tests {
         lib.put("a", path, false, size, 7, None, &Metadata::default(), 1)
             .unwrap();
         lib.id_of("a", path).unwrap().unwrap()
+    }
+
+    #[test]
+    fn a_place_you_told_stays_and_never_replaces_the_files_own() {
+        let lib = Library::in_memory().unwrap();
+        let (one, own) = (put(&lib, "1.jpg", 1), put(&lib, "own.jpg", 2));
+        let says = Metadata {
+            latitude: Some(1.0),
+            longitude: Some(2.0),
+            ..Metadata::default()
+        };
+        lib.put("a", "own.jpg", false, 2, 7, None, &says, 1)
+            .unwrap();
+        let (c, d) = (Some((-16.9, 145.8)), Some((51.5, -0.1)));
+        let done = lib.tell_places(&[(one, c), (own, c), (99, c)]).unwrap();
+        assert_eq!(done, [(one, None)]);
+        assert_eq!(lib.coordinates().unwrap()[&own], (1.0, 2.0));
+        assert_eq!(
+            (lib.told_place(one).unwrap(), lib.told_place(own).unwrap()),
+            (c, None)
+        );
+        // (the file is read again, and moved by another app)
+        lib.forget("a", "1.jpg").unwrap();
+        let one = put(&lib, "x/1.jpg", 1);
+        assert!(!lib.coordinates().unwrap().contains_key(&one));
+        lib.follow("a").unwrap();
+        assert_eq!(lib.coordinates().unwrap()[&one], (-16.9, 145.8));
+        // (changed, and back step by step)
+        let was = lib.tell_places(&[(one, d)]).unwrap();
+        assert_eq!(was, [(one, c)]);
+        lib.tell_places(&was).unwrap();
+        assert_eq!(lib.told_place(one).unwrap(), c);
+        lib.tell_places(&[(one, None)]).unwrap();
+        lib.follow("a").unwrap();
+        assert!(!lib.coordinates().unwrap().contains_key(&one));
+        // (the file says it itself now: that's what counts)
+        lib.tell_places(&[(one, c)]).unwrap();
+        lib.put("a", "x/1.jpg", false, 1, 8, None, &says, 1)
+            .unwrap();
+        lib.follow("a").unwrap();
+        assert_eq!(lib.coordinates().unwrap()[&one], (1.0, 2.0));
+        assert_eq!(lib.told_place(one).unwrap(), None);
     }
 
     #[test]

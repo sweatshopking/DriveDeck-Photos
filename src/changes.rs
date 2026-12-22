@@ -35,6 +35,8 @@ pub enum Change {
     Album(i64, Vec<i64>, bool),
     /// An album was deleted (its photos never are).
     AlbumGone(i64),
+    /// You told where photos were taken: what was noted before.
+    Places(crate::library::yours::Told),
     /// Someone was named, left out, or taken out of photos.
     People(crate::library::people::Before),
 }
@@ -45,6 +47,7 @@ impl Change {
             Change::Deleted(v) => v.len(),
             Change::Moved(v) => v.len(),
             Change::Hearts(v, _) | Change::Album(_, v, _) => v.len(),
+            Change::Places(v) => v.len(),
             Change::Made(_) | Change::Edited(..) | Change::AlbumGone(_) | Change::People(_) => 1,
         }
     }
@@ -291,6 +294,13 @@ pub fn undo(
             Err(e) => {
                 problem = Some(e.to_string());
                 Change::AlbumGone(album)
+            }
+        },
+        Change::Places(before) => match lib.tell_places(&before) {
+            Ok(_) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::Places(before)
             }
         },
         Change::People(before) => match lib.people_back(&before) {
