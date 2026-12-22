@@ -83,6 +83,10 @@ pub fn forget(library: &Path) -> Result<(), String> {
     stop();
     // (a round that's bringing some in ends first)
     let _alone = crate::results::alone();
+    // (turned on again meanwhile: it all stays)
+    if crate::settings::load().content {
+        return Ok(());
+    }
     *READER.lock().unwrap_or_else(|e| e.into_inner()) = None;
     content::forget(&fetch::folder());
     Library::open(library)

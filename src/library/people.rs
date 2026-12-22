@@ -674,7 +674,9 @@ impl Library {
             self.db.execute_batch(
                 "DELETE FROM main.faces; DELETE FROM main.faced;
                  DELETE FROM yours.looks; DELETE FROM yours.people;
-                 DELETE FROM yours.facts WHERE key LIKE '[\"person\"%' OR key LIKE '[\"look\"%';",
+                 DELETE FROM yours.facts WHERE key LIKE '[\"person\"%' OR key LIKE '[\"look\"%';
+                 INSERT OR REPLACE INTO yours.facts (account, key, value, at, who)
+                     VALUES ('', '[\"forgot\",\"people\"]', '1', 1, '');",
             )
         })?;
         for name in ["main", "yours"] {

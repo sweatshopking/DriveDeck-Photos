@@ -75,7 +75,10 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
                     *version,
                 )?;
                 if maybe.contains(&e.path)
-                    || (*new && told.contains(&super::choices::veiled(&e.path)))
+                    || (*new
+                        && told
+                            .get(&super::choices::veiled(&e.path))
+                            .is_some_and(|v| super::choices::is_it(v, e.size as i64, e.modified)))
                 {
                     lib.hide_now(account, &e.path)?;
                 }

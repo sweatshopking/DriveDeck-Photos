@@ -358,6 +358,7 @@ impl Library {
                 "INSERT OR IGNORE INTO yours.private (file) VALUES (?1)",
                 [file],
             )?;
+            self.is_hidden(account, path)?;
         }
         Ok(())
     }
@@ -718,6 +719,7 @@ impl Library {
 
     /// A photo is somewhere else now.
     pub(super) fn yours_moved(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
+        self.private_moved(account, from, to)?;
         // (what was known of a photo that used to be there isn't true of this one)
         self.db.execute(
             "DELETE FROM yours.files WHERE account = ?1 AND path = ?3

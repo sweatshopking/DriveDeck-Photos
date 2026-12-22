@@ -74,6 +74,9 @@ struct Fact {
 /// No clock is this far off.
 const NEVER: i64 = 1 << 53;
 
+/// Known only here: People was turned off, so names aren't to stay in OneDrive either.
+const FORGOT: &str = "[\"forgot\",\"people\"]";
+
 fn is_name(k: &Key) -> bool {
     k.1.starts_with("[\"person\"") || k.1.starts_with("[\"look\"")
 }
@@ -104,6 +107,24 @@ pub(super) fn veiled(path: &str) -> String {
     hex(&Sha256::digest(format!("DriveDeck Photos private\0{path}")))
 }
 
+/// Is a photo in that place the private one? (One that was moved away is told with its size and time.)
+pub(super) fn is_it(value: &str, size: i64, modified: i64) -> bool {
+    match serde_json::from_str::<(i64, i64)>(value) {
+        Ok((s, m)) => s == size && (m - modified).abs() <= 2,
+        Err(_) => true,
+    }
+}
+
+/// The photo a choice is about.
+fn path_of(k: &str) -> Option<String> {
+    let p = parts(k);
+    match p.first()?.as_str() {
+        "heart" | "star" | "tag" | "place" | "stack" => p.get(1).cloned(),
+        "in" => p.get(2).cloned(),
+        _ => None,
+    }
+}
+
 fn veil_of(k: &Key) -> Option<String> {
     k.1.starts_with("[\"private\"")
         .then(|| parts(&k.1).pop())
@@ -112,16 +133,19 @@ fn veil_of(k: &Key) -> Option<String> {
 
 /// The photos that are here, by what a private one is told by. Worked out once a round, if at all.
 #[derive(Default)]
-struct Veils(HashMap<String, HashMap<String, String>>);
+struct Veils(HashMap<String, HashMap<String, Here>>);
+
+/// Its path, size and time.
+type Here = (String, i64, i64);
 
 impl Veils {
-    fn of(&mut self, lib: &Library, account: &str) -> rusqlite::Result<&HashMap<String, String>> {
+    fn of(&mut self, lib: &Library, account: &str) -> rusqlite::Result<&HashMap<String, Here>> {
         if !self.0.contains_key(account) {
             let all = lib
                 .db
-                .prepare("SELECT path FROM main.items WHERE account = ?1")?
-                .query_map([account], |r| r.get::<_, String>(0))?
-                .map(|p| p.map(|p| (veiled(&p), p)))
+                .prepare("SELECT path, size, modified FROM main.items WHERE account = ?1")?
+                .query_map([account], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+                .map(|h: rusqlite::Result<Here>| h.map(|h| (veiled(&h.0), h)))
                 .collect::<rusqlite::Result<_>>()?;
             self.0.insert(account.into(), all);
         }
@@ -247,7 +271,11 @@ impl Library {
     /// What came is told also when this computer's own file couldn't be written.
     pub fn share_choices(&self, c: &Choices, came: &mut Came) -> Result<(), Any> {
         let mine = format!("{}.{ENDING}", c.me);
+        let old = format!("{}-old.{ENDING}", c.me);
         let mut theirs: Vec<(&Own, Said)> = Vec::new();
+        // (its own too: this computer may have lost what it said there)
+        let mut own: Vec<(&Own, Said)> = Vec::new();
+        let mut done_with = Vec::new();
         for o in c.own {
             let mut files: Vec<PathBuf> = std::fs::read_dir(&o.folder)
                 .into_iter()
@@ -257,12 +285,27 @@ impl Library {
                 .filter(|p| p.extension().is_some_and(|e| e == ENDING))
                 .collect();
             files.sort();
-            // (its own too: this computer may have lost what it said there)
             for f in files {
+                let said = read(&f);
+                if f.ends_with(&mine) || f.ends_with(&old) {
+                    match said {
+                        Ok(said) => {
+                            own.extend(said.into_iter().map(|s| (o, s)));
+                            if f.ends_with(&old) {
+                                done_with.push(f);
+                            }
+                        }
+                        // (it can't be read just now: never written over)
+                        Err(_) if f.ends_with(&mine) => std::fs::rename(&f, o.folder.join(&old))?,
+                        Err(_) => {}
+                    }
+                    continue;
+                }
                 // (one that isn't whole yet is read another time)
-                theirs.extend(read(&f).unwrap_or_default().into_iter().map(|s| (o, s)));
+                theirs.extend(said.unwrap_or_default().into_iter().map(|s| (o, s)));
             }
         }
+        theirs.extend(own.iter().cloned());
         // (names and albums first: what's in them needs them)
         theirs.sort_by_key(|(_, s)| {
             !(s.0.starts_with("[\"person\"") || s.0.starts_with("[\"album\""))
@@ -275,11 +318,34 @@ impl Library {
         for o in c.own {
             let said: Vec<Said> = facts
                 .iter()
-                .filter(|(k, _)| c.holds(o, &k.0) && !c.closed(&private, k))
+                .filter(|(k, _)| k.1 != FORGOT && c.holds(o, &k.0) && !c.closed(&private, k))
                 .map(|((_, k), f)| (k.clone(), f.value.clone(), f.at, f.by.clone()))
                 .collect();
+            // (what it said and doesn't know here: photos that aren't scanned yet, names while
+            // People isn't on yet. It stays, or it would be lost)
+            let mut said: BTreeMap<String, Said> =
+                said.into_iter().map(|s| (s.0.clone(), s)).collect();
+            let forgot = facts.contains_key(&(String::new(), FORGOT.into()));
+            for (_, s) in own.iter().filter(|(of, _)| of.account == o.account) {
+                let k = |a: &str| (a.to_string(), s.0.clone());
+                let hidden =
+                    path_of(&s.0).is_some_and(|p| private.contains(&(o.account.clone(), p)));
+                if !facts.contains_key(&k(""))
+                    && !facts.contains_key(&k(&o.account))
+                    && !hidden
+                    && !(forgot && is_name(&k("")))
+                {
+                    said.entry(s.0.clone()).or_insert_with(|| s.clone());
+                }
+            }
+            let said: Vec<Said> = said.into_values().collect();
             // (one that's full doesn't keep the others from it)
             done = done.and(write(&o.folder.join(&mine), &said));
+        }
+        if done.is_ok() {
+            for f in done_with {
+                std::fs::remove_file(f)?;
+            }
         }
         done
     }
@@ -287,9 +353,11 @@ impl Library {
     /// This computer's file goes. What it says stays known here.
     pub fn unshare_choices(&self, own: &[Own], me: &str) -> std::io::Result<()> {
         for o in own {
-            match std::fs::remove_file(o.folder.join(format!("{me}.{ENDING}"))) {
-                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
-                _ => {}
+            for f in [format!("{me}.{ENDING}"), format!("{me}-old.{ENDING}")] {
+                match std::fs::remove_file(o.folder.join(f)) {
+                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+                    _ => {}
+                }
             }
             // (only when nothing else is in it)
             let _ = std::fs::remove_dir(&o.folder);
@@ -315,7 +383,7 @@ impl Library {
         let mut facts = self.facts()?;
         let old = facts.clone();
         // (forgotten, not taken away: they come back from the others once People is on again)
-        facts.retain(|k, _| c.people || !is_name(k));
+        facts.retain(|k, _| if c.people { k.1 != FORGOT } else { !is_name(k) });
         let (mut now, mute) = self.chosen_now(c, &private)?;
         let mut veils = Veils::default();
         say_mute(&mut now, &mute, &facts);
@@ -362,13 +430,7 @@ impl Library {
                 && !c.closed(&private, k)
             {
                 f.local = None;
-                // (a private photo that isn't there any more was moved or deleted, not shown again:
-                // where it's still in its old place it stays private)
-                let moved = match veil_of(k) {
-                    Some(veil) => !veils.of(self, &k.0)?.contains_key(&veil),
-                    None => false,
-                };
-                if f.value.is_some() && !moved {
+                if f.value.is_some() {
                     (f.value, f.at, f.by) = (None, at(k, f.at), c.me.into());
                 }
             }
@@ -841,9 +903,19 @@ impl Library {
         let mut any = false;
         for (k, on) in to_do {
             let Some(veil) = veil_of(&k) else { continue };
-            let Some(path) = veils.of(self, &k.0)?.get(&veil).cloned() else {
-                continue;
+            let path = if on {
+                let value = facts.get(&k).and_then(|f| f.value.as_deref());
+                let here = veils.of(self, &k.0)?.get(&veil);
+                here.filter(|h| is_it(value.unwrap_or_default(), h.1, h.2))
+                    .map(|h| h.0.clone())
+            } else {
+                // (also one that isn't here just now)
+                let all = self.private_paths()?.into_iter();
+                all.filter(|(a, _)| *a == k.0)
+                    .map(|(_, p)| p)
+                    .find(|p| veiled(p) == veil)
             };
+            let Some(path) = path else { continue };
             let file = self.file_of(&k.0, &path)?;
             any |= self.db.execute(
                 if on {
@@ -878,15 +950,58 @@ impl Library {
 
     /// Photos another computer says are private and that weren't here till now, by what they're told
     /// by. (One that was hidden here already may have been shown again since.)
-    pub(super) fn told_private(&self, account: &str) -> rusqlite::Result<HashSet<String>> {
+    pub(super) fn told_private(&self, account: &str) -> rusqlite::Result<HashMap<String, String>> {
         self.db
             .prepare(
-                "SELECT key FROM yours.facts WHERE account = ?1 AND value IS NOT NULL AND local IS NULL
+                "SELECT key, value FROM yours.facts WHERE account = ?1 AND value IS NOT NULL AND local IS NULL
                  AND key LIKE '[\"private\"%'",
             )?
-            .query_map([account], |r| r.get::<_, String>(0))?
-            .map(|k| k.map(|k| parts(&k).pop().unwrap_or_default()))
+            .query_map([account], |r| Ok((r.get::<_, String>(0)?, r.get(1)?)))?
+            .map(|k| k.map(|(k, v)| (parts(&k).pop().unwrap_or_default(), v)))
             .collect()
+    }
+
+    /// It's hidden here now, before anyone may show it again.
+    pub(super) fn is_hidden(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "UPDATE yours.facts SET local = value WHERE account = ?1 AND key = ?2 AND local IS NULL",
+            [account, &key(&["private", &veiled(path)])],
+        )?;
+        Ok(())
+    }
+
+    /// A photo was moved. A private one: only that very file is private in its old place (another
+    /// computer may still have it there), not whatever is there next. (Runs before the move is noted.)
+    pub(super) fn private_moved(
+        &self,
+        account: &str,
+        from: &str,
+        to: &str,
+    ) -> rusqlite::Result<()> {
+        let was: Option<(i64, i64)> = self
+            .db
+            .query_row(
+                "SELECT f.size, f.modified FROM yours.files f JOIN yours.private p ON p.file = f.id
+                 WHERE f.account = ?1 AND f.path = ?2",
+                [account, from],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        let of = |path: &str| key(&["private", &veiled(path)]);
+        if let Some((size, modified)) = was {
+            self.db.execute(
+                "UPDATE yours.facts SET local = NULL, at = at + (value = '1'), value = ?3
+                 WHERE account = ?1 AND key = ?2 AND value IS NOT NULL",
+                params![account, of(from), json!([size, modified]).to_string()],
+            )?;
+        } else {
+            // (it was shown since, and is back in its old place: shown there too)
+            self.db.execute(
+                "UPDATE yours.facts SET local = value WHERE account = ?1 AND key = ?2 AND value <> '1'",
+                [account, &of(to)],
+            )?;
+        }
+        Ok(())
     }
 
     #[cfg(test)]
@@ -1498,6 +1613,96 @@ mod tests {
     }
 
     #[test]
+    fn the_backup_waits_for_the_scan_and_for_people() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path();
+        let pc = Pc::new("pc", &["1.jpg", "2.jpg"]);
+        pc.lib
+            .set_hearts(&[pc.id("1.jpg"), pc.id("2.jpg")], true)
+            .unwrap();
+        pc.face("1.jpg", 0);
+        let who = pc.lib.people().unwrap()[0].id;
+        pc.lib.name_person(who, "Ann").unwrap();
+        pc.share(f, 1000);
+        // a new library: the scan has one photo so far, and People isn't on
+        let mut again = Pc::new("pc", &["1.jpg"]);
+        again.people = false;
+        again.share(f, 2000);
+        again.share(f, 2010);
+        assert_eq!(again.hearts(), 1);
+        let m = Default::default();
+        again.lib.put(A, "2.jpg", false, 2, 5, None, &m, 1).unwrap();
+        again.share(f, 3000);
+        assert_eq!(again.hearts(), 2);
+        again.people = true;
+        assert!(again.share(f, 4000).people);
+        // it can't be read once: it's put aside, and read when it can be
+        let file = f.join("pc.ddpchoices");
+        let good = std::fs::read(&file).unwrap();
+        std::fs::write(&file, &good[..good.len() / 2]).unwrap();
+        let third = Pc::new("pc", &["1.jpg", "2.jpg"]);
+        third.share(f, 5000);
+        assert_eq!(third.hearts(), 0);
+        let old = f.join("pc-old.ddpchoices");
+        std::fs::write(&old, &good).unwrap();
+        third.share(f, 6000);
+        assert!(third.hearts() == 2 && !old.exists());
+        // turned off on purpose: names leave the file
+        third.lib.forget_people().unwrap();
+        let mut third = third;
+        third.people = false;
+        third.share(f, 7000);
+        assert!(!read(&file).unwrap().iter().any(|s| s.0.contains("person")));
+    }
+
+    #[test]
+    fn what_is_shown_again_stays_shown() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path();
+        let (pc, other) = (Pc::new("pc", &["1.jpg"]), Pc::new("sf", &["1.jpg"]));
+        let hidden = |p: &Pc| p.lib.private().unwrap().len();
+        let set = |p: &Pc, n: &str, on: bool| p.lib.set_private(&[p.id(n)], on).unwrap();
+        set(&pc, "1.jpg", true);
+        pc.share(f, 1000);
+        other.share(f, 1001);
+        // shown and renamed before a round: it's shown on the other too
+        set(&pc, "1.jpg", false);
+        pc.lib.moved(A, "1.jpg", "b.jpg").unwrap();
+        pc.share(f, 2000);
+        other.share(f, 2001);
+        other.lib.moved(A, "1.jpg", "b.jpg").unwrap();
+        other.share(f, 2002);
+        pc.share(f, 2003);
+        assert_eq!((hidden(&pc), hidden(&other)), (0, 0));
+        // private and moved away: another photo by the old name is shown, on both
+        set(&pc, "b.jpg", true);
+        pc.share(f, 3000);
+        other.share(f, 3001);
+        pc.lib.moved(A, "b.jpg", "c.jpg").unwrap();
+        pc.share(f, 4000);
+        other.share(f, 4001);
+        assert_eq!(hidden(&other), 1);
+        other.lib.moved(A, "b.jpg", "c.jpg").unwrap();
+        other.share(f, 4002);
+        pc.share(f, 4003);
+        let m = Default::default();
+        for p in [&pc, &other] {
+            p.lib.put(A, "b.jpg", false, 77, 99, None, &m, 1).unwrap();
+            p.share(f, 5000);
+            assert_eq!(p.lib.private().unwrap(), [p.id("c.jpg")].into());
+        }
+        // it isn't here while it's shown on the other
+        let gone = other.id("c.jpg");
+        let t = "UPDATE main.items SET path = ?2 WHERE id = ?1";
+        other.lib.db.execute(t, params![gone, "away.jpg"]).unwrap();
+        set(&pc, "c.jpg", false);
+        pc.share(f, 6000);
+        other.share(f, 6001);
+        other.lib.db.execute(t, params![gone, "c.jpg"]).unwrap();
+        assert_eq!(hidden(&other), 0);
+    }
+
+    #[test]
     fn its_own_file_is_the_backup() {
         let d = tempfile::tempdir().unwrap();
         let f = d.path();
@@ -1547,7 +1752,7 @@ mod tests {
                 .lib
                 .told_private(A)
                 .unwrap()
-                .contains(&veiled("2.jpg"))
+                .contains_key(&veiled("2.jpg"))
         );
         // nothing new, and a new password goes over, and so does showing one again
         assert_eq!(other.share(f, 3000), Came::default());
