@@ -110,6 +110,7 @@ pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> 
         &m,
         version,
     )
+    .and_then(|()| lib.places_again(account))
     .map_err(|e| e.to_string())
 }
 

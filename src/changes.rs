@@ -134,6 +134,13 @@ pub fn save_copy(lib: &Library, mut target: Target, bytes: &[u8], ext: &str) -> 
     match files::write_beside(&target.root, &target.path, bytes, ext) {
         Ok(path) => {
             let _ = scan::add(lib, &target.account, &target.root.join(&path), &path);
+            // (the place you told goes along)
+            let id = |p: &str| lib.id_of(&target.account, p).ok().flatten();
+            if let (Some(from), Some(to)) = (id(&target.path), id(&path))
+                && let Ok(Some(at)) = lib.told_place(from)
+            {
+                let _ = lib.tell_places(&[(to, Some(at))]);
+            }
             target.path = path;
             (Change::Made(target), None)
         }
@@ -426,8 +433,12 @@ mod tests {
         let has = |s: &str| fs::read_to_string(&f).unwrap() == s;
         let id = lib.id_of("a", "Trips/1.jpg").unwrap().unwrap();
 
+        let here = Some((-16.9, 145.8));
+        lib.tell_places(&[(id, here)]).unwrap();
         let (c, p) = save_copy(&lib, t(), b"copy", "jpg");
         assert!(p.is_none() && has("first"));
+        let copy = lib.id_of("a", "Trips/1 (edited).jpg").unwrap().unwrap();
+        assert_eq!(lib.told_place(copy).unwrap(), here);
         assert!(root.join("Trips/1 (edited).jpg").exists());
         let (_, p) = save_copy(&lib, t(), b"copy 2", "jpg");
         assert!(p.is_none() && root.join("Trips/1 (edited) (2).jpg").exists());
@@ -439,6 +450,7 @@ mod tests {
         assert!(has("second"));
         let (two, _) = save_over(&lib, t(), b"third", &kept);
         assert!(has("third"));
+        assert_eq!(lib.told_place(id).unwrap(), here, "kept through edits");
         assert_eq!(
             lib.id_of("a", "Trips/1.jpg").unwrap(),
             Some(id),

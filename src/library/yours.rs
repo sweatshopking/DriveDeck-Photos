@@ -352,7 +352,7 @@ impl Library {
     }
 
     /// What you told is put back in the library: a scan reads the files, which don't say it.
-    fn places_again(&self, account: &str) -> rusqlite::Result<()> {
+    pub(super) fn places_again(&self, account: &str) -> rusqlite::Result<()> {
         self.db.execute(
             "UPDATE main.items SET (latitude, longitude) = (SELECT t.lat, t.lon FROM yours.taken_at t
                  JOIN yours.files f ON f.id = t.file
