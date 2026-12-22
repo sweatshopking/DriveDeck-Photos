@@ -44,6 +44,10 @@ struct State {
     months: Vec<(i32, u64, u64, usize)>,
     scanning: bool,
     accounts: usize,
+    /// The item open in the viewer (an index into items), and a number that changes with each
+    /// opening, so a slow decode of the previous photo never lands on the next.
+    viewing: Option<usize>,
+    view_gen: u64,
 }
 
 thread_local! {
@@ -131,6 +135,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
             months: Vec::new(),
             scanning: !accounts.is_empty(),
             accounts: accounts.len(),
+            viewing: None,
+            view_gen: 0,
         })
     });
 
@@ -156,6 +162,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
             if ctrl || !s.selected.is_empty() {
                 toggle(s, i64::from(id));
                 show(s, ui);
+            } else if let Some(i) = s.items.iter().position(|it| it.id == i64::from(id)) {
+                open(s, ui, i);
             }
         });
     });
@@ -184,6 +192,34 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 ui.set_scroll_y(-top);
                 s.scroll = top;
                 show(s, ui);
+            }
+        });
+    });
+
+    ui.on_back(|| {
+        with(|s, ui| {
+            s.viewing = None;
+            s.view_gen += 1;
+            ui.set_viewing(false);
+        });
+    });
+    ui.on_step(|d| {
+        with(|s, ui| {
+            if let Some(i) = s.viewing {
+                let n = (i as i64 + i64::from(d)).clamp(0, s.items.len() as i64 - 1) as usize;
+                if n != i {
+                    open(s, ui, n);
+                }
+            }
+        });
+    });
+    ui.on_strip_clicked(|k| {
+        with(|s, ui| {
+            if let Some(i) = s.viewing {
+                let n = i as i64 - 4 + i64::from(k);
+                if (0..s.items.len() as i64).contains(&n) {
+                    open(s, ui, n as usize);
+                }
             }
         });
     });
@@ -224,7 +260,214 @@ pub fn run() -> Result<(), slint::PlatformError> {
             },
         );
     }
+    // (checks: DDP_SHOT_OPEN=n opens the n-th photo in the viewer first)
+    let open_timer = slint::Timer::default();
+    if let Some(n) = std::env::var("DDP_SHOT_OPEN")
+        .ok()
+        .and_then(|n| n.parse::<usize>().ok())
+    {
+        open_timer.start(
+            slint::TimerMode::SingleShot,
+            std::time::Duration::from_secs(4),
+            move || {
+                with(|s, ui| {
+                    if n < s.items.len() {
+                        open(s, ui, n);
+                    }
+                });
+            },
+        );
+    }
     ui.run()
+}
+
+/// Opens item `i` in the viewer: its thumbnail at once, the full picture and the map when ready.
+fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
+    s.viewing = Some(i);
+    s.view_gen += 1;
+    let opened = s.view_gen;
+    let it = s.items[i].clone();
+    let path = s.roots.get(&it.account).map(|r| r.join(&it.path));
+    let d = Library::open(&library_file())
+        .ok()
+        .and_then(|l| l.details(it.id).ok().flatten())
+        .unwrap_or_default();
+
+    ui.set_photo(s.images.get(&it.id).cloned().unwrap_or_default());
+    let name = std::path::Path::new(&it.path)
+        .file_stem()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    ui.set_v_title(name.into());
+    let when = local_time(it.when);
+    ui.set_v_when(
+        format!(
+            "{} · {} OF {}",
+            when.format("%a %-d %b %Y · %-I:%M %p")
+                .to_string()
+                .to_uppercase(),
+            i + 1,
+            s.items.len()
+        )
+        .into(),
+    );
+    ui.set_v_where_kept(
+        if path.as_ref().is_some_and(|p| p.exists()) {
+            "On OneDrive and this PC"
+        } else {
+            "On OneDrive"
+        }
+        .into(),
+    );
+    ui.set_v_exposure(d.exposure_line().into());
+    ui.set_v_camera(d.camera_line().into());
+    let mut size = format!("{:.1} MB", d.size as f64 / 1_000_000.0);
+    if let (Some(w), Some(h)) = (d.width, d.height) {
+        size = format!("{w} × {h} · {size}");
+    }
+    ui.set_v_size(size.into());
+    ui.set_v_hdr(
+        match it.hdr {
+            Some(crate::engine::metadata::Hdr::GainMapJpeg) => "HDR · ULTRA HDR (GAIN MAP)",
+            Some(crate::engine::metadata::Hdr::GainMapHeic) => "HDR · APPLE GAIN MAP",
+            Some(crate::engine::metadata::Hdr::PqHlg) => "HDR · PQ / HLG",
+            None => "",
+        }
+        .into(),
+    );
+    ui.set_v_has_map(false);
+    match (d.latitude, d.longitude) {
+        (Some(lat), Some(lon)) => {
+            ui.set_v_place("Where it was taken".into());
+            ui.set_v_coords(
+                format!(
+                    "{:.4}° {} · {:.4}° {}",
+                    lat.abs(),
+                    if lat < 0.0 { "S" } else { "N" },
+                    lon.abs(),
+                    if lon < 0.0 { "W" } else { "E" }
+                )
+                .into(),
+            );
+            std::thread::spawn(move || {
+                let map = crate::map::render(lat, lon, 14, 592, 240);
+                let buf = map.map(|m| {
+                    SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+                        m.as_raw(),
+                        m.width(),
+                        m.height(),
+                    )
+                });
+                let _ = slint::invoke_from_event_loop(move || {
+                    with(|s, ui| {
+                        if s.view_gen == opened
+                            && let Some(buf) = buf
+                        {
+                            ui.set_v_map(Image::from_rgba8(buf));
+                            ui.set_v_has_map(true);
+                        }
+                    });
+                });
+            });
+        }
+        _ => {
+            ui.set_v_place("".into());
+            ui.set_v_coords("".into());
+        }
+    }
+    let folder = std::path::Path::new(&it.path)
+        .parent()
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    ui.set_v_file(
+        if folder.is_empty() {
+            "OneDrive".to_string()
+        } else {
+            format!("OneDrive/{folder}")
+        }
+        .into(),
+    );
+
+    // the film strip: four either side
+    let mut strip = Vec::new();
+    let mut wanted = Vec::new();
+    for k in i as i64 - 4..=i as i64 + 4 {
+        let Some(n) = usize::try_from(k).ok().filter(|n| *n < s.items.len()) else {
+            strip.push(Image::default());
+            continue;
+        };
+        let other = &s.items[n];
+        strip.push(s.images.get(&other.id).cloned().unwrap_or_default());
+        if !s.images.contains_key(&other.id)
+            && !other.video
+            && let Some(root) = s.roots.get(&other.account)
+        {
+            wanted.push((other.id, root.join(&other.path)));
+        }
+    }
+    ui.set_strip(ModelRc::new(VecModel::from(strip)));
+    ui.set_strip_current(4);
+    if !wanted.is_empty() {
+        let (q, cv) = &*s.queue;
+        let mut q = q.lock().unwrap();
+        for w in wanted {
+            s.asked.insert(w.0);
+            q.push(w);
+        }
+        cv.notify_all();
+    }
+
+    // behind the glass: the photo itself, small and blurred
+    let (w, h) = (
+        (ui.get_win_width() / 4.0) as u32,
+        (ui.get_win_height() / 4.0) as u32,
+    );
+    if let Some(small) = s.small.get(&it.id) {
+        let mut back = imageops::fast_blur(
+            &imageops::resize(small, w.max(8), h.max(8), imageops::FilterType::Triangle),
+            10.0,
+        );
+        // (kept dark, so the glass reads as glass over a bright photo too)
+        for p in back.pixels_mut() {
+            for c in &mut p.0[..3] {
+                *c = (f32::from(*c) * 0.45) as u8;
+            }
+        }
+        ui.set_view_backdrop(Image::from_rgba8(
+            SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+                back.as_raw(),
+                back.width(),
+                back.height(),
+            ),
+        ));
+    }
+    ui.set_viewing(true);
+
+    if let (Some(path), false) = (path, it.video) {
+        std::thread::spawn(move || {
+            let Some(img) = thumbs::decode(&path) else {
+                return;
+            };
+            let img = if img.width() > 2560 || img.height() > 2560 {
+                img.thumbnail(2560, 2560)
+            } else {
+                img
+            };
+            let img = img.to_rgba8();
+            let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+                img.as_raw(),
+                img.width(),
+                img.height(),
+            );
+            let _ = slint::invoke_from_event_loop(move || {
+                with(|s, ui| {
+                    if s.view_gen == opened {
+                        ui.set_photo(Image::from_rgba8(buf));
+                    }
+                });
+            });
+        });
+    }
 }
 
 fn toggle(s: &mut State, id: i64) {

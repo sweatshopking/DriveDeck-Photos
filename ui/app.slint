@@ -93,6 +93,28 @@ export component PhotosWindow inherits Window {
     callback clear-selection();
     callback ribbon-clicked(length);
 
+    // the viewer
+    in property <bool> viewing: false;
+    in property <image> photo;
+    in property <image> view-backdrop;
+    in property <string> v-title;
+    in property <string> v-when;
+    in property <string> v-where-kept;
+    in property <string> v-exposure;
+    in property <string> v-camera;
+    in property <string> v-size;
+    in property <string> v-hdr;
+    in property <string> v-place;
+    in property <string> v-coords;
+    in property <image> v-map;
+    in property <bool> v-has-map;
+    in property <string> v-file;
+    in property <[image]> strip;
+    in property <int> strip-current;
+    callback back();
+    callback step(int);          // -1 previous, +1 next
+    callback strip-clicked(int);
+
     title: "DriveDeck Photos";
     preferred-width: 1600px; preferred-height: 1000px;
     min-width: 900px; min-height: 600px;
@@ -189,10 +211,70 @@ export component PhotosWindow inherits Window {
         Rectangle { x: 644px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
         Act { x: 668px; y: 11px; glyph: "⌫"; label: "Delete"; tone: T.danger; enabled: false; }
     }
+    // ---------------- viewer ----------------
+    if root.viewing: Rectangle {
+        background: T.bg;
+        Image { x: 0; y: 0; width: root.width; height: root.height; source: root.view-backdrop; image-fit: fill; opacity: 0.55; }
+        TouchArea { }   // (nothing under the viewer takes clicks)
+        // the photo: as big as fits beside the details
+        Image { x: 24px; y: 96px; width: root.width - 24px - 380px; height: root.height - 96px - 124px; source: root.photo; image-fit: contain; }
+        // top: the way back, the name, where it lives
+        Glass { x: 24px; y: 22px; width: min(620px, root.width - 420px); height: 56px; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+            back-ta := TouchArea { x: 0; width: 40px; mouse-cursor: pointer; clicked => { root.back(); } }
+            Text { x: 16px; y: 13px; text: "‹"; font-size: 24px; color: back-ta.has-hover ? T.accent : T.ink; }
+            Text { x: 44px; y: 9px; text: root.v-title; font-size: 17px; font-weight: 600; color: T.ink; overflow: elide; width: parent.width - 290px; }
+            Mono { x: 44px; y: 33px; text: root.v-when; color: T.dim; font-size: 10px; }
+            Rectangle { x: parent.width - 230px; y: 14px; width: 1px; height: 28px; background: #ffffff1f; }
+            Rectangle { x: parent.width - 214px; y: 21px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
+            Text { x: parent.width - 194px; y: 18px; text: root.v-where-kept; font-size: 12px; color: T.dim; } }
+        // right: the facts, as a camera would print them
+        Glass { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+            VerticalLayout { x: 22px; y: 20px; width: 296px; spacing: 14px; alignment: start;
+                Text { text: "Details"; font-size: 17px; font-weight: 600; color: T.ink; }
+                if root.v-exposure != "" || root.v-camera != "": Rectangle { height: 74px; border-radius: 10px; background: #ffffff0d;
+                    Mono { x: 14px; y: 12px; width: parent.width - 28px; text: root.v-exposure; color: T.ink; font-size: 12px; overflow: elide; letter-spacing: 0.2px; }
+                    Mono { x: 14px; y: 34px; text: root.v-camera; color: T.dim; font-size: 10px; }
+                    Mono { x: 14px; y: 50px; text: root.v-size; color: T.faint; font-size: 10px; } }
+                if root.v-exposure == "" && root.v-camera == "": Mono { text: root.v-size; color: T.faint; font-size: 10px; }
+                if root.v-hdr != "": Rectangle { height: 64px; border-radius: 10px; background: #ffd27a14; border-width: 1px; border-color: #ffd27a40;
+                    Mono { x: 14px; y: 12px; text: root.v-hdr; color: #ffd27a; font-size: 11px; }
+                    Text { x: 14px; y: 32px; width: 270px; wrap: word-wrap; text: "Shown toned for this screen. Edits keep the HDR."; font-size: 12px; color: T.dim; } }
+                if root.v-coords != "": VerticalLayout { spacing: 4px;
+                    Text { text: root.v-place; font-size: 14px; color: T.ink; }
+                    Mono { text: root.v-coords; color: T.faint; font-size: 10px; } }
+                if root.v-coords != "": Rectangle { height: 120px; border-radius: 10px; clip: true; background: #ffffff0a; border-width: 1px; border-color: #ffffff14;
+                    if root.v-has-map: Image { width: parent.width; height: parent.height; source: root.v-map; image-fit: cover; }
+                    if !root.v-has-map: Text { width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; text: "The map shows when you're online"; font-size: 12px; color: T.faint; }
+                    Rectangle { x: (parent.width - 12px) / 2; y: (parent.height - 12px) / 2; width: 12px; height: 12px; border-radius: 6px; background: T.accent; border-width: 3px; border-color: #0b0c0e; }
+                    if root.v-has-map: Mono { x: parent.width - self.width - 6px; y: parent.height - 14px; text: "© OpenStreetMap"; font-size: 8px; color: T.faint; } }
+                Text { text: "File"; font-size: 13px; color: T.dim; }
+                Mono { text: root.v-file; color: T.ink; font-size: 10px; wrap: word-wrap; }
+            } }
+        // bottom: the neighbours, the current one lifted
+        Glass { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 800px; height: 76px; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
+            HorizontalLayout { x: 14px; y: 12px; spacing: 6px;
+                for im[i] in root.strip: Rectangle { width: i == root.strip-current ? 72px : 52px; height: 52px; border-radius: 4px; clip: true; background: T.tile; opacity: i == root.strip-current ? 1 : 0.6;
+                    Image { width: parent.width; height: parent.height; source: im; image-fit: cover; }
+                    if i == root.strip-current: Rectangle { border-radius: 4px; border-width: 2px; border-color: T.ink; }
+                    TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
+            HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
+                Act { glyph: "♡"; label: "Favourite"; width: 62px; enabled: false; } Act { glyph: "✎"; label: "Edit"; width: 62px; enabled: false; } Act { glyph: "⌫"; label: "Delete"; tone: T.danger; width: 62px; enabled: false; } } }
+        prev-ta := TouchArea { x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
+            Text { x: 16px; text: "‹"; font-size: 44px; color: prev-ta.has-hover ? T.ink : #ffffff8c; } }
+        next-ta := TouchArea { x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
+            Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
+    }
+
     forward-focus: keys;
     keys := FocusScope {
         width: 0px; height: 0px;
         key-pressed(e) => {
+            if root.viewing {
+                if e.text == Key.Escape || e.text == Key.Backspace { root.back(); return accept; }
+                if e.text == Key.LeftArrow { root.step(-1); return accept; }
+                if e.text == Key.RightArrow || e.text == " " { root.step(1); return accept; }
+                return reject;
+            }
             if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }
             return reject;
         }

@@ -67,6 +67,71 @@ pub struct Item {
     pub orientation: Option<u32>,
 }
 
+/// What the viewer's Details panel shows.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Details {
+    pub taken_text: Option<String>,
+    pub latitude: Option<f64>,
+    pub longitude: Option<f64>,
+    pub make: Option<String>,
+    pub model: Option<String>,
+    pub lens: Option<String>,
+    pub f_number: Option<f64>,
+    pub exposure: Option<f64>,
+    pub iso: Option<u32>,
+    pub focal_length: Option<f64>,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    pub size: u64,
+}
+
+impl Details {
+    /// "f/1.8   1/250 s   ISO 50   26 mm", as much of it as is known.
+    pub fn exposure_line(&self) -> String {
+        let mut parts = Vec::new();
+        if let Some(f) = self.f_number {
+            parts.push(format!("f/{}", trim(f)));
+        }
+        if let Some(t) = self.exposure.filter(|t| *t > 0.0) {
+            parts.push(if t < 0.5 {
+                format!("1/{} s", (1.0 / t).round())
+            } else {
+                format!("{} s", trim(t))
+            });
+        }
+        if let Some(iso) = self.iso {
+            parts.push(format!("ISO {iso}"));
+        }
+        if let Some(mm) = self.focal_length {
+            parts.push(format!("{} mm", trim(mm)));
+        }
+        parts.join("   ")
+    }
+
+    /// "PIXEL 9 · GOOGLE": the camera, without its maker twice.
+    pub fn camera_line(&self) -> String {
+        let model = self.model.clone().unwrap_or_default();
+        let make = self.make.clone().unwrap_or_default();
+        let s = if !make.is_empty()
+            && !model.to_lowercase().starts_with(&make.to_lowercase())
+            && !model.is_empty()
+        {
+            format!("{model} · {make}")
+        } else if model.is_empty() {
+            make
+        } else {
+            model
+        };
+        s.to_uppercase()
+    }
+}
+
+/// 1.8 -> "1.8", 26.0 -> "26".
+fn trim(v: f64) -> String {
+    let s = format!("{v:.1}");
+    s.strip_suffix(".0").map(str::to_string).unwrap_or(s)
+}
+
 impl Item {
     /// Width / height as shown (turned the right way up).
     pub fn ratio(&self) -> f32 {
@@ -219,6 +284,34 @@ impl Library {
         .collect()
     }
 
+    /// Everything read from one item, for the viewer's details.
+    pub fn details(&self, id: i64) -> rusqlite::Result<Option<Details>> {
+        self.db
+            .query_row(
+                "SELECT taken_text, latitude, longitude, make, model, lens, f_number, exposure, iso, focal_length,
+                        width, height, size FROM items WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok(Details {
+                        taken_text: r.get(0)?,
+                        latitude: r.get(1)?,
+                        longitude: r.get(2)?,
+                        make: r.get(3)?,
+                        model: r.get(4)?,
+                        lens: r.get(5)?,
+                        f_number: r.get(6)?,
+                        exposure: r.get(7)?,
+                        iso: r.get(8)?,
+                        focal_length: r.get(9)?,
+                        width: r.get(10)?,
+                        height: r.get(11)?,
+                        size: r.get(12)?,
+                    })
+                },
+            )
+            .optional()
+    }
+
     pub fn count(&self) -> rusqlite::Result<(u64, u64)> {
         self.db.query_row(
             "SELECT COUNT(*) - COALESCE(SUM(video), 0), COALESCE(SUM(video), 0) FROM items",
@@ -290,6 +383,32 @@ mod tests {
         let seen = ["new.jpg".to_string()].into_iter().collect();
         assert_eq!(lib.forget_except("acc", &seen).unwrap(), 2);
         assert_eq!(lib.count().unwrap(), (1, 0));
+    }
+
+    #[test]
+    fn details_lines() {
+        let d = Details {
+            f_number: Some(1.8),
+            exposure: Some(0.004),
+            iso: Some(50),
+            focal_length: Some(26.0),
+            make: Some("Google".into()),
+            model: Some("Pixel 9".into()),
+            ..Details::default()
+        };
+        assert_eq!(d.exposure_line(), "f/1.8   1/250 s   ISO 50   26 mm");
+        assert_eq!(d.camera_line(), "PIXEL 9 · GOOGLE");
+        let d = Details {
+            make: Some("Canon".into()),
+            model: Some("Canon EOS R6".into()),
+            exposure: Some(2.0),
+            ..Details::default()
+        };
+        assert_eq!(
+            (d.camera_line().as_str(), d.exposure_line().as_str()),
+            ("CANON EOS R6", "2 s")
+        );
+        assert_eq!(Details::default().exposure_line(), "");
     }
 
     #[test]
