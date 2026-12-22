@@ -2978,12 +2978,7 @@ fn offer_places(s: &mut State, ui: &PhotosWindow, typed: &str) {
     static ASKED: AtomicU64 = AtomicU64::new(0);
     let ask = ASKED.fetch_add(1, Ordering::AcqRel) + 1;
     let typed = typed.trim().to_string();
-    let first = s
-        .asked_for
-        .iter()
-        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
-        .min_by_key(|i| i.when)
-        .map(|i| i.when);
+    let first = those(&s.all, &s.asked_for).iter().map(|i| i.when).min();
     // (the picked ones may have places themselves: those of others are offered)
     let picked: HashSet<i64> = s.asked_for.iter().copied().collect();
     let around: Vec<(i64, i64)> = first.map_or(Vec::new(), |t| {
@@ -3263,9 +3258,8 @@ fn shared(
 /// files themselves.
 fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
     let ids = about(s, ui, i64::from(id));
-    let found: Vec<(PathBuf, bool)> = ids
-        .iter()
-        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
+    let found: Vec<(PathBuf, bool)> = those(&s.all, &ids)
+        .into_iter()
         .filter_map(|i| Some((s.roots.get(&i.account)?.join(&i.path), i.video)))
         .collect();
     ui.set_note_undo(false);
@@ -3450,10 +3444,22 @@ fn folders_of<'a>(paths: impl Iterator<Item = &'a str>) -> Vec<String> {
     all
 }
 
+/// The photos with these numbers, in that order. (Looking through all of them for each one would
+/// take minutes once everything is picked.)
+fn those<'a>(all: &'a [Item], ids: &[i64]) -> Vec<&'a Item> {
+    if ids.len() < 4 {
+        return ids
+            .iter()
+            .filter_map(|id| all.iter().find(|i| i.id == *id))
+            .collect();
+    }
+    let at: HashMap<i64, &Item> = all.iter().map(|i| (i.id, i)).collect();
+    ids.iter().filter_map(|id| at.get(id).copied()).collect()
+}
+
 fn targets(s: &State) -> Vec<Target> {
-    s.asked_for
-        .iter()
-        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
+    those(&s.all, &s.asked_for)
+        .into_iter()
         .filter_map(|i| {
             Some(Target {
                 account: i.account.clone(),
