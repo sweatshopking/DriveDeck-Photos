@@ -12,7 +12,7 @@ use std::path::{Component, Path, PathBuf};
 use drivedeck_core::core::{data_home, rename_noreplace};
 
 /// A file in the trash, and where it was.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct Trashed {
     pub original: PathBuf,
     pub file: PathBuf,
@@ -318,6 +318,80 @@ fn join(dir: &str, name: &str) -> String {
     }
 }
 
+/// "%20" and the like as they were.
+fn unescaped(s: &str) -> PathBuf {
+    use std::os::unix::ffi::OsStringExt;
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let two = s
+            .get(i + 1..i + 3)
+            .filter(|_| b[i] == b'%')
+            .and_then(|h| u8::from_str_radix(h, 16).ok());
+        out.push(two.unwrap_or(b[i]));
+        i += if two.is_some() { 3 } else { 1 };
+    }
+    std::ffi::OsString::from_vec(out).into()
+}
+
+/// The files in this PC's trash that were in one of these folders, the latest deleted first, each
+/// with when that was (as the clock here showed it).
+pub fn trashed(roots: &[PathBuf], home: &Path) -> Vec<(Trashed, Option<chrono::NaiveDateTime>)> {
+    let mut places = vec![(home.to_path_buf(), PathBuf::from("/"))];
+    for r in roots {
+        // (a folder on another drive has its trash there)
+        if let Ok(top) = drive_top(&r.join("x")).or_else(|_| drive_top(r)) {
+            // SAFETY: only asks who is running this
+            let own = top.join(format!(".Trash-{}", unsafe { libc::getuid() }));
+            if !places.iter().any(|p| p.0 == own) {
+                places.push((own, top));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for (trash, top) in places {
+        for e in std::fs::read_dir(trash.join("info"))
+            .into_iter()
+            .flatten()
+            .flatten()
+        {
+            let info = e.path();
+            let (Some(name), Ok(note)) = (
+                info.file_stem().map(|n| trash.join("files").join(n)),
+                std::fs::read_to_string(&info),
+            ) else {
+                continue;
+            };
+            let line = |k: &str| note.lines().find_map(|l| l.strip_prefix(k));
+            let Some(original) = line("Path=").map(|p| top.join(unescaped(p))) else {
+                continue;
+            };
+            let ours = roots.iter().any(|r| original.starts_with(r));
+            // (a path that climbs out again isn't one a trash writes)
+            let odd = original
+                .components()
+                .any(|c| matches!(c, std::path::Component::ParentDir));
+            if !ours || odd || !std::fs::symlink_metadata(&name).is_ok_and(|m| m.is_file()) {
+                continue;
+            }
+            let when = line("DeletionDate=").and_then(|d| {
+                chrono::NaiveDateTime::parse_from_str(d.trim(), "%Y-%m-%dT%H:%M:%S").ok()
+            });
+            out.push((
+                Trashed {
+                    original,
+                    file: name,
+                    info,
+                },
+                when,
+            ));
+        }
+    }
+    out.sort_by_key(|t| std::cmp::Reverse(t.1));
+    out
+}
+
 /// Writes a file's new content beside it first, under a name the sync client passes by.
 fn written(dir: &Path, bytes: &[u8]) -> Result<PathBuf> {
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -588,5 +662,24 @@ mod tests {
         restore(&t).unwrap();
         assert_eq!(fs::read_to_string(&f).unwrap(), "again");
         fs::remove_dir_all(&shm).unwrap();
+    }
+
+    #[test]
+    fn the_trash_is_listed_and_put_back() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, home) = (d.path().join("My photos"), d.path().join("Trash"));
+        std::fs::create_dir_all(root.join("Été 50%")).unwrap();
+        let f = root.join("Été 50%/a b.jpg");
+        std::fs::write(&f, "x").unwrap();
+        let other = d.path().join("other.jpg");
+        std::fs::write(&other, "y").unwrap();
+        trash(&f, &root, &home).unwrap();
+        trash(&other, d.path(), &home).unwrap();
+        let all = trashed(std::slice::from_ref(&root), &home);
+        assert_eq!(all.len(), 1, "only what was in Photos' folders");
+        assert_eq!(all[0].0.original, f);
+        assert!(all[0].1.is_some());
+        assert_eq!(restore(&all[0].0).unwrap(), f);
+        assert!(f.exists() && trashed(&[root], &home).is_empty());
     }
 }

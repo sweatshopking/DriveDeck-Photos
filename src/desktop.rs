@@ -26,6 +26,11 @@ pub fn show_in_file_manager(path: &Path) {
     }
 }
 
+/// Opens a web page, or a place like the trash, with what the desktop opens those with.
+pub fn open_link(link: &str) {
+    let _ = std::process::Command::new("xdg-open").arg(link).status();
+}
+
 /// Asks KWin about its own blur effect, or to run it. It comes with KWin, so unlike add-ons it
 /// always fits the version that's running. Only for this session: the user's own choice of
 /// effects isn't touched. False where there's no KWin, or it can't (no graphics driver).

@@ -7,6 +7,7 @@
 use crate::changes::{self, Change, Target};
 use crate::clipboard::{Clipboard, Content, Later};
 use crate::settings::Background;
+use crate::storage::files::{self, Trashed};
 use crate::storage::sources::{self, Source};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -53,6 +54,16 @@ struct FolderEntry {
     here: bool,
 }
 
+/// A deleted photo or video. Its number is below zero: it isn't in the library.
+#[derive(Clone)]
+struct Binned {
+    id: i64,
+    account: String,
+    root: PathBuf,
+    trashed: Trashed,
+    when: Option<chrono::NaiveDateTime>,
+}
+
 struct State {
     /// What a question on screen is about, and the changes that can be taken back, latest last.
     asked_for: Vec<i64>,
@@ -70,6 +81,10 @@ struct State {
     hearts: HashSet<i64>,
     /// The Albums page: the favourites first.
     shelves: Vec<FolderEntry>,
+    /// The Recycle bin page: what this PC's trash has of the folders in Photos, and how many more
+    /// there are than it shows.
+    bin: Vec<Binned>,
+    bin_more: usize,
     /// The sources that are on OneDrive: a folder added by hand may not be.
     synced: HashSet<String>,
     /// Moments as every photo (0), or stacks for the months (1) or years (2).
@@ -228,6 +243,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
             albums: Vec::new(),
             hearts: HashSet::new(),
             shelves: Vec::new(),
+            bin: Vec::new(),
+            bin_more: 0,
             synced: HashSet::new(),
             scale: 0,
             groups: Vec::new(),
@@ -407,6 +424,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
             if v == 2 {
                 folders(s, ui);
+            }
+            if v == 4 {
+                look_in_bin(s);
             }
             show(s, ui);
             ui.invoke_stacks_to(0);
@@ -682,6 +702,22 @@ pub fn run() -> Result<(), slint::PlatformError> {
             show_place(s, ui);
         });
     });
+    ui.on_put_back(|i| {
+        with(|s, ui| put_back(s, ui, i));
+    });
+    ui.on_bin_link(|i| {
+        with(|s, _| {
+            if i < 0 {
+                std::thread::spawn(|| crate::desktop::open_link("trash:/"));
+                return;
+            }
+            let mut on: Vec<String> = onedrives(s).into_iter().map(|o| o.0).collect();
+            if (i as usize) < on.len() {
+                let account = on.swap_remove(i as usize);
+                std::thread::spawn(move || crate::desktop::open_link(&bin_page(&account)));
+            }
+        });
+    });
     ui.on_ask_delete(|id| {
         with(|s, ui| ask(s, ui, id, 1));
     });
@@ -792,7 +828,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             let targets = targets(s);
             change(s, ui, move |lib| {
-                changes::delete(lib, targets, &crate::storage::files::home_trash())
+                changes::delete(lib, targets, &files::home_trash())
             });
         });
     });
@@ -2019,6 +2055,9 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
 /// The folder stacks' pictures, from the thumbnails made so far (and asks for the missing ones).
 fn show_folders(s: &mut State, ui: &PhotosWindow) {
     let mut wanted = Vec::new();
+    if s.view == 4 {
+        return show_bin(s, ui);
+    }
     let of = match s.view {
         0 => &s.groups,
         1 => &s.shelves,
@@ -2063,6 +2102,143 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
         }
         cv.notify_all();
     }
+}
+
+/// The OneDrive accounts in Photos, by name.
+fn onedrives(s: &State) -> Vec<(String, String)> {
+    sources_by_name(s)
+        .into_iter()
+        .filter(|(id, _)| sources::added_folder(id).is_none())
+        .collect()
+}
+
+/// An account's recycle bin on the web. (Work and school ones are asked where theirs is.)
+fn bin_page(account: &str) -> String {
+    use drivedeck_core::{core::ClientConfig, graph};
+    let at = std::path::Path::new(account);
+    let drive = ClientConfig::load(at)
+        .get("drive_id")
+        .filter(|d| !d.is_empty())
+        .map(|d| d.to_string());
+    graph::token(at)
+        .and_then(|t| graph::web_page(&t, drive.as_deref(), graph::WebPage::RecycleBin))
+        .unwrap_or_else(|_| "https://onedrive.live.com/?v=recyclebin".into())
+}
+
+/// How many deleted ones the page shows: the latest.
+const BIN: usize = 300;
+
+/// Looks in the trash again, off the window's thread.
+fn look_in_bin(s: &State) {
+    let mut roots: Vec<(String, PathBuf)> = s.roots.clone().into_iter().collect();
+    // (a folder inside another: the inner one's)
+    roots.sort_by_key(|r| std::cmp::Reverse(r.1.as_os_str().len()));
+    std::thread::spawn(move || {
+        let places: Vec<PathBuf> = roots.iter().map(|r| r.1.clone()).collect();
+        let all: Vec<Binned> = files::trashed(&places, &files::home_trash())
+            .into_iter()
+            .filter(|(t, _)| {
+                use crate::engine::file_types::{is_supported_picture, is_supported_video};
+                is_supported_picture(&t.original) || is_supported_video(&t.original)
+            })
+            .filter_map(|(trashed, when)| {
+                use std::hash::{DefaultHasher, Hash, Hasher};
+                let (account, root) = roots
+                    .iter()
+                    .find(|r| trashed.original.starts_with(&r.1))?
+                    .clone();
+                let mut h = DefaultHasher::new();
+                trashed.file.hash(&mut h);
+                when.hash(&mut h);
+                Some(Binned {
+                    id: -1 - (h.finish() >> 2) as i64,
+                    account,
+                    root,
+                    trashed,
+                    when,
+                })
+            })
+            .collect();
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                s.bin_more = all.len().saturating_sub(BIN);
+                s.bin = all;
+                s.bin.truncate(BIN);
+                if s.view == 4 {
+                    show(s, ui);
+                }
+            });
+        });
+    });
+}
+
+/// "TODAY", "YESTERDAY", "12 DAYS AGO".
+fn ago(when: chrono::NaiveDateTime, now: chrono::NaiveDateTime) -> String {
+    match (now.date() - when.date()).num_days() {
+        ..=0 => "TODAY".into(),
+        1 => "YESTERDAY".into(),
+        n => format!("{n} DAYS AGO"),
+    }
+}
+
+fn show_bin(s: &mut State, ui: &PhotosWindow) {
+    let now = Local::now().naive_local();
+    let mut wanted = Vec::new();
+    let list: Vec<Folder> = s
+        .bin
+        .iter()
+        .map(|b| {
+            let img = s.images.get(&b.id).cloned();
+            if img.is_none() && s.asked.insert(b.id) {
+                wanted.push((b.id, b.trashed.file.clone()));
+            }
+            Folder {
+                name: name_in(&b.trashed.original.to_string_lossy()).into(),
+                count: b
+                    .when
+                    .map(|w| format!("DELETED {}", ago(w, now)))
+                    .unwrap_or_default()
+                    .into(),
+                a: img.unwrap_or_default(),
+                n: 1,
+                ..Folder::default()
+            }
+        })
+        .collect();
+    ui.set_bin_more(s.bin_more as i32);
+    ui.set_folders(ModelRc::new(VecModel::from(list)));
+    let (q, cv) = &*s.queue;
+    q.lock().unwrap().extend(wanted.into_iter().rev());
+    cv.notify_all();
+}
+
+/// Puts deleted photos back where they were: one by its place on the page, or -1 for all shown.
+fn put_back(s: &mut State, ui: &PhotosWindow, i: i32) {
+    if ui.get_busy() {
+        return;
+    }
+    let these: Vec<(Target, Trashed)> = s
+        .bin
+        .iter()
+        .enumerate()
+        .filter(|(k, _)| i < 0 || *k == i as usize)
+        .map(|(_, b)| {
+            let rel = b.trashed.original.strip_prefix(&b.root).ok();
+            let target = Target {
+                account: b.account.clone(),
+                root: b.root.clone(),
+                path: rel
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+            };
+            (target, b.trashed.clone())
+        })
+        .collect();
+    if these.is_empty() {
+        return;
+    }
+    s.done.push(Change::Deleted(these));
+    undo(s, ui);
 }
 
 /// Counts the changes made here: a scan that was listing files meanwhile saw them as they were.
@@ -2842,14 +3018,14 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 return;
             }
         };
-        let (back, left) = changes::undo(&lib, last, &crate::storage::files::home_trash());
+        let (back, left) = changes::undo(&lib, last, &files::home_trash());
         CHANGES.fetch_add(1, Ordering::AcqRel);
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 ui.set_busy(false);
                 let text = match (&left, back) {
-                    (None, 1) => "Undone: it's back as it was".to_string(),
-                    (None, n) => format!("Undone: {n} are back where they were"),
+                    (None, 1) => "It's back as it was".to_string(),
+                    (None, n) => format!("{n} are back where they were"),
                     (Some((l, why)), _) => format!("{} couldn't be put back: {why}", l.len()),
                 };
                 // (what couldn't can be tried again)
@@ -2863,6 +3039,11 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 }
             });
             load();
+            with(|s, _| {
+                if s.view == 4 {
+                    look_in_bin(s);
+                }
+            });
             with(|s, ui| {
                 if edited.is_some()
                     && let Some(i) = s.viewing
@@ -2945,6 +3126,11 @@ fn relayout(s: &mut State) {
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
 fn show(s: &mut State, ui: &PhotosWindow) {
     ui.set_view(s.view);
+    if s.view == 4 {
+        let names: Vec<slint::SharedString> =
+            onedrives(s).into_iter().map(|o| o.1.into()).collect();
+        ui.set_bin_accounts(ModelRc::new(VecModel::from(names)));
+    }
     ui.set_scale(if s.view == 0 { s.scale } else { 0 });
     if s.view == 0 && s.scale > 0 {
         s.groups = groups(&s.months, &s.items, s.scale == 2);
@@ -3205,12 +3391,13 @@ fn evict(s: &mut State, view_h: f32) {
         return;
     }
     let near = layout::visible(&s.layout, s.scroll - 4.0 * view_h, s.scroll + 5.0 * view_h);
-    let stacks = s.groups.iter().chain(&s.folders);
+    let stacks = s.groups.iter().chain(&s.folders).chain(&s.shelves);
     let keep: HashSet<i64> = s.layout.tiles[near]
         .iter()
         .map(|t| s.items[t.index].id)
         // (the stacks' pictures too, or they'd be made again and again)
         .chain(stacks.flat_map(|f| f.samples.iter().copied()))
+        .chain(s.bin.iter().map(|b| b.id))
         .collect();
     s.images.retain(|id, _| keep.contains(id));
     s.small.retain(|id, _| keep.contains(id));

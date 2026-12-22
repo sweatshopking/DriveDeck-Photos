@@ -9,7 +9,7 @@ The look is fixed by the approved mockups in `docs/mockups/` (five screens, draw
   Microsoft Graph, D-Bus, sharing, local folders, translations. This repo depends on `drivedeck-core` from the DriveDeck
   repo at a released tag, so both apps use the same accounts. Photos' heavy dependencies (video, maps, database)
   never reach DriveDeck's binary.
-- **Packages:** `drivedeck-photos` for Arch, deb and rpm, plus its own AppImage (which bundles GStreamer).
+- **Packages:** `drivedeck-photos` for Arch, deb and rpm, plus its own AppImage (which bundles libmpv).
   It is optional. DriveDeck offers it with a one-time "What's new" window (pictures, explainer,
   "Get DriveDeck Photos"), shown once per user and openable again from Help.
 - **Linked into DriveDeck when installed:** DriveDeck spots it and swaps "Get DriveDeck Photos" for "Open Photos" in the
@@ -45,7 +45,7 @@ step kinds (object removal, sky, auto-enhance, smart crop) through a provider tr
 JPEG, PNG, WebP, GIF, TIFF, BMP (`image`), HEIC/AVIF through the system libheif (loaded at run time), RAW later.
 **HDR:** Ultra HDR JPEG gain maps, HEIF/AVIF HDR (PQ/HLG): shown correctly toned on today's screens, and the HDR data
 always kept when editing. Brighter-than-white display on HDR screens is a later step (its own GPU view).
-**Video:** played in the app with GStreamer.
+**Video:** played in the app with mpv's library (libmpv), looked for when a video is first opened; packages recommend it.
 
 ## Deleting
 Many at once: one question that says where they go ("the OneDrive recycle bin and this PC's trash, on every device;
