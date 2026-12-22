@@ -9,7 +9,8 @@ import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
 import { P, FaceTile, PeopleStart } from "people.slint";
 import { C, Twin, Lot, CopiesPage } from "copies.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot }
+import { S, Slideshow } from "slideshow.slint";
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -162,6 +163,7 @@ export component PhotosWindow inherits Window {
     callback travel(bool);      // back (true) or forward
     // closes what's open on top of the page; true: there was something, so that was all
     public function close-top(close: bool) -> bool {
+        if S.on { if close { S.stop(); } return true; }
         if root.menu != 0 { if close { root.end-menu(); } return true; }
         if root.ask != 0 { if close { root.end-ask(); } return true; }
         if root.options { if close { root.end-options(); } return true; }
@@ -832,6 +834,9 @@ export component PhotosWindow inherits Window {
             Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
     }
 
+    // ---------------- the slideshow ----------------
+    if S.on: Slideshow { width: root.width; height: root.height; moving: root.moving; }
+
     // ---------------- right-click menus ----------------
     // what was just done, and the way back
     if root.note != "": Rectangle {
@@ -989,6 +994,7 @@ export component PhotosWindow inherits Window {
             { id: 15, icon: @image-url("icons/people.svg"), text: "This isn't them", away: !P.inside },
             { id: 19, icon: @image-url("icons/layers.svg"), text: "Show the stack apart", away: root.menu-stack < 2 || root.menu-many },
             { line: true },
+            { id: 21, icon: @image-url("icons/play.svg"), text: root.viewing || !root.menu-many ? "Slideshow from here" : "Slideshow of these", keys: "F5" },
             { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
             { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
             { line: true },
@@ -1022,6 +1028,7 @@ export component PhotosWindow inherits Window {
             { id: 19, icon: @image-url("icons/photo.svg"), text: "Show them apart", away: root.v-stack < 2 },
             { id: 20, icon: @image-url("icons/delete.svg"), text: "Keep only this one…", red: true, away: root.v-stack < 2 },
             { line: true },
+            { id: 21, icon: @image-url("icons/play.svg"), text: root.viewing || !root.menu-many ? "Slideshow from here" : "Slideshow of these", keys: "F5" },
             { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
             { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
             { line: true },
@@ -1046,6 +1053,7 @@ export component PhotosWindow inherits Window {
         else if what == 13 { root.ask-album(id); }
         else if what == 14 { root.out-of-album(id); }
         else if what == 15 { root.not-them(id); }
+        else if what == 21 { S.start(id); }
         else if what >= 18 { root.stack-does(what, id); }
     }
     if root.menu == 3 && root.view == 4: GlassMenu {
@@ -1105,6 +1113,13 @@ export component PhotosWindow inherits Window {
         key-pressed(e) => {
             if e.modifiers.alt && (e.text == Key.LeftArrow || e.text == Key.RightArrow) { root.travel(e.text == Key.LeftArrow); return accept; }
             if e.text == Key.F11 { if !e.repeat { root.toggle-full(); } return accept; }
+            if S.on {
+                if e.text == Key.Escape || e.text == Key.F5 { S.stop(); }
+                else if e.text == Key.LeftArrow { S.step(-1); } else if e.text == Key.RightArrow { S.step(1); }
+                else if e.text == " " && !e.repeat { S.toggle(); }
+                return accept;
+            }
+            if e.text == Key.F5 && !C.on { if !e.repeat { S.start(root.viewing ? root.viewed-id : 0); } return accept; }
             if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
             if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || (root.selected > 0 && !C.on)) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }

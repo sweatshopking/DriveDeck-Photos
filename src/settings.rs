@@ -66,6 +66,8 @@ pub struct Settings {
     /// No "On this day" above the timeline: never, or not on this day any more ("2026-12-22").
     pub no_memories: bool,
     pub memories_seen: Option<String>,
+    /// How long the slideshow shows each photo.
+    pub slide_seconds: Option<u32>,
     /// Every shot of a burst by itself in the timeline.
     pub no_stacks: bool,
     /// Find the people in the photos. Off until asked for.
@@ -174,6 +176,10 @@ fn from_json(text: &str) -> Settings {
             .get("memories_seen")
             .and_then(Value::as_str)
             .map(str::to_string),
+        slide_seconds: v
+            .get("slide_seconds")
+            .and_then(Value::as_u64)
+            .map(|n| n.clamp(1, 60) as u32),
         no_stacks: v.get("no_stacks").and_then(Value::as_bool).unwrap_or(false),
         offline: v.get("offline").and_then(Value::as_bool).unwrap_or(false),
         people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
@@ -213,6 +219,7 @@ pub fn save(s: &Settings) {
     v["maps"] = json!(s.maps);
     v["people"] = json!(s.people);
     v["no_memories"] = json!(s.no_memories);
+    v["slide_seconds"] = json!(s.slide_seconds);
     v["no_stacks"] = json!(s.no_stacks);
     v["memories_seen"] = json!(s.memories_seen);
     v["offline"] = json!(s.offline);

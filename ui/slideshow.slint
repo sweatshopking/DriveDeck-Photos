@@ -1,0 +1,57 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The slideshow: one photo after another over the whole screen, each coming in over the last.
+
+import { T, Icon, Mono, Pick } from "parts.slint";
+import { V } from "player.slint";
+
+export global S {
+    in property <bool> on; in property <bool> running;
+    in property <image> a; in property <image> b;    // the one shown, and the one coming in
+    in property <bool> second;                       // b is the one shown
+    in property <bool> second-video; in property <bool> first-video;
+    in property <int> seconds: 5; in property <string> line;
+    callback start(int); callback stop(); callback toggle(); callback step(int); callback set-seconds(int);
+}
+
+component Slide inherits Rectangle {
+    in property <image> img; in property <bool> shown; in property <bool> still;
+    // (it grows a little while it's there; a second's rest at the end hides the way back)
+    property <float> grown: root.shown && !root.still && !T.calm ? 1.07 : 1;
+    animate grown { duration: root.shown && !T.calm ? (S.seconds + 2) * 1s : 0ms; easing: linear; delay: root.shown ? 0ms : 1000ms; }
+    opacity: root.shown ? 1 : 0; animate opacity { duration: T.calm ? 0ms : 900ms; easing: ease-in-out; }
+    visible: self.opacity > 0;
+    property <float> k: root.img.width > 0 && root.img.height > 0 ? min(root.width / 1px / root.img.width, root.height / 1px / root.img.height) : 0;
+    Image { source: root.img; image-fit: fill; width: root.img.width * root.k * root.grown * 1px; height: root.img.height * root.k * root.grown * 1px;
+        x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+}
+
+export component Slideshow inherits Rectangle {
+    in property <image> moving;
+    property <bool> moved: true;
+    background: black; clip: true;
+    Slide { width: 100%; height: 100%; img: S.a; shown: !S.second; still: S.first-video; }
+    Slide { width: 100%; height: 100%; img: S.b; shown: S.second; still: S.second-video; }
+    // a video plays through, over its own first picture
+    Image { width: 100%; height: 100%; source: root.moving; image-fit: contain; visible: self.opacity > 0; opacity: V.moving ? 1 : 0; animate opacity { duration: T.calm ? 0ms : 300ms; } }
+    ta := TouchArea { mouse-cursor: root.moved ? default : none;
+        moved => { root.moved = true; idle.restart(); } clicked => { S.toggle(); root.moved = true; idle.restart(); }
+        // (the pointer only has to move)
+        changed mouse-x => { root.moved = true; idle.restart(); }
+        scroll-event(e) => { return accept; } }
+    idle := Timer { interval: 2200ms; running: true; triggered => { root.moved = false; } }
+    Rectangle { x: (parent.width - self.width) / 2; y: parent.height - 92px; width: bar.preferred-width; height: 54px; border-radius: 16px; background: #14161ae6; border-width: 1px; border-color: #ffffff24;
+        visible: self.opacity > 0; opacity: root.moved || !S.running || over.has-hover ? 1 : 0; animate opacity { duration: 220ms; }
+        over := TouchArea { }
+        bar := HorizontalLayout { padding-left: 10px; padding-right: 10px; spacing: 6px; alignment: center;
+            for b in [ { i: 0, icon: @image-url("icons/back.svg"), text: "The one before" }, { i: 1, icon: S.running ? @image-url("icons/pause.svg") : @image-url("icons/play.svg"), text: S.running ? "Pause" : "Go on" }, { i: 2, icon: @image-url("icons/next.svg"), text: "The next one" } ]:
+                VerticalLayout { alignment: center; Rectangle { width: 38px; height: 38px; border-radius: 19px; background: b-ta.has-hover ? #ffffff1f : transparent;
+                    accessible-role: button; accessible-label: b.text; accessible-action-default => { b-ta.clicked(); }
+                    Icon { x: 9px; y: 9px; width: 20px; height: 20px; source: b.icon; tone: T.ink; }
+                    b-ta := TouchArea { mouse-cursor: pointer; clicked => { if b.i == 1 { S.toggle(); } else { S.step(b.i - 1); } } } } }
+            Mono { text: S.line; vertical-alignment: center; color: T.dim; }
+            VerticalLayout { alignment: center; Rectangle { height: 34px; width: secs.preferred-width; border-radius: 9px; background: #ffffff0d;
+                secs := HorizontalLayout { padding: 2px; for n in [3, 5, 10]: Pick { text: n + " s"; on: S.seconds == n; clicked => { S.set-seconds(n); } } } } }
+            VerticalLayout { alignment: center; Pick { height: 34px; closes: true; text: "End the slideshow"; clicked => { S.stop(); } } } } }
+}

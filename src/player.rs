@@ -267,6 +267,11 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: 
     awake(true);
 }
 
+/// Waits, or goes on.
+pub fn pause(on: bool) {
+    with(|n| n.mpv.set_flag(c"pause", on));
+}
+
 /// Stops it, and forgets it.
 pub fn close(ui: &PhotosWindow) {
     let g = ui.global::<V>();
@@ -323,9 +328,13 @@ fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64
                 // (a photo that moved: once through, and it's the photo again)
                 if g.get_motion() {
                     match e {
-                        Event::Ended(true) => close(&ui),
+                        Event::Ended(true) => {
+                            close(&ui);
+                            crate::app::moved_through();
+                        }
                         Event::Failed => {
                             close(&ui);
+                            crate::app::moved_through();
                             ui.set_note("The moving part of this photo can't be played".into());
                             ui.set_note_undo(false);
                         }
@@ -631,7 +640,7 @@ fn in_memory(ui: &PhotosWindow, mpv: Arc<Mpv>, file: PathBuf, stop: Arc<AtomicBo
 }
 
 /// Keeps the screen on while a video plays (and lets it sleep again when it doesn't).
-fn awake(on: bool) {
+pub fn awake(on: bool) {
     use std::sync::mpsc::{Sender, channel};
     static ASK: Mutex<Option<Sender<bool>>> = Mutex::new(None);
     let mut ask = ASK.lock().unwrap_or_else(|e| e.into_inner());

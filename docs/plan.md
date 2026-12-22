@@ -131,3 +131,5 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
 - Item 7 done: stacks (src/together.rs, src/app/stacked.rs): bursts by the camera's name or by three quick shots, RAW with its JPEG; one photo in
   the timeline, all of them in albums, people and searches. In the viewer: go through them, choose the one shown, keep only one, show apart (undo).
   Options switches them off.
+- Item 8, first half done: the slideshow (src/app/slideshow.rs, ui/slideshow.slint; F5 or right-click): whole screen, photos fade over and grow a
+  little, videos play through, 3/5/10 s. Second half: all photos on one map (a "Map" page).

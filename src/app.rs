@@ -98,6 +98,7 @@ struct Binned {
 }
 
 mod copies_page;
+mod slideshow;
 mod stacked;
 
 struct State {
@@ -115,6 +116,7 @@ struct State {
     /// The videos of Live Photos, by their photo: they aren't shown apart.
     live: HashMap<i64, Item>,
     stacks: stacked::Stacks,
+    show: slideshow::Show,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -488,6 +490,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             copies: copies_page::Page::default(),
             lot: None,
             live: HashMap::new(),
+            show: slideshow::Show::default(),
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
             items: Vec::new(),
@@ -665,6 +668,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     copies_page::connect(&ui);
     stacked::connect(&ui);
+    slideshow::connect(&ui);
     ui.on_filter_kind(|k| {
         with(|s, ui| {
             if k == 9 {
@@ -4185,6 +4189,11 @@ fn both(a: changes::Outcome, b: changes::Outcome) -> changes::Outcome {
         }
         (a, _) => a,
     }
+}
+
+/// A photo's moving part came to its end.
+pub(crate) fn moved_through() {
+    slideshow::video_ended();
 }
 
 /// Plays the opened photo's few seconds of video; pressed again, stops.
