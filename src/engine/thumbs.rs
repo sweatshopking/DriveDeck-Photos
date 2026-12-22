@@ -65,7 +65,7 @@ pub fn full_png(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
 }
 
 /// A picture the right way up, and the colour profile it's in.
-fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
+pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())

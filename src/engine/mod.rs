@@ -4,12 +4,14 @@
 //! The parts taken from Fotema's engine (GPL-3.0-or-later, by David Bliss and others; each file
 //! names its authors), without anything tied to GTK.
 
+pub mod edit;
 pub mod file_types;
 // (as Fotema wrote them, kept close to upstream: not held to this crate's lints)
 #[allow(clippy::all)]
 pub mod flatpak_path;
 pub mod gps;
 pub mod metadata;
+pub mod save;
 #[allow(clippy::all)]
 pub mod thumbnailify;
 pub mod thumbs;

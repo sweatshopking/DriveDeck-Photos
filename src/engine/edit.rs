@@ -1,0 +1,867 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Editing: what's to be done to a photo, kept as plain numbers, and doing it. The photo itself is
+//! never touched here; the same code draws the preview and the full-size result.
+//!
+//! The order is always: light and colour, then drawing, then turning, straightening and cropping,
+//! and last the darker corners (they belong to the picture as it's cropped).
+
+use image::{Rgba, RgbaImage};
+
+/// How far light and colour are moved, each from -1 to 1, 0 being as it was.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Light {
+    pub exposure: f32,
+    pub contrast: f32,
+    pub highlights: f32,
+    pub shadows: f32,
+    pub warmth: f32,
+    pub tint: f32,
+    pub saturation: f32,
+    /// 0 to 1.
+    pub sharpness: f32,
+    /// Darker corners, or lighter below 0.
+    pub vignette: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Filter {
+    #[default]
+    None,
+    Vivid,
+    Warm,
+    Cool,
+    Fade,
+    Film,
+    Mono,
+    Noir,
+    Sepia,
+}
+
+impl Filter {
+    pub const ALL: [Filter; 9] = [
+        Filter::None,
+        Filter::Vivid,
+        Filter::Warm,
+        Filter::Cool,
+        Filter::Fade,
+        Filter::Film,
+        Filter::Mono,
+        Filter::Noir,
+        Filter::Sepia,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Filter::None => "Original",
+            Filter::Vivid => "Vivid",
+            Filter::Warm => "Warm",
+            Filter::Cool => "Cool",
+            Filter::Fade => "Fade",
+            Filter::Film => "Film",
+            Filter::Mono => "Mono",
+            Filter::Noir => "Noir",
+            Filter::Sepia => "Sepia",
+        }
+    }
+
+    /// A colour (0 to 1 each, not linear) through the filter.
+    fn apply(self, [r, g, b]: [f32; 3]) -> [f32; 3] {
+        let l = luma([r, g, b]);
+        let sat = |k: f32| [l + (r - l) * k, l + (g - l) * k, l + (b - l) * k];
+        let curve = |c: [f32; 3], k: f32| c.map(|v| lerp(v, smooth(v), k));
+        match self {
+            Filter::None => [r, g, b],
+            Filter::Vivid => curve(sat(1.35), 0.35),
+            Filter::Warm => {
+                let [r, g, b] = sat(1.08);
+                [r * 1.06 + 0.015, g * 1.01, b * 0.88]
+            }
+            Filter::Cool => {
+                let [r, g, b] = sat(0.95);
+                [r * 0.9, g, b * 1.06 + 0.015]
+            }
+            Filter::Fade => sat(0.75).map(|v| 0.09 + v * 0.84),
+            Filter::Film => {
+                let [r, g, b] = curve(sat(0.88), 0.3);
+                // (shadows towards teal, light towards amber)
+                let s = (1.0 - l) * 0.035;
+                [r + l * 0.03 - s, g + s * 0.4, b + s - l * 0.03]
+            }
+            Filter::Mono => [l; 3],
+            Filter::Noir => curve([l; 3], 1.0).map(|v| (v * 1.04 - 0.03).max(0.0)),
+            Filter::Sepia => [l * 1.07 + 0.02, l * 0.95, l * 0.78],
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pen {
+    Pen,
+    Marker,
+    Arrow,
+    Box,
+}
+
+/// Something drawn on the photo. Points are parts of the photo's own width and height, before
+/// it's turned or cropped, so a drawing stays on what it points at.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mark {
+    pub pen: Pen,
+    pub colour: [u8; 3],
+    /// Part of the photo's shorter side.
+    pub width: f32,
+    pub points: Vec<(f32, f32)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Crop {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+impl Crop {
+    pub const ALL: Crop = Crop {
+        x: 0.0,
+        y: 0.0,
+        w: 1.0,
+        h: 1.0,
+    };
+}
+
+impl Default for Crop {
+    fn default() -> Self {
+        Crop::ALL
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Edit {
+    pub light: Light,
+    pub filter: Filter,
+    /// 0 to 1: how much of the filter is held back.
+    pub filter_less: f32,
+    pub marks: Vec<Mark>,
+    /// Quarter turns to the right, 0 to 3, after the mirroring.
+    pub turns: u8,
+    pub mirrored: bool,
+    /// Degrees to the right, -45 to 45. The photo is enlarged just enough to leave no empty corner.
+    pub straighten: f32,
+    /// Part of the turned and straightened photo.
+    pub crop: Crop,
+}
+
+fn lerp(a: f32, b: f32, t: f32) -> f32 {
+    a + (b - a) * t
+}
+
+fn smooth(v: f32) -> f32 {
+    let v = v.clamp(0.0, 1.0);
+    v * v * (3.0 - 2.0 * v)
+}
+
+fn luma([r, g, b]: [f32; 3]) -> f32 {
+    0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+impl Edit {
+    pub fn is_nothing(&self) -> bool {
+        self.steps().is_empty()
+    }
+
+    /// What's been done, in words.
+    pub fn steps(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        let l = &self.light;
+        for (name, v) in [
+            ("Exposure", l.exposure),
+            ("Contrast", l.contrast),
+            ("Highlights", l.highlights),
+            ("Shadows", l.shadows),
+            ("Warmth", l.warmth),
+            ("Tint", l.tint),
+            ("Saturation", l.saturation),
+            ("Sharpness", l.sharpness),
+            ("Vignette", l.vignette),
+        ] {
+            let v = (v * 100.0).round();
+            if v != 0.0 {
+                out.push(format!("{name} {v:+}"));
+            }
+        }
+        if self.filter != Filter::None && self.filter_less < 0.995 {
+            out.push(match ((1.0 - self.filter_less) * 100.0).round() {
+                100.0 => format!("{} filter", self.filter.name()),
+                p => format!("{} filter {p}%", self.filter.name()),
+            });
+        }
+        match self.marks.len() {
+            0 => {}
+            1 => out.push("1 drawing".into()),
+            n => out.push(format!("{n} drawings")),
+        }
+        if self.mirrored {
+            out.push("Mirrored".into());
+        }
+        if !self.turns.is_multiple_of(4) {
+            out.push(format!("Turned {}°", u32::from(self.turns % 4) * 90));
+        }
+        if self.straighten.abs() >= 0.05 {
+            out.push(format!("Straightened {:+.1}°", self.straighten));
+        }
+        if self.crop != Crop::ALL {
+            out.push("Cropped".into());
+        }
+        out
+    }
+
+    /// Is any of it about the shape rather than the colours?
+    pub fn shapes(&self) -> bool {
+        self.mirrored
+            || !self.turns.is_multiple_of(4)
+            || self.straighten.abs() >= 0.05
+            || self.crop != Crop::ALL
+    }
+
+    /// The photo's size once turned, before straightening and cropping.
+    pub fn turned(&self, (w, h): (u32, u32)) -> (u32, u32) {
+        if self.turns % 2 == 1 { (h, w) } else { (w, h) }
+    }
+
+    /// How much straightening enlarges it, so that no corner is empty.
+    fn enlarged(&self, (w, h): (f32, f32)) -> f32 {
+        let a = self.straighten.to_radians().abs();
+        let (s, c) = a.sin_cos();
+        (c + s * h / w).max(c + s * w / h)
+    }
+
+    /// The size of the result, for a photo of this size.
+    pub fn size(&self, photo: (u32, u32)) -> (u32, u32) {
+        let (w, h) = self.turned(photo);
+        let z = self.enlarged((w as f32, h as f32));
+        let px = |side: u32, part: f32| ((side as f32 / z * part).round() as u32).clamp(1, side);
+        (px(w, self.crop.w), px(h, self.crop.h))
+    }
+
+    /// A point of the straightened frame (0 to 1 each way, before cropping) in the photo itself.
+    pub fn to_photo(&self, (x, y): (f32, f32), photo: (u32, u32)) -> (f32, f32) {
+        let (w, h) = self.turned(photo);
+        let (w, h) = (w as f32, h as f32);
+        let z = self.enlarged((w, h));
+        let (s, c) = self.straighten.to_radians().sin_cos();
+        let (dx, dy) = ((x - 0.5) * w / z, (y - 0.5) * h / z);
+        let (u, v) = ((dx * c + dy * s) / w + 0.5, (-dx * s + dy * c) / h + 0.5);
+        let (u, v) = match self.turns % 4 {
+            0 => (u, v),
+            1 => (v, 1.0 - u),
+            2 => (1.0 - u, 1.0 - v),
+            _ => (1.0 - v, u),
+        };
+        (if self.mirrored { 1.0 - u } else { u }, v)
+    }
+
+    /// Does all of it to a photo that's the right way up.
+    pub fn apply(&self, mut img: RgbaImage) -> RgbaImage {
+        self.colours(&mut img);
+        self.draw(&mut img);
+        let mut img = self.shape(img);
+        self.corners(&mut img);
+        img
+    }
+
+    fn colours(&self, img: &mut RgbaImage) {
+        let l = self.light;
+        let filter = self.filter != Filter::None && self.filter_less < 0.995;
+        let plain = Light {
+            sharpness: 0.0,
+            vignette: 0.0,
+            ..l
+        } == Light::default();
+        if !plain || filter {
+            let tone = Tone::new(l);
+            let (f, keep) = (self.filter, 1.0 - self.filter_less);
+            in_rows(img, |_, row| {
+                for px in row.chunks_exact_mut(4) {
+                    let mut c = tone.apply([px[0], px[1], px[2]]);
+                    if filter {
+                        let to = f.apply(c);
+                        c = [0, 1, 2].map(|i| lerp(c[i], to[i], keep));
+                    }
+                    for i in 0..3 {
+                        px[i] = to_byte(c[i]);
+                    }
+                }
+            });
+        }
+        if l.sharpness > 0.0 {
+            sharpen(img, l.sharpness);
+        }
+    }
+
+    fn draw(&self, img: &mut RgbaImage) {
+        use tiny_skia::*;
+        if self.marks.is_empty() {
+            return;
+        }
+        let (w, h) = img.dimensions();
+        let short = w.min(h) as f32;
+        // (see-through photos: the drawing library wants the colours scaled by the see-through)
+        let clear = img.as_raw().chunks_exact(4).any(|p| p[3] != 255);
+        if clear {
+            scale_by_alpha(img, true);
+        }
+        if let Some(mut to) = PixmapMut::from_bytes(img, w, h) {
+            for m in &self.marks {
+                let Some(path) = m.path(w as f32, h as f32) else {
+                    continue;
+                };
+                let [r, g, b] = m.colour;
+                let mut paint = Paint {
+                    anti_alias: true,
+                    ..Paint::default()
+                };
+                paint.set_color_rgba8(r, g, b, if m.pen == Pen::Marker { 110 } else { 255 });
+                let stroke = Stroke {
+                    width: (m.width * short).max(1.0),
+                    line_cap: LineCap::Round,
+                    line_join: LineJoin::Round,
+                    ..Stroke::default()
+                };
+                to.stroke_path(&path, &paint, &stroke, Transform::identity(), None);
+            }
+        }
+        if clear {
+            scale_by_alpha(img, false);
+        }
+    }
+
+    /// Mirrors, turns, straightens and crops. Also for a photo's HDR layer, which has to match.
+    pub fn shape(&self, img: RgbaImage) -> RgbaImage {
+        use image::imageops;
+        if !self.shapes() {
+            return img;
+        }
+        let size = img.dimensions();
+        let (w, h) = self.size(size);
+        if self.straighten.abs() >= 0.05 {
+            let mut out = RgbaImage::new(w, h);
+            let c = self.crop;
+            let (pw, ph) = (size.0 as f32, size.1 as f32);
+            in_rows(&mut out, |y, row| {
+                let v = c.y + (y as f32 + 0.5) / h as f32 * c.h;
+                for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                    let u = c.x + (x as f32 + 0.5) / w as f32 * c.w;
+                    let (u, v) = self.to_photo((u, v), size);
+                    px.copy_from_slice(&between(&img, u * pw - 0.5, v * ph - 0.5));
+                }
+            });
+            return out;
+        }
+        // (no pixel needs changing, only its place)
+        let mut img = img;
+        if self.mirrored {
+            imageops::flip_horizontal_in_place(&mut img);
+        }
+        let img = match self.turns % 4 {
+            1 => imageops::rotate90(&img),
+            2 => imageops::rotate180(&img),
+            3 => imageops::rotate270(&img),
+            _ => img,
+        };
+        if self.crop == Crop::ALL {
+            return img;
+        }
+        let (iw, ih) = img.dimensions();
+        let x = ((self.crop.x * iw as f32).round() as u32).min(iw - w);
+        let y = ((self.crop.y * ih as f32).round() as u32).min(ih - h);
+        imageops::crop_imm(&img, x, y, w, h).to_image()
+    }
+
+    fn corners(&self, img: &mut RgbaImage) {
+        let v = self.light.vignette;
+        if v == 0.0 {
+            return;
+        }
+        let (w, h) = (img.width() as f32, img.height() as f32);
+        in_rows(img, |y, row| {
+            let dy = (y as f32 + 0.5) / h * 2.0 - 1.0;
+            for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                let dx = (x as f32 + 0.5) / w * 2.0 - 1.0;
+                let far = smooth(((dx * dx + dy * dy) / 2.0 - 0.15) / 0.85);
+                for c in &mut px[..3] {
+                    let was = f32::from(*c) / 255.0;
+                    let is = if v > 0.0 {
+                        was * (1.0 - far * v * 0.8)
+                    } else {
+                        was + (1.0 - was) * far * -v * 0.6
+                    };
+                    *c = to_byte(is);
+                }
+            }
+        });
+    }
+}
+
+impl Mark {
+    fn path(&self, w: f32, h: f32) -> Option<tiny_skia::Path> {
+        let at = |&(x, y): &(f32, f32)| (x * w, y * h);
+        let (first, last) = (at(self.points.first()?), at(self.points.last()?));
+        let mut p = tiny_skia::PathBuilder::new();
+        match self.pen {
+            Pen::Box => p.push_rect(tiny_skia::Rect::from_ltrb(
+                first.0.min(last.0),
+                first.1.min(last.1),
+                first.0.max(last.0),
+                first.1.max(last.1),
+            )?),
+            Pen::Arrow => {
+                let (dx, dy) = (last.0 - first.0, last.1 - first.1);
+                let long = dx.hypot(dy);
+                if long < 1.0 {
+                    return None;
+                }
+                let head = (self.width * w.min(h) * 4.5).min(long * 0.6);
+                p.move_to(first.0, first.1);
+                p.line_to(last.0, last.1);
+                for side in [2.6f32, -2.6] {
+                    let (s, c) = side.sin_cos();
+                    let (ux, uy) = (dx / long * head, dy / long * head);
+                    p.move_to(last.0, last.1);
+                    p.line_to(last.0 + ux * c - uy * s, last.1 + ux * s + uy * c);
+                }
+            }
+            Pen::Pen | Pen::Marker => {
+                p.move_to(first.0, first.1);
+                // (through the middles between the points, so that no corner shows)
+                for two in self.points.windows(2) {
+                    let (a, b) = (at(&two[0]), at(&two[1]));
+                    p.quad_to(a.0, a.1, (a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
+                }
+                // (a single tap is a dot)
+                p.line_to(last.0 + 0.01, last.1);
+            }
+        }
+        p.finish()
+    }
+}
+
+/// Light and colour, worked out once for all pixels.
+struct Tone {
+    light: Light,
+    linear: [f32; 256],
+    back: Vec<f32>,
+    /// What the warmth and the tint multiply each colour by.
+    balance: [f32; 3],
+    more: f32,
+}
+
+impl Tone {
+    const STEPS: usize = 4096;
+
+    fn new(light: Light) -> Self {
+        let mut linear = [0.0; 256];
+        for (i, v) in linear.iter_mut().enumerate() {
+            let c = i as f32 / 255.0;
+            *v = if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            };
+        }
+        let back = (0..=Self::STEPS + 1)
+            .map(|i| {
+                // (finer steps in the dark, where the eye sees them)
+                let l = (i as f32 / Self::STEPS as f32).powi(2);
+                if l <= 0.003_130_8 {
+                    l * 12.92
+                } else {
+                    1.055 * l.powf(1.0 / 2.4) - 0.055
+                }
+            })
+            .collect();
+        let (w, t) = (light.warmth * 0.3, light.tint * 0.2);
+        let b = [1.0 + w + t * 0.5, 1.0 - t, 1.0 - w + t * 0.5];
+        // (as bright as before: only the colour moves)
+        let l = luma(b);
+        Tone {
+            light,
+            linear,
+            back,
+            balance: b.map(|v| v / l),
+            more: (light.exposure * 1.8).exp2(),
+        }
+    }
+
+    fn back(&self, l: f32) -> f32 {
+        let at = l.clamp(0.0, 1.0).sqrt() * Self::STEPS as f32;
+        let i = at as usize;
+        lerp(self.back[i], self.back[i + 1], at - i as f32)
+    }
+
+    fn apply(&self, px: [u8; 3]) -> [f32; 3] {
+        let k = self.light;
+        let c = [0, 1, 2].map(|i| {
+            let l = self.linear[px[i] as usize] * self.balance[i];
+            // (brighter without white areas growing: black and white stay where they are)
+            let l = if self.more > 1.0 {
+                let l = l.min(1.0);
+                l * self.more / (1.0 + (self.more - 1.0) * l)
+            } else {
+                l * self.more
+            };
+            self.back(l)
+        });
+        let l = luma(c);
+        let mut to = l;
+        to += k.shadows * 1.3 * l * (1.0 - l).powi(3);
+        to += k.highlights * 1.3 * l.powi(3) * (1.0 - l);
+        // (full white has no detail to bring back, but should still look calmer)
+        to -= (-k.highlights).max(0.0) * 0.06 * l.powi(6);
+        to = if k.contrast >= 0.0 {
+            lerp(to, smooth(to), k.contrast)
+        } else {
+            lerp(to, 0.5 + (to - 0.5) * 0.55, -k.contrast)
+        };
+        let to = to.clamp(0.0, 1.0);
+        // (dark parts are lifted by adding: multiplying would bring out their noise's colours)
+        let c = if l > 0.02 {
+            c.map(|v| v * to / l)
+        } else {
+            c.map(|v| v + to - l)
+        };
+        let s = 1.0
+            + if k.saturation > 0.0 {
+                k.saturation * 0.9
+            } else {
+                k.saturation
+            };
+        c.map(|v| (to + (v - to) * s).clamp(0.0, 1.0))
+    }
+}
+
+fn to_byte(v: f32) -> u8 {
+    (v.clamp(0.0, 1.0) * 255.0 + 0.5) as u8
+}
+
+/// Every row, on all of the processor's cores.
+fn in_rows(img: &mut RgbaImage, f: impl Fn(u32, &mut [u8]) + Sync) {
+    let (w, h) = img.dimensions();
+    let row = w as usize * 4;
+    if row == 0 || h == 0 {
+        return;
+    }
+    let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let share = (h as usize).div_ceil(cores);
+    let f = &f;
+    std::thread::scope(|t| {
+        for (n, part) in img.chunks_mut(row * share).enumerate() {
+            t.spawn(move || {
+                for (y, r) in part.chunks_exact_mut(row).enumerate() {
+                    f((n * share + y) as u32, r);
+                }
+            });
+        }
+    });
+}
+
+fn sharpen(img: &mut RgbaImage, by: f32) {
+    let from = img.clone();
+    let (w, h) = from.dimensions();
+    if w < 3 || h < 3 {
+        return;
+    }
+    let raw = from.as_raw();
+    let row = w as usize * 4;
+    in_rows(img, |y, out| {
+        let y = y as usize;
+        let up = y.saturating_sub(1) * row;
+        let down = (y + 1).min(h as usize - 1) * row;
+        let here = y * row;
+        for x in 0..w as usize {
+            let (l, r) = (x.saturating_sub(1) * 4, (x + 1).min(w as usize - 1) * 4);
+            let m = x * 4;
+            for c in 0..3 {
+                let v = |at: usize| f32::from(raw[at + c]);
+                let mid = v(here + m);
+                let soft = (4.0 * mid
+                    + 2.0 * (v(up + m) + v(down + m) + v(here + l) + v(here + r))
+                    + v(up + l)
+                    + v(up + r)
+                    + v(down + l)
+                    + v(down + r))
+                    / 16.0;
+                out[m + c] = to_byte((mid + (mid - soft) * by * 2.2) / 255.0);
+            }
+        }
+    });
+}
+
+fn scale_by_alpha(img: &mut RgbaImage, down: bool) {
+    in_rows(img, |_, row| {
+        for p in row.chunks_exact_mut(4) {
+            let a = u32::from(p[3]);
+            for c in &mut p[..3] {
+                *c = if down {
+                    (u32::from(*c) * a + 127) / 255
+                } else if a == 0 {
+                    0
+                } else {
+                    ((u32::from(*c) * 255 + a / 2) / a).min(255)
+                } as u8;
+            }
+        }
+    });
+}
+
+/// The colour at a point between pixels: from the 16 around it (Catmull-Rom, which stays sharp).
+fn between(img: &RgbaImage, x: f32, y: f32) -> [u8; 4] {
+    let (w, h) = (img.width() as i32, img.height() as i32);
+    let (fx, fy) = (x.floor(), y.floor());
+    let parts = |t: f32| {
+        let (t2, t3) = (t * t, t * t * t);
+        [
+            0.5 * (-t + 2.0 * t2 - t3),
+            0.5 * (2.0 - 5.0 * t2 + 3.0 * t3),
+            0.5 * (t + 4.0 * t2 - 3.0 * t3),
+            0.5 * (t3 - t2),
+        ]
+    };
+    let (px, py) = (parts(x - fx), parts(y - fy));
+    let mut sum = [0.0f32; 4];
+    for (j, wy) in py.iter().enumerate() {
+        let sy = (fy as i32 + j as i32 - 1).clamp(0, h - 1) as u32;
+        for (i, wx) in px.iter().enumerate() {
+            let sx = (fx as i32 + i as i32 - 1).clamp(0, w - 1) as u32;
+            let Rgba(c) = *img.get_pixel(sx, sy);
+            for (s, c) in sum.iter_mut().zip(c) {
+                *s += f32::from(c) * wx * wy;
+            }
+        }
+    }
+    sum.map(|v| (v + 0.5).clamp(0.0, 255.0) as u8)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every pixel different: its place says what it is.
+    fn sample(w: u32, h: u32) -> RgbaImage {
+        RgbaImage::from_fn(w, h, |x, y| Rgba([x as u8, y as u8, 77, 255]))
+    }
+
+    #[test]
+    fn nothing_to_do_changes_nothing() {
+        let img = sample(40, 30);
+        assert!(Edit::default().is_nothing());
+        assert_eq!(Edit::default().apply(img.clone()), img);
+        // (and light that's back at 0 after going through all the sums)
+        let t = Tone::new(Light::default());
+        for v in 0..=255u8 {
+            assert_eq!(t.apply([v, 99, 255 - v]).map(to_byte), [v, 99, 255 - v]);
+        }
+    }
+
+    #[test]
+    fn turning_and_mirroring_move_pixels_and_keep_them_all() {
+        let img = sample(40, 30);
+        let e = Edit {
+            turns: 1,
+            ..Edit::default()
+        };
+        let r = e.apply(img.clone());
+        assert_eq!(r.dimensions(), (30, 40));
+        assert_eq!(
+            r.get_pixel(29, 0),
+            img.get_pixel(0, 0),
+            "top left goes top right"
+        );
+        let four = Edit {
+            turns: 4,
+            ..Edit::default()
+        };
+        assert!(four.is_nothing());
+        let m = Edit {
+            mirrored: true,
+            ..Edit::default()
+        };
+        assert_eq!(m.apply(m.apply(img.clone())), img);
+    }
+
+    #[test]
+    fn a_point_leads_to_the_same_pixel_as_the_picture_does() {
+        let img = sample(40, 30);
+        for mirrored in [false, true] {
+            for turns in 0..4 {
+                let e = Edit {
+                    turns,
+                    mirrored,
+                    ..Edit::default()
+                };
+                let out = e.apply(img.clone());
+                let (w, h) = out.dimensions();
+                for (x, y) in [(0, 0), (w - 1, 0), (3, 7), (w - 2, h - 1)] {
+                    let p = e.to_photo(
+                        ((x as f32 + 0.5) / w as f32, (y as f32 + 0.5) / h as f32),
+                        (40, 30),
+                    );
+                    let (px, py) = ((p.0 * 40.0) as u32, (p.1 * 30.0) as u32);
+                    assert_eq!(
+                        out.get_pixel(x, y),
+                        img.get_pixel(px, py),
+                        "{mirrored} {turns}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn cropping_takes_the_right_part() {
+        let e = Edit {
+            crop: Crop {
+                x: 0.25,
+                y: 0.5,
+                w: 0.5,
+                h: 0.5,
+            },
+            ..Edit::default()
+        };
+        let r = e.apply(sample(40, 30));
+        assert_eq!(r.dimensions(), (20, 15));
+        assert_eq!(r.get_pixel(0, 0).0[..2], [10, 15]);
+        assert_eq!(r.get_pixel(19, 14).0[..2], [29, 29]);
+    }
+
+    #[test]
+    fn straightening_leaves_no_empty_corner() {
+        for angle in [-45.0, -12.5, 0.1, 3.0, 30.0, 45.0] {
+            for (w, h) in [(80, 40), (40, 80), (50, 50)] {
+                let e = Edit {
+                    straighten: angle,
+                    ..Edit::default()
+                };
+                for corner in [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)] {
+                    let (x, y) = e.to_photo(corner, (w, h));
+                    let inside = -0.001..=1.001;
+                    assert!(
+                        inside.contains(&x) && inside.contains(&y),
+                        "{angle} {w}x{h}: {x} {y}"
+                    );
+                }
+                let (rw, rh) = e.apply(sample(w, h)).dimensions();
+                assert!(rw <= w && rh <= h && rw > 0 && rh > 0);
+            }
+        }
+    }
+
+    #[test]
+    fn light_goes_the_way_it_says() {
+        let grey = |l: Light, v: u8| Tone::new(l).apply([v; 3]).map(to_byte)[0];
+        let with = |f: fn(&mut Light)| {
+            let mut l = Light::default();
+            f(&mut l);
+            l
+        };
+        assert!(grey(with(|l| l.exposure = 0.5), 100) > 120);
+        assert!(grey(with(|l| l.exposure = -0.5), 100) < 80);
+        assert_eq!(grey(with(|l| l.exposure = 1.0), 255), 255);
+        assert_eq!(grey(with(|l| l.exposure = 1.0), 0), 0);
+        assert!(grey(with(|l| l.shadows = 1.0), 40) > 60);
+        assert!(grey(with(|l| l.highlights = -1.0), 220) < 205);
+        assert!(grey(with(|l| l.contrast = 1.0), 60) < 50);
+        let warm = Tone::new(with(|l| l.warmth = 1.0)).apply([120; 3]);
+        assert!(warm[0] > warm[2]);
+        let dull = Tone::new(with(|l| l.saturation = -1.0)).apply([200, 40, 90]);
+        assert!((dull[0] - dull[2]).abs() < 0.01);
+        // (no slider turns lighter into darker)
+        for way in [-1.0, 1.0] {
+            for l in [
+                Light {
+                    shadows: way,
+                    ..Light::default()
+                },
+                Light {
+                    highlights: way,
+                    ..Light::default()
+                },
+                Light {
+                    contrast: way,
+                    ..Light::default()
+                },
+                Light {
+                    exposure: way,
+                    ..Light::default()
+                },
+            ] {
+                let t = Tone::new(l);
+                let all: Vec<f32> = (0..=255u8).map(|v| t.apply([v; 3])[1]).collect();
+                assert!(all.windows(2).all(|w| w[1] >= w[0] - 0.004), "{l:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_drawing_stays_on_what_it_points_at() {
+        let mark = Mark {
+            pen: Pen::Pen,
+            colour: [255, 0, 0],
+            width: 0.1,
+            points: vec![(0.25, 0.25)],
+        };
+        let e = Edit {
+            marks: vec![mark],
+            turns: 1,
+            ..Edit::default()
+        };
+        let r = e.apply(RgbaImage::from_pixel(100, 100, Rgba([0, 0, 0, 255])));
+        assert_eq!(
+            r.get_pixel(75, 25).0,
+            [255, 0, 0, 255],
+            "turned with the photo"
+        );
+        assert_eq!(r.get_pixel(25, 25).0, [0, 0, 0, 255]);
+        for pen in [Pen::Arrow, Pen::Box, Pen::Marker] {
+            let m = Mark {
+                pen,
+                colour: [255, 0, 0],
+                width: 0.05,
+                points: vec![(0.2, 0.2), (0.8, 0.8)],
+            };
+            let e = Edit {
+                marks: vec![m],
+                ..Edit::default()
+            };
+            let r = e.apply(RgbaImage::from_pixel(100, 100, Rgba([0, 0, 0, 255])));
+            assert!(r.get_pixel(20, 20).0[0] > 90, "{pen:?}");
+        }
+    }
+
+    #[test]
+    fn filters_and_the_rest_work_on_any_size() {
+        for (w, h) in [(1, 1), (2, 5), (33, 7)] {
+            for filter in Filter::ALL {
+                let e = Edit {
+                    filter,
+                    light: Light {
+                        sharpness: 1.0,
+                        vignette: 0.7,
+                        ..Light::default()
+                    },
+                    ..Edit::default()
+                };
+                assert_eq!(e.apply(sample(w, h)).dimensions(), (w, h));
+            }
+        }
+        let e = Edit {
+            filter: Filter::Mono,
+            filter_less: 0.5,
+            straighten: 2.0,
+            ..Edit::default()
+        };
+        assert_eq!(e.steps(), ["Mono filter 50%", "Straightened +2.0°"]);
+    }
+}
