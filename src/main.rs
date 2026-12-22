@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! DriveDeck Photos. `drivedeck-photos --scan` brings the library up to date without a window and says
-//! what it found.
+//! what it found; `drivedeck-photos <photo or folder>` opens that.
 
 use drivedeck_photos::{library, storage};
 use storage::Storage;
@@ -13,8 +13,14 @@ fn library_file() -> std::path::PathBuf {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a == "--version") {
+        println!("DriveDeck Photos {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     if args.first().map(String::as_str) != Some("--scan") {
-        if let Err(e) = drivedeck_photos::app::run() {
+        // (a photo or a folder to open: "Open in Photos")
+        let open = args.first().map(std::path::PathBuf::from);
+        if let Err(e) = drivedeck_photos::app::run(open) {
             eprintln!("Couldn't open the window: {e}");
             std::process::exit(1);
         }

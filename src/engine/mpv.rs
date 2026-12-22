@@ -94,7 +94,10 @@ fn find() -> Option<Lib> {
     unsafe {
         // (it reads numbers the C way, whatever the language)
         libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
-        let l = libloading::Library::new("libmpv.so.2").ok()?;
+        // (1: Ubuntu 22.04's and Debian 11's; what's used here is the same in both)
+        let l = ["libmpv.so.2", "libmpv.so.1"]
+            .iter()
+            .find_map(|n| libloading::Library::new(n).ok())?;
         macro_rules! get {
             ($n:literal) => {
                 *l.get(concat!($n, "\0").as_bytes()).ok()?

@@ -1,0 +1,37 @@
+# Binary-only spec: packaging/build.sh stages the files and passes their location as %{stage}.
+Name:           drivedeck-photos
+Version:        @VERSION@
+Release:        1
+Summary:        DriveDeck Photos: see, find and edit the photos you keep in the cloud
+License:        GPL-3.0-or-later
+URL:            https://github.com/sweatshopking/DriveDeck-Photos
+# libraries the window opens at runtime (dlopen), which automatic dependency detection can't see
+Requires:       libxkbcommon.so.0()(64bit)
+Requires:       libxkbcommon-x11.so.0()(64bit)
+Requires:       libEGL.so.1()(64bit)
+Requires:       libwayland-client.so.0()(64bit)
+Requires:       libwayland-egl.so.1()(64bit)
+Requires:       xdg-utils
+# videos: looked for when one is opened
+Recommends:     libmpv.so.2()(64bit)
+Recommends:     xdg-desktop-portal
+
+%global debug_package %{nil}
+%global __strip /bin/true
+
+%description
+A photo library, viewer and editor for the photos and videos you keep in the
+cloud and on your computer. Works with the same accounts as DriveDeck, and
+with any folder you add.
+
+%install
+cp -a %{stage}/. %{buildroot}/
+
+%files
+%license /usr/share/licenses/drivedeck-photos/LICENSE
+%doc /usr/share/doc/drivedeck-photos/THIRD-PARTY.md
+/usr/bin/drivedeck-photos
+/usr/share/applications/drivedeck-photos.desktop
+/usr/share/metainfo/io.github.sweatshopking.DriveDeckPhotos.metainfo.xml
+/usr/share/icons/hicolor/scalable/apps/drivedeck-photos.svg
+/usr/share/icons/hicolor/256x256/apps/drivedeck-photos.png

@@ -91,6 +91,8 @@ struct State {
     hearts: HashSet<i64>,
     /// The Albums page: the favourites first.
     shelves: Vec<FolderEntry>,
+    /// A photo or folder Photos was started with, until it's found.
+    to_open: Option<PathBuf>,
     /// The Recycle bin page: what this PC's trash has of the folders in Photos, and how many more
     /// there are than it shows.
     bin: Vec<Binned>,
@@ -211,7 +213,11 @@ fn counted(photos: u64, videos: u64) -> String {
     [p, v].into_iter().flatten().collect::<Vec<_>>().join(" · ")
 }
 
-pub fn run() -> Result<(), slint::PlatformError> {
+/// The app's name to the desktop, as its menu entry is called.
+const APP_ID: &str = "drivedeck-photos";
+
+/// Opens the window; `asked`: a photo or a folder to show at once.
+pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let broken = crate::settings::keep_broken().map(|f| {
         format!(
             "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}",
@@ -238,12 +244,16 @@ pub fn run() -> Result<(), slint::PlatformError> {
         crate::shot::from_env(&roots)
             .map_err(|e| slint::PlatformError::Other(format!("No picture taken: {e}")))?
     };
+    if let Err(e) = slint::set_xdg_app_id(APP_ID) {
+        eprintln!("The window goes without its name: {e}");
+    }
     let ui = PhotosWindow::new()?;
     let queue: Queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
     start_workers(&queue);
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
     STATE.with(|s| {
         *s.borrow_mut() = Some(State {
+            to_open: asked.map(|p| p.canonicalize().unwrap_or(p)),
             asked_for: Vec::new(),
             done: Vec::new(),
             all: Vec::new(),
@@ -1941,8 +1951,44 @@ fn load() {
         shelves(s);
         show(s, ui);
         find_people(s);
+        open_asked(s, ui);
     });
     name_places();
+}
+
+/// Shows the photo or folder Photos was started with, once the library has it.
+fn open_asked(s: &mut State, ui: &PhotosWindow) {
+    let Some(path) = &s.to_open else { return };
+    // (a folder inside another one that was added too: the inner one's)
+    let place = s
+        .roots
+        .iter()
+        .filter_map(|(a, r)| {
+            let real = r.canonicalize().unwrap_or_else(|_| r.clone());
+            Some((a.clone(), path.strip_prefix(real).ok()?.to_path_buf()))
+        })
+        .min_by_key(|p| p.1.as_os_str().len());
+    let Some((account, rel)) = place else { return };
+    let rel = rel.to_string_lossy().into_owned();
+    if path.is_dir() {
+        let prefix = if rel.is_empty() {
+            rel
+        } else {
+            format!("{rel}/")
+        };
+        let any = |i: &Item| i.account == account && i.path.starts_with(&prefix);
+        if s.all.iter().any(any) {
+            s.to_open = None;
+            timeline_of(s, ui, account, prefix, false);
+        }
+    } else if let Some(i) = s
+        .items
+        .iter()
+        .position(|i| i.account == account && i.path == rel)
+    {
+        s.to_open = None;
+        open(s, ui, i);
+    }
 }
 
 /// The folder a file is in, as the filter wants it: "Trips/North/", or "" at the top.
@@ -2541,6 +2587,19 @@ fn scan_in_background(mut sources: Vec<Source>) {
             let running = SCAN.lock().is_ok_and(|s| s.0);
             with(|s, _| s.scanning = running);
             load();
+            with(|s, ui| {
+                // (everything was looked at, and it isn't there)
+                if !running && let Some(p) = s.to_open.take() {
+                    let name = p.file_name().unwrap_or(p.as_os_str()).to_string_lossy();
+                    ui.set_note(
+                        format!(
+                            "“{name}” isn't in the folders Photos shows. Add its folder in Options"
+                        )
+                        .into(),
+                    );
+                    ui.set_note_undo(false);
+                }
+            });
             with(|s, ui| {
                 if ui.get_options() {
                     show_options(s, ui);

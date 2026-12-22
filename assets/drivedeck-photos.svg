@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2f86"/><stop offset="0.45" stop-color="#0f7f9c"/><stop offset="1" stop-color="#6ff0c4"/></linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.18" r="0.75"><stop offset="0" stop-color="#fff" stop-opacity="0.32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.62"/><stop offset="1" stop-color="#fff" stop-opacity="0.22"/></linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.98"/><stop offset="1" stop-color="#fff" stop-opacity="0.55"/></linearGradient>
+    <clipPath id="card"><rect x="48" y="60" width="160" height="136" rx="26"/></clipPath>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#glow)"/>
+  <rect x="48" y="60" width="160" height="136" rx="26" fill="#fff" fill-opacity="0.16"/>
+  <g clip-path="url(#card)">
+    <circle cx="160" cy="100" r="17" fill="#fff" fill-opacity="0.96"/>
+    <path d="M104 200 L156 134 Q164 124 172 134 L224 200 Z" fill="url(#far)"/>
+    <path d="M28 200 L96 112 Q105 101 114 112 L182 200 Z" fill="url(#near)"/>
+  </g>
+  <rect x="48" y="60" width="160" height="136" rx="26" fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="4"/>
+</svg>

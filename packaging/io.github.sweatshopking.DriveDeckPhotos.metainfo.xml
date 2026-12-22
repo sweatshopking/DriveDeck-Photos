@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.sweatshopking.DriveDeckPhotos</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>DriveDeck Photos</name>
+  <summary>See, find and edit the photos you keep in the cloud</summary>
+  <description>
+    <p>
+      A photo library, viewer and editor for the photos and videos you keep in the cloud and on
+      your computer. It works with the same accounts as DriveDeck, and with any folder you add.
+    </p>
+    <ul>
+      <li>A fast timeline, folders, albums and favourites</li>
+      <li>Search by place, date, camera, name or person</li>
+      <li>Light, colour, filters, crop and drawing, with the original kept</li>
+      <li>Videos play in the app</li>
+      <li>Private: places and faces are worked out on your own computer</li>
+    </ul>
+    <p>Not made by or affiliated with Microsoft. OneDrive is a trademark of Microsoft.</p>
+  </description>
+  <launchable type="desktop-id">drivedeck-photos.desktop</launchable>
+  <url type="homepage">https://github.com/sweatshopking/DriveDeck-Photos</url>
+  <url type="bugtracker">https://github.com/sweatshopking/DriveDeck-Photos/issues</url>
+  <developer id="io.github.sweatshopking">
+    <name>sweatshopking</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+</component>
