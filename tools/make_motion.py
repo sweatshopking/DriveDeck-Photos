@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: © 2026 sweatshopking
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Photos that move, for the made-up library:  tools/make_motion.py .testlib/home/OneDrive
-One keeps its video inside (as Google's and Samsung's phones do), one beside it (an iPhone's Live Photo)."""
+One keeps its video inside (as Google's and Samsung's phones do), one beside it (an iPhone's Live Photo).
+And a burst of five, and a RAW with its JPEG."""
 import subprocess, sys, tempfile
 from datetime import datetime
 from pathlib import Path
@@ -23,11 +24,17 @@ def make(drive):
             "-filter_complex", "[0][1]overlay=x='100+480*t':y='600-260*sin(t*1.25)',format=yuv420p", "-c:v", "libx264", "-c:a", "aac", "-shortest", str(clip)], check=True)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", str(clip), "-frames:v", "1", str(still)], check=True)
         img, video = Image.open(still), clip.read_bytes()
-        def exif(hour):
+        def exif(hour, second=0):
             e = Image.Exif()
             e[0x010F], e[0x0110] = "Testcam", "Moving"
-            e.get_ifd(0x8769)[0x9003] = f"2026:12:21 {hour:02}:00:00"
+            e.get_ifd(0x8769)[0x9003] = f"2026:12:21 {hour:02}:00:{second:02}"
             return e
+        for n in range(5):
+            shot = Path(tmp) / f"{n}.jpg"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(n * 0.5), "-i", str(clip), "-frames:v", "1", str(shot)], check=True)
+            Image.open(shot).save(out / f"BURST_{n + 1}.jpg", quality=92, exif=exif(12, n))
+        img.save(out / "DSC_0007.jpg", quality=92, exif=exif(14))
+        img.save(out / "DSC_0007.dng", format="TIFF", exif=exif(14))
         inside = out / "PXL_20261221_090000000.MP.jpg"
         img.save(inside, quality=92, exif=exif(9), xmp=(XMP % len(video)).encode())
         with inside.open("ab") as f: f.write(video)

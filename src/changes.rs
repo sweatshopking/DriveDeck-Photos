@@ -36,6 +36,8 @@ pub enum Change {
     /// Photos were put in an album, or taken out of it.
     Album(i64, Vec<i64>, bool),
     /// An album was deleted (its photos never are).
+    /// Photos of a stack that were taken apart.
+    Apart(Vec<i64>),
     AlbumGone(i64),
     /// You told where photos were taken: what was noted before.
     Places(Vec<(Target, Option<(f64, f64)>)>),
@@ -50,7 +52,11 @@ impl Change {
             Change::Moved(v) => v.len(),
             Change::Hearts(v, _) | Change::Album(_, v, _) => v.len(),
             Change::Places(v) => v.len(),
-            Change::Made(_) | Change::Edited(..) | Change::AlbumGone(_) | Change::People(_) => 1,
+            Change::Made(_)
+            | Change::Edited(..)
+            | Change::AlbumGone(_)
+            | Change::People(_)
+            | Change::Apart(_) => 1,
         }
     }
 
@@ -371,6 +377,14 @@ pub fn undo(
             }
             Change::Moved(left)
         }
+        // (none of them is chosen, nor kept apart)
+        Change::Apart(ids) => match lib.set_stacked(&ids, Some(-1)) {
+            Ok(()) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::Apart(ids)
+            }
+        },
         Change::Hearts(ids, on) => match lib.set_hearts(&ids, !on) {
             Ok(_) => Change::Moved(Vec::new()),
             Err(e) => {

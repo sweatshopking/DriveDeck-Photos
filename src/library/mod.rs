@@ -173,6 +173,8 @@ pub struct Item {
     pub burst: Option<String>,
     pub pair: Option<String>,
     pub model: Option<String>,
+    /// `when` is when it was taken, not only when the file was last changed.
+    pub dated: bool,
 }
 
 /// What the viewer's Details panel shows.
@@ -484,6 +486,7 @@ impl Library {
                     burst: r.get(13)?,
                     pair: r.get(14)?,
                     model: r.get(15)?,
+                    dated: r.get::<_, Option<i64>>(5)?.is_some(),
                 })
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;

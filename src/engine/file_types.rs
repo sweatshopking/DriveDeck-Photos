@@ -34,6 +34,12 @@ pub fn is_supported_picture(path: &Path) -> bool {
     false
 }
 
+/// What the camera saw, before it made a picture of it.
+pub fn is_raw(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("dng"))
+}
+
 /// ".ts" and ".mod" are videos of TV recorders and old camcorders, but also program code. Those
 /// videos have a certain byte at the start of every packet.
 pub fn is_code(path: &Path) -> bool {

@@ -239,7 +239,8 @@ fn found_them(s: &mut State, ui: &PhotosWindow, found: Result<(Vec<Group>, usize
     c.set_line("".into());
     c.set_done(-1.0);
     match found {
-        Ok((groups, left)) => {
+        Ok((mut groups, left)) => {
+            groups.retain(|g| !g.alike || !stacked::is_one(s, g.items.iter().map(|o| o.id)));
             let marks = |id: i64| -> HashSet<i64> {
                 let heart = s.hearts.contains(&id).then_some(0);
                 let in_albums = s.albums.iter().filter(|a| a.items.contains(&id));

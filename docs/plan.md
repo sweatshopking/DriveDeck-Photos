@@ -128,3 +128,6 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   one, for deleting, moving and renaming too). "Live" in the viewer, or L. Read again on the next scan (metadata version 3: real size, digitized
   time, time from the name, burst and pair names, stars). Not checked on real phone files: josh's S24 can tell (josh only looks, not Claude).
   Test scripts: "wait" is a click at 0,0: it cancels an open question.
+- Item 7 done: stacks (src/together.rs, src/app/stacked.rs): bursts by the camera's name or by three quick shots, RAW with its JPEG; one photo in
+  the timeline, all of them in albums, people and searches. In the viewer: go through them, choose the one shown, keep only one, show apart (undo).
+  Options switches them off.

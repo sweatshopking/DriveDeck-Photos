@@ -98,6 +98,7 @@ struct Binned {
 }
 
 mod copies_page;
+mod stacked;
 
 struct State {
     /// What a question on screen is about, and the changes that can be taken back, latest last.
@@ -113,6 +114,7 @@ struct State {
     lot: Option<HashSet<i64>>,
     /// The videos of Live Photos, by their photo: they aren't shown apart.
     live: HashMap<i64, Item>,
+    stacks: stacked::Stacks,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -486,6 +488,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             copies: copies_page::Page::default(),
             lot: None,
             live: HashMap::new(),
+            stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
             items: Vec::new(),
             view: 0,
@@ -661,6 +664,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     copies_page::connect(&ui);
+    stacked::connect(&ui);
     ui.on_filter_kind(|k| {
         with(|s, ui| {
             if k == 9 {
@@ -1473,9 +1477,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             if let Some(t) = targets(s).pop() {
                 let live = live_of(s);
+                let raw = s
+                    .asked_for
+                    .first()
+                    .and_then(|id| stacked::other_half(s, *id));
                 change(s, ui, move |lib| {
                     let done = changes::rename(lib, t.clone(), &name);
-                    // (a Live Photo's video keeps the photo's name)
+                    // (a Live Photo's video keeps the photo's name, and so does its RAW)
                     let now = match &done.0 {
                         Change::Moved(v) => v.first().map(|m| m.0.path.clone()),
                         _ => None,
@@ -1484,10 +1492,11 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                         let name = p.rsplit('/').next()?.to_string();
                         Some(name.rsplit_once('.').map_or(name.clone(), |n| n.0.into()))
                     });
-                    match (live.of(&t), stem) {
-                        (Some(v), Some(stem)) => both(done, changes::rename(lib, v, &stem)),
-                        _ => done,
-                    }
+                    let Some(stem) = stem else { return done };
+                    [live.of(&t), raw]
+                        .into_iter()
+                        .flatten()
+                        .fold(done, |done, t| both(done, changes::rename(lib, t, &stem)))
                 });
             }
         });
@@ -2238,6 +2247,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_problem("".into());
     ui.set_v_need(0);
     ui.set_v_can_edit(false);
+    stacked::tell(s, ui, it.id);
     ui.set_v_moves(it.moves || s.live.contains_key(&it.id));
     ui.set_v_heart(s.hearts.contains(&it.id));
     let id = it.id;
@@ -2652,6 +2662,7 @@ struct Read {
     hearts: HashSet<i64>,
     albums: Vec<Album>,
     people: Vec<Person>,
+    stacked: (HashSet<i64>, HashSet<i64>),
     items: Vec<Item>,
 }
 
@@ -2665,6 +2676,7 @@ impl Read {
             hearts: lib.and_then(|l| l.hearts().ok()).unwrap_or_default(),
             albums: lib.and_then(|l| l.albums().ok()).unwrap_or_default(),
             people: lib.and_then(|l| l.people().ok()).unwrap_or_default(),
+            stacked: lib.and_then(|l| l.stacked().ok()).unwrap_or_default(),
             items,
         }
     }
@@ -2676,6 +2688,7 @@ fn loaded(read: Read) {
         hearts,
         albums,
         people,
+        stacked,
         items,
     } = read;
     with(|s, ui| {
@@ -2709,6 +2722,8 @@ fn loaded(read: Read) {
             let videos: Vec<Item> = videos;
             s.live = videos.into_iter().map(|v| (of[&v.id], v)).collect();
         }
+        s.stacks.chosen(stacked);
+        stacked::restack(s);
         // (a folder being looked at that isn't in Photos any more: back to everything)
         let gone = |account: &str, prefix: &str| {
             !s.roots.contains_key(account)
@@ -2782,6 +2797,13 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
     }) {
         s.to_open = None;
         open(s, ui, i);
+    } else if let Some(i) = s
+        .all
+        .iter()
+        .position(|i| i.account == account && i.path == rel)
+        && stacked::open_hidden(s, ui, s.all[i].id)
+    {
+        s.to_open = None;
     }
 }
 
@@ -2997,6 +3019,7 @@ fn apply_filter(s: &mut State) {
     s.items.retain(|i| {
         (kind == 0 || (kind == 2) == i.video) && only.as_ref().is_none_or(|a| *a == i.account)
     });
+    stacked::fold(s);
     let words = crate::search::words(&s.query);
     if !words.is_empty() {
         if s.texts.is_empty() && !s.all.is_empty() {
@@ -3967,6 +3990,10 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
     let id = i64::from(id);
     s.copies.asking = false;
     s.asked_for = about(s, ui, id);
+    if !ui.get_viewing() && what != 2 {
+        let these = std::mem::take(&mut s.asked_for);
+        s.asked_for = stacked::whole(s, these);
+    }
     let about: Vec<&Item> = s
         .asked_for
         .iter()
@@ -5238,6 +5265,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             long: it.seconds.map(clock).unwrap_or_default().into(),
             heart: s.hearts.contains(&it.id),
             moves: it.moves || s.live.contains_key(&it.id),
+            n: stacked::count(s, it.id),
         });
     }
     if !wanted.is_empty() {

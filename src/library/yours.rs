@@ -59,6 +59,10 @@ ALTER TABLE yours.taken_at ADD COLUMN in_file INTEGER NOT NULL DEFAULT 0;
 -- photos that are the same or look it, and are meant to be there
 CREATE TABLE yours.no_copies (key BLOB PRIMARY KEY) WITHOUT ROWID;
 ",
+    "
+-- of photos shown as one: the one you chose to show, and those you took apart
+CREATE TABLE yours.stacked (file INTEGER PRIMARY KEY, top INTEGER NOT NULL);
+",
 ];
 
 /// Photos, each with where you said it was taken (None: nothing said).
@@ -160,6 +164,41 @@ impl Library {
                 |r| r.get(0),
             )
             .optional()
+    }
+
+    /// The photos chosen to stand for their stack, and those that aren't to be stacked.
+    pub fn stacked(&self) -> rusqlite::Result<(HashSet<i64>, HashSet<i64>)> {
+        let (mut tops, mut apart) = (HashSet::new(), HashSet::new());
+        let mut q = self.db.prepare(
+            "SELECT i.id, s.top FROM yours.stacked s JOIN yours.files f ON f.id = s.file
+             JOIN main.items i ON i.account = f.account AND i.path = f.path",
+        )?;
+        for r in q.query_map([], |r| Ok((r.get(0)?, r.get::<_, bool>(1)?)))? {
+            let (id, top) = r?;
+            if top { &mut tops } else { &mut apart }.insert(id);
+        }
+        Ok((tops, apart))
+    }
+
+    /// Of these photos in one stack: `top` stands for them; None: they aren't one.
+    pub fn set_stacked(&self, items: &[i64], top: Option<i64>) -> rusqlite::Result<()> {
+        self.batch(|_| {
+            for &item in items {
+                let Some(file) = self.yours_id(item)? else {
+                    continue;
+                };
+                if top.is_none() || top == Some(item) {
+                    self.db.execute(
+                        "INSERT OR REPLACE INTO yours.stacked (file, top) VALUES (?1, ?2)",
+                        params![file, top.is_some()],
+                    )?;
+                } else {
+                    self.db
+                        .execute("DELETE FROM yours.stacked WHERE file = ?1", [file])?;
+                }
+            }
+            Ok(())
+        })
     }
 
     /// Lots of the same photo that are meant to be there.
