@@ -19,6 +19,10 @@ pub struct Shot {
     pub folder: Option<i32>,
     pub open: Option<usize>,
     pub search: Option<String>,
+    /// Typed after Ctrl+K, as from the keyboard.
+    pub typed: Option<String>,
+    /// Clicks, one after another: "right 100 200,left 120 230".
+    pub clicks: Option<String>,
 }
 
 fn number<T: std::str::FromStr>(name: &str) -> Option<T> {
@@ -47,6 +51,8 @@ pub fn from_env(roots: &[PathBuf]) -> Result<Option<Shot>, String> {
         folder: number("DDP_SHOT_FOLDER"),
         open: number("DDP_SHOT_OPEN"),
         search: number("DDP_SHOT_SEARCH"),
+        typed: number("DDP_SHOT_TYPED"),
+        clicks: number("DDP_SHOT_CLICKS"),
     }))
 }
 

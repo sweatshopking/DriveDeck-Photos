@@ -305,12 +305,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     ui.on_folder_timeline(|| {
         with(|s, ui| {
             if let (Some(acc), prefix) = s.browse.clone() {
-                s.filter = Some((acc, prefix));
-                s.view = 0;
-                apply_filter(s);
-                ui.set_scroll_y(0.0);
-                s.scroll = 0.0;
-                show(s, ui);
+                timeline_of(s, ui, acc, prefix);
             }
         });
     });
@@ -321,6 +316,50 @@ pub fn run() -> Result<(), slint::PlatformError> {
             ui.set_scroll_y(0.0);
             s.scroll = 0.0;
             show(s, ui);
+        });
+    });
+    ui.on_open_item(|id| {
+        with(|s, ui| {
+            if let Some(i) = s.items.iter().position(|it| it.id == i64::from(id)) {
+                open(s, ui, i);
+            }
+        });
+    });
+    ui.on_item_folder(|id| {
+        with(|s, ui| {
+            if let Some(it) = s.all.iter().find(|it| it.id == i64::from(id)) {
+                let prefix = folder_of(&it.path).to_string();
+                timeline_of(s, ui, it.account.clone(), prefix);
+            }
+        });
+    });
+    ui.on_folder_as_timeline(|i| {
+        with(|s, ui| {
+            if let Some(f) = s.folders.get(i as usize) {
+                let (account, prefix) = (f.account.clone(), f.prefix.clone());
+                timeline_of(s, ui, account, prefix);
+            }
+        });
+    });
+    ui.on_item_in_files(|id| {
+        with(|s, _| {
+            if let Some(it) = s.all.iter().find(|it| it.id == i64::from(id))
+                && let Some(root) = s.roots.get(&it.account)
+            {
+                let path = root.join(&it.path);
+                std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
+            }
+        });
+    });
+    ui.on_folder_in_files(|i| {
+        with(|s, _| {
+            if let Some(f) = s.folders.get(i as usize)
+                && let Some(root) = s.roots.get(&f.account)
+            {
+                // (joined piece by piece: no "/" left at the end)
+                let path: PathBuf = root.join(&f.prefix).components().collect();
+                std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
+            }
         });
     });
     ui.on_search(|text| {
@@ -464,6 +503,46 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
             }
         });
     }
+    if let Some(text) = shot.typed {
+        let w = ui.as_weak();
+        slint::Timer::single_shot(Duration::from_secs(3), move || {
+            use slint::platform::{Key, WindowEvent};
+            let Some(ui) = w.upgrade() else { return };
+            let send = |e| ui.window().dispatch_event(e);
+            let ctrl: slint::SharedString = Key::Control.into();
+            send(WindowEvent::KeyPressed { text: ctrl.clone() });
+            send(WindowEvent::KeyPressed { text: "k".into() });
+            send(WindowEvent::KeyReleased { text: "k".into() });
+            send(WindowEvent::KeyReleased { text: ctrl });
+            for c in text.chars() {
+                send(WindowEvent::KeyPressed { text: c.into() });
+                send(WindowEvent::KeyReleased { text: c.into() });
+            }
+        });
+    }
+    for (n, click) in shot.clicks.iter().flat_map(|c| c.split(',')).enumerate() {
+        use slint::platform::{PointerEventButton, WindowEvent};
+        let mut parts = click.split_whitespace();
+        let button = match parts.next() {
+            Some("right") => PointerEventButton::Right,
+            _ => PointerEventButton::Left,
+        };
+        let mut at = || {
+            parts
+                .next()
+                .and_then(|v| v.parse::<f32>().ok())
+                .unwrap_or(0.0)
+        };
+        let position = slint::LogicalPosition::new(at(), at());
+        let w = ui.as_weak();
+        slint::Timer::single_shot(Duration::from_millis(5000 + 700 * n as u64), move || {
+            let Some(ui) = w.upgrade() else { return };
+            let send = |e| ui.window().dispatch_event(e);
+            send(WindowEvent::PointerMoved { position });
+            send(WindowEvent::PointerPressed { position, button });
+            send(WindowEvent::PointerReleased { position, button });
+        });
+    }
     if let Some(text) = shot.search
         && let Some(ui) = ui.as_weak().upgrade()
     {
@@ -490,6 +569,7 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
 /// Opens item `i` in the viewer: its thumbnail at once, the full picture and the map when ready.
 fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     s.viewing = Some(i);
+    ui.set_viewed_id(s.items[i].id as i32);
     s.view_gen += 1;
     let opened = s.view_gen;
     let it = s.items[i].clone();
@@ -693,6 +773,27 @@ fn load() {
         folders(s, ui);
         show(s, ui);
     });
+}
+
+/// The folder a file is in, as the filter wants it: "Trips/North/", or "" at the top.
+fn folder_of(path: &str) -> &str {
+    path.rfind('/').map_or("", |i| &path[..=i])
+}
+
+/// One folder's photos (and its subfolders') as a timeline, from the top. The viewer and any
+/// search are left first, or they'd hide part of it.
+fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String) {
+    s.filter = Some((account, prefix));
+    s.query.clear();
+    ui.set_search_text("".into());
+    s.viewing = None;
+    s.view_gen += 1;
+    ui.set_viewing(false);
+    s.view = 0;
+    apply_filter(s);
+    ui.set_scroll_y(0.0);
+    s.scroll = 0.0;
+    show(s, ui);
 }
 
 /// What each item can be found by.
@@ -969,11 +1070,12 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     ui.set_filter_name(
         s.filter
             .as_ref()
-            .map(|(_, p)| {
-                p.trim_end_matches('/')
-                    .rsplit('/')
-                    .next()
-                    .unwrap_or_default()
+            .map(|(account, p)| {
+                let name = p.trim_end_matches('/').rsplit('/').next();
+                // (an account's top folder has no name of its own: the account's)
+                name.filter(|n| !n.is_empty())
+                    .or(s.names.get(account).map(String::as_str))
+                    .unwrap_or("OneDrive")
                     .to_uppercase()
             })
             .unwrap_or_default()
@@ -1292,4 +1394,15 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
         PENDING.with(|p| *p.borrow_mut() = false);
         with(show);
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_folder_a_file_is_in() {
+        assert_eq!(folder_of("Trips/North/a.jpg"), "Trips/North/");
+        assert_eq!(folder_of("a.jpg"), "");
+    }
 }

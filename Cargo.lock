@@ -1075,6 +1075,7 @@ dependencies = [
  "ureq",
  "url",
  "walkdir 2.5.1",
+ "zbus",
 ]
 
 [[package]]

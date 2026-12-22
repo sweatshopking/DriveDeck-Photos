@@ -3,6 +3,7 @@
 //
 // DriveDeck Photos' window, as the approved mockups (docs/mockups) draw it.
 // Glass = a blurred copy of what's behind (made in Rust) shown through a clipped, rounded panel.
+import { Palette } from "std-widgets.slint";
 import "../fonts/FamiljenGrotesk.ttf";
 import "../fonts/IBMPlexMono-Regular.ttf";
 import "../fonts/IBMPlexMono-Medium.ttf";
@@ -105,6 +106,17 @@ export component PhotosWindow inherits Window {
     callback crumb-clicked(int);
     callback folder-timeline();
     callback clear-filter();
+    // right-click menus: which photo or folder it's about, then what was chosen
+    property <int> menu-id;
+    property <bool> menu-picked;
+    property <int> menu-folder;
+    property <bool> menu-folder-here;
+    callback open-item(int);
+    callback item-folder(int);
+    callback item-in-files(int);
+    callback folder-as-timeline(int);
+    callback folder-in-files(int);
+    in property <int> viewed-id;
     in-out property <string> search-text <=> search-in.text;
     callback search(string);
     function end-search() { search-in.text = ""; root.search(""); keys.focus(); }
@@ -144,7 +156,8 @@ export component PhotosWindow inherits Window {
     background: T.bg;
     default-font-family: T.display;
     changed width => { root.resized(root.grid-w); }
-    init => { root.resized(root.grid-w); }
+    // (the app is dark whatever the desktop is: its menus too)
+    init => { Palette.color-scheme = ColorScheme.dark; root.resized(root.grid-w); }
 
     if root.glass-library: Image { x: 0; y: 0; width: root.width; height: root.height; source: root.ambient; image-fit: fill; }
 
@@ -163,6 +176,10 @@ export component PhotosWindow inherits Window {
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
                         root.tile-clicked(t.id, e.modifiers.control);
+                    }
+                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                        root.menu-id = t.id; root.menu-picked = t.sel;
+                        photo-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
                     }
                 }
             }
@@ -212,7 +229,13 @@ export component PhotosWindow inherits Window {
             Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.here ? "Photos here" : f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
             Mono { x: 2px; y: 228px; text: f.count; }
             Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
-            fta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-clicked(i); } }
+            fta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-clicked(i); }
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                        root.menu-folder = i; root.menu-folder-here = f.here;
+                        folder-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                    }
+                } }
         }
     }
     if root.view == 2 && root.folders.length == 0 && root.empty-title == "": Text {
@@ -313,7 +336,12 @@ export component PhotosWindow inherits Window {
     if root.viewing: Rectangle {
         background: T.bg;
         Image { x: 0; y: 0; width: root.width; height: root.height; source: root.view-backdrop; image-fit: fill; opacity: 0.55; }
-        TouchArea { }   // (nothing under the viewer takes clicks)
+        // (nothing under the viewer takes clicks)
+        TouchArea { pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                viewer-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+            }
+        } }
         // the photo: as big as fits beside the details
         Image { x: 24px; y: 96px; width: root.width - 24px - 380px; height: root.height - 96px - 124px; source: root.photo; image-fit: contain; }
         // top: the way back, the name, where it lives
@@ -372,12 +400,39 @@ export component PhotosWindow inherits Window {
             Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
     }
 
+    // ---------------- right-click menus ----------------
+    photo-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
+        Menu {
+            MenuItem { title: "Open"; activated => { root.open-item(root.menu-id); } }
+            MenuItem { title: root.menu-picked ? "Unselect" : "Select"; activated => { root.check-clicked(root.menu-id); } }
+            MenuSeparator { }
+            MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.menu-id); } }
+            MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.menu-id); } }
+        }
+    }
+    folder-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
+        Menu {
+            MenuItem { title: "Open"; activated => { root.folder-clicked(root.menu-folder); } }
+            if !root.menu-folder-here: MenuItem { title: "View as a timeline"; activated => { root.folder-as-timeline(root.menu-folder); } }
+            MenuItem { title: "Show in the file manager"; activated => { root.folder-in-files(root.menu-folder); } }
+        }
+    }
+    viewer-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
+        Menu {
+            MenuItem { title: "Back to the photos"; activated => { root.back(); } }
+            MenuSeparator { }
+            MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.viewed-id); } }
+            MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.viewed-id); } }
+        }
+    }
+
     forward-focus: keys;
     keys := FocusScope {
         width: 0px; height: 0px;
         key-pressed(e) => {
             if e.modifiers.control && (e.text == "g" || e.text == "G") { root.toggle-glass(); return accept; }
             if root.viewing {
+                if e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift) { viewer-menu.show({ x: 60px, y: 120px }); return accept; }
                 if e.text == Key.Escape || e.text == Key.Backspace { root.back(); return accept; }
                 if e.text == Key.LeftArrow { root.step(-1); return accept; }
                 if e.text == Key.RightArrow || e.text == " " { root.step(1); return accept; }

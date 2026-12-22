@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 name=$1; shift
 case $name in *[!a-z0-9-]*|'') echo "Name: small letters, digits and - only" >&2; exit 2;; esac
 [ -f .testlib/MADE-UP-LIBRARY ] || { echo "No made-up library yet: run tools/make-test-library.py" >&2; exit 1; }
-for v in "$@"; do case $v in DDP_SHOT_AFTER=*|DDP_SHOT_TAB=*|DDP_SHOT_FOLDER=*|DDP_SHOT_OPEN=*|DDP_SHOT_SEARCH=*|DDP_GLASS=*) ;; *) echo "Not allowed: $v" >&2; exit 2;; esac; done
+for v in "$@"; do case $v in DDP_SHOT_AFTER=*|DDP_SHOT_TAB=*|DDP_SHOT_FOLDER=*|DDP_SHOT_OPEN=*|DDP_SHOT_SEARCH=*|DDP_SHOT_TYPED=*|DDP_SHOT_CLICKS=*|DDP_GLASS=*) ;; *) echo "Not allowed: $v" >&2; exit 2;; esac; done
 cargo build -q --features shots --target-dir target/shots
 rm -f ".testlib/shots/$name.png"
 T=/ddp-test
