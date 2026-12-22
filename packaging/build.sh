@@ -49,7 +49,7 @@ install_deps_fedora() {
         ca-certificates curl git make gcc gcc-c++ pkgconf-pkg-config file rpm-build \
         xz dbus-devel \
         fontconfig-devel freetype-devel libxkbcommon-devel libxkbcommon-x11-devel wayland-devel \
-        libX11-devel libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel mesa-libEGL-devel libheif-devel \
+        libX11-devel libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel mesa-libEGL-devel \
         desktop-file-utils >/dev/null
 }
 
@@ -90,7 +90,7 @@ build_deb() {
     local linked
     linked="$(cd "$WORK" && dpkg-shlibdeps -O "$stage/usr/bin/$APP" 2>/dev/null | sed 's/^shlibs:Depends=//')"
     # libraries the window opens at runtime (dlopen), which shlibdeps can't see
-    local runtime="libxkbcommon0, libxkbcommon-x11-0, libegl1, libwayland-client0, libwayland-egl1, libx11-6, libxcursor1, libxrandr2, libxi6, xdg-utils"
+    local runtime="libxkbcommon0, libxkbcommon-x11-0, libegl1, libwayland-client0, libwayland-egl1, libx11-6, libxcursor1, libxrandr2, libxi6, libheif1, xdg-utils"
     cat >"$stage/DEBIAN/control" <<EOF
 Package: $APP
 Version: $VERSION
@@ -183,7 +183,8 @@ build_appimage() {
     local multiarch
     multiarch="$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
     local dlopened=(--library "/usr/lib/$multiarch/libxkbcommon.so.0" --library "/usr/lib/$multiarch/libxkbcommon-x11.so.0")
-    # (videos: Photos looks for it when one is opened)
+    # (HEIC photos and videos: Photos looks for these when one is opened)
+    dlopened+=(--library "/usr/lib/$multiarch/libheif.so.1")
     dlopened+=(--library "$(ls /usr/lib/"$multiarch"/libmpv.so.[12] | head -1)")
     (
         cd "$WORK"

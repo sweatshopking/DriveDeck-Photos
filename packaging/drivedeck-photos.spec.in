@@ -11,6 +11,7 @@ Requires:       libxkbcommon-x11.so.0()(64bit)
 Requires:       libEGL.so.1()(64bit)
 Requires:       libwayland-client.so.0()(64bit)
 Requires:       libwayland-egl.so.1()(64bit)
+Requires:       libheif.so.1()(64bit)
 Requires:       xdg-utils
 # videos: looked for when one is opened
 Recommends:     libmpv.so.2()(64bit)

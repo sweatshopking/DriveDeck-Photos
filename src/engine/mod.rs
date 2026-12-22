@@ -7,6 +7,7 @@
 pub mod edit;
 pub mod faces;
 pub mod file_types;
+pub mod heif;
 // (as Fotema wrote them, kept close to upstream: not held to this crate's lints)
 #[allow(clippy::all)]
 pub mod flatpak_path;

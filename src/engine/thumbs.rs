@@ -15,26 +15,6 @@ pub fn cache_dir() -> PathBuf {
     drivedeck_core::core::cache_home().join("thumbnails")
 }
 
-/// HEIC/HEIF/AVIF through the system's libheif (which turns them upright itself).
-fn decode_heif(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
-    use libheif_rs::{ColorSpace, HeifContext, LibHeif, RgbChroma};
-    let ctx = HeifContext::read_from_file(path.to_str()?).ok()?;
-    let handle = ctx.primary_image_handle().ok()?;
-    let img = LibHeif::new()
-        .decode(&handle, ColorSpace::Rgb(RgbChroma::Rgba), None)
-        .ok()?;
-    let planes = img.planes();
-    let p = planes.interleaved?;
-    let (w, h) = (p.width, p.height);
-    let mut out = Vec::with_capacity(w as usize * h as usize * 4);
-    for row in 0..h as usize {
-        let start = row * p.stride;
-        out.extend_from_slice(p.data.get(start..start + w as usize * 4)?);
-    }
-    let colours = handle.color_profile_raw().map(|c| c.data);
-    image::RgbaImage::from_raw(w, h, out).map(|i| (DynamicImage::ImageRgba8(i), colours))
-}
-
 /// Opens a picture the right way up.
 pub fn decode(path: &Path) -> Option<DynamicImage> {
     decode_with_colours(path).map(|d| d.0)
@@ -64,6 +44,23 @@ pub fn full_png(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
     Some((out, w, h))
 }
 
+/// Why a photo can't be shown, in plain words.
+pub fn why_not(path: &Path) -> &'static str {
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+    let heif = ["heic", "heif", "hif", "avif"]
+        .iter()
+        .any(|e| ext.eq_ignore_ascii_case(e));
+    if !path.exists() {
+        "The file isn't there. The drive it's on may not be connected."
+    } else if heif && !super::heif::there() {
+        super::heif::MISSING
+    } else if heif {
+        "This photo can't be read. If none of this kind can, your system's libheif came without its decoder: on Fedora, libheif-freeworld from RPM Fusion adds it."
+    } else {
+        "This photo can't be read. The file may be damaged, or not all of it is here yet."
+    }
+}
+
 /// A picture the right way up, and the colour profile it's in.
 pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     let ext = path
@@ -71,7 +68,7 @@ pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<V
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase);
     if matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif")) {
-        return decode_heif(path);
+        return super::heif::decode(path).map(|(i, c)| (DynamicImage::ImageRgba8(i), c));
     }
     let mut d = ImageReader::open(path)
         .ok()?

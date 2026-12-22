@@ -1661,6 +1661,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     let editable = path
         .as_ref()
         .is_some_and(|p| save::editable(p) && p.exists());
+    ui.set_v_problem("".into());
     ui.set_v_can_edit(!it.video && editable);
     ui.set_v_heart(s.hearts.contains(&it.id));
     let id = it.id;
@@ -1824,6 +1825,15 @@ fn read_photo(path: PathBuf, opened: u64, most: u32) {
             return;
         }
         let Some(img) = thumbs::decode(&path) else {
+            let why = thumbs::why_not(&path);
+            let _ = slint::invoke_from_event_loop(move || {
+                with(|s, ui| {
+                    if s.view_gen == opened {
+                        ui.set_v_problem(why.into());
+                        ui.set_v_can_edit(false);
+                    }
+                });
+            });
             return;
         };
         let img = if img.width() > most || img.height() > most {

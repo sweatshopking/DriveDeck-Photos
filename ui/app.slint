@@ -177,7 +177,7 @@ export component PhotosWindow inherits Window {
         root.steps-taken += 1;
     }
     // the viewer
-    in property <bool> viewing: false;
+    in property <bool> viewing: false; in property <string> v-problem;
     in property <image> photo;
     in property <image> view-backdrop;
     in property <string> v-title;
@@ -589,6 +589,9 @@ export component PhotosWindow inherits Window {
             Rectangle { x: parent.width - 230px; y: 14px; width: 1px; height: 28px; background: #ffffff1f; }
             Rectangle { x: parent.width - 214px; y: 21px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             Text { x: parent.width - 194px; y: 18px; text: root.v-where-kept; font-size: 12px; color: T.dim; } }
+        if root.v-problem != "": VerticalLayout { x: 24px + (root.box-w - self.width) / 2; y: 96px + root.box-h / 2 - 70px; width: min(480px, root.box-w - 40px); spacing: 14px; alignment: start;
+            HorizontalLayout { alignment: center; Icon { width: 44px; height: 44px; source: @image-url("icons/photo.svg"); tone: #ffffff59; } }
+            Text { text: root.v-problem; font-size: 15px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; } }
         // right: the facts, as a camera would print them
         Frost { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             // (a small window: the facts scroll)
@@ -664,7 +667,7 @@ export component PhotosWindow inherits Window {
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
                 Act { icon: @image-url("icons/copy.svg"); label: "Copy"; width: 62px; clicked => { root.copy-photo(root.viewed-id); } } Act { icon: root.v-heart ? @image-url("icons/heart-full.svg") : @image-url("icons/heart.svg"); label: "Favourite"; width: 62px; tone: root.v-heart ? T.accent : T.ink; clicked => { root.heart(root.viewed-id); } } Act { icon: @image-url("icons/edit.svg"); label: "Edit"; width: 62px; enabled: root.v-can-edit; clicked => { root.edit-photo(); } } Act { icon: @image-url("icons/delete.svg"); label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
-        ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
+        if root.v-problem == "": ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
         prev-ta := TouchArea { visible: root.zoom == 1; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
