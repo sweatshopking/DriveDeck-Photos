@@ -41,6 +41,8 @@ pub enum Change {
     Private(Vec<i64>, bool),
     /// Photos of a stack that were taken apart.
     Apart(Vec<i64>),
+    /// An album went into another: the one it was in.
+    AlbumInside(i64, i64),
     /// An album was deleted (its photos never are).
     AlbumGone(i64),
     /// You told where photos were taken: what was noted before.
@@ -60,6 +62,7 @@ impl Change {
             Change::Made(_)
             | Change::Edited(..)
             | Change::AlbumGone(_)
+            | Change::AlbumInside(..)
             | Change::People(_)
             | Change::Apart(_) => 1,
         }
@@ -416,6 +419,13 @@ pub fn undo(
             Err(e) => {
                 problem = Some(e.to_string());
                 Change::Album(album, ids, in_it)
+            }
+        },
+        Change::AlbumInside(album, was) => match lib.set_album_inside(album, was) {
+            Ok(()) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::AlbumInside(album, was)
             }
         },
         Change::AlbumGone(album) => match lib.set_album_gone(album, false) {

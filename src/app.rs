@@ -26,7 +26,7 @@ use crate::engine::thumbs;
 use crate::history::Spot;
 use crate::layout::{self, Layout};
 use crate::library::people::Person;
-use crate::library::yours::{self, Album};
+use crate::library::yours::{self, Album, Rule};
 use crate::library::{Item, Library};
 use crate::memories::Memory;
 use crate::need;
@@ -97,6 +97,7 @@ struct Binned {
     when: Option<chrono::NaiveDateTime>,
 }
 
+mod albums;
 mod content_page;
 mod copies_page;
 mod map_page;
@@ -124,6 +125,7 @@ struct State {
     atlas: map_page::Atlas,
     private: private_place::Private,
     content: content_page::Content,
+    page: albums::Page,
     /// Stars and tags; and the filter: with as many stars or more (0: any).
     marks: crate::library::marks::Marks,
     stars: u8,
@@ -265,6 +267,7 @@ fn spot(s: &State, ui: &PhotosWindow) -> Spot {
         scale: s.scale,
         kind: s.kind,
         stars: s.stars,
+        inside: s.page.inside,
         only: s.only.clone(),
         query: s.query.clone(),
         filter: s.filter.clone(),
@@ -338,6 +341,8 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     s.scale = t.scale;
     s.kind = t.kind;
     s.stars = t.stars;
+    s.page.inside = t.inside;
+    s.page.changing = None;
     s.only = t.only;
     s.query = t.query;
     s.filter = t.filter;
@@ -346,6 +351,7 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     s.person = t.person;
     s.browse = t.browse;
     apply_filter(s);
+    albums::shelves(s);
     if s.view == 2 {
         folders(s, ui);
     }
@@ -510,6 +516,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             atlas: map_page::Atlas::default(),
             private: private_place::Private::default(),
             content: content_page::Content::new(crate::settings::load().content),
+            page: albums::Page::new(crate::settings::load().album_order as u8),
             marks: Default::default(),
             stars: 0,
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
@@ -694,6 +701,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     private_place::connect(&ui);
     content_page::connect(&ui);
     marks::connect(&ui);
+    albums::connect(&ui);
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()
         .set_there(quick(|l| l.password()).flatten().is_some());
@@ -749,6 +757,10 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             if v == 2 && !(s.view == 0 && s.filter.is_some()) {
                 s.browse = (None, String::new());
             }
+            if v == 1 && !(s.view == 0 && s.album.is_some_and(|a| a > 0)) {
+                s.page.inside = 0;
+            }
+            s.page.changing = None;
             s.view = v;
             // (Moments, from inside an album: all of them)
             if s.album.take().is_some() | s.person.take().is_some() {
@@ -756,6 +768,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             }
             if v == 2 {
                 folders(s, ui);
+            }
+            if v == 1 {
+                albums::shelves(s);
             }
             if v == 4 {
                 look_in_bin(s);
@@ -773,13 +788,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 return open_group(s, ui, i as usize);
             }
             if s.view == 1 {
-                if let Some(a) = s.shelves.get(i as usize) {
-                    s.album = a.prefix.parse().ok();
-                    s.person = None;
-                    s.filter = None;
-                    from_the_top(s, ui);
-                }
-                return;
+                return albums::open_shelf(s, ui, i as usize);
             }
             let Some(f) = s.folders.get(i as usize) else {
                 return;
@@ -1270,6 +1279,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| match ui.get_ask() {
             4 => offer_albums(s, ui, &text),
             13 => marks::offer(s, ui, &text),
+            14 => albums::offer(s, ui, &text),
             11 => offer_places(s, ui, &text),
             6 => offer_people(s, ui, &text),
             _ => offer_folders(s, ui, &text),
@@ -1302,53 +1312,10 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     // (an album's name: a new one's, or another for the one at this place of the page)
     ui.on_ask_album_name(|i| {
-        with(|s, ui| {
-            let name = usize::try_from(i).ok().and_then(|i| s.shelves.get(i));
-            s.asked_for = name
-                .and_then(|n| n.prefix.parse().ok())
-                .into_iter()
-                .collect();
-            let title = if name.is_some() {
-                "Rename this album"
-            } else {
-                "A new album"
-            };
-            ui.set_ask_title(title.into());
-            ui.set_ask_text(
-                match name {
-                    Some(_) => "",
-                    None => "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder.",
-                }
-                .into(),
-            );
-            ui.set_ask_error("".into());
-            ui.set_ask_name(name.map_or("", |n| n.name.as_str()).into());
-            ui.set_ask(5);
-        });
+        with(|s, ui| albums::ask_name(s, ui, i));
     });
     ui.on_do_album_name(|name| {
-        with(|s, ui| {
-            let name = name.trim();
-            if name.is_empty() {
-                return ui.set_ask_error("Type a name first.".into());
-            }
-            let this = s.asked_for.first().copied();
-            if s.albums
-                .iter()
-                .any(|a| Some(a.id) != this && a.name.to_lowercase() == name.to_lowercase())
-            {
-                return ui.set_ask_error("There's an album called that already.".into());
-            }
-            let done = Library::open(&library_file()).and_then(|l| match this {
-                Some(id) => l.rename_album(id, name),
-                None => l.new_album(name).map(|_| ()),
-            });
-            match done {
-                Ok(()) => ui.invoke_end_ask(),
-                Err(e) => ui.set_ask_error(e.to_string().into()),
-            }
-            marks_changed(s, ui);
-        });
+        with(|s, ui| albums::named(s, ui, &name));
     });
     ui.on_delete_album(|i| {
         with(|s, ui| {
@@ -2824,7 +2791,7 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
             }
         }
         folders(s, ui);
-        shelves(s);
+        albums::shelves(s);
         show(s, ui);
         find_people(s);
         content_page::look(s);
@@ -2896,6 +2863,7 @@ fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String
 /// The timeline of what's now chosen, with everything else that could hide part of it off.
 fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     ui.global::<C>().set_on(false);
+    s.page.changing = None;
     s.kind = 0;
     s.stars = 0;
     s.only = None;
@@ -2944,6 +2912,7 @@ fn find_texts(s: &State) {
             }
             with(|s, ui| {
                 s.texts = texts;
+                albums::shelves(s);
                 apply_filter(s);
                 show(s, ui);
             });
@@ -3060,63 +3029,38 @@ fn open_group(s: &mut State, ui: &PhotosWindow, i: usize) {
 
 fn apply_filter(s: &mut State) {
     let viewed = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id);
-    s.items = match &s.filter {
-        None => s.all.clone(),
-        Some((acc, prefix)) => s
-            .all
-            .iter()
-            .filter(|i| {
-                &i.account == acc
-                    && i.path
-                        .strip_prefix(prefix.as_str())
-                        .is_some_and(|rest| !(s.only_here && rest.contains('/')))
-            })
-            .cloned()
-            .collect(),
+    if s.album.is_some_and(|a| a > 0) {
+        albums::fill(s);
+    }
+    let rule = Rule {
+        query: s.query.clone(),
+        kind: s.kind,
+        stars: s.stars,
+        only: s.only.clone(),
+        folder: s.filter.clone(),
+        only_here: s.only_here,
+        person: s.person,
     };
-    if s.stars > 0 {
-        let (of, least) = (&s.marks.stars, s.stars);
-        s.items
-            .retain(|i| of.get(&i.id).is_some_and(|n| *n >= least));
-    }
-    let (kind, only) = (s.kind, s.only.clone());
-    if let Some(p) = s.person {
-        let of = s.people.iter().find(|x| x.id == p).map(|x| &x.items);
-        s.items.retain(|i| of.is_some_and(|o| o.contains(&i.id)));
-    }
-    if let Some(a) = s.album.filter(|a| *a != ON_PRIVATE) {
-        let day: HashSet<i64>;
-        let of = match a {
-            0 => Some(&s.hearts),
-            ON_THIS_DAY => {
-                day = s.memories.iter().flat_map(|m| m.items.clone()).collect();
-                Some(&day)
-            }
-            ON_THE_MAP => Some(&s.atlas.inside),
-            a => s.albums.iter().find(|x| x.id == a).map(|x| &x.items),
-        };
-        s.items.retain(|i| of.is_some_and(|o| o.contains(&i.id)));
-    }
-    s.items.retain(|i| {
-        (kind == 0 || (kind == 2) == i.video) && only.as_ref().is_none_or(|a| *a == i.account)
-    });
-    stacked::fold(s);
-    let words = crate::search::words(&s.query);
-    if !words.is_empty() {
+    if !crate::search::words(&s.query).is_empty() {
         if s.texts.is_empty() && !s.all.is_empty() {
             find_texts(s);
         } else {
-            content_page::ask(s, &words);
-            let by_look = content_page::fits(s).unwrap_or_default();
-            let texts = &s.texts;
-            s.items.retain(|i| {
-                by_look.contains(&i.id)
-                    || texts
-                        .get(&i.id)
-                        .is_some_and(|t| crate::search::matches(t, &words))
-            });
+            content_page::ask(s, &rule.query, true);
         }
     }
+    let of = match s.album {
+        None | Some(ON_PRIVATE) => None,
+        Some(0) => Some(s.hearts.clone()),
+        Some(ON_THIS_DAY) => Some(s.memories.iter().flat_map(|m| m.items.clone()).collect()),
+        Some(ON_THE_MAP) => Some(s.atlas.inside.clone()),
+        Some(a) => Some(albums::photos_of(s, a)),
+    };
+    s.items = albums::fitting(s, &rule)
+        .into_iter()
+        .filter(|i| of.as_ref().is_none_or(|o| o.contains(&i.id)))
+        .cloned()
+        .collect();
+    stacked::fold(s);
     // (duplicates being looked at: only those, whatever the photos under them are)
     match &s.lot {
         Some(lot) if viewed.is_some() => {
@@ -3320,7 +3264,12 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
             };
             Folder {
                 name: f.name.clone().into(),
-                count: counted(f.photos, f.videos).into(),
+                count: if s.view == 1 {
+                    albums::about(s, f)
+                } else {
+                    counted(f.photos, f.videos)
+                }
+                .into(),
                 a: img(0),
                 b: img(1),
                 c: img(2),
@@ -4434,35 +4383,6 @@ fn album_name(s: &State, id: i64) -> String {
     }
 }
 
-/// The Albums page's stacks: the favourites first, then each album.
-fn shelves(s: &mut State) {
-    let shelf = |id: i64, name: &str, of: &HashSet<i64>| {
-        let mut e = FolderEntry {
-            account: String::new(),
-            prefix: id.to_string(),
-            name: name.to_string(),
-            photos: 0,
-            videos: 0,
-            samples: Vec::new(),
-            here: id == 0,
-        };
-        for i in s.all.iter().filter(|i| of.contains(&i.id)) {
-            if i.video {
-                e.videos += 1;
-            } else {
-                e.photos += 1;
-            }
-            if e.samples.len() < 3 {
-                e.samples.push(i.id);
-            }
-        }
-        e
-    };
-    let mut all = vec![shelf(0, "Favourites", &s.hearts)];
-    all.extend(s.albums.iter().map(|a| shelf(a.id, &a.name, &a.items)));
-    s.shelves = all;
-}
-
 fn person_named(s: &State, id: i64) -> bool {
     s.people.iter().any(|p| p.id == id && !p.name.is_empty())
 }
@@ -4788,7 +4708,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
         s.marks = l.marks().unwrap_or_default();
         s.albums = l.albums().unwrap_or_default();
     }
-    shelves(s);
+    albums::shelves(s);
     if s.album.is_some() || s.stars > 0 {
         apply_filter(s);
         // (the photo being viewed was taken out: back to the album)
@@ -4834,7 +4754,8 @@ fn offer_albums(s: &State, ui: &PhotosWindow, typed: &str) {
     let names: Vec<slint::SharedString> = s
         .albums
         .iter()
-        .filter(|a| a.name.to_lowercase().contains(&t))
+        // (one a search fills takes none by hand)
+        .filter(|a| a.rule.is_none() && a.name.to_lowercase().contains(&t))
         .map(|a| a.name.as_str().into())
         .collect();
     let new = !t.is_empty() && !s.albums.iter().any(|a| a.name.to_lowercase() == t);
@@ -4855,6 +4776,7 @@ fn into_album(s: &mut State, ui: &PhotosWindow, name: &str) {
         .iter()
         .find(|a| a.name == name)
         .or_else(|| s.albums.iter().find(|a| a.name.to_lowercase() == low))
+        .filter(|a| a.rule.is_none())
         .map(|a| a.id);
     let ids = std::mem::take(&mut s.asked_for);
     let said = name.clone();
@@ -5375,7 +5297,8 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         .map(|a| album_name(s, a))
         .or(s.person.map(|p| person_name(s, p)));
     ui.global::<P>().set_inside(s.person.is_some());
-    ui.set_in_album(s.album.map_or(-1, |a| a as i32));
+    ui.set_in_album(albums::number(s));
+    albums::tell(s, ui);
     ui.set_filter_name(album.map(|n| n.to_uppercase().into()).unwrap_or_else(|| {
         s.filter
             .as_ref()

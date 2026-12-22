@@ -146,3 +146,5 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   together with words that are found as text ("train 2019"). Shown by date, as every search. Download tried from files, not yet from the net in the app.
 - Item 11a done: stars (keys 1-5, 0) and tags (T), in Details, both menus and the filter; those in the files (xmp:Rating, dc:subject) are read; yours
   are kept in Photos like favourites (src/library/marks.rs, src/app/marks.rs, ui/marks.slint). Not read: the older IPTC keywords.
+- Item 11b done: albums that fill themselves ("Keep as an album" beside a search or filter; "Change its search"), albums in albums, and their order
+  (by name, newest first, your own with "Move earlier/later"): src/app/albums.rs, ui/albums.slint, `Rule` in src/library/yours.rs.

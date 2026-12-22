@@ -14,6 +14,8 @@ pub struct Spot {
     pub scale: i32,
     pub kind: i32,
     pub stars: u8,
+    /// The album whose albums are shown.
+    pub inside: i64,
     pub only: Option<String>,
     pub query: String,
     pub filter: Option<(String, String)>,
@@ -37,6 +39,8 @@ impl Spot {
             photo: None,
             scroll: 0.0,
             stacks: 0.0,
+            // (and which album only on the Albums page)
+            inside: if s.view == 1 { s.inside } else { 0 },
             // (which folder is open only matters on the Folders page)
             browse: if s.view == 2 {
                 s.browse.clone()

@@ -10,9 +10,9 @@ use crate::content::{self, News};
 #[derive(Default)]
 pub(super) struct Content {
     pub on: bool,
-    /// What was asked for last, and what came of it.
-    asked: String,
-    found: Option<Found>,
+    /// What was asked for, and what came of it.
+    asked: HashSet<String>,
+    found: HashMap<String, Found>,
 }
 
 impl Content {
@@ -25,7 +25,6 @@ impl Content {
 }
 
 struct Found {
-    query: String,
     /// What the whole phrase fits.
     all: HashSet<i64>,
     /// "dog 2024": these words are found as text, and what the rest fits.
@@ -89,17 +88,20 @@ fn told(s: &mut State, ui: &PhotosWindow, news: News) {
     };
     ui.global::<F>().set_line(line.into());
     // (what's typed now may fit more photos)
-    if news == News::Done && !s.query.is_empty() {
+    if news == News::Done {
         s.content.asked.clear();
-        s.content.found = None;
+        albums::shelves(s);
         apply_filter(s);
         show(s, ui);
     }
 }
 
-/// The photos that fit what's typed by what's in them; None: nothing known (yet).
-pub(super) fn fits(s: &State) -> Option<HashSet<i64>> {
-    let f = s.content.found.as_ref().filter(|f| f.query == s.query)?;
+/// The photos that fit a search by what's in them; None: nothing known (yet).
+pub(super) fn fits(s: &State, query: &str, words: &[String]) -> Option<HashSet<i64>> {
+    if words.is_empty() {
+        return None;
+    }
+    let f = s.content.found.get(query)?;
     let mut out = f.all.clone();
     if let Some((text, rest)) = &f.part {
         out.extend(rest.iter().filter(|id| {
@@ -111,28 +113,36 @@ pub(super) fn fits(s: &State) -> Option<HashSet<i64>> {
     Some(out)
 }
 
-/// Finds out what fits, if that's not known yet. It comes a moment later.
-pub(super) fn ask(s: &mut State, words: &[String]) {
-    if !s.content.on || s.texts.is_empty() || s.content.asked == s.query {
+/// Finds out what fits, if that's not known yet. It comes a moment later. `typed`: in the search
+/// box, where the next letter makes it another one.
+pub(super) fn ask(s: &mut State, query: &str, typed: bool) {
+    if !s.content.on || s.texts.is_empty() || s.content.asked.contains(query) {
         return;
     }
     static LAST: AtomicU64 = AtomicU64::new(0);
-    let ask = LAST.fetch_add(1, Ordering::AcqRel) + 1;
-    s.content.asked = s.query.clone();
-    let (text, rest) = apart(words, |w| {
+    let ask = match typed {
+        true => LAST.fetch_add(1, Ordering::AcqRel) + 1,
+        false => 0,
+    };
+    let query = query.to_string();
+    if s.content.asked.len() > 200 {
+        s.content.asked.clear();
+        s.content.found.clear();
+    }
+    s.content.asked.insert(query.clone());
+    let words = crate::search::words(&query);
+    let (text, rest) = apart(&words, |w| {
         s.texts
             .values()
             .any(|t| crate::search::matches(t, std::slice::from_ref(w)))
     });
-    let query = s.query.clone();
     // (a number says nothing about a picture; neither does a letter or two, but 犬 does)
     let whole = says(&query) && !query.chars().any(|c| c.is_ascii_digit());
     let rest = (!text.is_empty() && !rest.is_empty())
         .then(|| {
             // (as typed, with its accents)
-            let typed: Vec<&str> = query.split_whitespace().collect();
-            typed
-                .into_iter()
+            query
+                .split_whitespace()
                 .filter(|t| rest.contains(&crate::places::plain(t).trim().to_string()))
                 .collect::<Vec<_>>()
                 .join(" ")
@@ -142,28 +152,35 @@ pub(super) fn ask(s: &mut State, words: &[String]) {
         return;
     }
     std::thread::spawn(move || {
-        // (while it's typed: only the last one)
-        std::thread::sleep(std::time::Duration::from_millis(250));
-        if LAST.load(Ordering::Acquire) != ask {
-            return;
+        if typed {
+            std::thread::sleep(std::time::Duration::from_millis(250));
         }
+        // (while it's typed: only the last one)
+        let late = typed && LAST.load(Ordering::Acquire) != ask;
         let phrases: Vec<&str> = whole
             .then_some(query.as_str())
             .into_iter()
             .chain(rest.as_deref())
             .collect();
-        let Ok(found) = content::find(&library_file(), &phrases) else {
-            return;
+        let found = match late {
+            true => Err(String::new()),
+            false => content::find(&library_file(), &phrases),
         };
-        let mut found = found.into_iter();
-        let all = whole.then(|| found.next()).flatten().unwrap_or_default();
-        let part = rest.and_then(|_| found.next()).map(|f| (text, f));
+        let found = found.ok().map(|found| {
+            let mut found = found.into_iter();
+            let all = whole.then(|| found.next()).flatten().unwrap_or_default();
+            let part = rest.and_then(|_| found.next()).map(|f| (text, f));
+            Found { all, part }
+        });
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
-                if s.query != query || !s.content.on {
+                let Some(found) = found.filter(|_| s.content.on) else {
+                    // (another time)
+                    s.content.asked.remove(&query);
                     return;
-                }
-                s.content.found = Some(Found { query, all, part });
+                };
+                s.content.found.insert(query, found);
+                albums::shelves(s);
                 apply_filter(s);
                 show(s, ui);
             });

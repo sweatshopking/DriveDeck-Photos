@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The Albums page: which album's albums, their order, and keeping a search as an album.
+
+export global A {
+    in property <string> inside;        // the album whose albums are shown
+    in property <int> order;            // 0 by name, 1 newest first, 2 your own
+    in property <[bool]> fills;         // of each on the page: a search fills it
+    in property <bool> can-keep; in property <string> changing;     // the album whose search is being changed
+    callback keep(); callback back(); callback sort(int); callback shift(int, int);
+    callback ask-inside(int); callback do-inside(string); callback change(int);
+}

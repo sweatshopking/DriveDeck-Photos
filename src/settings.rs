@@ -70,6 +70,8 @@ pub struct Settings {
     pub slide_seconds: Option<u32>,
     /// Every shot of a burst by itself in the timeline.
     pub no_stacks: bool,
+    /// The albums: 0 by name, 1 the newest first, 2 your own order.
+    pub album_order: u64,
     /// Find photos by what's in them. Off until asked for.
     pub content: bool,
     /// Find the people in the photos. Off until asked for.
@@ -182,6 +184,11 @@ fn from_json(text: &str) -> Settings {
             .get("slide_seconds")
             .and_then(Value::as_u64)
             .map(|n| n.clamp(1, 60) as u32),
+        album_order: v
+            .get("album_order")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
+            .min(2),
         no_stacks: v.get("no_stacks").and_then(Value::as_bool).unwrap_or(false),
         offline: v.get("offline").and_then(Value::as_bool).unwrap_or(false),
         content: v.get("content").and_then(Value::as_bool).unwrap_or(false),
@@ -224,6 +231,7 @@ pub fn save(s: &Settings) {
     v["people"] = json!(s.people);
     v["no_memories"] = json!(s.no_memories);
     v["slide_seconds"] = json!(s.slide_seconds);
+    v["album_order"] = json!(s.album_order);
     v["no_stacks"] = json!(s.no_stacks);
     v["memories_seen"] = json!(s.memories_seen);
     v["offline"] = json!(s.offline);

@@ -10,6 +10,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use rusqlite::{OptionalExtension, params};
+use serde_json::{Value, json};
 
 use super::Library;
 
@@ -83,7 +84,53 @@ CREATE TABLE yours.tags (
     PRIMARY KEY (file, tag)
 ) WITHOUT ROWID;
 ",
+    "
+-- an album a search fills (as JSON), the album it's in (0: none), and its place in your own order
+ALTER TABLE yours.albums ADD COLUMN rule TEXT;
+ALTER TABLE yours.albums ADD COLUMN inside INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE yours.albums ADD COLUMN place INTEGER;
+",
 ];
+
+/// What the timeline can be narrowed to, and what an album can hold by itself.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Rule {
+    pub query: String,
+    /// 1 photos, 2 videos.
+    pub kind: i32,
+    /// So many or more.
+    pub stars: u8,
+    /// One account or added folder.
+    pub only: Option<String>,
+    /// (account, "Trips/North/"), and whether without its subfolders.
+    pub folder: Option<(String, String)>,
+    pub only_here: bool,
+    pub person: Option<i64>,
+}
+
+impl Rule {
+    fn to_json(&self) -> String {
+        json!({
+            "query": self.query, "kind": self.kind, "stars": self.stars, "only": self.only,
+            "folder": self.folder, "only_here": self.only_here, "person": self.person,
+        })
+        .to_string()
+    }
+
+    fn from_json(text: &str) -> Self {
+        let v: Value = serde_json::from_str(text).unwrap_or_default();
+        let text = |v: &Value| v.as_str().map(String::from);
+        Rule {
+            query: text(&v["query"]).unwrap_or_default(),
+            kind: v["kind"].as_i64().unwrap_or(0).clamp(0, 2) as i32,
+            stars: v["stars"].as_u64().unwrap_or(0).min(5) as u8,
+            only: text(&v["only"]),
+            folder: text(&v["folder"][0]).zip(text(&v["folder"][1])),
+            only_here: v["only_here"].as_bool().unwrap_or(false),
+            person: v["person"].as_i64(),
+        }
+    }
+}
 
 /// Photos, each with where you said it was taken (None: nothing said).
 pub type Told = Vec<(i64, Option<(f64, f64)>)>;
@@ -94,6 +141,11 @@ pub struct Album {
     pub name: String,
     /// The library's numbers of its photos.
     pub items: HashSet<i64>,
+    /// What fills it, if not you.
+    pub rule: Option<Rule>,
+    /// The album it's in; 0: none.
+    pub inside: i64,
+    pub place: Option<i64>,
 }
 
 /// The file beside a library's.
@@ -349,12 +401,15 @@ impl Library {
         }
         let mut all: Vec<Album> = self
             .db
-            .prepare("SELECT id, name FROM yours.albums WHERE gone = 0")?
+            .prepare("SELECT id, name, rule, inside, place FROM yours.albums WHERE gone = 0")?
             .query_map([], |r| {
                 Ok(Album {
                     id: r.get(0)?,
                     name: r.get(1)?,
                     items: HashSet::new(),
+                    rule: r.get::<_, Option<String>>(2)?.map(|t| Rule::from_json(&t)),
+                    inside: r.get(3)?,
+                    place: r.get(4)?,
                 })
             })?
             .collect::<rusqlite::Result<_>>()?;
@@ -369,6 +424,36 @@ impl Library {
         self.db
             .execute("INSERT INTO yours.albums (name) VALUES (?1)", [name])?;
         Ok(self.db.last_insert_rowid())
+    }
+
+    pub fn set_rule(&self, album: i64, rule: &Rule) -> rusqlite::Result<()> {
+        self.db
+            .execute(
+                "UPDATE yours.albums SET rule = ?2 WHERE id = ?1",
+                params![album, rule.to_json()],
+            )
+            .map(|_| ())
+    }
+
+    pub fn set_album_inside(&self, album: i64, inside: i64) -> rusqlite::Result<()> {
+        self.db
+            .execute(
+                "UPDATE yours.albums SET inside = ?2, place = NULL WHERE id = ?1",
+                [album, inside],
+            )
+            .map(|_| ())
+    }
+
+    pub fn order_albums(&self, albums: &[i64]) -> rusqlite::Result<()> {
+        self.batch(|_| {
+            for (place, album) in albums.iter().enumerate() {
+                self.db.execute(
+                    "UPDATE yours.albums SET place = ?2 WHERE id = ?1",
+                    params![album, place as i64],
+                )?;
+            }
+            Ok(())
+        })
     }
 
     pub fn rename_album(&self, album: i64, name: &str) -> rusqlite::Result<()> {
@@ -679,6 +764,30 @@ mod tests {
         lib.follow("a").unwrap();
         assert_eq!(lib.coordinates().unwrap()[&one], (1.0, 2.0));
         assert_eq!(lib.told_place(one).unwrap(), None);
+    }
+
+    #[test]
+    fn an_album_keeps_what_fills_it_and_where_it_is() {
+        let lib = Library::in_memory().unwrap();
+        let (a, b) = (lib.new_album("A").unwrap(), lib.new_album("B").unwrap());
+        let rule = Rule {
+            query: "“dog” on\na beach".into(),
+            kind: 2,
+            stars: 4,
+            only: Some("a".into()),
+            folder: Some(("a".into(), "Trips/".into())),
+            only_here: true,
+            person: Some(3),
+        };
+        lib.set_rule(b, &rule).unwrap();
+        lib.set_album_inside(b, a).unwrap();
+        lib.order_albums(&[b, a]).unwrap();
+        let all = lib.albums().unwrap();
+        assert_eq!((all[0].place, &all[0].rule), (Some(1), &None));
+        assert_eq!((all[1].place, all[1].inside), (Some(0), a));
+        assert_eq!(all[1].rule.as_ref(), Some(&rule));
+        assert_eq!(Rule::from_json(&Rule::default().to_json()), Rule::default());
+        assert_eq!(Rule::from_json("not json"), Rule::default());
     }
 
     #[test]
