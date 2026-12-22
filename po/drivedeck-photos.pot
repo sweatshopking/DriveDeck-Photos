@@ -727,6 +727,398 @@ msgstr ""
 msgid "Leave out of Photos"
 msgstr ""
 
+msgid "These only look the same: smaller ones, ones sent through a messenger, edited ones. Look at them and tick what may go. Nothing is ticked for you."
+msgstr ""
+
+msgid "These files are the same, every bit of them. The extra ones are ticked. Favourites, photos in albums and copies in another account are left for you to decide."
+msgstr ""
+
+msgid "The same"
+msgstr ""
+
+msgid "Look alike"
+msgstr ""
+
+msgid "You can close this. It carries on, and is quicker the next time."
+msgstr ""
+
+msgid "No photos that look the same"
+msgstr ""
+
+msgid "No duplicates"
+msgstr ""
+
+msgid "Every photo here is one of its own."
+msgstr ""
+
+msgid "No file is here twice."
+msgstr ""
+
+msgid "Leave these"
+msgstr ""
+
+msgid "These are meant to be here"
+msgstr ""
+
+msgid "Delete {}, {}"
+msgstr ""
+
+msgid "Keep"
+msgstr ""
+
+msgid "Look at it"
+msgstr ""
+
+msgid "{} left alone, as you said."
+msgstr ""
+
+msgid "Show them again"
+msgstr ""
+
+msgid "And {} more, once these are done."
+msgstr ""
+
+msgid "{} ticked · {}"
+msgstr ""
+
+msgid "Delete it…"
+msgstr ""
+
+msgid "Delete these {}…"
+msgstr ""
+
+msgid "Before"
+msgstr ""
+
+msgid "Opening at full size…"
+msgstr ""
+
+msgid "Straighten"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Redo"
+msgstr ""
+
+msgid "Hold to compare"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Save a copy"
+msgstr ""
+
+msgid "Nothing changed yet. Your original is always kept."
+msgstr ""
+
+msgid "Take away {}"
+msgstr ""
+
+msgid "Start over"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Filters"
+msgstr ""
+
+msgid "Crop"
+msgstr ""
+
+msgid "Draw"
+msgstr ""
+
+msgid "Improve it for me"
+msgstr ""
+
+msgid "Exposure"
+msgstr ""
+
+msgid "Contrast"
+msgstr ""
+
+msgid "Highlights"
+msgstr ""
+
+msgid "Shadows"
+msgstr ""
+
+msgid "Colour"
+msgstr ""
+
+msgid "Warmth"
+msgstr ""
+
+msgid "Tint"
+msgstr ""
+
+msgid "Saturation"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+msgid "Sharpness"
+msgstr ""
+
+msgid "Vignette"
+msgstr ""
+
+msgid "How much"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "Original"
+msgstr ""
+
+msgid "Square"
+msgstr ""
+
+msgid "Upright. Make it wide"
+msgstr ""
+
+msgid "Wide. Make it upright"
+msgstr ""
+
+msgid "Turn"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Mirror"
+msgstr ""
+
+msgid "Size when saved"
+msgstr ""
+
+msgid "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."
+msgstr ""
+
+msgid "Draw with"
+msgstr ""
+
+msgid "Pen"
+msgstr ""
+
+msgid "Highlighter"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Box"
+msgstr ""
+
+msgid "Colour {}"
+msgstr ""
+
+msgid "Thickness"
+msgstr ""
+
+msgid "Take all drawings away"
+msgstr ""
+
+msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
+msgstr ""
+
+msgid "Throw away your changes?"
+msgstr ""
+
+msgid "The photo stays as it was."
+msgstr ""
+
+msgid "Keep editing"
+msgstr ""
+
+msgid "Throw away"
+msgstr ""
+
+msgid "1 photo"
+msgstr ""
+
+msgid "{} photos"
+msgstr ""
+
+msgid "No photo says where it was taken yet"
+msgstr ""
+
+msgid "You can add a location yourself: right-click a photo, “Add a location…”"
+msgstr ""
+
+msgid "Further out"
+msgstr ""
+
+msgid "All the photos"
+msgstr ""
+
+msgid "MAP: NATURAL EARTH · GEONAMES"
+msgstr ""
+
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Find photos tagged {}"
+msgstr ""
+
+msgid "Take away the tag {}"
+msgstr ""
+
+msgid "Add a tag"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
+
+msgid "Zoom {}, back to the usual size"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Someone without a name"
+msgstr ""
+
+msgid "Who's this?"
+msgstr ""
+
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
+msgstr ""
+
+msgid "Turn on"
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Getting what it needs…"
+msgstr ""
+
+msgid "It fetches 148 MB once. After that it never goes online."
+msgstr ""
+
+msgid "Play again"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Play"
+msgstr ""
+
+msgid "Where it is"
+msgstr ""
+
+msgid "Sound on"
+msgstr ""
+
+msgid "Sound off"
+msgstr ""
+
+msgid "How loud"
+msgstr ""
+
+msgid "A new password"
+msgstr ""
+
+msgid "A password for the private place"
+msgstr ""
+
+msgid "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "New password"
+msgstr ""
+
+msgid "Once more"
+msgstr ""
+
+msgid "One moment…"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "As it is"
+msgstr ""
+
+msgid "Large"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Small"
+msgstr ""
+
+msgid "Every pixel."
+msgstr ""
+
+msgid "3840 pixels long. Sharp on a 4K screen."
+msgstr ""
+
+msgid "2048 pixels long. Good for sending."
+msgstr ""
+
+msgid "1280 pixels long. For the web, or a slow connection."
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "Nothing is lost, but the files are much bigger."
+msgstr ""
+
+msgid "Opens everywhere. Keeps HDR when the photo has it."
+msgstr ""
+
+msgid "Say where it was taken"
+msgstr ""
+
+msgid "Off: the copy has no location in it"
+msgstr ""
+
+msgid "Saving copies"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "The one before"
+msgstr ""
+
+msgid "Go on"
+msgstr ""
+
+msgid "The next one"
+msgstr ""
+
+msgid "{} s"
+msgstr ""
+
+msgid "End the slideshow"
+msgstr ""
+
 msgid "Put “{}” in another album"
 msgstr ""
 
@@ -873,9 +1265,6 @@ msgid "That's not it"
 msgstr ""
 
 msgid "The password is changed"
-msgstr ""
-
-msgid "Save a copy"
 msgstr ""
 
 msgid "Save a copy of {}"
@@ -1486,9 +1875,6 @@ msgstr ""
 msgid "The files can't be used: {}"
 msgstr ""
 
-msgid "Original"
-msgstr ""
-
 msgid "Vivid"
 msgstr ""
 
@@ -1511,33 +1897,6 @@ msgid "Noir"
 msgstr ""
 
 msgid "Sepia"
-msgstr ""
-
-msgid "Exposure"
-msgstr ""
-
-msgid "Contrast"
-msgstr ""
-
-msgid "Highlights"
-msgstr ""
-
-msgid "Shadows"
-msgstr ""
-
-msgid "Warmth"
-msgstr ""
-
-msgid "Tint"
-msgstr ""
-
-msgid "Saturation"
-msgstr ""
-
-msgid "Sharpness"
-msgstr ""
-
-msgid "Vignette"
 msgstr ""
 
 msgid "{} filter"

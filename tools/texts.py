@@ -49,8 +49,9 @@ def forms(lang):
     return {"ja": 1, "ko": 1, "zh_CN": 1, "ru": 3}.get(lang, 2)
 
 def main():
+    if sys.argv[1:2] == ["--take"]: return take(sys.argv[2])
     tmp = ROOT / "target/window.pot"
-    subprocess.run(["slint-tr-extractor", "--no-default-translation-context", "-o", tmp, "ui/app.slint"], cwd=ROOT, check=True)
+    subprocess.run(["slint-tr-extractor", "--no-default-translation-context", "-o", tmp, *sorted(str(f) for f in (ROOT / "ui").glob("*.slint"))], cwd=ROOT, check=True)
     all = {}
     for id, plural in [(i, p) for i, p, _ in entries(tmp.read_text())] + list(rust()):
         if id not in all or plural: all[id] = plural
@@ -69,6 +70,33 @@ def main():
         left = [i for i, _, s in items if not all_there(s)]
         print(f"{d.name}: {len(items)} texts, {len(left)} to translate")
         if sys.argv[1:] == ["--left", d.name]: print("\n".join(json.dumps(i, ensure_ascii=False) for i in left))
+
+def spots(text):
+    """The places filled in later, "{}" counted: "{} of {}" is the same as "{0} of {1}"."""
+    n = iter(range(99))
+    return sorted(m or str(next(n)) for m in re.findall(r"\{(\w*)\}", text))
+
+def take(folder):
+    """Takes translations in from folder/out-<language>.json ({"0": text or [forms], ...}, by the .pot's order)."""
+    ids = entries(POT.read_text())
+    for f in sorted(pathlib.Path(folder).glob("out-*.json")):
+        lang = f.stem[4:]
+        po = ROOT / f"po/{lang}/LC_MESSAGES/drivedeck-photos.po"
+        said, items, bad = json.loads(f.read_text()), [], 0
+        for k, (id, plural, _) in enumerate(ids):
+            v = said.get(str(k), "")
+            v = v if isinstance(v, list) else [v]
+            want = forms(lang) if plural else 1
+            # (a form for one number may leave the number out)
+            loose = lambda t: [x for x in spots(t) if x != "n"] if plural else spots(t)
+            wrong = len(v) != want or any(not t.strip() or loose(t) != loose(id) for t in v)
+            wrong = wrong or id[:1].isspace() != v[0][:1].isspace() or id.count("\n") != v[0].count("\n")
+            if wrong:
+                bad += 1
+                print(f"{lang} {k}: {id!r} -> {v!r}")
+            items.append((id, plural, {i: "" if wrong else t for i, t in enumerate((v + [""] * want)[:want])}))
+        write(po, po.read_text().split("\n\n")[0], items)
+        print(f"{lang}: {len(items)} texts, {bad} refused")
 
 def all_there(s): return bool(s) and all(s.values())
 

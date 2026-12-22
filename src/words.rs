@@ -230,6 +230,108 @@ mod tests {
     use super::*;
     use chrono::{NaiveDate, NaiveTime};
 
+    /// The places filled in later: "{} of {}" is the same as "{0} of {1}".
+    fn spots(text: &str, counted: bool) -> Vec<String> {
+        let mut next = 0..;
+        let mut all: Vec<String> = text
+            .split('{')
+            .skip(1)
+            .filter_map(|t| t.split_once('}'))
+            .map(|(name, _)| match name {
+                "" => next.next().map_or(String::new(), |n: i32| n.to_string()),
+                name => name.to_string(),
+            })
+            // (a form for one number may leave the number out)
+            .filter(|n| !counted || n != "n")
+            .collect();
+        all.sort();
+        all
+    }
+
+    /// New or changed text is translated in the same change (tools/texts.py collects it).
+    #[test]
+    fn every_language_has_every_text() {
+        let all = i18n::po::parse(include_str!("../po/drivedeck-photos.pot")).unwrap();
+        assert!(all.len() > 500);
+        let mut wrong = Vec::new();
+        for (language, text) in TEXTS {
+            let has: std::collections::HashMap<_, _> = i18n::po::parse(text)
+                .unwrap()
+                .into_iter()
+                .map(|e| (e.id.clone(), e))
+                .collect();
+            for id in all.iter().filter(|e| !e.id.is_empty()) {
+                let forms: Vec<String> = match has.get(&id.id) {
+                    Some(e) if id.plural.is_some() => {
+                        e.plural_translations.iter().map(|f| f.1.clone()).collect()
+                    }
+                    Some(e) => e.translation.iter().cloned().collect(),
+                    None => Vec::new(),
+                };
+                let counted = id.plural.is_some();
+                let want = match *language {
+                    _ if !counted => 1,
+                    "ja" | "ko" | "zh_CN" => 1,
+                    "ru" => 3,
+                    _ => 2,
+                };
+                let same =
+                    |t: &String| !t.is_empty() && spots(t, counted) == spots(&id.id, counted);
+                if forms.len() != want || !forms.iter().all(same) {
+                    wrong.push(format!("{language}: {}", id.id));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    /// Every text in the code is in the list the translators get.
+    #[test]
+    fn the_list_has_every_text() {
+        let all: std::collections::HashSet<String> =
+            i18n::po::parse(include_str!("../po/drivedeck-photos.pot"))
+                .unwrap()
+                .into_iter()
+                .map(|e| e.id)
+                .collect();
+        let mut missing = Vec::new();
+        let mut look = vec![std::path::PathBuf::from("src"), "ui".into()];
+        while let Some(at) = look.pop() {
+            if at.is_dir() {
+                look.extend(std::fs::read_dir(at).unwrap().map(|e| e.unwrap().path()));
+                continue;
+            }
+            let ext = at.extension().and_then(|e| e.to_str()).unwrap_or("");
+            let (call, code) = match ext {
+                "rs" => ("tr!(", std::fs::read_to_string(&at).unwrap()),
+                "slint" => ("@tr(", std::fs::read_to_string(&at).unwrap()),
+                _ => continue,
+            };
+            let code = code.split("\n#[cfg(test)]\nmod ").next().unwrap();
+            for t in code.split(call).skip(1) {
+                let Some(t) = t.trim_start().strip_prefix('"') else {
+                    continue;
+                };
+                let end = t
+                    .char_indices()
+                    .scan(false, |esc, (i, c)| {
+                        let stop = c == '"' && !*esc;
+                        *esc = c == '\\' && !*esc;
+                        Some((i, stop))
+                    })
+                    .find(|(_, stop)| *stop)
+                    .unwrap()
+                    .0;
+                let text = t[..end].replace("\\n", "\n").replace("\\\"", "\"");
+                let text = text.replace("\\\\", "\\");
+                if !all.contains(&text) {
+                    missing.push(text);
+                }
+            }
+        }
+        assert!(missing.is_empty(), "run tools/texts.py: {missing:?}");
+    }
+
     #[test]
     fn dates_in_english() {
         let d = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
