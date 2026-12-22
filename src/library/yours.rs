@@ -349,6 +349,19 @@ impl Library {
         self.flag("private", items, on)
     }
 
+    /// Makes one private in a batch that's running: it's never here without that.
+    pub(super) fn hide_now(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+        if let Some(item) = self.id_of(account, path)?
+            && let Some(file) = self.yours_id(item)?
+        {
+            self.db.execute(
+                "INSERT OR IGNORE INTO yours.private (file) VALUES (?1)",
+                [file],
+            )?;
+        }
+        Ok(())
+    }
+
     pub fn password(&self) -> rusqlite::Result<Option<crate::private::Kept>> {
         self.db
             .query_row("SELECT salt, rounds, sum FROM yours.password", [], |r| {

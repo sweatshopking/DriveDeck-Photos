@@ -4725,6 +4725,11 @@ fn took(came: crate::library::choices::Came) {
         });
     }
     if came.choices {
+        // (a password may have come with them, or gone)
+        with(|_, ui| {
+            ui.global::<H>()
+                .set_there(quick(|l| l.password()).flatten().is_some());
+        });
         load();
     }
 }

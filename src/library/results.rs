@@ -188,7 +188,11 @@ impl Library {
             }
         }
         for part in s.all().iter().filter(|p| s.is_mine(p)) {
-            if known.contains(&name(part)) {
+            if !name(part).starts_with(&tag) {
+                // (from when the account was somewhere else, or had no name in it: written anew)
+                self.db
+                    .execute("DELETE FROM main.shared WHERE part = ?1", [name(part)])?;
+            } else if known.contains(&name(part)) {
                 continue;
             }
             let Ok(all) = read_part(part) else { continue };
@@ -839,6 +843,17 @@ mod tests {
         std::fs::remove_dir_all(&parts).unwrap();
         new.share(&parts, &[], true);
         assert!(says(&parts).contains("b.jpg"));
+        // one by an older name is written anew, without what's private by now
+        let one = std::fs::read_dir(&parts).unwrap().next().unwrap().unwrap();
+        std::fs::rename(one.path(), parts.join("pc-0001.ddpresults")).unwrap();
+        new.lib
+            .db
+            .execute("UPDATE main.shared SET part = 'pc-0001.ddpresults'", [])
+            .unwrap();
+        new.share(&parts, &[], true);
+        assert_eq!(std::fs::read_dir(&parts).unwrap().count(), 1);
+        assert!(!parts.join("pc-0001.ddpresults").exists());
+        assert!(!says(&parts).contains("a.jpg") && says(&parts).contains("b.jpg"));
         // left out on another when it read the part, and shown again there later
         let other = Pc::new("sf", &all);
         other.share(&parts, &["x/"], true);

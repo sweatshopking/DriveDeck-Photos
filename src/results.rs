@@ -87,9 +87,11 @@ pub fn share(library: &Path, places: &[Place]) -> Got {
     DUE.store(false, Ordering::SeqCst);
     // (what the sync brings while this runs is for the next round)
     let before = there(places);
-    let done = noted(places)
-        .and_then(|()| each(library, places, &st, &mut got.results))
-        .and(choose(library, places, &st, &mut got.came));
+    // (what's private on another computer is known before results are written)
+    let done = noted(places).and_then(|()| {
+        let chosen = choose(library, places, &st, &mut got.came);
+        chosen.and(each(library, places, &st, &mut got.results))
+    });
     if let Err(e) = &done {
         eprintln!("sharing: {e}");
     }
@@ -174,6 +176,13 @@ fn noted(places: &[Place]) -> Result<(), Any> {
             all.push(it);
         }
     }
+    // (its folder was moved: nothing is left in the old one)
+    all.retain(|(account, root)| {
+        root.exists()
+            || !places
+                .iter()
+                .any(|p| p.0 == *account && p.1 != *root && root_there(&p.1))
+    });
     if all == old { Ok(()) } else { note(&all) }
 }
 

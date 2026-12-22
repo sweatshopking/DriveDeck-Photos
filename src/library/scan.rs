@@ -51,17 +51,19 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
                 None => Ok(Metadata::default()),
             };
             match read {
-                Ok(m) => found.push((e, m, metadata::VERSION)),
+                Ok(m) => found.push((e, m, metadata::VERSION, known.is_none())),
                 // (couldn't be read just now: what was known stays, and the next scan tries again)
                 Err(_) if known.is_some() => {}
-                Err(_) => found.push((e, Metadata::default(), 0)),
+                Err(_) => found.push((e, Metadata::default(), 0, true)),
             }
         }
         if found.is_empty() {
             continue;
         }
         lib.batch(|lib| {
-            for (e, m, version) in &found {
+            // (another computer may have said so since the scan began)
+            let told = lib.told_private(account)?;
+            for (e, m, version, new) in &found {
                 lib.put(
                     account,
                     &e.path,
@@ -72,18 +74,16 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
                     m,
                     *version,
                 )?;
+                if maybe.contains(&e.path)
+                    || (*new && told.contains(&super::choices::veiled(&e.path)))
+                {
+                    lib.hide_now(account, &e.path)?;
+                }
                 counts.read += 1;
             }
             Ok(())
         })
         .map_err(|e| e.to_string())?;
-        if !maybe.is_empty() {
-            let new = found.iter().filter(|(e, ..)| maybe.contains(&e.path));
-            let ids: Vec<i64> = new
-                .filter_map(|(e, ..)| lib.id_of(account, &e.path).ok().flatten())
-                .collect();
-            lib.set_private(&ids, true).map_err(|e| e.to_string())?;
-        }
         saved();
     }
     counts.forgotten = lib
@@ -103,18 +103,6 @@ fn keep_private(
     kept: &[String],
 ) -> rusqlite::Result<HashSet<String>> {
     let mut maybe = HashSet::new();
-    // (private on another computer: here from the first moment)
-    let told = lib.told_private(account)?;
-    if !told.is_empty() {
-        for e in entries {
-            // (only a new one: one that's here may have been shown again since)
-            if told.contains(&super::choices::veiled(&e.path))
-                && lib.known(account, &e.path)?.is_none()
-            {
-                maybe.insert(e.path.clone());
-            }
-        }
-    }
     let mut lost = lib.private_files(account)?;
     if lost.is_empty() {
         return Ok(maybe);

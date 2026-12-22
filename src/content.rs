@@ -81,6 +81,8 @@ pub fn stop() {
 /// Stops, and leaves nothing: what was seen in the photos, and the fetched files.
 pub fn forget(library: &Path) -> Result<(), String> {
     stop();
+    // (a round that's bringing some in ends first)
+    let _alone = crate::results::alone();
     *READER.lock().unwrap_or_else(|e| e.into_inner()) = None;
     content::forget(&fetch::folder());
     Library::open(library)
