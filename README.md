@@ -39,7 +39,8 @@ The full plan is in [docs/plan.md](docs/plan.md).
 
 ## Credits
 
-Place names come from [GeoNames](https://www.geonames.org) (CC BY 4.0) and are worked out on your computer. Maps, and
+The map inside the app is made with [Natural Earth](https://www.naturalearthdata.com) (public domain).
+Place names come from [GeoNames](https://www.geonames.org) (CC BY 4.0) and are worked out on your computer. Street maps, and
 exact places when you turn them on, are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
 
 ## License

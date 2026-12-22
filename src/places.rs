@@ -256,6 +256,17 @@ impl Places {
         }
     }
 
+    /// Every town within `far` km: its name, where it is, and its people in thousands.
+    pub fn towns_near(&mut self, lat: f64, lon: f64, far: f64) -> Vec<(String, f64, f64, u32)> {
+        let mut out = Vec::new();
+        self.around((lat, lon), far, &mut |_, s| {
+            if s.kind == b'P' {
+                out.push((s.name.clone(), s.lat, s.lon, s.thousands));
+            }
+        });
+        out
+    }
+
     /// What it's called there. None far out at sea, or without real coordinates.
     pub fn name(&mut self, lat: f64, lon: f64) -> Option<Place> {
         if !lat.is_finite() || !lon.is_finite() || lat.abs() > 90.0 || lon.abs() > 180.0 {

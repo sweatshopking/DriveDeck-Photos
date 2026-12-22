@@ -13,6 +13,8 @@ publish = false
 # a local checkout of its branch until then)
 drivedeck-core = { path = "../drivedeck-photos/crates/drivedeck-core" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+# draws the map inside the app (in the build already, through the window toolkit)
+tiny-skia = "0.12"
 # the place lists are packed (already in the build, through the picture formats)
 flate2 = "1"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }

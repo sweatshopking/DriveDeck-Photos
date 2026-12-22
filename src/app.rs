@@ -89,6 +89,8 @@ struct State {
     /// Maps are on (off until asked for), and where the viewed photo was taken.
     maps: bool,
     place: Option<(f64, f64)>,
+    /// Which of `MAP_KM` the little map shows.
+    map_step: usize,
     /// The exact place of an opened photo is looked up (off until asked for).
     exact: bool,
 }
@@ -208,6 +210,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             view_gen: 0,
             maps: crate::settings::load().maps,
             place: None,
+            map_step: 1,
             exact: crate::settings::load().exact_places,
         })
     });
@@ -490,6 +493,16 @@ pub fn run() -> Result<(), slint::PlatformError> {
             draw_map(s);
         });
     });
+    ui.on_map_closer(|closer| {
+        with(|s, _| {
+            s.map_step = if closer {
+                s.map_step.saturating_sub(1)
+            } else {
+                (s.map_step + 1).min(MAP_KM.len() - 1)
+            };
+            draw_own_map(s);
+        });
+    });
     with(|s, ui| ui.set_exact_on(s.exact));
     ui.on_toggle_exact(|| {
         with(|s, ui| {
@@ -550,7 +563,57 @@ pub fn run() -> Result<(), slint::PlatformError> {
     ui.run()
 }
 
-/// Fetches and shows the map around the photo being viewed, if maps are on. Off, nothing is asked
+/// How far across the little map can be, in km.
+const MAP_KM: [f64; 5] = [40.0, 120.0, 450.0, 2000.0, 9000.0];
+
+/// Draws the app's own map around the photo being viewed: nobody is asked for anything.
+fn draw_own_map(s: &State) {
+    let Some((lat, lon)) = s.place else { return };
+    let km = MAP_KM[s.map_step];
+    let opened = (s.view_gen, s.map_step);
+    std::thread::spawn(move || {
+        // (twice its size in the window, for sharp screens)
+        let view = crate::world::View {
+            lat,
+            lon,
+            km,
+            w: 592,
+            h: 240,
+        };
+        let Some(m) = crate::world::render(view) else {
+            return;
+        };
+        // (far out, the full list would have millions to look through)
+        let places = if km < 500.0 {
+            crate::places::Places::open()
+        } else {
+            crate::places::Places::towns()
+        };
+        let towns = places
+            .map(|mut p| crate::world::labels(&mut p, view))
+            .unwrap_or_default();
+        let buf =
+            SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(m.as_raw(), m.width(), m.height());
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if (s.view_gen, s.map_step) == opened {
+                    ui.set_v_map(Image::from_rgba8(buf));
+                    let towns: Vec<Town> = towns
+                        .into_iter()
+                        .map(|t| Town {
+                            x: t.x / 2.0,
+                            y: t.y / 2.0,
+                            name: t.name.into(),
+                        })
+                        .collect();
+                    ui.set_v_towns(ModelRc::new(VecModel::from(towns)));
+                }
+            });
+        });
+    });
+}
+
+/// Fetches and shows the streets around the photo being viewed, if they're on. Off, nothing is asked
 /// of the map's server: its tiles would tell it where the photo was taken.
 fn draw_map(s: &State) {
     let Some((lat, lon)) = s.place.filter(|_| s.maps) else {
@@ -566,7 +629,7 @@ fn draw_map(s: &State) {
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 if s.view_gen == opened && s.maps {
-                    ui.set_v_map(Image::from_rgba8(buf));
+                    ui.set_v_streets(Image::from_rgba8(buf));
                     ui.set_v_has_map(true);
                 }
             });
@@ -890,9 +953,12 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .into(),
     );
     ui.set_v_has_map(false);
+    ui.set_v_map(Image::default());
+    ui.set_v_towns(ModelRc::default());
     s.place = None;
     if let (Some(lat), Some(lon)) = (d.latitude, d.longitude) {
         s.place = Some((lat, lon));
+        draw_own_map(s);
         draw_map(s);
     }
     show_place(s, ui);

@@ -18,3 +18,4 @@ pub mod settings;
 #[cfg(feature = "shots")]
 pub mod shot;
 pub mod storage;
+pub mod world;
