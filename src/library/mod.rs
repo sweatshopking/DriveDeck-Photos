@@ -113,7 +113,7 @@ pub struct Library {
 }
 
 /// One row of the timeline.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Item {
     pub id: i64,
     pub account: String,

@@ -58,6 +58,12 @@ struct State {
     items: Vec<Item>,
     view: i32,
     filter: Option<(String, String)>,
+    /// Moments as every photo (0), or stacks for the months (1) or years (2).
+    scale: i32,
+    groups: Vec<FolderEntry>,
+    /// The filter: 0 everything, 1 photos, 2 videos; and one account or folder.
+    kind: i32,
+    only: Option<String>,
     /// What's typed in the search box, and what each item can be found by (made at the first search).
     query: String,
     texts: HashMap<i64, String>,
@@ -185,6 +191,10 @@ pub fn run() -> Result<(), slint::PlatformError> {
             items: Vec::new(),
             view: 0,
             filter: None,
+            scale: 0,
+            groups: Vec::new(),
+            kind: 0,
+            only: None,
             query: String::new(),
             texts: HashMap::new(),
             towns: HashMap::new(),
@@ -293,6 +303,42 @@ pub fn run() -> Result<(), slint::PlatformError> {
         });
     });
 
+    ui.on_scale_clicked(|v| {
+        with(|s, ui| {
+            // (from every photo to the stacks: the month on screen stays in sight)
+            let at = s.layout.tiles.iter().find(|t| t.y + t.h > s.scroll);
+            let when = at.map(|t| month_key(s.items[t.index].when));
+            s.scale = v;
+            show(s, ui);
+            if let Some(m) = when.filter(|_| v > 0) {
+                let k = if v == 2 { m.div_euclid(12) } else { m };
+                let i = s.groups.iter().position(|g| g.prefix == k.to_string());
+                ui.invoke_stacks_to(i.unwrap_or(0) as i32);
+            }
+        });
+    });
+    ui.on_filter_kind(|k| {
+        with(|s, ui| {
+            s.kind = k;
+            filtered(s, ui);
+        });
+    });
+    ui.on_filter_source(|i| {
+        with(|s, ui| {
+            s.only = usize::try_from(i)
+                .ok()
+                .and_then(|i| sources_by_name(s).into_iter().nth(i))
+                .map(|(id, _)| id);
+            filtered(s, ui);
+        });
+    });
+    ui.on_filter_off(|| {
+        with(|s, ui| {
+            s.kind = 0;
+            s.only = None;
+            filtered(s, ui);
+        });
+    });
     ui.on_tab_clicked(|v| {
         with(|s, ui| {
             s.view = v;
@@ -300,16 +346,21 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 folders(s, ui);
             }
             show(s, ui);
+            ui.invoke_stacks_to(0);
         });
     });
     ui.on_folder_clicked(|i| {
         with(|s, ui| {
+            if s.view == 0 {
+                return open_group(s, ui, i as usize);
+            }
             let Some(f) = s.folders.get(i as usize) else {
                 return;
             };
             if f.here {
                 // the photos directly here: as a timeline
                 s.filter = Some((f.account.clone(), f.prefix.clone()));
+                s.scale = 0;
                 s.view = 0;
                 apply_filter(s);
                 ui.set_scroll_y(0.0);
@@ -1335,6 +1386,9 @@ fn load() {
         if s.filter.as_ref().is_some_and(|(a, p)| gone(a, p)) {
             s.filter = None;
         }
+        if s.only.as_ref().is_some_and(|a| gone(a, "")) {
+            s.only = None;
+        }
         if s.browse.0.as_ref().is_some_and(|a| gone(a, &s.browse.1)) {
             s.browse = (None, String::new());
         }
@@ -1367,6 +1421,7 @@ fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
+    s.scale = 0;
     s.view = 0;
     apply_filter(s);
     ui.set_scroll_y(0.0);
@@ -1413,6 +1468,84 @@ fn search_texts(s: &State) -> HashMap<i64, String> {
 
 /// The timeline's items: everything, or one folder's (and its subfolders'), and of those what the
 /// search finds. The photo being viewed and the picked ones stay so only while they're in it.
+/// The accounts and folders the filter offers, in order.
+fn sources_by_name(s: &State) -> Vec<(String, String)> {
+    let mut v: Vec<_> = s.names.clone().into_iter().collect();
+    v.sort_by_key(|(id, n)| (n.to_lowercase(), id.clone()));
+    v
+}
+
+/// After the filter changed: from the top.
+fn filtered(s: &mut State, ui: &PhotosWindow) {
+    apply_filter(s);
+    ui.set_scroll_y(0.0);
+    s.scroll = 0.0;
+    show(s, ui);
+    ui.invoke_stacks_to(0);
+}
+
+/// The stacks for the months, or the years, newest first. Their `prefix` is the month or year.
+fn groups(months: &[(i32, u64, u64, usize)], items: &[Item], years: bool) -> Vec<FolderEntry> {
+    let mut out: Vec<FolderEntry> = Vec::new();
+    for (k, &(m, photos, videos, first)) in months.iter().enumerate() {
+        let year = m.div_euclid(12);
+        let key = if years { year } else { m }.to_string();
+        if out.last().is_none_or(|g| g.prefix != key) {
+            let month = MONTHS[m.rem_euclid(12) as usize];
+            out.push(FolderEntry {
+                account: String::new(),
+                prefix: key,
+                name: if years {
+                    year.to_string()
+                } else {
+                    format!("{month} {year}")
+                },
+                photos: 0,
+                videos: 0,
+                samples: Vec::new(),
+                here: false,
+            });
+        }
+        let Some(g) = out.last_mut() else { continue };
+        g.photos += photos;
+        g.videos += videos;
+        // (a year's pictures come from different months)
+        let end = months.get(k + 1).map_or(items.len(), |n| n.3);
+        let most = if years { 1 } else { 3 };
+        let room = 3 - g.samples.len();
+        g.samples.extend(
+            items[first..end]
+                .iter()
+                .filter(|i| !i.video)
+                .take(most.min(room))
+                .map(|i| i.id),
+        );
+    }
+    out
+}
+
+/// A stack was clicked: a year goes to its months, a month to its photos.
+fn open_group(s: &mut State, ui: &PhotosWindow, i: usize) {
+    let Some(key) = s.groups.get(i).and_then(|g| g.prefix.parse::<i32>().ok()) else {
+        return;
+    };
+    if s.scale == 2 {
+        s.scale = 1;
+        show(s, ui);
+        let of = |g: &FolderEntry| g.prefix.parse::<i32>().map(|m| m.div_euclid(12));
+        let i = s.groups.iter().position(|g| of(g) == Ok(key));
+        ui.invoke_stacks_to(i.unwrap_or(0) as i32);
+        return;
+    }
+    s.scale = 0;
+    let first = s.months.iter().find(|m| m.0 == key).map_or(0, |m| m.3);
+    let y = s.layout.tiles.iter().find(|t| t.index >= first);
+    let top = y.map_or(0.0, |t| (t.y - 30.0).max(0.0));
+    s.scroll = top;
+    show(s, ui);
+    ui.set_scroll_y(-top);
+}
+
 fn apply_filter(s: &mut State) {
     let viewed = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id);
     s.items = match &s.filter {
@@ -1424,6 +1557,10 @@ fn apply_filter(s: &mut State) {
             .cloned()
             .collect(),
     };
+    let (kind, only) = (s.kind, s.only.clone());
+    s.items.retain(|i| {
+        (kind == 0 || (kind == 2) == i.video) && only.as_ref().is_none_or(|a| *a == i.account)
+    });
     let words = crate::search::words(&s.query);
     if !words.is_empty() {
         if s.texts.is_empty() {
@@ -1591,8 +1728,8 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
 /// The folder stacks' pictures, from the thumbnails made so far (and asks for the missing ones).
 fn show_folders(s: &mut State, ui: &PhotosWindow) {
     let mut wanted = Vec::new();
-    let list: Vec<Folder> = s
-        .folders
+    let of = if s.view == 0 { &s.groups } else { &s.folders };
+    let list: Vec<Folder> = of
         .iter()
         .map(|f| {
             let mut img = |k: usize| {
@@ -1686,12 +1823,17 @@ fn scan_in_background(mut sources: Vec<Source>) {
 
 /// Shows these accounts and folders from now on, and brings the library up to date with them.
 fn use_sources(sources: Vec<Source>) {
-    with(|s, _| {
+    with(|s, ui| {
         let of = |s: &Source| s.id.clone();
         s.names = sources.iter().map(|a| (of(a), a.name.clone())).collect();
         s.roots = sources.iter().map(|a| (of(a), a.root.clone())).collect();
         s.skip = sources.iter().map(|a| (of(a), a.skip.clone())).collect();
         s.scanning = !sources.is_empty();
+        let names: Vec<slint::SharedString> = sources_by_name(s)
+            .into_iter()
+            .map(|(_, n)| n.into())
+            .collect();
+        ui.set_sources(ModelRc::new(VecModel::from(names)));
     });
     load();
     // (also when nothing is left: a running scan then stops looking at what was turned off)
@@ -2177,9 +2319,31 @@ fn relayout(s: &mut State) {
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
 fn show(s: &mut State, ui: &PhotosWindow) {
     ui.set_view(s.view);
-    if s.view == 2 {
+    ui.set_scale(if s.view == 0 { s.scale } else { 0 });
+    if s.view == 0 && s.scale > 0 {
+        s.groups = groups(&s.months, &s.items, s.scale == 2);
+    }
+    if s.view == 2 || s.scale > 0 {
         show_folders(s, ui);
     }
+    let from = sources_by_name(s);
+    let only = s
+        .only
+        .as_ref()
+        .and_then(|a| from.iter().position(|(id, _)| id == a));
+    let name = [
+        ["", "photos", "videos"][s.kind.clamp(0, 2) as usize],
+        only.map_or("", |i| from[i].1.as_str()),
+    ];
+    ui.set_only_name(
+        name.into_iter()
+            .filter(|n| !n.is_empty())
+            .collect::<Vec<_>>()
+            .join(", ")
+            .into(),
+    );
+    ui.set_only_kind(s.kind);
+    ui.set_only_source(only.map_or(-1, |i| i as i32));
     ui.set_filter_name(
         s.filter
             .as_ref()
@@ -2322,6 +2486,14 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         }
     }
 
+    if s.view == 0 && s.scale > 0 {
+        let what = if s.scale == 2 { "Years" } else { "Months" };
+        let (p, v) = s.months.iter().fold((0, 0), |a, m| (a.0 + m.1, a.1 + m.2));
+        ui.set_month(what.into());
+        ui.set_year("".into());
+        ui.set_subtitle(counted(p, v).into());
+    }
+
     let nothing = format!("Nothing found for “{}”", s.query);
     let (title, text) = if s.roots.is_empty() {
         (
@@ -2337,6 +2509,11 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         (
             nothing.as_str(),
             "Try a place, part of a file or folder name, a month, a year or a camera.",
+        )
+    } else if s.items.is_empty() && (s.kind > 0 || s.only.is_some()) {
+        (
+            "Nothing matches the filter",
+            "Change it at the bottom left, or press ✕ beside it.",
         )
     } else if s.items.is_empty() {
         (
@@ -2372,9 +2549,12 @@ fn evict(s: &mut State, view_h: f32) {
         return;
     }
     let near = layout::visible(&s.layout, s.scroll - 4.0 * view_h, s.scroll + 5.0 * view_h);
+    let stacks = s.groups.iter().chain(&s.folders);
     let keep: HashSet<i64> = s.layout.tiles[near]
         .iter()
         .map(|t| s.items[t.index].id)
+        // (the stacks' pictures too, or they'd be made again and again)
+        .chain(stacks.flat_map(|f| f.samples.iter().copied()))
         .collect();
     s.images.retain(|id, _| keep.contains(id));
     s.small.retain(|id, _| keep.contains(id));
@@ -2666,6 +2846,27 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn months_and_years_stack_up() {
+        let item = |id, video| Item {
+            id,
+            video,
+            ..Item::default()
+        };
+        let items: Vec<Item> = (0..7).map(|i| item(i, i == 0)).collect();
+        let dec = 2026 * 12 + 11;
+        let months = [(dec, 4, 1, 0), (dec - 1, 1, 0, 5), (dec - 12, 1, 0, 6)];
+        let m = groups(&months, &items, false);
+        let names: Vec<&str> = m.iter().map(|g| g.name.as_str()).collect();
+        assert_eq!(names, ["December 2026", "November 2026", "December 2025"]);
+        assert_eq!(m[0].samples, [1, 2, 3], "no videos on the stack");
+        let y = groups(&months, &items, true);
+        assert_eq!((y.len(), y[0].name.as_str()), (2, "2026"));
+        assert_eq!((y[0].photos, y[0].videos), (5, 1));
+        assert_eq!(y[0].samples, [1, 5], "from different months");
+        assert!(groups(&[], &[], true).is_empty());
+    }
 
     #[test]
     fn the_heading_says_where_and_when() {
