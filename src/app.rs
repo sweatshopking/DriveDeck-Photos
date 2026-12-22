@@ -248,6 +248,35 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         eprintln!("The window goes without its name: {e}");
     }
     let ui = PhotosWindow::new()?;
+    // (as it was left; pictures for checks are always the same size)
+    let left = if cfg!(feature = "shots") {
+        Some((1600.0, 1000.0, false))
+    } else {
+        crate::settings::load().window
+    };
+    if let Some((w, h, full)) = left {
+        let size = slint::LogicalSize::new(w.clamp(900.0, 8000.0), h.clamp(600.0, 8000.0));
+        ui.window().set_size(size);
+        ui.window().set_maximized(full);
+    }
+    let w = ui.as_weak();
+    ui.window().on_close_requested(move || {
+        if let Some(ui) = w.upgrade() {
+            let (win, mut st) = (ui.window(), crate::settings::load());
+            let size = win.size().to_logical(win.scale_factor());
+            // (filling the screen: the size it goes back to is the one from before)
+            let before = st.window.map_or((1280.0, 800.0), |b| (b.0, b.1));
+            let full = win.is_maximized() || win.is_fullscreen();
+            let (wide, tall) = if full {
+                before
+            } else {
+                (size.width, size.height)
+            };
+            st.window = Some((wide, tall, full));
+            crate::settings::save(&st);
+        }
+        slint::CloseRequestResponse::HideWindow
+    });
     let queue: Queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
     start_workers(&queue);
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
@@ -873,6 +902,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             st.people = true;
             crate::settings::save(&st);
             ui.global::<P>().set_problem("".into());
+            ui.global::<P>().set_on(true);
             find_people(s);
             show(s, ui);
         });
@@ -944,6 +974,26 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 },
                 |l| l.hide_person(id, hide),
             );
+        });
+    });
+    ui.on_ask_report(|| {
+        with(|_, ui| {
+            ui.set_options(false);
+            ui.set_ask_title("Report a bug".into());
+            ui.set_ask_text(format!("Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}", crate::report::details()).into());
+            ui.set_ask_error("".into());
+            ui.set_ask_name("".into());
+            ui.set_ask(8);
+        });
+    });
+    ui.on_do_report(|what| {
+        with(|_, ui| {
+            if what.trim().is_empty() {
+                return ui.set_ask_error("Say in a few words what went wrong.".into());
+            }
+            let link = crate::report::link(&what, &crate::report::details());
+            std::thread::spawn(move || crate::desktop::open_link(&link));
+            ui.invoke_end_ask();
         });
     });
     ui.on_do_person(|name| {
@@ -2699,6 +2749,7 @@ fn short_path(p: &std::path::Path) -> String {
 
 /// Fills in the lists in Options.
 fn show_options(s: &State, ui: &PhotosWindow) {
+    ui.global::<P>().set_on(s.people_on);
     let st = crate::settings::load();
     let accounts = crate::storage::onedrive::accounts();
     let count = |s: &State, id: &str| {
@@ -3137,7 +3188,9 @@ fn people_news(s: &mut State, ui: &PhotosWindow, news: News) {
             if s.people.is_empty() {
                 s.people_on = false;
             }
-            p.set_problem(why.into());
+            p.set_problem(why.as_str().into());
+            ui.set_note(why.into());
+            ui.set_note_undo(false);
             String::new()
         }
         News::Found => {
@@ -3353,6 +3406,7 @@ fn people_off(s: &mut State, ui: &PhotosWindow) {
     st.people = false;
     crate::settings::save(&st);
     ui.global::<P>().set_line("".into());
+    ui.global::<P>().set_on(false);
     ui.global::<P>()
         .set_here(ModelRc::new(VecModel::from(Vec::new())));
     show(s, ui);

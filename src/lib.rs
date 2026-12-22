@@ -18,6 +18,7 @@ pub mod map;
 pub mod people;
 pub mod places;
 pub mod player;
+pub mod report;
 pub mod search;
 pub mod settings;
 #[cfg(feature = "shots")]

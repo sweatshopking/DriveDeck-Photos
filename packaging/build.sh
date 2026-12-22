@@ -189,6 +189,7 @@ build_appimage() {
     dlopened+=(--library "/usr/lib/$multiarch/libheif.so.1")
     # (mpv's library needs these, and not every desktop has them)
     dlopened+=(--library "/usr/lib/$multiarch/libjack.so.0" --library "/usr/lib/$multiarch/libusb-1.0.so.0")
+    dlopened+=(--library "/usr/lib/$multiarch/libcom_err.so.2" --library "/usr/lib/$multiarch/libgpg-error.so.0")
     dlopened+=(--library "$(ls /usr/lib/"$multiarch"/libmpv.so.[12] | head -1)")
     (
         cd "$WORK"

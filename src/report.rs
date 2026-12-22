@@ -1,0 +1,70 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! "Report a bug": opens a new report on GitHub with what helps to find it, for the user to read,
+//! finish and send themselves. Nothing of the user's is in it: no names, files, places or accounts.
+
+use crate::engine::{heif, mpv};
+
+/// What goes along, one thing a line.
+pub fn details() -> String {
+    let os = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
+    let env = |n: &str| std::env::var(n).unwrap_or_else(|_| "unknown".into());
+    let yes = |there: bool| if there { "yes" } else { "no" };
+    let package = if std::env::var_os("APPIMAGE").is_some() {
+        " (AppImage)"
+    } else {
+        ""
+    };
+    format!(
+        "DriveDeck Photos {}{package}\nSystem: {}\nDesktop: {}, {}\nHEIC photos: {}, videos: {}",
+        env!("CARGO_PKG_VERSION"),
+        system(&os),
+        env("XDG_CURRENT_DESKTOP"),
+        env("XDG_SESSION_TYPE"),
+        yes(heif::there()),
+        yes(mpv::there()),
+    )
+}
+
+fn system(os_release: &str) -> String {
+    os_release
+        .lines()
+        .find_map(|l| l.strip_prefix("PRETTY_NAME="))
+        .map_or("unknown", |n| n.trim_matches('"'))
+        .to_string()
+}
+
+/// The address of a new report, with what went wrong in the user's words.
+pub fn link(what: &str, details: &str) -> String {
+    let what = what.trim();
+    let title: String = what.chars().take(80).collect();
+    let body = format!(
+        "**What went wrong**\n{what}\n\n**What I did just before**\n\n\n**Details**\n```\n{details}\n```\n"
+    );
+    url::Url::parse_with_params(
+        "https://github.com/sweatshopking/DriveDeck-Photos/issues/new",
+        [("title", title.as_str()), ("body", body.as_str())],
+    )
+    .map(String::from)
+    .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_report_has_the_system_and_nothing_of_the_user() {
+        assert_eq!(system("ID=x\nPRETTY_NAME=\"Fedora 43\"\n"), "Fedora 43");
+        let d = details();
+        for private in ["HOME", "USER"] {
+            if let Ok(v) = std::env::var(private) {
+                assert!(!d.contains(&v), "{private}");
+            }
+        }
+        let l = link(" It's & broken ", "a\nb");
+        assert!(l.contains("title=It%27s+%26+broken&body="), "{l}");
+        assert!(l.contains("%60%60%60%0Aa%0Ab%0A%60%60%60"), "{l}");
+    }
+}

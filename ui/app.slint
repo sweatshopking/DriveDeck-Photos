@@ -201,7 +201,7 @@ export component PhotosWindow inherits Window {
     in property <string> v-exact;
     in property <bool> v-exact-busy;
     in property <bool> exact-on;
-    callback toggle-exact(); callback people-off(); callback do-person(string); callback not-them(int);
+    callback toggle-exact(); callback people-off(); callback ask-report(); callback do-report(string); callback do-person(string); callback not-them(int);
     in property <string> v-file;           // its folder
     in property <string> v-file-name;
     in property <[image]> strip;
@@ -223,7 +223,8 @@ export component PhotosWindow inherits Window {
 
     title: "DriveDeck Photos";
     icon: @image-url("../assets/drivedeck-photos.png");
-    preferred-width: 1600px; preferred-height: 1000px;
+    // (fits a small laptop; after that it opens as it was left)
+    preferred-width: 1280px; preferred-height: 800px;
     min-width: 900px; min-height: 600px;
     background: root.ground == 0 ? #0c0d10a8 : T.bg;
     default-font-family: T.display;
@@ -722,8 +723,12 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: "Maps and places"; about: "The built-in map and town names never go online. These two do."; }
                     OptionLine { name: "Show streets on the map"; detail: "OpenStreetMap then sees roughly where each photo you open was taken"; on: root.maps; used => { root.toggle-maps(); } }
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
+                    OptionHead { title: "People"; about: "Faces are found on this PC only. Turning it off forgets them all."; }
+                    OptionLine { name: "Find the people in your photos"; detail: "Fetches 39 MB once, then never goes online"; on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
                     OptionHead { title: "Look"; }
-                    OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : root.glass-possible ? "Glass, Glow or Dark. Picking Glass switches on KDE's blur" : "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } } } }
+                    OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : root.glass-possible ? "Glass, Glow or Dark. Picking Glass switches on KDE's blur" : "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } }
+                    OptionHead { title: "Help"; }
+                    OptionLine { name: "Report a bug"; detail: "You read it and send it yourself"; action: "Report…"; used => { root.ask-report(); } } } }
         }
     }
 
@@ -758,11 +763,11 @@ export component PhotosWindow inherits Window {
                         key-pressed(e) => { if e.text == Key.Escape { root.end-ask(); return accept; } return reject; }
                         ask-in := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
                             text <=> root.ask-name;
-                            accessible-label: root.ask == 2 || root.ask == 5 || root.ask == 6 ? "Name" : root.ask == 4 ? "Find or make an album" : "Find or make a folder";
+                            accessible-label: root.ask == 2 || root.ask == 5 || root.ask == 6 ? "Name" : root.ask == 8 ? "What went wrong" : root.ask == 4 ? "Find or make an album" : "Find or make a folder";
                             init => { self.focus(); self.select-all(); }
                             edited => { if root.ask == 3 || root.ask == 4 || root.ask == 6 { root.folder-typed(self.text); } }
-                            accepted => { if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 6 { root.do-person(self.text); } if root.ask == 4 { if root.ask-new != "" { root.do-album(root.ask-new); } else if root.ask-folders.length > 0 { root.do-album(root.ask-folders[0]); } } } } }
-                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 6 ? "Their name" : root.ask == 5 ? "Its name" : root.ask == 4 ? "Find an album, or type a new one" : "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
+                            accepted => { if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 6 { root.do-person(self.text); } if root.ask == 8 { root.do-report(self.text); } if root.ask == 4 { if root.ask-new != "" { root.do-album(root.ask-new); } else if root.ask-folders.length > 0 { root.do-album(root.ask-folders[0]); } } } } }
+                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 8 ? "What went wrong?" : root.ask == 6 ? "Their name" : root.ask == 5 ? "Its name" : root.ask == 4 ? "Find an album, or type a new one" : "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
                 if root.ask == 3 || root.ask == 4 || (root.ask == 6 && root.ask-folders.length > 0): Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
                     folder-l := VerticalLayout { alignment: start;
                         if root.ask-new != "": Rectangle { height: 38px; border-radius: 8px; background: new-ta.has-hover ? #ffffff1a : transparent;
@@ -777,6 +782,7 @@ export component PhotosWindow inherits Window {
                 HorizontalLayout { alignment: end; spacing: 10px;
                     PushButton { text: "Cancel"; clicked => { root.end-ask(); } }
                     if root.ask == 1: PushButton { text: root.busy ? "Deleting…" : "Delete"; danger: true; enabled: !root.busy; clicked => { root.do-delete(); } }
+                    if root.ask == 8: PushButton { text: "Open GitHub"; main: true; clicked => { root.do-report(root.ask-name); } }
                     if root.ask == 7: PushButton { text: "Turn off"; danger: true; clicked => { root.people-off(); } }
                     if root.ask == 6: PushButton { text: "Done"; main: true; clicked => { root.do-person(root.ask-name); } }
                     if root.ask == 5: PushButton { text: "Done"; main: true; clicked => { root.do-album-name(root.ask-name); } }

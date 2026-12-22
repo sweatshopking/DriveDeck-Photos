@@ -64,9 +64,16 @@ On a clean machine, with nothing set up by hand:
 - Copying photos on GNOME and on X11 (it speaks plain Wayland; X11 says it can't yet).
 - Every line of text translated. "Report a bug" in the app. Updates by themselves.
 
+Checked so far (2026-12-22, `packaging/smoke-test.sh`, no graphics driver, no accounts): the .deb on Ubuntu 22.04, 24.04
+and Debian 13, the .rpm on Fedora 41 and 43, the AppImage on Ubuntu 22.04. Fedora's own libheif may lack the HEIC decoder
+(the viewer says what to install).
+Still to do before a release: every text translated (12 languages, once the words settle), updates by themselves, where
+the 97 MB place list is fetched from, DriveDeck's "What's new" window (needs a released Photos to point to), real GNOME
+and X11 desktops, a review of everything since the last one, and `drivedeck-core` from a released tag.
+
 ## Order
 1. `drivedeck-core` split out in the DriveDeck repo (DriveDeck unchanged, its tests pass). 2. Storage trait + OneDrive provider + scanner/DB.
 3. Library + timeline. 4. Viewer + map. 5. Folders. 6. Delete/move/rename with sync + Undo (done through the synced folder and the PC trash; the Recycle bin tab comes with Graph). 7. Editor + HDR kept.
 8. Favourites and Albums. 9. Video (thumbnails, playback, locations).
-10. Recycle bin page, restore, versions (Graph). 11. Animation pass. 12. People (faces). 13. DriveDeck link + "What's new" +
+10. Recycle bin page (this PC's trash; OneDrive's own opens on the web; done). 11. Animation pass (done). 12. People (faces; done). 13. DriveDeck link (tray menu: done) + "What's new" +
 packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (josh 2026-12-22: everything else first).

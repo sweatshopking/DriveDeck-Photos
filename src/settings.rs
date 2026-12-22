@@ -46,6 +46,8 @@ impl Background {
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Settings {
+    /// The window as it was left: how wide and tall, and whether it filled the screen.
+    pub window: Option<(f32, f32, bool)>,
     /// How loud videos are (0 to 1; None: as loud as it comes), and whether their sound is off.
     pub volume: Option<f32>,
     pub muted: bool,
@@ -135,6 +137,11 @@ fn from_json(text: &str) -> Settings {
             .get("glass_picked")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        window: v.get("window").and_then(|w| {
+            let side = |n: &str| Some(w.get(n)?.as_f64()? as f32);
+            let full = w.get("full").and_then(Value::as_bool).unwrap_or(false);
+            Some((side("width")?, side("height")?, full))
+        }),
         people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
         volume: v
@@ -171,6 +178,9 @@ pub fn save(s: &Settings) {
     v["glass_picked"] = json!(s.glass_picked);
     v["maps"] = json!(s.maps);
     v["people"] = json!(s.people);
+    if let Some((width, height, full)) = s.window {
+        v["window"] = json!({"width": width, "height": height, "full": full});
+    }
     v["exact_places"] = json!(s.exact_places);
     v["volume"] = json!(s.volume);
     v["muted"] = json!(s.muted);
@@ -231,6 +241,9 @@ mod tests {
         let s = from_json(r#"{"exact_places": true, "place_server": "http://plain"}"#);
         assert!(s.exact_places && s.place_server.is_none(), "https only");
         assert_eq!(from_json("not json"), Settings::default());
+        let w = from_json(r#"{"window": {"width": 1200, "height": 700.5, "full": true}}"#).window;
+        assert_eq!(w, Some((1200.0, 700.5, true)));
+        assert_eq!(from_json(r#"{"window": {"width": 1200}}"#).window, None);
         let s = from_json(
             r#"{"accounts_off": ["/c/a", 3], "left_out": [{"in": "/c/b", "folder": "T/"}, {"in": "/c/b", "folder": ""}, 7]}"#,
         );
