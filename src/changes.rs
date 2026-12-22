@@ -35,9 +35,11 @@ pub enum Change {
     Hearts(Vec<i64>, bool),
     /// Photos were put in an album, or taken out of it.
     Album(i64, Vec<i64>, bool),
-    /// An album was deleted (its photos never are).
+    /// Photos went into the private place, or out of it.
+    Private(Vec<i64>, bool),
     /// Photos of a stack that were taken apart.
     Apart(Vec<i64>),
+    /// An album was deleted (its photos never are).
     AlbumGone(i64),
     /// You told where photos were taken: what was noted before.
     Places(Vec<(Target, Option<(f64, f64)>)>),
@@ -50,7 +52,7 @@ impl Change {
         match self {
             Change::Deleted(v) => v.len(),
             Change::Moved(v) => v.len(),
-            Change::Hearts(v, _) | Change::Album(_, v, _) => v.len(),
+            Change::Hearts(v, _) | Change::Private(v, _) | Change::Album(_, v, _) => v.len(),
             Change::Places(v) => v.len(),
             Change::Made(_)
             | Change::Edited(..)
@@ -383,6 +385,13 @@ pub fn undo(
             Err(e) => {
                 problem = Some(e.to_string());
                 Change::Apart(ids)
+            }
+        },
+        Change::Private(ids, on) => match lib.set_private(&ids, !on) {
+            Ok(_) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::Private(ids, on)
             }
         },
         Change::Hearts(ids, on) => match lib.set_hearts(&ids, !on) {

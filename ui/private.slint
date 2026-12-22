@@ -1,0 +1,45 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The private place's password: asked for, or chosen the first time.
+
+import { T, PushButton } from "parts.slint";
+
+export global H {
+    in-out property <int> asks;             // 0 nothing, 1 the password, 2 a new one
+    in property <bool> open; in property <bool> there;      // it's open; there's a password
+    in property <bool> busy; in property <string> error;
+    callback enter(); callback change(); callback does(int); callback typed(string, string);
+}
+
+component Secret inherits Rectangle {
+    in property <string> hint; out property <string> text: in-t.text;
+    callback accepted(); callback escaped();
+    public function take() { in-t.focus(); }
+    height: 42px; border-radius: 10px; background: #0b0c0e; border-width: in-t.has-focus ? 2px : 1px; border-color: in-t.has-focus ? T.accent : #ffffff29;
+    FocusScope { x: 14px; width: parent.width - 28px;
+        key-pressed(e) => { if e.text == Key.Escape { root.escaped(); return accept; } return reject; }
+        in-t := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; input-type: password; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
+            accessible-label: root.hint; accepted => { root.accepted(); } } }
+    if in-t.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.hint; font-size: 15px; color: T.faint; }
+}
+
+export component PrivateAsk inherits Rectangle {
+    callback closed();
+    background: #000000a6;
+    function go() { if H.asks == 2 && again.text == "" { again.take(); } else { H.typed(first.text, again.text); } }
+    TouchArea { clicked => { root.closed(); } scroll-event(e) => { return accept; } }
+    Rectangle { width: min(520px, parent.width - 40px); height: l.preferred-height; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+        TouchArea { }
+        l := VerticalLayout { padding: 26px; spacing: 14px;
+            Text { text: H.asks == 1 ? "The private place" : H.there ? "A new password" : "A password for the private place"; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+            if H.asks == 2: Text { font-size: 14px; color: T.dim; wrap: word-wrap;
+                text: "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."; }
+            first := Secret { hint: H.asks == 1 ? "Password" : "New password"; accepted => { root.go(); } escaped => { root.closed(); } init => { self.take(); } }
+            again := Secret { visible: H.asks == 2; height: H.asks == 2 ? 42px : 0px; hint: "Once more"; accepted => { root.go(); } escaped => { root.closed(); } }
+            if H.error != "": Text { text: H.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
+            HorizontalLayout { alignment: end; spacing: 10px;
+                PushButton { text: "Cancel"; clicked => { root.closed(); } }
+                PushButton { text: H.busy ? "One moment…" : H.asks == 1 ? "Open" : "Done"; main: true; enabled: !H.busy; clicked => { root.go(); } } } } }
+}

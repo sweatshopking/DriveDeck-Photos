@@ -136,3 +136,7 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
 - Item 8 done: the Map page (src/app/map_page.rs, ui/map.slint, `View.across` in src/world.rs): our own map, nothing asked online; pictures with
   counts, drag, wheel, double click, everything in sight; a picture opens the photos of that spot, Escape goes back. 100,000 photos: 7 ms a step.
   Not done: OpenStreetMap's streets there (closest is about 10 km across).
+- Item 9 done: the private place (src/private.rs, src/app/private_place.rs, ui/private.slint; tables private and password): right-click "Hide in
+  the private place", a lock beside "New album" and in Options. Hidden from every page, search, map, people, duplicates and the recycle bin; any
+  other page closes it. The window says plainly that the files themselves stay as they are. Forgot it: `drivedeck-photos --forget-password`
+  (goes in the README). Not done: closing by itself after a while; copies made in there were not tried by hand.

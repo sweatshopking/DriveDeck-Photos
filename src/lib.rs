@@ -23,6 +23,7 @@ pub mod need;
 pub mod people;
 pub mod places;
 pub mod player;
+pub mod private;
 pub mod report;
 pub mod search;
 pub mod settings;

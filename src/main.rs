@@ -27,6 +27,20 @@ fn main() {
         println!("Videos (mpv's library): {}", say(works(Kind::Video)));
         return;
     }
+    // (the private place's password was forgotten: the next opening asks for a new one)
+    if args.first().is_some_and(|a| a == "--forget-password") {
+        match library::Library::open(&library_file()).and_then(|l| l.forget_password()) {
+            Ok(true) => {
+                println!("The next time you open the private place, you choose a new password.")
+            }
+            Ok(false) => println!("There's no password."),
+            Err(e) => {
+                eprintln!("That didn't work: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
     if args.first().map(String::as_str) != Some("--scan") {
         // (a photo or a folder to open: "Open in Photos")
         let open = args.first().map(std::path::PathBuf::from);

@@ -99,6 +99,7 @@ struct Binned {
 
 mod copies_page;
 mod map_page;
+mod private_place;
 mod slideshow;
 mod stacked;
 
@@ -119,6 +120,7 @@ struct State {
     stacks: stacked::Stacks,
     show: slideshow::Show,
     atlas: map_page::Atlas,
+    private: private_place::Private,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -302,6 +304,7 @@ fn travel(ui: &PhotosWindow, back: bool) {
                 t.filter
                     .as_ref()
                     .is_none_or(|(a, _)| s.roots.contains_key(a))
+                    && (t.album != Some(ON_PRIVATE) || s.private.open)
                     && t.album
                         .is_none_or(|a| a <= 0 || s.albums.iter().any(|x| x.id == a))
                     && t.person.is_none_or(|p| s.people.iter().any(|x| x.id == p))
@@ -497,6 +500,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             live: HashMap::new(),
             show: slideshow::Show::default(),
             atlas: map_page::Atlas::default(),
+            private: private_place::Private::default(),
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
             items: Vec::new(),
@@ -676,6 +680,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     stacked::connect(&ui);
     slideshow::connect(&ui);
     map_page::connect(&ui);
+    private_place::connect(&ui);
+    ui.global::<H>()
+        .set_there(quick(|l| l.password()).flatten().is_some());
     ui.on_filter_kind(|k| {
         with(|s, ui| {
             if k == 9 {
@@ -841,7 +848,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             // (out of an album: back to the albums)
             match s.album.take() {
-                Some(a) if a >= 0 => s.view = 1,
+                Some(a) if a >= 0 || a == ON_PRIVATE => s.view = 1,
                 Some(ON_THE_MAP) => {
                     s.view = 5;
                     map_page::look(s);
@@ -2683,6 +2690,7 @@ struct Read {
     albums: Vec<Album>,
     people: Vec<Person>,
     stacked: (HashSet<i64>, HashSet<i64>),
+    private: HashSet<i64>,
     items: Vec<Item>,
 }
 
@@ -2697,6 +2705,7 @@ impl Read {
             albums: lib.and_then(|l| l.albums().ok()).unwrap_or_default(),
             people: lib.and_then(|l| l.people().ok()).unwrap_or_default(),
             stacked: lib.and_then(|l| l.stacked().ok()).unwrap_or_default(),
+            private: lib.and_then(|l| l.private().ok()).unwrap_or_default(),
             items,
         }
     }
@@ -2707,8 +2716,9 @@ fn loaded(read: Read) {
         towns,
         hearts,
         albums,
-        people,
+        mut people,
         stacked,
+        private,
         items,
     } = read;
     with(|s, ui| {
@@ -2723,7 +2733,7 @@ fn loaded(read: Read) {
         }
         s.towns = towns;
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
-        s.all = items
+        let items = items
             .into_iter()
             .filter(|i| s.roots.contains_key(&i.account))
             .filter(|i| {
@@ -2731,6 +2741,19 @@ fn loaded(read: Read) {
                 !skip.is_some_and(|k| k.iter().any(|f| i.path.starts_with(f.as_str())))
             })
             .collect();
+        for p in &mut people {
+            p.items.retain(|i| !private.contains(i));
+        }
+        s.people = people;
+        s.all = private_place::sift(s, private, items);
+        s.stacks.chosen(stacked);
+        settle(s, ui);
+    });
+}
+
+/// The photos there are now are new, or others: everything made from them is made again.
+fn settle(s: &mut State, ui: &PhotosWindow) {
+    {
         let live = crate::together::live(&s.all);
         s.live.clear();
         if !live.is_empty() {
@@ -2742,7 +2765,6 @@ fn loaded(read: Read) {
             let videos: Vec<Item> = videos;
             s.live = videos.into_iter().map(|v| (of[&v.id], v)).collect();
         }
-        s.stacks.chosen(stacked);
         stacked::restack(s);
         // (a folder being looked at that isn't in Photos any more: back to everything)
         let gone = |account: &str, prefix: &str| {
@@ -2761,7 +2783,6 @@ fn loaded(read: Read) {
             s.browse = (None, String::new());
         }
         s.texts.clear();
-        s.people = people;
         // (only of what's shown: never a photo of an account that's turned off)
         s.today = Local::now().date_naive();
         find_memories(s);
@@ -2783,7 +2804,7 @@ fn loaded(read: Read) {
         find_people(s);
         copies_page::still_there(s, ui);
         open_asked(s, ui);
-    });
+    }
 }
 
 /// Shows the photo or folder Photos was started with, once the library has it.
@@ -3024,7 +3045,7 @@ fn apply_filter(s: &mut State) {
         let of = s.people.iter().find(|x| x.id == p).map(|x| &x.items);
         s.items.retain(|i| of.is_some_and(|o| o.contains(&i.id)));
     }
-    if let Some(a) = s.album {
+    if let Some(a) = s.album.filter(|a| *a != ON_PRIVATE) {
         let day: HashSet<i64>;
         let of = match a {
             0 => Some(&s.hearts),
@@ -3309,6 +3330,9 @@ fn look_in_bin(s: &State) {
     roots.sort_by_key(|r| std::cmp::Reverse(r.1.as_os_str().len()));
     std::thread::spawn(move || {
         let places: Vec<PathBuf> = roots.iter().map(|r| r.1.clone()).collect();
+        let private = Library::open(&library_file())
+            .and_then(|l| l.private_paths())
+            .unwrap_or_default();
         let all: Vec<Binned> = files::trashed(&places, &files::home_trash())
             .into_iter()
             .filter(|(t, _)| {
@@ -3321,6 +3345,10 @@ fn look_in_bin(s: &State) {
                     .iter()
                     .find(|r| trashed.original.starts_with(&r.1))?
                     .clone();
+                let path = trashed.original.strip_prefix(&root).ok()?;
+                if private.contains(&(account.clone(), path.to_string_lossy().into_owned())) {
+                    return None;
+                }
                 let mut h = DefaultHasher::new();
                 trashed.file.hash(&mut h);
                 when.hash(&mut h);
@@ -4338,6 +4366,7 @@ fn album_name(s: &State, id: i64) -> String {
     match id {
         0 => "Favourites".into(),
         ON_THIS_DAY => "On this day".into(),
+        ON_PRIVATE => "Private".into(),
         ON_THE_MAP => {
             let mut towns: HashMap<&str, usize> = HashMap::new();
             for t in s.atlas.inside.iter().filter_map(|i| s.towns.get(i)) {
@@ -4499,6 +4528,7 @@ fn face_of(s: &mut State, id: i64, wanted: &mut Vec<(i64, PathBuf)>) -> Option<F
     let p = s.people.iter().find(|p| p.id == id)?;
     let key = people::face_key(p.face.0, p.face.2);
     let n = p.items.len();
+    let hidden = s.private.ids.contains(&p.face.1);
     let out = Folder {
         name: p.name.as_str().into(),
         count: if n == 1 {
@@ -4506,7 +4536,11 @@ fn face_of(s: &mut State, id: i64, wanted: &mut Vec<(i64, PathBuf)>) -> Option<F
         } else {
             format!("{} PHOTOS", grouped(n)).into()
         },
-        a: s.images.get(&key).cloned().unwrap_or_default(),
+        a: s.images
+            .get(&key)
+            .filter(|_| !hidden)
+            .cloned()
+            .unwrap_or_default(),
         here: p.hidden,
         ..Folder::default()
     };
@@ -4874,6 +4908,9 @@ fn change(
                 if let Some(t) = &edited {
                     changed_inside(s, t);
                 }
+                if let Some(t) = &made {
+                    private_place::made(s, t);
+                }
                 s.done.push(change);
                 if deleted {
                     s.selected.clear();
@@ -5058,6 +5095,8 @@ fn zoom_timeline(s: &mut State, ui: &PhotosWindow, by: f32, y: f32) {
 const ON_THIS_DAY: i64 = -2;
 /// Another: the photos of one spot on the Map page.
 const ON_THE_MAP: i64 = -3;
+/// And the private place, while it's open.
+const ON_PRIVATE: i64 = -4;
 /// How much room the row of memories takes above the timeline.
 const MEMORIES: f32 = 216.0;
 
@@ -5202,6 +5241,11 @@ fn relayout(s: &mut State) {
 
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
 fn show(s: &mut State, ui: &PhotosWindow) {
+    if private_place::close(s) {
+        // (it comes back here)
+        return settle(s, ui);
+    }
+    ui.global::<H>().set_open(s.private.open);
     ui.set_view(s.view);
     if s.view == 4 {
         let names: Vec<slint::SharedString> =
@@ -5448,6 +5492,11 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         (
             "No photos here",
             "The photos of this person aren't in the accounts and folders shown now.",
+        )
+    } else if s.items.is_empty() && s.album == Some(ON_PRIVATE) {
+        (
+            "Nothing in the private place",
+            "Right-click a photo and choose “Hide in the private place”.",
         )
     } else if s.items.is_empty() && s.album.is_some() {
         (

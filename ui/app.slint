@@ -10,8 +10,9 @@ import { PlayerBar, V } from "player.slint";
 import { P, FaceTile, PeopleStart } from "people.slint";
 import { C, Twin, Lot, CopiesPage } from "copies.slint";
 import { S, Slideshow } from "slideshow.slint";
+import { H, PrivateAsk } from "private.slint";
 import { M, MapPage, Pinned } from "map.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -46,6 +47,7 @@ export component PhotosWindow inherits Window {
     in property <string> note; in property <bool> note-undo;
     in-out property <bool> busy;            // a change is being made
     public function end-ask() { root.ask = 0; keys.focus(); }
+    public function private-done() { H.asks = 0; keys.focus(); }
     // zoom: the timeline's by a factor (0 = back to the usual size) around a height in it
     callback zoom-timeline(float, length);
     in property <int> row-zoom: 100;
@@ -166,6 +168,7 @@ export component PhotosWindow inherits Window {
     public function close-top(close: bool) -> bool {
         if S.on { if close { S.stop(); } return true; }
         if root.menu != 0 { if close { root.end-menu(); } return true; }
+        if H.asks != 0 { if close { root.private-done(); } return true; }
         if root.ask != 0 { if close { root.end-ask(); } return true; }
         if root.options { if close { root.end-options(); } return true; }
         if C.on && !root.viewing { if close { C.close(); } return true; }
@@ -282,7 +285,7 @@ export component PhotosWindow inherits Window {
     in property <image> soft-old; in property <image> soft-new;
     callback soften(bool);                  // draws one of them: the page as it is now, as the new one or the old
     pure function place-of(v: int) -> int { return v == 3 ? 2 : v == 5 ? 3 : v == 2 ? 4 : v == 4 ? 5 : v; }      // the headings from left to right
-    property <int> heading: root.view == 0 && root.in-album >= 0 ? 1 : root.view == 0 && root.in-album == -3 ? 5 : root.view == 0 && P.inside ? 3 : root.view;
+    property <int> heading: root.view == 0 && (root.in-album >= 0 || root.in-album == -4) ? 1 : root.view == 0 && root.in-album == -3 ? 5 : root.view == 0 && P.inside ? 3 : root.view;
     property <int> heading-now: root.turn == 1 ? root.turn-to : root.heading;
     public function turn-page(v: int) {
         if T.calm || (v == root.heading && root.turn == 0) { root.tab-clicked(v); return; }
@@ -502,6 +505,10 @@ export component PhotosWindow inherits Window {
             VerticalLayout { alignment: center; Icon { source: @image-url("icons/album-add.svg"); tone: T.accent; } }
             Text { text: "New album"; font-size: 14px; color: T.accent; vertical-alignment: center; } }
         na-ta := TouchArea { mouse-cursor: pointer; clicked => { root.ask-album-name(-1); } } }
+    if root.view == 1 && H.there: Rectangle { x: root.width - root.right-w - root.search-w - 24px - 144px - 12px - self.width; y: 30px; width: 46px; height: 46px; border-radius: 12px; background: lock-ta.has-hover ? #7ee0c333 : #7ee0c31f;
+        accessible-role: button; accessible-label: "The private place"; accessible-action-default => { H.enter(); }
+        Icon { x: 13px; y: 13px; width: 20px; height: 20px; source: @image-url("icons/lock.svg"); tone: T.accent; }
+        lock-ta := TouchArea { mouse-cursor: pointer; clicked => { H.enter(); } } }
     if root.view == 2: HorizontalLayout { x: 42px; y: 74px; height: 24px; width: self.preferred-width; spacing: 8px; alignment: start;
         if root.crumbs.length > 1: Rectangle { width: up-l.preferred-width; height: 24px; border-radius: 12px; background: up-ta.has-hover ? #7ee0c333 : #7ee0c31f;
             accessible-role: button; accessible-label: "Back to the folder above"; accessible-action-default => { root.crumb-clicked(root.crumbs.length - 2); }
@@ -885,6 +892,8 @@ export component PhotosWindow inherits Window {
                     HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: "Leave out a folder…"; clicked => { root.option-leave-out(); } } }
                     OptionHead { title: "Privacy"; about: "Photos has no servers of its own and sends nothing about you anywhere."; }
                     OptionLine { name: "Stay offline"; detail: "Photos never connects to anything, whatever else is turned on"; on: root.offline; used => { root.toggle-offline(); } }
+                    OptionLine { name: "Private place"; detail: "Photos that are nowhere else in Photos, behind a password"; action: H.there ? "Open…" : "Set up…"; used => { root.end-options(); H.enter(); } }
+                    if H.open: OptionLine { name: "Its password"; action: "Change…"; used => { root.end-options(); H.change(); } }
                     OptionHead { title: "Maps and places"; about: root.offline ? "The built-in map and town names work offline. These two wait until Photos may go online." : "The built-in map and town names never go online. These two do."; }
                     OptionLine { name: "Show streets on the map"; detail: "OpenStreetMap then sees roughly where each photo you open was taken"; on: root.maps; used => { root.toggle-maps(); } }
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
@@ -966,6 +975,8 @@ export component PhotosWindow inherits Window {
         }
     }
 
+    if H.asks != 0: PrivateAsk { width: root.width; height: root.height; closed => { root.private-done(); } }
+
     // ---------------- the editor ----------------
     in-out property <bool> editing;
     in property <bool> v-can-edit; in property <bool> v-edited;     // edited in its place: the original can come back
@@ -1001,6 +1012,7 @@ export component PhotosWindow inherits Window {
             { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
             { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
             { line: true },
+            { id: 22, icon: H.open ? @image-url("icons/eye.svg") : @image-url("icons/lock.svg"), text: H.open ? "Take out of the private place" : "Hide in the private place" },
             { id: 7, icon: @image-url("icons/rename.svg"), text: "Rename…", keys: "F2", away: root.menu-many },
             { id: 8, icon: @image-url("icons/folder-go.svg"), text: "Move to…" },
             { id: 9, icon: @image-url("icons/delete.svg"), text: "Delete…", keys: "Del", red: true },
@@ -1035,6 +1047,7 @@ export component PhotosWindow inherits Window {
             { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
             { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
             { line: true },
+            { id: 22, icon: H.open ? @image-url("icons/eye.svg") : @image-url("icons/lock.svg"), text: H.open ? "Take out of the private place" : "Hide in the private place" },
             { id: 7, icon: @image-url("icons/rename.svg"), text: "Rename…", keys: "F2" },
             { id: 8, icon: @image-url("icons/folder-go.svg"), text: "Move to…" },
             { id: 9, icon: @image-url("icons/delete.svg"), text: "Delete…", keys: "Del", red: true },
@@ -1057,6 +1070,7 @@ export component PhotosWindow inherits Window {
         else if what == 14 { root.out-of-album(id); }
         else if what == 15 { root.not-them(id); }
         else if what == 21 { S.start(id); }
+        else if what == 22 { H.does(id); }
         else if what >= 18 { root.stack-does(what, id); }
     }
     if root.menu == 3 && root.view == 4: GlassMenu {

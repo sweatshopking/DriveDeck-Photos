@@ -63,6 +63,16 @@ CREATE TABLE yours.no_copies (key BLOB PRIMARY KEY) WITHOUT ROWID;
 -- of photos shown as one: the one you chose to show, and those you took apart
 CREATE TABLE yours.stacked (file INTEGER PRIMARY KEY, top INTEGER NOT NULL);
 ",
+    "
+-- photos only seen in the private place, and what's kept of its password
+CREATE TABLE yours.private (file INTEGER PRIMARY KEY);
+CREATE TABLE yours.password (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    salt BLOB NOT NULL,
+    rounds INTEGER NOT NULL,
+    sum BLOB NOT NULL
+);
+",
 ];
 
 /// Photos, each with where you said it was taken (None: nothing said).
@@ -201,6 +211,58 @@ impl Library {
         })
     }
 
+    /// The photos in the private place.
+    pub fn private(&self) -> rusqlite::Result<HashSet<i64>> {
+        self.db
+            .prepare(
+                "SELECT i.id FROM yours.private p JOIN yours.files f ON f.id = p.file
+                 JOIN main.items i ON i.account = f.account AND i.path = f.path",
+            )?
+            .query_map([], |r| r.get(0))?
+            .collect()
+    }
+
+    /// Where they are, or were: a deleted one is still private.
+    pub fn private_paths(&self) -> rusqlite::Result<HashSet<(String, String)>> {
+        self.db
+            .prepare(
+                "SELECT f.account, f.path FROM yours.private p JOIN yours.files f ON f.id = p.file",
+            )?
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect()
+    }
+
+    /// Says which of them that changed.
+    pub fn set_private(&self, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
+        self.flag("private", items, on)
+    }
+
+    pub fn password(&self) -> rusqlite::Result<Option<crate::private::Kept>> {
+        self.db
+            .query_row("SELECT salt, rounds, sum FROM yours.password", [], |r| {
+                Ok(crate::private::Kept {
+                    salt: r.get(0)?,
+                    rounds: r.get(1)?,
+                    sum: r.get(2)?,
+                })
+            })
+            .optional()
+    }
+
+    pub fn set_password(&self, k: &crate::private::Kept) -> rusqlite::Result<()> {
+        self.db
+            .execute(
+                "INSERT OR REPLACE INTO yours.password (id, salt, rounds, sum) VALUES (1, ?1, ?2, ?3)",
+                params![k.salt, k.rounds, k.sum],
+            )
+            .map(|_| ())
+    }
+
+    /// The next one asked for is a new one.
+    pub fn forget_password(&self) -> rusqlite::Result<bool> {
+        Ok(self.db.execute("DELETE FROM yours.password", [])? > 0)
+    }
+
     /// Lots of the same photo that are meant to be there.
     pub fn no_copies(&self) -> rusqlite::Result<HashSet<[u8; 32]>> {
         self.db
@@ -237,6 +299,11 @@ impl Library {
 
     /// Says which of them that changed.
     pub fn set_hearts(&self, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
+        self.flag("hearts", items, on)
+    }
+
+    /// `table`: one of the tables that only say which files.
+    fn flag(&self, table: &str, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
         self.batch(|_| {
             let mut changed = Vec::new();
             for &item in items {
@@ -244,10 +311,10 @@ impl Library {
                     continue;
                 };
                 let n = self.db.execute(
-                    if on {
-                        "INSERT OR IGNORE INTO yours.hearts (file) VALUES (?1)"
+                    &if on {
+                        format!("INSERT OR IGNORE INTO yours.{table} (file) VALUES (?1)")
                     } else {
-                        "DELETE FROM yours.hearts WHERE file = ?1"
+                        format!("DELETE FROM yours.{table} WHERE file = ?1")
                     },
                     [file],
                 )?;
@@ -521,6 +588,31 @@ mod tests {
         lib.put("a", path, false, size, 7, None, &Metadata::default(), 1)
             .unwrap();
         lib.id_of("a", path).unwrap().unwrap()
+    }
+
+    #[test]
+    fn private_photos_stay_private_when_they_move() {
+        let lib = Library::in_memory().unwrap();
+        let k = crate::private::Kept {
+            salt: vec![1; 16],
+            rounds: 2,
+            sum: vec![3; 32],
+        };
+        assert_eq!(lib.password().unwrap(), None);
+        lib.set_password(&k).unwrap();
+        assert_eq!(lib.password().unwrap(), Some(k));
+        lib.db
+            .execute_batch(
+                "INSERT INTO yours.files (account, path, size, modified) VALUES ('a', 'x.jpg', 5, 6);
+                 INSERT INTO yours.private SELECT id FROM yours.files",
+            )
+            .unwrap();
+        // (not in the library any more: still private, for the recycle bin)
+        assert!(lib.private().unwrap().is_empty());
+        let there = ("a".to_string(), "x.jpg".to_string());
+        assert!(lib.private_paths().unwrap().contains(&there));
+        assert!(lib.forget_password().unwrap() && !lib.forget_password().unwrap());
+        assert!(lib.private_paths().unwrap().contains(&there));
     }
 
     #[test]
