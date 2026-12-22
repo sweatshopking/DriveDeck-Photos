@@ -26,6 +26,7 @@ export component PhotosWindow inherits Window {
     in property <[string]> ask-folders;
     in property <string> ask-links;
     callback ask-place(int); callback do-place(string); callback no-place(int);
+    in property <bool> v-told-in;           // and the file says it too
     in property <bool> v-told;              // where it was taken is what you said, not the file
     callback ask-share(int); callback ask-share-folder(int); callback do-share(); callback copy-links();
     in property <string> ask-new;           // the folder that would be made ("" = none)
@@ -655,7 +656,7 @@ export component PhotosWindow inherits Window {
                     if root.v-exact != "": Text { text: root.v-exact; font-size: 13px; color: T.ink; wrap: word-wrap; }
                     if root.v-near != "": Text { text: "Near " + root.v-near; font-size: 12px; color: T.dim; wrap: word-wrap; }
                     Mono { text: root.v-coords; color: T.faint; font-size: 10px; }
-                    if root.v-told: Text { text: "Added by you, kept in Photos"; font-size: 12px; color: T.dim; }
+                    if root.v-told: Text { text: root.v-told-in ? "Added by you, saved in the photo" : "Added by you, only Photos knows it"; font-size: 12px; color: T.dim; }
                     if root.v-told: HorizontalLayout { alignment: start; spacing: 16px; Link { text: "Change"; clicked => { root.ask-place(root.viewed-id); } } Link { text: "Take away"; clicked => { root.no-place(root.viewed-id); } } }
                     if root.v-exact-busy: Text { text: "Finding the exact place…"; font-size: 12px; color: T.dim; }
                     exact-link := Text { text: root.exact-on ? "Stop finding exact places" : "Find the exact place"; font-size: 13px; font-weight: 600; color: exact-ta.has-hover ? T.ink : T.accent;

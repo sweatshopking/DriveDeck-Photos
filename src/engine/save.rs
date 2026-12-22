@@ -18,8 +18,8 @@ use super::thumbs;
 
 const QUALITY: u8 = 95;
 const XMP: &[u8] = b"http://ns.adobe.com/xap/1.0/\0";
-const EXIF: &[u8] = b"Exif\0\0";
-const MPF: &[u8] = b"MPF\0";
+pub(super) const EXIF: &[u8] = b"Exif\0\0";
+pub(super) const MPF: &[u8] = b"MPF\0";
 const ISO_HDR: &[u8] = b"urn:iso:std:iso:ts:21496:-1\0";
 
 pub struct Finished {
@@ -390,22 +390,22 @@ fn clean(raw: &mut Vec<u8>, w: u32, h: u32) -> Option<()> {
 }
 
 /// Enough of the TIFF format to find things in it.
-struct Tiff<'a> {
+pub(super) struct Tiff<'a> {
     raw: &'a [u8],
-    big: bool,
+    pub(super) big: bool,
 }
 
-struct Entry {
-    tag: u16,
+pub(super) struct Entry {
+    pub(super) tag: u16,
     kind: u16,
     count: u32,
     /// Where the entry is, and where its value is.
-    at: usize,
-    data: usize,
+    pub(super) at: usize,
+    pub(super) data: usize,
 }
 
 impl Entry {
-    fn bytes(&self) -> usize {
+    pub(super) fn bytes(&self) -> usize {
         let one = match self.kind {
             3 | 8 => 2,
             4 | 9 | 11 => 4,
@@ -417,7 +417,7 @@ impl Entry {
 }
 
 impl<'a> Tiff<'a> {
-    fn new(raw: &'a [u8]) -> Option<Self> {
+    pub(super) fn new(raw: &'a [u8]) -> Option<Self> {
         let big = match raw.get(..4)? {
             b"MM\0\x2a" => true,
             b"II\x2a\0" => false,
@@ -426,7 +426,7 @@ impl<'a> Tiff<'a> {
         Some(Tiff { raw, big })
     }
 
-    fn short(&self, at: usize) -> Option<u16> {
+    pub(super) fn short(&self, at: usize) -> Option<u16> {
         let b = self.raw.get(at..at.checked_add(2)?)?.try_into().ok()?;
         Some(if self.big {
             u16::from_be_bytes(b)
@@ -435,7 +435,7 @@ impl<'a> Tiff<'a> {
         })
     }
 
-    fn long(&self, at: usize) -> Option<u32> {
+    pub(super) fn long(&self, at: usize) -> Option<u32> {
         let b = self.raw.get(at..at.checked_add(4)?)?.try_into().ok()?;
         Some(if self.big {
             u32::from_be_bytes(b)
@@ -452,7 +452,7 @@ impl<'a> Tiff<'a> {
         }
     }
 
-    fn entries(&self, list: usize) -> Vec<Entry> {
+    pub(super) fn entries(&self, list: usize) -> Vec<Entry> {
         let n = self.short(list).unwrap_or(0) as usize;
         (0..n)
             .map_while(|i| {
@@ -601,6 +601,12 @@ mod tests {
             Some(&gain[..]),
             "finds the layer it wrote"
         );
+        // (a place put in the photo makes it longer: the layer is still found)
+        let mut placed = whole.clone();
+        for at in [Some((-16.9, 145.8)), Some((1.5, 2.5)), None] {
+            placed = crate::engine::place_in::with_place(&placed, at).unwrap();
+            assert_eq!(gain_map(&placed), Some(&gain[..]));
+        }
         let (_d, p) = file("hdr.jpg", &whole);
         assert!(metadata::hdr_kind(&p).is_some());
         let mut e = half();

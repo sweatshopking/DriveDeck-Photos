@@ -15,6 +15,7 @@ pub mod gps;
 pub mod metadata;
 pub mod movie;
 pub mod mpv;
+pub mod place_in;
 pub mod save;
 #[allow(clippy::all)]
 pub mod thumbnailify;

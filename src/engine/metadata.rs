@@ -163,6 +163,12 @@ fn rational(e: &Exif, tag: Tag) -> Option<f64> {
     v.is_finite().then_some(v)
 }
 
+/// Where it was taken, if it says so.
+pub(super) fn place_of(e: &Exif) -> Option<(f64, f64)> {
+    let l = gps(e)?;
+    Some((l.latitude.to_f64_safe()?, l.longitude.to_f64_safe()?))
+}
+
 fn from_exif(e: &Exif) -> Metadata {
     let (taken, taken_local) = when(e);
     let location = gps(e);

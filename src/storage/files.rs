@@ -444,8 +444,20 @@ pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
         return Err(Error::new(ErrorKind::InvalidInput, "It isn't a file."));
     }
     let tmp = written(file.parent().ok_or(ErrorKind::InvalidInput)?, bytes)?;
-    let done = std::fs::set_permissions(&tmp, old.permissions())
-        .and_then(|()| std::fs::rename(&tmp, file));
+    let done = std::fs::set_permissions(&tmp, old.permissions()).and_then(|()| {
+        // (a photo with no date of its own is shown by its file's: that stays, but for the
+        // second that tells the sync client there's something new)
+        let when = old.modified()? + std::time::Duration::from_secs(1);
+        std::fs::File::options()
+            .write(true)
+            .open(&tmp)?
+            .set_modified(when)?;
+        let now = std::fs::symlink_metadata(file)?;
+        if (now.len(), now.modified()?) != (old.len(), old.modified()?) {
+            return Err(Error::other("The file changed meanwhile. Try again."));
+        }
+        std::fs::rename(&tmp, file)
+    });
     if done.is_err() {
         let _ = std::fs::remove_file(&tmp);
     }

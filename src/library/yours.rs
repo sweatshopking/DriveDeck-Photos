@@ -51,6 +51,10 @@ CREATE TABLE yours.looks (person INTEGER NOT NULL, like BLOB NOT NULL, them INTE
 -- where a photo that doesn't say was taken, as you told
 CREATE TABLE yours.taken_at (file INTEGER PRIMARY KEY, lat REAL NOT NULL, lon REAL NOT NULL);
 ",
+    "
+-- 1: the photo itself says it too
+ALTER TABLE yours.taken_at ADD COLUMN in_file INTEGER NOT NULL DEFAULT 0;
+",
 ];
 
 /// Photos, each with where you said it was taken (None: nothing said).
@@ -304,11 +308,36 @@ impl Library {
             .query_row(
                 "SELECT t.lat, t.lon FROM yours.taken_at t JOIN yours.files f ON f.id = t.file
                  JOIN main.items i ON i.account = f.account AND i.path = f.path
-                 WHERE i.id = ?1 AND i.latitude = t.lat AND i.longitude = t.lon",
+                 WHERE i.id = ?1 AND ABS(i.latitude - t.lat) < 1e-5 AND ABS(i.longitude - t.lon) < 1e-5",
                 [item],
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .optional()
+    }
+
+    /// Whether the place you told is in the photo itself.
+    pub fn place_in_file(&self, item: i64) -> rusqlite::Result<bool> {
+        let Some(file) = self.yours_id(item)? else {
+            return Ok(false);
+        };
+        self.db
+            .query_row(
+                "SELECT in_file FROM yours.taken_at WHERE file = ?1",
+                [file],
+                |r| r.get(0),
+            )
+            .optional()
+            .map(|v| v.unwrap_or(false))
+    }
+
+    pub fn set_place_in_file(&self, item: i64) -> rusqlite::Result<()> {
+        if let Some(file) = self.yours_id(item)? {
+            self.db.execute(
+                "UPDATE yours.taken_at SET in_file = 1 WHERE file = ?1",
+                [file],
+            )?;
+        }
+        Ok(())
     }
 
     /// Notes where photos were taken (or, with None, that it isn't known after all). Those whose

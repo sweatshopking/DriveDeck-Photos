@@ -36,7 +36,7 @@ pub enum Change {
     /// An album was deleted (its photos never are).
     AlbumGone(i64),
     /// You told where photos were taken: what was noted before.
-    Places(crate::library::yours::Told),
+    Places(Vec<(Target, Option<(f64, f64)>)>),
     /// Someone was named, left out, or taken out of photos.
     People(crate::library::people::Before),
 }
@@ -241,6 +241,50 @@ pub fn to_original(lib: &Library, target: Target, kept: &std::path::Path) -> Out
     }
 }
 
+/// Notes where photos were taken (None: not known after all): in the photo itself where that's
+/// possible, else beside it. Those that say it themselves are left alone. The changed ones, with
+/// what was noted before, and for how many it's only kept beside.
+#[allow(clippy::type_complexity)]
+pub fn tell_places(
+    lib: &Library,
+    of: Vec<(Target, Option<(f64, f64)>)>,
+) -> rusqlite::Result<(Vec<(Target, Option<(f64, f64)>)>, usize)> {
+    use crate::engine::place_in;
+    let (mut changed, mut beside) = (Vec::new(), 0);
+    for (t, at) in of {
+        let Some(id) = lib.id_of(&t.account, &t.path)? else {
+            continue;
+        };
+        let was_in = lib.place_in_file(id)?;
+        let Some((_, before)) = lib.tell_places(&[(id, at)])?.pop() else {
+            continue;
+        };
+        let file = t.root.join(&t.path);
+        // (taken away: only from a photo it was put in)
+        let write = place_in::can(&file) && (at.is_some() || was_in);
+        let written = write
+            && std::fs::read(&file)
+                .ok()
+                .and_then(|b| place_in::with_place(&b, at).ok())
+                .is_some_and(|new| files::write_over(&file, &new).is_ok());
+        if written {
+            let _ = scan::add(lib, &t.account, &file, &t.path);
+            if at.is_some() {
+                lib.set_place_in_file(id)?;
+            }
+        } else if was_in {
+            // (the photo still says the old one: so does Photos)
+            lib.tell_places(&[(id, before)])?;
+            lib.set_place_in_file(id)?;
+            continue;
+        } else {
+            beside += usize::from(at.is_some());
+        }
+        changed.push((t, before));
+    }
+    Ok((changed, beside))
+}
+
 /// Takes a change back. Says how many came back, and what's left when some couldn't.
 pub fn undo(
     lib: &Library,
@@ -303,7 +347,7 @@ pub fn undo(
                 Change::AlbumGone(album)
             }
         },
-        Change::Places(before) => match lib.tell_places(&before) {
+        Change::Places(before) => match tell_places(lib, before.clone()) {
             Ok(_) => Change::Moved(Vec::new()),
             Err(e) => {
                 problem = Some(e.to_string());
@@ -410,6 +454,46 @@ mod tests {
         let (back, left) = undo(&lib, c, &trash);
         assert!(back == 0 && left.is_some_and(|l| l.0.len() == 1));
         fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn a_told_place_is_written_into_the_photo_and_taken_out_again() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("root");
+        fs::create_dir_all(&root).unwrap();
+        let lib = Library::in_memory().unwrap();
+        let t = |p: &str| Target {
+            account: "a".into(),
+            root: root.clone(),
+            path: p.into(),
+        };
+        image::RgbImage::from_pixel(40, 30, image::Rgb([9, 99, 200]))
+            .save(root.join("1.jpg"))
+            .unwrap();
+        let plain = fs::read(root.join("1.jpg")).unwrap();
+        fs::write(root.join("2.mp4"), "a video").unwrap();
+        for p in ["1.jpg", "2.mp4"] {
+            scan::add(&lib, "a", &root.join(p), p).unwrap();
+        }
+        let id = lib.id_of("a", "1.jpg").unwrap().unwrap();
+        let says = || {
+            let m = crate::engine::metadata::from_path(&root.join("1.jpg")).unwrap();
+            m.latitude.map(|l| (l * 1000.0).round() / 1000.0)
+        };
+        let (one, two) = (Some((-16.918551, 145.778055)), Some((51.5, -0.1)));
+        let (done, beside) = tell_places(&lib, vec![(t("1.jpg"), one), (t("2.mp4"), one)]).unwrap();
+        assert_eq!((done.len(), beside, says()), (2, 1, Some(-16.919)));
+        assert_eq!(fs::read(root.join("2.mp4")).unwrap(), b"a video");
+        assert!(lib.place_in_file(id).unwrap() && lib.told_place(id).unwrap() == one);
+        let (again, _) = tell_places(&lib, vec![(t("1.jpg"), two)]).unwrap();
+        assert_eq!(says(), Some(51.5));
+        undo(&lib, Change::Places(again), d.path());
+        assert_eq!((says(), lib.told_place(id).unwrap()), (Some(-16.919), one));
+        undo(&lib, Change::Places(done), d.path());
+        assert_eq!((says(), lib.told_place(id).unwrap()), (None, None));
+        let now = fs::read(root.join("1.jpg")).unwrap();
+        let shown = |b: &[u8]| image::load_from_memory(b).unwrap().into_rgb8();
+        assert_eq!(shown(&now), shown(&plain));
     }
 
     #[test]

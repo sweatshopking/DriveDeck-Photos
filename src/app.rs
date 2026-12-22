@@ -949,7 +949,17 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 1 => "Where was this taken?".into(),
                 n => format!("Where were these {n} taken?").into(),
             });
-            ui.set_ask_text("Type a town, or paste coordinates from a map. Photos keeps it for itself: your file isn't changed.".into());
+            let can = |t: &Target| crate::engine::place_in::can(std::path::Path::new(&t.path));
+            let hold = targets(s).iter().filter(|t| can(t)).count();
+            let kept = match (hold, n) {
+                (h, n) if h == n => "It's saved in the photo, so other apps see it too.",
+                (0, 1) => "This kind of file can't hold it yet, so only Photos will know.",
+                (0, _) => "These kinds of files can't hold it yet, so only Photos will know.",
+                _ => "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know.",
+            };
+            ui.set_ask_text(
+                format!("Type a town, or paste coordinates from a map. {kept}").into(),
+            );
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
             ui.set_ask_new("".into());
@@ -2025,6 +2035,11 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_map(Image::default());
     ui.set_v_towns(ModelRc::default());
     s.place = None;
+    ui.set_v_told_in(
+        Library::open(&library_file())
+            .ok()
+            .is_some_and(|l| l.place_in_file(it.id).unwrap_or(false)),
+    );
     ui.set_v_told(
         d.latitude.is_some()
             && Library::open(&library_file())
@@ -3234,9 +3249,19 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
     }
     ui.set_busy(true);
     let shown = s.viewing.map(|i| s.items[i].id);
+    s.asked_for = ids.clone();
+    let of = targets(s).into_iter().map(|t| (t, at)).collect();
+    if ids.len() > 20 {
+        ui.set_note("Saving the location…".into());
+        ui.set_note_undo(false);
+    }
+    // (before and after: a scan that ends in between must look again too)
+    CHANGES.fetch_add(1, Ordering::AcqRel);
     std::thread::spawn(move || {
         let done = Library::open(&library_file()).and_then(|l| {
-            let changed = l.tell_places(&ids.iter().map(|&i| (i, at)).collect::<Vec<_>>())?;
+            let told = changes::tell_places(&l, of);
+            CHANGES.fetch_add(1, Ordering::AcqRel);
+            let (changed, beside) = told?;
             // (its names too, right away: search and the headings go by them)
             if let Some((lat, lon)) = at
                 && let Some(mut p) = crate::places::Places::open()
@@ -3244,19 +3269,20 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 let named = p.name(lat, lon).unwrap_or_default();
                 l.put_spot(crate::places::spot(lat, lon), p.version(), &named)?;
             }
-            Ok((changed, towns(&l)))
+            Ok((changed, beside, towns(&l)))
         });
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 ui.set_busy(false);
                 ui.set_note_undo(false);
-                let (changed, towns) = match done {
+                let (changed, beside, towns) = match done {
                     Ok(d) => d,
                     Err(e) => return ui.set_note(format!("That didn't work: {e}").into()),
                 };
                 let left = ids.len() - changed.len();
-                let text = match (at, changed.len(), left) {
-                    (_, 0, _) => "Nothing changed: the location is in the file already".into(),
+                let mut text = match (at, changed.len(), left) {
+                    (None, 0, _) => "The photo couldn't be changed, so its location stays".into(),
+                    (_, 0, _) => "Nothing changed: the photo has a location of its own, or couldn't be changed".into(),
                     (None, ..) => "Location taken away".into(),
                     (_, 1, 0) => "Location added".into(),
                     (_, n, 0) => format!("Location added to {}", photos(n)),
@@ -3264,6 +3290,15 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                         format!("Location added to {}. {l} had one of their own", photos(n))
                     }
                 };
+                if beside > 0 {
+                    text.push_str(&match (beside, changed.len()) {
+                        (1, 1) => ". Only Photos knows it: the file can't hold it".to_string(),
+                        (b, n) if b == n => {
+                            ". Only Photos knows it: the files can't hold it".into()
+                        }
+                        (b, _) => format!(". For {b} of them only Photos knows it"),
+                    });
+                }
                 ui.set_note(text.into());
                 if !changed.is_empty() {
                     s.done.push(Change::Places(changed));
@@ -3294,6 +3329,10 @@ fn place_again(s: &mut State, ui: &PhotosWindow, id: i64) {
         .as_ref()
         .and_then(|l| l.details(id).ok().flatten())
         .unwrap_or_default();
+    ui.set_v_told_in(
+        lib.as_ref()
+            .is_some_and(|l| l.place_in_file(id).unwrap_or(false)),
+    );
     ui.set_v_told(lib.and_then(|l| l.told_place(id).ok().flatten()).is_some());
     ui.set_v_has_map(false);
     ui.set_v_map(Image::default());
@@ -3320,9 +3359,10 @@ fn ask_share(s: &mut State, ui: &PhotosWindow, id: i64) {
         .map_or(0, |l| {
             let has = |i: &&&Item| {
                 let place = l.details(i.id).ok().flatten();
-                // (one you told Photos isn't in the file)
+                // (one you told only counts when it's in the file too)
                 place.is_some_and(|d| d.latitude.is_some())
-                    && l.told_place(i.id).ok().flatten().is_none()
+                    && (l.told_place(i.id).ok().flatten().is_none()
+                        || l.place_in_file(i.id).unwrap_or(false))
             };
             these.iter().filter(has).count()
         });
