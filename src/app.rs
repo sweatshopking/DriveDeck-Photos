@@ -157,12 +157,14 @@ struct State {
     /// Where a Shift+click starts from: the last one picked by itself.
     picked_last: Option<i64>,
     images: HashMap<i64, Image>,
-    small: HashMap<i64, RgbaImage>,
+    small: HashMap<i64, Arc<RgbaImage>>,
     asked: HashSet<i64>,
     queue: Queue,
     /// Month key (year * 12 + month0) of each day label, and per month: (photos, videos, first item).
     months: Vec<(i32, u64, u64, usize)>,
     scanning: bool,
+    /// The library was read at least once.
+    loaded: bool,
     /// What's left out of each account or folder.
     skip: HashMap<String, Vec<String>>,
     /// The item open in the viewer (an index into items), and a number that changes with each
@@ -332,6 +334,18 @@ fn library_file() -> PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/library.db")
 }
 
+/// The library, for a quick look from the window's thread: opened once and kept.
+fn quick<R>(f: impl FnOnce(&Library) -> rusqlite::Result<R>) -> Option<R> {
+    thread_local!(static LIB: RefCell<Option<Library>> = const { RefCell::new(None) });
+    LIB.with(|l| {
+        let mut l = l.borrow_mut();
+        if l.is_none() {
+            *l = Library::open(&library_file()).ok();
+        }
+        f(l.as_ref()?).ok()
+    })
+}
+
 /// `Item::when` as the clock showed it where the photo was taken.
 fn local_time(ts: i64) -> chrono::DateTime<Utc> {
     Utc.timestamp_opt(ts, 0).single().unwrap_or_else(Utc::now)
@@ -493,6 +507,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             queue,
             months: Vec::new(),
             scanning: false,
+            loaded: false,
             viewing: None,
             history: Default::default(),
             stepped: None,
@@ -1682,10 +1697,7 @@ fn show_place(s: &State, ui: &PhotosWindow) {
         .into(),
     );
     let spot = crate::places::spot(lat, lon);
-    let kept = Library::open(&library_file())
-        .ok()
-        .and_then(|l| l.spot(spot).ok().flatten())
-        .unwrap_or_default();
+    let kept = quick(|l| l.spot(spot)).flatten().unwrap_or_default();
     ui.set_v_place(kept.town.as_str().into());
     ui.set_v_near(kept.near.as_str().into());
     ui.set_v_exact(kept.exact.clone().unwrap_or_default().into());
@@ -1815,6 +1827,7 @@ fn name_places() {
                 let towns = Library::open(&library_file())
                     .map(|l| towns(&l))
                     .unwrap_or_default();
+                known_changed();
                 with(|s, ui| {
                     s.texts.clear();
                     s.towns = towns;
@@ -2092,10 +2105,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     let opened = s.view_gen;
     let it = s.items[i].clone();
     let path = s.roots.get(&it.account).map(|r| r.join(&it.path));
-    let d = Library::open(&library_file())
-        .ok()
-        .and_then(|l| l.details(it.id).ok().flatten())
-        .unwrap_or_default();
+    let d = quick(|l| l.details(it.id)).flatten().unwrap_or_default();
 
     ui.set_photo(s.images.get(&it.id).cloned().unwrap_or_default());
     let name = std::path::Path::new(&it.path)
@@ -2115,36 +2125,25 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         )
         .into(),
     );
+    // (what has to be asked of the drive comes a moment later: one that sleeps takes seconds)
     ui.set_v_where_kept(
-        match (
-            s.synced.contains(&it.account),
-            path.as_ref().is_some_and(|p| p.exists()),
-        ) {
-            (true, true) => "On OneDrive and this PC",
-            (true, false) => "On OneDrive",
-            (false, true) => "Only on this PC",
-            (false, false) => "Not here just now",
+        if s.synced.contains(&it.account) {
+            "On OneDrive"
+        } else {
+            ""
         }
         .into(),
     );
-    let editable = path
-        .as_ref()
-        .is_some_and(|p| save::editable(p) && p.exists());
     ui.set_v_problem("".into());
     ui.set_v_need(0);
-    ui.set_v_can_edit(!it.video && editable);
+    ui.set_v_can_edit(false);
     ui.set_v_heart(s.hearts.contains(&it.id));
     let id = it.id;
     show_faces_here(s, ui, id);
-    ui.set_v_edited(
-        Library::open(&library_file())
-            .ok()
-            .and_then(|l| l.original(it.id).ok().flatten())
-            .is_some_and(|f| std::path::Path::new(&f).exists()),
-    );
+    ui.set_v_edited(false);
     ui.set_v_exposure(d.exposure_line().into());
     ui.set_v_camera(d.camera_line().into());
-    let mut size = format!("{:.1} MB", d.size as f64 / 1_000_000.0);
+    let mut size = how_big(d.size);
     if let (Some(w), Some(h)) = (d.width, d.height) {
         size = format!("{w} × {h} · {size}");
     }
@@ -2165,18 +2164,8 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_map(Image::default());
     ui.set_v_towns(ModelRc::default());
     s.place = None;
-    ui.set_v_told_in(
-        Library::open(&library_file())
-            .ok()
-            .is_some_and(|l| l.place_in_file(it.id).unwrap_or(false)),
-    );
-    ui.set_v_told(
-        d.latitude.is_some()
-            && Library::open(&library_file())
-                .ok()
-                .and_then(|l| l.told_place(it.id).ok().flatten())
-                .is_some(),
-    );
+    ui.set_v_told_in(quick(|l| l.place_in_file(it.id)).unwrap_or(false));
+    ui.set_v_told(d.latitude.is_some() && quick(|l| l.told_place(it.id)).flatten().is_some());
     ui.set_v_no_place(no_place(it.video, d.make.is_some() || d.model.is_some()).into());
     if let (Some(lat), Some(lon)) = (d.latitude, d.longitude) {
         s.place = Some((lat, lon));
@@ -2213,30 +2202,9 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
 
     show_strip(s, ui);
 
-    // behind the glass: the photo itself, small and blurred
-    let (w, h) = (
-        (ui.get_win_width() / 4.0) as u32,
-        (ui.get_win_height() / 4.0) as u32,
-    );
-    if let Some(small) = s.small.get(&it.id) {
-        let mut back = imageops::fast_blur(
-            &imageops::resize(small, w.max(8), h.max(8), imageops::FilterType::Triangle),
-            10.0,
-        );
-        // (kept dark, so the glass reads as glass over a bright photo too)
-        for p in back.pixels_mut() {
-            for c in &mut p.0[..3] {
-                *c = (f32::from(*c) * 0.45) as u8;
-            }
-        }
-        put_scene(ui, true, back.clone(), 4.0);
-        ui.set_view_backdrop(Image::from_rgba8(
-            SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
-                back.as_raw(),
-                back.width(),
-                back.height(),
-            ),
-        ));
+    if let Some(small) = s.small.get(&it.id).cloned() {
+        let size = (ui.get_win_width(), ui.get_win_height());
+        std::thread::spawn(move || behind(&small, size, opened));
     }
     ui.set_viewing(true);
 
@@ -2244,11 +2212,68 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_full_height(d.height.unwrap_or(0) as f32);
     ui.invoke_zoom_reset();
     crate::player::close(ui);
-    match path {
-        Some(p) if it.video && p.exists() => crate::player::open(ui, p),
-        Some(p) if !it.video => read_photo(p, opened, 2560),
-        _ => {}
+    let Some(path) = path else { return };
+    let (video, synced) = (it.video, s.synced.contains(&it.account));
+    let original = quick(|l| l.original(it.id)).flatten();
+    if !video {
+        read_photo(path.clone(), opened, 2560);
     }
+    std::thread::spawn(move || {
+        let there = path.exists();
+        let edited = original.is_some_and(|f| std::path::Path::new(&f).exists());
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if s.view_gen != opened {
+                    return;
+                }
+                ui.set_v_where_kept(
+                    match (synced, there) {
+                        (true, true) => "On OneDrive and this PC",
+                        (true, false) => "On OneDrive",
+                        (false, true) => "Only on this PC",
+                        (false, false) => "Not here just now",
+                    }
+                    .into(),
+                );
+                // (it may have turned out meanwhile that it can't be read)
+                ui.set_v_can_edit(
+                    !video && there && save::editable(&path) && ui.get_v_problem().is_empty(),
+                );
+                ui.set_v_edited(edited);
+                if video && there {
+                    crate::player::open(ui, path);
+                }
+            });
+        });
+    });
+}
+
+/// Behind the viewer's glass: the photo itself, small and blurred. Not on the window's thread.
+fn behind(small: &RgbaImage, (w, h): (f32, f32), opened: u64) {
+    let side = |v: f32| ((v / 4.0) as u32).max(8);
+    let mut back = imageops::fast_blur(
+        &imageops::resize(small, side(w), side(h), imageops::FilterType::Triangle),
+        10.0,
+    );
+    // (kept dark, so the glass reads as glass over a bright photo too)
+    for p in back.pixels_mut() {
+        for c in &mut p.0[..3] {
+            *c = (f32::from(*c) * 0.45) as u8;
+        }
+    }
+    let picture = pixels(&back);
+    let _ = slint::invoke_from_event_loop(move || {
+        with(|s, ui| {
+            if s.view_gen == opened {
+                put_scene(ui, true, back, 4.0);
+                ui.set_view_backdrop(Image::from_rgba8(picture));
+            }
+        });
+    });
+}
+
+fn pixels(i: &RgbaImage) -> SharedPixelBuffer<Rgba8Pixel> {
+    SharedPixelBuffer::clone_from_slice(i.as_raw(), i.width(), i.height())
 }
 
 /// The opened photo grows out of its place in the timeline, or goes back to it.
@@ -2439,26 +2464,70 @@ fn toggle(s: &mut State, id: i64) {
     }
 }
 
+/// Counts what's changed in the library from the window: a reading that began before is done again.
+static KNOWN: AtomicU64 = AtomicU64::new(0);
+
+fn known_changed() {
+    KNOWN.fetch_add(1, Ordering::AcqRel);
+}
+
 /// Reads the library again (at the start, and when a scan has saved more).
 fn load() {
-    let lib = Library::open(&library_file());
-    let towns = lib.as_ref().map(towns).unwrap_or_default();
-    let (hearts, albums) = lib
-        .as_ref()
-        .map(|l| {
-            (
-                l.hearts().unwrap_or_default(),
-                l.albums().unwrap_or_default(),
-            )
-        })
-        .unwrap_or_default();
-    let people = lib
-        .as_ref()
-        .ok()
-        .and_then(|l| l.people().ok())
-        .unwrap_or_default();
-    let items = lib.and_then(|l| l.timeline()).unwrap_or_default();
+    load_then(|_, _| {});
+}
+
+/// Reads the library on a thread of its own, shows it, and then does what follows from it.
+fn load_then(after: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
+    let known = KNOWN.load(Ordering::Acquire);
+    std::thread::spawn(move || {
+        // (one after the other: what was read last is shown last)
+        static ONE: Mutex<()> = Mutex::new(());
+        let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+        let read = Read::now();
+        let _ = slint::invoke_from_event_loop(move || {
+            if KNOWN.load(Ordering::Acquire) != known {
+                return load_then(after);
+            }
+            loaded(read);
+            with(after);
+            name_places();
+        });
+    });
+}
+
+/// What's read from the library to show it.
+struct Read {
+    towns: HashMap<i64, String>,
+    hearts: HashSet<i64>,
+    albums: Vec<Album>,
+    people: Vec<Person>,
+    items: Vec<Item>,
+}
+
+impl Read {
+    fn now() -> Self {
+        let lib = Library::open(&library_file()).ok();
+        let lib = lib.as_ref();
+        Read {
+            towns: lib.map(towns).unwrap_or_default(),
+            hearts: lib.and_then(|l| l.hearts().ok()).unwrap_or_default(),
+            albums: lib.and_then(|l| l.albums().ok()).unwrap_or_default(),
+            people: lib.and_then(|l| l.people().ok()).unwrap_or_default(),
+            items: lib.and_then(|l| l.timeline().ok()).unwrap_or_default(),
+        }
+    }
+}
+
+fn loaded(read: Read) {
+    let Read {
+        towns,
+        hearts,
+        albums,
+        people,
+        items,
+    } = read;
     with(|s, ui| {
+        s.loaded = true;
         s.hearts = hearts;
         s.albums = albums;
         if s.album
@@ -2509,7 +2578,6 @@ fn load() {
         find_people(s);
         open_asked(s, ui);
     });
-    name_places();
 }
 
 /// Shows the photo or folder Photos was started with, once the library has it.
@@ -2585,21 +2653,11 @@ fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     show(s, ui);
 }
 
-/// What each item can be found by.
-fn search_texts(s: &State) -> HashMap<i64, String> {
-    let lib = Library::open(&library_file()).ok();
-    let cameras = lib
-        .as_ref()
-        .and_then(|l| l.cameras().ok())
-        .unwrap_or_default();
-    let taken = lib
-        .as_ref()
-        .and_then(|l| l.coordinates().ok())
-        .unwrap_or_default();
-    let spots = lib
-        .as_ref()
-        .and_then(|l| l.spots().ok())
-        .unwrap_or_default();
+/// Works out what each item can be found by, on a thread of its own; the search goes on when it's
+/// there. (A big library takes a moment, once.)
+fn find_texts(s: &State) {
+    static ASKED: AtomicU64 = AtomicU64::new(0);
+    let ask = ASKED.fetch_add(1, Ordering::AcqRel) + 1;
     let mut names: HashMap<i64, String> = HashMap::new();
     for p in s.people.iter().filter(|p| !p.name.is_empty()) {
         for i in &p.items {
@@ -2608,8 +2666,33 @@ fn search_texts(s: &State) -> HashMap<i64, String> {
             n.push_str(&p.name);
         }
     }
-    s.all
-        .iter()
+    let (all, accounts) = (s.all.clone(), s.names.clone());
+    std::thread::spawn(move || {
+        let texts = search_texts(&all, &names, &accounts);
+        let _ = slint::invoke_from_event_loop(move || {
+            if ASKED.load(Ordering::Acquire) != ask {
+                return;
+            }
+            with(|s, ui| {
+                s.texts = texts;
+                apply_filter(s);
+                show(s, ui);
+            });
+        });
+    });
+}
+
+fn search_texts(
+    all: &[Item],
+    names: &HashMap<i64, String>,
+    accounts: &HashMap<String, String>,
+) -> HashMap<i64, String> {
+    let lib = Library::open(&library_file()).ok();
+    let lib = lib.as_ref();
+    let cameras = lib.and_then(|l| l.cameras().ok()).unwrap_or_default();
+    let taken = lib.and_then(|l| l.coordinates().ok()).unwrap_or_default();
+    let spots = lib.and_then(|l| l.spots().ok()).unwrap_or_default();
+    all.iter()
         .map(|i| {
             let places = taken
                 .get(&i.id)
@@ -2619,7 +2702,7 @@ fn search_texts(s: &State) -> HashMap<i64, String> {
                 + names.get(&i.id).map_or("", String::as_str);
             let text = crate::search::text(
                 &i.path,
-                s.names.get(&i.account).map_or("", String::as_str),
+                accounts.get(&i.account).map_or("", String::as_str),
                 cameras.get(&i.id).map_or("", String::as_str),
                 &places,
                 &local_time(i.when),
@@ -2739,15 +2822,16 @@ fn apply_filter(s: &mut State) {
     });
     let words = crate::search::words(&s.query);
     if !words.is_empty() {
-        if s.texts.is_empty() {
-            s.texts = search_texts(s);
+        if s.texts.is_empty() && !s.all.is_empty() {
+            find_texts(s);
+        } else {
+            let texts = &s.texts;
+            s.items.retain(|i| {
+                texts
+                    .get(&i.id)
+                    .is_some_and(|t| crate::search::matches(t, &words))
+            });
         }
-        let texts = &s.texts;
-        s.items.retain(|i| {
-            texts
-                .get(&i.id)
-                .is_some_and(|t| crate::search::matches(t, &words))
-        });
     }
     s.viewing = viewed.and_then(|id| s.items.iter().position(|i| i.id == id));
     if !s.selected.is_empty() {
@@ -3142,14 +3226,11 @@ fn scan_in_background(mut sources: Vec<Source>) {
         let _ = slint::invoke_from_event_loop(|| {
             // (a newer one may have started meanwhile: that one says when it's done)
             let running = SCAN.lock().is_ok_and(|s| s.0);
-            with(|s, _| {
-                s.scanning = running;
+            with(|s, _| s.scanning = running);
+            load_then(move |s, ui| {
                 if !running {
                     say_needs(s);
                 }
-            });
-            load();
-            with(|s, ui| {
                 // (everything was looked at, and it isn't there)
                 if !running && let Some(p) = s.to_open.take() {
                     let name = p.file_name().unwrap_or(p.as_os_str()).to_string_lossy();
@@ -3161,8 +3242,6 @@ fn scan_in_background(mut sources: Vec<Source>) {
                     );
                     ui.set_note_undo(false);
                 }
-            });
-            with(|s, ui| {
                 if ui.get_options() {
                     show_options(s, ui);
                 }
@@ -3505,6 +3584,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                     s.done.push(Change::Places(changed));
                     ui.set_note_undo(true);
                 }
+                known_changed();
                 s.towns = towns;
                 s.texts.clear();
                 s.selected.clear();
@@ -3910,6 +3990,15 @@ fn changed_inside(s: &mut State, t: &Target) {
     }
 }
 
+/// "340 KB", "2.4 MB", "1.3 GB".
+fn how_big(bytes: u64) -> String {
+    match bytes as f64 {
+        b if b < 950_000.0 => format!("{:.0} KB", (b / 1e3).ceil()),
+        b if b < 950_000_000.0 => format!("{:.1} MB", b / 1e6),
+        b => format!("{:.1} GB", b / 1e9),
+    }
+}
+
 /// 75.4 -> "1:15".
 fn clock(seconds: f64) -> String {
     let s = seconds.round() as u64;
@@ -4040,6 +4129,7 @@ fn grouped(n: usize) -> String {
 
 /// The groups changed: shows them as they are now.
 fn people_again(s: &mut State, ui: &PhotosWindow) {
+    known_changed();
     if let Ok(p) = Library::open(&library_file()).and_then(|l| l.people()) {
         s.people = p;
     }
@@ -4213,6 +4303,7 @@ fn mark_people(
 
 /// Turns People off and forgets everything about faces.
 fn people_off(s: &mut State, ui: &PhotosWindow) {
+    known_changed();
     ui.invoke_end_ask();
     s.people_on = false;
     s.people.clear();
@@ -4272,6 +4363,7 @@ fn mark(
 }
 
 fn marks_changed(s: &mut State, ui: &PhotosWindow) {
+    known_changed();
     if let Ok(l) = Library::open(&library_file()) {
         s.hearts = l.hearts().unwrap_or_default();
         s.albums = l.albums().unwrap_or_default();
@@ -4456,8 +4548,7 @@ fn change(
             // (gone back to the photos, or on to another one, while it was being done: that stays)
             let still =
                 with(|s, _| from_viewer.is_some() && s.viewing == from_viewer) == Some(true);
-            load();
-            with(|s, ui| {
+            load_then(move |s, ui| {
                 // (an edited copy: it's the one to look at now)
                 if let Some(t) = &made
                     && still
@@ -4534,13 +4625,10 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                     changed_inside(s, t);
                 }
             });
-            load();
-            with(|s, _| {
+            load_then(move |s, ui| {
                 if s.view == 4 {
                     look_in_bin(s);
                 }
-            });
-            with(|s, ui| {
                 if (edited.is_some() || placed)
                     && let Some(i) = s.viewing
                 {
@@ -4832,6 +4920,9 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             "Where are your photos?",
             "Add the folder they're in. They stay where they are, and nothing leaves this computer.",
         )
+    } else if !s.loaded {
+        // (it's there in a moment: no words that come and go)
+        ("", "")
     } else if s.items.is_empty() && s.scanning {
         (
             "Looking for your photos…",
@@ -4884,7 +4975,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         .collect();
     let bytes: u64 = picked.iter().map(|i| i.size).sum();
     let hdr = picked.iter().filter(|i| i.hdr.is_some()).count();
-    let mut info = format!("{:.1} MB", bytes as f64 / 1_000_000.0);
+    let mut info = how_big(bytes);
     if hdr > 0 {
         info.push_str(&format!(" · {hdr} HDR"));
     }
@@ -5216,23 +5307,43 @@ fn smooth(small: &RgbaImage) -> RgbaImage {
     out
 }
 
-/// The photos on screen and a screen either side, `scale` times smaller, on `base`.
-fn strip(s: &State, ui: &PhotosWindow, scale: f32, base: [u8; 4]) -> RgbaImage {
-    let (w, h) = (ui.get_win_width(), ui.get_win_height());
-    let (gx, gy) = (ui.get_grid_x(), ui.get_grid_top());
-    let top = s.scroll - h;
-    let size = |v: f32| ((v / scale).ceil() as u32).max(8);
-    let mut scene = RgbaImage::from_pixel(size(w), size(3.0 * h), image::Rgba(base));
-    for t in &s.layout.tiles[layout::visible(&s.layout, top - gy, top + 3.0 * h)] {
-        let Some(small) = s.small.get(&s.items[t.index].id) else {
-            continue;
-        };
-        let side = |v: f32| ((v / scale).round() as u32).max(1);
-        let piece = imageops::resize(small, side(t.w), side(t.h), imageops::FilterType::Triangle);
-        let (x, y) = ((gx + t.x) / scale, (gy + t.y - top) / scale);
-        imageops::overlay(&mut scene, &piece, x.round() as i64, y.round() as i64);
+/// The photos on screen and a screen either side, small: what the scene behind is drawn from.
+struct Strip {
+    size: (f32, f32),
+    top: f32,
+    pieces: Vec<(Arc<RgbaImage>, f32, f32, f32, f32)>,
+}
+
+impl Strip {
+    fn of(s: &State, ui: &PhotosWindow) -> Self {
+        let size = (ui.get_win_width(), ui.get_win_height());
+        let (gx, gy) = (ui.get_grid_x(), ui.get_grid_top());
+        let top = s.scroll - size.1;
+        let seen = layout::visible(&s.layout, top - gy, top + 3.0 * size.1);
+        let pieces = s.layout.tiles[seen]
+            .iter()
+            .filter_map(|t| {
+                let small = s.small.get(&s.items[t.index].id)?.clone();
+                Some((small, gx + t.x, gy + t.y - top, t.w, t.h))
+            })
+            .collect();
+        Strip { size, top, pieces }
     }
-    scene
+
+    /// `scale` times smaller, on `base`.
+    fn draw(&self, scale: f32, base: [u8; 4]) -> RgbaImage {
+        let size = |v: f32| ((v / scale).ceil() as u32).max(8);
+        let (w, h) = (size(self.size.0), size(3.0 * self.size.1));
+        let mut scene = RgbaImage::from_pixel(w, h, image::Rgba(base));
+        for (small, x, y, w, h) in &self.pieces {
+            let side = |v: f32| ((v / scale).round() as u32).max(1);
+            let piece =
+                imageops::resize(&**small, side(*w), side(*h), imageops::FilterType::Triangle);
+            let at = |v: f32| (v / scale).round() as i64;
+            imageops::overlay(&mut scene, &piece, at(*x), at(*y));
+        }
+        scene
+    }
 }
 
 /// The page on screen (from under the heading to the window's foot), blurred and see-through between
@@ -5300,7 +5411,8 @@ fn cover(p: &RgbaImage, w: u32, h: u32) -> RgbaImage {
 
 /// The scene behind the panels and the glow. It's a strip three screens tall that moves with the
 /// photos, so scrolling needs no drawing; a new one is drawn before its end comes near, and when
-/// pictures have arrived (not too often: their light fades in).
+/// pictures have arrived (not too often: their light fades in). Drawn on a thread of its own, one at
+/// a time.
 fn backdrop(s: &mut State, ui: &PhotosWindow) {
     let h = ui.get_win_height();
     let ground = ui.get_ground();
@@ -5319,44 +5431,58 @@ fn backdrop(s: &mut State, ui: &PhotosWindow) {
             return;
         }
     }
+    if DRAWING.swap(true, Ordering::AcqRel) {
+        return;
+    }
     LAST.with(|l| *l.borrow_mut() = Some(now));
     // (far from the last one, or something else altogether: nothing to fade from)
     let near = same.is_some_and(|l| (now.scroll - l.scroll).abs() < h * 1.5);
-    let picture = |i: &RgbaImage| {
-        Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
-            i.as_raw(),
-            i.width(),
-            i.height(),
-        ))
-    };
-    let top = s.scroll - h;
-    if ground == 0 {
-        // (clear where there's no photo, so what the desktop blurs shows there too; a light
+    let from = Strip::of(s, ui);
+    std::thread::spawn(move || {
+        const DARK: [u8; 4] = [11, 12, 14, 255];
+        // (glass: clear where there's no photo, so what the desktop blurs shows there too; a light
         // frost, as the lens at the edge needs something left to bend)
-        let scene = imageops::fast_blur(&strip(s, ui, 4.0, [0; 4]), 2.2);
-        ui.set_strip_top(top);
-        put_scene(ui, false, scene, 4.0);
-        return;
-    }
-    if ground == 1 {
-        let glow = imageops::fast_blur(&strip(s, ui, 16.0, [11, 12, 14, 255]), 4.4);
-        let glow = smooth(&glow);
-        // two layers, taking turns: the new light fades in over the old
-        let front = !ui.get_glow_front();
-        if front || !near {
-            ui.set_glow_b(picture(&glow));
-            ui.set_glow_b_top(top);
-        }
-        if !front || !near {
-            ui.set_glow_a(picture(&glow));
-            ui.set_glow_a_top(top);
-        }
-        ui.set_glow_front(front);
-    }
-    let scene = imageops::fast_blur(&strip(s, ui, 8.0, [11, 12, 14, 255]), 3.5);
-    ui.set_strip_top(top);
-    ui.set_backdrop(picture(&scene));
+        let (scene, glow) = match ground {
+            0 => (imageops::fast_blur(&from.draw(4.0, [0; 4]), 2.2), None),
+            _ => (
+                imageops::fast_blur(&from.draw(8.0, DARK), 3.5),
+                (ground == 1)
+                    .then(|| pixels(&smooth(&imageops::fast_blur(&from.draw(16.0, DARK), 4.4)))),
+            ),
+        };
+        let flat = pixels(&scene);
+        let top = from.top;
+        let _ = slint::invoke_from_event_loop(move || {
+            DRAWING.store(false, Ordering::Release);
+            with(|_, ui| {
+                // (switched meanwhile: another one is on its way)
+                if ui.get_ground() != ground {
+                    return;
+                }
+                ui.set_strip_top(top);
+                if ground == 0 {
+                    return put_scene(ui, false, scene, 4.0);
+                }
+                ui.set_backdrop(Image::from_rgba8(flat));
+                let Some(glow) = glow else { return };
+                // two layers, taking turns: the new light fades in over the old
+                let front = !ui.get_glow_front();
+                if front || !near {
+                    ui.set_glow_b(Image::from_rgba8(glow.clone()));
+                    ui.set_glow_b_top(top);
+                }
+                if !front || !near {
+                    ui.set_glow_a(Image::from_rgba8(glow));
+                    ui.set_glow_a_top(top);
+                }
+                ui.set_glow_front(front);
+            });
+        });
+    });
 }
+
+/// A scene is being drawn.
+static DRAWING: AtomicBool = AtomicBool::new(false);
 
 fn start_workers(queue: &Queue) {
     let n = std::thread::available_parallelism()
@@ -5395,7 +5521,7 @@ fn start_workers(queue: &Queue) {
                 let _ = slint::invoke_from_event_loop(move || {
                     with(|s, ui| {
                         s.images.insert(id, Image::from_rgba8(buf));
-                        s.small.insert(id, small);
+                        s.small.insert(id, Arc::new(small));
                         refresh_soon(s, ui);
                     });
                 });

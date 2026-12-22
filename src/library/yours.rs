@@ -317,13 +317,12 @@ impl Library {
 
     /// Whether the place you told is in the photo itself.
     pub fn place_in_file(&self, item: i64) -> rusqlite::Result<bool> {
-        let Some(file) = self.yours_id(item)? else {
-            return Ok(false);
-        };
+        // (only looks: a photo that's opened leaves nothing behind)
         self.db
             .query_row(
-                "SELECT in_file FROM yours.taken_at WHERE file = ?1",
-                [file],
+                "SELECT t.in_file FROM yours.taken_at t JOIN yours.files f ON f.id = t.file
+                 JOIN main.items i ON i.account = f.account AND i.path = f.path WHERE i.id = ?1",
+                [item],
                 |r| r.get(0),
             )
             .optional()
@@ -455,6 +454,20 @@ mod tests {
         lib.put("a", path, false, size, 7, None, &Metadata::default(), 1)
             .unwrap();
         lib.id_of("a", path).unwrap().unwrap()
+    }
+
+    #[test]
+    fn looking_at_a_photo_writes_nothing() {
+        let lib = Library::in_memory().unwrap();
+        let m = crate::engine::metadata::Metadata::default();
+        lib.put("a", "1.jpg", false, 1, 1, None, &m, 1).unwrap();
+        let id = lib.timeline().unwrap()[0].id;
+        assert!(!lib.place_in_file(id).unwrap());
+        assert!(lib.told_place(id).unwrap().is_none() && lib.original(id).unwrap().is_none());
+        let n: i64 = (lib.db)
+            .query_row("SELECT COUNT(*) FROM yours.files", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(n, 0);
     }
 
     #[test]
