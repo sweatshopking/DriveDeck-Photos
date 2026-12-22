@@ -8,4 +8,5 @@ pub mod engine;
 pub mod layout;
 pub mod library;
 pub mod map;
+pub mod settings;
 pub mod storage;

@@ -29,8 +29,30 @@ const SMALL: u32 = 64;
 /// How far past the screen tiles are kept made (one screen above and below).
 const AHEAD: f32 = 1000.0;
 
+/// One folder in the Folders view.
+struct FolderEntry {
+    account: String,
+    /// Its path inside the account, ending in `/` ("" = the account's top).
+    prefix: String,
+    name: String,
+    photos: u64,
+    videos: u64,
+    /// Its newest pictures, for the stack.
+    samples: Vec<i64>,
+    /// The photos directly in the folder being browsed (not in a subfolder).
+    here: bool,
+}
+
 struct State {
+    /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
+    all: Vec<Item>,
     items: Vec<Item>,
+    view: i32,
+    filter: Option<(String, String)>,
+    /// The folder being browsed: (account, prefix); account None = the list of accounts.
+    browse: (Option<String>, String),
+    folders: Vec<FolderEntry>,
+    names: HashMap<String, String>,
     roots: HashMap<String, PathBuf>,
     layout: Layout,
     width: f32,
@@ -47,6 +69,8 @@ struct State {
     /// The item open in the viewer (an index into items), and a number that changes with each
     /// opening, so a slow decode of the previous photo never lands on the next.
     viewing: Option<usize>,
+    /// The library's glass background is on (kept in the settings file).
+    glass: bool,
     view_gen: u64,
 }
 
@@ -122,7 +146,16 @@ pub fn run() -> Result<(), slint::PlatformError> {
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
     STATE.with(|s| {
         *s.borrow_mut() = Some(State {
+            all: Vec::new(),
             items: Vec::new(),
+            view: 0,
+            filter: None,
+            browse: (None, String::new()),
+            folders: Vec::new(),
+            names: accounts
+                .iter()
+                .map(|a| (a.id().to_string(), a.name().to_string()))
+                .collect(),
             roots,
             layout: Layout::default(),
             width: 0.0,
@@ -136,6 +169,10 @@ pub fn run() -> Result<(), slint::PlatformError> {
             scanning: !accounts.is_empty(),
             accounts: accounts.len(),
             viewing: None,
+            // (checks: DDP_GLASS=1 or 0 overrides the setting without touching it)
+            glass: std::env::var("DDP_GLASS")
+                .map(|v| v == "1")
+                .unwrap_or_else(|_| crate::settings::load().glass_library),
             view_gen: 0,
         })
     });
@@ -196,6 +233,91 @@ pub fn run() -> Result<(), slint::PlatformError> {
         });
     });
 
+    ui.on_tab_clicked(|v| {
+        with(|s, ui| {
+            s.view = v;
+            if v == 2 {
+                folders(s, ui);
+            }
+            show(s, ui);
+        });
+    });
+    ui.on_folder_clicked(|i| {
+        with(|s, ui| {
+            let Some(f) = s.folders.get(i as usize) else {
+                return;
+            };
+            if f.here {
+                // the photos directly here: as a timeline
+                s.filter = Some((f.account.clone(), f.prefix.clone()));
+                s.view = 0;
+                apply_filter(s);
+                ui.set_scroll_y(0.0);
+                s.scroll = 0.0;
+            } else {
+                s.browse = (Some(f.account.clone()), f.prefix.clone());
+                folders(s, ui);
+            }
+            show(s, ui);
+        });
+    });
+    ui.on_crumb_clicked(|i| {
+        with(|s, ui| {
+            let multi = s.names.len() > 1;
+            let depth = i as usize; // 0 = ONEDRIVE, then (an account), then folders
+            let multi = multi
+                && s.all
+                    .iter()
+                    .map(|i| &i.account)
+                    .collect::<std::collections::HashSet<_>>()
+                    .len()
+                    > 1;
+            if depth == 0 && multi {
+                s.browse = (None, String::new());
+            } else {
+                let skip = if multi { 2 } else { 1 };
+                let parts: Vec<&str> = s.browse.1.split('/').filter(|p| !p.is_empty()).collect();
+                let keep = depth.saturating_sub(skip - 1).min(parts.len());
+                let prefix: String = parts[..keep].iter().map(|p| format!("{p}/")).collect();
+                s.browse.1 = prefix;
+            }
+            folders(s, ui);
+            show(s, ui);
+        });
+    });
+    ui.on_folder_timeline(|| {
+        with(|s, ui| {
+            if let (Some(acc), prefix) = s.browse.clone() {
+                s.filter = Some((acc, prefix));
+                s.view = 0;
+                apply_filter(s);
+                ui.set_scroll_y(0.0);
+                s.scroll = 0.0;
+                show(s, ui);
+            }
+        });
+    });
+    ui.on_clear_filter(|| {
+        with(|s, ui| {
+            s.filter = None;
+            apply_filter(s);
+            ui.set_scroll_y(0.0);
+            s.scroll = 0.0;
+            show(s, ui);
+        });
+    });
+    with(|s, ui| ui.set_glass_library(s.glass));
+    ui.on_toggle_glass(|| {
+        with(|s, ui| {
+            s.glass = !s.glass;
+            ui.set_glass_library(s.glass);
+            let mut st = crate::settings::load();
+            st.glass_library = s.glass;
+            crate::settings::save(&st);
+            // (redraw the backdrop now, with or without the glass light)
+            backdrop_now(s, ui);
+        });
+    });
     ui.on_back(|| {
         with(|s, ui| {
             s.viewing = None;
@@ -257,6 +379,29 @@ pub fn run() -> Result<(), slint::PlatformError> {
                     let _ = img.save(&out);
                 }
                 let _ = slint::quit_event_loop();
+            },
+        );
+    }
+    // (checks: DDP_SHOT_TAB=2 shows Folders; DDP_SHOT_FOLDER=n then opens its n-th folder)
+    let tab_timer = slint::Timer::default();
+    if let Some(v) = std::env::var("DDP_SHOT_TAB")
+        .ok()
+        .and_then(|n| n.parse::<i32>().ok())
+    {
+        let w = ui.as_weak();
+        tab_timer.start(
+            slint::TimerMode::SingleShot,
+            std::time::Duration::from_secs(3),
+            move || {
+                if let Some(ui) = w.upgrade() {
+                    ui.invoke_tab_clicked(v);
+                    if let Some(n) = std::env::var("DDP_SHOT_FOLDER")
+                        .ok()
+                        .and_then(|n| n.parse::<i32>().ok())
+                    {
+                        ui.invoke_folder_clicked(n);
+                    }
+                }
             },
         );
     }
@@ -482,7 +627,25 @@ fn load() {
         .and_then(|l| l.timeline(usize::MAX >> 1, 0))
         .unwrap_or_default();
     with(|s, ui| {
-        s.items = items;
+        s.all = items;
+        apply_filter(s);
+        folders(s, ui);
+        show(s, ui);
+    });
+}
+
+/// The timeline's items: everything, or one folder's (and its subfolders').
+fn apply_filter(s: &mut State) {
+    s.items = match &s.filter {
+        None => s.all.clone(),
+        Some((acc, prefix)) => s
+            .all
+            .iter()
+            .filter(|i| &i.account == acc && i.path.starts_with(prefix.as_str()))
+            .cloned()
+            .collect(),
+    };
+    {
         let mut months: Vec<(i32, u64, u64, usize)> = Vec::new();
         for (i, it) in s.items.iter().enumerate() {
             let k = month_key(it.when);
@@ -499,8 +662,179 @@ fn load() {
         }
         s.months = months;
         relayout(s);
-        show(s, ui);
-    });
+    }
+}
+
+/// The Folders view: the subfolders of the one being browsed, each with its count and newest
+/// pictures; first, the photos directly in it, if any.
+fn folders(s: &mut State, ui: &PhotosWindow) {
+    let (acc, prefix) = s.browse.clone();
+    let mut out: Vec<FolderEntry> = Vec::new();
+    match &acc {
+        None => {
+            for (id, name) in &s.names {
+                let mut e = FolderEntry {
+                    account: id.clone(),
+                    prefix: String::new(),
+                    name: name.clone(),
+                    photos: 0,
+                    videos: 0,
+                    samples: Vec::new(),
+                    here: false,
+                };
+                for it in s.all.iter().filter(|i| &i.account == id) {
+                    if it.video {
+                        e.videos += 1
+                    } else {
+                        e.photos += 1
+                    }
+                    if e.samples.len() < 3 && !it.video {
+                        e.samples.push(it.id);
+                    }
+                }
+                if e.photos + e.videos > 0 {
+                    out.push(e);
+                }
+            }
+            out.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+        }
+        Some(acc) => {
+            let mut here = FolderEntry {
+                account: acc.clone(),
+                prefix: prefix.clone(),
+                name: String::new(),
+                photos: 0,
+                videos: 0,
+                samples: Vec::new(),
+                here: true,
+            };
+            let mut index: HashMap<String, usize> = HashMap::new();
+            for it in s
+                .all
+                .iter()
+                .filter(|i| &i.account == acc && i.path.starts_with(prefix.as_str()))
+            {
+                let rest = &it.path[prefix.len()..];
+                let e = match rest.split_once('/') {
+                    None => &mut here,
+                    Some((child, _)) => {
+                        let k = *index.entry(child.to_string()).or_insert_with(|| {
+                            out.push(FolderEntry {
+                                account: acc.clone(),
+                                prefix: format!("{prefix}{child}/"),
+                                name: child.to_string(),
+                                photos: 0,
+                                videos: 0,
+                                samples: Vec::new(),
+                                here: false,
+                            });
+                            out.len() - 1
+                        });
+                        &mut out[k]
+                    }
+                };
+                if it.video {
+                    e.videos += 1
+                } else {
+                    e.photos += 1
+                }
+                if e.samples.len() < 3 && !it.video {
+                    e.samples.push(it.id);
+                }
+            }
+            if here.photos + here.videos > 0 {
+                out.insert(0, here);
+            }
+            let skip = usize::from(out.first().is_some_and(|f| f.here));
+            out[skip..].sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+        }
+    }
+    // (only one account has photos: no point showing a list of one)
+    if acc.is_none() && out.len() == 1 {
+        s.browse = (Some(out[0].account.clone()), String::new());
+        return folders(s, ui);
+    }
+    s.folders = out;
+    let mut crumbs = vec!["ONEDRIVE".to_string()];
+    if let Some(a) = &acc
+        && s.all.iter().any(|i| &i.account != a)
+    {
+        crumbs.push(s.names.get(a).cloned().unwrap_or_default().to_uppercase());
+    }
+    crumbs.extend(
+        prefix
+            .split('/')
+            .filter(|p| !p.is_empty())
+            .map(str::to_uppercase),
+    );
+    ui.set_crumbs(ModelRc::new(VecModel::from(
+        crumbs
+            .into_iter()
+            .map(Into::into)
+            .collect::<Vec<slint::SharedString>>(),
+    )));
+    let (p, v): (u64, u64) = s
+        .folders
+        .iter()
+        .fold((0, 0), |a, f| (a.0 + f.photos, a.1 + f.videos));
+    let n = s.folders.iter().filter(|f| !f.here).count();
+    ui.set_folder_info(
+        format!(
+            "{} · {}",
+            if n == 1 {
+                "1 FOLDER".into()
+            } else {
+                format!("{n} FOLDERS")
+            },
+            counted(p, v)
+        )
+        .into(),
+    );
+}
+
+/// The folder stacks' pictures, from the thumbnails made so far (and asks for the missing ones).
+fn show_folders(s: &mut State, ui: &PhotosWindow) {
+    let mut wanted = Vec::new();
+    let list: Vec<Folder> = s
+        .folders
+        .iter()
+        .map(|f| {
+            let mut img = |k: usize| {
+                let Some(&id) = f.samples.get(k) else {
+                    return Image::default();
+                };
+                if let Some(i) = s.images.get(&id) {
+                    return i.clone();
+                }
+                if !s.asked.contains(&id)
+                    && let Some(it) = s.all.iter().find(|i| i.id == id)
+                    && let Some(root) = s.roots.get(&it.account)
+                {
+                    wanted.push((id, root.join(&it.path)));
+                }
+                Image::default()
+            };
+            Folder {
+                name: f.name.clone().into(),
+                count: counted(f.photos, f.videos).into(),
+                a: img(0),
+                b: img(1),
+                c: img(2),
+                n: f.samples.len() as i32,
+                here: f.here,
+            }
+        })
+        .collect();
+    ui.set_folders(ModelRc::new(VecModel::from(list)));
+    if !wanted.is_empty() {
+        let (q, cv) = &*s.queue;
+        let mut q = q.lock().unwrap();
+        for w in wanted.into_iter().rev() {
+            s.asked.insert(w.0);
+            q.push(w);
+        }
+        cv.notify_all();
+    }
 }
 
 fn scan_in_background(accounts: Vec<crate::storage::onedrive::OneDrive>) {
@@ -527,6 +861,23 @@ fn relayout(s: &mut State) {
 
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
 fn show(s: &mut State, ui: &PhotosWindow) {
+    ui.set_view(s.view);
+    if s.view == 2 {
+        show_folders(s, ui);
+    }
+    ui.set_filter_name(
+        s.filter
+            .as_ref()
+            .map(|(_, p)| {
+                p.trim_end_matches('/')
+                    .rsplit('/')
+                    .next()
+                    .unwrap_or_default()
+                    .to_uppercase()
+            })
+            .unwrap_or_default()
+            .into(),
+    );
     let view_h = ui.get_win_height() - ui.get_grid_top();
     let range = layout::visible(&s.layout, s.scroll - AHEAD, s.scroll + view_h + AHEAD);
     let mut tiles = Vec::with_capacity(range.len());
@@ -725,9 +1076,16 @@ fn ribbon(s: &State, ui: &PhotosWindow, here: usize) {
     ui.set_bars(ModelRc::new(VecModel::from(bars)));
 }
 
+thread_local!(static LAST: RefCell<(f32, usize, f32)> = const { RefCell::new((f32::NAN, 0, 0.0)) });
+
+/// Draws the backdrop even when nothing moved (the background was switched).
+fn backdrop_now(s: &mut State, ui: &PhotosWindow) {
+    LAST.with(|l| l.borrow_mut().0 = f32::NAN);
+    backdrop(s, ui);
+}
+
 /// The scene behind the glass: the tiles on screen drawn at a quarter size, blurred hard.
 fn backdrop(s: &mut State, ui: &PhotosWindow) {
-    thread_local!(static LAST: RefCell<(f32, usize, f32)> = const { RefCell::new((f32::NAN, 0, 0.0)) });
     let (w, h) = (ui.get_win_width(), ui.get_win_height());
     let key = (s.scroll, s.small.len(), w + h * 7.0);
     if LAST.with(|l| *l.borrow() == key) {
@@ -752,6 +1110,18 @@ fn backdrop(s: &mut State, ui: &PhotosWindow) {
         imageops::overlay(&mut scene, &piece, x, y);
     }
     let blurred = imageops::fast_blur(&scene, 7.0);
+    if s.glass {
+        // the glass background: the same light, spread wider and kept dim behind the photos
+        let mut amb = imageops::fast_blur(&blurred, 16.0);
+        for p in amb.pixels_mut() {
+            for c in &mut p.0[..3] {
+                *c = (f32::from(*c) * 0.6) as u8;
+            }
+        }
+        ui.set_ambient(Image::from_rgba8(
+            SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(amb.as_raw(), sw, sh),
+        ));
+    }
     ui.set_backdrop(Image::from_rgba8(
         SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(blurred.as_raw(), sw, sh),
     ));
