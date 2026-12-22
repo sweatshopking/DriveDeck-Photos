@@ -29,6 +29,12 @@ pub enum Change {
     /// A photo's content was changed: the file with what it was, and the file with the original of
     /// that, if it wasn't the original itself.
     Edited(Target, PathBuf, Option<String>),
+    /// Photos became favourites, or no longer are.
+    Hearts(Vec<i64>, bool),
+    /// Photos were put in an album, or taken out of it.
+    Album(i64, Vec<i64>, bool),
+    /// An album was deleted (its photos never are).
+    AlbumGone(i64),
 }
 
 impl Change {
@@ -36,7 +42,8 @@ impl Change {
         match self {
             Change::Deleted(v) => v.len(),
             Change::Moved(v) => v.len(),
-            Change::Made(_) | Change::Edited(..) => 1,
+            Change::Hearts(v, _) | Change::Album(_, v, _) => v.len(),
+            Change::Made(_) | Change::Edited(..) | Change::AlbumGone(_) => 1,
         }
     }
 
@@ -263,6 +270,27 @@ pub fn undo(
             }
             Change::Moved(left)
         }
+        Change::Hearts(ids, on) => match lib.set_hearts(&ids, !on) {
+            Ok(_) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::Hearts(ids, on)
+            }
+        },
+        Change::Album(album, ids, in_it) => match lib.set_in_album(album, &ids, !in_it) {
+            Ok(_) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::Album(album, ids, in_it)
+            }
+        },
+        Change::AlbumGone(album) => match lib.set_album_gone(album, false) {
+            Ok(()) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::AlbumGone(album)
+            }
+        },
         Change::Made(t) => match files::trash(&t.root.join(&t.path), &t.root, trash) {
             Ok(_) => {
                 let _ = lib.forget(&t.account, &t.path);

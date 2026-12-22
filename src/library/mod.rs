@@ -6,6 +6,7 @@
 //! it loses nothing, the next scan builds it again.
 
 pub mod scan;
+pub mod yours;
 
 use std::path::Path;
 
@@ -98,12 +99,6 @@ CREATE INDEX items_place ON items (latitude, longitude) WHERE latitude IS NOT NU
 ", "
 -- the time on the clock where it was taken, whatever the zone: 9 in the morning stays 9 in the morning
 UPDATE items SET taken = CAST(strftime('%s', substr(taken_text, 1, 19)) AS INTEGER) WHERE taken_text IS NOT NULL;
-", "
--- photos edited in their place: the file with the original, in Photos' own folder
-CREATE TABLE originals (
-    id INTEGER PRIMARY KEY,
-    file TEXT NOT NULL
-);
 "];
 
 /// What a spot is called, as kept.
@@ -245,7 +240,7 @@ impl Library {
         if let Some(dir) = file.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        Self::setup(Connection::open(file)?)
+        Self::setup(Connection::open(file)?)?.with_yours(&yours::beside(file).to_string_lossy())
     }
 
     /// For the start: a library that's damaged, or made by a newer version, is put aside and a new
@@ -274,7 +269,7 @@ impl Library {
     }
 
     pub fn in_memory() -> rusqlite::Result<Self> {
-        Self::setup(Connection::open_in_memory()?)
+        Self::setup(Connection::open_in_memory()?)?.with_yours("")
     }
 
     fn setup(db: Connection) -> rusqlite::Result<Self> {
@@ -366,36 +361,13 @@ impl Library {
             .optional()
     }
 
-    /// The file with the original of a photo that was edited in its place.
-    pub fn original(&self, id: i64) -> rusqlite::Result<Option<String>> {
-        self.db
-            .query_row("SELECT file FROM originals WHERE id = ?1", [id], |r| {
-                r.get(0)
-            })
-            .optional()
-    }
-
-    /// Notes it, or with None that the photo is the original again.
-    pub fn set_original(&self, id: i64, file: Option<&str>) -> rusqlite::Result<()> {
-        match file {
-            Some(f) => self.db.execute(
-                "INSERT OR REPLACE INTO originals (id, file) VALUES (?1, ?2)",
-                params![id, f],
-            )?,
-            None => self
-                .db
-                .execute("DELETE FROM originals WHERE id = ?1", [id])?,
-        };
-        Ok(())
-    }
-
     /// A file has another path now: what's known of it stays.
     pub fn moved(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
         self.db.execute(
             "UPDATE OR REPLACE items SET path = ?3 WHERE account = ?1 AND path = ?2",
             params![account, from, to],
         )?;
-        Ok(())
+        self.yours_moved(account, from, to)
     }
 
     /// Forgets an account's files that weren't seen in its latest full listing. `skipped`: folders
@@ -754,7 +726,7 @@ mod tests {
              VALUES (3, 'a', 'x.jpg', 5, 6, 'Cam', 2), (7, 'a', 'y.jpg', 1, 2, NULL, 2)",
         )
         .unwrap();
-        let lib = Library::setup(db).unwrap();
+        let lib = Library::setup(db).and_then(|l| l.with_yours("")).unwrap();
         let ids = || {
             let t = lib.timeline().unwrap();
             t.into_iter()

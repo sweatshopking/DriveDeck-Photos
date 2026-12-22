@@ -23,6 +23,7 @@ use crate::engine::save;
 use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
 use crate::layout::{self, Layout};
+use crate::library::yours::{self, Album};
 use crate::library::{Item, Library};
 
 slint::include_modules!();
@@ -63,6 +64,12 @@ struct State {
     filter: Option<(String, String)>,
     /// Not the folders inside that one.
     only_here: bool,
+    /// The album being looked at (0 = the favourites), all of them, and the favourites.
+    album: Option<i64>,
+    albums: Vec<Album>,
+    hearts: HashSet<i64>,
+    /// The Albums page: the favourites first.
+    shelves: Vec<FolderEntry>,
     /// The sources that are on OneDrive: a folder added by hand may not be.
     synced: HashSet<String>,
     /// Moments as every photo (0), or stacks for the months (1) or years (2).
@@ -184,8 +191,14 @@ pub fn run() -> Result<(), slint::PlatformError> {
             f.display()
         )
     });
+    let yours_renewed = yours::check(&library_file());
     let (_, renewed) = Library::open_or_renew(&library_file());
     let start_note = broken.or_else(|| {
+        yours_renewed.then(|| {
+            "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine.".to_string()
+        })
+    });
+    let start_note = start_note.or_else(|| {
         renewed.then(|| {
             "The list of your photos was damaged, so it's being made again. Your photos are fine.".into()
         })
@@ -211,6 +224,10 @@ pub fn run() -> Result<(), slint::PlatformError> {
             view: 0,
             filter: None,
             only_here: false,
+            album: None,
+            albums: Vec::new(),
+            hearts: HashSet::new(),
+            shelves: Vec::new(),
             synced: HashSet::new(),
             scale: 0,
             groups: Vec::new(),
@@ -384,6 +401,10 @@ pub fn run() -> Result<(), slint::PlatformError> {
     ui.on_tab_clicked(|v| {
         with(|s, ui| {
             s.view = v;
+            // (Moments, from inside an album: all of them)
+            if s.album.take().is_some() {
+                apply_filter(s);
+            }
             if v == 2 {
                 folders(s, ui);
             }
@@ -395,6 +416,14 @@ pub fn run() -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             if s.view == 0 {
                 return open_group(s, ui, i as usize);
+            }
+            if s.view == 1 {
+                if let Some(a) = s.shelves.get(i as usize) {
+                    s.album = a.prefix.parse().ok();
+                    s.filter = None;
+                    from_the_top(s, ui);
+                }
+                return;
             }
             let Some(f) = s.folders.get(i as usize) else {
                 return;
@@ -453,6 +482,10 @@ pub fn run() -> Result<(), slint::PlatformError> {
     });
     ui.on_clear_filter(|| {
         with(|s, ui| {
+            // (out of an album: back to the albums)
+            if s.album.take().is_some() {
+                s.view = 1;
+            }
             s.filter = None;
             apply_filter(s);
             ui.set_scroll_y(0.0);
@@ -658,7 +691,101 @@ pub fn run() -> Result<(), slint::PlatformError> {
         with(|s, ui| ask(s, ui, id, 3));
     });
     ui.on_folder_typed(|text| {
-        with(|s, ui| offer_folders(s, ui, &text));
+        with(|s, ui| match ui.get_ask() {
+            4 => offer_albums(s, ui, &text),
+            _ => offer_folders(s, ui, &text),
+        });
+    });
+    ui.on_heart(|id| {
+        with(|s, ui| heart(s, ui, id));
+    });
+    ui.on_ask_album(|id| {
+        with(|s, ui| ask(s, ui, id, 4));
+    });
+    ui.on_do_album(|name| {
+        with(|s, ui| into_album(s, ui, &name));
+    });
+    ui.on_out_of_album(|id| {
+        with(|s, ui| {
+            let Some(a) = s.album else { return };
+            if a == 0 {
+                return heart(s, ui, id);
+            }
+            let ids = about(s, ui, i64::from(id));
+            let name = album_name(s, a);
+            mark(
+                s,
+                ui,
+                |n| format!("{} taken out of “{name}”. Nothing was deleted", photos(n)),
+                |l| Ok(Change::Album(a, l.set_in_album(a, &ids, false)?, false)),
+            );
+        });
+    });
+    // (an album's name: a new one's, or another for the one at this place of the page)
+    ui.on_ask_album_name(|i| {
+        with(|s, ui| {
+            let name = usize::try_from(i).ok().and_then(|i| s.shelves.get(i));
+            s.asked_for = name
+                .and_then(|n| n.prefix.parse().ok())
+                .into_iter()
+                .collect();
+            let title = if name.is_some() {
+                "Rename this album"
+            } else {
+                "A new album"
+            };
+            ui.set_ask_title(title.into());
+            ui.set_ask_text(
+                match name {
+                    Some(_) => "",
+                    None => "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder.",
+                }
+                .into(),
+            );
+            ui.set_ask_error("".into());
+            ui.set_ask_name(name.map_or("", |n| n.name.as_str()).into());
+            ui.set_ask(5);
+        });
+    });
+    ui.on_do_album_name(|name| {
+        with(|s, ui| {
+            let name = name.trim();
+            if name.is_empty() {
+                return ui.set_ask_error("Type a name first.".into());
+            }
+            let this = s.asked_for.first().copied();
+            if s.albums
+                .iter()
+                .any(|a| Some(a.id) != this && a.name.to_lowercase() == name.to_lowercase())
+            {
+                return ui.set_ask_error("There's an album called that already.".into());
+            }
+            let done = Library::open(&library_file()).and_then(|l| match this {
+                Some(id) => l.rename_album(id, name),
+                None => l.new_album(name).map(|_| ()),
+            });
+            match done {
+                Ok(()) => ui.invoke_end_ask(),
+                Err(e) => ui.set_ask_error(e.to_string().into()),
+            }
+            marks_changed(s, ui);
+        });
+    });
+    ui.on_delete_album(|i| {
+        with(|s, ui| {
+            let Some(a) = s.shelves.get(i as usize) else {
+                return;
+            };
+            let (id, name) = (a.prefix.parse::<i64>().unwrap_or(0), a.name.clone());
+            if id != 0 {
+                mark(
+                    s,
+                    ui,
+                    |_| format!("The album “{name}” is gone. Its photos are where they were"),
+                    |l| l.set_album_gone(id, true).map(|()| Change::AlbumGone(id)),
+                );
+            }
+        });
     });
     ui.on_do_delete(|| {
         with(|s, ui| {
@@ -1299,6 +1426,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .as_ref()
         .is_some_and(|p| save::editable(p) && p.exists());
     ui.set_v_can_edit(!it.video && editable);
+    ui.set_v_heart(s.hearts.contains(&it.id));
     ui.set_v_edited(
         Library::open(&library_file())
             .ok()
@@ -1359,34 +1487,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .into(),
     );
 
-    // the film strip: four either side
-    let mut strip = Vec::new();
-    let mut wanted = Vec::new();
-    for k in i as i64 - 4..=i as i64 + 4 {
-        let Some(n) = usize::try_from(k).ok().filter(|n| *n < s.items.len()) else {
-            strip.push(Image::default());
-            continue;
-        };
-        let other = &s.items[n];
-        strip.push(s.images.get(&other.id).cloned().unwrap_or_default());
-        if !s.images.contains_key(&other.id)
-            && !other.video
-            && let Some(root) = s.roots.get(&other.account)
-        {
-            wanted.push((other.id, root.join(&other.path)));
-        }
-    }
-    ui.set_strip(ModelRc::new(VecModel::from(strip)));
-    ui.set_strip_current(4);
-    if !wanted.is_empty() {
-        let (q, cv) = &*s.queue;
-        let mut q = q.lock().unwrap();
-        for w in wanted {
-            s.asked.insert(w.0);
-            q.push(w);
-        }
-        cv.notify_all();
-    }
+    show_strip(s, ui);
 
     // behind the glass: the photo itself, small and blurred
     let (w, h) = (
@@ -1507,8 +1608,24 @@ fn toggle(s: &mut State, id: i64) {
 fn load() {
     let lib = Library::open(&library_file());
     let towns = lib.as_ref().map(towns).unwrap_or_default();
+    let (hearts, albums) = lib
+        .as_ref()
+        .map(|l| {
+            (
+                l.hearts().unwrap_or_default(),
+                l.albums().unwrap_or_default(),
+            )
+        })
+        .unwrap_or_default();
     let items = lib.and_then(|l| l.timeline()).unwrap_or_default();
     with(|s, ui| {
+        s.hearts = hearts;
+        s.albums = albums;
+        if s.album
+            .is_some_and(|a| a != 0 && !s.albums.iter().any(|x| x.id == a))
+        {
+            s.album = None;
+        }
         s.towns = towns;
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
         s.all = items
@@ -1544,6 +1661,7 @@ fn load() {
             ui.set_viewing(false);
         }
         folders(s, ui);
+        shelves(s);
         show(s, ui);
     });
     name_places();
@@ -1562,7 +1680,13 @@ fn folder_of(path: &str) -> &str {
 /// viewer, any search and the filter are left first, or they'd hide part of it.
 fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String, only_here: bool) {
     s.filter = Some((account, prefix));
+    s.album = None;
     s.only_here = only_here;
+    from_the_top(s, ui);
+}
+
+/// The timeline of what's now chosen, with everything else that could hide part of it off.
+fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     s.kind = 0;
     s.only = None;
     s.query.clear();
@@ -1713,6 +1837,13 @@ fn apply_filter(s: &mut State) {
             .collect(),
     };
     let (kind, only) = (s.kind, s.only.clone());
+    if let Some(a) = s.album {
+        let of = match a {
+            0 => Some(&s.hearts),
+            a => s.albums.iter().find(|x| x.id == a).map(|x| &x.items),
+        };
+        s.items.retain(|i| of.is_some_and(|o| o.contains(&i.id)));
+    }
     s.items.retain(|i| {
         (kind == 0 || (kind == 2) == i.video) && only.as_ref().is_none_or(|a| *a == i.account)
     });
@@ -1883,7 +2014,11 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
 /// The folder stacks' pictures, from the thumbnails made so far (and asks for the missing ones).
 fn show_folders(s: &mut State, ui: &PhotosWindow) {
     let mut wanted = Vec::new();
-    let of = if s.view == 0 { &s.groups } else { &s.folders };
+    let of = match s.view {
+        0 => &s.groups,
+        1 => &s.shelves,
+        _ => &s.folders,
+    };
     let list: Vec<Folder> = of
         .iter()
         .map(|f| {
@@ -2218,6 +2353,12 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
     ui.set_ask_error("".into());
     ui.set_ask_text("".into());
     ui.set_ask_name("".into());
+    if what == 4 {
+        ui.set_ask_title(format!("Add {what_kind} to an album").into());
+        offer_albums(s, ui, "");
+        ui.set_ask(4);
+        return;
+    }
     let refuse = |ui: &PhotosWindow, why: &str| {
         ui.set_note(why.into());
         ui.set_note_undo(false);
@@ -2396,6 +2537,159 @@ fn changed_inside(s: &mut State, t: &Target) {
     }
 }
 
+fn album_name(s: &State, id: i64) -> String {
+    match id {
+        0 => "Favourites".into(),
+        _ => s
+            .albums
+            .iter()
+            .find(|a| a.id == id)
+            .map(|a| a.name.clone())
+            .unwrap_or_default(),
+    }
+}
+
+/// The Albums page's stacks: the favourites first, then each album.
+fn shelves(s: &mut State) {
+    let shelf = |id: i64, name: &str, of: &HashSet<i64>| {
+        let mut e = FolderEntry {
+            account: String::new(),
+            prefix: id.to_string(),
+            name: name.to_string(),
+            photos: 0,
+            videos: 0,
+            samples: Vec::new(),
+            here: id == 0,
+        };
+        for i in s.all.iter().filter(|i| of.contains(&i.id)) {
+            if i.video {
+                e.videos += 1;
+            } else {
+                e.photos += 1;
+                if e.samples.len() < 3 {
+                    e.samples.push(i.id);
+                }
+            }
+        }
+        e
+    };
+    let mut all = vec![shelf(0, "Favourites", &s.hearts)];
+    all.extend(s.albums.iter().map(|a| shelf(a.id, &a.name, &a.items)));
+    s.shelves = all;
+}
+
+/// Changes favourites or albums (at once: it's only a note in a small file), with a way back.
+fn mark(
+    s: &mut State,
+    ui: &PhotosWindow,
+    say: impl FnOnce(usize) -> String,
+    make: impl FnOnce(&Library) -> rusqlite::Result<Change>,
+) {
+    match Library::open(&library_file()).and_then(|l| make(&l)) {
+        Ok(c) => {
+            let n = c.len();
+            if n > 0 {
+                s.done.push(c);
+            }
+            ui.set_note(say(n).into());
+            ui.set_note_undo(n > 0);
+        }
+        Err(e) => {
+            ui.set_note(format!("That didn't work: {e}").into());
+            ui.set_note_undo(false);
+        }
+    }
+    marks_changed(s, ui);
+}
+
+fn marks_changed(s: &mut State, ui: &PhotosWindow) {
+    if let Ok(l) = Library::open(&library_file()) {
+        s.hearts = l.hearts().unwrap_or_default();
+        s.albums = l.albums().unwrap_or_default();
+    }
+    shelves(s);
+    if s.album.is_some() {
+        apply_filter(s);
+        // (the photo being viewed was taken out: back to the album)
+        if s.viewing.is_none() && ui.get_viewing() {
+            ui.invoke_back();
+        }
+    }
+    if let Some(i) = s.viewing {
+        ui.set_v_heart(s.hearts.contains(&s.items[i].id));
+    }
+    show(s, ui);
+}
+
+/// "a photo", "3 photos".
+fn photos(n: usize) -> String {
+    match n {
+        1 => "1 photo".into(),
+        n => format!("{n} photos"),
+    }
+}
+
+/// A favourite, or no longer. With several of which some aren't: all of them are.
+fn heart(s: &mut State, ui: &PhotosWindow, id: i32) {
+    let ids = about(s, ui, i64::from(id));
+    let on = !ids.iter().all(|i| s.hearts.contains(i));
+    mark(
+        s,
+        ui,
+        |n| match (on, n) {
+            (true, 1) => "Added to your favourites".into(),
+            (true, n) => format!("{} added to your favourites", photos(n)),
+            (false, 1) => "Not a favourite any more".into(),
+            (false, n) => format!("{} taken out of your favourites", photos(n)),
+        },
+        |l| Ok(Change::Hearts(l.set_hearts(&ids, on)?, on)),
+    );
+}
+
+/// The albums with what's typed in their name, and that as a new one if there's none called so.
+fn offer_albums(s: &State, ui: &PhotosWindow, typed: &str) {
+    let t = typed.trim().to_lowercase();
+    let names: Vec<slint::SharedString> = s
+        .albums
+        .iter()
+        .filter(|a| a.name.to_lowercase().contains(&t))
+        .map(|a| a.name.as_str().into())
+        .collect();
+    let new = !t.is_empty() && !s.albums.iter().any(|a| a.name.to_lowercase() == t);
+    ui.set_ask_new(if new { typed.trim() } else { "" }.into());
+    ui.set_ask_folders(ModelRc::new(VecModel::from(names)));
+}
+
+/// Puts what was asked about in the album called so, which is made if there's none.
+fn into_album(s: &mut State, ui: &PhotosWindow, name: &str) {
+    let name = name.trim().to_string();
+    if name.is_empty() {
+        return;
+    }
+    let there = s.albums.iter().find(|a| a.name == name).map(|a| a.id);
+    let ids = std::mem::take(&mut s.asked_for);
+    let said = name.clone();
+    mark(
+        s,
+        ui,
+        |n| match n {
+            0 => format!("Already in “{said}”"),
+            n => format!("{} added to “{said}”", photos(n)),
+        },
+        |l| {
+            let album = there.map_or_else(|| l.new_album(&name), Ok)?;
+            Ok(Change::Album(
+                album,
+                l.set_in_album(album, &ids, true)?,
+                true,
+            ))
+        },
+    );
+    ui.invoke_end_ask();
+    s.selected.clear();
+    show(s, ui);
+}
+
 /// Makes a change off the window's thread, then shows what became of it.
 fn change(
     s: &mut State,
@@ -2447,7 +2741,7 @@ fn change(
                     }
                     Change::Made(t) => format!("Saved as {}", name_in(&t.path)),
                     Change::Edited(..) => "Saved".into(),
-                    Change::Deleted(_) => String::new(),
+                    _ => String::new(),
                 },
                 (false, n) => format!("{n} moved"),
             };
@@ -2641,7 +2935,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     if s.view == 0 && s.scale > 0 {
         s.groups = groups(&s.months, &s.items, s.scale == 2);
     }
-    if s.view == 2 || s.scale > 0 {
+    if s.view != 0 || s.scale > 0 {
         show_folders(s, ui);
     }
     let from = sources_by_name(s);
@@ -2686,7 +2980,9 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     if slint::Model::iter(&ui.get_filter_rows()).ne(rows.iter().cloned()) {
         ui.set_filter_rows(ModelRc::new(VecModel::from(rows)));
     }
-    ui.set_filter_name(
+    let album = s.album.map(|a| album_name(s, a));
+    ui.set_in_album(s.album.map_or(-1, |a| a as i32));
+    ui.set_filter_name(album.map(|n| n.to_uppercase().into()).unwrap_or_else(|| {
         s.filter
             .as_ref()
             .map(|(account, p)| {
@@ -2698,8 +2994,8 @@ fn show(s: &mut State, ui: &PhotosWindow) {
                     .to_uppercase()
             })
             .unwrap_or_default()
-            .into(),
-    );
+            .into()
+    }));
     let view_h = ui.get_win_height() - ui.get_grid_top();
     let range = layout::visible(&s.layout, s.scroll - AHEAD, s.scroll + view_h + AHEAD);
     let mut tiles = Vec::with_capacity(range.len());
@@ -2726,6 +3022,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             sync: 1,
             hdr: it.hdr.is_some(),
             video: it.video,
+            heart: s.hearts.contains(&it.id),
         });
     }
     if !wanted.is_empty() {
@@ -2849,6 +3146,16 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         (
             "Nothing matches the filter",
             "Change the filter, or press ✕ beside it.",
+        )
+    } else if s.items.is_empty() && s.album == Some(0) {
+        (
+            "No favourites yet",
+            "Press F on a photo you love, or click its heart. They're kept together here.",
+        )
+    } else if s.items.is_empty() && s.album.is_some() {
+        (
+            "This album is empty",
+            "In Moments, pick photos and click “Album” in the bar that comes up.",
         )
     } else if s.items.is_empty() {
         (
@@ -3307,6 +3614,39 @@ fn start_workers(queue: &Queue) {
     }
 }
 
+/// The film strip under the opened photo: the four either side of it.
+fn show_strip(s: &mut State, ui: &PhotosWindow) {
+    let Some(i) = s.viewing else { return };
+    let mut strip = Vec::new();
+    let mut wanted = Vec::new();
+    for k in i as i64 - 4..=i as i64 + 4 {
+        let Some(n) = usize::try_from(k).ok().filter(|n| *n < s.items.len()) else {
+            strip.push(Image::default());
+            continue;
+        };
+        let other = &s.items[n];
+        strip.push(s.images.get(&other.id).cloned().unwrap_or_default());
+        if !s.images.contains_key(&other.id)
+            && !s.asked.contains(&other.id)
+            && !other.video
+            && let Some(root) = s.roots.get(&other.account)
+        {
+            wanted.push((other.id, root.join(&other.path)));
+        }
+    }
+    ui.set_strip(ModelRc::new(VecModel::from(strip)));
+    ui.set_strip_current(4);
+    if !wanted.is_empty() {
+        let (q, cv) = &*s.queue;
+        let mut q = q.lock().unwrap();
+        for w in wanted {
+            s.asked.insert(w.0);
+            q.push(w);
+        }
+        cv.notify_all();
+    }
+}
+
 /// Many thumbnails arrive at once: the screen is redrawn once per frame, not once per picture.
 fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
     thread_local!(static PENDING: RefCell<bool> = const { RefCell::new(false) });
@@ -3315,7 +3655,10 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
     }
     slint::Timer::single_shot(std::time::Duration::from_millis(16), || {
         PENDING.with(|p| *p.borrow_mut() = false);
-        with(show);
+        with(|s, ui| {
+            show(s, ui);
+            show_strip(s, ui);
+        });
     });
 }
 

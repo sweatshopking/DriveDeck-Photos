@@ -17,7 +17,7 @@ export component PhotosWindow inherits Window {
     callback option-add-folder(); callback option-leave-out(); callback folder-leave-out(int);
     function open-options() { root.options-open(); root.options = true; }
     function end-options() { root.options = false; keys.focus(); }
-    // a question over everything: 0 none, 1 delete, 2 rename, 3 move
+    // a question over everything: 0 none, 1 delete, 2 rename, 3 move, 4 into an album, 5 an album's name
     in-out property <int> ask: 0;
     in property <string> ask-title; in property <string> ask-text; in property <string> ask-error;
     in-out property <string> ask-name;
@@ -128,7 +128,7 @@ export component PhotosWindow inherits Window {
     callback tab-clicked(int);
     // Moments: 0 every photo, 1 a stack for each month, 2 for each year
     in property <int> scale: 0; callback scale-clicked(int);
-    property <bool> stacks: root.view == 2 || root.scale != 0;
+    property <bool> stacks: root.view != 0 || root.scale != 0;
     public function stacks-to(i: int) { stack-flick.content-y = -min(floor(i / stack-flick.cols) * 280px, max(0px, stack-flick.content-height - stack-flick.height)); }
     // the filter: 0 everything, 1 photos, 2 videos; and one account (-1 all)
     in property <int> only-kind; in property <string> only-name;
@@ -137,6 +137,10 @@ export component PhotosWindow inherits Window {
     callback crumb-clicked(int);
     callback folder-timeline();
     callback clear-filter();
+    // albums: which is open (-1 none, 0 the favourites)
+    in property <int> in-album: -1; in property <bool> v-heart;
+    callback heart(int); callback out-of-album(int); callback ask-album(int); callback do-album(string);
+    callback ask-album-name(int); callback do-album-name(string); callback delete-album(int);
     // right-click menus: which photo or folder it's about, then what was chosen
     property <int> menu-id;
     property <bool> menu-picked;
@@ -268,6 +272,7 @@ export component PhotosWindow inherits Window {
                 if t.sync == 2: Text { text: "⇅"; color: #ffffffe6; font-size: 11px; width: parent.width; horizontal-alignment: center; } }
             if t.hdr: Rectangle { x: parent.width - 38px; y: 7px; width: 31px; height: 16px; border-radius: 3px; background: #0b0c0e99;
                 Text { text: "HDR"; font-family: T.mono; font-size: 9px; font-weight: 600; color: #ffd27a; width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; } }
+            if t.heart: Icon { x: 9px; y: parent.height - 25px; width: 16px; height: 16px; source: @image-url("icons/heart-full.svg"); tone: white; }
             if t.video: Rectangle { x: parent.width - 30px; y: parent.height - 22px; width: 24px; height: 16px; border-radius: 3px; background: #0b0c0e99;
                 Text { text: "▶"; font-size: 9px; color: T.ink; width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; } }
         }
@@ -298,15 +303,16 @@ export component PhotosWindow inherits Window {
                 Image { width: parent.width; height: parent.height; source: f.b; image-fit: cover; } }
             Rectangle { x: 0; y: 16px; width: 272px; height: 176px; border-radius: 4px; clip: true; background: T.tile;
                 drop-shadow-blur: 18px; drop-shadow-color: #00000080; drop-shadow-offset-y: 6px;
+                if root.view == 1 && f.n == 0: Icon { width: 44px; height: 44px; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; source: f.here ? @image-url("icons/heart.svg") : @image-url("icons/album.svg"); tone: #ffffff40; }
                 Image { width: parent.width; height: parent.height; source: f.a; image-fit: cover; }
                 if fta.has-hover: Rectangle { border-radius: 4px; border-width: 2px; border-color: T.accent; } }
-            Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.here ? "Photos here" : f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
-            Mono { x: 2px; y: 228px; text: f.count; }
-            Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
+            Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.here && root.view == 2 ? "Photos here" : f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
+            Mono { x: 2px; y: 228px; text: f.count == "" && root.view == 1 ? "NOTHING YET" : f.count; }
+            if root.view != 1: Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             fta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-clicked(i); }
                 scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; }
                 pointer-event(e) => {
-                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && root.view == 2 {
+                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && root.view != 0 {
                         root.menu-folder = i; root.menu-folder-here = f.here;
                         root.show-menu(3, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
                     }
@@ -319,16 +325,23 @@ export component PhotosWindow inherits Window {
 
     // heading: the month, big; how many, in mono
     if root.ground != 0: Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
-    month-t := Text { x: 40px; y: 28px; text: root.view == 2 ? "Folders" : root.month; font-size: 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
+    month-t := Text { x: 40px; y: 28px; text: root.view == 2 ? "Folders" : root.view == 1 ? "Albums" : root.month; font-size: 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
     if root.view == 0: Text { x: month-t.x + month-t.width + 18px; y: 28px; text: root.year; font-size: 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
     if root.view == 0: HorizontalLayout { x: 42px; y: 78px; height: 20px; spacing: 14px; alignment: start;
         Mono { text: root.subtitle; vertical-alignment: center; }
         // a folder's own timeline: say which, and the way back to everything
         if root.filter-name != "": Rectangle { height: 20px; width: chip-t.preferred-width + 34px; border-radius: 10px; background: chip-ta.has-hover ? #7ee0c333 : #7ee0c31f;
-            chip-t := Mono { x: 10px; text: "IN " + root.filter-name; color: T.accent; vertical-alignment: center; height: parent.height; }
+            chip-t := Mono { x: 10px; text: (root.in-album == 0 ? "♥ " : "IN ") + root.filter-name; color: T.accent; vertical-alignment: center; height: parent.height; }
             Text { x: parent.width - 18px; text: "✕"; font-size: 10px; color: T.accent; vertical-alignment: center; height: parent.height; }
             chip-ta := TouchArea { mouse-cursor: pointer; clicked => { root.clear-filter(); } } }
     }
+    if root.view == 1: Mono { x: 42px; y: 80px; text: root.folders.length <= 1 ? "PHOTOS YOU KEEP TOGETHER" : (root.folders.length - 1) + (root.folders.length == 2 ? " ALBUM" : " ALBUMS"); }
+    if root.view == 1: Rectangle { x: root.width - 184px - 380px - 24px - self.width; y: 30px; width: 144px; height: 46px; border-radius: 12px; background: na-ta.has-hover ? #7ee0c333 : #7ee0c31f;
+        accessible-role: button; accessible-label: "New album"; accessible-action-default => { root.ask-album-name(-1); }
+        HorizontalLayout { alignment: center; spacing: 8px;
+            VerticalLayout { alignment: center; Icon { source: @image-url("icons/album-add.svg"); tone: T.accent; } }
+            Text { text: "New album"; font-size: 14px; color: T.accent; vertical-alignment: center; } }
+        na-ta := TouchArea { mouse-cursor: pointer; clicked => { root.ask-album-name(-1); } } }
     if root.view == 2: HorizontalLayout { x: 42px; y: 78px; spacing: 8px; alignment: start;
         for c[i] in root.crumbs: HorizontalLayout { spacing: 8px;
             if i > 0: Mono { text: "›"; color: T.faint; }
@@ -343,8 +356,9 @@ export component PhotosWindow inherits Window {
         tl-ta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-timeline(); } } }
 
     HorizontalLayout { x: max(month-t.x + month-t.width + 160px, (root.width - self.width) / 2); y: 40px; spacing: 26px;
-        // (1 Albums, 3 People and 4 Recycle bin: shown once they do something)
-        TextTab { label: "Moments"; current: root.view == 0; clicked => { root.tab-clicked(0); } }
+        // (3 People and 4 Recycle bin: shown once they do something)
+        TextTab { label: "Moments"; current: root.view == 0 && root.in-album < 0; clicked => { root.tab-clicked(0); } }
+        TextTab { label: "Albums"; current: root.view == 1 || (root.view == 0 && root.in-album >= 0); clicked => { root.tab-clicked(1); } }
         TextTab { label: "Folders"; current: root.view == 2; clicked => { root.tab-clicked(2); } } }
     // the background switch: glass, glow or dark
     Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
@@ -435,9 +449,12 @@ export component PhotosWindow inherits Window {
         Text { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 18px; text: "selected"; font-size: 14px; color: T.ink; }
         Mono { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 40px; text: root.selected-info; color: T.faint; font-size: 10px; }
         HorizontalLayout { x: 170px; y: 11px; spacing: 2px;
-            // (each arrives with its step of the plan: shown, not yet usable)
-            Act { icon: @image-url("icons/folder-go.svg"); label: "Move to…"; clicked => { root.ask-move(-1); } } Act { icon: @image-url("icons/album-add.svg"); label: "Album"; enabled: false; } Act { icon: @image-url("icons/copy.svg"); label: "Copy"; clicked => { root.copy-photo(-1); } }
-            Act { icon: @image-url("icons/turn-right.svg"); label: "Rotate"; enabled: false; } Act { icon: @image-url("icons/edit.svg"); label: "Edit"; enabled: false; } Act { icon: @image-url("icons/close.svg"); label: "Clear"; clicked => { root.clear-selection(); } } }
+            Act { icon: @image-url("icons/heart.svg"); label: "Favourite"; clicked => { root.heart(-1); } }
+            Act { icon: @image-url("icons/album-add.svg"); label: "Album"; clicked => { root.ask-album(-1); } }
+            if root.in-album > 0: Act { icon: @image-url("icons/album.svg"); label: "Take out"; clicked => { root.out-of-album(-1); } }
+            Act { icon: @image-url("icons/folder-go.svg"); label: "Move to…"; clicked => { root.ask-move(-1); } }
+            Act { icon: @image-url("icons/copy.svg"); label: "Copy"; clicked => { root.copy-photo(-1); } }
+            Act { icon: @image-url("icons/close.svg"); label: "Clear"; clicked => { root.clear-selection(); } } }
         Rectangle { x: 644px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
         Act { x: 668px; y: 11px; icon: @image-url("icons/delete.svg"); label: "Delete"; tone: T.danger; clicked => { root.ask-delete(-1); } }
     }
@@ -565,7 +582,7 @@ export component PhotosWindow inherits Window {
                     if i == root.strip-current: Rectangle { border-radius: 4px; border-width: 2px; border-color: T.ink; }
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
-                Act { icon: @image-url("icons/copy.svg"); label: "Copy"; width: 62px; clicked => { root.copy-photo(root.viewed-id); } } Act { icon: @image-url("icons/heart.svg"); label: "Favourite"; width: 62px; enabled: false; } Act { icon: @image-url("icons/edit.svg"); label: "Edit"; width: 62px; enabled: root.v-can-edit; clicked => { root.edit-photo(); } } Act { icon: @image-url("icons/delete.svg"); label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
+                Act { icon: @image-url("icons/copy.svg"); label: "Copy"; width: 62px; clicked => { root.copy-photo(root.viewed-id); } } Act { icon: root.v-heart ? @image-url("icons/heart-full.svg") : @image-url("icons/heart.svg"); label: "Favourite"; width: 62px; tone: root.v-heart ? T.accent : T.ink; clicked => { root.heart(root.viewed-id); } } Act { icon: @image-url("icons/edit.svg"); label: "Edit"; width: 62px; enabled: root.v-can-edit; clicked => { root.edit-photo(); } } Act { icon: @image-url("icons/delete.svg"); label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
         ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
@@ -624,6 +641,7 @@ export component PhotosWindow inherits Window {
     }
 
     // ---------------- questions ----------------
+    function choose(name: string) { if root.ask == 4 { root.do-album(name); } else { root.do-move(name); } }
     if root.ask != 0: Rectangle { background: #000000a6;
         // (nothing under it takes clicks or the wheel; a click beside it closes it)
         TouchArea { clicked => { root.end-ask(); } scroll-event(e) => { return accept; } }
@@ -645,25 +663,26 @@ export component PhotosWindow inherits Window {
                         key-pressed(e) => { if e.text == Key.Escape { root.end-ask(); return accept; } return reject; }
                         ask-in := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
                             text <=> root.ask-name;
-                            accessible-label: root.ask == 2 ? "New name" : "Find or make a folder";
+                            accessible-label: root.ask == 2 || root.ask == 5 ? "Name" : root.ask == 4 ? "Find or make an album" : "Find or make a folder";
                             init => { self.focus(); self.select-all(); }
-                            edited => { if root.ask == 3 { root.folder-typed(self.text); } }
-                            accepted => { if root.ask == 2 { root.do-rename(self.text); } } } }
-                    if root.ask == 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
-                if root.ask == 3: Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
+                            edited => { if root.ask == 3 || root.ask == 4 { root.folder-typed(self.text); } }
+                            accepted => { if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 4 { if root.ask-new != "" { root.do-album(root.ask-new); } else if root.ask-folders.length > 0 { root.do-album(root.ask-folders[0]); } } } } }
+                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 5 ? "Its name" : root.ask == 4 ? "Find an album, or type a new one" : "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
+                if root.ask == 3 || root.ask == 4: Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
                     folder-l := VerticalLayout { alignment: start;
                         if root.ask-new != "": Rectangle { height: 38px; border-radius: 8px; background: new-ta.has-hover ? #ffffff1a : transparent;
-                            accessible-role: button; accessible-label: "Make " + root.ask-new; accessible-action-default => { root.do-move(root.ask-new); }
-                            Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: "+  Make “" + root.ask-new + "” and move there"; font-size: 14px; color: T.accent; overflow: elide; }
-                            new-ta := TouchArea { mouse-cursor: pointer; clicked => { root.do-move(root.ask-new); } } }
+                            accessible-role: button; accessible-label: "Make " + root.ask-new; accessible-action-default => { root.choose(root.ask-new); }
+                            Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: "+  Make “" + root.ask-new + (root.ask == 4 ? "”" : "” and move there"); font-size: 14px; color: T.accent; overflow: elide; }
+                            new-ta := TouchArea { mouse-cursor: pointer; clicked => { root.choose(root.ask-new); } } }
                         for f in root.ask-folders: Rectangle { height: 38px; border-radius: 8px; background: f-ta.has-hover ? #ffffff1a : transparent;
-                            accessible-role: button; accessible-label: f == "" ? "The top folder" : f; accessible-action-default => { root.do-move(f); }
+                            accessible-role: button; accessible-label: f == "" ? "The top folder" : f; accessible-action-default => { root.choose(f); }
                             Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: f == "" ? "The top folder" : f; font-size: 14px; color: T.ink; overflow: elide; }
-                            f-ta := TouchArea { mouse-cursor: pointer; clicked => { root.do-move(f); } } } } }
+                            f-ta := TouchArea { mouse-cursor: pointer; clicked => { root.choose(f); } } } } }
                 if root.ask-error != "": Text { text: root.ask-error; font-size: 13px; color: T.danger; wrap: word-wrap; }
                 HorizontalLayout { alignment: end; spacing: 10px;
                     PushButton { text: "Cancel"; clicked => { root.end-ask(); } }
                     if root.ask == 1: PushButton { text: root.busy ? "Deleting…" : "Delete"; danger: true; enabled: !root.busy; clicked => { root.do-delete(); } }
+                    if root.ask == 5: PushButton { text: "Done"; main: true; clicked => { root.do-album-name(root.ask-name); } }
                     if root.ask == 2: PushButton { text: "Rename"; main: true; clicked => { root.do-rename(root.ask-name); } } } }
         }
     }
@@ -691,6 +710,10 @@ export component PhotosWindow inherits Window {
             { id: 3, icon: @image-url("icons/copy.svg"), text: "Copy", keys: "Ctrl C", away: root.menu-many },
             { id: 4, icon: @image-url("icons/file.svg"), text: root.menu-many ? "Copy files" : "Copy file" },
             { line: true },
+            { id: 12, icon: @image-url("icons/heart.svg"), text: "Favourite", keys: "F" },
+            { id: 13, icon: @image-url("icons/album-add.svg"), text: "Add to an album…", keys: "A" },
+            { id: 14, icon: @image-url("icons/album.svg"), text: "Take out of this album", away: root.in-album <= 0 },
+            { line: true },
             { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
             { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
             { line: true },
@@ -713,6 +736,10 @@ export component PhotosWindow inherits Window {
             { id: 3, icon: @image-url("icons/copy.svg"), text: "Copy", keys: "Ctrl C" },
             { id: 4, icon: @image-url("icons/file.svg"), text: "Copy file" },
             { line: true },
+            { id: 12, icon: @image-url("icons/heart.svg"), text: "Favourite", keys: "F" },
+            { id: 13, icon: @image-url("icons/album-add.svg"), text: "Add to an album…", keys: "A" },
+            { id: 14, icon: @image-url("icons/album.svg"), text: "Take out of this album", away: root.in-album <= 0 },
+            { line: true },
             { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
             { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
             { line: true },
@@ -731,8 +758,22 @@ export component PhotosWindow inherits Window {
         else if what == 7 { root.ask-rename(id); }
         else if what == 8 { root.ask-move(id); }
         else if what == 9 { root.ask-delete(id); }
+        else if what == 12 { root.heart(id); }
+        else if what == 13 { root.ask-album(id); }
+        else if what == 14 { root.out-of-album(id); }
     }
-    if root.menu == 3: GlassMenu {
+    if root.menu == 3 && root.view == 1: GlassMenu {
+        at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
+        rows: [
+            { id: 1, icon: @image-url("icons/open.svg"), text: "Open" },
+            { line: true, away: root.menu-folder-here },
+            { id: 2, icon: @image-url("icons/rename.svg"), text: "Rename…", away: root.menu-folder-here },
+            { id: 3, icon: @image-url("icons/delete.svg"), text: "Delete the album", red: true, away: root.menu-folder-here },
+        ];
+        closed => { root.end-menu(); }
+        picked(i) => { root.end-menu(); if i == 1 { root.folder-clicked(root.menu-folder); } else if i == 2 { root.ask-album-name(root.menu-folder); } else { root.delete-album(root.menu-folder); } }
+    }
+    if root.menu == 3 && root.view == 2: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
         rows: [
             { id: 1, icon: @image-url("icons/folder.svg"), text: "Open" },
@@ -762,6 +803,8 @@ export component PhotosWindow inherits Window {
             if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || root.selected > 0) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
             if e.text == Key.Delete && (root.viewing || root.selected > 0) { root.ask-delete(root.viewing ? root.viewed-id : -1); return accept; }
+            if (e.text == "f" || e.text == "F") && !e.modifiers.control && !e.repeat && (root.viewing || root.selected > 0) { root.heart(root.viewing ? root.viewed-id : -1); return accept; }
+            if (e.text == "a" || e.text == "A") && !e.modifiers.control && (root.viewing || root.selected > 0) { root.ask-album(root.viewing ? root.viewed-id : -1); return accept; }
             if e.text == Key.F2 && (root.viewing || root.selected == 1) { root.ask-rename(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "g" || e.text == "G") { root.toggle-glass(); return accept; }
             if e.modifiers.control && (e.text == "+" || e.text == "=" || e.text == "-" || e.text == "_" || e.text == "0") {
@@ -782,6 +825,7 @@ export component PhotosWindow inherits Window {
             if e.modifiers.control && (e.text == "a" || e.text == "A") && !root.stacks { root.select-all(); return accept; }
             if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }
             if e.text == Key.Escape && search-in.text != "" { root.end-search(); return accept; }
+            if e.text == Key.Escape && root.view == 0 && root.filter-name != "" { root.clear-filter(); return accept; }
             return reject;
         }
     }

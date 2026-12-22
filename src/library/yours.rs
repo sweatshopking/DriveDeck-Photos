@@ -1,0 +1,400 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What only you can make: favourites, albums, and where the originals of edited photos are. No
+//! scan could build it again, so it's in a file of its own beside the library, with a copy of the
+//! day before. It knows photos by where they are, and by size and time where one went when
+//! another app moved it.
+
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+
+use rusqlite::{OptionalExtension, params};
+
+use super::Library;
+
+/// Each step brings an older file up to date, in order; never edit one that shipped.
+const MIGRATIONS: &[&str] = &["
+CREATE TABLE yours.files (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account TEXT NOT NULL,
+    path TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    UNIQUE (account, path)
+);
+CREATE TABLE yours.hearts (file INTEGER PRIMARY KEY);
+CREATE TABLE yours.albums (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    gone INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE yours.members (
+    album INTEGER NOT NULL,
+    file INTEGER NOT NULL,
+    PRIMARY KEY (album, file)
+) WITHOUT ROWID;
+-- photos edited in their place: the file with the original, in Photos' own folder
+CREATE TABLE yours.originals (file INTEGER PRIMARY KEY, kept TEXT NOT NULL);
+"];
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Album {
+    pub id: i64,
+    pub name: String,
+    /// The library's numbers of its photos.
+    pub items: HashSet<i64>,
+}
+
+/// The file beside a library's.
+pub fn beside(library: &Path) -> PathBuf {
+    library.with_file_name("yours.sqlite")
+}
+
+/// Puts a damaged file aside for the copy, if there is one. True when that happened.
+pub fn check(library: &Path) -> bool {
+    use rusqlite::ErrorCode::{DatabaseCorrupt, NotADatabase};
+    let file = beside(library);
+    let copy = file.with_extension("copy.sqlite");
+    if !file.exists() {
+        return false;
+    }
+    let fine = rusqlite::Connection::open(&file)
+        .and_then(|db| db.query_row("PRAGMA quick_check", [], |r| r.get::<_, String>(0)));
+    let broken = match fine {
+        Ok(s) => s != "ok",
+        Err(e) => matches!(e.sqlite_error_code(), Some(DatabaseCorrupt | NotADatabase)),
+    };
+    if broken {
+        for end in ["", "-wal", "-shm"] {
+            let name = |mid: &str| PathBuf::from(format!("{}{mid}{end}", file.display()));
+            let _ = std::fs::rename(name(""), name(".old"));
+        }
+        let _ = std::fs::copy(&copy, &file);
+        return true;
+    }
+    // (a new copy once a day)
+    let day = std::time::Duration::from_secs(24 * 3600);
+    let old = std::fs::metadata(&copy)
+        .and_then(|m| m.modified())
+        .ok()
+        .is_none_or(|t| t.elapsed().is_ok_and(|e| e > day));
+    if old {
+        let new = file.with_extension("new.sqlite");
+        let _ = std::fs::remove_file(&new);
+        let made = rusqlite::Connection::open(&file)
+            .and_then(|db| db.execute("VACUUM INTO ?1", [new.to_string_lossy()]));
+        if made.is_ok() {
+            let _ = std::fs::rename(&new, &copy);
+        }
+    }
+    false
+}
+
+impl Library {
+    /// `file`: "" for one in memory.
+    pub(super) fn with_yours(self, file: &str) -> rusqlite::Result<Self> {
+        let at = if file.is_empty() { ":memory:" } else { file };
+        self.db.execute("ATTACH DATABASE ?1 AS yours", [at])?;
+        self.db.execute_batch("PRAGMA yours.journal_mode = WAL")?;
+        let done: usize = self
+            .db
+            .query_row("PRAGMA yours.user_version", [], |r| r.get(0))?;
+        if done > MIGRATIONS.len() {
+            return Err(rusqlite::Error::InvalidParameterName(
+                "A newer DriveDeck Photos made your albums. Update Photos to open them.".into(),
+            ));
+        }
+        for (i, step) in MIGRATIONS.iter().enumerate().skip(done) {
+            let tx = self.db.unchecked_transaction()?;
+            // (two windows starting at once: only one does it)
+            let now: usize = tx.query_row("PRAGMA yours.user_version", [], |r| r.get(0))?;
+            if now > i {
+                continue;
+            }
+            tx.execute_batch(step)?;
+            tx.execute_batch(&format!("PRAGMA yours.user_version = {}", i + 1))?;
+            tx.commit()?;
+        }
+        Ok(self)
+    }
+
+    /// This file's number for a photo of the library, new if it had none.
+    fn yours_id(&self, item: i64) -> rusqlite::Result<Option<i64>> {
+        self.db.execute(
+            "INSERT INTO yours.files (account, path, size, modified)
+             SELECT account, path, size, modified FROM main.items WHERE id = ?1
+             ON CONFLICT (account, path) DO UPDATE SET size = excluded.size, modified = excluded.modified",
+            [item],
+        )?;
+        self.db
+            .query_row(
+                "SELECT f.id FROM yours.files f JOIN main.items i USING (account, path) WHERE i.id = ?1",
+                [item],
+                |r| r.get(0),
+            )
+            .optional()
+    }
+
+    pub fn hearts(&self) -> rusqlite::Result<HashSet<i64>> {
+        self.db
+            .prepare(
+                "SELECT i.id FROM yours.hearts h JOIN yours.files f ON f.id = h.file
+                 JOIN main.items i ON i.account = f.account AND i.path = f.path",
+            )?
+            .query_map([], |r| r.get(0))?
+            .collect()
+    }
+
+    /// Says which of them that changed.
+    pub fn set_hearts(&self, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
+        self.batch(|_| {
+            let mut changed = Vec::new();
+            for &item in items {
+                let Some(file) = self.yours_id(item)? else {
+                    continue;
+                };
+                let n = self.db.execute(
+                    if on {
+                        "INSERT OR IGNORE INTO yours.hearts (file) VALUES (?1)"
+                    } else {
+                        "DELETE FROM yours.hearts WHERE file = ?1"
+                    },
+                    [file],
+                )?;
+                if n > 0 {
+                    changed.push(item);
+                }
+            }
+            Ok(changed)
+        })
+    }
+
+    /// By name.
+    pub fn albums(&self) -> rusqlite::Result<Vec<Album>> {
+        let mut of: HashMap<i64, HashSet<i64>> = HashMap::new();
+        let mut q = self.db.prepare(
+            "SELECT m.album, i.id FROM yours.members m JOIN yours.files f ON f.id = m.file
+             JOIN main.items i ON i.account = f.account AND i.path = f.path",
+        )?;
+        for r in q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))? {
+            let (album, item): (i64, i64) = r?;
+            of.entry(album).or_default().insert(item);
+        }
+        let mut all: Vec<Album> = self
+            .db
+            .prepare("SELECT id, name FROM yours.albums WHERE gone = 0")?
+            .query_map([], |r| {
+                Ok(Album {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    items: HashSet::new(),
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        for a in &mut all {
+            a.items = of.remove(&a.id).unwrap_or_default();
+        }
+        all.sort_by_key(|a| (a.name.to_lowercase(), a.id));
+        Ok(all)
+    }
+
+    pub fn new_album(&self, name: &str) -> rusqlite::Result<i64> {
+        self.db
+            .execute("INSERT INTO yours.albums (name) VALUES (?1)", [name])?;
+        Ok(self.db.last_insert_rowid())
+    }
+
+    pub fn rename_album(&self, album: i64, name: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "UPDATE yours.albums SET name = ?2 WHERE id = ?1",
+            params![album, name],
+        )?;
+        Ok(())
+    }
+
+    /// Hides an album, or brings it back. (It's never really deleted: it takes no room.)
+    pub fn set_album_gone(&self, album: i64, gone: bool) -> rusqlite::Result<()> {
+        self.db.execute(
+            "UPDATE yours.albums SET gone = ?2 WHERE id = ?1",
+            params![album, gone],
+        )?;
+        Ok(())
+    }
+
+    /// Puts photos in an album or takes them out. Says which of them that changed.
+    pub fn set_in_album(
+        &self,
+        album: i64,
+        items: &[i64],
+        in_it: bool,
+    ) -> rusqlite::Result<Vec<i64>> {
+        self.batch(|_| {
+            let mut changed = Vec::new();
+            for &item in items {
+                let Some(file) = self.yours_id(item)? else {
+                    continue;
+                };
+                let n = self.db.execute(
+                    if in_it {
+                        "INSERT OR IGNORE INTO yours.members (album, file) VALUES (?1, ?2)"
+                    } else {
+                        "DELETE FROM yours.members WHERE album = ?1 AND file = ?2"
+                    },
+                    [album, file],
+                )?;
+                if n > 0 {
+                    changed.push(item);
+                }
+            }
+            Ok(changed)
+        })
+    }
+
+    /// The file with the original of a photo that was edited in its place.
+    pub fn original(&self, item: i64) -> rusqlite::Result<Option<String>> {
+        self.db
+            .query_row(
+                "SELECT o.kept FROM yours.originals o JOIN yours.files f ON f.id = o.file
+                 JOIN main.items i ON i.account = f.account AND i.path = f.path WHERE i.id = ?1",
+                [item],
+                |r| r.get(0),
+            )
+            .optional()
+    }
+
+    /// Notes it, or with None that the photo is the original again.
+    pub fn set_original(&self, item: i64, kept: Option<&str>) -> rusqlite::Result<()> {
+        let Some(file) = self.yours_id(item)? else {
+            return Ok(());
+        };
+        match kept {
+            Some(k) => self.db.execute(
+                "INSERT OR REPLACE INTO yours.originals (file, kept) VALUES (?1, ?2)",
+                params![file, k],
+            )?,
+            None => self
+                .db
+                .execute("DELETE FROM yours.originals WHERE file = ?1", [file])?,
+        };
+        Ok(())
+    }
+
+    /// A photo is somewhere else now.
+    pub(super) fn yours_moved(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
+        // (what was known of a photo that used to be there isn't true of this one)
+        self.db.execute(
+            "DELETE FROM yours.files WHERE account = ?1 AND path = ?3
+             AND EXISTS (SELECT 1 FROM yours.files WHERE account = ?1 AND path = ?2)",
+            params![account, from, to],
+        )?;
+        self.db.execute(
+            "UPDATE yours.files SET path = ?3 WHERE account = ?1 AND path = ?2",
+            params![account, from, to],
+        )?;
+        Ok(())
+    }
+
+    /// After a scan: photos that were moved or renamed outside Photos are found again, when just
+    /// one other file has the same size and time. Says how many.
+    pub fn follow(&self, account: &str) -> rusqlite::Result<usize> {
+        self.batch(|_| {
+            self.db.execute(
+                "UPDATE yours.files SET (size, modified) = (SELECT i.size, i.modified FROM main.items i
+                     WHERE i.account = yours.files.account AND i.path = yours.files.path)
+                 WHERE account = ?1 AND EXISTS (SELECT 1 FROM main.items i
+                     WHERE i.account = yours.files.account AND i.path = yours.files.path
+                     AND (i.size != yours.files.size OR i.modified != yours.files.modified))",
+                [account],
+            )?;
+            let lost: Vec<(String, String, u64)> = self
+                .db
+                .prepare(
+                    "SELECT f.path, MIN(i.path), COUNT(*) FROM yours.files f
+                     JOIN main.items i ON i.account = f.account AND i.size = f.size AND i.modified = f.modified
+                     WHERE f.account = ?1
+                       AND NOT EXISTS (SELECT 1 FROM main.items x WHERE x.account = f.account AND x.path = f.path)
+                       AND NOT EXISTS (SELECT 1 FROM yours.files y WHERE y.account = i.account AND y.path = i.path)
+                     GROUP BY f.id",
+                )?
+                .query_map([account], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+                .collect::<rusqlite::Result<_>>()?;
+            let mut n = 0;
+            for (from, to, _) in lost.iter().filter(|l| l.2 == 1) {
+                // (two lost ones that look the same: neither is guessed)
+                if lost.iter().filter(|l| l.1 == *to).count() == 1 {
+                    self.yours_moved(account, from, to)?;
+                    n += 1;
+                }
+            }
+            Ok(n)
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::metadata::Metadata;
+
+    fn put(lib: &Library, path: &str, size: u64) -> i64 {
+        lib.put("a", path, false, size, 7, None, &Metadata::default(), 1)
+            .unwrap();
+        lib.id_of("a", path).unwrap().unwrap()
+    }
+
+    #[test]
+    fn favourites_and_albums_go_along_with_their_photos() {
+        let lib = Library::in_memory().unwrap();
+        let (one, two) = (put(&lib, "x/1.jpg", 1), put(&lib, "x/2.jpg", 2));
+        assert_eq!(lib.set_hearts(&[one, two, 99], true).unwrap(), [one, two]);
+        assert_eq!(lib.set_hearts(&[one], true).unwrap(), [] as [i64; 0]);
+        assert_eq!(lib.set_hearts(&[two], false).unwrap(), [two]);
+        let album = lib.new_album("Trip").unwrap();
+        lib.set_in_album(album, &[one, two], true).unwrap();
+        lib.moved("a", "x/1.jpg", "y/1.jpg").unwrap();
+        assert_eq!(lib.hearts().unwrap(), HashSet::from([one]));
+        // moved by another app: a new photo for the library
+        lib.forget("a", "y/1.jpg").unwrap();
+        assert_eq!(lib.albums().unwrap()[0].items, HashSet::from([two]));
+        let new = put(&lib, "z/renamed.jpg", 1);
+        assert_eq!(lib.follow("a").unwrap(), 1);
+        assert_eq!(lib.hearts().unwrap(), HashSet::from([new]));
+        assert_eq!(lib.albums().unwrap()[0].items, HashSet::from([new, two]));
+        // gone, and two that could be it: not guessed
+        lib.forget("a", "z/renamed.jpg").unwrap();
+        put(&lib, "p.jpg", 1);
+        put(&lib, "q.jpg", 1);
+        assert_eq!(lib.follow("a").unwrap(), 0);
+        assert!(lib.hearts().unwrap().is_empty());
+        // back from the trash: still a favourite
+        let back = put(&lib, "z/renamed.jpg", 1);
+        assert_eq!(lib.hearts().unwrap(), HashSet::from([back]));
+        lib.set_album_gone(album, true).unwrap();
+        assert!(lib.albums().unwrap().is_empty());
+        lib.set_album_gone(album, false).unwrap();
+        assert_eq!(lib.albums().unwrap()[0].items.len(), 2);
+    }
+
+    #[test]
+    fn they_outlive_a_damaged_library_and_damage_of_their_own() {
+        let d = tempfile::tempdir().unwrap();
+        let file = d.path().join("library.sqlite");
+        {
+            let lib = Library::open(&file).unwrap();
+            let one = put(&lib, "1.jpg", 1);
+            lib.set_hearts(&[one], true).unwrap();
+        }
+        assert!(!check(&file), "fine, and copied");
+        std::fs::write(&file, "not a library at all, sorry about that").unwrap();
+        let (lib, renewed) = Library::open_or_renew(&file);
+        let lib = lib.unwrap();
+        assert!(renewed);
+        put(&lib, "1.jpg", 1);
+        assert_eq!(lib.hearts().unwrap().len(), 1);
+        drop(lib);
+        std::fs::write(beside(&file), "damaged damaged damaged damaged").unwrap();
+        assert!(check(&file));
+        assert_eq!(Library::open(&file).unwrap().hearts().unwrap().len(), 1);
+    }
+}

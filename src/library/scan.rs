@@ -80,6 +80,7 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
     counts.forgotten = lib
         .batch(|lib| lib.forget_except(account, &seen, &kept))
         .map_err(|e| e.to_string())?;
+    lib.follow(account).map_err(|e| e.to_string())?;
     Ok(counts)
 }
 
