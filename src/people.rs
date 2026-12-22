@@ -200,6 +200,9 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
 /// The faces of one photo; none where it can't be read. None: it isn't there (a drive that's not
 /// plugged in), so it's looked at another time.
 fn look_at(finder: &faces::Finder, file: &Path) -> Option<Vec<faces::Face>> {
+    // (its own room: what's on screen never waits for this)
+    static ROOM: thumbs::Room = thumbs::Room::new(50_000_000);
+    let _place = ROOM.for_photo(file);
     let img = thumbs::decode(file);
     if img.is_none() && !file.exists() {
         return None;

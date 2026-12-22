@@ -5,6 +5,7 @@
 //! the file manager and Photos make each one once. Written by Fotema's thumbnailify.
 
 use std::path::{Path, PathBuf};
+use std::sync::{Condvar, Mutex};
 
 use image::{DynamicImage, ImageDecoder, ImageReader};
 
@@ -19,6 +20,61 @@ pub fn cache_dir() -> PathBuf {
 pub fn decode(path: &Path) -> Option<DynamicImage> {
     decode_with_colours(path).map(|d| d.0)
 }
+
+/// How much may be open at once: a photo is held whole while it's made smaller, 3 or 4 bytes a
+/// pixel and twice over when it has to be turned, and several threads do that side by side.
+pub struct Room {
+    most: u64,
+    /// Pixels open now, the next number to give out, and the one whose turn it is.
+    now: Mutex<(u64, u64, u64)>,
+    changed: Condvar,
+}
+
+/// A place in a `Room`, given back when it's dropped.
+pub struct Place<'a>(&'a Room, u64);
+
+impl Room {
+    pub const fn new(most: u64) -> Self {
+        Room {
+            most,
+            now: Mutex::new((0, 0, 0)),
+            changed: Condvar::new(),
+        }
+    }
+
+    /// Waits until there's room for this photo. In turn, so a big one isn't passed over for ever;
+    /// one bigger than all the room goes in alone.
+    pub fn for_photo(&self, path: &Path) -> Place<'_> {
+        let size = ImageReader::open(path)
+            .ok()
+            .and_then(|r| r.with_guessed_format().ok()?.into_dimensions().ok());
+        // (not known, as for HEIC: a big phone photo)
+        self.take(size.map_or(24_000_000, |(w, h)| u64::from(w) * u64::from(h)))
+    }
+
+    fn take(&self, pixels: u64) -> Place<'_> {
+        let need = pixels.min(self.most);
+        let mut n = self.now.lock().unwrap();
+        let mine = n.1;
+        n.1 += 1;
+        while n.2 != mine || n.0 + need > self.most {
+            n = self.changed.wait(n).unwrap();
+        }
+        n.0 += need;
+        n.2 += 1;
+        self.changed.notify_all();
+        Place(self, need)
+    }
+}
+
+impl Drop for Place<'_> {
+    fn drop(&mut self) {
+        self.0.now.lock().unwrap().0 -= self.1;
+        self.0.changed.notify_all();
+    }
+}
+
+static ROOM: Room = Room::new(100_000_000);
 
 /// A photo as a PNG with every pixel, the right way up and in its own colours; and its size.
 /// Nothing else of the file goes along: no place, no time, no camera.
@@ -104,6 +160,7 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
         // (not its fault: tried again once there's a player)
         return None;
     }
+    let _place = (!video).then(|| ROOM.for_photo(path));
     let img = if video {
         super::mpv::still(path, 512).map(DynamicImage::ImageRgba8)
     } else {
@@ -124,6 +181,29 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_so_much_is_open_at_once_and_everyone_gets_a_turn() {
+        use std::sync::atomic::{AtomicU64, Ordering::SeqCst};
+        let (room, now, peak) = (Room::new(100), AtomicU64::new(0), AtomicU64::new(0));
+        std::thread::scope(|s| {
+            for t in 0..8 {
+                let (room, now, peak) = (&room, &now, &peak);
+                s.spawn(move || {
+                    for i in 0..60 {
+                        // (now and again one bigger than all the room)
+                        let want = if (t + i) % 13 == 0 { 500 } else { 20 + t * 5 };
+                        let place = room.take(want);
+                        peak.fetch_max(now.fetch_add(place.1, SeqCst) + place.1, SeqCst);
+                        std::thread::yield_now();
+                        now.fetch_sub(place.1, SeqCst);
+                    }
+                });
+            }
+        });
+        assert!(peak.load(SeqCst) <= 100);
+        assert_eq!(room.now.lock().unwrap().0, 0, "all given back");
+    }
 
     #[test]
     fn a_copy_has_every_pixel_and_its_colours() {

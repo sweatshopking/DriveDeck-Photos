@@ -72,6 +72,8 @@ struct Group {
     sum: Vec<f32>,
     mid: Vec<f32>,
     items: HashSet<i64>,
+    /// It got a face just now: it may have become like another group.
+    new: bool,
 }
 
 impl Group {
@@ -81,6 +83,7 @@ impl Group {
             sum: vec![0.0; LONG],
             mid: vec![0.0; LONG],
             items: HashSet::new(),
+            new: false,
         }
     }
 
@@ -236,6 +239,7 @@ impl Library {
             groups[i].add(like);
             groups[i].settle();
             groups[i].items.insert(*item);
+            groups[i].new = true;
             put.execute([*id, groups[i].id])?;
         }
         // Groups that turned out to be one: into the named one, else the bigger one.
@@ -243,28 +247,45 @@ impl Library {
         let mut join = self
             .db
             .prepare("UPDATE main.faces SET grp = ?2 WHERE grp = ?1")?;
-        let mut i = 0;
-        while i < groups.len() {
-            let mut k = i + 1;
-            while k < groups.len() {
-                let fits = alike(&groups[i].mid, &groups[k].mid);
-                // (two people that were both named stay two; so do two often seen together)
-                let both = groups[i].items.intersection(&groups[k].items).count();
-                if groups[k].id < 0
-                    && fits > ONE
-                    && both * 20 <= groups[k].items.len()
-                    && !barred(&groups[i], &groups[k].mid, fits)
-                {
-                    let g = groups.swap_remove(k);
-                    join.execute([g.id, groups[i].id])?;
-                    groups[i].add(&g.sum);
-                    groups[i].settle();
-                    groups[i].items.extend(g.items);
-                } else {
-                    k += 1;
+        // (groups nothing was added to were compared before: with thousands of them, going over all
+        // of it again every time would take seconds. The named are few, and worth it.)
+        groups.iter_mut().for_each(|g| g.new |= g.id > 0);
+        // (again after any joined: what they became may be like one looked at before)
+        loop {
+            let before = groups.len();
+            let mut i = 0;
+            while i < groups.len() {
+                let mut k = i + 1;
+                while k < groups.len() {
+                    if groups[k].id > 0 || !(groups[i].new || groups[k].new) {
+                        k += 1;
+                        continue;
+                    }
+                    let fits = alike(&groups[i].mid, &groups[k].mid);
+                    // (two people that were both named stay two; so do two often seen together)
+                    let both = groups[i].items.intersection(&groups[k].items).count();
+                    if fits > ONE
+                        && both * 20 <= groups[k].items.len()
+                        && !barred(&groups[i], &groups[k].mid, fits)
+                    {
+                        let g = groups.swap_remove(k);
+                        join.execute([g.id, groups[i].id])?;
+                        groups[i].add(&g.sum);
+                        groups[i].settle();
+                        groups[i].items.extend(g.items);
+                        // (it's a little different now: those passed over are looked at too)
+                        if !std::mem::replace(&mut groups[i].new, true) {
+                            k = i + 1;
+                        }
+                    } else {
+                        k += 1;
+                    }
                 }
+                i += 1;
             }
-            i += 1;
+            if groups.len() == before {
+                break;
+            }
         }
         Ok(true)
     }
@@ -545,6 +566,48 @@ mod tests {
             .filter(|p| !p.hidden)
             .map(|p| (p.name, p.items.len()))
             .collect()
+    }
+
+    #[test]
+    #[ignore = "how long a big library takes"]
+    fn sorting_many() {
+        let lib = Library::in_memory().unwrap();
+        let mut seed = 7u64;
+        let mut rnd = || {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (seed >> 40) as f32 / 8388608.0 - 1.0
+        };
+        let who: Vec<Vec<f32>> = (0..3000)
+            .map(|_| (0..LONG).map(|_| rnd()).collect())
+            .collect();
+        lib.batch(|l| {
+            for n in 0..20_000usize {
+                let like = who[n % 3000].iter().map(|v| v + rnd() * 0.5).collect();
+                let t = ToLook { item: n as i64, account: "a".into(), path: format!("{n}"), modified: 1 };
+                l.db.execute("INSERT INTO items (id, account, path, video, size, modified, meta_version) VALUES (?1,'a',?2,0,1,1,1)", params![n as i64, t.path])?;
+                l.put_faces(&t, &[Face { x: 0.1, y: 0.1, w: 0.2, h: 0.2, sure: 0.9, like: faces::one_long(like) }])?;
+            }
+            Ok(())
+        }).unwrap();
+        let t = std::time::Instant::now();
+        lib.sort_faces().unwrap();
+        println!(
+            "all: {:?}, groups {}",
+            t.elapsed(),
+            lib.people().unwrap().len()
+        );
+        lib.db
+            .execute("UPDATE faces SET grp = NULL WHERE id % 200 = 0", [])
+            .unwrap();
+        let t = std::time::Instant::now();
+        lib.sort_faces().unwrap();
+        println!(
+            "100 more: {:?}, groups {}",
+            t.elapsed(),
+            lib.people().unwrap().len()
+        );
     }
 
     #[test]
