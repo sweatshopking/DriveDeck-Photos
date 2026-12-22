@@ -1,0 +1,44 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Stars and tags of the photo being looked at.
+
+import { T, Icon, Link } from "parts.slint";
+
+// (as many tags as fit beside each other)
+export struct TagRow { tags: [string] }
+
+export global K {
+    in property <int> stars; in property <[TagRow]> tags;
+    callback set-stars(int, int);       // the photo (-1: the picked ones), how many
+    callback ask-tag(int); callback do-tag(string); callback no-tag(int, string); callback find-tag(string);
+}
+
+export component Stars inherits HorizontalLayout {
+    in property <int> photo;
+    property <int> under;       // the one the mouse is on
+    alignment: start;
+    for i in [1, 2, 3, 4, 5]: Rectangle { width: 28px; height: 26px;
+        accessible-role: button; accessible-label: i == 1 ? "1 star" : i + " stars"; accessible-checkable: true; accessible-checked: K.stars == i;
+        accessible-action-default => { K.set-stars(root.photo, i == K.stars ? 0 : i); }
+        Icon { x: 0; y: 2px; width: 22px; height: 22px; property <bool> lit: i <= (root.under > 0 ? root.under : K.stars);
+            source: self.lit ? @image-url("icons/star-full.svg") : @image-url("icons/star.svg"); tone: self.lit ? T.accent : T.faint; }
+        ta := TouchArea { mouse-cursor: pointer; clicked => { K.set-stars(root.photo, i == K.stars ? 0 : i); }
+            changed has-hover => { if self.has-hover { root.under = i; } else if root.under == i { root.under = 0; } } } }
+}
+
+export component Tags inherits VerticalLayout {
+    in property <int> photo;
+    spacing: 6px;
+    for r in K.tags: HorizontalLayout { spacing: 6px; alignment: start;
+        for t in r.tags: Rectangle { height: 28px; border-radius: 14px; background: tag-ta.has-hover ? #ffffff29 : #ffffff14;
+            tag-ta := TouchArea { mouse-cursor: pointer; clicked => { K.find-tag(t); } }
+            HorizontalLayout { padding-left: 12px; padding-right: 4px; spacing: 2px;
+                Text { text: t; font-size: 13px; color: T.ink; vertical-alignment: center; overflow: elide; max-width: 236px;
+                    accessible-role: button; accessible-label: "Find photos tagged " + t; accessible-action-default => { K.find-tag(t); } }
+                Rectangle { width: 22px;
+                    accessible-role: button; accessible-label: "Take away the tag " + t; accessible-action-default => { K.no-tag(root.photo, t); }
+                    Icon { x: 4px; y: 7px; width: 14px; height: 14px; source: @image-url("icons/close.svg"); tone: x-ta.has-hover ? T.ink : T.faint; }
+                    x-ta := TouchArea { mouse-cursor: pointer; clicked => { K.no-tag(root.photo, t); } } } } } }
+    HorizontalLayout { alignment: start; Link { text: "Add a tag"; clicked => { K.ask-tag(root.photo); } } }
+}

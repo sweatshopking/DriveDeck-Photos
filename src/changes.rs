@@ -33,6 +33,8 @@ pub enum Change {
     Edited(Target, PathBuf, Option<String>, [u8; 32]),
     /// Photos became favourites, or no longer are.
     Hearts(Vec<i64>, bool),
+    /// Photos got stars or tags, or lost them: what was before.
+    Marked(crate::library::marks::Before),
     /// Photos were put in an album, or taken out of it.
     Album(i64, Vec<i64>, bool),
     /// Photos went into the private place, or out of it.
@@ -54,6 +56,7 @@ impl Change {
             Change::Moved(v) => v.len(),
             Change::Hearts(v, _) | Change::Private(v, _) | Change::Album(_, v, _) => v.len(),
             Change::Places(v) => v.len(),
+            Change::Marked(b) => b.stars.len() + b.tags.len(),
             Change::Made(_)
             | Change::Edited(..)
             | Change::AlbumGone(_)
@@ -392,6 +395,13 @@ pub fn undo(
             Err(e) => {
                 problem = Some(e.to_string());
                 Change::Private(ids, on)
+            }
+        },
+        Change::Marked(was) => match lib.marks_back(&was) {
+            Ok(()) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::Marked(was)
             }
         },
         Change::Hearts(ids, on) => match lib.set_hearts(&ids, !on) {

@@ -13,6 +13,7 @@ pub struct Spot {
     pub view: i32,
     pub scale: i32,
     pub kind: i32,
+    pub stars: u8,
     pub only: Option<String>,
     pub query: String,
     pub filter: Option<(String, String)>,

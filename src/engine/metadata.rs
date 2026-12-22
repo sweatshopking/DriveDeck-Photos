@@ -17,7 +17,7 @@ use super::gps::GPSLocation;
 use super::motion;
 
 /// Bump when what is read changes: items scanned with an older version are read again.
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 
 /// The kind of HDR a picture carries. Every kind is kept when editing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -81,6 +81,8 @@ pub struct Metadata {
     pub pair: Option<String>,
     /// How many stars it was given.
     pub stars: Option<u8>,
+    /// The words it's sorted under.
+    pub tags: Vec<String>,
 }
 
 /// How much of each file is read: the camera's data sits at the start, so a scan reads this much
@@ -147,6 +149,7 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     m.moves = motion::has(path, &said, old);
     m.burst = m.burst.or(said.burst);
     m.stars = m.stars.or(said.stars);
+    m.tags = said.tags;
     if m.taken.is_none() && m.taken_local.is_none() {
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
         m.taken_local = super::movie::in_name(name, None);
@@ -227,6 +230,7 @@ fn from_exif(e: &Exif) -> Metadata {
         moves: false,
         burst,
         pair,
+        tags: Vec::new(),
         stars: uint(Tag(exif::Context::Tiff, 0x4746))
             .and_then(|n| u8::try_from(n).ok())
             .filter(|n| (1..=5).contains(n)),

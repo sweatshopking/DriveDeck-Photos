@@ -100,6 +100,7 @@ struct Binned {
 mod content_page;
 mod copies_page;
 mod map_page;
+mod marks;
 mod private_place;
 mod slideshow;
 mod stacked;
@@ -123,6 +124,9 @@ struct State {
     atlas: map_page::Atlas,
     private: private_place::Private,
     content: content_page::Content,
+    /// Stars and tags; and the filter: with as many stars or more (0: any).
+    marks: crate::library::marks::Marks,
+    stars: u8,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -260,6 +264,7 @@ fn spot(s: &State, ui: &PhotosWindow) -> Spot {
         view: s.view,
         scale: s.scale,
         kind: s.kind,
+        stars: s.stars,
         only: s.only.clone(),
         query: s.query.clone(),
         filter: s.filter.clone(),
@@ -332,6 +337,7 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     s.view = t.view;
     s.scale = t.scale;
     s.kind = t.kind;
+    s.stars = t.stars;
     s.only = t.only;
     s.query = t.query;
     s.filter = t.filter;
@@ -504,6 +510,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             atlas: map_page::Atlas::default(),
             private: private_place::Private::default(),
             content: content_page::Content::new(crate::settings::load().content),
+            marks: Default::default(),
+            stars: 0,
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
             items: Vec::new(),
@@ -685,6 +693,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     map_page::connect(&ui);
     private_place::connect(&ui);
     content_page::connect(&ui);
+    marks::connect(&ui);
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()
         .set_there(quick(|l| l.password()).flatten().is_some());
@@ -693,7 +702,11 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             if k == 9 {
                 return copies_page::open(s, ui);
             }
-            s.kind = k;
+            match u8::try_from(k - 3) {
+                // (the one that's ticked: any again)
+                Ok(n @ 1..=5) => s.stars = if s.stars == n { 0 } else { n },
+                _ => s.kind = k,
+            }
             filtered(s, ui);
         });
     });
@@ -709,6 +722,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_filter_off(|| {
         with(|s, ui| {
             s.kind = 0;
+            s.stars = 0;
             s.only = None;
             filtered(s, ui);
         });
@@ -1255,6 +1269,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_folder_typed(|text| {
         with(|s, ui| match ui.get_ask() {
             4 => offer_albums(s, ui, &text),
+            13 => marks::offer(s, ui, &text),
             11 => offer_places(s, ui, &text),
             6 => offer_people(s, ui, &text),
             _ => offer_folders(s, ui, &text),
@@ -2282,6 +2297,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     stacked::tell(s, ui, it.id);
     ui.set_v_moves(it.moves || s.live.contains_key(&it.id));
     ui.set_v_heart(s.hearts.contains(&it.id));
+    marks::here(s, ui, it.id);
     let id = it.id;
     show_faces_here(s, ui, id);
     ui.set_v_edited(false);
@@ -2692,6 +2708,7 @@ fn load_then(after: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
 struct Read {
     towns: HashMap<i64, String>,
     hearts: HashSet<i64>,
+    marks: crate::library::marks::Marks,
     albums: Vec<Album>,
     people: Vec<Person>,
     stacked: (HashSet<i64>, HashSet<i64>),
@@ -2707,6 +2724,7 @@ impl Read {
         Read {
             towns: lib.map(towns).unwrap_or_default(),
             hearts: lib.and_then(|l| l.hearts().ok()).unwrap_or_default(),
+            marks: lib.and_then(|l| l.marks().ok()).unwrap_or_default(),
             albums: lib.and_then(|l| l.albums().ok()).unwrap_or_default(),
             people: lib.and_then(|l| l.people().ok()).unwrap_or_default(),
             stacked: lib.and_then(|l| l.stacked().ok()).unwrap_or_default(),
@@ -2720,6 +2738,7 @@ fn loaded(read: Read) {
     let Read {
         towns,
         hearts,
+        marks,
         albums,
         mut people,
         stacked,
@@ -2729,6 +2748,7 @@ fn loaded(read: Read) {
     with(|s, ui| {
         s.loaded = true;
         s.hearts = hearts;
+        s.marks = marks;
         s.albums = albums;
         if s.album
             .is_some_and(|a| a > 0 && !s.albums.iter().any(|x| x.id == a))
@@ -2877,6 +2897,7 @@ fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String
 fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     ui.global::<C>().set_on(false);
     s.kind = 0;
+    s.stars = 0;
     s.only = None;
     s.query.clear();
     ui.set_search_text("".into());
@@ -2905,6 +2926,13 @@ fn find_texts(s: &State) {
             let n = names.entry(*i).or_default();
             n.push('\n');
             n.push_str(&p.name);
+        }
+    }
+    for (i, t) in &s.marks.tags {
+        let n = names.entry(*i).or_default();
+        for t in t {
+            n.push('\n');
+            n.push_str(t);
         }
     }
     let (all, accounts) = (s.all.clone(), s.names.clone());
@@ -3046,6 +3074,11 @@ fn apply_filter(s: &mut State) {
             .cloned()
             .collect(),
     };
+    if s.stars > 0 {
+        let (of, least) = (&s.marks.stars, s.stars);
+        s.items
+            .retain(|i| of.get(&i.id).is_some_and(|n| *n >= least));
+    }
     let (kind, only) = (s.kind, s.only.clone());
     if let Some(p) = s.person {
         let of = s.people.iter().find(|x| x.id == p).map(|x| &x.items);
@@ -4079,6 +4112,12 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
         ui.set_ask(4);
         return;
     }
+    if what == 13 {
+        ui.set_ask_title(format!("Tag {what_kind}").into());
+        marks::offer(s, ui, "");
+        ui.set_ask(13);
+        return;
+    }
     let refuse = |ui: &PhotosWindow, why: &str| {
         ui.set_note(why.into());
         ui.set_note_undo(false);
@@ -4746,10 +4785,11 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     known_changed();
     if let Ok(l) = Library::open(&library_file()) {
         s.hearts = l.hearts().unwrap_or_default();
+        s.marks = l.marks().unwrap_or_default();
         s.albums = l.albums().unwrap_or_default();
     }
     shelves(s);
-    if s.album.is_some() {
+    if s.album.is_some() || s.stars > 0 {
         apply_filter(s);
         // (the photo being viewed was taken out: back to the album)
         if s.viewing.is_none() && ui.get_viewing() {
@@ -4758,6 +4798,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     }
     if let Some(i) = s.viewing {
         ui.set_v_heart(s.hearts.contains(&s.items[i].id));
+        marks::here(s, ui, s.items[i].id);
     }
     show(s, ui);
 }
@@ -5139,6 +5180,7 @@ fn memories_shown(s: &State) -> bool {
         && s.album.is_none()
         && s.person.is_none()
         && s.kind == 0
+        && s.stars == 0
         && s.only.is_none()
         && s.query.is_empty()
 }
@@ -5273,8 +5315,13 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         .only
         .as_ref()
         .and_then(|a| from.iter().position(|(id, _)| id == a));
+    let stars = match s.stars {
+        5 => marks::line(5),
+        n => marks::line(n) + if n > 0 { "+" } else { "" },
+    };
     let name = [
         ["", "Photos", "Videos"][s.kind.clamp(0, 2) as usize],
+        stars.as_str(),
         only.map_or("", |i| from[i].1.as_str()),
     ];
     ui.set_only_name(
@@ -5285,7 +5332,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             .into(),
     );
     ui.set_only_kind(s.kind);
-    // (its numbers: 0 to 2 the kinds, 10 every source, 11 and up each of them)
+    // (its numbers: 0 to 2 the kinds, 4 to 8 the stars, 10 every source, 11 and up each of them)
     let row = |id: i32, text: &str, ticked: bool| MenuRow {
         id,
         text: text.into(),
@@ -5296,7 +5343,15 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         row(0, "Photos and videos", s.kind == 0),
         row(1, "Photos only", s.kind == 1),
         row(2, "Videos only", s.kind == 2),
+        MenuRow {
+            line: true,
+            ..MenuRow::default()
+        },
     ];
+    for n in (1..=5u8).rev() {
+        let text = marks::line(n) + if n < 5 { " and up" } else { "" };
+        rows.push(row(3 + i32::from(n), &text, s.stars == n));
+    }
     if from.len() > 1 {
         rows.push(MenuRow {
             line: true,
@@ -5362,6 +5417,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             video: it.video,
             long: it.seconds.map(clock).unwrap_or_default().into(),
             heart: s.hearts.contains(&it.id),
+            stars: s.marks.stars.get(&it.id).copied().unwrap_or(0).into(),
             moves: it.moves || s.live.contains_key(&it.id),
             n: stacked::count(s, it.id),
         });
@@ -5487,7 +5543,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             nothing.as_str(),
             "Try a place, part of a file or folder name, a month, a year or a camera.",
         )
-    } else if s.items.is_empty() && (s.kind > 0 || s.only.is_some()) {
+    } else if s.items.is_empty() && (s.kind > 0 || s.stars > 0 || s.only.is_some()) {
         (
             "Nothing matches the filter",
             "Change the filter, or press ✕ beside it.",

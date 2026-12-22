@@ -144,3 +144,5 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   SigLIP 2 base (Apache 2.0), off until turned on in Options, 755 MB once, at most 4 quiet threads, about 0.4 s a photo each (100,000: some 3 hours).
   On 1,000 public COCO photos, in 12 languages: 82 % of what's found is right, 62 % of what's there is found; the int8 files were far worse. Goes
   together with words that are found as text ("train 2019"). Shown by date, as every search. Download tried from files, not yet from the net in the app.
+- Item 11a done: stars (keys 1-5, 0) and tags (T), in Details, both menus and the filter; those in the files (xmp:Rating, dc:subject) are read; yours
+  are kept in Photos like favourites (src/library/marks.rs, src/app/marks.rs, ui/marks.slint). Not read: the older IPTC keywords.

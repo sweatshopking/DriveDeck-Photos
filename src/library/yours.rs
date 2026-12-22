@@ -73,6 +73,16 @@ CREATE TABLE yours.password (
     sum BLOB NOT NULL
 );
 ",
+    "
+-- stars (0: none) and tags (has 0: not this one) you gave, whatever the photo itself says
+CREATE TABLE yours.stars (file INTEGER PRIMARY KEY, stars INTEGER NOT NULL);
+CREATE TABLE yours.tags (
+    file INTEGER NOT NULL,
+    tag TEXT NOT NULL,
+    has INTEGER NOT NULL,
+    PRIMARY KEY (file, tag)
+) WITHOUT ROWID;
+",
 ];
 
 /// Photos, each with where you said it was taken (None: nothing said).
@@ -160,7 +170,7 @@ impl Library {
     }
 
     /// This file's number for a photo of the library, new if it had none.
-    fn yours_id(&self, item: i64) -> rusqlite::Result<Option<i64>> {
+    pub(super) fn yours_id(&self, item: i64) -> rusqlite::Result<Option<i64>> {
         self.db.execute(
             "INSERT INTO yours.files (account, path, size, modified)
              SELECT account, path, size, modified FROM main.items WHERE id = ?1

@@ -52,6 +52,8 @@ pub struct Said {
     pub burst: Option<String>,
     /// How many stars it has.
     pub stars: Option<u8>,
+    /// The words it's sorted under.
+    pub tags: Vec<String>,
 }
 
 pub fn said(head: &[u8]) -> Said {
@@ -75,7 +77,38 @@ pub fn said(head: &[u8]) -> Said {
             .and_then(|v| v.parse::<f32>().ok())
             .map(|v| v as u8)
             .filter(|v| (1..=5).contains(v)),
+        tags: tags(words),
     }
+}
+
+/// `<dc:subject><rdf:Bag><rdf:li>Beach</rdf:li>…`: the words a photo is sorted under.
+fn tags(words: &[u8]) -> Vec<String> {
+    let words = String::from_utf8_lossy(words);
+    let Some((_, list)) = words.split_once("<dc:subject") else {
+        return Vec::new();
+    };
+    let list = list.split("</dc:subject").next().unwrap_or("");
+    let mut all: Vec<String> = Vec::new();
+    for t in list.split("<rdf:li").skip(1) {
+        let Some((_, t)) = t.split_once('>') else {
+            continue;
+        };
+        let t = t.split('<').next().unwrap_or("");
+        let t = [
+            ("&lt;", "<"),
+            ("&gt;", ">"),
+            ("&quot;", "\""),
+            ("&apos;", "'"),
+            ("&amp;", "&"),
+        ]
+        .iter()
+        .fold(t.to_string(), |t, (from, to)| t.replace(from, to));
+        let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
+        if !t.is_empty() && t.len() < 200 && !all.contains(&t) && all.len() < 200 {
+            all.push(t);
+        }
+    }
+    all
 }
 
 /// The length of the video in the list of what the file holds (`Container:Item`).
@@ -269,6 +302,8 @@ pub(crate) mod tests {
         let not = r#"<x:xmpmeta><a GCamera:MotionPhoto="0" xmp:Rating="0"/></x:xmpmeta>"#;
         assert_eq!(said(not.as_bytes()), Said::default());
         assert_eq!(said(b"no notes at all"), Said::default());
+        let sorted = "<x:xmpmeta><dc:subject>\n<rdf:Bag><rdf:li>Beach</rdf:li>\n<rdf:li xml:lang='x'>Tom &amp; Zo\u{eb}</rdf:li><rdf:li/><rdf:li>Beach</rdf:li></rdf:Bag></dc:subject></x:xmpmeta>";
+        assert_eq!(said(sorted.as_bytes()).tags, ["Beach", "Tom & Zo\u{eb}"]);
         // (says so, but the video was cut off by a messenger)
         assert_eq!(video_of(old.as_bytes()), None);
     }
