@@ -393,8 +393,9 @@ export component PhotosWindow inherits Window {
         tl-ta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-timeline(); } } }
 
     HorizontalLayout { x: max(month-t.x + month-t.width + 160px, (root.width - self.width) / 2); y: 40px; spacing: 26px;
-        TextTab { label: "Moments"; current: root.view == 0; clicked => { root.tab-clicked(0); } } TextTab { label: "Albums"; current: root.view == 1; }
-        TextTab { label: "Folders"; current: root.view == 2; clicked => { root.tab-clicked(2); } } TextTab { label: "People"; current: root.view == 3; } TextTab { label: "Recycle bin"; current: root.view == 4; } }
+        // (1 Albums, 3 People and 4 Recycle bin: shown once they do something)
+        TextTab { label: "Moments"; current: root.view == 0; clicked => { root.tab-clicked(0); } }
+        TextTab { label: "Folders"; current: root.view == 2; clicked => { root.tab-clicked(2); } } }
     // the background switch: glass, glow or dark
     glass-btn := Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
         background: gb-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: root.ground != 2 ? #7ee0c380 : #ffffff1a;

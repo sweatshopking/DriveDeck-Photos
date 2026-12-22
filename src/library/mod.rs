@@ -59,6 +59,42 @@ CREATE TABLE spots (
     exact_words TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (lat, lon)
 ) WITHOUT ROWID;
+", "
+-- a photo's number is never given to another one: what's picked, on screen or about to be deleted
+-- goes by it
+CREATE TABLE items_new (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account TEXT NOT NULL,
+    path TEXT NOT NULL,
+    video INTEGER NOT NULL DEFAULT 0,
+    size INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    remote_id TEXT,
+    -- when it was taken: Unix seconds (for order), and as written, with its zone when known
+    taken INTEGER,
+    taken_text TEXT,
+    latitude REAL,
+    longitude REAL,
+    make TEXT,
+    model TEXT,
+    lens TEXT,
+    f_number REAL,
+    exposure REAL,
+    iso INTEGER,
+    focal_length REAL,
+    width INTEGER,
+    height INTEGER,
+    orientation INTEGER,
+    hdr TEXT,
+    meta_version INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (account, path)
+);
+INSERT INTO items_new (id, account, path, video, size, modified, remote_id, taken, taken_text, latitude, longitude, make, model, lens, f_number, exposure, iso, focal_length, width, height, orientation, hdr, meta_version)
+    SELECT id, account, path, video, size, modified, remote_id, taken, taken_text, latitude, longitude, make, model, lens, f_number, exposure, iso, focal_length, width, height, orientation, hdr, meta_version FROM items;
+DROP TABLE items;
+ALTER TABLE items_new RENAME TO items;
+CREATE INDEX items_when ON items (COALESCE(taken, modified) DESC);
+CREATE INDEX items_place ON items (latitude, longitude) WHERE latitude IS NOT NULL;
 "];
 
 /// What a spot is called, as kept.
@@ -454,6 +490,7 @@ impl Library {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashMap;
 
     #[test]
     fn put_update_order_and_forget() {
@@ -581,5 +618,43 @@ mod tests {
         for ext in ["", "-wal", "-shm"] {
             let _ = std::fs::remove_file(format!("{}{ext}", f.display()));
         }
+    }
+
+    #[test]
+    fn a_number_is_never_used_twice_and_old_libraries_keep_theirs() {
+        // (a library from before that rule)
+        let db = Connection::open_in_memory().unwrap();
+        for m in &MIGRATIONS[..2] {
+            db.execute_batch(m).unwrap();
+        }
+        db.pragma_update(None, "user_version", 2).unwrap();
+        db.execute_batch(
+            "INSERT INTO items (id, account, path, size, modified, make, meta_version)
+             VALUES (3, 'a', 'x.jpg', 5, 6, 'Cam', 2), (7, 'a', 'y.jpg', 1, 2, NULL, 2)",
+        )
+        .unwrap();
+        let lib = Library::setup(db).unwrap();
+        let ids = || {
+            let t = lib.timeline(9, 0).unwrap();
+            t.into_iter()
+                .map(|i| (i.path, i.id))
+                .collect::<HashMap<_, _>>()
+        };
+        assert_eq!(
+            ids(),
+            HashMap::from([("x.jpg".into(), 3), ("y.jpg".into(), 7)])
+        );
+        assert_eq!(lib.known("a", "x.jpg").unwrap(), Some((5, 6, 2)));
+        assert_eq!(
+            lib.details(3).unwrap().unwrap().make.as_deref(),
+            Some("Cam")
+        );
+        lib.forget("a", "y.jpg").unwrap();
+        lib.put("a", "z.jpg", false, 1, 2, None, &Metadata::default(), 2)
+            .unwrap();
+        assert!(ids()["z.jpg"] > 7, "7 was y.jpg's");
+        // renamed: the same photo, the same number
+        lib.moved("a", "x.jpg", "w.jpg").unwrap();
+        assert_eq!(ids()["w.jpg"], 3);
     }
 }
