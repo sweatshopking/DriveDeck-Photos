@@ -6,10 +6,47 @@
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
+/// What the library stands on.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Background {
+    /// See-through, what's behind the window blurred (solid where the desktop can't).
+    #[default]
+    Glass,
+    /// The photos' own light, blurred.
+    Glow,
+    /// Plain, for true colours.
+    Dark,
+}
+
+impl Background {
+    pub const ALL: [Self; 3] = [Self::Glass, Self::Glow, Self::Dark];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Glass => "glass",
+            Self::Glow => "glow",
+            Self::Dark => "dark",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|b| b.id() == s)
+    }
+
+    /// The next one the button goes to; glass only where it works.
+    pub fn next(self, glass: bool) -> Self {
+        match self {
+            Self::Glass => Self::Glow,
+            Self::Glow => Self::Dark,
+            Self::Dark if glass => Self::Glass,
+            Self::Dark => Self::Glow,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Settings {
-    /// The library's background is glass (the photos' light, blurred) instead of dark.
-    pub glass_library: bool,
+    pub background: Background,
     /// Show maps in the viewer. Off until asked for: fetching one tells OpenStreetMap's server
     /// roughly where the photo was taken.
     pub maps: bool,
@@ -35,10 +72,11 @@ pub fn load() -> Settings {
 fn from_json(text: &str) -> Settings {
     let v: Value = serde_json::from_str(text).unwrap_or(Value::Null);
     Settings {
-        glass_library: v
-            .get("glass_library")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
+        background: v
+            .get("background")
+            .and_then(Value::as_str)
+            .and_then(Background::parse)
+            .unwrap_or_default(),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
         exact_places: v
             .get("exact_places")
@@ -62,7 +100,7 @@ pub fn save(s: &Settings) {
     if !v.is_object() {
         v = json!({});
     }
-    v["glass_library"] = json!(s.glass_library);
+    v["background"] = json!(s.background.id());
     v["maps"] = json!(s.maps);
     v["exact_places"] = json!(s.exact_places);
     if let Some(dir) = f.parent() {
@@ -82,9 +120,17 @@ mod tests {
 
     #[test]
     fn reads_what_it_knows_and_survives_junk() {
-        assert!(from_json(r#"{"glass_library": true, "later": 1}"#).glass_library);
+        let b = |t| from_json(t).background;
+        assert_eq!(b(r#"{"background": "glow", "later": 1}"#), Background::Glow);
+        assert_eq!(b(r#"{"background": "purple"}"#), Background::Glass);
+        assert_eq!(
+            Background::Dark.next(false),
+            Background::Glow,
+            "no glass here"
+        );
+        assert_eq!(Background::Dark.next(true), Background::Glass);
         assert!(
-            !from_json(r#"{"glass_library": true}"#).maps,
+            !from_json(r#"{"background": "glow"}"#).maps,
             "off until asked for"
         );
         assert!(from_json(r#"{"maps": true}"#).maps);

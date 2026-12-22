@@ -25,17 +25,31 @@ export global T {
     out property <string> mono: "IBM Plex Mono";
 }
 
+// the panes of glass, drawn by Photos (src/glass.rs) from what's under each; `version` changes with the scene
+export global Lens {
+    pure callback pane(length, length, length, length, length, bool, int) -> image;
+    in property <int> version;
+    in property <bool> on;
+}
+
 component Glass inherits Rectangle {
+    // in the viewer: over its scene, not the library's
+    in property <bool> viewer: false;
     in property <image> backdrop;
     in property <length> win-w;
     in property <length> win-h;
+    // where the scene starts, from the window's top (the library's moves with the photos)
+    in property <length> shift: 0px;
     in property <float> shade: 0.42;
     border-radius: 14px;
     clip: true;
-    Image { x: -root.absolute-position.x; y: -root.absolute-position.y; width: root.win-w; height: root.win-h; source: root.backdrop; image-fit: fill; }
-    Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
+    if !Lens.on: Image { x: -root.absolute-position.x; y: root.shift - root.absolute-position.y; width: root.win-w; height: root.win-h; source: root.backdrop; image-fit: fill; }
+    if Lens.on: Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
+    if Lens.on: Image { width: 100%; height: 100%; image-fit: fill; opacity: 0.72;
+        source: Lens.pane(root.absolute-position.x, root.absolute-position.y - root.shift, root.width, root.height, root.border-radius, root.viewer, Lens.version); }
+    if !Lens.on: Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
     Rectangle { y: 0; height: parent.height * 0.5; background: @linear-gradient(180deg, #ffffff14 0%, #ffffff00 100%); }
-    Rectangle { border-radius: root.border-radius; border-width: 1px; border-color: #ffffff21; }
+    if !Lens.on: Rectangle { border-radius: root.border-radius; border-width: 1px; border-color: #ffffff21; }
     @children
 }
 
@@ -90,8 +104,9 @@ export component PhotosWindow inherits Window {
     out property <length> win-height: root.height;
     callback scrolled(length);
     callback resized(length);
-    callback tile-clicked(int, bool);   // id, Ctrl held
-    callback check-clicked(int);
+    callback tile-clicked(int, bool, bool);   // id, Ctrl held, Shift held
+    callback check-clicked(int, bool);        // id, Shift held
+    callback select-all();
     callback clear-selection();
     callback ribbon-clicked(length);
 
@@ -149,22 +164,29 @@ export component PhotosWindow inherits Window {
     callback back();
     callback step(int);          // -1 previous, +1 next
 
-    // the library's background: dark (true colours) or glass (the photos' own light, blurred)
-    in property <bool> glass-library: false;
-    in property <image> ambient;
+    // the library's background: 0 glass (see-through, blurred by the desktop), 1 glow (the photos' own light), 2 dark
+    in property <int> ground: 2;
+    // the glow: two layers taking turns, each a strip three screens tall that moves with the photos
+    in property <image> glow-a; in property <length> glow-a-top;
+    in property <image> glow-b; in property <length> glow-b-top;
+    in-out property <bool> glow-front;      // the second layer is the newest
+    in property <length> strip-top;         // the panels' scene, the same way
     callback toggle-glass();
     callback strip-clicked(int);
 
     title: "DriveDeck Photos";
     preferred-width: 1600px; preferred-height: 1000px;
     min-width: 900px; min-height: 600px;
-    background: T.bg;
+    background: root.ground == 0 ? #0c0d10a8 : T.bg;
     default-font-family: T.display;
     changed width => { root.resized(root.grid-w); }
     // (the app is dark whatever the desktop is: its menus too)
     init => { Palette.color-scheme = ColorScheme.dark; root.resized(root.grid-w); }
 
-    if root.glass-library: Image { x: 0; y: 0; width: root.width; height: root.height; source: root.ambient; image-fit: fill; }
+    if root.ground == 1: Rectangle { width: 100%; height: 100%; clip: true;
+        Image { x: 0; y: root.glow-a-top + root.scroll-y; width: root.width; height: root.height * 3; source: root.glow-a; image-fit: fill; }
+        Image { x: 0; y: root.glow-b-top + root.scroll-y; width: root.width; height: root.height * 3; source: root.glow-b; image-fit: fill;
+            opacity: root.glow-front ? 1 : 0; animate opacity { duration: 280ms; } } }
 
     // ---------------- the timeline ----------------
     flick := Flickable {
@@ -180,7 +202,7 @@ export component PhotosWindow inherits Window {
                 mouse-cursor: pointer;
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
-                        root.tile-clicked(t.id, e.modifiers.control);
+                        root.tile-clicked(t.id, e.modifiers.control || e.modifiers.meta, e.modifiers.shift);
                     }
                     if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
                         root.menu-id = t.id; root.menu-picked = t.sel;
@@ -190,11 +212,18 @@ export component PhotosWindow inherits Window {
             }
             if t.sel: Rectangle { border-radius: 3px; border-width: 3px; border-color: T.accent; background: #7ee0c31f; }
             // the check: shown on hover or when picked; click it to pick without opening
-            if t.sel || tile-ta.has-hover || root.selected > 0: Rectangle {
+            // (its own touch area is always there: one that came and went with the hover took the hover, and so itself, away)
+            check-ta := TouchArea { x: 0; y: 0; width: 36px; height: 36px; mouse-cursor: pointer;
+                accessible-role: checkbox; accessible-checked: t.sel; accessible-label: "Select"; accessible-action-default => { root.check-clicked(t.id, false); }
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && self.has-hover {
+                        root.check-clicked(t.id, e.modifiers.shift);
+                    }
+                } }
+            if t.sel || tile-ta.has-hover || check-ta.has-hover || root.selected > 0: Rectangle {
                 x: 8px; y: 8px; width: 20px; height: 20px; border-radius: 10px;
                 background: t.sel ? T.accent : #0b0c0e66; border-width: t.sel ? 0px : 1.5px; border-color: #ffffffd9;
                 if t.sel: Text { text: "✓"; color: #0b0c0e; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
-                TouchArea { mouse-cursor: pointer; clicked => { root.check-clicked(t.id); } }
             }
             // sync mark: hollow = only on OneDrive, filled = on this PC too, arrows = syncing
             Rectangle { x: 7px; y: parent.height - 21px; width: 14px; height: 14px; border-radius: 7px;
@@ -248,7 +277,7 @@ export component PhotosWindow inherits Window {
         text: "No folders with photos here."; font-size: 15px; color: T.dim; }
 
     // heading: the month, big; how many, in mono
-    Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
+    if root.ground != 0: Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
     month-t := Text { x: 40px; y: 28px; text: root.view == 2 ? "Folders" : root.month; font-size: 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
     if root.view == 0: Text { x: month-t.x + month-t.width + 18px; y: 28px; text: root.year; font-size: 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
     if root.view == 0: HorizontalLayout { x: 42px; y: 78px; height: 20px; spacing: 14px; alignment: start;
@@ -275,13 +304,14 @@ export component PhotosWindow inherits Window {
     HorizontalLayout { x: max(month-t.x + month-t.width + 160px, (root.width - self.width) / 2); y: 40px; spacing: 26px;
         TextTab { label: "Moments"; current: root.view == 0; clicked => { root.tab-clicked(0); } } TextTab { label: "Albums"; current: root.view == 1; }
         TextTab { label: "Folders"; current: root.view == 2; clicked => { root.tab-clicked(2); } } TextTab { label: "People"; current: root.view == 3; } TextTab { label: "Recycle bin"; current: root.view == 4; } }
-    // the background switch: glass or dark
+    // the background switch: glass, glow or dark
     glass-btn := Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
-        background: gb-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: root.glass-library ? #7ee0c380 : #ffffff1a;
-        Text { y: 5px; width: parent.width; horizontal-alignment: center; text: "◐"; font-size: 18px; color: root.glass-library ? T.accent : T.dim; }
-        Text { y: 28px; width: parent.width; horizontal-alignment: center; text: root.glass-library ? "Glass" : "Dark"; font-size: 10px; color: T.dim; }
+        background: gb-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: root.ground != 2 ? #7ee0c380 : #ffffff1a;
+        accessible-role: button; accessible-label: "Background: " + (root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"); accessible-action-default => { root.toggle-glass(); }
+        Text { y: 5px; width: parent.width; horizontal-alignment: center; text: "◐"; font-size: 18px; color: root.ground != 2 ? T.accent : T.dim; }
+        Text { y: 28px; width: parent.width; horizontal-alignment: center; text: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; font-size: 10px; color: T.dim; }
         gb-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-glass(); } } }
-    Glass { x: root.width - 116px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 12px;
+    Glass { x: root.width - 116px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 12px;
         Text { x: 16px; y: 12px; text: "⌕"; font-size: 18px; color: T.dim; }
         if search-in.text == "": Text { x: 42px; y: 14px; text: "Search places, names, dates…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
         FocusScope {
@@ -318,7 +348,7 @@ export component PhotosWindow inherits Window {
         x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top - 36px; mouse-cursor: pointer;
         clicked => { root.ribbon-clicked(self.mouse-y); }
     }
-    if root.lens != "" && root.view == 0: Glass { x: root.width - 170px; y: root.lens-y; width: 92px; height: 30px; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 8px; shade: 0.55;
+    if root.lens != "" && root.view == 0: Glass { x: root.width - 170px; y: root.lens-y; width: 92px; height: 30px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 8px; shade: 0.55;
         Mono { x: 0; width: parent.width; horizontal-alignment: center; y: 7px; text: root.lens; color: T.ink; font-size: 12px; } }
 
     // the selection bar: comes up from the bottom when something is picked
@@ -326,7 +356,7 @@ export component PhotosWindow inherits Window {
         width: 776px; height: 76px; x: (root.width - 80px - self.width) / 2;
         y: root.selected > 0 ? root.height - 108px : root.height + 10px;
         animate y { duration: 220ms; easing: ease-out; }
-        backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 18px;
+        backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 18px;
         Text { x: 22px; y: 14px; text: root.selected; font-size: 30px; font-weight: 600; color: T.accent; }
         Text { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 18px; text: "selected"; font-size: 14px; color: T.ink; }
         Mono { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 40px; text: root.selected-info; color: T.faint; font-size: 10px; }
@@ -350,7 +380,7 @@ export component PhotosWindow inherits Window {
         // the photo: as big as fits beside the details
         Image { x: 24px; y: 96px; width: root.width - 24px - 380px; height: root.height - 96px - 124px; source: root.photo; image-fit: contain; }
         // top: the way back, the name, where it lives
-        Glass { x: 24px; y: 22px; width: min(620px, root.width - 420px); height: 56px; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        Glass { x: 24px; y: 22px; width: min(620px, root.width - 420px); height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             back-ta := TouchArea { x: 0; width: 40px; mouse-cursor: pointer; clicked => { root.back(); } }
             Text { x: 16px; y: 13px; text: "‹"; font-size: 24px; color: back-ta.has-hover ? T.accent : T.ink; }
             Text { x: 44px; y: 9px; text: root.v-title; font-size: 17px; font-weight: 600; color: T.ink; overflow: elide; width: parent.width - 290px; }
@@ -359,7 +389,7 @@ export component PhotosWindow inherits Window {
             Rectangle { x: parent.width - 214px; y: 21px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             Text { x: parent.width - 194px; y: 18px; text: root.v-where-kept; font-size: 12px; color: T.dim; } }
         // right: the facts, as a camera would print them
-        Glass { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        Glass { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             // (a small window: the facts scroll)
             Flickable { width: parent.width; height: parent.height; content-width: self.width; content-height: max(self.height, facts.preferred-height + 40px);
             facts := VerticalLayout { x: 22px; y: 20px; width: 296px; height: self.preferred-height; spacing: 14px; alignment: start;
@@ -402,7 +432,7 @@ export component PhotosWindow inherits Window {
                 Mono { text: root.v-file; color: T.ink; font-size: 10px; wrap: word-wrap; }
             } } }
         // bottom: the neighbours, the current one lifted
-        Glass { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 800px; height: 76px; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
+        Glass { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 800px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
             HorizontalLayout { x: 14px; y: 12px; spacing: 6px;
                 for im[i] in root.strip: Rectangle { width: i == root.strip-current ? 72px : 52px; height: 52px; border-radius: 4px; clip: true; background: T.tile; opacity: i == root.strip-current ? 1 : 0.6;
                     Image { width: parent.width; height: parent.height; source: im; image-fit: cover; }
@@ -420,7 +450,7 @@ export component PhotosWindow inherits Window {
     photo-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
         Menu {
             MenuItem { title: "Open"; activated => { root.open-item(root.menu-id); } }
-            MenuItem { title: root.menu-picked ? "Unselect" : "Select"; activated => { root.check-clicked(root.menu-id); } }
+            MenuItem { title: root.menu-picked ? "Unselect" : "Select"; activated => { root.check-clicked(root.menu-id, false); } }
             MenuSeparator { }
             MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.menu-id); } }
             MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.menu-id); } }
@@ -455,6 +485,7 @@ export component PhotosWindow inherits Window {
                 return reject;
             }
             if e.modifiers.control && (e.text == "k" || e.text == "K" || e.text == "f" || e.text == "F") { search-in.focus(); search-in.select-all(); return accept; }
+            if e.modifiers.control && (e.text == "a" || e.text == "A") && root.view == 0 { root.select-all(); return accept; }
             if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }
             if e.text == Key.Escape && search-in.text != "" { root.end-search(); return accept; }
             return reject;

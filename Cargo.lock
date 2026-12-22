@@ -1066,6 +1066,7 @@ dependencies = [
  "libheif-rs",
  "md5",
  "png",
+ "raw-window-handle",
  "rusqlite",
  "serde_json",
  "slint",
@@ -1076,6 +1077,9 @@ dependencies = [
  "ureq",
  "url",
  "walkdir 2.5.1",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
  "zbus",
 ]
 
@@ -4268,6 +4272,7 @@ dependencies = [
  "i-slint-renderer-software",
  "once_cell",
  "pin-weak",
+ "raw-window-handle",
  "slint-macros",
  "vtable",
 ]

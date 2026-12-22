@@ -4,6 +4,7 @@
 //! The window: the timeline from the library, thumbnails made in the background, the glass's
 //! blurred backdrop, selection. Everything here runs on the window's thread except the workers.
 
+use crate::settings::Background;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -65,6 +66,8 @@ struct State {
     width: f32,
     scroll: f32,
     selected: HashSet<i64>,
+    /// Where a Shift+click starts from: the last one picked by itself.
+    picked_last: Option<i64>,
     images: HashMap<i64, Image>,
     small: HashMap<i64, RgbaImage>,
     asked: HashSet<i64>,
@@ -76,8 +79,10 @@ struct State {
     /// The item open in the viewer (an index into items), and a number that changes with each
     /// opening, so a slow decode of the previous photo never lands on the next.
     viewing: Option<usize>,
-    /// The library's glass background is on (kept in the settings file).
-    glass: bool,
+    /// The library's background (kept in the settings file).
+    ground: Background,
+    /// The blur behind the window, once there is a window. None: this desktop has none.
+    blur: Option<crate::blur::Blur>,
     view_gen: u64,
     /// Maps are on (off until asked for), and where the viewed photo was taken.
     maps: bool,
@@ -182,6 +187,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             width: 0.0,
             scroll: 0.0,
             selected: HashSet::new(),
+            picked_last: None,
             images: HashMap::new(),
             small: HashMap::new(),
             asked: HashSet::new(),
@@ -190,10 +196,12 @@ pub fn run() -> Result<(), slint::PlatformError> {
             scanning: !accounts.is_empty(),
             accounts: accounts.len(),
             viewing: None,
-            // (checks: DDP_GLASS=1 or 0 overrides the setting without touching it)
-            glass: std::env::var("DDP_GLASS")
-                .map(|v| v == "1")
-                .unwrap_or_else(|_| crate::settings::load().glass_library),
+            // (checks: DDP_GLASS=glass, glow or dark overrides the setting without touching it)
+            ground: std::env::var("DDP_GLASS")
+                .ok()
+                .and_then(|v| Background::parse(&v))
+                .unwrap_or_else(|| crate::settings::load().background),
+            blur: None,
             view_gen: 0,
             maps: crate::settings::load().maps,
             place: None,
@@ -216,26 +224,42 @@ pub fn run() -> Result<(), slint::PlatformError> {
             show(s, ui);
         });
     });
-    ui.on_tile_clicked(|id, ctrl| {
+    ui.on_tile_clicked(|id, ctrl, shift| {
         with(|s, ui| {
-            // (a plain click opens the viewer once it's built; picking: Ctrl, the check, or any
-            // click while something is already picked)
-            if ctrl || !s.selected.is_empty() {
-                toggle(s, i64::from(id));
+            // (a plain click opens it; picking: Ctrl, Shift, the check, or any click while
+            // something is already picked)
+            let id = i64::from(id);
+            if shift {
+                pick_to(s, id, ctrl);
                 show(s, ui);
-            } else if let Some(i) = s.items.iter().position(|it| it.id == i64::from(id)) {
+            } else if ctrl || !s.selected.is_empty() {
+                toggle(s, id);
+                show(s, ui);
+            } else if let Some(i) = s.items.iter().position(|it| it.id == id) {
                 open(s, ui, i);
             }
         });
     });
-    ui.on_check_clicked(|id| {
+    ui.on_check_clicked(|id, shift| {
         with(|s, ui| {
-            toggle(s, i64::from(id));
+            if shift {
+                // (the checks add: nothing picked so far is lost)
+                pick_to(s, i64::from(id), true);
+            } else {
+                toggle(s, i64::from(id));
+            }
+            show(s, ui);
+        });
+    });
+    ui.on_select_all(|| {
+        with(|s, ui| {
+            s.selected = s.items.iter().map(|i| i.id).collect();
             show(s, ui);
         });
     });
     ui.on_clear_selection(|| {
         with(|s, ui| {
+            s.picked_last = None;
             s.selected.clear();
             show(s, ui);
         });
@@ -382,15 +406,62 @@ pub fn run() -> Result<(), slint::PlatformError> {
             show(s, ui);
         });
     });
-    with(|s, ui| ui.set_glass_library(s.glass));
+    ui.global::<Lens>()
+        .on_pane(|x, y, w, h, radius, viewer, _| {
+            // (`y` is where it is on the scene: the library's moves with the photos)
+            let at = crate::glass::Pane { x, y, w, h, radius };
+            SCENES.with(|s| {
+                s.borrow()[usize::from(viewer)]
+                    .as_ref()
+                    .and_then(|(scene, scale)| crate::glass::pane(scene, *scale, at))
+                    .map(|p| {
+                        Image::from_rgba8_premultiplied(
+                            SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+                                p.as_raw(),
+                                p.width(),
+                                p.height(),
+                            ),
+                        )
+                    })
+                    .unwrap_or_default()
+            })
+        });
+    with(ground);
+    // the desktop's blur needs the window to be there: asked for as soon as it is
+    let waited = std::cell::Cell::new(0);
+    let blur_timer = std::rc::Rc::new(slint::Timer::default());
+    let again = blur_timer.clone();
+    blur_timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_millis(30),
+        move || {
+            waited.set(waited.get() + 1);
+            with(|s, ui| {
+                if s.blur.is_none() {
+                    s.blur = crate::blur::Blur::new(ui.window());
+                }
+                if s.blur.is_some() || waited.get() >= 40 {
+                    again.stop();
+                    ground(s, ui);
+                    backdrop_now(s, ui);
+                }
+            });
+        },
+    );
     ui.on_toggle_glass(|| {
         with(|s, ui| {
-            s.glass = !s.glass;
-            ui.set_glass_library(s.glass);
+            let can = s.blur.as_mut().is_some_and(|b| b.works());
+            // (glass that can't be shown looks dark: the next one after that)
+            let from = if s.ground == Background::Glass && !can {
+                Background::Dark
+            } else {
+                s.ground
+            };
+            s.ground = from.next(can);
             let mut st = crate::settings::load();
-            st.glass_library = s.glass;
+            st.background = s.ground;
             crate::settings::save(&st);
-            // (redraw the backdrop now, with or without the glass light)
+            ground(s, ui);
             backdrop_now(s, ui);
         });
     });
@@ -452,11 +523,11 @@ pub fn run() -> Result<(), slint::PlatformError> {
     if !accounts.is_empty() {
         scan_in_background(accounts);
     }
-    // the glass: redrawn a little after scrolling stops changing what's behind it
+    // the scene behind the panels: looked at often, drawn only when it has to be
     let timer = slint::Timer::default();
     timer.start(
         slint::TimerMode::Repeated,
-        std::time::Duration::from_millis(120),
+        std::time::Duration::from_millis(40),
         || {
             with(backdrop);
         },
@@ -681,7 +752,13 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         let mut parts = click.split_whitespace();
         let button = match parts.next() {
             Some("right") => PointerEventButton::Right,
+            // ("left", or "shift" and "ctrl": left with that key held)
             _ => PointerEventButton::Left,
+        };
+        let held = match click.split_whitespace().next() {
+            Some("shift") => Some(slint::platform::Key::Shift),
+            Some("ctrl") => Some(slint::platform::Key::Control),
+            _ => None,
         };
         let mut at = || {
             parts
@@ -695,8 +772,20 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
             let Some(ui) = w.upgrade() else { return };
             let send = |e| ui.window().dispatch_event(e);
             send(WindowEvent::PointerMoved { position });
-            send(WindowEvent::PointerPressed { position, button });
-            send(WindowEvent::PointerReleased { position, button });
+            // (the click comes a moment after, as a hand's does: what a hover changes has changed)
+            let w = ui.as_weak();
+            slint::Timer::single_shot(Duration::from_millis(250), move || {
+                let Some(ui) = w.upgrade() else { return };
+                let send = |e| ui.window().dispatch_event(e);
+                if let Some(k) = held {
+                    send(WindowEvent::KeyPressed { text: k.into() });
+                }
+                send(WindowEvent::PointerPressed { position, button });
+                send(WindowEvent::PointerReleased { position, button });
+                if let Some(k) = held {
+                    send(WindowEvent::KeyReleased { text: k.into() });
+                }
+            });
         });
     }
     if let Some(text) = shot.search
@@ -850,6 +939,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
                 *c = (f32::from(*c) * 0.45) as u8;
             }
         }
+        put_scene(ui, true, back.clone(), 4.0);
         ui.set_view_backdrop(Image::from_rgba8(
             SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
                 back.as_raw(),
@@ -887,7 +977,33 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     }
 }
 
+/// The items from one to another, whichever comes first, both included.
+fn between(items: &[Item], from: i64, to: i64) -> Vec<i64> {
+    let at = |id| items.iter().position(|i| i.id == id);
+    match (at(from), at(to)) {
+        (Some(a), Some(b)) => items[a.min(b)..=a.max(b)].iter().map(|i| i.id).collect(),
+        // (the first one isn't shown any more, after a search say)
+        (None, Some(b)) => vec![items[b].id],
+        _ => Vec::new(),
+    }
+}
+
+/// Shift: everything from the last one picked to this one, instead of what was picked or, with
+/// Ctrl too, added to it. The start stays, so the next Shift+click goes from there again.
+fn pick_to(s: &mut State, id: i64, add: bool) {
+    let from = *s.picked_last.get_or_insert(id);
+    let range = between(&s.items, from, id);
+    if range.len() == 1 {
+        s.picked_last = Some(id);
+    }
+    if !add {
+        s.selected.clear();
+    }
+    s.selected.extend(range);
+}
+
 fn toggle(s: &mut State, id: i64) {
+    s.picked_last = Some(id);
     if !s.selected.remove(&id) {
         s.selected.insert(id);
     }
@@ -1451,55 +1567,152 @@ fn ribbon(s: &State, ui: &PhotosWindow, here: usize) {
     ui.set_bars(ModelRc::new(VecModel::from(bars)));
 }
 
-thread_local!(static LAST: RefCell<(f32, usize, f32)> = const { RefCell::new((f32::NAN, 0, 0.0)) });
+thread_local! {
+    /// What's under the panels, for their glass: the library's scene and the viewer's. Not in the
+    /// state: the window asks for a pane while the state is in use.
+    static SCENES: RefCell<[Option<(RgbaImage, f32)>; 2]> = const { RefCell::new([None, None]) };
+}
+
+/// `scale`: how many times smaller than the window it is.
+fn put_scene(ui: &PhotosWindow, viewer: bool, scene: RgbaImage, scale: f32) {
+    SCENES.with(|s| s.borrow_mut()[usize::from(viewer)] = Some((scene, scale)));
+    let lens = ui.global::<Lens>();
+    lens.set_version(lens.get_version().wrapping_add(1));
+}
+
+/// Shows the background that was picked: glass only when the desktop blurs, else dark.
+fn ground(s: &mut State, ui: &PhotosWindow) {
+    let can = s.blur.as_mut().is_some_and(|b| b.works());
+    let glass = s.ground == Background::Glass && can;
+    if let Some(b) = &s.blur {
+        b.set(glass);
+    }
+    ui.global::<Lens>().set_on(glass);
+    ui.set_ground(match s.ground {
+        Background::Glass if can => 0,
+        Background::Glow => 1,
+        _ => 2,
+    });
+    ui.window().request_redraw();
+}
+
+thread_local!(static LAST: RefCell<Option<Drawn>> = const { RefCell::new(None) });
+
+/// How long new light takes to fade in (as in the window's own animation, and a little over).
+const GLOW_FADE: std::time::Duration = std::time::Duration::from_millis(330);
 
 /// Draws the backdrop even when nothing moved (the background was switched).
 fn backdrop_now(s: &mut State, ui: &PhotosWindow) {
-    LAST.with(|l| l.borrow_mut().0 = f32::NAN);
+    LAST.with(|l| *l.borrow_mut() = None);
     backdrop(s, ui);
 }
 
-/// The scene behind the glass: the tiles on screen drawn at a quarter size, blurred hard.
-fn backdrop(s: &mut State, ui: &PhotosWindow) {
-    let (w, h) = (ui.get_win_width(), ui.get_win_height());
-    let key = (s.scroll, s.small.len(), w + h * 7.0);
-    if LAST.with(|l| *l.borrow() == key) {
-        return;
+/// What a strip was last drawn from, to know when it has to be drawn again.
+#[derive(Clone, Copy, PartialEq)]
+struct Drawn {
+    scroll: f32,
+    small: usize,
+    /// The window's size, the timeline's length and the background: any change, and it's another scene.
+    of: (f32, f32, f32, i32),
+    at: std::time::Instant,
+}
+
+/// The glow four times bigger, dimmed so the photos stand out, and with a grain too fine to see:
+/// without it, light this soft shows as steps.
+fn smooth(small: &RgbaImage) -> RgbaImage {
+    let (w, h) = (small.width() * 4, small.height() * 4);
+    let mut out = imageops::resize(small, w, h, imageops::FilterType::Triangle);
+    let mut seed = 0x9e37_79b9u32;
+    for p in out.pixels_mut() {
+        // (xorshift: any even noise will do)
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        let grain = (seed >> 24) as f32 / 256.0;
+        for c in &mut p.0[..3] {
+            *c = (f32::from(*c) * 0.6 + grain) as u8;
+        }
     }
-    LAST.with(|l| *l.borrow_mut() = key);
-    let (sw, sh) = (((w / 4.0) as u32).max(8), ((h / 4.0) as u32).max(8));
-    let mut scene = RgbaImage::from_pixel(sw, sh, image::Rgba([11, 12, 14, 255]));
+    out
+}
+
+/// The photos on screen and a screen either side, `scale` times smaller, on `base`.
+fn strip(s: &State, ui: &PhotosWindow, scale: f32, base: [u8; 4]) -> RgbaImage {
+    let (w, h) = (ui.get_win_width(), ui.get_win_height());
     let (gx, gy) = (ui.get_grid_x(), ui.get_grid_top());
-    let range = layout::visible(&s.layout, s.scroll, s.scroll + h);
-    for t in &s.layout.tiles[range] {
-        let id = s.items[t.index].id;
-        let Some(small) = s.small.get(&id) else {
+    let top = s.scroll - h;
+    let size = |v: f32| ((v / scale).ceil() as u32).max(8);
+    let mut scene = RgbaImage::from_pixel(size(w), size(3.0 * h), image::Rgba(base));
+    for t in &s.layout.tiles[layout::visible(&s.layout, top - gy, top + 3.0 * h)] {
+        let Some(small) = s.small.get(&s.items[t.index].id) else {
             continue;
         };
-        let (tw, th) = (((t.w / 4.0) as u32).max(1), ((t.h / 4.0) as u32).max(1));
-        let piece = imageops::resize(small, tw, th, imageops::FilterType::Triangle);
-        let (x, y) = (
-            ((gx + t.x) / 4.0) as i64,
-            ((gy + t.y - s.scroll) / 4.0) as i64,
-        );
-        imageops::overlay(&mut scene, &piece, x, y);
+        let side = |v: f32| ((v / scale).round() as u32).max(1);
+        let piece = imageops::resize(small, side(t.w), side(t.h), imageops::FilterType::Triangle);
+        let (x, y) = ((gx + t.x) / scale, (gy + t.y - top) / scale);
+        imageops::overlay(&mut scene, &piece, x.round() as i64, y.round() as i64);
     }
-    let blurred = imageops::fast_blur(&scene, 7.0);
-    if s.glass {
-        // the glass background: the same light, spread wider and kept dim behind the photos
-        let mut amb = imageops::fast_blur(&blurred, 16.0);
-        for p in amb.pixels_mut() {
-            for c in &mut p.0[..3] {
-                *c = (f32::from(*c) * 0.6) as u8;
-            }
+    scene
+}
+
+/// The scene behind the panels and the glow. It's a strip three screens tall that moves with the
+/// photos, so scrolling needs no drawing; a new one is drawn before its end comes near, and when
+/// pictures have arrived (not too often: their light fades in).
+fn backdrop(s: &mut State, ui: &PhotosWindow) {
+    let h = ui.get_win_height();
+    let ground = ui.get_ground();
+    let now = Drawn {
+        scroll: s.scroll,
+        small: s.small.len(),
+        of: (ui.get_win_width(), h, s.layout.height, ground),
+        at: std::time::Instant::now(),
+    };
+    let last = LAST.with(|l| *l.borrow());
+    let same = last.filter(|l| l.of == now.of);
+    if let Some(l) = same {
+        let moved = (now.scroll - l.scroll).abs();
+        let since = now.at.duration_since(l.at);
+        if moved < h * 0.4 && (l.small == now.small || since < GLOW_FADE) {
+            return;
         }
-        ui.set_ambient(Image::from_rgba8(
-            SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(amb.as_raw(), sw, sh),
-        ));
     }
-    ui.set_backdrop(Image::from_rgba8(
-        SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(blurred.as_raw(), sw, sh),
-    ));
+    LAST.with(|l| *l.borrow_mut() = Some(now));
+    // (far from the last one, or something else altogether: nothing to fade from)
+    let near = same.is_some_and(|l| (now.scroll - l.scroll).abs() < h * 1.5);
+    let picture = |i: &RgbaImage| {
+        Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+            i.as_raw(),
+            i.width(),
+            i.height(),
+        ))
+    };
+    let top = s.scroll - h;
+    if ground == 0 {
+        // (clear where there's no photo, so what the desktop blurs shows there too; a light
+        // frost, as the lens at the edge needs something left to bend)
+        let scene = imageops::fast_blur(&strip(s, ui, 4.0, [0; 4]), 2.2);
+        ui.set_strip_top(top);
+        put_scene(ui, false, scene, 4.0);
+        return;
+    }
+    if ground == 1 {
+        let glow = imageops::fast_blur(&strip(s, ui, 16.0, [11, 12, 14, 255]), 4.4);
+        let glow = smooth(&glow);
+        // two layers, taking turns: the new light fades in over the old
+        let front = !ui.get_glow_front();
+        if front || !near {
+            ui.set_glow_b(picture(&glow));
+            ui.set_glow_b_top(top);
+        }
+        if !front || !near {
+            ui.set_glow_a(picture(&glow));
+            ui.set_glow_a_top(top);
+        }
+        ui.set_glow_front(front);
+    }
+    let scene = imageops::fast_blur(&strip(s, ui, 8.0, [11, 12, 14, 255]), 3.5);
+    ui.set_strip_top(top);
+    ui.set_backdrop(picture(&scene));
 }
 
 fn start_workers(queue: &Queue) {
@@ -1559,6 +1772,23 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shift_picks_what_is_between() {
+        let lib = Library::in_memory().unwrap();
+        for k in 0..5 {
+            let m = crate::engine::metadata::Metadata::default();
+            lib.put("a", &format!("{k}.jpg"), false, 1, 100 - k, None, &m, 1)
+                .unwrap();
+        }
+        let items = lib.timeline(10, 0).unwrap();
+        let id: Vec<i64> = items.iter().map(|i| i.id).collect();
+        assert_eq!(between(&items, id[1], id[3]), id[1..=3]);
+        assert_eq!(between(&items, id[3], id[1]), id[1..=3], "upwards too");
+        assert_eq!(between(&items, id[2], id[2]), [id[2]]);
+        assert_eq!(between(&items, -1, id[2]), [id[2]], "the start is gone");
+        assert!(between(&items, id[1], -1).is_empty());
+    }
 
     #[test]
     fn every_spot_gets_its_names_once() {

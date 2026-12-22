@@ -57,4 +57,4 @@ Faces/People (local AI models, downloaded on first use), RAW, brighter-than-whit
 ## Order
 1. `drivedeck-core` split out in the DriveDeck repo (DriveDeck unchanged, its tests pass). 2. Storage trait + OneDrive provider + scanner/DB.
 3. Library + timeline. 4. Viewer + map. 5. Folders. 6. Delete/move/rename with sync + Undo. 7. Editor + HDR kept.
-8. Video. 9. Animation pass. 10. Nextcloud, Google Photos. 11. DriveDeck link + "What's new" + packages.
+8. Video. 9. Animation pass. 10. DriveDeck link + "What's new" + packages. 11. Last: Nextcloud, Google Photos.

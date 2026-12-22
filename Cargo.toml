@@ -34,7 +34,12 @@ serde_json = "1.0.154"
 walkdir = "2.5"
 # "Show in the file manager" (already in the build, through the window toolkit)
 zbus = "5.19"
-slint = { version = "1.18.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2"] }
+slint = { version = "1.18.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2", "raw-window-handle-06"] }
+# the blur behind the window (all already in the build, through the window toolkit)
+raw-window-handle = "0.6"
+wayland-backend = { version = "0.3", features = ["client_system"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 
 [features]
 # pictures of the window for checks (tools/shot.sh only; never in a release)
