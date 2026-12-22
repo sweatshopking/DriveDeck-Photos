@@ -597,6 +597,22 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             filtered(s, ui);
         });
     });
+    ui.on_soften(|new| {
+        with(|s, ui| {
+            let page = soft_page(s, ui);
+            let picture =
+                Image::from_rgba8_premultiplied(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+                    page.as_raw(),
+                    page.width(),
+                    page.height(),
+                ));
+            if new {
+                ui.set_soft_new(picture);
+            } else {
+                ui.set_soft_old(picture);
+            }
+        });
+    });
     ui.on_tab_clicked(|v| {
         with(|s, ui| {
             // (Folders starts at the top; only from a folder's own timeline it's back to that folder)
@@ -5140,6 +5156,69 @@ fn strip(s: &State, ui: &PhotosWindow, scale: f32, base: [u8; 4]) -> RgbaImage {
         imageops::overlay(&mut scene, &piece, x.round() as i64, y.round() as i64);
     }
     scene
+}
+
+/// The page on screen (from under the heading to the window's foot), blurred and see-through between
+/// the photos: what a page turns into while it slides to the next (app.slint, `turn`).
+fn soft_page(s: &State, ui: &PhotosWindow) -> RgbaImage {
+    const SCALE: f32 = 4.0;
+    let (gx, top) = (ui.get_grid_x(), ui.get_grid_top());
+    let (w, h) = (ui.get_win_width(), (ui.get_win_height() - top).max(1.0));
+    let size = |v: f32| ((v / SCALE).ceil() as u32).max(8);
+    let mut page = RgbaImage::new(size(w), size(h));
+    let mut put = |picture: &RgbaImage, x: f32, y: f32, w: f32, h: f32| {
+        let side = |v: f32| ((v / SCALE).round() as u32).max(1);
+        let piece = cover(picture, side(w), side(h));
+        let at = |v: f32| (v / SCALE).round() as i64;
+        imageops::overlay(&mut page, &piece, at(x), at(y));
+    };
+    if s.view == 0 && s.scale == 0 {
+        for t in &s.layout.tiles[layout::visible(&s.layout, s.scroll, s.scroll + h)] {
+            if let Some(small) = s.small.get(&s.items[t.index].id) {
+                put(small, gx + t.x, t.y - s.scroll, t.w, t.h);
+            }
+        }
+    } else {
+        // (as the stacks are laid out in app.slint)
+        let people = s.view == 3;
+        let (each_w, each_h) = if people {
+            (176.0, 212.0)
+        } else {
+            (296.0, 280.0)
+        };
+        let (dx, dy, pw, ph) = if people {
+            (14.0, 4.0, 132.0, 132.0)
+        } else {
+            (0.0, 16.0, 272.0, 176.0)
+        };
+        let cols = (((w - gx - 20.0) / each_w).floor() as usize).max(1);
+        for (i, f) in slint::Model::iter(&ui.get_folders()).enumerate() {
+            let y = 20.0 + ui.get_stacks_y() + (i / cols) as f32 * each_h + dy;
+            if y > h {
+                break;
+            }
+            if y + ph < 0.0 {
+                continue;
+            }
+            if let Some(p) = f.a.to_rgba8()
+                && p.width() > 0
+                && let Some(p) = RgbaImage::from_raw(p.width(), p.height(), p.as_bytes().to_vec())
+            {
+                put(&p, gx + (i % cols) as f32 * each_w + dx, y, pw, ph);
+            }
+        }
+    }
+    imageops::fast_blur(&page, 3.0)
+}
+
+/// The middle of a picture, `w` by `h`: filled, nothing stretched.
+fn cover(p: &RgbaImage, w: u32, h: u32) -> RgbaImage {
+    let k = (p.width() as f32 / w as f32).min(p.height() as f32 / h as f32);
+    let cut = |v: u32, of: u32| ((v as f32 * k).round() as u32).clamp(1, of);
+    let (cw, ch) = (cut(w, p.width()), cut(h, p.height()));
+    let (x, y) = ((p.width() - cw) / 2, (p.height() - ch) / 2);
+    let piece = imageops::crop_imm(p, x, y, cw, ch).to_image();
+    imageops::thumbnail(&piece, w, h)
 }
 
 /// The scene behind the panels and the glow. It's a strip three screens tall that moves with the

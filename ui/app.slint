@@ -260,8 +260,8 @@ export component PhotosWindow inherits Window {
 
     // ---------------- the timeline ----------------
     flick := Flickable {
-        visible: !root.stacks;
-        x: root.grid-x; y: root.grid-top; width: root.grid-w; height: root.height - root.grid-top;
+        visible: !root.stacks; opacity: root.page-shows;
+        x: root.grid-x + root.page-x; y: root.grid-top; width: root.grid-w; height: root.height - root.grid-top;
         content-height: root.content-height;
         content-y <=> root.scroll-y;
         changed content-y => { root.scrolled(-self.content-y); }
@@ -324,7 +324,7 @@ export component PhotosWindow inherits Window {
 
     // nothing yet: say why, and what to do
     if root.empty-title != "": VerticalLayout {
-        x: 0; y: root.grid-top; width: root.width; height: root.height - root.grid-top - 120px;
+        opacity: root.page-shows; x: root.page-x; y: root.grid-top; width: root.width; height: root.height - root.grid-top - 120px;
         alignment: center; spacing: 10px;
         Text { text: root.empty-title; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: root.empty-text; font-size: 15px; color: T.dim; horizontal-alignment: center; wrap: word-wrap; }
@@ -335,13 +335,30 @@ export component PhotosWindow inherits Window {
     }
 
     // ---------------- folders: the service's own folders, as they are ----------------
-    // (a page that's gone to comes in softly)
-    property <bool> page-in: true;
-    public function page-anew() { if !T.calm { root.page-in = false; page-t.restart(); } }
-    page-t := Timer { interval: 12ms; running: !root.page-in; triggered => { root.page-in = true; } }
+    // (from one heading to the next: the page slides off into a blur, the next one out of it. The blurred
+    // pages are pictures made in Rust. 0 still, 1 going, 2 the pages change over, 3 coming)
+    property <int> turn: 0; property <int> turn-to: 0; property <float> turn-way: 1;
+    in property <image> soft-old; in property <image> soft-new;
+    callback soften(bool);                  // draws one of them: the page as it is now, as the new one or the old
+    pure function place-of(v: int) -> int { return v == 3 ? 2 : v == 2 ? 3 : v; }      // the headings from left to right
+    property <int> heading: root.view == 0 && root.in-album >= 0 ? 1 : root.view == 0 && P.inside ? 3 : root.view;
+    property <int> heading-now: root.turn == 1 ? root.turn-to : root.heading;
+    public function turn-page(v: int) {
+        if T.calm || (v == root.heading && root.turn == 0) { root.tab-clicked(v); return; }
+        root.turn-way = root.place-of(v) >= root.place-of(root.heading) ? 1 : -1;
+        root.turn-to = v;
+        if root.turn != 1 { root.soften(false); root.turn = 1; }
+    }
+    Timer { interval: 110ms; running: root.turn == 1; triggered => { root.tab-clicked(root.turn-to); root.soften(true); root.turn = 2; } }
+    Timer { interval: 12ms; running: root.turn == 2; triggered => { root.turn = 3; } }
+    Timer { interval: 300ms; running: root.turn == 3; triggered => { root.turn = 0; } }
+    property <float> going: root.turn == 1 ? 1 : 0; animate going { duration: root.turn == 1 ? 105ms : 0ms; easing: ease-in; }
+    property <float> coming: root.turn == 2 ? 0 : 1; animate coming { duration: root.turn == 3 ? 290ms : 0ms; easing: ease-out; }
+    property <length> page-x: root.turn-way * (root.turn == 1 ? root.going * -60px : (1 - root.coming) * 80px);
+    property <float> page-shows: root.turn == 1 ? 1 - root.going : max(0, min(1, (root.coming - 0.35) / 0.35));
     stack-flick := Flickable {
-        visible: root.stacks; opacity: root.page-in ? 1 : 0; animate opacity { duration: root.page-in ? 170ms : 0ms; easing: ease-out; }
-        x: root.grid-x; y: root.grid-top + 20px; width: root.width - root.grid-x; height: root.height - root.grid-top - 20px;
+        visible: root.stacks; opacity: root.page-shows;
+        x: root.grid-x + root.page-x; y: root.grid-top + 20px; width: root.width - root.grid-x; height: root.height - root.grid-top - 20px;
         out property <length> each-w: root.view == 3 ? 176px : 296px; out property <length> each-h: root.view == 3 ? 212px : 280px;
         out property <int> cols: max(1, floor((self.width - 20px) / self.each-w));
         content-height: (floor((root.folders.length + self.cols - 1) / self.cols)) * self.each-h + 60px;
@@ -377,8 +394,14 @@ export component PhotosWindow inherits Window {
                 } }
         }
     }
+    if root.turn != 0: Rectangle { y: root.grid-top; width: root.width; height: root.height - root.grid-top; clip: true;
+        Image { x: root.turn-way * (root.turn == 1 ? root.going * -60px : -60px - root.coming * 120px); width: 100%; height: 100%; image-fit: fill; source: root.soft-old;
+            opacity: root.turn == 1 ? min(1, root.going * 1.6) : max(0, 1 - root.coming / 0.45); }
+        if root.turn != 1: Image { x: root.page-x; width: 100%; height: 100%; image-fit: fill; source: root.soft-new;
+            opacity: root.coming < 0.35 ? root.coming / 0.35 : 1 - (root.coming - 0.35) / 0.65; }
+        TouchArea { } }     // (nothing to press while it moves)
     // (over the page: it takes the clicks)
-    if root.view == 3 && !P.on: PeopleStart { x: (root.width - self.width) / 2; y: root.height * 0.26; width: min(620px, root.width - 80px); }
+    if root.view == 3 && !P.on: PeopleStart { opacity: root.page-shows; x: (root.width - self.width) / 2 + root.page-x; y: root.height * 0.26; width: min(620px, root.width - 80px); }
     if root.view == 2 && root.folders.length == 0 && root.empty-title == "": Text {
         x: 0; y: root.grid-top + 120px; width: root.width; horizontal-alignment: center;
         text: "No folders with photos here."; font-size: 15px; color: T.dim; }
@@ -409,14 +432,14 @@ export component PhotosWindow inherits Window {
         accessible-role: button; accessible-label: all-t.text; accessible-action-default => { root.put-back(-1); }
         all-t := Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: "Put all " + root.folders.length + " back"; font-size: 14px; color: T.accent; }
         all-ta := TouchArea { mouse-cursor: pointer; clicked => { root.put-back(-1); } } }
-    if root.view == 4 && root.folders.length == 0: VerticalLayout { x: 0; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
+    if root.view == 4 && root.folders.length == 0: VerticalLayout { opacity: root.page-shows; x: root.page-x; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
         Text { text: "Nothing here"; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: "Photos and videos you delete wait here until your PC empties its trash. You can put them back."; font-size: 14px; color: T.dim; horizontal-alignment: center; } }
     if root.view == 3 && P.on: HorizontalLayout { x: 42px; y: 76px; height: 24px; spacing: 18px; alignment: start;
         VerticalLayout { alignment: center; Mono { text: P.line != "" ? P.line : root.folders.length == 1 ? "1 PERSON" : root.folders.length + " PEOPLE"; } }
         if P.hidden > 0: Link { text: P.show-hidden ? "Don't show the " + P.hidden + " left out" : "Show the " + P.hidden + " left out"; clicked => { P.show-them(!P.show-hidden); } }
         Link { text: "Turn off"; clicked => { P.ask-off(); } } }
-    if root.view == 3 && P.on && root.folders.length == 0: VerticalLayout { x: 0; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
+    if root.view == 3 && P.on && root.folders.length == 0: VerticalLayout { opacity: root.page-shows; x: root.page-x; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
         Text { text: P.problem != "" ? "Something went wrong" : P.fetched >= 0 ? "Getting ready" : P.line != "" ? "Looking through your photos" : "Nobody yet"; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: P.problem != "" ? P.problem : P.fetched >= 0 ? "Getting the files it needs, " + round(P.fetched * 100) + "%." : "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."; font-size: 14px; color: T.dim; horizontal-alignment: center; } }
     if root.view == 1: Mono { x: 42px; y: 80px; text: root.folders.length <= 1 ? "PHOTOS YOU KEEP TOGETHER" : (root.folders.length - 1) + (root.folders.length == 2 ? " ALBUM" : " ALBUMS"); }
@@ -448,11 +471,17 @@ export component PhotosWindow inherits Window {
 
     // (in the middle where there is room)
     tabs := HorizontalLayout { x: max(root.tabs-x, min((root.width - self.width) / 2, root.width - root.right-w - root.search-w - 16px - 262px - 30px - self.width)); y: 40px; spacing: root.tight ? 15px : 26px;
-        TextTab { label: "Moments"; current: root.view == 0 && root.in-album < 0 && !P.inside; clicked => { root.page-anew(); root.tab-clicked(0); } }
-        TextTab { label: "Albums"; current: root.view == 1 || (root.view == 0 && root.in-album >= 0); clicked => { root.page-anew(); root.tab-clicked(1); } }
-        TextTab { label: "People"; current: root.view == 3 || (root.view == 0 && P.inside); clicked => { root.page-anew(); root.tab-clicked(3); } }
-        TextTab { label: "Folders"; current: root.view == 2; clicked => { root.page-anew(); root.tab-clicked(2); } }
-        TextTab { label: root.tight ? "Bin" : "Recycle bin"; current: root.view == 4; clicked => { root.page-anew(); root.tab-clicked(4); } } }
+        animate x { duration: root.turn != 0 ? 240ms : 0ms; easing: ease-out; }     // (the big heading's length moves them)
+        t-moments := TextTab { label: "Moments"; current: root.heading-now == 0; clicked => { root.turn-page(0); } }
+        t-albums := TextTab { label: "Albums"; current: root.heading-now == 1; clicked => { root.turn-page(1); } }
+        t-people := TextTab { label: "People"; current: root.heading-now == 3; clicked => { root.turn-page(3); } }
+        t-folders := TextTab { label: "Folders"; current: root.heading-now == 2; clicked => { root.turn-page(2); } }
+        t-bin := TextTab { label: root.tight ? "Bin" : "Recycle bin"; current: root.heading-now == 4; clicked => { root.turn-page(4); } } }
+    // (one line for them all: it glides to the heading that's pressed)
+    Rectangle { x: tabs.x; y: tabs.y + 27px; width: tabs.width; height: 2px;
+        Rectangle { width: 18px; height: 2px; background: T.accent;
+            x: root.heading-now == 0 ? t-moments.x : root.heading-now == 1 ? t-albums.x : root.heading-now == 3 ? t-people.x : root.heading-now == 2 ? t-folders.x : t-bin.x;
+            animate x { duration: T.calm ? 0ms : 260ms; easing: ease-in-out; } } }
     // the background switch: glass, glow or dark
     Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
         background: op-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: #ffffff1a;

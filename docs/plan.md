@@ -52,9 +52,6 @@ Many at once: one question that says where they go ("the OneDrive recycle bin an
 back for 30 days"), then an Undo bar. Nothing is ever removed for good by Photos itself.
 
 ## Later
-**Headings line (josh 2026-12-22):** the greenish line under Moments, Albums and the rest should slide smoothly from one
-heading to the next, not jump; and the photos themselves should slide and blur into the next screen along with it.
-
 **Faces: many wrong matches, worst between Black people (josh 2026-12-22; "can do this later").** What's known:
 - InsightFace's models (buffalo_l, by far the best published scores): "non-commercial research purposes only", so not clearly ours
   to use. AuraFace (Apache-2.0, 260 MB): published scores about the same as SFace's (LFW 99.65 / 99.60, CPLFW 90.9 / 91.05).

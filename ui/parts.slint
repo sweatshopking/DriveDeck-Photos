@@ -72,7 +72,6 @@ export component TextTab inherits Rectangle {
     callback clicked;
     width: t.preferred-width + 4px; height: 30px;
     t := Text { text: root.label; font-family: T.display; font-size: 15px; font-weight: root.current ? 600 : 400; color: root.current || ta.has-hover ? T.ink : T.dim; y: 4px; }
-    if root.current: Rectangle { y: parent.height - 3px; x: 0; width: 18px; height: 2px; background: T.accent; }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 
