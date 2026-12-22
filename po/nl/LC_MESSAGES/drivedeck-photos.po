@@ -1104,8 +1104,8 @@ msgstr "Gaat overal open. Houdt HDR als de foto dat heeft."
 msgid "Say where it was taken"
 msgstr "Vertellen waar hij is gemaakt"
 
-msgid "Off: the copy has no location in it"
-msgstr "Uit: in de kopie staat geen locatie"
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "Uit: in de kopie staat geen locatie. Video's houden die van hen"
 
 msgid "Saving copies"
 msgstr "Kopieën worden opgeslagen"
@@ -1220,6 +1220,9 @@ msgstr "Het zoeken naar dubbele foto's is gestopt: {}"
 msgid "{} · {} EACH"
 msgstr "{} · {} PER STUK"
 
+msgid "In {}"
+msgstr "In {}"
+
 msgid "One of them has to stay. Untick another one first"
 msgstr "Er moet er één blijven. Haal eerst een ander vinkje weg"
 
@@ -1270,6 +1273,9 @@ msgstr "Minstens 4 tekens"
 msgid "The two aren't the same"
 msgstr "De twee zijn niet gelijk"
 
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "Je bibliotheek kan nu even niet worden gelezen. Probeer het zo nog eens"
+
 msgid "That's not it"
 msgstr "Dat is het niet"
 
@@ -1298,6 +1304,9 @@ msgstr[1] "{} kopieën opgeslagen in “{}”"
 
 msgid "There are too many files with that name."
 msgstr "Er zijn te veel bestanden met die naam."
+
+msgid "{} of {}"
+msgstr "{} van {}"
 
 msgid "RAW + JPEG"
 msgstr "RAW + JPEG"
@@ -1877,6 +1886,9 @@ msgstr "niet hier"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Deze foto kan niet worden gelezen, dus ook niet bewerkt."
+
+msgid "the search"
+msgstr "het zoeken"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "De bestanden konden niet worden voorbereid: {}"

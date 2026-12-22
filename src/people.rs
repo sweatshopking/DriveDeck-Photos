@@ -76,9 +76,13 @@ pub fn start(library: PathBuf, places: Vec<Place>, tell: impl Fn(News) + Send + 
 
 /// Stops, and waits for it (a photo's time). Not on the window's thread.
 pub fn stop() {
-    RUN.fetch_add(1, Ordering::SeqCst);
-    AGAIN.store(false, Ordering::SeqCst);
-    while BUSY.load(Ordering::SeqCst) {
+    // (each time round: one that was started again meanwhile stops too)
+    loop {
+        RUN.fetch_add(1, Ordering::SeqCst);
+        AGAIN.store(false, Ordering::SeqCst);
+        if !BUSY.load(Ordering::SeqCst) {
+            break;
+        }
         std::thread::sleep(Duration::from_millis(50));
     }
 }

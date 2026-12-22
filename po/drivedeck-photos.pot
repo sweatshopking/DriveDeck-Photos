@@ -1095,7 +1095,7 @@ msgstr ""
 msgid "Say where it was taken"
 msgstr ""
 
-msgid "Off: the copy has no location in it"
+msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr ""
 
 msgid "Saving copies"
@@ -1211,6 +1211,9 @@ msgstr ""
 msgid "{} · {} EACH"
 msgstr ""
 
+msgid "In {}"
+msgstr ""
+
 msgid "One of them has to stay. Untick another one first"
 msgstr ""
 
@@ -1261,6 +1264,9 @@ msgstr ""
 msgid "The two aren't the same"
 msgstr ""
 
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr ""
+
 msgid "That's not it"
 msgstr ""
 
@@ -1288,6 +1294,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "There are too many files with that name."
+msgstr ""
+
+msgid "{} of {}"
 msgstr ""
 
 msgid "RAW + JPEG"
@@ -1867,6 +1876,9 @@ msgid "not there"
 msgstr ""
 
 msgid "This photo can't be read, so it can't be edited."
+msgstr ""
+
+msgid "the search"
 msgstr ""
 
 msgid "The files couldn't be prepared: {}"

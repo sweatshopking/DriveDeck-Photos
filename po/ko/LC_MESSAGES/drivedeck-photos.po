@@ -1102,8 +1102,8 @@ msgstr "어디서나 열립니다. 사진에 HDR이 있으면 유지합니다."
 msgid "Say where it was taken"
 msgstr "찍은 곳 포함"
 
-msgid "Off: the copy has no location in it"
-msgstr "꺼짐: 사본에 위치가 들어가지 않음"
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "꺼짐: 사본에 위치가 들어가지 않음. 동영상에는 그대로 남음"
 
 msgid "Saving copies"
 msgstr "사본을 저장하는 중"
@@ -1217,6 +1217,9 @@ msgstr "중복 찾기가 중지되었습니다: {}"
 msgid "{} · {} EACH"
 msgstr "{} · 각각 {}"
 
+msgid "In {}"
+msgstr "{}에 있음"
+
 msgid "One of them has to stay. Untick another one first"
 msgstr "하나는 남아야 합니다. 먼저 다른 것의 표시를 해제하세요"
 
@@ -1266,6 +1269,9 @@ msgstr "4자 이상"
 msgid "The two aren't the same"
 msgstr "두 암호가 다릅니다"
 
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "지금은 라이브러리를 읽을 수 없습니다. 잠시 뒤 다시 시도하세요"
+
 msgid "That's not it"
 msgstr "암호가 맞지 않습니다"
 
@@ -1293,6 +1299,9 @@ msgstr[0] "사본 {0}개를 “{1}”에 저장했습니다"
 
 msgid "There are too many files with that name."
 msgstr "같은 이름의 파일이 너무 많습니다."
+
+msgid "{} of {}"
+msgstr "{} / {}"
 
 msgid "RAW + JPEG"
 msgstr "RAW + JPEG"
@@ -1860,6 +1869,9 @@ msgstr "없음"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "이 사진은 읽을 수 없어 편집할 수 없습니다."
+
+msgid "the search"
+msgstr "검색"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "파일을 준비하지 못했습니다: {}"

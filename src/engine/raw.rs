@@ -8,6 +8,7 @@
 use std::ffi::{c_char, c_int, c_uint, c_ushort, c_void};
 use std::io::Cursor;
 use std::path::Path;
+use std::sync::OnceLock;
 
 use exif::{Context, Exif, Field, In, Tag, Value};
 use image::{DynamicImage, ImageBuffer, ImageFormat, ImageReader, RgbImage, metadata::Orientation};
@@ -312,10 +313,15 @@ fn develop(file: &[u8]) -> Option<DynamicImage> {
     // SAFETY: the names and types are those of libraw's own C header (the same since 0.17); what
     // it gives is given back below, whatever happens; `file` outlives it
     unsafe {
-        let names = ["25", "24", "23", "22", "20", "19"];
-        let l = names
-            .iter()
-            .find_map(|n| libloading::Library::new(format!("libraw_r.so.{n}")).ok())?;
+        // (it stays: the threads it starts may outlive the photo)
+        static LIBRARY: OnceLock<libloading::Library> = OnceLock::new();
+        if LIBRARY.get().is_none() {
+            let l = ["25", "24", "23", "22", "20", "19"]
+                .iter()
+                .find_map(|n| libloading::Library::new(format!("libraw_r.so.{n}")).ok())?;
+            let _ = LIBRARY.set(l);
+        }
+        let l = LIBRARY.get()?;
         macro_rules! get {
             ($n:literal, $t:ty) => {
                 *l.get::<$t>($n.to_bytes_with_nul()).ok()?

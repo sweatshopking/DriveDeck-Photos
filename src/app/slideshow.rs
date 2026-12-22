@@ -7,6 +7,7 @@
 use std::time::Duration;
 
 use super::*;
+use drivedeck_core::tr;
 
 #[derive(Default)]
 pub(super) struct Show {
@@ -165,7 +166,7 @@ fn show_now(s: &mut State, ui: &PhotosWindow) {
     crate::player::awake(true);
     let (turn, id) = (s.show.turn, s.show.ids[s.show.at]);
     ui.global::<S>()
-        .set_line(format!("{} of {}", s.show.at + 1, s.show.ids.len()).into());
+        .set_line(tr!("{} of {}", s.show.at + 1, s.show.ids.len()).into());
     if let Some((of, buf)) = s.show.next.take()
         && of == id
     {
@@ -176,7 +177,7 @@ fn show_now(s: &mut State, ui: &PhotosWindow) {
     };
     let most = most(ui);
     std::thread::spawn(move || {
-        let buf = read(&file, video, most);
+        let buf = carefully(|| read(&file, video, most)).ok().flatten();
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 if s.show.turn == turn {
@@ -231,7 +232,7 @@ fn bring_in(s: &mut State, ui: &PhotosWindow, buf: Option<SharedPixelBuffer<Rgba
     };
     let most = most(ui);
     std::thread::spawn(move || {
-        let Some(buf) = read(&file, video, most) else {
+        let Some(buf) = carefully(|| read(&file, video, most)).ok().flatten() else {
             return;
         };
         let _ = slint::invoke_from_event_loop(move || {

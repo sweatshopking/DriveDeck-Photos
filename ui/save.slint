@@ -41,7 +41,7 @@ export component SaveCopies inherits Rectangle {
             Choice { title: @tr("Format"); names: ["JPEG", "PNG"]; at: W.png ? 1 : 0; picked(i) => { W.png = i == 1; } }
             Text { text: W.png ? @tr("Nothing is lost, but the files are much bigger.") : @tr("Opens everywhere. Keeps HDR when the photo has it."); font-size: 13px; color: T.dim; }
             VerticalLayout {
-                OptionLine { name: @tr("Say where it was taken"); detail: @tr("Off: the copy has no location in it"); on: W.place; used => { W.place = !W.place; } }
+                OptionLine { name: @tr("Say where it was taken"); detail: @tr("Off: the copy has no location in it. Videos keep theirs"); on: W.place; used => { W.place = !W.place; } }
                 OptionLine { name: @tr("Save in “{}”", W.folder); action: @tr("Change…"); used => { W.pick(); } } }
             if W.error != "": Text { text: W.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
             HorizontalLayout { alignment: end; spacing: 10px;

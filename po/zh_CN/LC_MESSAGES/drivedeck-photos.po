@@ -1102,8 +1102,8 @@ msgstr "到处都能打开。照片有 HDR 时会保留。"
 msgid "Say where it was taken"
 msgstr "包含拍摄地点"
 
-msgid "Off: the copy has no location in it"
-msgstr "已关闭：副本中不含位置"
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "已关闭：副本中不含位置。视频会保留位置"
 
 msgid "Saving copies"
 msgstr "正在保存副本"
@@ -1217,6 +1217,9 @@ msgstr "查找重复项已停止：{}"
 msgid "{} · {} EACH"
 msgstr "{} · 每个 {}"
 
+msgid "In {}"
+msgstr "在“{}”中"
+
 msgid "One of them has to stay. Untick another one first"
 msgstr "必须保留一个。请先取消勾选另一个"
 
@@ -1266,6 +1269,9 @@ msgstr "至少 4 个字符"
 msgid "The two aren't the same"
 msgstr "两次输入不一致"
 
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "现在无法读取你的图库。请稍后再试"
+
 msgid "That's not it"
 msgstr "密码不对"
 
@@ -1293,6 +1299,9 @@ msgstr[0] "已将 {} 个副本保存到“{}”"
 
 msgid "There are too many files with that name."
 msgstr "同名文件太多。"
+
+msgid "{} of {}"
+msgstr "{} / {}"
 
 msgid "RAW + JPEG"
 msgstr "RAW + JPEG"
@@ -1860,6 +1869,9 @@ msgstr "不存在"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "无法读取这张照片，因此无法编辑。"
+
+msgid "the search"
+msgstr "搜索"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "未能准备文件：{}"

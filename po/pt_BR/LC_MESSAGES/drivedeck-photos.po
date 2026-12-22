@@ -1104,8 +1104,8 @@ msgstr "Abre em qualquer lugar. Mantém o HDR quando a foto tem."
 msgid "Say where it was taken"
 msgstr "Dizer onde foi tirada"
 
-msgid "Off: the copy has no location in it"
-msgstr "Desativado: a cópia não tem local"
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "Desativado: a cópia não tem local. Os vídeos mantêm o deles"
 
 msgid "Saving copies"
 msgstr "Salvando cópias"
@@ -1220,6 +1220,9 @@ msgstr "A busca por duplicadas parou: {}"
 msgid "{} · {} EACH"
 msgstr "{} · {} CADA"
 
+msgid "In {}"
+msgstr "Em {}"
+
 msgid "One of them has to stay. Untick another one first"
 msgstr "Uma delas tem que ficar. Desmarque outra primeiro"
 
@@ -1270,6 +1273,9 @@ msgstr "Pelo menos 4 caracteres"
 msgid "The two aren't the same"
 msgstr "As duas não são iguais"
 
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "Não dá para ler sua biblioteca agora. Tente de novo em instantes"
+
 msgid "That's not it"
 msgstr "Não é essa"
 
@@ -1298,6 +1304,9 @@ msgstr[1] "{} cópias salvas em “{}”"
 
 msgid "There are too many files with that name."
 msgstr "Há arquivos demais com esse nome."
+
+msgid "{} of {}"
+msgstr "{} de {}"
 
 msgid "RAW + JPEG"
 msgstr "RAW + JPEG"
@@ -1877,6 +1886,9 @@ msgstr "não está aqui"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Não foi possível ler esta foto, então ela não pode ser editada."
+
+msgid "the search"
+msgstr "a busca"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "Não foi possível preparar os arquivos: {}"

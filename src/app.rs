@@ -1853,7 +1853,10 @@ fn show_place(s: &State, ui: &PhotosWindow) {
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 if found.is_some() {
-                    s.texts.clear();
+                    forget_texts(s);
+                    if !s.query.is_empty() {
+                        find_texts(s);
+                    }
                 }
                 if s.view_gen == opened {
                     ui.set_v_exact_busy(false);
@@ -1934,7 +1937,7 @@ fn name_places() {
                     .unwrap_or_default();
                 known_changed();
                 with(|s, ui| {
-                    s.texts.clear();
+                    forget_texts(s);
                     s.towns = towns;
                     if !s.query.is_empty() {
                         apply_filter(s);
@@ -2657,12 +2660,22 @@ fn load_then(after: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
         // (one after the other: what was read last is shown last)
         static ONE: Mutex<()> = Mutex::new(());
         let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
-        let read = Read::now();
+        // (busy for a moment: again. Never without knowing which photos are private)
+        let read = (0..4).find_map(|n| {
+            std::thread::sleep(std::time::Duration::from_millis(n * 300));
+            Read::now().ok()
+        });
         let _ = slint::invoke_from_event_loop(move || {
             if KNOWN.load(Ordering::Acquire) != known {
                 return load_then(after);
             }
-            loaded(read);
+            match read {
+                Some(read) => loaded(read),
+                // (what's shown stays)
+                None => {
+                    with(|s, _| s.loaded = true);
+                }
+            }
             with(after);
             name_places();
         });
@@ -2682,20 +2695,19 @@ struct Read {
 }
 
 impl Read {
-    fn now() -> Self {
-        let lib = Library::open(&library_file()).ok();
-        let lib = lib.as_ref();
-        let items = lib.and_then(|l| l.timeline().ok()).unwrap_or_default();
-        Read {
-            towns: lib.map(towns).unwrap_or_default(),
-            hearts: lib.and_then(|l| l.hearts().ok()).unwrap_or_default(),
-            marks: lib.and_then(|l| l.marks().ok()).unwrap_or_default(),
-            albums: lib.and_then(|l| l.albums().ok()).unwrap_or_default(),
-            people: lib.and_then(|l| l.people().ok()).unwrap_or_default(),
-            stacked: lib.and_then(|l| l.stacked().ok()).unwrap_or_default(),
-            private: lib.and_then(|l| l.private().ok()).unwrap_or_default(),
-            items,
-        }
+    fn now() -> rusqlite::Result<Self> {
+        let l = Library::open(&library_file())?;
+        Ok(Read {
+            towns: towns(&l),
+            hearts: l.hearts()?,
+            marks: l.marks()?,
+            albums: l.albums()?,
+            people: l.people()?,
+            stacked: l.stacked()?,
+            items: l.timeline()?,
+            // (last: one that was hidden while the others were read is known)
+            private: l.private()?,
+        })
     }
 }
 
@@ -2772,7 +2784,7 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
         if s.browse.0.as_ref().is_some_and(|a| gone(a, &s.browse.1)) {
             s.browse = (None, String::new());
         }
-        s.texts.clear();
+        forget_texts(s);
         // (only of what's shown: never a photo of an account that's turned off)
         s.today = Local::now().date_naive();
         find_memories(s);
@@ -2881,11 +2893,19 @@ fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     show(s, ui);
 }
 
+/// Goes up each time the search's texts are asked for, or aren't right any more.
+static TEXTS: AtomicU64 = AtomicU64::new(0);
+
+/// They're worked out again when they're needed; what's on its way is of before.
+fn forget_texts(s: &mut State) {
+    TEXTS.fetch_add(1, Ordering::AcqRel);
+    s.texts.clear();
+}
+
 /// Works out what each item can be found by, on a thread of its own; the search goes on when it's
 /// there. (A big library takes a moment, once.)
 fn find_texts(s: &State) {
-    static ASKED: AtomicU64 = AtomicU64::new(0);
-    let ask = ASKED.fetch_add(1, Ordering::AcqRel) + 1;
+    let ask = TEXTS.fetch_add(1, Ordering::AcqRel) + 1;
     let mut names: HashMap<i64, String> = HashMap::new();
     for p in s.people.iter().filter(|p| !p.name.is_empty()) {
         for i in &p.items {
@@ -2905,7 +2925,7 @@ fn find_texts(s: &State) {
     std::thread::spawn(move || {
         let texts = search_texts(&all, &names, &accounts);
         let _ = slint::invoke_from_event_loop(move || {
-            if ASKED.load(Ordering::Acquire) != ask {
+            if TEXTS.load(Ordering::Acquire) != ask {
                 return;
             }
             with(|s, ui| {
@@ -3314,9 +3334,9 @@ fn look_in_bin(s: &State) {
     roots.sort_by_key(|r| std::cmp::Reverse(r.1.as_os_str().len()));
     std::thread::spawn(move || {
         let places: Vec<PathBuf> = roots.iter().map(|r| r.1.clone()).collect();
-        let private = Library::open(&library_file())
-            .and_then(|l| l.private_paths())
-            .unwrap_or_default();
+        let Ok(private) = Library::open(&library_file()).and_then(|l| l.private_paths()) else {
+            return;
+        };
         let all: Vec<Binned> = files::trashed(&places, &files::home_trash())
             .into_iter()
             .filter(|(t, _)| {
@@ -3844,7 +3864,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 }
                 known_changed();
                 s.towns = towns;
-                s.texts.clear();
+                forget_texts(s);
                 s.selected.clear();
                 if !s.query.is_empty() {
                     apply_filter(s);
@@ -4481,8 +4501,11 @@ fn people_again(s: &mut State, ui: &PhotosWindow) {
     known_changed();
     if let Ok(p) = Library::open(&library_file()).and_then(|l| l.people()) {
         s.people = p;
+        for p in &mut s.people {
+            p.items.retain(|i| !s.private.ids.contains(i));
+        }
     }
-    s.texts.clear();
+    forget_texts(s);
     if s.person
         .is_some_and(|p| !s.people.iter().any(|x| x.id == p))
     {
@@ -4680,13 +4703,14 @@ fn people_off(s: &mut State, ui: &PhotosWindow) {
     s.people_on = false;
     s.people.clear();
     s.done.retain(|c| !matches!(c, Change::People(_)));
-    if s.person.take().is_some() {
-        apply_filter(s);
-    }
+    let of_one = s.person.take().is_some();
     s.images.retain(|id, _| *id >= people::FACES);
     s.small.retain(|id, _| *id >= people::FACES);
     s.asked.retain(|id| *id >= people::FACES);
-    s.texts.clear();
+    forget_texts(s);
+    if of_one || !s.query.is_empty() {
+        apply_filter(s);
+    }
     let mut st = crate::settings::load();
     st.people = false;
     crate::settings::save(&st);
@@ -4698,7 +4722,11 @@ fn people_off(s: &mut State, ui: &PhotosWindow) {
     std::thread::spawn(|| {
         let done = people::forget(&library_file());
         let _ = slint::invoke_from_event_loop(move || {
-            with(|_, ui| {
+            with(|s, ui| {
+                // (turned on again meanwhile: from the start)
+                if s.people_on {
+                    return find_people(s);
+                }
                 let text = match done {
                     Ok(()) => tr!("People is off. Every face and name is forgotten"),
                     Err(e) => tr!("Some of it couldn't be removed: {}", e),
@@ -4737,9 +4765,10 @@ fn mark(
 fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     known_changed();
     if let Ok(l) = Library::open(&library_file()) {
-        s.hearts = l.hearts().unwrap_or_default();
-        s.marks = l.marks().unwrap_or_default();
-        s.albums = l.albums().unwrap_or_default();
+        // (one that can't be read just now stays as it was)
+        s.hearts = l.hearts().unwrap_or(std::mem::take(&mut s.hearts));
+        s.marks = l.marks().unwrap_or(std::mem::take(&mut s.marks));
+        s.albums = l.albums().unwrap_or(std::mem::take(&mut s.albums));
     }
     albums::shelves(s);
     if s.album.is_some() || s.stars > 0 {
@@ -6013,18 +6042,25 @@ fn backdrop(s: &mut State, ui: &PhotosWindow) {
         const DARK: [u8; 4] = [11, 12, 14, 255];
         // (glass: clear where there's no photo, so what the desktop blurs shows there too; a light
         // frost, as the lens at the edge needs something left to bend)
-        let (scene, glow) = match ground {
-            0 => (imageops::fast_blur(&from.draw(4.0, [0; 4]), 2.2), None),
-            _ => (
-                imageops::fast_blur(&from.draw(8.0, DARK), 3.5),
-                (ground == 1)
-                    .then(|| pixels(&smooth(&imageops::fast_blur(&from.draw(16.0, DARK), 4.4)))),
-            ),
-        };
-        let flat = pixels(&scene);
+        let made = carefully(|| {
+            let (scene, glow) = match ground {
+                0 => (imageops::fast_blur(&from.draw(4.0, [0; 4]), 2.2), None),
+                _ => (
+                    imageops::fast_blur(&from.draw(8.0, DARK), 3.5),
+                    (ground == 1).then(|| {
+                        pixels(&smooth(&imageops::fast_blur(&from.draw(16.0, DARK), 4.4)))
+                    }),
+                ),
+            };
+            let flat = pixels(&scene);
+            (scene, glow, flat)
+        });
         let top = from.top;
         let _ = slint::invoke_from_event_loop(move || {
             DRAWING.store(false, Ordering::Release);
+            let Ok((scene, glow, flat)) = made else {
+                return;
+            };
             with(|_, ui| {
                 // (switched meanwhile: another one is on its way)
                 if ui.get_ground() != ground {

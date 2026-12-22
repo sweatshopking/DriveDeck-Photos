@@ -1106,8 +1106,8 @@ msgstr "Открывается везде. Сохраняет HDR, если он
 msgid "Say where it was taken"
 msgstr "Указать, где снято"
 
-msgid "Off: the copy has no location in it"
-msgstr "Выключено: в копии нет места съёмки"
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "Выключено: в копии нет места съёмки. В видео оно остаётся"
 
 msgid "Saving copies"
 msgstr "Сохранение копий"
@@ -1223,6 +1223,9 @@ msgstr "Поиск дубликатов остановился: {}"
 msgid "{} · {} EACH"
 msgstr "{} · ПО {}"
 
+msgid "In {}"
+msgstr "В альбоме «{}»"
+
 msgid "One of them has to stay. Untick another one first"
 msgstr "Одно должно остаться. Сначала снимите другую отметку"
 
@@ -1274,6 +1277,9 @@ msgstr "Не меньше 4 знаков"
 msgid "The two aren't the same"
 msgstr "Они не совпадают"
 
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "Сейчас не получается прочитать библиотеку. Попробуйте чуть позже"
+
 msgid "That's not it"
 msgstr "Пароль не тот"
 
@@ -1303,6 +1309,9 @@ msgstr[2] "{} копий сохранено в «{}»"
 
 msgid "There are too many files with that name."
 msgstr "Слишком много файлов с таким именем."
+
+msgid "{} of {}"
+msgstr "{} из {}"
 
 msgid "RAW + JPEG"
 msgstr "RAW + JPEG"
@@ -1894,6 +1903,9 @@ msgstr "нет"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Это фото не читается, поэтому его нельзя править."
+
+msgid "the search"
+msgstr "поиск"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "Не удалось подготовить файлы: {}"

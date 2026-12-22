@@ -7,6 +7,7 @@
 use drivedeck_core::tr;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 
@@ -51,6 +52,11 @@ pub fn fetch(
             ));
         }
         let answer = ureq::get(m.link)
+            .config()
+            .timeout_connect(Some(Duration::from_secs(15)))
+            .timeout_recv_response(Some(Duration::from_secs(60)))
+            .timeout_recv_body(Some(Duration::from_secs(3 * 3600)))
+            .build()
             .call()
             .map_err(|_| tr!("The download didn't work. Check the connection and try again."))?;
         let mut from = answer.into_body().into_reader().take(m.size + 1);

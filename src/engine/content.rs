@@ -74,7 +74,7 @@ pub fn get(dir: &Path, far: &mut dyn FnMut(f32) -> bool) -> Result<(), String> {
         return Ok(());
     }
     let mut on = true;
-    fetch::fetch(dir, &[LOOKS, LIST, READS], "this", &mut |f| {
+    fetch::fetch(dir, &[LOOKS, LIST, READS], &tr!("the search"), &mut |f| {
         on = far(f);
         on
     })?;

@@ -1102,8 +1102,8 @@ msgstr "どこでも開けます。写真がHDRならHDRも残ります。"
 msgid "Say where it was taken"
 msgstr "撮影場所を含める"
 
-msgid "Off: the copy has no location in it"
-msgstr "オフ: コピーに位置情報は入りません"
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "オフ: コピーに位置情報は入りません。動画には残ります"
 
 msgid "Saving copies"
 msgstr "コピーを保存しています"
@@ -1217,6 +1217,9 @@ msgstr "重複を探すのを中止しました: {}"
 msgid "{} · {} EACH"
 msgstr "{} · 各{}"
 
+msgid "In {}"
+msgstr "{}に入っています"
+
 msgid "One of them has to stay. Untick another one first"
 msgstr "1つは残す必要があります。先に別のチェックを外してください"
 
@@ -1266,6 +1269,9 @@ msgstr "4文字以上"
 msgid "The two aren't the same"
 msgstr "2つが一致しません"
 
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "今はライブラリを読み込めません。少し待ってからもう一度お試しください"
+
 msgid "That's not it"
 msgstr "パスワードが違います"
 
@@ -1293,6 +1299,9 @@ msgstr[0] "コピー{0}件を「{1}」に保存しました"
 
 msgid "There are too many files with that name."
 msgstr "同じ名前のファイルが多すぎます。"
+
+msgid "{} of {}"
+msgstr "{} / {}"
 
 msgid "RAW + JPEG"
 msgstr "RAW + JPEG"
@@ -1860,6 +1869,9 @@ msgstr "ありません"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "この写真は読み込めないため、編集できません。"
+
+msgid "the search"
+msgstr "検索"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "ファイルを準備できませんでした: {}"

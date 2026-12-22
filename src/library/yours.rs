@@ -295,6 +295,17 @@ impl Library {
             .collect()
     }
 
+    /// Those of one account: path, size and time.
+    pub fn private_files(&self, account: &str) -> rusqlite::Result<Vec<(String, u64, i64)>> {
+        self.db
+            .prepare(
+                "SELECT f.path, f.size, f.modified FROM yours.private p
+                 JOIN yours.files f ON f.id = p.file WHERE f.account = ?1",
+            )?
+            .query_map([account], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+            .collect()
+    }
+
     /// Says which of them that changed.
     pub fn set_private(&self, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
         self.flag("private", items, on)

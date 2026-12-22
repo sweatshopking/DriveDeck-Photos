@@ -59,13 +59,13 @@ pub const LOOK: u32 = 1600;
 pub(super) const MODELS: [File; 4] = [
     File {
         name: "face_detection_yunet_2023mar.onnx",
-        link: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+        link: "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
         sum: "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
         size: 232_589,
     },
     File {
         name: "face_recognition_sface_2021dec.onnx",
-        link: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
+        link: "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
         sum: "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
         size: 38_696_353,
     },
@@ -77,7 +77,7 @@ pub(super) const MODELS: [File; 4] = [
     },
     File {
         name: "dinov2_small.onnx",
-        link: "https://huggingface.co/onnx-community/dinov2-small/resolve/main/onnx/model.onnx",
+        link: "https://huggingface.co/onnx-community/dinov2-small/resolve/8b1f705a3a7f6f062f6bdd21986c1583d3ef105d/onnx/model.onnx",
         sum: "f22797eabf810a75e41de68d378541ebea372122b25c4ce3ef25ff618250c20a",
         size: 88_532_934,
     },

@@ -49,7 +49,8 @@ pub(super) fn connect(ui: &PhotosWindow) {
 
 /// Asks for the password, or for a new one if there's none.
 fn ask(ui: &PhotosWindow) {
-    let there = quick(|l| l.password()).flatten().is_some();
+    // (can't be read just now: no new one over one that may be there)
+    let there = quick(|l| l.password()).is_none_or(|k| k.is_some());
     let g = ui.global::<H>();
     g.set_error("".into());
     g.set_asks(if there { 1 } else { 2 });
@@ -61,7 +62,7 @@ fn hide(s: &mut State, ui: &PhotosWindow, id: i64) {
     if ids.is_empty() {
         return;
     }
-    if quick(|l| l.password()).flatten().is_none() {
+    if matches!(quick(|l| l.password()), Some(None)) {
         s.private.waiting = ids;
         return ask(ui);
     }
@@ -108,7 +109,10 @@ fn typed(s: &mut State, ui: &PhotosWindow, first: String, again: String) {
         return g.set_error(tr!("The two aren't the same").into());
     }
     // (a new one over an old one: only from inside)
-    let kept = quick(|l| l.password()).flatten();
+    let Some(kept) = quick(|l| l.password()) else {
+        return g
+            .set_error(tr!("Your library can't be read just now. Try again in a moment").into());
+    };
     if new && kept.is_some() && !s.private.open {
         return g.set_asks(1);
     }

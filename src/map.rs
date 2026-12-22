@@ -44,6 +44,9 @@ fn tile(z: u32, x: i64, y: i64) -> Option<RgbaImage> {
     if !fresh && crate::settings::online() {
         let url = format!("{SERVER}/{z}/{x}/{y}.png");
         let got = ureq::get(&url)
+            .config()
+            .timeout_global(Some(std::time::Duration::from_secs(20)))
+            .build()
             .header("User-Agent", AGENT)
             .call()
             .ok()

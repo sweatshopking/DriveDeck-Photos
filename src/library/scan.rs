@@ -30,6 +30,9 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
         seen: entries.len(),
         ..Counts::default()
     };
+    // (what couldn't be looked at isn't gone)
+    let kept = [store.skipped(), &unread].concat();
+    let maybe = keep_private(lib, account, &entries, &kept).map_err(|e| e.to_string())?;
     let mut seen = HashSet::with_capacity(entries.len());
     // (saved every few hundred files, so the timeline fills in while a first scan runs)
     for chunk in entries.chunks(500) {
@@ -74,15 +77,55 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
             Ok(())
         })
         .map_err(|e| e.to_string())?;
+        if !maybe.is_empty() {
+            let new = found.iter().filter(|(e, ..)| maybe.contains(&e.path));
+            let ids: Vec<i64> = new
+                .filter_map(|(e, ..)| lib.id_of(account, &e.path).ok().flatten())
+                .collect();
+            lib.set_private(&ids, true).map_err(|e| e.to_string())?;
+        }
         saved();
     }
-    // (what couldn't be looked at isn't gone)
-    let kept = [store.skipped(), &unread].concat();
     counts.forgotten = lib
         .batch(|lib| lib.forget_except(account, &seen, &kept))
         .map_err(|e| e.to_string())?;
     lib.follow(account).map_err(|e| e.to_string())?;
     Ok(counts)
+}
+
+/// Private photos that another app moved or renamed are private in their new place before anything
+/// of it is shown. Gives the new files that may be one of them, where it's not certain which: those
+/// are to be private too.
+fn keep_private(
+    lib: &Library,
+    account: &str,
+    entries: &[Entry],
+    kept: &[String],
+) -> rusqlite::Result<HashSet<String>> {
+    let mut maybe = HashSet::new();
+    let mut lost = lib.private_files(account)?;
+    if lost.is_empty() {
+        return Ok(maybe);
+    }
+    let there: HashSet<&str> = entries.iter().map(|e| e.path.as_str()).collect();
+    lost.retain(|(p, ..)| {
+        !there.contains(p.as_str()) && !kept.iter().any(|k| p.starts_with(k.as_str()))
+    });
+    for (path, size, modified) in &lost {
+        let mut new = Vec::new();
+        for e in entries {
+            if e.size == *size && e.modified == *modified && lib.known(account, &e.path)?.is_none()
+            {
+                new.push(&e.path);
+            }
+        }
+        let alike = lost.iter().filter(|l| (l.1, l.2) == (*size, *modified));
+        match new[..] {
+            [to] if alike.count() == 1 => lib.batch(|l| l.moved(account, path, to))?,
+            _ => maybe.extend(new.into_iter().cloned()),
+        }
+    }
+    Ok(maybe)
 }
 
 /// What a file says of itself. (One so damaged that it trips the reader up doesn't end the scan.)
@@ -156,6 +199,46 @@ mod tests {
             remote_id: None,
             video: false,
         }
+    }
+
+    #[test]
+    fn a_private_photo_stays_private_wherever_it_goes() {
+        let lib = Library::in_memory().unwrap();
+        let fake = Fake(
+            Mutex::new(vec![entry("a.jpg", 1, None), entry("b.jpg", 2, None)]),
+            Mutex::default(),
+        );
+        scan(&lib, &fake, &mut || {}).unwrap();
+        let id = |p: &str| lib.id_of("fake", p).unwrap().unwrap();
+        lib.set_private(&[id("a.jpg")], true).unwrap();
+        lib.set_hearts(&[id("a.jpg")], true).unwrap();
+        let seen = |lib: &Library| -> Vec<String> {
+            let private = lib.private().unwrap();
+            let all = lib.timeline().unwrap().into_iter();
+            all.filter(|i| !private.contains(&i.id))
+                .map(|i| i.path)
+                .collect()
+        };
+        // renamed by another app: at no moment is it to be seen, and it's still a favourite
+        *fake.0.lock().unwrap() = vec![
+            entry("c/a2.jpg", 1, None),
+            entry("b.jpg", 2, None),
+            entry("new.jpg", 3, None),
+        ];
+        scan(&lib, &fake, &mut || {
+            assert!(!seen(&lib).iter().any(|p| p.contains('a')));
+        })
+        .unwrap();
+        assert_eq!(seen(&lib).len(), 2);
+        assert!(lib.hearts().unwrap().contains(&id("c/a2.jpg")));
+        // two that may be it: both
+        *fake.0.lock().unwrap() = vec![
+            entry("x.jpg", 1, None),
+            entry("y.jpg", 1, None),
+            entry("b.jpg", 2, None),
+        ];
+        scan(&lib, &fake, &mut || {}).unwrap();
+        assert_eq!(seen(&lib), ["b.jpg"]);
     }
 
     #[test]

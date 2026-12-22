@@ -1104,8 +1104,8 @@ msgstr "Her yerde açılır. Fotoğrafta varsa HDR’yi korur."
 msgid "Say where it was taken"
 msgstr "Çekildiği yeri ekle"
 
-msgid "Off: the copy has no location in it"
-msgstr "Kapalı: kopyada konum olmaz"
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "Kapalı: kopyada konum olmaz. Videolarda kalır"
 
 msgid "Saving copies"
 msgstr "Kopyalar kaydediliyor"
@@ -1220,6 +1220,9 @@ msgstr "Kopya araması durdu: {}"
 msgid "{} · {} EACH"
 msgstr "{} · HER BİRİ {}"
 
+msgid "In {}"
+msgstr "Albüm: {}"
+
 msgid "One of them has to stay. Untick another one first"
 msgstr "Biri kalmalı. Önce başka birinin işaretini kaldırın"
 
@@ -1270,6 +1273,9 @@ msgstr "En az 4 karakter"
 msgid "The two aren't the same"
 msgstr "İkisi aynı değil"
 
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "Kitaplığınız şu anda okunamıyor. Biraz sonra yeniden deneyin"
+
 msgid "That's not it"
 msgstr "Parola bu değil"
 
@@ -1298,6 +1304,9 @@ msgstr[1] "{} kopya “{}” içine kaydedildi"
 
 msgid "There are too many files with that name."
 msgstr "Bu adda çok fazla dosya var."
+
+msgid "{} of {}"
+msgstr "{} / {}"
 
 msgid "RAW + JPEG"
 msgstr "RAW + JPEG"
@@ -1877,6 +1886,9 @@ msgstr "yok"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Bu fotoğraf okunamıyor, bu yüzden düzenlenemez."
+
+msgid "the search"
+msgstr "arama"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "Dosyalar hazırlanamadı: {}"

@@ -242,13 +242,26 @@ fn found_them(s: &mut State, ui: &PhotosWindow, found: Result<(Vec<Group>, usize
     match found {
         Ok((mut groups, left)) => {
             groups.retain(|g| !g.alike || !stacked::is_one(s, g.items.iter().map(|o| o.id)));
+            let tag_no = RefCell::new(HashMap::<String, i64>::new());
             let marks = |id: i64| -> HashSet<i64> {
                 let heart = s.hearts.contains(&id).then_some(0);
                 let in_albums = s
                     .albums
                     .iter()
                     .filter(|a| a.rule.is_none() && a.items.contains(&id));
-                heart.into_iter().chain(in_albums.map(|a| a.id)).collect()
+                // (the files are the same, so what differs in stars and tags is what you gave)
+                let mut tags = tag_no.borrow_mut();
+                let tagged = s.marks.tags.get(&id).into_iter().flatten().map(|t| {
+                    let n = tags.len() as i64;
+                    -100 - *tags.entry(t.to_lowercase()).or_insert(n)
+                });
+                let stars = s.marks.stars.get(&id).map(|n| -i64::from(*n));
+                heart
+                    .into_iter()
+                    .chain(in_albums.map(|a| a.id))
+                    .chain(tagged)
+                    .chain(stars)
+                    .collect()
             };
             // (a lot that was there already keeps the ticks you gave it)
             let before: HashSet<copies::Sum> = s.copies.groups.iter().map(|g| g.key).collect();
@@ -409,14 +422,14 @@ fn list(s: &mut State, ui: &PhotosWindow) {
 fn twin(s: &State, o: &One, item: Option<&Item>) -> Twin {
     let name = o.file.file_name().unwrap_or_default().to_string_lossy();
     let mut about = Vec::new();
-    let heart = s.hearts.contains(&o.id).then(|| "Favourite".to_string());
+    let heart = s.hearts.contains(&o.id).then(|| tr!("Favourite"));
     let albums = s
         .albums
         .iter()
         .filter(|a| a.rule.is_none() && a.items.contains(&o.id));
     let mine: Vec<String> = heart
         .into_iter()
-        .chain(albums.map(|a| format!("In {}", a.name)))
+        .chain(albums.map(|a| tr!("In {}", a.name)))
         .collect();
     if !mine.is_empty() {
         about.push(mine.join(" · "));
