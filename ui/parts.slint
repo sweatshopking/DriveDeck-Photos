@@ -87,7 +87,9 @@ export component Act inherits Rectangle {
     opacity: root.enabled ? 1 : 0.4;
     if root.icon.width == 0: Text { y: 6px; width: parent.width; horizontal-alignment: center; text: root.glyph; font-size: 19px; color: root.tone; }
     if root.icon.width > 0: Icon { x: (parent.width - self.width) / 2; y: 8px; source: root.icon; tone: root.tone; }
-    Text { y: 32px; width: parent.width; horizontal-alignment: center; text: root.label; font-family: T.display; font-size: 12px; color: root.tone; }
+    // (a long word in some languages: smaller letters, so it stays inside its button)
+    whole := Text { visible: false; text: root.label; font-family: T.display; font-size: 12px; }
+    Text { y: 32px + (12px - self.font-size) / 2; width: parent.width; horizontal-alignment: center; overflow: elide; text: root.label; font-family: T.display; font-size: max(9px, min(12px, 12px * ((root.width - 4px) / max(1px, whole.preferred-width)))); color: root.tone; }
     ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 

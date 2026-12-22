@@ -137,6 +137,9 @@ pub fn span(from: &impl Datelike, to: &impl Datelike) -> String {
         format!("{} – {end}", date(from))
     } else if from.month() == to.month() && i18n::language() == "en" {
         format!("{}–{end}", from.day())
+    } else if matches!(i18n::language(), "ja" | "ko" | "zh_CN") {
+        // (the year comes first there)
+        format!("{} – {}", date(from), day(to))
     } else {
         format!("{} – {end}", day(from))
     }

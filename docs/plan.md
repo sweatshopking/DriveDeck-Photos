@@ -173,3 +173,8 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   ever, to those who already use DriveDeck; App settings has Install / Open / Remove; panel, window, tray and right click on a synced picture open it.
   Installed the way DriveDeck was (.deb/.rpm), else as an AppImage in ~/Applications that updates itself. In all 11 languages. Tested on the pretend
   computer with a pretend release: ~/Projects/lodg-test-harness/phototest.sh. **DriveDeck's next version has to come out for people to see any of it.**
+- Item 16 done: Photos in DriveDeck's 11 languages + English (749 texts, by Claude: Copilot's monthly quota was used up). It follows the system's
+  language. Texts: `@tr("…")` in ui/, `tr!("…")` in src/, dates and counts in src/words.rs. **After changing a text: `tools/texts.py`** (collects new
+  ones into po/, `--left de` lists what's missing); tests fail when a language lacks a text or a placeholder. Search finds months, days and "photos" in
+  the language too. Pictures: `tools/shot.sh name LANGUAGE=de`. Looked at: de ru fr ja tr, some of ko and zh_CN; es it nl pt_BR only by the checks.
+  No native speaker has read them. Country names and the bug report stay English.

@@ -49,10 +49,11 @@ export component GlassMenu inherits Rectangle {
                 property <color> tone: r.red ? T.danger : i == root.current ? T.accent : T.ink;
                 background: !r.line && i == root.current ? (r.red ? #ff7a6b26 : #7ee0c324) : transparent;
                 if r.line: Rectangle { x: 8px; y: 5px; width: parent.width - 16px; height: 1px; background: #ffffff1a; }
-                if !r.line && !r.away: HorizontalLayout { padding-left: 11px; padding-right: 13px; spacing: 11px;
+                // (always there, so the menu is as wide as its longest text)
+                HorizontalLayout { visible: !r.line; padding-left: 11px; padding-right: 13px; spacing: 11px;
                     VerticalLayout { alignment: center; Icon { width: 18px; height: 18px; source: r.icon.width == 0 && r.ticked ? @image-url("icons/check.svg") : r.icon; tone: r.ticked ? T.accent : row.tone; } }
-                    Text { text: r.text; font-size: 14px; color: row.tone; vertical-alignment: center; horizontal-stretch: 1; }
-                    Mono { text: r.keys; vertical-alignment: center; font-size: 10px; color: T.faint; } }
+                    Text { text: r.away ? "" : r.text; font-size: 14px; color: row.tone; vertical-alignment: center; horizontal-stretch: 1; }
+                    Mono { text: r.away ? "" : r.keys; vertical-alignment: center; font-size: 10px; color: T.faint; } }
                 if !r.line && !r.away: TouchArea { mouse-cursor: pointer;
                     accessible-role: button; accessible-label: r.text; accessible-action-default => { root.pick(i); }
                     changed has-hover => { if self.has-hover { root.current = i; } }

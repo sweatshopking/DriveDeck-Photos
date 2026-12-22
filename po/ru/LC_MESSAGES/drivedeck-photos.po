@@ -492,7 +492,7 @@ msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
 msgstr "Стекло, сияние или тёмный. При выборе стекла включается размытие KDE"
 
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
-msgstr "Сияние или тёмный. Стекло появится само, когда включён эффект размытия рабочего стола"
+msgstr "Сияние или тёмный. Стекло доступно, когда включён эффект размытия"
 
 msgid "Help"
 msgstr "Справка"
