@@ -1,0 +1,348 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What Photos looks at: DriveDeck's accounts that are turned on, and folders added by hand, each
+//! without the folders that were left out.
+
+use std::path::{Path, PathBuf};
+
+use super::{Caps, Entry, Result, Storage};
+use crate::engine::file_types;
+use crate::settings::Settings;
+
+/// Added folders' ids start with this; accounts' are the path of their settings.
+const ADDED: &str = "folder:";
+
+/// One folder of photos on this computer.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Source {
+    pub id: String,
+    pub name: String,
+    pub root: PathBuf,
+    /// Folders in it that are left out, as "Trips/North/".
+    pub skip: Vec<String>,
+    /// Hidden in DriveDeck: never shown here either.
+    pub hidden: bool,
+}
+
+impl Source {
+    pub fn added(folder: &str) -> Self {
+        let root = PathBuf::from(folder);
+        let name = root
+            .file_name()
+            .map_or(folder.into(), |n| n.to_string_lossy().into_owned());
+        Source {
+            id: format!("{ADDED}{folder}"),
+            name,
+            root,
+            skip: Vec::new(),
+            hidden: false,
+        }
+    }
+
+    /// Whether a path in it ("Trips/a.jpg") is left out.
+    pub fn skips(&self, path: &str) -> bool {
+        self.skip.iter().any(|s| path.starts_with(s.as_str()))
+    }
+
+    /// Whether it shows a folder's photos.
+    fn covers(&self, folder: &Path) -> bool {
+        real(folder)
+            .strip_prefix(real(&self.root))
+            .is_ok_and(|r| !self.skips(&as_prefix(r)))
+    }
+}
+
+/// The folder added by hand that an id stands for.
+pub fn added_folder(id: &str) -> Option<&str> {
+    id.strip_prefix(ADDED)
+}
+
+/// With links followed, so two ways to one folder are the same.
+fn real(p: &Path) -> PathBuf {
+    p.canonicalize().unwrap_or_else(|_| p.to_path_buf())
+}
+
+/// "Trips/North" -> "Trips/North/"; the top folder is "".
+fn as_prefix(p: &Path) -> String {
+    let s = p.to_string_lossy();
+    if s.is_empty() {
+        String::new()
+    } else {
+        format!("{s}/")
+    }
+}
+
+/// What the settings say to look at. `accounts`: all of DriveDeck's. No photo comes up twice: a
+/// folder inside another source is left to that one, and an added folder never brings in an
+/// account that's in it (that has its own switch).
+pub fn chosen(settings: &Settings, accounts: &[Source]) -> Vec<Source> {
+    let left_out = |id: &str| -> Vec<String> {
+        settings
+            .left_out
+            .iter()
+            .filter(|(a, _)| a == id)
+            .map(|(_, f)| f.clone())
+            .collect()
+    };
+    let mut out: Vec<Source> = accounts
+        .iter()
+        .filter(|a| !a.hidden && !settings.accounts_off.contains(&a.id))
+        .cloned()
+        .map(|mut a| {
+            a.skip = left_out(&a.id);
+            a
+        })
+        .collect();
+    let mut added: Vec<Source> = settings.folders.iter().map(|f| Source::added(f)).collect();
+    // (the outer folders first: the ones inside are then seen to be covered)
+    added.sort_by_key(|a| real(&a.root).components().count());
+    for mut a in added {
+        if out.iter().any(|s| s.covers(&a.root)) {
+            continue;
+        }
+        a.skip = left_out(&a.id);
+        let top = real(&a.root);
+        for acc in accounts {
+            if let Ok(inside) = real(&acc.root).strip_prefix(&top)
+                && !inside.as_os_str().is_empty()
+            {
+                a.skip.push(as_prefix(inside));
+            }
+        }
+        out.push(a);
+    }
+    out
+}
+
+/// What Photos looks at now.
+pub fn current() -> Vec<Source> {
+    chosen(&crate::settings::load(), &super::onedrive::accounts())
+}
+
+/// Adds a folder by hand, or brings it back when it was left out. The error is for the user.
+pub fn add_folder(
+    settings: &mut Settings,
+    accounts: &[Source],
+    folder: &Path,
+) -> std::result::Result<(), String> {
+    let folder = real(folder);
+    if !folder.is_dir() || folder.parent().is_none() {
+        return Err("Pick a folder with photos in it.".into());
+    }
+    let Some(text) = folder.to_str() else {
+        return Err("That folder's name can't be read.".into());
+    };
+    let now = chosen(settings, accounts);
+    if let Some(s) = now.iter().find(|s| s.covers(&folder)) {
+        return Err(format!("That folder is in Photos already, in {}.", s.name));
+    }
+    for s in &now {
+        if let Ok(r) = folder.strip_prefix(real(&s.root)) {
+            let p = as_prefix(r);
+            let before = settings.left_out.len();
+            settings.left_out.retain(|(a, f)| !(*a == s.id && *f == p));
+            if settings.left_out.len() != before {
+                return Ok(());
+            }
+        }
+    }
+    if !settings.folders.iter().any(|f| f == text) {
+        settings.folders.push(text.to_string());
+    }
+    Ok(())
+}
+
+/// Leaves out a folder ("Trips/"), or the whole source (""): an account is turned off, a folder
+/// added by hand is taken off the list. No file is touched.
+pub fn leave_out(settings: &mut Settings, id: &str, prefix: &str) {
+    if !prefix.is_empty() {
+        settings
+            .left_out
+            .retain(|(a, f)| !(a == id && f.starts_with(prefix)));
+        settings.left_out.push((id.into(), prefix.into()));
+    } else if let Some(folder) = added_folder(id) {
+        settings.folders.retain(|f| f != folder);
+        settings.left_out.retain(|(a, _)| a != id);
+    } else if !settings.accounts_off.iter().any(|a| a == id) {
+        settings.accounts_off.push(id.into());
+    }
+}
+
+/// Leaves out a folder on this computer, wherever it's shown.
+pub fn leave_out_path(
+    settings: &mut Settings,
+    accounts: &[Source],
+    folder: &Path,
+) -> std::result::Result<(), String> {
+    let now = chosen(settings, accounts);
+    let Some(s) = now.iter().find(|s| s.covers(folder)) else {
+        return Err("Photos doesn't show that folder, so there's nothing to leave out.".into());
+    };
+    let folder = real(folder);
+    let inside = folder.strip_prefix(real(&s.root)).unwrap_or(Path::new(""));
+    leave_out(settings, &s.id, &as_prefix(inside));
+    Ok(())
+}
+
+/// The account whose sync sees a folder, turned on in Photos or not: deleting there deletes on
+/// OneDrive too.
+pub fn synced_by(root: &Path, accounts: &[Source]) -> Option<String> {
+    let root = real(root);
+    accounts
+        .iter()
+        .find(|a| root.starts_with(real(&a.root)))
+        .map(|a| a.id.clone())
+}
+
+impl Storage for Source {
+    fn id(&self) -> &str {
+        &self.id
+    }
+    fn name(&self) -> &str {
+        &self.name
+    }
+    fn caps(&self) -> Caps {
+        Caps {
+            list: true,
+            ..Caps::default()
+        }
+    }
+    fn skipped(&self) -> &[String] {
+        &self.skip
+    }
+
+    fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<()> {
+        if !self.root.is_dir() {
+            return Err(super::Error::Service(format!(
+                "The folder {} isn't there. Is its drive connected?",
+                self.root.display()
+            )));
+        }
+        let walk = walkdir::WalkDir::new(&self.root)
+            .follow_links(false)
+            .into_iter()
+            .filter_entry(|e| {
+                // (hidden files and folders: the sync client's own, editors' temporary copies)
+                e.depth() == 0
+                    || !e.file_name().to_string_lossy().starts_with('.')
+                        && !(e.file_type().is_dir()
+                            && e.path()
+                                .strip_prefix(&self.root)
+                                .is_ok_and(|r| self.skips(&as_prefix(r))))
+            });
+        for e in walk.flatten() {
+            if !e.file_type().is_file() {
+                continue;
+            }
+            let p = e.path();
+            let video = file_types::is_supported_video(p);
+            if !video && !file_types::is_supported_picture(p) {
+                continue;
+            }
+            let Ok(meta) = e.metadata() else { continue };
+            let Ok(rel) = p.strip_prefix(&self.root) else {
+                continue;
+            };
+            let modified = meta
+                .modified()
+                .ok()
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| d.as_secs() as i64)
+                .unwrap_or(0);
+            visit(Entry {
+                path: rel.to_string_lossy().into_owned(),
+                size: meta.len(),
+                modified,
+                local: Some(p.to_path_buf()),
+                remote_id: None,
+                video,
+            });
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn accounts_and_folders_come_and_go() {
+        let t = std::env::temp_dir().join(format!("ddp-sources-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&t);
+        for d in ["One/Trips/North", "One/Tripsy", "Work/Scans", "Cards/Old"] {
+            fs::create_dir_all(t.join(d)).unwrap();
+            fs::write(t.join(d).join("a.jpg"), "x").unwrap();
+        }
+        let t = t.canonicalize().unwrap();
+        let acc = |id: &str, dir: &str| Source {
+            id: id.into(),
+            name: dir.into(),
+            root: t.join(dir),
+            skip: Vec::new(),
+            hidden: false,
+        };
+        let accounts = [acc("/c/one", "One"), acc("/c/work", "Work")];
+        let mut s = Settings::default();
+        let seen = |s: &Settings| {
+            let mut v = Vec::new();
+            for src in chosen(s, &accounts) {
+                src.list(&mut |e| {
+                    let p = e.local.unwrap();
+                    v.push(
+                        p.strip_prefix(&t)
+                            .unwrap()
+                            .parent()
+                            .unwrap()
+                            .display()
+                            .to_string(),
+                    );
+                })
+                .unwrap();
+            }
+            v.sort();
+            v
+        };
+        assert_eq!(seen(&s), ["One/Trips/North", "One/Tripsy", "Work/Scans"]);
+
+        leave_out(&mut s, "/c/work", "");
+        leave_out(&mut s, "/c/one", "Trips/North/");
+        leave_out(&mut s, "/c/one", "Trips/");
+        assert_eq!(s.left_out.len(), 1, "the outer one says it all");
+        assert_eq!(seen(&s), ["One/Tripsy"], "Tripsy isn't in Trips");
+
+        // one folder of an account that's off; one inside a folder that's left out
+        add_folder(&mut s, &accounts, &t.join("Work/Scans")).unwrap();
+        add_folder(&mut s, &accounts, &t.join("One/Trips/North")).unwrap();
+        assert_eq!(seen(&s), ["One/Trips/North", "One/Tripsy", "Work/Scans"]);
+        assert_eq!(
+            synced_by(&t.join("Work/Scans"), &accounts).as_deref(),
+            Some("/c/work"),
+            "deleting there still deletes on OneDrive"
+        );
+        assert_eq!(synced_by(&t.join("Cards"), &accounts), None);
+        // the account comes on again: nothing twice
+        s.accounts_off.clear();
+        assert_eq!(seen(&s), ["One/Trips/North", "One/Tripsy", "Work/Scans"]);
+        s.folders.clear();
+        // the left-out folder, added: simply back
+        add_folder(&mut s, &accounts, &t.join("One/Trips")).unwrap();
+        assert!(s.left_out.is_empty() && s.folders.is_empty());
+        let e = add_folder(&mut s, &accounts, &t.join("One/Trips")).unwrap_err();
+        assert!(e.contains("already, in One"), "{e}");
+        assert!(add_folder(&mut s, &accounts, Path::new("/")).is_err());
+
+        // the folder all of it is in: an account that's off stays off
+        leave_out(&mut s, "/c/work", "");
+        add_folder(&mut s, &accounts, &t).unwrap();
+        assert_eq!(seen(&s), ["Cards/Old", "One/Trips/North", "One/Tripsy"]);
+        leave_out_path(&mut s, &accounts, &t.join("Cards/Old")).unwrap();
+        assert_eq!(seen(&s), ["One/Trips/North", "One/Tripsy"]);
+        assert!(leave_out_path(&mut s, &accounts, &t.join("Work")).is_err());
+        leave_out_path(&mut s, &accounts, &t).unwrap();
+        assert!(s.folders.is_empty() && s.left_out.is_empty());
+        fs::remove_dir_all(&t).unwrap();
+    }
+}

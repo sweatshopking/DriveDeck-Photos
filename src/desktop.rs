@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The rest of the desktop: the file manager.
+//! The rest of the desktop: the file manager and the folder picker.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Shows a file or folder in the file manager, picked out in its folder. Where no file manager
 /// answers to that, its folder is opened instead. It can take a moment: never on the window's thread.
@@ -23,5 +23,120 @@ pub fn show_in_file_manager(path: &Path) {
     });
     if !shown && let Some(dir) = path.parent() {
         let _ = std::process::Command::new("xdg-open").arg(dir).status();
+    }
+}
+
+/// Asks for a folder with the desktop's own picker. None: closed without picking one. It waits for
+/// the answer: never on the window's thread.
+pub fn pick_folder(title: &str) -> zbus::Result<Option<PathBuf>> {
+    use std::collections::HashMap;
+    use zbus::zvariant::{OwnedValue, Value};
+    static ASKED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    const PORTAL: &str = "org.freedesktop.portal.Desktop";
+    let c = zbus::blocking::Connection::session()?;
+    let me = c
+        .unique_name()
+        .map(|n| n.trim_start_matches(':').replace('.', "_"))
+        .unwrap_or_default();
+    let n = ASKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let token = format!("ddphotos{}_{n}", std::process::id());
+    // (listening before asking, or a quick answer would be missed)
+    let request = zbus::blocking::Proxy::new(
+        &c,
+        PORTAL,
+        format!("/org/freedesktop/portal/desktop/request/{me}/{token}"),
+        "org.freedesktop.portal.Request",
+    )?;
+    let mut answers = request.receive_signal("Response")?;
+    let options: HashMap<&str, Value> = HashMap::from([
+        ("handle_token", Value::from(token.as_str())),
+        ("directory", Value::from(true)),
+        ("modal", Value::from(true)),
+    ]);
+    c.call_method(
+        Some(PORTAL),
+        "/org/freedesktop/portal/desktop",
+        Some("org.freedesktop.portal.FileChooser"),
+        "OpenFile",
+        &("", title, options),
+    )?;
+    let Some(answer) = answers.next() else {
+        return Ok(None);
+    };
+    let (code, mut results): (u32, HashMap<String, OwnedValue>) = answer.body().deserialize()?;
+    if code != 0 {
+        return Ok(None);
+    }
+    let uris: Vec<String> = match results.remove("uris") {
+        Some(v) => v.try_into()?,
+        None => Vec::new(),
+    };
+    Ok(uris
+        .first()
+        .and_then(|u| url::Url::parse(u).ok())
+        .and_then(|u| u.to_file_path().ok()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// With a pretend picker, on a bus of its own:
+    /// `DDP_OWN_BUS=1 dbus-run-session -- cargo test picks_a_folder -- --ignored`
+    #[test]
+    #[ignore = "needs a session bus of its own"]
+    fn picks_a_folder() {
+        use std::collections::HashMap;
+        use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
+        assert!(
+            std::env::var_os("DDP_OWN_BUS").is_some(),
+            "never on the real desktop"
+        );
+        struct Portal;
+        #[zbus::interface(name = "org.freedesktop.portal.FileChooser")]
+        impl Portal {
+            async fn open_file(
+                &self,
+                #[zbus(header)] h: zbus::message::Header<'_>,
+                #[zbus(connection)] c: &zbus::Connection,
+                _parent: &str,
+                title: &str,
+                options: HashMap<String, OwnedValue>,
+            ) -> OwnedObjectPath {
+                assert!(bool::try_from(&options["directory"]).unwrap());
+                let token = <&str>::try_from(&options["handle_token"]).unwrap();
+                let who = h
+                    .sender()
+                    .unwrap()
+                    .trim_start_matches(':')
+                    .replace('.', "_");
+                let path = format!("/org/freedesktop/portal/desktop/request/{who}/{token}");
+                let (code, uris) = match title {
+                    "yes" => (0u32, vec!["file:///tmp/Zo%C3%AB%20B"]),
+                    _ => (1, vec![]),
+                };
+                let results = HashMap::from([("uris", Value::from(uris))]);
+                c.emit_signal(
+                    None::<&str>,
+                    path.as_str(),
+                    "org.freedesktop.portal.Request",
+                    "Response",
+                    &(code, results),
+                )
+                .await
+                .unwrap();
+                path.try_into().unwrap()
+            }
+        }
+        let _portal = zbus::blocking::connection::Builder::session()
+            .unwrap()
+            .name("org.freedesktop.portal.Desktop")
+            .unwrap()
+            .serve_at("/org/freedesktop/portal/desktop", Portal)
+            .unwrap()
+            .build()
+            .unwrap();
+        assert_eq!(pick_folder("yes").unwrap(), Some("/tmp/Zoë B".into()));
+        assert_eq!(pick_folder("no").unwrap(), None);
     }
 }

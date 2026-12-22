@@ -6,6 +6,7 @@
 
 pub mod files;
 pub mod onedrive;
+pub mod sources;
 
 use std::path::PathBuf;
 
@@ -77,6 +78,11 @@ pub trait Storage: Send + Sync {
     fn caps(&self) -> Caps;
     /// Every photo and video it holds.
     fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<()>;
+
+    /// Folders in it that are left out ("Trips/"): `list` passes them by.
+    fn skipped(&self) -> &[String] {
+        &[]
+    }
 
     /// Moves or renames (`to` is a full path inside the service).
     fn rename(&self, _entry: &Entry, _to: &str) -> Result<Entry> {

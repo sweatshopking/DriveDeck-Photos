@@ -54,6 +54,12 @@ pub struct Settings {
     pub maps: bool,
     /// Ask OpenStreetMap for the exact place of a photo that's opened. Off until asked for, like maps.
     pub exact_places: bool,
+    /// DriveDeck accounts that are turned off here, by their settings folder.
+    pub accounts_off: Vec<String>,
+    /// Folders on this computer added by hand.
+    pub folders: Vec<String>,
+    /// Folders left out: (account or added folder, "Trips/North/").
+    pub left_out: Vec<(String, String)>,
     /// Another Nominatim server than OpenStreetMap's own (only ever read: set by hand).
     pub place_server: Option<String>,
 }
@@ -73,7 +79,27 @@ pub fn load() -> Settings {
 
 fn from_json(text: &str) -> Settings {
     let v: Value = serde_json::from_str(text).unwrap_or(Value::Null);
+    let list = |key: &str| -> Vec<String> {
+        let all = v.get(key).and_then(Value::as_array);
+        all.into_iter()
+            .flatten()
+            .filter_map(|x| x.as_str().map(str::to_string))
+            .collect()
+    };
     Settings {
+        accounts_off: list("accounts_off"),
+        folders: list("folders"),
+        left_out: v
+            .get("left_out")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            // (never an empty folder: that would be everything)
+            .filter_map(|x| {
+                let f = x["folder"].as_str().filter(|f| !f.is_empty())?;
+                Some((x["in"].as_str()?.to_string(), f.to_string()))
+            })
+            .collect(),
         row: v.get("row").and_then(Value::as_f64).map(|r| r as f32),
         background: v
             .get("background")
@@ -109,6 +135,13 @@ pub fn save(s: &Settings) {
     v["background"] = json!(s.background.id());
     v["maps"] = json!(s.maps);
     v["exact_places"] = json!(s.exact_places);
+    v["accounts_off"] = json!(s.accounts_off);
+    v["folders"] = json!(s.folders);
+    v["left_out"] = s
+        .left_out
+        .iter()
+        .map(|(a, f)| json!({"in": a, "folder": f}))
+        .collect();
     if let Some(dir) = f.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -147,6 +180,11 @@ mod tests {
         let s = from_json(r#"{"exact_places": true, "place_server": "http://plain"}"#);
         assert!(s.exact_places && s.place_server.is_none(), "https only");
         assert_eq!(from_json("not json"), Settings::default());
+        let s = from_json(
+            r#"{"accounts_off": ["/c/a", 3], "left_out": [{"in": "/c/b", "folder": "T/"}, {"in": "/c/b", "folder": ""}, 7]}"#,
+        );
+        assert_eq!(s.accounts_off, ["/c/a"]);
+        assert_eq!(s.left_out, [("/c/b".to_string(), "T/".to_string())]);
         assert_eq!(
             from_json(r#"{"glass_library": "yes"}"#),
             Settings::default()

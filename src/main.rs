@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! DriveDeck Photos. Under construction: for now `drivedeck-photos --scan` builds the library from
-//! DriveDeck's OneDrive accounts and says what it found. The window comes next.
+//! DriveDeck Photos. `drivedeck-photos --scan` brings the library up to date without a window and says
+//! what it found.
 
 use drivedeck_photos::{library, storage};
 use storage::Storage;
@@ -30,9 +30,9 @@ fn main() {
             std::process::exit(1);
         }
     };
-    let accounts = storage::onedrive::accounts();
+    let accounts = storage::sources::current();
     if accounts.is_empty() {
-        println!("No OneDrive accounts found. Add one in DriveDeck first.");
+        println!("No accounts or folders are turned on. Choose them in Options.");
         return;
     }
     for a in &accounts {

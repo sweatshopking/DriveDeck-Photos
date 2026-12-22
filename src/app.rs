@@ -6,6 +6,7 @@
 
 use crate::changes::{self, Change, Target};
 use crate::settings::Background;
+use crate::storage::sources::{self, Source};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -20,7 +21,6 @@ use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
 use crate::layout::{self, Layout};
 use crate::library::{Item, Library};
-use crate::storage::Storage;
 
 slint::include_modules!();
 
@@ -79,7 +79,8 @@ struct State {
     /// Month key (year * 12 + month0) of each day label, and per month: (photos, videos, first item).
     months: Vec<(i32, u64, u64, usize)>,
     scanning: bool,
-    accounts: usize,
+    /// What's left out of each account or folder.
+    skip: HashMap<String, Vec<String>>,
     /// The item open in the viewer (an index into items), and a number that changes with each
     /// opening, so a slow decode of the previous photo never lands on the next.
     viewing: Option<usize>,
@@ -160,19 +161,15 @@ fn counted(photos: u64, videos: u64) -> String {
 }
 
 pub fn run() -> Result<(), slint::PlatformError> {
-    let accounts = crate::storage::onedrive::accounts();
+    let accounts = sources::current();
     // (before there's a window: a picture is only ever taken of the made-up library)
     #[cfg(feature = "shots")]
     let shot = {
-        let roots: Vec<PathBuf> = accounts.iter().map(|a| a.root().to_path_buf()).collect();
+        let roots: Vec<PathBuf> = accounts.iter().map(|a| a.root.clone()).collect();
         crate::shot::from_env(&roots)
             .map_err(|e| slint::PlatformError::Other(format!("No picture taken: {e}")))?
     };
     let ui = PhotosWindow::new()?;
-    let roots = accounts
-        .iter()
-        .map(|a| (a.id().to_string(), a.root().to_path_buf()))
-        .collect();
     let queue: Queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
     start_workers(&queue);
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
@@ -188,11 +185,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
             texts: HashMap::new(),
             browse: (None, String::new()),
             folders: Vec::new(),
-            names: accounts
-                .iter()
-                .map(|a| (a.id().to_string(), a.name().to_string()))
-                .collect(),
-            roots,
+            names: HashMap::new(),
+            roots: HashMap::new(),
+            skip: HashMap::new(),
             layout: Layout::default(),
             width: 0.0,
             scroll: 0.0,
@@ -203,8 +198,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             asked: HashSet::new(),
             queue,
             months: Vec::new(),
-            scanning: !accounts.is_empty(),
-            accounts: accounts.len(),
+            scanning: false,
             viewing: None,
             // (checks: DDP_GLASS=glass, glow or dark overrides the setting without touching it)
             ground: std::env::var("DDP_GLASS")
@@ -324,7 +318,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     ui.on_crumb_clicked(|i| {
         with(|s, ui| {
             let multi = s.names.len() > 1;
-            let depth = i as usize; // 0 = ONEDRIVE, then (an account), then folders
+            let depth = i as usize; // 0 = FOLDERS, then (an account), then folders
             let multi = multi
                 && s.all
                     .iter()
@@ -590,10 +584,60 @@ pub fn run() -> Result<(), slint::PlatformError> {
         });
     });
 
-    load();
-    if !accounts.is_empty() {
-        scan_in_background(accounts);
-    }
+    ui.on_options_open(|| {
+        with(|s, ui| {
+            ui.set_o_note("".into());
+            show_options(s, ui);
+        });
+    });
+    ui.on_option_account(|i, on| {
+        change_sources(|st, _| {
+            let id = OPTIONS.with(|o| o.borrow().0.get(i as usize).cloned())?;
+            if on {
+                st.accounts_off.retain(|a| *a != id);
+            } else {
+                sources::leave_out(st, &id, "");
+            }
+            None
+        });
+    });
+    ui.on_option_remove_folder(|i| {
+        change_sources(|st, _| {
+            let id = OPTIONS.with(|o| o.borrow().1.get(i as usize).cloned())?;
+            sources::leave_out(st, &id, "");
+            None
+        });
+    });
+    ui.on_option_show_again(|i| {
+        change_sources(|st, _| {
+            let it = OPTIONS.with(|o| o.borrow().2.get(i as usize).cloned())?;
+            st.left_out.retain(|l| *l != it);
+            None
+        });
+    });
+    ui.on_option_add_folder(|| pick("Add a folder to Photos", sources::add_folder));
+    ui.on_option_leave_out(|| pick("Leave a folder out of Photos", sources::leave_out_path));
+    ui.on_folder_leave_out(|i| {
+        let Some(Some((id, prefix, name))) = with(|s, _| {
+            s.folders
+                .get(i as usize)
+                .map(|f| (f.account.clone(), f.prefix.clone(), f.name.clone()))
+        }) else {
+            return;
+        };
+        change_sources(|st, _| {
+            sources::leave_out(st, &id, &prefix);
+            None
+        });
+        with(|_, ui| {
+            ui.set_note(
+                format!("{name} is left out of Photos. You can bring it back in Options").into(),
+            );
+            ui.set_note_undo(false);
+        });
+    });
+
+    use_sources(accounts);
     // the scene behind the panels: looked at often, drawn only when it has to be
     let timer = slint::Timer::default();
     timer.start(
@@ -1184,7 +1228,24 @@ fn load() {
         s.all = items
             .into_iter()
             .filter(|i| s.roots.contains_key(&i.account))
+            .filter(|i| {
+                let skip = s.skip.get(&i.account);
+                !skip.is_some_and(|k| k.iter().any(|f| i.path.starts_with(f.as_str())))
+            })
             .collect();
+        // (a folder being looked at that isn't in Photos any more: back to everything)
+        let gone = |account: &str, prefix: &str| {
+            !s.roots.contains_key(account)
+                || s.skip
+                    .get(account)
+                    .is_some_and(|k| k.iter().any(|f| prefix.starts_with(f.as_str())))
+        };
+        if s.filter.as_ref().is_some_and(|(a, p)| gone(a, p)) {
+            s.filter = None;
+        }
+        if s.browse.0.as_ref().is_some_and(|a| gone(a, &s.browse.1)) {
+            s.browse = (None, String::new());
+        }
         s.texts.clear();
         apply_filter(s);
         // (the photo being viewed is gone: back to the timeline)
@@ -1398,7 +1459,7 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
         return folders(s, ui);
     }
     s.folders = out;
-    let mut crumbs = vec!["ONEDRIVE".to_string()];
+    let mut crumbs = vec!["FOLDERS".to_string()];
     if let Some(a) = &acc
         && s.all.iter().any(|i| &i.account != a)
     {
@@ -1483,26 +1544,190 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
 /// Counts the changes made here: a scan that was listing files meanwhile saw them as they were.
 static CHANGES: AtomicU64 = AtomicU64::new(0);
 
-fn scan_in_background(accounts: Vec<crate::storage::onedrive::OneDrive>) {
+/// The scan: whether one is running, and what it should look at next instead.
+static SCAN: Mutex<(bool, Option<Vec<Source>>)> = Mutex::new((false, None));
+
+fn scan_in_background(mut sources: Vec<Source>) {
+    let mut scan = SCAN.lock().unwrap_or_else(|e| e.into_inner());
+    if scan.0 {
+        // (one at a time: the running one goes on with these)
+        scan.1 = Some(sources);
+        return;
+    }
+    scan.0 = true;
+    drop(scan);
     std::thread::spawn(move || {
-        if let Ok(lib) = Library::open(&library_file()) {
-            loop {
-                let before = CHANGES.load(Ordering::Acquire);
-                for a in &accounts {
-                    if let Err(e) = crate::library::scan::scan(&lib, a) {
-                        eprintln!("{}: {e}", a.name());
+        let lib = Library::open(&library_file());
+        loop {
+            let before = CHANGES.load(Ordering::Acquire);
+            if let Ok(lib) = &lib {
+                for a in &sources {
+                    if SCAN.lock().is_ok_and(|s| s.1.is_some()) {
+                        break;
+                    }
+                    if let Err(e) = crate::library::scan::scan(lib, a) {
+                        eprintln!("{}: {e}", a.name);
                     }
                 }
-                if CHANGES.load(Ordering::Acquire) == before {
-                    break;
-                }
+            }
+            let mut scan = SCAN.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(next) = scan.1.take() {
+                sources = next;
+            } else if CHANGES.load(Ordering::Acquire) == before || lib.is_err() {
+                scan.0 = false;
+                break;
             }
         }
         let _ = slint::invoke_from_event_loop(|| {
-            with(|s, _| s.scanning = false);
+            // (a newer one may have started meanwhile: that one says when it's done)
+            let running = SCAN.lock().is_ok_and(|s| s.0);
+            with(|s, _| s.scanning = running);
             load();
+            with(|s, ui| {
+                if ui.get_options() {
+                    show_options(s, ui);
+                }
+            });
         });
     });
+}
+
+/// Shows these accounts and folders from now on, and brings the library up to date with them.
+fn use_sources(sources: Vec<Source>) {
+    with(|s, _| {
+        let of = |s: &Source| s.id.clone();
+        s.names = sources.iter().map(|a| (of(a), a.name.clone())).collect();
+        s.roots = sources.iter().map(|a| (of(a), a.root.clone())).collect();
+        s.skip = sources.iter().map(|a| (of(a), a.skip.clone())).collect();
+        s.scanning = !sources.is_empty();
+    });
+    load();
+    // (also when nothing is left: a running scan then stops looking at what was turned off)
+    scan_in_background(sources);
+}
+
+/// What the lists in Options stand for: accounts, added folders, folders left out.
+type OptionRows = (Vec<String>, Vec<String>, Vec<(String, String)>);
+thread_local! {
+    static OPTIONS: RefCell<OptionRows> = const { RefCell::new((Vec::new(), Vec::new(), Vec::new())) };
+}
+
+/// Changes what Photos looks at. `how` can say why it didn't work.
+fn change_sources(how: impl FnOnce(&mut crate::settings::Settings, &[Source]) -> Option<String>) {
+    let accounts = crate::storage::onedrive::accounts();
+    let mut st = crate::settings::load();
+    let before = st.clone();
+    let problem = how(&mut st, &accounts);
+    if st != before {
+        crate::settings::save(&st);
+        use_sources(sources::chosen(&st, &accounts));
+    }
+    with(|s, ui| {
+        ui.set_o_note(problem.unwrap_or_default().into());
+        show_options(s, ui);
+    });
+}
+
+/// Asks for a folder, then changes the settings with it.
+fn pick(
+    title: &'static str,
+    how: fn(&mut crate::settings::Settings, &[Source], &std::path::Path) -> Result<(), String>,
+) {
+    // (a double click asks once)
+    static OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if OPEN.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    std::thread::spawn(move || {
+        let picked = crate::desktop::pick_folder(title);
+        OPEN.store(false, Ordering::Release);
+        let _ = slint::invoke_from_event_loop(move || match picked {
+            Ok(Some(dir)) => change_sources(|st, accounts| how(st, accounts, &dir).err()),
+            Ok(None) => {}
+            Err(e) => {
+                eprintln!("Folder picker: {e}");
+                with(|_, ui| ui.set_o_note("The folder picker couldn't be opened.".into()));
+            }
+        });
+    });
+}
+
+/// "/home/me/Pictures" -> "~/Pictures".
+fn short_path(p: &std::path::Path) -> String {
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    match home.as_ref().and_then(|h| p.strip_prefix(h).ok()) {
+        Some(rest) if !rest.as_os_str().is_empty() => format!("~/{}", rest.display()),
+        _ => p.display().to_string(),
+    }
+}
+
+/// Fills in the lists in Options.
+fn show_options(s: &State, ui: &PhotosWindow) {
+    let st = crate::settings::load();
+    let accounts = crate::storage::onedrive::accounts();
+    let count = |s: &State, id: &str| {
+        let (mut p, mut v) = (0, 0);
+        for i in s.all.iter().filter(|i| i.account == id) {
+            if i.video { v += 1 } else { p += 1 }
+        }
+        counted(p, v).to_lowercase()
+    };
+    let counts: HashMap<String, String> = s
+        .roots
+        .keys()
+        .map(|id| (id.clone(), count(s, id)))
+        .collect();
+    let detail = |root: &std::path::Path, id: &str| {
+        let what = match counts.get(id).map(String::as_str) {
+            Some("") => "no photos yet",
+            Some(c) => c,
+            None => "",
+        };
+        [short_path(root).as_str(), what]
+            .into_iter()
+            .filter(|t| !t.is_empty())
+            .collect::<Vec<_>>()
+            .join("  ·  ")
+    };
+    let mut ids: OptionRows = Default::default();
+    let mut rows: [Vec<OptionRow>; 3] = Default::default();
+    for a in accounts.iter().filter(|a| !a.hidden) {
+        ids.0.push(a.id.clone());
+        rows[0].push(OptionRow {
+            name: a.name.as_str().into(),
+            detail: detail(&a.root, &a.id).into(),
+            on: !st.accounts_off.contains(&a.id),
+        });
+    }
+    for f in &st.folders {
+        let a = Source::added(f);
+        rows[1].push(OptionRow {
+            name: a.name.as_str().into(),
+            // (inside something else that's shown: counted there)
+            detail: detail(&a.root, &a.id).into(),
+            on: true,
+        });
+        ids.1.push(a.id);
+    }
+    for (id, f) in &st.left_out {
+        let within = accounts
+            .iter()
+            .find(|a| a.id == *id)
+            .map(|a| a.name.clone())
+            .or_else(|| sources::added_folder(id).map(|f| Source::added(f).name))
+            .unwrap_or_else(|| "An account that's gone".into());
+        rows[2].push(OptionRow {
+            name: f.trim_end_matches('/').into(),
+            detail: format!("in {within}").into(),
+            on: false,
+        });
+        ids.2.push((id.clone(), f.clone()));
+    }
+    OPTIONS.with(|o| *o.borrow_mut() = ids);
+    let [a, f, l] = rows.map(|r| ModelRc::new(VecModel::from(r)));
+    ui.set_o_accounts(a);
+    ui.set_o_folders(f);
+    ui.set_o_left_out(l);
 }
 
 /// The most that's deleted at once: OneDrive's client takes a thousand for an accident, and stops
@@ -1550,7 +1775,7 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
                 return refuse(ui, "That's a lot at once. Pick fewer than 900 to delete.");
             }
             ui.set_ask_title(format!("Delete {what_kind}?").into());
-            ui.set_ask_text(where_deleted_go(&about).into());
+            ui.set_ask_text(where_deleted_go(&about, &s.roots).into());
         }
         2 => {
             let name = one.path.rsplit('/').next().unwrap_or(&one.path);
@@ -1572,15 +1797,29 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
 }
 
 /// What deleting does, as the accounts' sync is set up.
-fn where_deleted_go(items: &[&Item]) -> String {
-    let accounts: HashSet<&str> = items.iter().map(|i| i.account.as_str()).collect();
+fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String {
+    let all = crate::storage::onedrive::accounts();
+    // (a folder added by hand may still be in an account's synced folder)
+    let synced: HashSet<String> = items
+        .iter()
+        .map(|i| i.account.as_str())
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .filter_map(|id| match sources::added_folder(id) {
+            Some(_) => sources::synced_by(roots.get(id)?, &all),
+            None => Some(id.to_string()),
+        })
+        .collect();
+    if synced.is_empty() {
+        return "This PC keeps deleted files in its trash. You can undo this.".into();
+    }
     let on = |a: &str, key: &str| {
         drivedeck_core::core::ClientConfig::load(std::path::Path::new(a))
             .get(key)
             .is_some_and(|v| v == "true")
     };
     // (accounts that only download, or keep what's deleted here)
-    if accounts
+    if synced
         .iter()
         .any(|a| on(a, "download_only") || (on(a, "upload_only") && on(a, "no_remote_delete")))
     {
@@ -1978,10 +2217,10 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     }
 
     let nothing = format!("Nothing found for “{}”", s.query);
-    let (title, text) = if s.accounts == 0 {
+    let (title, text) = if s.roots.is_empty() {
         (
-            "No OneDrive accounts yet",
-            "Add one in DriveDeck, then open Photos again.",
+            "Nothing is turned on",
+            "Choose accounts and folders in Options (the gear, top right). New OneDrive accounts are added in DriveDeck.",
         )
     } else if s.items.is_empty() && s.scanning {
         (
@@ -1996,7 +2235,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     } else if s.items.is_empty() {
         (
             "No photos found",
-            "Photos and videos in your OneDrive folders show here.",
+            "Photos and videos in the accounts and folders you chose in Options show here.",
         )
     } else {
         ("", "")

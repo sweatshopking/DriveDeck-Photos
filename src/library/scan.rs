@@ -62,7 +62,7 @@ pub fn scan(lib: &Library, store: &dyn Storage) -> Result<Counts, String> {
         .map_err(|e| e.to_string())?;
     }
     counts.forgotten = lib
-        .batch(|lib| lib.forget_except(account, &seen))
+        .batch(|lib| lib.forget_except(account, &seen, store.skipped()))
         .map_err(|e| e.to_string())?;
     Ok(counts)
 }

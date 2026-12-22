@@ -4,42 +4,18 @@
 //! OneDrive, through DriveDeck's accounts: the files from the account's synced folder; Microsoft
 //! Graph (recycle bin, versions, online-only items) comes with deleting and editing.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use drivedeck_core::core::{ClientConfig, app_dir};
 
-use super::{Caps, Entry, Result, Storage};
-use crate::engine::file_types;
-
-pub struct OneDrive {
-    /// The OneDrive client's config folder: DriveDeck's key for the account.
-    id: String,
-    name: String,
-    root: PathBuf,
-}
-
-impl OneDrive {
-    pub fn new(confdir: &Path, name: &str) -> Self {
-        let root = ClientConfig::load(confdir).sync_dir();
-        OneDrive {
-            id: confdir.to_string_lossy().into_owned(),
-            name: name.to_string(),
-            root,
-        }
-    }
-
-    /// The OneDrive folder on this computer.
-    pub fn root(&self) -> &Path {
-        &self.root
-    }
-}
+use super::sources::Source;
 
 /// DriveDeck's accounts, as its settings list them (read only: Photos never writes them).
-pub fn accounts() -> Vec<OneDrive> {
+pub fn accounts() -> Vec<Source> {
     accounts_in(&app_dir().join("settings.json"))
 }
 
-fn accounts_in(settings: &Path) -> Vec<OneDrive> {
+fn accounts_in(settings: &Path) -> Vec<Source> {
     let Ok(text) = std::fs::read_to_string(settings) else {
         return Vec::new();
     };
@@ -49,18 +25,24 @@ fn accounts_in(settings: &Path) -> Vec<OneDrive> {
     let Some(map) = v["accounts"].as_object() else {
         return Vec::new();
     };
-    // (an account hidden in DriveDeck stays hidden here)
+    // (an account hidden in DriveDeck stays hidden here; it is still told about, so that a folder
+    // around it doesn't bring its photos in)
     let hidden = |dir: &str| {
         v["hidden"]
             .as_array()
             .is_some_and(|h| h.iter().any(|x| x.as_str() == Some(dir)))
     };
     map.iter()
-        .filter(|(confdir, _)| !hidden(confdir))
         .map(|(confdir, prefs)| {
             let dir = Path::new(confdir);
             let name = shown_name(dir, prefs["name"].as_str(), prefs["kind"].as_str());
-            OneDrive::new(dir, &name)
+            Source {
+                id: confdir.clone(),
+                name,
+                root: ClientConfig::load(dir).sync_dir(),
+                skip: Vec::new(),
+                hidden: hidden(confdir),
+            }
         })
         .collect()
 }
@@ -89,68 +71,10 @@ fn shown_name(dir: &Path, name: Option<&str>, kind: Option<&str>) -> String {
     if rest.is_empty() { base } else { rest.into() }
 }
 
-impl Storage for OneDrive {
-    fn id(&self) -> &str {
-        &self.id
-    }
-    fn name(&self) -> &str {
-        &self.name
-    }
-    fn caps(&self) -> Caps {
-        // (deleting to the recycle bin, moving and saving edits arrive with Graph: step 6 and 7)
-        Caps {
-            list: true,
-            ..Caps::default()
-        }
-    }
-
-    fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<()> {
-        if !self.root.is_dir() {
-            return Err(super::Error::Service(format!(
-                "The OneDrive folder {} isn't there. Is its drive connected?",
-                self.root.display()
-            )));
-        }
-        let walk = walkdir::WalkDir::new(&self.root)
-            .follow_links(false)
-            .into_iter()
-            // (hidden files and folders: the client's own, editors' temporary copies)
-            .filter_entry(|e| e.depth() == 0 || !e.file_name().to_string_lossy().starts_with('.'));
-        for e in walk.flatten() {
-            if !e.file_type().is_file() {
-                continue;
-            }
-            let p = e.path();
-            let video = file_types::is_supported_video(p);
-            if !video && !file_types::is_supported_picture(p) {
-                continue;
-            }
-            let Ok(meta) = e.metadata() else { continue };
-            let Ok(rel) = p.strip_prefix(&self.root) else {
-                continue;
-            };
-            let modified = meta
-                .modified()
-                .ok()
-                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-                .map(|d| d.as_secs() as i64)
-                .unwrap_or(0);
-            visit(Entry {
-                path: rel.to_string_lossy().into_owned(),
-                size: meta.len(),
-                modified,
-                local: Some(p.to_path_buf()),
-                remote_id: None,
-                video,
-            });
-        }
-        Ok(())
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::storage::{Caps, Entry, Storage};
     use std::fs;
 
     #[test]
@@ -169,7 +93,10 @@ mod tests {
             r#"{"accounts": {"/c/onedrive": {}, "/c/onedrive-old": {}}, "hidden": ["/c/onedrive-old"]}"#,
         )
         .unwrap();
-        let ids: Vec<String> = accounts_in(&f).iter().map(|a| a.id().into()).collect();
+        let ids: Vec<String> = super::super::sources::chosen(&Default::default(), &accounts_in(&f))
+            .into_iter()
+            .map(|a| a.id)
+            .collect();
         fs::remove_file(&f).unwrap();
         assert_eq!(ids, ["/c/onedrive"]);
     }
@@ -208,7 +135,7 @@ mod tests {
         let accounts = accounts_in(&settings);
         assert_eq!(accounts.len(), 1);
         let od = &accounts[0];
-        assert_eq!((od.name(), od.root()), ("Personal", root.as_path()));
+        assert_eq!((od.name(), od.root.as_path()), ("Personal", root.as_path()));
         let mut seen = Vec::new();
         od.list(&mut |e| seen.push((e.path, e.video))).unwrap();
         seen.sort();

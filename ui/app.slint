@@ -81,6 +81,7 @@ component Act inherits Rectangle {
 }
 
 // a town's name on the little map, from its corner
+export struct OptionRow { name: string, detail: string, on: bool }
 export struct Town { x: float, y: float, name: string }
 
 component PushButton inherits Rectangle {
@@ -91,6 +92,36 @@ component PushButton inherits Rectangle {
     accessible-role: button; accessible-label: root.text; accessible-enabled: root.enabled; accessible-action-default => { if root.enabled { root.clicked(); } }
     pb-t := Text { width: 100%; height: 100%; text: root.text; font-size: 14px; font-weight: 600; color: root.main || root.danger ? #0b0c0e : T.ink; horizontal-alignment: center; vertical-alignment: center; }
     pb := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component Switch inherits Rectangle {
+    in property <bool> on; in property <string> label; callback toggled;
+    width: 46px; height: 26px; border-radius: 13px;
+    background: root.on ? T.accent : sw.has-hover ? #ffffff38 : #ffffff24;
+    animate background { duration: 120ms; }
+    accessible-role: switch; accessible-label: root.label; accessible-checkable: true; accessible-checked: root.on; accessible-action-default => { root.toggled(); }
+    Rectangle { x: root.on ? 23px : 3px; y: 3px; width: 20px; height: 20px; border-radius: 10px; background: root.on ? #0b0c0e : T.ink; animate x { duration: 120ms; easing: ease-out; } }
+    sw := TouchArea { mouse-cursor: pointer; clicked => { root.toggled(); } }
+}
+
+// one line in Options: what it is, about it, and what can be done
+component OptionLine inherits Rectangle {
+    in property <string> name; in property <string> detail; in property <string> action;    // "" = a switch
+    in property <bool> on; callback used;
+    height: 58px;
+    Rectangle { y: parent.height - 1px; height: 1px; background: #ffffff12; }
+    VerticalLayout { x: 0; width: parent.width - 140px; alignment: center; spacing: 3px;
+        Text { text: root.name; font-size: 15px; color: root.on || root.action != "" ? T.ink : T.dim; overflow: elide; }
+        if root.detail != "": Text { text: root.detail; font-size: 12px; color: T.dim; overflow: elide; } }
+    if root.action == "": Switch { x: parent.width - self.width; y: (parent.height - self.height) / 2; on: root.on; label: root.name; toggled => { root.used(); } }
+    if root.action != "": PushButton { x: parent.width - self.width; y: (parent.height - self.height) / 2; height: 34px; text: root.action; clicked => { root.used(); } }
+}
+
+component OptionHead inherits VerticalLayout {
+    in property <string> title; in property <string> about;
+    padding-top: 20px; padding-bottom: 6px; spacing: 4px;
+    Text { text: root.title; font-size: 16px; font-weight: 600; color: T.accent; }
+    if root.about != "": Text { text: root.about; font-size: 13px; color: T.dim; wrap: word-wrap; }
 }
 
 // − how much +, for the timeline and for a photo
@@ -110,6 +141,14 @@ component ZoomBar inherits Glass {
 }
 
 export component PhotosWindow inherits Window {
+    // Options: what Photos shows, and how
+    in-out property <bool> options;
+    in property <[OptionRow]> o-accounts; in property <[OptionRow]> o-folders; in property <[OptionRow]> o-left-out;
+    in property <string> o-note;
+    callback options-open(); callback option-account(int, bool); callback option-remove-folder(int); callback option-show-again(int);
+    callback option-add-folder(); callback option-leave-out(); callback folder-leave-out(int);
+    function open-options() { root.options-open(); root.options = true; }
+    function end-options() { root.options = false; keys.focus(); }
     // a question over everything: 0 none, 1 delete, 2 rename, 3 move
     in-out property <int> ask: 0;
     in property <string> ask-title; in property <string> ask-text; in property <string> ask-error;
@@ -387,7 +426,7 @@ export component PhotosWindow inherits Window {
         Mono { text: "·   " + root.folder-info; }
     }
     if root.view == 2 && root.crumbs.length > 1: Rectangle {
-        x: root.width - 116px - 380px - 24px - self.width; y: 30px; width: 190px; height: 46px; border-radius: 12px;
+        x: root.width - 184px - 380px - 24px - self.width; y: 30px; width: 190px; height: 46px; border-radius: 12px;
         background: tl-ta.has-hover ? #7ee0c333 : #7ee0c31f;
         Text { width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; text: "View as a timeline"; font-size: 14px; color: T.accent; }
         tl-ta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-timeline(); } } }
@@ -397,13 +436,19 @@ export component PhotosWindow inherits Window {
         TextTab { label: "Moments"; current: root.view == 0; clicked => { root.tab-clicked(0); } }
         TextTab { label: "Folders"; current: root.view == 2; clicked => { root.tab-clicked(2); } } }
     // the background switch: glass, glow or dark
-    glass-btn := Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
+    Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
+        background: op-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: #ffffff1a;
+        accessible-role: button; accessible-label: "Options"; accessible-action-default => { root.open-options(); }
+        Text { y: 5px; width: parent.width; horizontal-alignment: center; text: "⚙"; font-size: 18px; color: T.dim; }
+        Text { y: 28px; width: parent.width; horizontal-alignment: center; text: "Options"; font-size: 10px; color: T.dim; }
+        op-ta := TouchArea { mouse-cursor: pointer; clicked => { root.open-options(); } } }
+    glass-btn := Rectangle { x: root.width - 168px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
         background: gb-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: root.ground != 2 ? #7ee0c380 : #ffffff1a;
         accessible-role: button; accessible-label: "Background: " + (root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"); accessible-action-default => { root.toggle-glass(); }
         Text { y: 5px; width: parent.width; horizontal-alignment: center; text: "◐"; font-size: 18px; color: root.ground != 2 ? T.accent : T.dim; }
         Text { y: 28px; width: parent.width; horizontal-alignment: center; text: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; font-size: 10px; color: T.dim; }
         gb-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-glass(); } } }
-    Glass { x: root.width - 116px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 12px;
+    Glass { x: root.width - 184px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 12px;
         Text { x: 16px; y: 12px; text: "⌕"; font-size: 18px; color: T.dim; }
         if search-in.text == "": Text { x: 42px; y: 14px; text: "Search places, names, dates…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
         FocusScope {
@@ -598,6 +643,37 @@ export component PhotosWindow inherits Window {
                 close-ta := TouchArea { mouse-cursor: pointer; clicked => { root.close-note(); } } } }
     }
 
+    // ---------------- options ----------------
+    if root.options: Rectangle { background: #000000a6;
+        TouchArea { clicked => { root.end-options(); } scroll-event(e) => { return accept; } }
+        FocusScope { width: 0px; height: 0px; init => { self.focus(); }
+            key-pressed(e) => { if e.text == Key.Escape { root.end-options(); } return accept; } }
+        Rectangle { width: min(680px, parent.width - 40px); height: min(o-l.preferred-height + 86px, parent.height - 60px); x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+            TouchArea { }
+            Text { x: 28px; y: 24px; text: "Options"; font-size: 24px; font-weight: 600; color: T.ink; }
+            PushButton { x: parent.width - self.width - 24px; y: 20px; text: "Done"; main: true; clicked => { root.end-options(); } }
+            Flickable { x: 0; y: 70px; width: parent.width; height: parent.height - 86px; content-height: o-l.preferred-height;
+                o-l := VerticalLayout { x: 28px; width: parent.width - 56px; alignment: start; padding-bottom: 12px;
+                    if root.o-note != "": Rectangle { height: o-n.preferred-height + 20px; border-radius: 10px; background: #ff7a6b24;
+                        o-n := Text { x: 14px; y: 10px; width: parent.width - 28px; text: root.o-note; font-size: 13px; color: T.ink; wrap: word-wrap; } }
+                    OptionHead { title: "Accounts"; about: "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."; }
+                    if root.o-accounts.length == 0: Text { text: "No OneDrive accounts. Add one in DriveDeck."; font-size: 14px; color: T.dim; }
+                    for a[i] in root.o-accounts: OptionLine { name: a.name; detail: a.detail; on: a.on; used => { root.option-account(i, !a.on); } }
+                    OptionHead { title: "Other folders on this PC"; about: "Photos that aren't in an account, or one folder of an account that's turned off."; }
+                    for f[i] in root.o-folders: OptionLine { name: f.name; detail: f.detail; action: "Remove"; used => { root.option-remove-folder(i); } }
+                    HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: "Add a folder…"; clicked => { root.option-add-folder(); } } }
+                    OptionHead { title: "Left out"; about: "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."; }
+                    for l[i] in root.o-left-out: OptionLine { name: l.name; detail: l.detail; action: "Show again"; used => { root.option-show-again(i); } }
+                    HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: "Leave out a folder…"; clicked => { root.option-leave-out(); } } }
+                    OptionHead { title: "Maps and places"; about: "The built-in map and town names never go online. These two do."; }
+                    OptionLine { name: "Show streets on the map"; detail: "OpenStreetMap then sees roughly where each photo you open was taken"; on: root.maps; used => { root.toggle-maps(); } }
+                    OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
+                    OptionHead { title: "Look"; }
+                    OptionLine { name: "Background"; detail: "Glass, Glow or Dark"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } } } }
+        }
+    }
+
     // ---------------- questions ----------------
     if root.ask != 0: Rectangle { background: #000000a6;
         // (nothing under it takes clicks or the wheel; a click beside it closes it)
@@ -661,6 +737,8 @@ export component PhotosWindow inherits Window {
             MenuItem { title: "Open"; activated => { root.folder-clicked(root.menu-folder); } }
             if !root.menu-folder-here: MenuItem { title: "View as a timeline"; activated => { root.folder-as-timeline(root.menu-folder); } }
             MenuItem { title: "Show in the file manager"; activated => { root.folder-in-files(root.menu-folder); } }
+            if !root.menu-folder-here: MenuSeparator { }
+            if !root.menu-folder-here: MenuItem { title: "Leave out of Photos"; activated => { root.folder-leave-out(root.menu-folder); } }
         }
     }
     viewer-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
@@ -680,6 +758,7 @@ export component PhotosWindow inherits Window {
     keys := FocusScope {
         width: 0px; height: 0px;
         key-pressed(e) => {
+            if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
             if e.text == Key.Delete && (root.viewing || root.selected > 0) { root.ask-delete(root.viewing ? root.viewed-id : -1); return accept; }
             if e.text == Key.F2 && (root.viewing || root.selected == 1) { root.ask-rename(root.viewing ? root.viewed-id : -1); return accept; }

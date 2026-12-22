@@ -321,11 +321,13 @@ impl Library {
         Ok(())
     }
 
-    /// Forgets an account's files that weren't seen in its latest full listing.
+    /// Forgets an account's files that weren't seen in its latest full listing. `skipped`: folders
+    /// left out of it, which weren't looked at: what's known of them is kept for when they're back.
     pub fn forget_except(
         &self,
         account: &str,
         seen: &std::collections::HashSet<String>,
+        skipped: &[String],
     ) -> rusqlite::Result<usize> {
         let mut gone = Vec::new();
         {
@@ -334,7 +336,7 @@ impl Library {
                 .prepare("SELECT path FROM items WHERE account = ?1")?;
             for p in q.query_map([account], |r| r.get::<_, String>(0))? {
                 let p = p?;
-                if !seen.contains(&p) {
+                if !seen.contains(&p) && !skipped.iter().any(|s| p.starts_with(s.as_str())) {
                     gone.push(p);
                 }
             }
@@ -540,7 +542,7 @@ mod tests {
         assert_eq!(id.as_deref(), Some("ID1"));
 
         let seen = ["new.jpg".to_string()].into_iter().collect();
-        assert_eq!(lib.forget_except("acc", &seen).unwrap(), 2);
+        assert_eq!(lib.forget_except("acc", &seen, &[]).unwrap(), 2);
         assert_eq!(lib.count().unwrap(), (1, 0));
     }
 
