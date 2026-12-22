@@ -37,6 +37,9 @@ pub enum News {
 static RUN: AtomicU64 = AtomicU64::new(0);
 static BUSY: AtomicBool = AtomicBool::new(false);
 static AGAIN: AtomicBool = AtomicBool::new(false);
+static AFRESH: AtomicBool = AtomicBool::new(false);
+/// What's being gone through isn't right any more (a folder was left out, say): on to a new round.
+static CHANGED: AtomicBool = AtomicBool::new(false);
 static PLACES: Mutex<Vec<Place>> = Mutex::new(Vec::new());
 
 /// Pictures in the window's queue with a number below this are faces (`face_key`).
@@ -45,8 +48,17 @@ static COVERS: Mutex<Option<HashMap<i64, [f32; 4]>>> = Mutex::new(None);
 
 /// Looks at the photos of these places that weren't looked at yet. While it's at it already, it
 /// just goes round again.
-pub fn start(library: PathBuf, places: Vec<Place>, tell: impl Fn(News) + Send + 'static) {
-    *PLACES.lock().unwrap() = places;
+pub fn start(library: PathBuf, mut places: Vec<Place>, tell: impl Fn(News) + Send + 'static) {
+    places.sort();
+    let others = {
+        let mut now = PLACES.lock().unwrap();
+        let others = *now != places;
+        *now = places;
+        others
+    };
+    if others || AFRESH.load(Ordering::SeqCst) {
+        CHANGED.store(true, Ordering::SeqCst);
+    }
     AGAIN.store(true, Ordering::SeqCst);
     if BUSY.swap(true, Ordering::SeqCst) {
         return;
@@ -72,6 +84,11 @@ pub fn start(library: PathBuf, places: Vec<Place>, tell: impl Fn(News) + Send + 
             break;
         }
     });
+}
+
+/// The next `start` puts everyone together from the start, keeping the names.
+pub fn afresh() {
+    AFRESH.store(true, Ordering::SeqCst);
 }
 
 /// Stops, and waits for it (a photo's time). Not on the window's thread.
@@ -108,19 +125,29 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
     }
     let no = |e: rusqlite::Error| e.to_string();
     let lib = Library::open(library).map_err(no)?;
+    CHANGED.store(false, Ordering::SeqCst);
     let places: HashMap<String, (PathBuf, Vec<String>)> = {
         let p = PLACES.lock().unwrap();
         p.iter()
             .map(|(a, r, k)| (a.clone(), (r.clone(), k.clone())))
             .collect()
     };
+    if AFRESH.swap(false, Ordering::SeqCst) {
+        lib.sort_again(|account, path| {
+            places
+                .get(account)
+                .is_none_or(|(_, out)| crate::storage::sources::is_out(out, path))
+        })
+        .map_err(no)?;
+        tell(News::Found);
+    }
     let todo: Vec<(ToLook, PathBuf)> = lib
         .to_look(usize::MAX >> 1)
         .map_err(no)?
         .into_iter()
         .filter_map(|t| {
             let (root, out) = places.get(&t.account)?;
-            let left_out = out.iter().any(|f| t.path.starts_with(f.as_str()));
+            let left_out = crate::storage::sources::is_out(out, &t.path);
             let file = root.join(&t.path);
             (!left_out).then_some((t, file))
         })
@@ -151,10 +178,11 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
                 loop {
                     let i = next.fetch_add(1, Ordering::Relaxed);
                     let Some((_, file)) = todo.get(i) else { break };
-                    while on(run) && on_battery() {
+                    let same = || on(run) && !CHANGED.load(Ordering::SeqCst);
+                    while same() && on_battery() {
                         std::thread::sleep(Duration::from_secs(2));
                     }
-                    if !on(run) {
+                    if !same() {
                         break;
                     }
                     if send.send((i, look_at(finder, file))).is_err() {

@@ -92,6 +92,9 @@ msgstr "Dışarıda bırakılan {} klasörü gösterme"
 msgid "Show the {} left out"
 msgstr "Dışarıda bırakılan {} klasörü göster"
 
+msgid "Look again"
+msgstr "Yeniden bak"
+
 msgid "Turn off"
 msgstr "Kapat"
 
@@ -231,6 +234,9 @@ msgstr "Temizle"
 
 msgid "Delete"
 msgstr "Sil"
+
+msgid "Leave out"
+msgstr "Dışarıda bırak"
 
 msgid "How to fix it"
 msgstr "Nasıl düzeltilir"
@@ -729,9 +735,6 @@ msgstr "Arkaya taşı"
 
 msgid "Delete the album"
 msgstr "Albümü sil"
-
-msgid "Leave out this folder"
-msgstr "Bu klasörü dışarıda bırak"
 
 msgid "Leave out of Photos"
 msgstr "Fotoğraflar dışında bırak"
@@ -1402,6 +1405,9 @@ msgstr "{} “{}” dışına çıkarıldı. Hiçbir şey silinmedi"
 msgid "The album “{}” is gone. Its photos are where they were"
 msgstr "“{}” albümü artık yok. Fotoğrafları oldukları yerde"
 
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "Herkes yeniden sıralanıyor. Verdiğiniz adlar korunur"
+
 msgid "Turn People off?"
 msgstr "Kişiler kapatılsın mı?"
 
@@ -1429,14 +1435,28 @@ msgstr "{} değil: {} çıkarıldı"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "Bazıları karşılaştırmadan sonra değişti, bu yüzden kaldılar. Yeniden bakın"
 
+msgid "It's back as it was"
+msgstr "Yeniden eskisi gibi"
+
 msgid "Add a folder to Photos"
 msgstr "Fotoğraflar’a klasör ekle"
 
 msgid "Leave a folder out of Photos"
 msgstr "Klasörü Fotoğraflar dışında bırak"
 
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "{} içinde olup alt klasörde olmayan fotoğraflar dışarıda bırakıldı. Seçenekler’den geri getirebilirsiniz"
+
 msgid "{} is left out of Photos. You can bring it back in Options"
 msgstr "{} Fotoğraflar dışında bırakıldı. Seçenekler’den geri getirebilirsiniz"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "{} Fotoğraflar dışında bırakıldı. Seçenekler’den geri getirebilirsiniz"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} klasör"
+msgstr[1] "{n} klasör"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
 msgstr "Bu video nerede çekildiğini söylemiyor. Konum kapalı olabilir ya da onu silen bir uygulamayla gönderilmiş olabilir."
@@ -1522,6 +1542,15 @@ msgstr "henüz fotoğraf yok"
 
 msgid "An account that's gone"
 msgstr "Artık olmayan bir hesap"
+
+msgid "only the photos not in a subfolder"
+msgstr "yalnızca alt klasörde olmayan fotoğraflar"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "yalnızca alt klasörde olmayan fotoğraflar, konum: {}"
+
+msgid "in {}"
+msgstr "konum: {}"
 
 msgid "No town called that. Try a bigger one close by."
 msgstr "Bu adda bir şehir yok. Yakındaki daha büyük birini deneyin."
@@ -1752,9 +1781,6 @@ msgstr "{} taşındı"
 
 msgid ". Not all of them: {}"
 msgstr ". Hepsi değil: {}"
-
-msgid "It's back as it was"
-msgstr "Yeniden eskisi gibi"
 
 msgid "{} are back where they were"
 msgstr "Yeniden oldukları yerde: {}"

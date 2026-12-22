@@ -83,6 +83,9 @@ msgstr ""
 msgid "Show the {} left out"
 msgstr ""
 
+msgid "Look again"
+msgstr ""
+
 msgid "Turn off"
 msgstr ""
 
@@ -221,6 +224,9 @@ msgid "Clear"
 msgstr ""
 
 msgid "Delete"
+msgstr ""
+
+msgid "Leave out"
 msgstr ""
 
 msgid "How to fix it"
@@ -719,9 +725,6 @@ msgid "Move later"
 msgstr ""
 
 msgid "Delete the album"
-msgstr ""
-
-msgid "Leave out this folder"
 msgstr ""
 
 msgid "Leave out of Photos"
@@ -1393,6 +1396,9 @@ msgstr ""
 msgid "The album “{}” is gone. Its photos are where they were"
 msgstr ""
 
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr ""
+
 msgid "Turn People off?"
 msgstr ""
 
@@ -1420,14 +1426,28 @@ msgstr ""
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr ""
 
+msgid "It's back as it was"
+msgstr ""
+
 msgid "Add a folder to Photos"
 msgstr ""
 
 msgid "Leave a folder out of Photos"
 msgstr ""
 
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr ""
+
 msgid "{} is left out of Photos. You can bring it back in Options"
 msgstr ""
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr ""
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
 msgstr ""
@@ -1512,6 +1532,15 @@ msgid "no photos yet"
 msgstr ""
 
 msgid "An account that's gone"
+msgstr ""
+
+msgid "only the photos not in a subfolder"
+msgstr ""
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr ""
+
+msgid "in {}"
 msgstr ""
 
 msgid "No town called that. Try a bigger one close by."
@@ -1742,9 +1771,6 @@ msgid "{} moved"
 msgstr ""
 
 msgid ". Not all of them: {}"
-msgstr ""
-
-msgid "It's back as it was"
 msgstr ""
 
 msgid "{} are back where they were"

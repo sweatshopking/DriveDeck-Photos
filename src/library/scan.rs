@@ -108,9 +108,7 @@ fn keep_private(
         return Ok(maybe);
     }
     let there: HashSet<&str> = entries.iter().map(|e| e.path.as_str()).collect();
-    lost.retain(|(p, ..)| {
-        !there.contains(p.as_str()) && !kept.iter().any(|k| p.starts_with(k.as_str()))
-    });
+    lost.retain(|(p, ..)| !there.contains(p.as_str()) && !crate::storage::sources::is_out(kept, p));
     for (path, size, modified) in &lost {
         let mut new = Vec::new();
         for e in entries {

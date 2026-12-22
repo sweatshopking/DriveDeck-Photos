@@ -92,6 +92,9 @@ msgstr "De {} weggelaten niet tonen"
 msgid "Show the {} left out"
 msgstr "De {} weggelaten tonen"
 
+msgid "Look again"
+msgstr "Opnieuw kijken"
+
 msgid "Turn off"
 msgstr "Uitzetten"
 
@@ -231,6 +234,9 @@ msgstr "Wissen"
 
 msgid "Delete"
 msgstr "Verwijderen"
+
+msgid "Leave out"
+msgstr "Weglaten"
 
 msgid "How to fix it"
 msgstr "Zo los je het op"
@@ -729,9 +735,6 @@ msgstr "Naar achteren"
 
 msgid "Delete the album"
 msgstr "Album verwijderen"
-
-msgid "Leave out this folder"
-msgstr "Deze map weglaten"
 
 msgid "Leave out of Photos"
 msgstr "Weglaten uit Foto's"
@@ -1402,6 +1405,9 @@ msgstr "{} uit “{}” gehaald. Er is niets verwijderd"
 msgid "The album “{}” is gone. Its photos are where they were"
 msgstr "Het album “{}” is weg. De foto's staan waar ze stonden"
 
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "Iedereen wordt opnieuw gesorteerd. De namen die je gaf blijven"
+
 msgid "Turn People off?"
 msgstr "Personen uitzetten?"
 
@@ -1429,14 +1435,28 @@ msgstr "Niet {}: {} eruit gehaald"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "Sommige zijn gewijzigd sinds het vergelijken en zijn dus gebleven. Kijk nog eens"
 
+msgid "It's back as it was"
+msgstr "Het is weer zoals het was"
+
 msgid "Add a folder to Photos"
 msgstr "Map aan Foto's toevoegen"
 
 msgid "Leave a folder out of Photos"
 msgstr "Map weglaten uit Foto's"
 
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "De foto's in {} die niet in een submap staan, zijn weggelaten. Bij Opties haal je ze terug"
+
 msgid "{} is left out of Photos. You can bring it back in Options"
 msgstr "{} is weggelaten uit Foto's. Bij Opties haal je hem terug"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "{} zijn weggelaten uit Foto's. Bij Opties haal je ze terug"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} map"
+msgstr[1] "{n} mappen"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
 msgstr "Deze video zegt niet waar hij is gemaakt. Misschien stond de locatie uit, of is hij verstuurd via een app die hem weghaalt."
@@ -1522,6 +1542,15 @@ msgstr "nog geen foto's"
 
 msgid "An account that's gone"
 msgstr "Een account dat er niet meer is"
+
+msgid "only the photos not in a subfolder"
+msgstr "alleen de foto's die niet in een submap staan"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "alleen de foto's die niet in een submap staan, in {}"
+
+msgid "in {}"
+msgstr "in {}"
 
 msgid "No town called that. Try a bigger one close by."
 msgstr "Geen plaats met die naam. Probeer een grotere in de buurt."
@@ -1752,9 +1781,6 @@ msgstr "{} verplaatst"
 
 msgid ". Not all of them: {}"
 msgstr ". Niet allemaal: {}"
-
-msgid "It's back as it was"
-msgstr "Het is weer zoals het was"
 
 msgid "{} are back where they were"
 msgstr "Weer waar ze waren: {}"

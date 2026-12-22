@@ -20,7 +20,7 @@ pub struct Source {
     pub id: String,
     pub name: String,
     pub root: PathBuf,
-    /// Folders in it that are left out, as "Trips/North/".
+    /// Folders in it that are left out, as "Trips/North/"; "Trips/*" is only the photos in Trips itself.
     pub skip: Vec<String>,
     /// Hidden in DriveDeck: never shown here either.
     pub hidden: bool,
@@ -43,7 +43,7 @@ impl Source {
 
     /// Whether a path in it ("Trips/a.jpg") is left out.
     pub fn skips(&self, path: &str) -> bool {
-        self.skip.iter().any(|s| path.starts_with(s.as_str()))
+        is_out(&self.skip, path)
     }
 
     /// Whether it shows a folder's photos.
@@ -52,6 +52,18 @@ impl Source {
             .strip_prefix(real(&self.root))
             .is_ok_and(|r| !self.skips(&as_prefix(r)))
     }
+}
+
+/// Whether a path ("Trips/a.jpg", or a folder's "Trips/") is in what's left out: a whole folder,
+/// or, as "Trips/*", only what's in it but not in its subfolders.
+pub fn is_out(skip: &[String], path: &str) -> bool {
+    skip.iter().any(|s| match s.strip_suffix('*') {
+        // (a folder always ends in "/", so this can't be one with a * in its name)
+        Some(folder) => path
+            .strip_prefix(folder)
+            .is_some_and(|rest| !rest.is_empty() && !rest.contains('/')),
+        None => path.starts_with(s.as_str()),
+    })
 }
 
 /// The folder added by hand that an id stands for.
@@ -135,6 +147,19 @@ pub fn add_folder(
         return Err(tr!("That folder's name can't be read."));
     };
     let now = chosen(settings, accounts);
+    // (it's shown, but for the photos in it that aren't in a subfolder: those come back)
+    for s in &now {
+        if let Ok(r) = folder.strip_prefix(real(&s.root)) {
+            let loose = format!("{}*", as_prefix(r));
+            let before = settings.left_out.len();
+            settings
+                .left_out
+                .retain(|(a, f)| !(*a == s.id && *f == loose));
+            if settings.left_out.len() != before && s.covers(&folder) {
+                return Ok(());
+            }
+        }
+    }
     if let Some(s) = now.iter().find(|s| s.covers(&folder)) {
         return Err(tr!("That folder is in Photos already, in {}.", s.name));
     }
@@ -167,6 +192,14 @@ pub fn leave_out(settings: &mut Settings, id: &str, prefix: &str) {
         settings.left_out.retain(|(a, _)| a != id);
     } else if !settings.accounts_off.iter().any(|a| a == id) {
         settings.accounts_off.push(id.into());
+    }
+}
+
+/// Leaves out only the photos that are in a folder itself ("" = the top), not in its subfolders.
+pub fn leave_out_loose(settings: &mut Settings, id: &str, prefix: &str) {
+    let it = (id.to_string(), format!("{prefix}*"));
+    if !settings.left_out.contains(&it) {
+        settings.left_out.push(it);
     }
 }
 
@@ -264,6 +297,10 @@ impl Storage for Source {
             let Ok(rel) = p.strip_prefix(&self.root) else {
                 continue;
             };
+            // (the folder's own photos may be left out while its subfolders aren't)
+            if rel.to_str().is_some_and(|r| self.skips(r)) {
+                continue;
+            }
             let Ok(meta) = e.metadata() else {
                 unread.push(rel.to_string_lossy().into_owned());
                 continue;
@@ -367,6 +404,23 @@ mod tests {
         assert!(leave_out_path(&mut s, &accounts, &t.join("Work")).is_err());
         leave_out_path(&mut s, &accounts, &t).unwrap();
         assert!(s.folders.is_empty() && s.left_out.is_empty());
+
+        // only what's in the folder itself: its subfolders stay
+        s.accounts_off.clear();
+        fs::write(t.join("One/Trips/loose.jpg"), b"x").unwrap();
+        assert_eq!(
+            seen(&s),
+            ["One/Trips", "One/Trips/North", "One/Tripsy", "Work/Scans"]
+        );
+        leave_out_loose(&mut s, "/c/one", "Trips/");
+        leave_out_loose(&mut s, "/c/one", "Trips/");
+        assert_eq!(s.left_out.len(), 1);
+        assert_eq!(seen(&s), ["One/Trips/North", "One/Tripsy", "Work/Scans"]);
+        add_folder(&mut s, &accounts, &t.join("One/Trips")).unwrap();
+        assert!(s.left_out.is_empty(), "added again: they're back");
+        leave_out_loose(&mut s, "/c/one", "Trips/");
+        leave_out(&mut s, "/c/one", "Trips/");
+        assert_eq!(s.left_out, [("/c/one".to_string(), "Trips/".to_string())]);
         fs::remove_dir_all(&t).unwrap();
     }
 }

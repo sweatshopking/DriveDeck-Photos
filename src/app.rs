@@ -90,6 +90,15 @@ struct FolderEntry {
     here: bool,
 }
 
+/// Account, prefix, and whether it's only the photos in the folder itself.
+type FolderKey = (String, String, bool);
+
+impl FolderEntry {
+    fn key(&self) -> FolderKey {
+        (self.account.clone(), self.prefix.clone(), self.here)
+    }
+}
+
 /// A deleted photo or video. Its number is below zero: it isn't in the library.
 #[derive(Clone)]
 struct Binned {
@@ -148,6 +157,8 @@ struct State {
     person: Option<i64>,
     faces: Vec<i64>,
     faces_here: Vec<i64>,
+    /// The photos that are shown at all: not in an account or folder that's left out.
+    shown: HashSet<i64>,
     hidden_too: bool,
     /// The album being looked at (0 = the favourites), all of them, and the favourites.
     album: Option<i64>,
@@ -177,6 +188,11 @@ struct State {
     /// The folder being browsed: (account, prefix); account None = the list of accounts.
     browse: (Option<String>, String),
     folders: Vec<FolderEntry>,
+    /// Folders picked to be left out together, where a Shift+click starts from, and what to put
+    /// back when leaving out is undone: only while its note is still the one that shows.
+    folder_picks: HashSet<FolderKey>,
+    folder_last: Option<FolderKey>,
+    folders_before: Option<(String, crate::settings::Settings)>,
     names: HashMap<String, String>,
     roots: HashMap<String, PathBuf>,
     layout: Layout,
@@ -507,6 +523,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             person: None,
             faces: Vec::new(),
             faces_here: Vec::new(),
+            shown: HashSet::new(),
             hidden_too: false,
             album: None,
             albums: Vec::new(),
@@ -523,6 +540,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             texts: HashMap::new(),
             towns: HashMap::new(),
             browse: (None, String::new()),
+            folder_picks: HashSet::new(),
+            folder_last: None,
+            folders_before: None,
             folders: Vec::new(),
             names: HashMap::new(),
             roots: HashMap::new(),
@@ -1336,6 +1356,16 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             show(s, ui);
         });
     });
+    p.on_look_again(|| {
+        with(|s, ui| {
+            people::afresh();
+            // (they're about groups that won't be there)
+            s.done.retain(|c| !matches!(c, Change::People(_)));
+            find_people(s);
+            ui.set_note(tr!("Everyone is being sorted again. The names you gave are kept").into());
+            ui.set_note_undo(false);
+        });
+    });
     p.on_ask_off(|| {
         with(|_, ui| {
             ui.set_ask_title(tr!("Turn People off?").into());
@@ -1512,7 +1542,57 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     ui.on_undo(|| {
-        with(undo);
+        let before = with(|s, ui| {
+            s.folders_before
+                .take_if(|(note, _)| *note == ui.get_note().as_str())
+        });
+        let Some(Some((_, old))) = before else {
+            with(undo);
+            return;
+        };
+        change_sources(|st, _| {
+            st.left_out = old.left_out;
+            st.accounts_off = old.accounts_off;
+            st.folders = old.folders;
+            None
+        });
+        with(|_, ui| {
+            ui.set_note(tr!("It's back as it was").into());
+            ui.set_note_undo(false);
+        });
+    });
+    ui.on_folder_pick(|i, shift| {
+        with(|s, ui| {
+            let Some(k) = s.folders.get(i as usize).map(FolderEntry::key) else {
+                return;
+            };
+            let at = |k: &FolderKey| s.folders.iter().position(|f| f.key() == *k);
+            let from = s.folder_last.as_ref().and_then(at).filter(|_| shift);
+            if let Some(from) = from {
+                let i = i as usize;
+                let range = &s.folders[from.min(i)..=from.max(i)];
+                s.folder_picks.extend(range.iter().map(FolderEntry::key));
+            } else {
+                s.folder_last = Some(k.clone());
+                if !s.folder_picks.remove(&k) {
+                    s.folder_picks.insert(k);
+                }
+            }
+            show_folders(s, ui);
+        });
+    });
+    ui.on_folders_all(|| {
+        with(|s, ui| {
+            s.folder_picks = s.folders.iter().map(FolderEntry::key).collect();
+            show_folders(s, ui);
+        });
+    });
+    ui.on_folders_clear(|| {
+        with(|s, ui| {
+            s.folder_picks.clear();
+            s.folder_last = None;
+            show_folders(s, ui);
+        });
     });
     ui.on_play_motion(|| {
         with(|s, ui| play_motion(s, ui));
@@ -1620,43 +1700,59 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_option_add_folder(|| pick(tr!("Add a folder to Photos"), sources::add_folder));
     ui.on_option_leave_out(|| pick(tr!("Leave a folder out of Photos"), sources::leave_out_path));
+    // (-1: the ones that are picked)
     ui.on_folder_leave_out(|i| {
-        let Some(Some((id, prefix, name))) = with(|s, _| {
-            let f = s.folders.get(i as usize)?;
-            let (id, prefix) = (f.account.clone(), f.prefix.clone());
-            if !f.here {
-                return Some((id, prefix, f.name.clone()));
-            }
-            // (the folder being looked at: up to the one above it. Never the whole account)
-            let inside = prefix.trim_end_matches('/');
-            let (above, name) = inside.rsplit_once('/').unwrap_or(("", inside));
-            if name.is_empty() {
-                return None;
-            }
-            let up = if above.is_empty() {
-                String::new()
-            } else {
-                format!("{above}/")
+        let Some((keys, note)) = with(|s, _| {
+            let picked = |f: &&FolderEntry| s.folder_picks.contains(&f.key());
+            let some: Vec<&FolderEntry> = match usize::try_from(i) {
+                Ok(i) => s.folders.get(i).into_iter().collect(),
+                Err(_) => s.folders.iter().filter(picked).collect(),
             };
-            let name = name.to_string();
-            s.browse = (Some(id.clone()), up);
-            Some((id, prefix, name))
+            let note = match some[..] {
+                [] => String::new(),
+                [f] if f.here => {
+                    let folder = f.prefix.trim_end_matches('/').rsplit('/').next();
+                    let name = folder.filter(|n| !n.is_empty()).map(str::to_string);
+                    let name = name.or_else(|| s.names.get(&f.account).cloned());
+                    tr!(
+                        "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options",
+                        name.unwrap_or_default()
+                    )
+                }
+                [f] => tr!(
+                    "{} is left out of Photos. You can bring it back in Options",
+                    f.name
+                ),
+                _ => tr!(
+                    "{} are left out of Photos. You can bring them back in Options",
+                    tr!("{n} folder" | "{n} folders" % some.len() as u64)
+                ),
+            };
+            (some.iter().map(|f| f.key()).collect::<Vec<_>>(), note)
         }) else {
             return;
         };
+        if keys.is_empty() {
+            return;
+        }
+        let before = crate::settings::load();
         change_sources(|st, _| {
-            sources::leave_out(st, &id, &prefix);
+            for (id, prefix, here) in &keys {
+                if *here {
+                    sources::leave_out_loose(st, id, prefix);
+                } else {
+                    sources::leave_out(st, id, prefix);
+                }
+            }
             None
         });
-        with(|_, ui| {
-            ui.set_note(
-                tr!(
-                    "{} is left out of Photos. You can bring it back in Options",
-                    name
-                )
-                .into(),
-            );
-            ui.set_note_undo(false);
+        with(|s, ui| {
+            s.folder_picks.clear();
+            s.folder_last = None;
+            ui.set_folders_picked(0);
+            s.folders_before = Some((note.clone(), before));
+            ui.set_note(note.into());
+            ui.set_note_undo(true);
         });
     });
 
@@ -2735,17 +2831,16 @@ fn loaded(read: Read) {
         }
         s.towns = towns;
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
-        let items = items
+        let items: Vec<Item> = items
             .into_iter()
             .filter(|i| s.roots.contains_key(&i.account))
             .filter(|i| {
                 let skip = s.skip.get(&i.account);
-                !skip.is_some_and(|k| k.iter().any(|f| i.path.starts_with(f.as_str())))
+                !skip.is_some_and(|k| sources::is_out(k, &i.path))
             })
             .collect();
-        for p in &mut people {
-            p.items.retain(|i| !private.contains(i));
-        }
+        s.shown = items.iter().map(|i| i.id).collect();
+        people.retain_mut(|p| p.only(|i| s.shown.contains(&i) && !private.contains(&i)));
         s.people = people;
         s.all = private_place::sift(s, private, items);
         s.stacks.chosen(stacked);
@@ -2773,7 +2868,7 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
             !s.roots.contains_key(account)
                 || s.skip
                     .get(account)
-                    .is_some_and(|k| k.iter().any(|f| prefix.starts_with(f.as_str())))
+                    .is_some_and(|k| sources::is_out(k, prefix))
         };
         if s.filter.as_ref().is_some_and(|(a, p)| gone(a, p)) {
             s.filter = None;
@@ -3205,7 +3300,9 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
         return folders(s, ui);
     }
     s.folders = out;
-    ui.set_at_top(prefix.is_empty());
+    // (in another folder nothing is picked)
+    let there: HashSet<FolderKey> = s.folders.iter().map(FolderEntry::key).collect();
+    s.folder_picks.retain(|k| there.contains(k));
     let mut crumbs = vec![tr!("FOLDERS")];
     if let Some(a) = &acc
         && s.all.iter().any(|i| &i.account != a)
@@ -3288,10 +3385,16 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
                 c: img(2),
                 n: f.samples.len() as i32,
                 here: f.here,
+                sel: s.view == 2 && s.folder_picks.contains(&f.key()),
             }
         })
         .collect();
     ui.set_folders(ModelRc::new(VecModel::from(list)));
+    ui.set_folders_picked(if s.view == 2 {
+        s.folder_picks.len() as i32
+    } else {
+        0
+    });
     if !wanted.is_empty() {
         let (q, cv) = &*s.queue;
         let mut q = q.lock().unwrap();
@@ -3654,9 +3757,17 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             .map(|a| a.name.clone())
             .or_else(|| sources::added_folder(id).map(|f| Source::added(f).name))
             .unwrap_or_else(|| tr!("An account that's gone"));
+        let (name, detail) = match f.strip_suffix('*') {
+            Some("") => (within.clone(), tr!("only the photos not in a subfolder")),
+            Some(f) => (
+                f.trim_end_matches('/').to_string(),
+                tr!("only the photos not in a subfolder, in {}", within),
+            ),
+            None => (f.trim_end_matches('/').to_string(), tr!("in {}", within)),
+        };
         rows[2].push(OptionRow {
-            name: f.trim_end_matches('/').into(),
-            detail: format!("in {within}").into(),
+            name: name.into(),
+            detail: detail.into(),
             on: false,
         });
         ids.2.push((id.clone(), f.clone()));
@@ -4501,9 +4612,8 @@ fn people_again(s: &mut State, ui: &PhotosWindow) {
     known_changed();
     if let Ok(p) = Library::open(&library_file()).and_then(|l| l.people()) {
         s.people = p;
-        for p in &mut s.people {
-            p.items.retain(|i| !s.private.ids.contains(i));
-        }
+        s.people
+            .retain_mut(|p| p.only(|i| s.shown.contains(&i) && !s.private.ids.contains(&i)));
     }
     forget_texts(s);
     if s.person

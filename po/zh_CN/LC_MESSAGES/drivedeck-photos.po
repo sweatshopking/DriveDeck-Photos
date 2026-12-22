@@ -92,6 +92,9 @@ msgstr "不显示已排除的 {} 个"
 msgid "Show the {} left out"
 msgstr "显示已排除的 {} 个"
 
+msgid "Look again"
+msgstr "重新查看"
+
 msgid "Turn off"
 msgstr "关闭"
 
@@ -230,6 +233,9 @@ msgstr "清空"
 
 msgid "Delete"
 msgstr "删除"
+
+msgid "Leave out"
+msgstr "排除"
 
 msgid "How to fix it"
 msgstr "如何解决"
@@ -728,9 +734,6 @@ msgstr "后移"
 
 msgid "Delete the album"
 msgstr "删除相册"
-
-msgid "Leave out this folder"
-msgstr "排除此文件夹"
 
 msgid "Leave out of Photos"
 msgstr "从照片中排除"
@@ -1395,6 +1398,9 @@ msgstr "已将{}移出“{}”。没有删除任何内容"
 msgid "The album “{}” is gone. Its photos are where they were"
 msgstr "相册“{}”已不在。其中的照片仍在原处"
 
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "正在重新归类所有人。你取的名字会保留"
+
 msgid "Turn People off?"
 msgstr "要关闭“人物”吗？"
 
@@ -1422,14 +1428,27 @@ msgstr "不是{}：已移出{}"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "有些文件在比较后发生了变化，因此保留了下来。请再查看一次"
 
+msgid "It's back as it was"
+msgstr "已恢复原样"
+
 msgid "Add a folder to Photos"
 msgstr "向“照片”添加文件夹"
 
 msgid "Leave a folder out of Photos"
 msgstr "从“照片”中排除文件夹"
 
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "{} 中不在子文件夹里的照片已排除。可在“选项”中恢复"
+
 msgid "{} is left out of Photos. You can bring it back in Options"
 msgstr "{} 已从“照片”中排除。可在“选项”中恢复"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "{}已从“照片”中排除。可在“选项”中恢复"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} 个文件夹"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
 msgstr "此视频没有记录拍摄地点。可能当时关闭了定位，或者通过会去掉位置的应用发送过。"
@@ -1513,6 +1532,15 @@ msgstr "还没有照片"
 
 msgid "An account that's gone"
 msgstr "已不存在的帐户"
+
+msgid "only the photos not in a subfolder"
+msgstr "仅不在子文件夹中的照片"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "仅不在子文件夹中的照片，位于 {}"
+
+msgid "in {}"
+msgstr "位于 {}"
 
 msgid "No town called that. Try a bigger one close by."
 msgstr "没有叫这个名字的城镇。请试试附近较大的城镇。"
@@ -1736,9 +1764,6 @@ msgstr "已移动{}"
 
 msgid ". Not all of them: {}"
 msgstr "。并非全部：{}"
-
-msgid "It's back as it was"
-msgstr "已恢复原样"
 
 msgid "{} are back where they were"
 msgstr "已放回原处：{}"

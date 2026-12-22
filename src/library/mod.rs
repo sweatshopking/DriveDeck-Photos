@@ -462,7 +462,7 @@ impl Library {
                 .prepare("SELECT path FROM items WHERE account = ?1")?;
             for p in q.query_map([account], |r| r.get::<_, String>(0))? {
                 let p = p?;
-                if !seen.contains(&p) && !skipped.iter().any(|s| p.starts_with(s.as_str())) {
+                if !seen.contains(&p) && !crate::storage::sources::is_out(skipped, &p) {
                     gone.push(p);
                 }
             }

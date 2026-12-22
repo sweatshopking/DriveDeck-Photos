@@ -92,6 +92,9 @@ msgstr "Ne pas afficher les {} écartés"
 msgid "Show the {} left out"
 msgstr "Afficher les {} écartés"
 
+msgid "Look again"
+msgstr "Regarder à nouveau"
+
 msgid "Turn off"
 msgstr "Désactiver"
 
@@ -231,6 +234,9 @@ msgstr "Effacer"
 
 msgid "Delete"
 msgstr "Supprimer"
+
+msgid "Leave out"
+msgstr "Écarter"
 
 msgid "How to fix it"
 msgstr "Comment y remédier"
@@ -729,9 +735,6 @@ msgstr "Reculer"
 
 msgid "Delete the album"
 msgstr "Supprimer l'album"
-
-msgid "Leave out this folder"
-msgstr "Écarter ce dossier"
 
 msgid "Leave out of Photos"
 msgstr "Écarter de Photos"
@@ -1402,6 +1405,9 @@ msgstr "{} de moins dans « {} ». Rien n'a été supprimé"
 msgid "The album “{}” is gone. Its photos are where they were"
 msgstr "L'album « {} » n'est plus là. Ses photos sont où elles étaient"
 
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "Tout le monde est de nouveau trié. Les noms que vous avez donnés sont conservés"
+
 msgid "Turn People off?"
 msgstr "Désactiver Personnes ?"
 
@@ -1429,14 +1435,28 @@ msgstr "Pas {} : {} en moins"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "Certaines ont changé depuis la comparaison et sont donc restées. Vérifiez à nouveau"
 
+msgid "It's back as it was"
+msgstr "C'est de nouveau comme avant"
+
 msgid "Add a folder to Photos"
 msgstr "Ajouter un dossier à Photos"
 
 msgid "Leave a folder out of Photos"
 msgstr "Écarter un dossier de Photos"
 
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "Les photos de {} qui ne sont pas dans un sous-dossier sont écartées. Vous pouvez les rétablir dans les Options"
+
 msgid "{} is left out of Photos. You can bring it back in Options"
 msgstr "{} est écarté de Photos. Vous pouvez le rétablir dans les Options"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "{} sont écartés de Photos. Vous pouvez les rétablir dans les Options"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} dossier"
+msgstr[1] "{n} dossiers"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
 msgstr "Cette vidéo n'indique pas où elle a été prise. La localisation était peut-être désactivée, ou la vidéo est passée par une application qui l'enlève."
@@ -1522,6 +1542,15 @@ msgstr "pas encore de photos"
 
 msgid "An account that's gone"
 msgstr "Un compte qui n'existe plus"
+
+msgid "only the photos not in a subfolder"
+msgstr "seulement les photos hors d'un sous-dossier"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "seulement les photos hors d'un sous-dossier, dans {}"
+
+msgid "in {}"
+msgstr "dans {}"
 
 msgid "No town called that. Try a bigger one close by."
 msgstr "Aucune ville de ce nom. Essayez-en une plus grande à proximité."
@@ -1752,9 +1781,6 @@ msgstr "Déplacement fait : {}"
 
 msgid ". Not all of them: {}"
 msgstr ". Pas tous : {}"
-
-msgid "It's back as it was"
-msgstr "C'est de nouveau comme avant"
 
 msgid "{} are back where they were"
 msgstr "De nouveau à leur place : {}"

@@ -121,7 +121,7 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
         .into_iter()
         .filter_map(|t| {
             let (root, out) = places.get(&t.account)?;
-            let left_out = out.iter().any(|f| t.path.starts_with(f.as_str()));
+            let left_out = crate::storage::sources::is_out(out, &t.path);
             let file = root.join(&t.path);
             (!left_out).then_some((t, file))
         })

@@ -92,6 +92,9 @@ msgstr "除外した{}件を表示しない"
 msgid "Show the {} left out"
 msgstr "除外した{}件を表示"
 
+msgid "Look again"
+msgstr "もう一度調べる"
+
 msgid "Turn off"
 msgstr "オフにする"
 
@@ -230,6 +233,9 @@ msgstr "クリア"
 
 msgid "Delete"
 msgstr "削除"
+
+msgid "Leave out"
+msgstr "除外"
 
 msgid "How to fix it"
 msgstr "解決方法"
@@ -728,9 +734,6 @@ msgstr "後ろに移動"
 
 msgid "Delete the album"
 msgstr "アルバムを削除"
-
-msgid "Leave out this folder"
-msgstr "このフォルダーを除外"
 
 msgid "Leave out of Photos"
 msgstr "写真から除外"
@@ -1395,6 +1398,9 @@ msgstr "{}を「{}」から外しました。何も削除されていません"
 msgid "The album “{}” is gone. Its photos are where they were"
 msgstr "アルバム「{}」はなくなりました。写真は元の場所にあります"
 
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "全員を分類し直しています。付けた名前は残ります"
+
 msgid "Turn People off?"
 msgstr "「人物」をオフにしますか？"
 
@@ -1422,14 +1428,27 @@ msgstr "{}ではありません: {}を外しました"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "比べたあとに変わったものがあるため、残しました。もう一度確かめてください"
 
+msgid "It's back as it was"
+msgstr "元の状態に戻りました"
+
 msgid "Add a folder to Photos"
 msgstr "「写真」にフォルダーを追加"
 
 msgid "Leave a folder out of Photos"
 msgstr "「写真」からフォルダーを除外"
 
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "{}のうち、サブフォルダーに入っていない写真を除外しました。オプションで元に戻せます"
+
 msgid "{} is left out of Photos. You can bring it back in Options"
 msgstr "{}を「写真」から除外しました。オプションで元に戻せます"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "{}を「写真」から除外しました。オプションで元に戻せます"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n}個のフォルダー"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
 msgstr "この動画には撮影場所の情報がありません。位置情報がオフだったか、それを取り除くアプリで送られた可能性があります。"
@@ -1513,6 +1532,15 @@ msgstr "まだ写真がありません"
 
 msgid "An account that's gone"
 msgstr "なくなったアカウント"
+
+msgid "only the photos not in a subfolder"
+msgstr "サブフォルダーに入っていない写真のみ"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "サブフォルダーに入っていない写真のみ({}内)"
+
+msgid "in {}"
+msgstr "{}内"
 
 msgid "No town called that. Try a bigger one close by."
 msgstr "その名前の町が見つかりません。近くの大きな町で試してください。"
@@ -1736,9 +1764,6 @@ msgstr "{}を移動しました"
 
 msgid ". Not all of them: {}"
 msgstr "。すべてではありません: {}"
-
-msgid "It's back as it was"
-msgstr "元の状態に戻りました"
 
 msgid "{} are back where they were"
 msgstr "{}を元の場所に戻しました"

@@ -40,6 +40,8 @@ pub struct Person {
     pub items: HashSet<i64>,
     /// Their best face: its number, its photo, and where in it.
     pub face: (i64, i64, [f32; 4]),
+    /// All of them, the best first.
+    faces: Vec<(i64, i64, [f32; 4])>,
 }
 
 /// What a change to people was, to take it back.
@@ -110,6 +112,17 @@ impl Group {
 }
 
 impl Person {
+    /// Only what's in photos that are shown: the rest isn't counted, and none of it is their picture.
+    /// Whether anything of them is left.
+    pub fn only(&mut self, shown: impl Fn(i64) -> bool) -> bool {
+        self.items.retain(|i| shown(*i));
+        self.faces.retain(|f| shown(f.1));
+        if let Some(best) = self.faces.first() {
+            self.face = *best;
+        }
+        !self.faces.is_empty()
+    }
+
     /// The number of the picture of them, for the window (`crate::people::face_key`).
     pub fn picture(&self) -> i64 {
         let at = if self.kind == Kind::Person {
@@ -173,6 +186,36 @@ impl Library {
     /// Puts the faces that are in no group yet in the one they fit, or a new one. True if any were.
     pub fn sort_faces(&self) -> rusqlite::Result<bool> {
         self.batch(|_| self.sort_them())
+    }
+
+    /// Forgets how the faces were put together, and those in photos that aren't shown any more
+    /// (`out`), and sorts what's left from the start. The names given stay, and so does what was
+    /// said about who is who.
+    pub fn sort_again(&self, out: impl Fn(&str, &str) -> bool) -> rusqlite::Result<()> {
+        self.batch(|_| {
+            let gone: Vec<i64> = self
+                .db
+                .prepare(
+                    "SELECT i.id, i.account, i.path FROM main.faced f
+                     JOIN main.items i ON i.id = f.item",
+                )?
+                .query_map([], |r| {
+                    Ok((r.get(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?))
+                })?
+                .filter_map(|r| {
+                    r.map(|(id, account, path)| out(&account, &path).then_some(id))
+                        .transpose()
+                })
+                .collect::<rusqlite::Result<_>>()?;
+            for id in gone {
+                self.db
+                    .execute("DELETE FROM main.faces WHERE item = ?1", [id])?;
+                self.db
+                    .execute("DELETE FROM main.faced WHERE item = ?1", [id])?;
+            }
+            self.db.execute("UPDATE main.faces SET grp = NULL", [])?;
+            self.sort_them().map(|_| ())
+        })
     }
 
     fn sort_them(&self) -> rusqlite::Result<bool> {
@@ -354,12 +397,16 @@ impl Library {
                 out[i].name = name;
                 out[i].hidden = hidden > 0;
                 out[i].kind = Kind::of(r.get(7)?);
-                out[i].face = (
-                    r.get(1)?,
-                    r.get(2)?,
-                    [r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?],
-                );
             }
+            let face = (
+                r.get(1)?,
+                r.get(2)?,
+                [r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?],
+            );
+            if out[i].faces.is_empty() {
+                out[i].face = face;
+            }
+            out[i].faces.push(face);
             out[i].items.insert(r.get(2)?);
         }
         out.sort_by_key(|p| (std::cmp::Reverse(p.items.len()), p.id));
@@ -622,6 +669,37 @@ mod tests {
             .filter(|p| !p.hidden)
             .map(|p| (p.name, p.items.len()))
             .collect()
+    }
+
+    #[test]
+    fn left_out_photos_dont_count() {
+        let lib = library(&[&[1], &[1], &[1], &[1, 2], &[2], &[2]]);
+        let id = |n: usize| lib.id_of("a", &format!("{n}.jpg")).unwrap().unwrap();
+        let ann = lib
+            .people()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.items.contains(&id(0)))
+            .unwrap();
+        lib.name_person(ann.id, "Ann").unwrap();
+        // (three of Ann's four photos are left out, with her picture among them)
+        let shown = |i: i64| i != id(0) && i != id(1) && i != id(2);
+        let mut all = lib.people().unwrap();
+        all.retain_mut(|p| p.only(shown));
+        let ann = all.iter().find(|p| p.name == "Ann").unwrap();
+        assert_eq!((ann.items.len(), ann.face.1), (1, id(3)));
+        all.retain_mut(|p| p.only(|i| i == id(4)));
+        assert_eq!(all.len(), 1, "nothing of her is shown: she isn't there");
+
+        // sorted again: the name is still hers, and what's left out has no faces any more
+        lib.sort_again(|_, path| ["0.jpg", "1.jpg"].contains(&path))
+            .unwrap();
+        assert_eq!(sizes(&lib)[..], [(String::new(), 3), ("Ann".into(), 2)]);
+        assert_eq!(
+            lib.to_look(9).unwrap().len(),
+            2,
+            "back in Photos: looked at again"
+        );
     }
 
     #[test]

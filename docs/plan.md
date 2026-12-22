@@ -181,3 +181,7 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
 - Item 17 done: reviewed line by line; packages built and tried on clean Ubuntu 22.04/24.04, Debian 13, Fedora 41/43 and as an AppImage (all open and draw).
   Fedora leaves the HEIC decoder out: Photos says so, and the line it gives (RPM Fusion's libheif-freeworld) was tried on 41 and 43 and works.
   Installed on josh's PC. The search box says just "Search" when the window is narrow (dist/ was built before that small change).
+- After josh tried it (23 Dec): People has a pen by every name (click = name them). Folders: several can be picked (circle, Ctrl, Shift, Ctrl+A) and left out
+  at once, with Undo; "Not in a subfolder" can be left out by itself (`"Trips/*"` in the settings' `left_out`; `sources::is_out` is the one place that
+  decides). People follows: what's left out isn't counted, isn't anyone's picture, and a scan that's running drops it at once (`people::CHANGED`; this last
+  one read through, not seen happening). "Look again" on the People page forgets the faces in what's left out and sorts everyone afresh; names stay.

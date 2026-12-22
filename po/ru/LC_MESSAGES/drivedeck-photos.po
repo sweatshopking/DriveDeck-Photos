@@ -92,6 +92,9 @@ msgstr "Не показывать исключённые ({})"
 msgid "Show the {} left out"
 msgstr "Показать исключённые ({})"
 
+msgid "Look again"
+msgstr "Проверить ещё раз"
+
 msgid "Turn off"
 msgstr "Выключить"
 
@@ -232,6 +235,9 @@ msgstr "Очистить"
 
 msgid "Delete"
 msgstr "Удалить"
+
+msgid "Leave out"
+msgstr "Исключить"
 
 msgid "How to fix it"
 msgstr "Как исправить"
@@ -730,9 +736,6 @@ msgstr "Ближе к концу"
 
 msgid "Delete the album"
 msgstr "Удалить альбом"
-
-msgid "Leave out this folder"
-msgstr "Исключить эту папку"
 
 msgid "Leave out of Photos"
 msgstr "Исключить из «Фото»"
@@ -1409,6 +1412,9 @@ msgstr "Убрано: {}, альбом «{}». Ничего не удалено"
 msgid "The album “{}” is gone. Its photos are where they were"
 msgstr "Альбома «{}» больше нет. Его фото там же, где были"
 
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "Все распределяются заново. Имена, которые вы дали, сохраняются"
+
 msgid "Turn People off?"
 msgstr "Выключить «Людей»?"
 
@@ -1436,14 +1442,29 @@ msgstr "Это не {}. Убрано: {}"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "Некоторые изменились после сравнения, поэтому остались. Посмотрите ещё раз"
 
+msgid "It's back as it was"
+msgstr "Всё снова как было"
+
 msgid "Add a folder to Photos"
 msgstr "Добавить папку в «Фото»"
 
 msgid "Leave a folder out of Photos"
 msgstr "Исключить папку из «Фото»"
 
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "Фото из папки {}, которые не лежат во вложенных папках, исключены. Вернуть их можно в параметрах"
+
 msgid "{} is left out of Photos. You can bring it back in Options"
 msgstr "Папка {} исключена из «Фото». Вернуть её можно в параметрах"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "Исключено из «Фото»: {}. Вернуть можно в параметрах"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} папка"
+msgstr[1] "{n} папки"
+msgstr[2] "{n} папок"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
 msgstr "В этом видео не указано, где оно снято. Возможно, геолокация была выключена или видео отправили через приложение, которое её убирает."
@@ -1531,6 +1552,15 @@ msgstr "пока нет фото"
 
 msgid "An account that's gone"
 msgstr "Учётная запись, которой уже нет"
+
+msgid "only the photos not in a subfolder"
+msgstr "только фото не во вложенных папках"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "только фото не во вложенных папках, где: {}"
+
+msgid "in {}"
+msgstr "где: {}"
 
 msgid "No town called that. Try a bigger one close by."
 msgstr "Такого города нет. Попробуйте город побольше поблизости."
@@ -1768,9 +1798,6 @@ msgstr "Перемещено: {}"
 
 msgid ". Not all of them: {}"
 msgstr ". Но не всё: {}"
-
-msgid "It's back as it was"
-msgstr "Всё снова как было"
 
 msgid "{} are back where they were"
 msgstr "Снова на своих местах: {}"

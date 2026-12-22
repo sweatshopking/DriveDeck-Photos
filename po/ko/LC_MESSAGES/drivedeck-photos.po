@@ -92,6 +92,9 @@ msgstr "제외한 {}개 숨기기"
 msgid "Show the {} left out"
 msgstr "제외한 {}개 보기"
 
+msgid "Look again"
+msgstr "다시 살펴보기"
+
 msgid "Turn off"
 msgstr "끄기"
 
@@ -230,6 +233,9 @@ msgstr "지우기"
 
 msgid "Delete"
 msgstr "삭제"
+
+msgid "Leave out"
+msgstr "제외"
 
 msgid "How to fix it"
 msgstr "해결 방법"
@@ -728,9 +734,6 @@ msgstr "뒤로 이동"
 
 msgid "Delete the album"
 msgstr "앨범 삭제"
-
-msgid "Leave out this folder"
-msgstr "이 폴더 제외"
 
 msgid "Leave out of Photos"
 msgstr "사진에서 제외"
@@ -1395,6 +1398,9 @@ msgstr "{} 항목을 “{}”에서 뺐습니다. 삭제된 것은 없습니다"
 msgid "The album “{}” is gone. Its photos are where they were"
 msgstr "앨범 “{}”이(가) 없어졌습니다. 사진은 원래 자리에 있습니다"
 
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "모두 다시 분류하고 있습니다. 지정한 이름은 유지됩니다"
+
 msgid "Turn People off?"
 msgstr "인물을 끌까요?"
 
@@ -1422,14 +1428,27 @@ msgstr "{} 아님: {} 뺌"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "비교한 뒤에 바뀐 것이 있어 그대로 두었습니다. 다시 확인하세요"
 
+msgid "It's back as it was"
+msgstr "원래대로 돌아왔습니다"
+
 msgid "Add a folder to Photos"
 msgstr "사진 앱에 폴더 추가"
 
 msgid "Leave a folder out of Photos"
 msgstr "사진 앱에서 폴더 제외"
 
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "{} 폴더에서 하위 폴더에 없는 사진을 제외했습니다. 옵션에서 되돌릴 수 있습니다"
+
 msgid "{} is left out of Photos. You can bring it back in Options"
 msgstr "{} 폴더를 사진 앱에서 제외했습니다. 옵션에서 되돌릴 수 있습니다"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "{}를 사진 앱에서 제외했습니다. 옵션에서 되돌릴 수 있습니다"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "폴더 {n}개"
 
 msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
 msgstr "이 동영상에는 찍은 곳이 없습니다. 위치가 꺼져 있었거나, 위치를 지우는 앱으로 보냈을 수 있습니다."
@@ -1513,6 +1532,15 @@ msgstr "아직 사진 없음"
 
 msgid "An account that's gone"
 msgstr "없어진 계정"
+
+msgid "only the photos not in a subfolder"
+msgstr "하위 폴더에 없는 사진만"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "하위 폴더에 없는 사진만, 위치: {}"
+
+msgid "in {}"
+msgstr "위치: {}"
 
 msgid "No town called that. Try a bigger one close by."
 msgstr "그런 이름의 도시가 없습니다. 가까운 더 큰 도시로 해 보세요."
@@ -1736,9 +1764,6 @@ msgstr "{} 옮김"
 
 msgid ". Not all of them: {}"
 msgstr ". 전부는 아닙니다: {}"
-
-msgid "It's back as it was"
-msgstr "원래대로 돌아왔습니다"
 
 msgid "{} are back where they were"
 msgstr "원래 자리로 돌아옴: {}"

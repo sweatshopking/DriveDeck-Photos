@@ -15,25 +15,37 @@ export global P {
     in-out property <bool> show-hidden;
     in property <bool> inside;             // the timeline is one person's
     in property <[Folder]> here;           // who is in the opened photo
-    callback turn-on(); callback ask-off(); callback show-them(bool);
+    callback turn-on(); callback look-again(); callback ask-off(); callback show-them(bool);
     callback open(int); callback name(int); callback hide(int); callback here-clicked(int);
 }
 
 // a face in a circle, and whose it is
 export component FaceTile inherits Rectangle {
     in property <Folder> who; in property <length> size: 132px; in property <bool> small;
-    callback clicked; callback menu(length, length); callback scrolled(length) -> bool;
+    callback clicked; callback name; callback menu(length, length); callback scrolled(length) -> bool;
     accessible-role: button; accessible-label: root.who.name == "" ? @tr("Someone without a name") : root.who.name;
     accessible-action-default => { root.clicked(); }
     Rectangle { x: (root.width - self.width) / 2; y: 4px; width: root.size; height: root.size; border-radius: root.size / 2; clip: true; background: T.tile;
         Image { width: 100%; height: 100%; source: root.who.a; image-fit: cover; opacity: root.who.here ? 0.45 : 1; } }
     Rectangle { x: (root.width - self.width) / 2; y: 4px; width: root.size; height: root.size; border-radius: root.size / 2; border-width: ta.has-hover ? 2px : 1px; border-color: ta.has-hover ? T.accent : #ffffff1f; }
-    Text { y: root.size + (root.small ? 9px : 16px); width: 100%; horizontal-alignment: center; overflow: elide; text: root.who.name == "" ? @tr("Who's this?") : root.who.name;
-        font-size: root.small ? 12px : 15px; font-weight: root.who.name == "" ? 400 : 600; color: root.who.name == "" ? (ta.has-hover ? T.accent : T.dim) : T.ink; }
+    if root.small: Text { y: root.size + 9px; width: 100%; horizontal-alignment: center; overflow: elide; text: root.who.name == "" ? @tr("Who's this?") : root.who.name;
+        font-size: 12px; font-weight: root.who.name == "" ? 400 : 600; color: root.who.name == "" ? (ta.has-hover ? T.accent : T.dim) : T.ink; }
     if !root.small: Mono { y: root.size + 38px; width: 100%; horizontal-alignment: center; text: root.who.count; }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); }
         scroll-event(e) => { return root.scrolled(e.delta-y) ? accept : reject; }
         pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.right { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
+    // the name and its pen: a click there names them (the picture opens their photos)
+    if !root.small: Rectangle {
+        x: (root.width - self.width) / 2; y: root.size + 10px; width: called.width + 38px; height: 30px; border-radius: 15px;
+        background: pen-ta.has-hover ? #ffffff1f : transparent;
+        accessible-role: button; accessible-label: @tr("Name…"); accessible-description: called.text; accessible-action-default => { root.name(); }
+        called := Text { x: 10px; height: 100%; width: min(self.preferred-width, root.width - 38px); vertical-alignment: center; overflow: elide; text: root.who.name == "" ? @tr("Who's this?") : root.who.name;
+            font-size: 15px; font-weight: root.who.name == "" ? 400 : 600; color: pen-ta.has-hover ? T.accent : root.who.name == "" ? T.dim : T.ink; }
+        Icon { x: parent.width - 24px; y: 8px; width: 14px; height: 14px; source: @image-url("icons/rename.svg"); tone: pen-ta.has-hover ? T.accent : T.dim; }
+        pen-ta := TouchArea { mouse-cursor: pointer; clicked => { root.name(); }
+            scroll-event(e) => { return root.scrolled(e.delta-y) ? accept : reject; }
+            pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.right { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
+    }
 }
 
 // what it is, before it's on; and while the files come in
