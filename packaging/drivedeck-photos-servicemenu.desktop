@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Service
+MimeType=image/jpeg;image/png;image/webp;image/gif;image/tiff;image/bmp;image/heic;image/heif;image/avif;video/mp4;video/quicktime;video/x-matroska;video/webm;inode/directory;
+Actions=openInPhotos;
+X-KDE-Priority=TopLevel
+Icon=drivedeck-photos
+
+[Desktop Action openInPhotos]
+Name=Open in Photos
+Name[de]=In Fotos öffnen
+Name[es]=Abrir en Fotos
+Name[fr]=Ouvrir dans Photos
+Name[it]=Apri in Foto
+Name[ja]=「写真」で開く
+Name[ko]=사진에서 열기
+Name[nl]=Openen in Foto's
+Name[pt_BR]=Abrir no Fotos
+Name[ru]=Открыть в «Фото»
+Name[tr]=Fotoğraflar’da aç
+Name[zh_CN]=在“照片”中打开
+Icon=drivedeck-photos
+Exec=drivedeck-photos %f

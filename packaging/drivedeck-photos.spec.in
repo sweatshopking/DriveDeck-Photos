@@ -1,4 +1,4 @@
-# Binary-only spec: packaging/build.sh stages the files and passes their location as %{stage}.
+# Binary-only spec: packaging/build.sh stages the files and passes their location as the "stage" macro.
 Name:           drivedeck-photos
 Version:        @VERSION@
 Release:        1
@@ -36,3 +36,4 @@ cp -a %{stage}/. %{buildroot}/
 /usr/share/metainfo/io.github.sweatshopking.DriveDeckPhotos.metainfo.xml
 /usr/share/icons/hicolor/scalable/apps/drivedeck-photos.svg
 /usr/share/icons/hicolor/256x256/apps/drivedeck-photos.png
+/usr/share/kio/servicemenus/drivedeck-photos.desktop

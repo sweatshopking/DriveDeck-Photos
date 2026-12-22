@@ -76,6 +76,8 @@ stage_tree() {
     install -Dm644 "$ROOT/packaging/$APPSTREAM_ID.metainfo.xml" "$dest/usr/share/metainfo/$APPSTREAM_ID.metainfo.xml"
     install -Dm644 "$ROOT/assets/$APP.svg" "$dest/usr/share/icons/hicolor/scalable/apps/$APP.svg"
     install -Dm644 "$ROOT/assets/$APP.png" "$dest/usr/share/icons/hicolor/256x256/apps/$APP.png"
+    # "Open in Photos" in Dolphin's menu (it only starts what's marked as runnable)
+    install -Dm755 "$ROOT/packaging/$APP-servicemenu.desktop" "$dest/usr/share/kio/servicemenus/$APP.desktop"
     install -Dm644 "$ROOT/LICENSE" "$dest/usr/share/licenses/$APP/LICENSE"
     install -Dm644 "$ROOT/packaging/THIRD-PARTY.md" "$dest/usr/share/doc/$APP/THIRD-PARTY.md"
 }

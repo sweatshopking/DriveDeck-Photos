@@ -17,6 +17,15 @@ fn main() {
         println!("DriveDeck Photos {}", env!("CARGO_PKG_VERSION"));
         return;
     }
+    // (what this system has of what's looked for when it's needed)
+    if args.first().is_some_and(|a| a == "--check") {
+        use drivedeck_photos::engine::{heif, mpv};
+        let say = |there: bool| if there { "yes" } else { "no" };
+        println!("DriveDeck Photos {}", env!("CARGO_PKG_VERSION"));
+        println!("HEIC photos (libheif): {}", say(heif::there()));
+        println!("Videos (mpv's library): {}", say(mpv::there()));
+        return;
+    }
     if args.first().map(String::as_str) != Some("--scan") {
         // (a photo or a folder to open: "Open in Photos")
         let open = args.first().map(std::path::PathBuf::from);
