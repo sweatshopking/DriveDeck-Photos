@@ -12,6 +12,7 @@ pub mod heif;
 #[allow(clippy::all)]
 pub mod flatpak_path;
 pub mod gps;
+pub mod hdr;
 pub mod metadata;
 pub mod movie;
 pub mod mpv;

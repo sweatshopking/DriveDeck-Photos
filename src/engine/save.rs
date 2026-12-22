@@ -20,7 +20,7 @@ const QUALITY: u8 = 95;
 const XMP: &[u8] = b"http://ns.adobe.com/xap/1.0/\0";
 pub(super) const EXIF: &[u8] = b"Exif\0\0";
 pub(super) const MPF: &[u8] = b"MPF\0";
-const ISO_HDR: &[u8] = b"urn:iso:std:iso:ts:21496:-1\0";
+pub(super) const ISO_HDR: &[u8] = b"urn:iso:std:iso:ts:21496:-1\0";
 
 pub struct Finished {
     pub bytes: Vec<u8>,
@@ -114,7 +114,7 @@ pub fn finish(path: &Path, edit: &Edit) -> Result<Finished, String> {
 }
 
 /// The parts of a JPEG before its picture: each marker and what's in it. And where they end.
-fn parts(jpeg: &[u8]) -> (Vec<(u8, &[u8])>, usize) {
+pub(super) fn parts(jpeg: &[u8]) -> (Vec<(u8, &[u8])>, usize) {
     let mut out = Vec::new();
     let mut at = 2;
     if !jpeg.starts_with(&[0xff, 0xd8]) {
@@ -178,7 +178,7 @@ fn holds(hay: &[u8], needle: &[u8]) -> bool {
 }
 
 /// The brightness layer of an Ultra HDR photo: a second, smaller JPEG behind the first.
-fn gain_map(jpeg: &[u8]) -> Option<&[u8]> {
+pub(super) fn gain_map(jpeg: &[u8]) -> Option<&[u8]> {
     let mut at = 2;
     for (kind, inside) in parts(jpeg).0 {
         if kind == 0xe2 && inside.starts_with(MPF) {

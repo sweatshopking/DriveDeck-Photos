@@ -13,6 +13,8 @@ use image::RgbaImage;
 
 const RGB: c_int = 1;
 const RGBA: c_int = 11;
+/// 16 bits each, the small end first.
+const DEEP: c_int = 14;
 const TOGETHER: c_int = 10;
 
 #[repr(C)]
@@ -38,7 +40,27 @@ struct Lib {
     plane: unsafe extern "C" fn(Any, c_int, *mut c_int) -> *const u8,
     colours_size: unsafe extern "C" fn(Any) -> usize,
     colours: unsafe extern "C" fn(Any, *mut c_void) -> Said,
+    more: Option<More>,
     _lib: libloading::Library,
+}
+
+/// What HDR photos need besides; an old libheif may lack one of them.
+struct More {
+    extras: unsafe extern "C" fn(Any, c_int, *mut u32, c_int) -> c_int,
+    extra: unsafe extern "C" fn(Any, u32, *mut Any) -> Said,
+    kind: unsafe extern "C" fn(Any, *mut *const c_char) -> Said,
+    free_kind: unsafe extern "C" fn(Any, *mut *const c_char),
+    meant: unsafe extern "C" fn(Any, *mut *mut Meant) -> Said,
+    free_meant: unsafe extern "C" fn(*mut Meant),
+    bits: unsafe extern "C" fn(Any, c_int) -> c_int,
+}
+
+/// How its numbers are meant (the start of what the library gives).
+#[repr(C)]
+struct Meant {
+    version: u8,
+    primaries: c_int,
+    transfer: c_int,
 }
 
 fn lib() -> Option<&'static Lib> {
@@ -78,6 +100,17 @@ fn find() -> Option<Lib> {
                 plane: get!(c"heif_image_get_plane_readonly"),
                 colours_size: get!(c"heif_image_handle_get_raw_color_profile_size"),
                 colours: get!(c"heif_image_handle_get_raw_color_profile"),
+                more: (|| {
+                    Some(More {
+                        extras: get!(c"heif_image_handle_get_list_of_auxiliary_image_IDs"),
+                        extra: get!(c"heif_image_handle_get_auxiliary_image_handle"),
+                        kind: get!(c"heif_image_handle_get_auxiliary_type"),
+                        free_kind: get!(c"heif_image_handle_release_auxiliary_type"),
+                        meant: get!(c"heif_image_handle_get_nclx_color_profile"),
+                        free_meant: get!(c"heif_nclx_color_profile_free"),
+                        bits: get!(c"heif_image_get_bits_per_pixel_range"),
+                    })
+                })(),
                 _lib: l,
             })
         }
@@ -110,31 +143,47 @@ fn went(what: &str, s: Said) -> Option<()> {
     None
 }
 
-/// The picture, the right way up (libheif turns it), and its colour profile.
-pub fn decode(path: &Path) -> Option<(RgbaImage, Option<Vec<u8>>)> {
-    let l = lib()?;
+/// An opened file and its photo. (In this order: the photo is given back first.)
+struct Opened {
+    handle: Held,
+    _ctx: Held,
+}
+
+fn open(l: &Lib, path: &Path) -> Option<Opened> {
     let name = CString::new(path.as_os_str().as_bytes()).ok()?;
-    let nothing = std::ptr::null();
-    // SAFETY: every pointer is the library's own and is checked before it's used; the picture is
-    // copied, row by row as long as it says each is, before it's given back
+    // SAFETY: every pointer is the library's own and is checked before it's used
     unsafe {
         let ctx = Held((l.new)(), l.free);
         if ctx.0.is_null() {
             return None;
         }
-        went("open a photo", (l.read)(ctx.0, name.as_ptr(), nothing))?;
+        went(
+            "open a photo",
+            (l.read)(ctx.0, name.as_ptr(), std::ptr::null()),
+        )?;
         let mut handle = std::ptr::null_mut();
         went("find the photo", (l.first)(ctx.0, &mut handle))?;
-        let handle = Held(handle, l.free_handle);
+        Some(Opened {
+            handle: Held(handle, l.free_handle),
+            _ctx: ctx,
+        })
+    }
+}
+
+/// Its pixels, one after the other, and the decoded picture they came from.
+fn pixels(l: &Lib, handle: &Held, kind: c_int, each: usize) -> Option<(u32, u32, Vec<u8>, Held)> {
+    // SAFETY: as in `open`; the picture is copied, row by row as long as it says each is, before
+    // it's given back
+    unsafe {
         let mut img = std::ptr::null_mut();
-        let done = (l.decode)(handle.0, &mut img, RGB, RGBA, nothing);
+        let done = (l.decode)(handle.0, &mut img, RGB, kind, std::ptr::null());
         went("read a photo", done)?;
         let img = Held(img, l.free_image);
         let (w, h) = ((l.width)(img.0, TOGETHER), (l.height)(img.0, TOGETHER));
         let mut stride = 0;
         let data = (l.plane)(img.0, TOGETHER, &mut stride);
         let (w, h) = (u32::try_from(w).ok()?, u32::try_from(h).ok()?);
-        let (row, stride) = (w as usize * 4, usize::try_from(stride).ok()?);
+        let (row, stride) = (w as usize * each, usize::try_from(stride).ok()?);
         if data.is_null() || row == 0 || h == 0 || stride < row {
             return None;
         }
@@ -142,9 +191,108 @@ pub fn decode(path: &Path) -> Option<(RgbaImage, Option<Vec<u8>>)> {
         for y in 0..h as usize {
             out.extend_from_slice(std::slice::from_raw_parts(data.add(y * stride), row));
         }
-        let mut colours = vec![0u8; (l.colours_size)(handle.0)];
-        let has = !colours.is_empty()
-            && (l.colours)(handle.0, colours.as_mut_ptr().cast::<c_void>()).code == 0;
-        Some((RgbaImage::from_raw(w, h, out)?, has.then_some(colours)))
+        Some((w, h, out, img))
     }
+}
+
+fn profile(l: &Lib, handle: &Held) -> Option<Vec<u8>> {
+    // SAFETY: as long as the library says it is
+    unsafe {
+        let mut colours = vec![0u8; (l.colours_size)(handle.0)];
+        (!colours.is_empty()
+            && (l.colours)(handle.0, colours.as_mut_ptr().cast::<c_void>()).code == 0)
+            .then_some(colours)
+    }
+}
+
+/// The picture, the right way up (libheif turns it), and its colour profile.
+pub fn decode(path: &Path) -> Option<(RgbaImage, Option<Vec<u8>>)> {
+    let l = lib()?;
+    let o = open(l, path)?;
+    let (w, h, out, _img) = pixels(l, &o.handle, RGBA, 4)?;
+    Some((RgbaImage::from_raw(w, h, out)?, profile(l, &o.handle)))
+}
+
+/// The same with Apple's picture of how much brighter each part goes, turned alike.
+pub fn with_gain_map(path: &Path) -> Option<(RgbaImage, RgbaImage, Option<Vec<u8>>)> {
+    let l = lib()?;
+    let m = l.more.as_ref()?;
+    let o = open(l, path)?;
+    let mut ids = [0u32; 16];
+    // SAFETY: as many as there's room for are written, and it says how many
+    let n = unsafe { (m.extras)(o.handle.0, 0, ids.as_mut_ptr(), ids.len() as c_int) };
+    let map = ids.iter().take(usize::try_from(n).ok()?).find_map(|id| {
+        let mut extra = std::ptr::null_mut();
+        // SAFETY: as in `open`; its name is a text of the library's, given back after
+        unsafe {
+            went(
+                "find a photo's light",
+                (m.extra)(o.handle.0, *id, &mut extra),
+            )?;
+            let extra = Held(extra, l.free_handle);
+            let mut kind = std::ptr::null();
+            went("ask what it is", (m.kind)(extra.0, &mut kind))?;
+            if kind.is_null() {
+                return None;
+            }
+            let it = CStr::from_ptr(kind).to_bytes().ends_with(b":hdrgainmap");
+            (m.free_kind)(extra.0, &mut kind);
+            it.then_some(extra)
+        }
+    })?;
+    let (mw, mh, map, _m) = pixels(l, &map, RGBA, 4)?;
+    let (w, h, out, _img) = pixels(l, &o.handle, RGBA, 4)?;
+    Some((
+        RgbaImage::from_raw(w, h, out)?,
+        RgbaImage::from_raw(mw, mh, map)?,
+        profile(l, &o.handle),
+    ))
+}
+
+/// A photo with more than 8 bits a colour: red, green, blue, and how they're meant.
+pub struct Deep {
+    pub w: u32,
+    pub h: u32,
+    pub pixels: Vec<u16>,
+    pub bits: u32,
+    /// As the video standards number them (9: BT.2020, 12: P3).
+    pub primaries: i32,
+    /// 16: PQ, 18: HLG.
+    pub transfer: i32,
+}
+
+pub fn deep(path: &Path) -> Option<Deep> {
+    let l = lib()?;
+    let m = l.more.as_ref()?;
+    let o = open(l, path)?;
+    // SAFETY: as in `open`; what's asked is copied before it's given back
+    let (primaries, transfer) = unsafe {
+        let mut meant = std::ptr::null_mut();
+        went("ask how it's meant", (m.meant)(o.handle.0, &mut meant))?;
+        if meant.is_null() {
+            return None;
+        }
+        let it = ((*meant).primaries, (*meant).transfer);
+        (m.free_meant)(meant);
+        it
+    };
+    if !matches!(transfer, 16 | 18) {
+        return None;
+    }
+    let (w, h, out, img) = pixels(l, &o.handle, DEEP, 6)?;
+    // SAFETY: the picture is still held
+    let bits = u32::try_from(unsafe { (m.bits)(img.0, TOGETHER) }).ok()?;
+    (9..=16).contains(&bits).then(|| Deep {
+        w,
+        h,
+        pixels: out
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|b| u16::from_le_bytes(*b))
+            .collect(),
+        bits,
+        primaries,
+        transfer,
+    })
 }

@@ -5,6 +5,7 @@
 
 pub mod app;
 pub mod blur;
+pub mod bright;
 pub mod changes;
 pub mod clipboard;
 pub mod desktop;

@@ -1,0 +1,564 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! HDR photos that shine: on a desktop and screen with room above white (KDE and GNOME on Wayland
+//! speak the shared colour standard), the viewed photo's light goes on a layer of its own right
+//! under the window, which leaves a hole there. The desktop shows it as bright as the screen can.
+//! The ordinary photo fades away on top, so nothing jumps; anywhere else it simply stays.
+
+use std::cell::RefCell;
+use std::fs::File;
+use std::io::Write;
+use std::os::fd::{AsFd, FromRawFd};
+
+use wayland_client::globals::{GlobalListContents, registry_queue_init};
+use wayland_client::protocol::{
+    wl_buffer::WlBuffer,
+    wl_compositor::WlCompositor,
+    wl_region::WlRegion,
+    wl_registry,
+    wl_shm::{self, WlShm},
+    wl_shm_pool::WlShmPool,
+    wl_subcompositor::WlSubcompositor,
+    wl_subsurface::WlSubsurface,
+    wl_surface::WlSurface,
+};
+use wayland_client::{Connection, Dispatch, EventQueue, Proxy, QueueHandle, WEnum, delegate_noop};
+use wayland_protocols::wp::color_management::v1::client::{
+    wp_color_management_surface_feedback_v1::{
+        self as feedback, WpColorManagementSurfaceFeedbackV1,
+    },
+    wp_color_management_surface_v1::WpColorManagementSurfaceV1,
+    wp_color_manager_v1::{self as manager, WpColorManagerV1},
+    wp_image_description_creator_params_v1::WpImageDescriptionCreatorParamsV1,
+    wp_image_description_info_v1::{self as info, WpImageDescriptionInfoV1},
+    wp_image_description_v1::{self as description, WpImageDescriptionV1},
+};
+use wayland_protocols::wp::viewporter::client::{
+    wp_viewport::WpViewport, wp_viewporter::WpViewporter,
+};
+
+use crate::app::PhotosWindow;
+use crate::engine::hdr::{Light, WHITE};
+
+/// Less room above white than this isn't worth it: nobody would see it.
+const WORTH: f32 = 1.08;
+
+/// What the desktop said.
+#[derive(Default)]
+struct Said {
+    ten_bits: bool,
+    parametric: bool,
+    mastering: bool,
+    pq: bool,
+    bt2020: bool,
+    perceptual: bool,
+    /// What it would like has changed (another screen, its brightness...).
+    changed: bool,
+    white: f32,
+    top: f32,
+    asked: Option<WpImageDescriptionV1>,
+}
+
+/// A photo's light, where the desktop can read it.
+pub struct Sheet {
+    file: File,
+    w: u32,
+    h: u32,
+    most: f32,
+}
+
+impl Sheet {
+    /// Not on the window's thread: it's a big copy.
+    pub fn of(l: &Light) -> Option<Sheet> {
+        if l.w == 0 || l.h == 0 || l.w > 16_384 || l.h > 16_384 {
+            return None;
+        }
+        // SAFETY: a new file in memory, whose number is only used here
+        let mut file = unsafe {
+            let fd = libc::memfd_create(c"photo".as_ptr(), libc::MFD_CLOEXEC);
+            if fd < 0 {
+                return None;
+            }
+            File::from_raw_fd(fd)
+        };
+        let mut row = Vec::with_capacity(l.w as usize * 4);
+        for r in l.pixels.chunks(l.w as usize) {
+            row.clear();
+            row.extend(r.iter().flat_map(|p| p.to_le_bytes()));
+            file.write_all(&row).ok()?;
+        }
+        Some(Sheet {
+            file,
+            w: l.w,
+            h: l.h,
+            most: l.most,
+        })
+    }
+}
+
+/// Where the photo is, and the part of it that's seen, in the window's own measure.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Place {
+    pub photo: [f32; 4],
+    pub seen: [f32; 4],
+}
+
+/// The part of a `w` x `h` buffer that's seen (never outside it: the desktop would end the app for
+/// that), and where on the window and how big.
+fn cut(p: &Place, w: u32, h: u32) -> Option<([f64; 4], [i32; 4])> {
+    let [px, py, pw, ph] = p.photo.map(f64::from);
+    let [x, y, sw, sh] = p.seen.map(|v| f64::from(v.round()));
+    let fine = [px, py, pw, ph, x, y, sw, sh].iter().all(|v| v.is_finite());
+    if !fine || pw < 1.0 || ph < 1.0 || sw < 1.0 || sh < 1.0 || sw > 32_768.0 || sh > 32_768.0 {
+        return None;
+    }
+    // (whole 256ths, as they're sent)
+    let part = |at: f64, long: f64, from: f64, all: f64, size: u32| {
+        let size = f64::from(size);
+        let a = ((at - from) / all * size * 256.0).floor() / 256.0;
+        let b = ((at + long - from) / all * size * 256.0).floor() / 256.0;
+        let a = a.clamp(0.0, size - 1.0);
+        (a, b.clamp(a + 1.0, size) - a)
+    };
+    let (a, aw) = part(x, sw, px, pw, w);
+    let (b, bh) = part(y, sh, py, ph, h);
+    Some(([a, b, aw, bh], [x as i32, y as i32, sw as i32, sh as i32]))
+}
+
+struct Bright {
+    said: Said,
+    queue: EventQueue<Said>,
+    connection: Connection,
+    shm: WlShm,
+    manager: WpColorManagerV1,
+    feedback: WpColorManagementSurfaceFeedbackV1,
+    surface: WlSurface,
+    layer: WlSubsurface,
+    colours: WpColorManagementSurfaceV1,
+    view: WpViewport,
+    /// How the light is meant, and up to how bright.
+    meant: Option<(u32, WpImageDescriptionV1)>,
+    now: Option<(WlBuffer, u32, u32)>,
+    /// The one before: let go of when the desktop surely has the next.
+    before: Option<WlBuffer>,
+    /// It's on the screen, there.
+    at: Option<Place>,
+    shown: bool,
+    room: f32,
+}
+
+thread_local!(static BRIGHT: RefCell<Option<Option<Bright>>> = const { RefCell::new(None) });
+
+fn with<R>(ui: &PhotosWindow, f: impl FnOnce(&mut Bright) -> R) -> Option<R> {
+    use slint::ComponentHandle;
+    BRIGHT.with(|b| {
+        let mut b = b.borrow_mut();
+        // (asked once: a desktop doesn't learn it later)
+        b.get_or_insert_with(|| Bright::new(ui.window()))
+            .as_mut()
+            .map(f)
+    })
+}
+
+/// How many times brighter than white the window's screen goes. None: no HDR here.
+pub fn room(ui: &PhotosWindow) -> Option<f32> {
+    with(ui, |b| b.room).filter(|r| *r >= WORTH)
+}
+
+/// The room has changed since the last time (another screen, or its brightness).
+pub fn changed(ui: &PhotosWindow) -> bool {
+    // (never the reason to make it)
+    if BRIGHT.with(|b| !matches!(*b.borrow(), Some(Some(_)))) {
+        return false;
+    }
+    with(ui, Bright::look).unwrap_or(false)
+}
+
+/// The photo to show from the next frame on, where the window leaves its hole.
+pub fn put(ui: &PhotosWindow, sheet: &Sheet) -> bool {
+    with(ui, |b| b.put(sheet).is_some()).unwrap_or(false)
+}
+
+/// Just before the window draws itself: what's asked here shows together with that frame.
+/// `keep`: it's only covered for now, and comes back.
+pub fn place(at: Option<Place>, keep: bool) {
+    BRIGHT.with(|b| {
+        if let Some(Some(b)) = b.borrow_mut().as_mut() {
+            b.place(at, keep);
+        }
+    });
+}
+
+/// The window goes: before its surface does.
+pub fn end() {
+    BRIGHT.with(|b| *b.borrow_mut() = None);
+}
+
+impl Bright {
+    fn new(window: &slint::Window) -> Option<Self> {
+        let (connection, parent) = crate::blur::surface_of(window)?;
+        let (globals, mut queue) = registry_queue_init::<Said>(&connection).ok()?;
+        let qh = queue.handle();
+        let manager: WpColorManagerV1 = globals.bind(&qh, 1..=1, ()).ok()?;
+        let compositor: WlCompositor = globals.bind(&qh, 1..=4, ()).ok()?;
+        let layers: WlSubcompositor = globals.bind(&qh, 1..=1, ()).ok()?;
+        let views: WpViewporter = globals.bind(&qh, 1..=1, ()).ok()?;
+        let shm: WlShm = globals.bind(&qh, 1..=1, ()).ok()?;
+        let mut said = Said::default();
+        queue.roundtrip(&mut said).ok()?;
+        if !(said.ten_bits && said.parametric && said.pq && said.bt2020 && said.perceptual) {
+            return None;
+        }
+        let feedback = manager.get_surface_feedback(&parent, &qh, ());
+        let surface = compositor.create_surface(&qh, ());
+        let layer = layers.get_subsurface(&surface, &parent, &qh, ());
+        layer.place_below(&parent);
+        // (clicks go to the window)
+        let none = compositor.create_region(&qh, ());
+        surface.set_input_region(Some(&none));
+        none.destroy();
+        let colours = manager.get_surface(&surface, &qh, ());
+        let view = views.get_viewport(&surface, &qh, ());
+        said.changed = true;
+        let mut b = Bright {
+            said,
+            queue,
+            connection,
+            shm,
+            manager,
+            feedback,
+            surface,
+            layer,
+            colours,
+            view,
+            meant: None,
+            now: None,
+            before: None,
+            at: None,
+            shown: false,
+            room: 1.0,
+        };
+        b.look();
+        Some(b)
+    }
+
+    /// Asks again what the screen can do, if the desktop said that changed. True: it's different.
+    fn look(&mut self) -> bool {
+        // (for checks, whose made-up screen has no room above white)
+        #[cfg(feature = "shots")]
+        if let Some(r) = std::env::var("DDP_ROOM").ok().and_then(|v| v.parse().ok()) {
+            self.said.changed = false;
+            let new = self.room != r;
+            self.room = r;
+            return new;
+        }
+        let _ = self.queue.dispatch_pending(&mut self.said);
+        if !std::mem::take(&mut self.said.changed) {
+            return false;
+        }
+        (self.said.white, self.said.top) = (0.0, 0.0);
+        self.said.asked = Some(self.feedback.get_preferred(&self.queue.handle(), ()));
+        // (the answer, and then what's in it)
+        for _ in 0..3 {
+            if self.said.asked.is_none() || self.queue.roundtrip(&mut self.said).is_err() {
+                break;
+            }
+        }
+        if let Some(d) = self.said.asked.take() {
+            d.destroy();
+        }
+        let room = match (self.said.white, self.said.top) {
+            (w, t) if w > 0.0 && t > w => (t / w).min(WHITE / 4.0),
+            _ => 1.0,
+        };
+        let new = (room / self.room - 1.0).abs() > 0.05;
+        if new {
+            self.room = room;
+        }
+        new
+    }
+
+    fn put(&mut self, s: &Sheet) -> Option<()> {
+        let qh = self.queue.handle();
+        // (told in steps, so most photos share one)
+        let top = (((s.most.max(1.0) * WHITE / 100.0).ceil() * 100.0) as u32).clamp(300, 10_000);
+        if self.meant.as_ref().is_none_or(|(t, _)| *t != top) {
+            let c = self.manager.create_parametric_creator(&qh, ());
+            c.set_tf_named(manager::TransferFunction::St2084Pq);
+            c.set_primaries_named(manager::Primaries::Bt2020);
+            if self.said.mastering {
+                c.set_mastering_luminance(0, top);
+            }
+            let d = c.create(&qh, Ready::default());
+            self.queue.roundtrip(&mut self.said).ok()?;
+            let ready = d
+                .data::<Ready>()?
+                .0
+                .load(std::sync::atomic::Ordering::Acquire);
+            if !ready {
+                d.destroy();
+                return None;
+            }
+            self.colours
+                .set_image_description(&d, manager::RenderIntent::Perceptual);
+            if let Some((_, old)) = self.meant.replace((top, d)) {
+                old.destroy();
+            }
+        }
+        let (w, h) = (s.w as i32, s.h as i32);
+        let pool = self.shm.create_pool(s.file.as_fd(), w * h * 4, &qh, ());
+        let buffer = pool.create_buffer(0, w, h, w * 4, wl_shm::Format::Xrgb2101010, &qh, ());
+        pool.destroy();
+        if let Some(b) = self.before.take() {
+            b.destroy();
+        }
+        self.before = self.now.replace((buffer, s.w, s.h)).map(|n| n.0);
+        // (attached with its place, in `place`)
+        self.at = None;
+        Some(())
+    }
+
+    fn place(&mut self, at: Option<Place>, keep: bool) {
+        let _ = self.queue.dispatch_pending(&mut self.said);
+        let there = match (&self.now, &at) {
+            (Some((_, w, h)), Some(p)) => cut(p, *w, *h),
+            _ => None,
+        };
+        let (Some((from, to)), Some((buffer, ..))) = (there, &self.now) else {
+            if std::mem::take(&mut self.shown) {
+                self.surface.attach(None, 0, 0);
+                self.surface.commit();
+            }
+            self.at = None;
+            if !keep && let Some((b, ..)) = self.now.take() {
+                // (the desktop has it until this frame: let go of with the next photo)
+                if let Some(old) = self.before.replace(b) {
+                    old.destroy();
+                }
+            }
+            return;
+        };
+        if self.at == at {
+            return;
+        }
+        if self.at.is_none() {
+            self.surface.attach(Some(buffer), 0, 0);
+            self.surface.damage(0, 0, i32::MAX, i32::MAX);
+            self.shown = true;
+        }
+        self.layer.set_position(to[0], to[1]);
+        self.view.set_source(from[0], from[1], from[2], from[3]);
+        self.view.set_destination(to[2], to[3]);
+        self.surface.commit();
+        self.at = at;
+    }
+}
+
+impl Drop for Bright {
+    fn drop(&mut self) {
+        self.colours.destroy();
+        self.view.destroy();
+        self.layer.destroy();
+        self.surface.destroy();
+        self.feedback.destroy();
+        let _ = self.connection.flush();
+    }
+}
+
+/// Whether a description of colours is ready to be used.
+#[derive(Default)]
+struct Ready(std::sync::atomic::AtomicBool);
+
+impl Dispatch<WpImageDescriptionV1, Ready> for Said {
+    fn event(
+        _: &mut Self,
+        _: &WpImageDescriptionV1,
+        event: description::Event,
+        ready: &Ready,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        if let description::Event::Ready { .. } = event {
+            ready.0.store(true, std::sync::atomic::Ordering::Release);
+        }
+    }
+}
+
+/// The one the desktop would like.
+impl Dispatch<WpImageDescriptionV1, ()> for Said {
+    fn event(
+        s: &mut Self,
+        d: &WpImageDescriptionV1,
+        event: description::Event,
+        _: &(),
+        _: &Connection,
+        qh: &QueueHandle<Self>,
+    ) {
+        match event {
+            description::Event::Ready { .. } => {
+                d.get_information(qh, ());
+            }
+            description::Event::Failed { .. } => {
+                d.destroy();
+                s.asked = None;
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<WpImageDescriptionInfoV1, ()> for Said {
+    fn event(
+        s: &mut Self,
+        _: &WpImageDescriptionInfoV1,
+        event: info::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        match event {
+            info::Event::Luminances { reference_lum, .. } => s.white = reference_lum as f32,
+            info::Event::TargetLuminance { max_lum, .. } => s.top = max_lum as f32,
+            info::Event::Done => {
+                if let Some(d) = s.asked.take() {
+                    d.destroy();
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<WpColorManagementSurfaceFeedbackV1, ()> for Said {
+    fn event(
+        s: &mut Self,
+        _: &WpColorManagementSurfaceFeedbackV1,
+        event: feedback::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        if let feedback::Event::PreferredChanged { .. } = event {
+            s.changed = true;
+        }
+    }
+}
+
+impl Dispatch<WpColorManagerV1, ()> for Said {
+    fn event(
+        s: &mut Self,
+        _: &WpColorManagerV1,
+        event: manager::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        use manager::{Event, Feature, Primaries, RenderIntent, TransferFunction};
+        match event {
+            Event::SupportedFeature {
+                feature: WEnum::Value(f),
+            } => match f {
+                Feature::Parametric => s.parametric = true,
+                Feature::SetMasteringDisplayPrimaries => s.mastering = true,
+                _ => {}
+            },
+            Event::SupportedTfNamed {
+                tf: WEnum::Value(TransferFunction::St2084Pq),
+            } => s.pq = true,
+            Event::SupportedPrimariesNamed {
+                primaries: WEnum::Value(Primaries::Bt2020),
+            } => s.bt2020 = true,
+            Event::SupportedIntent {
+                render_intent: WEnum::Value(RenderIntent::Perceptual),
+            } => s.perceptual = true,
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<WlShm, ()> for Said {
+    fn event(
+        s: &mut Self,
+        _: &WlShm,
+        event: wl_shm::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        if let wl_shm::Event::Format {
+            format: WEnum::Value(wl_shm::Format::Xrgb2101010),
+        } = event
+        {
+            s.ten_bits = true;
+        }
+    }
+}
+
+impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for Said {
+    fn event(
+        _: &mut Self,
+        _: &wl_registry::WlRegistry,
+        _: wl_registry::Event,
+        _: &GlobalListContents,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
+}
+
+delegate_noop!(Said: ignore WlCompositor);
+delegate_noop!(Said: ignore WlSubcompositor);
+delegate_noop!(Said: ignore WlSubsurface);
+delegate_noop!(Said: ignore WlSurface);
+delegate_noop!(Said: ignore WlRegion);
+delegate_noop!(Said: ignore WlShmPool);
+delegate_noop!(Said: ignore WlBuffer);
+delegate_noop!(Said: ignore WpViewporter);
+delegate_noop!(Said: ignore WpViewport);
+delegate_noop!(Said: ignore WpColorManagementSurfaceV1);
+delegate_noop!(Said: ignore WpImageDescriptionCreatorParamsV1);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn never_asks_for_more_than_there_is() {
+        let whole = Place {
+            photo: [100.0, 50.0, 800.0, 600.0],
+            seen: [100.0, 50.0, 800.0, 600.0],
+        };
+        let (from, to) = cut(&whole, 1600, 1200).unwrap();
+        assert_eq!(from, [0.0, 0.0, 1600.0, 1200.0]);
+        assert_eq!(to, [100, 50, 800, 600]);
+        // zoomed in twice, the left half of it seen
+        let near = Place {
+            photo: [0.0, 0.0, 1600.0, 1200.0],
+            seen: [0.0, 0.0, 800.0, 1200.0],
+        };
+        assert_eq!(cut(&near, 1600, 1200).unwrap().0, [0.0, 0.0, 800.0, 1200.0]);
+        // anything at all: inside, and at least a pixel
+        let odd = [-3000.0, -7.3, -0.4, 0.0, 0.6, 1.0, 13.7, 999.9, 5000.1];
+        for x in odd {
+            for w in odd {
+                for (bw, bh) in [(1, 1), (3, 2), (2560, 1440)] {
+                    let p = Place {
+                        photo: [x, x, w, w * 0.7],
+                        seen: [w, x, 700.0, 500.4],
+                    };
+                    if let Some(([a, b, c, d], to)) = cut(&p, bw, bh) {
+                        assert!(a >= 0.0 && b >= 0.0 && c >= 1.0 && d >= 1.0);
+                        assert!(a + c <= f64::from(bw) && b + d <= f64::from(bh), "{p:?}");
+                        assert!(to[2] > 0 && to[3] > 0);
+                    }
+                }
+            }
+        }
+        let bad = Place {
+            photo: [f32::NAN; 4],
+            ..whole
+        };
+        assert!(cut(&bad, 10, 10).is_none());
+    }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the made-up library that every check of the window uses: landscapes drawn by this script,
 with invented dates, camera and places. It reads no photos at all, and must stay that way."""
-import colorsys, json, math, pathlib, random, shutil, sys
+import colorsys, json, math, os, pathlib, random, shutil, sys
 from datetime import datetime, timedelta
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -80,6 +80,10 @@ for i in range(COUNT):
     d.mkdir(parents=True, exist_ok=True)
     img.save(d / f"sample-{i + 1:02}.jpg", quality=90, exif=ex)
     when -= timedelta(days=rnd.choice([0, 0, 1, 3, 17, 40]), hours=rnd.randint(1, 5))
+
+# an HDR photo, whose sun and squares go past white
+import hdr_sample
+hdr_sample.make(home / "OneDrive/Pictures/Camera Roll/hdr-sun.jpg", "2026:12:20 18:00:00")
 
 # drawn map tiles, so the map can be checked with no network
 for lat, lon in PLACES:

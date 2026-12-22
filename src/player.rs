@@ -71,6 +71,21 @@ pub fn setup(ui: &PhotosWindow) {
             RenderingState::BeforeRendering => {
                 if let Some(ui) = w.upgrade() {
                     draw(&ui, get_proc_address);
+                    let hole = ui.get_hole().then(|| crate::bright::Place {
+                        photo: [
+                            ui.get_photo_x(),
+                            ui.get_photo_y(),
+                            ui.get_photo_w(),
+                            ui.get_photo_h(),
+                        ],
+                        seen: [
+                            ui.get_seen_x(),
+                            ui.get_seen_y(),
+                            ui.get_seen_w(),
+                            ui.get_seen_h(),
+                        ],
+                    });
+                    crate::bright::place(hole, ui.get_light());
                 }
             }
             RenderingState::RenderingTeardown => PLAYER.with(|p| {
@@ -81,6 +96,8 @@ pub fn setup(ui: &PhotosWindow) {
                     n.picture = None;
                 }
                 p.card = None;
+                drop(p);
+                crate::bright::end();
             }),
             _ => {}
         }

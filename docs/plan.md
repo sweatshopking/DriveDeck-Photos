@@ -115,3 +115,8 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   10-14 % of ONE core (processor alone: 244 %); 8K 60 HEVC 60/s, 9-12 % (processor alone: 1063 %); 8K 120 HEVC 119-120/s, 11-21 %.
   In the app's window: 4K120 13 %, 8K60 12 % of a core. 8K 120 AV1 is more than the card's decoder can do (10/s; no camera makes it).
   8K needs 5.5-8 GB of the card's memory: when a game or a model holds it, 8K drops to 10-20/s (4K needs 2 GB).
+- Item 3 built (src/engine/hdr.rs, src/bright.rs): Ultra HDR JPEG, Apple HEIC, PQ/HLG AVIF/HEIC shine through a layer under the window
+  (Wayland colour management; KDE, new GNOME). Checked in the test desktop (`DDP_GPU=1 tools/shot.sh x DDP_DESK=1 DDP_ROOM=6 DDP_SHOT_OPEN=0`).
+  JOSH TO JUDGE on the real screen: his white is 276 nits and the peak 315, so at full brightness there's hardly room to glow (1.14x); more when
+  dimmed. Sample to look at: .testlib/home/OneDrive/Pictures/Camera Roll/hdr-sun.jpg (four squares, each twice as bright). Not yet: HDR *videos*
+  (mpv tones them), wide colour (P3) photos without HDR.

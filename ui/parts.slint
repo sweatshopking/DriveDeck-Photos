@@ -198,3 +198,10 @@ export component Arrive inherits Rectangle {
     in property <length> to-x: 0px; in property <length> to-y: 0px;
     x: root.to-x + root.from-x * (1 - root.t); y: root.to-y + root.from-y * (1 - root.t);
 }
+
+// a piece of the viewer's background, as if the whole of it were there
+export component Around inherits Rectangle {
+    in property <image> picture; in property <length> win-w; in property <length> win-h;
+    clip: true; background: T.bg;
+    Image { x: -root.x; y: -root.y; width: root.win-w; height: root.win-h; source: root.picture; image-fit: fill; opacity: 0.55; }
+}

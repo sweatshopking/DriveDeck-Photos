@@ -299,6 +299,7 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
+    ui.set_light(false);
     crate::player::close(ui);
     ui.set_search_text(t.query.as_str().into());
     s.view = t.view;
@@ -750,9 +751,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| zoom_timeline(s, ui, by, y));
     });
     ui.on_need_full(|| {
-        with(|s, _| {
+        with(|s, ui| {
             if let Some(i) = s.viewing {
-                full_size(s, i);
+                full_size(s, ui, i);
             }
         });
     });
@@ -1457,6 +1458,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             s.view_gen += 1;
             CURRENT.store(s.view_gen, Ordering::Relaxed);
             ui.set_viewing(false);
+            ui.set_light(false);
             crate::player::close(ui);
         });
     });
@@ -1568,6 +1570,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         std::time::Duration::from_millis(40),
         || {
             with(|s, ui| {
+                if crate::bright::changed(ui) {
+                    light_again(s, ui);
+                }
                 if let Some(c) = &mut s.clipboard {
                     c.tend();
                 }
@@ -1898,6 +1903,15 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         }
     });
     timers[0].start(SingleShot, Duration::from_secs(shot.after), move || {
+        // (the whole made-up desktop, with what's under the window too)
+        if std::env::var_os("DDP_DESK").is_some() {
+            let _ = std::process::Command::new("spectacle")
+                .args(["-b", "-n", "-f", "-o"])
+                .arg(&out)
+                .status();
+            let _ = slint::quit_event_loop();
+            return;
+        }
         if let Some(ui) = w.upgrade()
             && let Ok(shot) = ui.window().take_snapshot()
             && let Some(img) =
@@ -2100,6 +2114,7 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
 fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     s.viewing = Some(i);
     ui.set_viewed_id(s.items[i].id as i32);
+    ui.set_light(false);
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     let opened = s.view_gen;
@@ -2216,7 +2231,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     let (video, synced) = (it.video, s.synced.contains(&it.account));
     let original = quick(|l| l.original(it.id)).flatten();
     if !video {
-        read_photo(path.clone(), opened, 2560);
+        read_photo(path.clone(), opened, 2560, shines(ui, &it));
     }
     std::thread::spawn(move || {
         let there = path.exists();
@@ -2312,11 +2327,11 @@ fn come_back_to(s: &mut State, ui: &PhotosWindow, i: usize) {
 }
 
 /// The photo being viewed at its own size, for zooming in.
-fn full_size(s: &State, i: usize) {
+fn full_size(s: &State, ui: &PhotosWindow, i: usize) {
     let it = &s.items[i];
     if let (Some(root), false) = (s.roots.get(&it.account), it.video) {
         // (as big as every graphics card takes)
-        read_photo(root.join(&it.path), s.view_gen, 8192);
+        read_photo(root.join(&it.path), s.view_gen, 8192, shines(ui, it));
     }
 }
 
@@ -2384,7 +2399,8 @@ fn say_needs(s: &State) {
 
 /// Reads a photo off the window's thread and shows it, no side longer than `most`, if it's still
 /// the one being viewed.
-fn read_photo(path: PathBuf, opened: u64, most: u32) {
+/// `room`: how far above white its light may go, for an HDR photo on a screen that can.
+fn read_photo(path: PathBuf, opened: u64, most: u32, room: Option<f32>) {
     std::thread::spawn(move || {
         // (one at a time, and only what's still being looked at: with an arrow key held down, the
         // photos rushed past would fill the memory)
@@ -2429,7 +2445,55 @@ fn read_photo(path: PathBuf, opened: u64, most: u32) {
                 }
             });
         });
+        if let Some(room) = room {
+            read_light(&path, opened, most, room);
+        }
     });
+}
+
+/// How far above white an HDR photo may shine on this screen. None: it isn't one, or it can't.
+fn shines(ui: &PhotosWindow, it: &Item) -> Option<f32> {
+    (it.hdr.is_some() && !it.video)
+        .then(|| crate::bright::room(ui))
+        .flatten()
+}
+
+/// The viewed photo's light, put under the window. Not on the window's thread.
+fn read_light(path: &std::path::Path, opened: u64, most: u32, room: f32) {
+    if CURRENT.load(Ordering::Relaxed) != opened {
+        return;
+    }
+    // (6144: 150 MB in the desktop's hands, sharper than any screen)
+    let light = crate::engine::hdr::read(path, most.min(6144), room);
+    // (one with nothing above white has nothing to add)
+    let Some(light) = light.filter(|l| l.most > 1.02) else {
+        return;
+    };
+    let Some(sheet) = crate::bright::Sheet::of(&light) else {
+        return;
+    };
+    let _ = slint::invoke_from_event_loop(move || {
+        with(|s, ui| {
+            if s.view_gen == opened && s.viewing.is_some() && crate::bright::put(ui, &sheet) {
+                ui.set_light(true);
+                ui.window().request_redraw();
+            }
+        });
+    });
+}
+
+/// The screen changed, or how bright it is: the viewed photo's light is made to fit.
+fn light_again(s: &State, ui: &PhotosWindow) {
+    let Some(it) = s.viewing.and_then(|i| s.items.get(i)) else {
+        return;
+    };
+    let (Some(root), Some(room)) = (s.roots.get(&it.account), shines(ui, it)) else {
+        ui.set_light(false);
+        return;
+    };
+    let (path, opened) = (root.join(&it.path), s.view_gen);
+    let most = if ui.get_zoom() > 1.0 { 8192 } else { 2560 };
+    std::thread::spawn(move || read_light(&path, opened, most, room));
 }
 
 /// The items from one to another, whichever comes first, both included.
@@ -2570,6 +2634,7 @@ fn loaded(read: Read) {
             s.view_gen += 1;
             CURRENT.store(s.view_gen, Ordering::Relaxed);
             ui.set_viewing(false);
+            ui.set_light(false);
             crate::player::close(ui);
         }
         folders(s, ui);
@@ -2644,6 +2709,7 @@ fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
+    ui.set_light(false);
     crate::player::close(ui);
     s.scale = 0;
     s.view = 0;

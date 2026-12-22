@@ -3,7 +3,7 @@
 //
 // DriveDeck Photos' window, as the approved mockups (docs/mockups) draw it.
 import { Palette } from "std-widgets.slint";
-import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive } from "parts.slint";
+import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive, Around } from "parts.slint";
 import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
@@ -62,6 +62,17 @@ export component PhotosWindow inherits Window {
     property <float> ph-h: root.photo.height > 0 ? root.photo.height : 1;
     out property <length> fit-w: min(root.box-w, root.box-h * (root.ph-w / root.ph-h));
     out property <length> fit-h: root.fit-w * (root.ph-h / root.ph-w);
+    // an HDR photo's light is on its layer under the window, which is left open there
+    in-out property <bool> light: false;
+    out property <bool> hole: root.light && root.viewing && !root.flying && !root.editing;
+    // where the whole photo is, and the part that's seen (whole dots: the two must meet)
+    out property <length> photo-w: root.fit-w * root.zoom; out property <length> photo-h: root.fit-h * root.zoom;
+    out property <length> photo-x: root.box-x + (root.box-w - root.photo-w) / 2 + root.pan-x;
+    out property <length> photo-y: root.box-y + (root.box-h - root.photo-h) / 2 + root.pan-y;
+    out property <length> seen-x: round(max(root.box-x, root.photo-x) / 1px) * 1px;
+    out property <length> seen-y: round(max(root.box-y, root.photo-y) / 1px) * 1px;
+    out property <length> seen-w: round(min(root.box-x + root.box-w, root.photo-x + root.photo-w) / 1px) * 1px - root.seen-x;
+    out property <length> seen-h: round(min(root.box-y + root.box-h, root.photo-y + root.photo-h) / 1px) * 1px - root.seen-y;
     property <float> actual: max(root.v-full-width, root.v-full-height, root.ph-w, root.ph-h) * 1phx / max(root.fit-w, root.fit-h, 1px);
     property <float> most: max(8, root.actual * 4);
     function pan-to(x: length, y: length) {
@@ -250,12 +261,34 @@ export component PhotosWindow inherits Window {
     // (fits a small laptop; after that it opens as it was left)
     preferred-width: 1280px; preferred-height: 800px;
     min-width: 900px; min-height: 600px;
-    background: root.ground == 0 ? #0c0d10a8 : T.bg;
+    background: root.hole ? transparent : root.ground == 0 ? #0c0d10a8 : T.bg;
     default-font-family: T.display;
     changed width => { root.resized(root.grid-w); root.look-full(); }
     // (the app is dark whatever the desktop is: its menus too)
     init => { Palette.color-scheme = ColorScheme.dark; root.resized(root.grid-w); }
 
+    property <int> turn: 0; property <int> turn-to: 0; property <float> turn-way: 1;
+    in property <image> soft-old; in property <image> soft-new;
+    callback soften(bool);                  // draws one of them: the page as it is now, as the new one or the old
+    pure function place-of(v: int) -> int { return v == 3 ? 2 : v == 2 ? 3 : v; }      // the headings from left to right
+    property <int> heading: root.view == 0 && root.in-album >= 0 ? 1 : root.view == 0 && P.inside ? 3 : root.view;
+    property <int> heading-now: root.turn == 1 ? root.turn-to : root.heading;
+    public function turn-page(v: int) {
+        if T.calm || (v == root.heading && root.turn == 0) { root.tab-clicked(v); return; }
+        root.turn-way = root.place-of(v) >= root.place-of(root.heading) ? 1 : -1;
+        root.turn-to = v;
+        if root.turn != 1 { root.soften(false); root.turn = 1; }
+    }
+    property <float> going: root.turn == 1 ? 1 : 0; animate going { duration: root.turn == 1 ? 105ms : 0ms; easing: ease-in; }
+    property <float> coming: root.turn == 2 ? 0 : 1; animate coming { duration: root.turn == 3 ? 290ms : 0ms; easing: ease-out; }
+    property <length> page-x: root.turn-way * (root.turn == 1 ? root.going * -60px : (1 - root.coming) * 80px);
+    property <float> page-shows: root.turn == 1 ? 1 - root.going : max(0, min(1, (root.coming - 0.35) / 0.35));
+    property <length> right-w: root.width < 1260px ? 184px : 252px;
+    property <bool> tight: root.width < 1490px; property <bool> tighter: root.width < 1190px; property <bool> tightest: root.width < 1150px;
+    property <length> tabs-x: month-t.x + month-t.width + (root.view != 0 || root.tighter ? 40px : root.tight ? 90px : 136px);
+    property <length> search-w: max(130px, min(380px, root.width - root.right-w - 16px - (root.view == 0 && !root.tightest ? 262px : 200px) - 30px - root.tabs-x - tabs.preferred-width));
+    // (all of the library: not drawn while the window is left open over an HDR photo)
+    Rectangle { width: 100%; height: 100%; visible: !root.hole;
     if root.ground == 1: Rectangle { width: 100%; height: 100%; clip: true;
         Image { x: 0; y: root.glow-a-top + root.scroll-y; width: root.width; height: root.height * 3; source: root.glow-a; image-fit: fill; }
         Image { x: 0; y: root.glow-b-top + root.scroll-y; width: root.width; height: root.height * 3; source: root.glow-b; image-fit: fill;
@@ -340,25 +373,9 @@ export component PhotosWindow inherits Window {
     // ---------------- folders: the service's own folders, as they are ----------------
     // (from one heading to the next: the page slides off into a blur, the next one out of it. The blurred
     // pages are pictures made in Rust. 0 still, 1 going, 2 the pages change over, 3 coming)
-    property <int> turn: 0; property <int> turn-to: 0; property <float> turn-way: 1;
-    in property <image> soft-old; in property <image> soft-new;
-    callback soften(bool);                  // draws one of them: the page as it is now, as the new one or the old
-    pure function place-of(v: int) -> int { return v == 3 ? 2 : v == 2 ? 3 : v; }      // the headings from left to right
-    property <int> heading: root.view == 0 && root.in-album >= 0 ? 1 : root.view == 0 && P.inside ? 3 : root.view;
-    property <int> heading-now: root.turn == 1 ? root.turn-to : root.heading;
-    public function turn-page(v: int) {
-        if T.calm || (v == root.heading && root.turn == 0) { root.tab-clicked(v); return; }
-        root.turn-way = root.place-of(v) >= root.place-of(root.heading) ? 1 : -1;
-        root.turn-to = v;
-        if root.turn != 1 { root.soften(false); root.turn = 1; }
-    }
     Timer { interval: 110ms; running: root.turn == 1; triggered => { root.tab-clicked(root.turn-to); root.soften(true); root.turn = 2; } }
     Timer { interval: 12ms; running: root.turn == 2; triggered => { root.turn = 3; } }
     Timer { interval: 300ms; running: root.turn == 3; triggered => { root.turn = 0; } }
-    property <float> going: root.turn == 1 ? 1 : 0; animate going { duration: root.turn == 1 ? 105ms : 0ms; easing: ease-in; }
-    property <float> coming: root.turn == 2 ? 0 : 1; animate coming { duration: root.turn == 3 ? 290ms : 0ms; easing: ease-out; }
-    property <length> page-x: root.turn-way * (root.turn == 1 ? root.going * -60px : (1 - root.coming) * 80px);
-    property <float> page-shows: root.turn == 1 ? 1 - root.going : max(0, min(1, (root.coming - 0.35) / 0.35));
     stack-flick := Flickable {
         visible: root.stacks; opacity: root.page-shows;
         x: root.grid-x + root.page-x; y: root.grid-top + 20px; width: root.width - root.grid-x; height: root.height - root.grid-top - 20px;
@@ -413,10 +430,6 @@ export component PhotosWindow inherits Window {
     if root.ground != 0: Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
     // (the top bar in a smaller window: smaller words first, then no year, then no Years and Months)
     // (the buttons on the right; a narrow window has F11 only)
-    property <length> right-w: root.width < 1260px ? 184px : 252px;
-    property <bool> tight: root.width < 1490px; property <bool> tighter: root.width < 1190px; property <bool> tightest: root.width < 1150px;
-    property <length> tabs-x: month-t.x + month-t.width + (root.view != 0 || root.tighter ? 40px : root.tight ? 90px : 136px);
-    property <length> search-w: max(130px, min(380px, root.width - root.right-w - 16px - (root.view == 0 && !root.tightest ? 262px : 200px) - 30px - root.tabs-x - tabs.preferred-width));
     month-t := Text { x: 40px; y: root.tight ? 35px : 28px; text: root.view == 2 ? "Folders" : root.view == 1 ? "Albums" : root.view == 3 ? "People" : root.view == 4 ? "Recycle bin" : root.month; font-size: root.tight ? 29px : 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
     if root.view == 0 && !root.tighter: Text { x: month-t.x + month-t.width + (root.tight ? 12px : 18px); y: root.tight ? 35px : 28px; text: root.year; font-size: root.tight ? 29px : 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
     if root.view == 0: HorizontalLayout { x: 42px; y: 78px; height: 20px; spacing: 14px; alignment: start;
@@ -595,10 +608,16 @@ export component PhotosWindow inherits Window {
         y: max(root.grid-top, min(root.height - 34px, ribbon-ta.y + ribbon-ta.mouse-y - 14px));
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.ribbon-month(ribbon-ta.mouse-y); color: #0b0c0e; font-size: 13px; font-weight: 600; } }
 
+    }
     // ---------------- viewer ----------------
     if root.viewing: Arrive { from-y: 0px; time: 200ms; width: root.width; height: root.height;
-        background: T.bg;
-        Image { x: 0; y: 0; width: root.width; height: root.height; source: root.view-backdrop; image-fit: fill; opacity: 0.55; }
+        background: root.hole ? transparent : T.bg;
+        if !root.hole: Image { x: 0; y: 0; width: root.width; height: root.height; source: root.view-backdrop; image-fit: fill; opacity: 0.55; }
+        // (around the hole: above, below, left, right)
+        if root.hole: Around { picture: root.view-backdrop; x: 0; y: 0; width: root.width; height: root.seen-y; win-w: root.width; win-h: root.height; }
+        if root.hole: Around { picture: root.view-backdrop; x: 0; y: root.seen-y + root.seen-h; width: root.width; height: root.height - self.y; win-w: root.width; win-h: root.height; }
+        if root.hole: Around { picture: root.view-backdrop; x: 0; y: root.seen-y; width: root.seen-x; height: root.seen-h; win-w: root.width; win-h: root.height; }
+        if root.hole: Around { picture: root.view-backdrop; x: root.seen-x + root.seen-w; y: root.seen-y; width: root.width - self.x; height: root.seen-h; win-w: root.width; win-h: root.height; }
         // (nothing under the viewer takes clicks, or the wheel)
         TouchArea { scroll-event(e) => { return accept; } pointer-event(e) => {
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
@@ -610,10 +629,12 @@ export component PhotosWindow inherits Window {
         Rectangle { x: root.box-x; y: root.box-y; width: root.box-w; height: root.box-h; clip: true; background: root.cinema ? black : transparent;
             // (two, one after the other: each step to another photo comes in anew, from the side it's on)
             if mod(root.steps-taken, 2) == 0: Arrive { from-x: root.step-from; from-y: 0px; time: root.step-time; visible: !root.flying;
-                Image { width: root.fit-w * root.zoom; height: root.fit-h * root.zoom; source: root.photo; image-fit: fill;
+                Image { width: root.photo-w; height: root.photo-h; source: root.photo; image-fit: fill;
+                    opacity: root.hole ? 0 : 1; animate opacity { duration: root.hole && !T.calm ? 450ms : 0ms; easing: ease-in-out; }
                     x: (parent.width - self.width) / 2 + root.pan-x; y: (parent.height - self.height) / 2 + root.pan-y; } }
             if mod(root.steps-taken, 2) == 1: Arrive { from-x: root.step-from; from-y: 0px; time: root.step-time; visible: !root.flying;
-                Image { width: root.fit-w * root.zoom; height: root.fit-h * root.zoom; source: root.photo; image-fit: fill;
+                Image { width: root.photo-w; height: root.photo-h; source: root.photo; image-fit: fill;
+                    opacity: root.hole ? 0 : 1; animate opacity { duration: root.hole && !T.calm ? 450ms : 0ms; easing: ease-in-out; }
                     x: (parent.width - self.width) / 2 + root.pan-x; y: (parent.height - self.height) / 2 + root.pan-y; } }
             pinch := ScaleRotateGestureHandler {
                 property <float> from;
@@ -685,7 +706,7 @@ export component PhotosWindow inherits Window {
                 if root.v-exposure == "" && root.v-camera == "": Mono { text: root.v-size; color: T.faint; font-size: 10px; }
                 if root.v-hdr != "": Rectangle { height: 64px; border-radius: 10px; background: #ffd27a14; border-width: 1px; border-color: #ffd27a40;
                     Mono { x: 14px; y: 12px; text: root.v-hdr; color: #ffd27a; font-size: 11px; }
-                    Text { x: 14px; y: 32px; width: 270px; wrap: word-wrap; text: "Shown toned for this screen. Edits keep the HDR."; font-size: 12px; color: T.dim; } }
+                    Text { x: 14px; y: 32px; width: 270px; wrap: word-wrap; text: (root.light ? "At this screen's full brightness. Edits keep it." : "Shown toned for this screen. Edits keep the HDR."); font-size: 12px; color: T.dim; } }
                 if root.v-no-place != "" && root.v-coords == "": VerticalLayout { spacing: 5px;
                     Text { text: "Where it was taken"; font-size: 13px; color: T.dim; }
                     Text { text: "No location saved"; font-size: 15px; font-weight: 600; color: T.ink; }
