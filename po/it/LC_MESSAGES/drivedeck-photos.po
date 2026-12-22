@@ -487,6 +487,12 @@ msgstr "Ricordi"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "La data di oggi negli anni passati, viaggi e altro, sopra la cronologia. Calcolato su questo PC"
 
+msgid "Share results with your other computers"
+msgstr "Condividi i risultati con gli altri tuoi computer"
+
+msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
+msgstr "Tramite il tuo OneDrive, così non devono cercare di nuovo. Con Persone, anche i volti"
+
 msgid "Stacks"
 msgstr "Pile"
 
@@ -1366,6 +1372,12 @@ msgstr "Nessuna immagine presa: {}"
 
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "Nascosto fino a domani. Nelle Opzioni si può disattivare del tutto"
+
+msgid "This PC's results are taken out of OneDrive again"
+msgstr "I risultati di questo PC sono stati tolti da OneDrive"
+
+msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
+msgstr "Alcuni risultati di questo PC sono ancora in OneDrive, in Apps/DriveDeck Photos"
 
 msgid "Where was this taken?"
 msgstr "Dove è stata scattata?"

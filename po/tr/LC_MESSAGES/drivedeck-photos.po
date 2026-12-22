@@ -487,6 +487,12 @@ msgstr "Anılar"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "Önceki yıllarda bugünün tarihi, geziler ve daha fazlası, zaman çizelgesinin üstünde. Bu bilgisayarda hazırlanır"
 
+msgid "Share results with your other computers"
+msgstr "Sonuçları diğer bilgisayarlarınla paylaş"
+
+msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
+msgstr "OneDrive'ın üzerinden, böylece yeniden aramaları gerekmez. Kişiler açıksa yüzler de"
+
 msgid "Stacks"
 msgstr "Yığınlar"
 
@@ -1366,6 +1372,12 @@ msgstr "Görüntü alınamadı: {}"
 
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "Yarına kadar gizlendi. Seçenekler’den tümüyle kapatabilirsiniz"
+
+msgid "This PC's results are taken out of OneDrive again"
+msgstr "Bu bilgisayarın sonuçları OneDrive'dan kaldırıldı"
+
+msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
+msgstr "Bu bilgisayarın bazı sonuçları hâlâ OneDrive'da, Apps/DriveDeck Photos içinde"
 
 msgid "Where was this taken?"
 msgstr "Bu nerede çekildi?"

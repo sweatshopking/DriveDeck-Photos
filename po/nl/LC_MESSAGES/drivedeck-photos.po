@@ -487,6 +487,12 @@ msgstr "Herinneringen"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "De datum van vandaag in eerdere jaren, reizen en meer, boven de tijdlijn. Uitgezocht op deze pc"
 
+msgid "Share results with your other computers"
+msgstr "Resultaten delen met je andere computers"
+
+msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
+msgstr "Via je OneDrive, zodat ze niet opnieuw hoeven te zoeken. Met Personen ook gezichten"
+
 msgid "Stacks"
 msgstr "Stapels"
 
@@ -1366,6 +1372,12 @@ msgstr "Geen beeld gemaakt: {}"
 
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "Verborgen tot morgen. Bij Opties kun je het helemaal uitzetten"
+
+msgid "This PC's results are taken out of OneDrive again"
+msgstr "De resultaten van deze pc zijn weer uit OneDrive gehaald"
+
+msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
+msgstr "Sommige resultaten van deze pc staan nog in OneDrive, in Apps/DriveDeck Photos"
 
 msgid "Where was this taken?"
 msgstr "Waar is dit gemaakt?"

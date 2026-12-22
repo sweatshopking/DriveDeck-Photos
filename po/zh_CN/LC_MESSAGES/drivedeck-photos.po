@@ -486,6 +486,12 @@ msgstr "回忆"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "往年今日、旅行等，显示在时间线上方。在这台电脑上生成"
 
+msgid "Share results with your other computers"
+msgstr "与你的其他电脑共享结果"
+
+msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
+msgstr "通过你的 OneDrive，它们无需重新查找。开启“人物”时也包括人脸"
+
 msgid "Stacks"
 msgstr "叠放"
 
@@ -1360,6 +1366,12 @@ msgstr "未能截取画面：{}"
 
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "已隐藏到明天。可在“选项”中彻底关闭"
+
+msgid "This PC's results are taken out of OneDrive again"
+msgstr "这台电脑的结果已从 OneDrive 中移除"
+
+msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
+msgstr "这台电脑的部分结果仍在 OneDrive 的 Apps/DriveDeck Photos 中"
 
 msgid "Where was this taken?"
 msgstr "这是在哪里拍的？"

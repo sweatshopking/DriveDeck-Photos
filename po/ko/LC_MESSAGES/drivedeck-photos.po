@@ -486,6 +486,12 @@ msgstr "추억"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "지난 해 오늘의 사진, 여행 등을 타임라인 위에 표시합니다. 이 PC에서 만들어집니다"
 
+msgid "Share results with your other computers"
+msgstr "결과를 다른 컴퓨터와 공유"
+
+msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
+msgstr "OneDrive를 통해 공유하므로 다시 살펴볼 필요가 없습니다. 인물이 켜져 있으면 얼굴도 포함됩니다"
+
 msgid "Stacks"
 msgstr "묶음"
 
@@ -1360,6 +1366,12 @@ msgstr "장면을 저장하지 못했습니다: {}"
 
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "내일까지 숨깁니다. 옵션에서 완전히 끌 수 있습니다"
+
+msgid "This PC's results are taken out of OneDrive again"
+msgstr "이 PC의 결과를 OneDrive에서 다시 지웠습니다"
+
+msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
+msgstr "이 PC의 결과 일부가 아직 OneDrive의 Apps/DriveDeck Photos에 있습니다"
 
 msgid "Where was this taken?"
 msgstr "어디서 찍었나요?"

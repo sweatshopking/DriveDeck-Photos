@@ -64,19 +64,28 @@ pub(super) fn look(s: &State) {
     if !s.content.on {
         return;
     }
-    let places = s
-        .roots
-        .iter()
-        .map(|(a, r)| {
-            let skip = s.skip.get(a).cloned().unwrap_or_default();
-            (a.clone(), r.clone(), skip.into_iter().collect())
-        })
-        .collect();
-    content::start(library_file(), places, |news| {
-        let _ = slint::invoke_from_event_loop(move || {
-            with(|s, ui| told(s, ui, news));
+    share_results(s, |s, _| {
+        // (turned off meanwhile)
+        if !s.content.on {
+            return;
+        }
+        content::start(library_file(), looked_in(s), |news| {
+            let _ = slint::invoke_from_event_loop(move || {
+                with(|s, ui| told(s, ui, news));
+            });
         });
     });
+}
+
+/// More is known of what's in the photos: what's typed now may fit more of them.
+pub(super) fn afresh(s: &mut State, ui: &PhotosWindow) {
+    if !s.content.on {
+        return;
+    }
+    s.content.asked.clear();
+    albums::shelves(s);
+    apply_filter(s);
+    show(s, ui);
 }
 
 fn told(s: &mut State, ui: &PhotosWindow, news: News) {
@@ -95,12 +104,9 @@ fn told(s: &mut State, ui: &PhotosWindow, news: News) {
         News::Problem(e) => e.clone(),
     };
     ui.global::<F>().set_line(line.into());
-    // (what's typed now may fit more photos)
     if news == News::Done {
-        s.content.asked.clear();
-        albums::shelves(s);
-        apply_filter(s);
-        show(s, ui);
+        afresh(s, ui);
+        share_results(s, |_, _| {});
     }
 }
 

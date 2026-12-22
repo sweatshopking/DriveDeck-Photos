@@ -882,6 +882,33 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             memories_changed(s, ui);
         });
     });
+    ui.set_share_results(crate::settings::load().share_results);
+    ui.on_toggle_share_results(|| {
+        with(|s, ui| {
+            let mut st = crate::settings::load();
+            st.share_results = !st.share_results;
+            crate::settings::save(&st);
+            ui.set_share_results(st.share_results);
+            if st.share_results {
+                share_results(s, |s, _| find_people(s));
+                return;
+            }
+            let places = looked_in(s);
+            std::thread::spawn(move || {
+                let well = crate::results::stop(&library_file(), &places);
+                let _ = slint::invoke_from_event_loop(move || {
+                    with(|_, ui| {
+                        ui.set_note(if well {
+                            tr!("This PC's results are taken out of OneDrive again").into()
+                        } else {
+                            tr!("Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos").into()
+                        });
+                        ui.set_note_undo(false);
+                    });
+                });
+            });
+        });
+    });
     ui.on_folder_timeline(|| {
         with(|s, ui| {
             if let (Some(acc), prefix) = s.browse.clone() {
@@ -4628,20 +4655,49 @@ fn person_name(s: &State, id: i64) -> String {
 }
 
 /// Looks for faces in what's new, when People is on. What comes of it is shown as it comes.
+/// The accounts and folders, as those who look at the photos want them.
+fn looked_in(s: &State) -> Vec<people::Place> {
+    let place = |(a, r): (&String, &PathBuf)| {
+        let skip = s.skip.get(a).cloned().unwrap_or_default();
+        (a.clone(), r.clone(), skip.into_iter().collect())
+    };
+    s.roots.iter().map(place).collect()
+}
+
+/// Shares results with your other computers, when that's on, and then goes on: what one of them
+/// knows already isn't looked for here.
+fn share_results(s: &State, then: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
+    let places = looked_in(s);
+    std::thread::spawn(move || {
+        let new = crate::settings::load().share_results
+            && crate::results::share(&library_file(), &places);
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                then(s, ui);
+                if new {
+                    content_page::afresh(s, ui);
+                    // (faces another computer found: who they are is sorted out here)
+                    start_people(s);
+                }
+            });
+        });
+    });
+}
+
 fn find_people(s: &State) {
     // (what's asked for by a test's settings is only ever looked at in its own library)
     if !s.people_on {
         return;
     }
-    let places = s
-        .roots
-        .iter()
-        .map(|(a, r)| {
-            let skip = s.skip.get(a).cloned().unwrap_or_default();
-            (a.clone(), r.clone(), skip.into_iter().collect())
-        })
-        .collect();
-    people::start(library_file(), places, |news| {
+    share_results(s, |s, _| start_people(s));
+}
+
+fn start_people(s: &State) {
+    // (turned off meanwhile)
+    if !s.people_on {
+        return;
+    }
+    people::start(library_file(), looked_in(s), |news| {
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| people_news(s, ui, news));
         });
@@ -4678,7 +4734,11 @@ fn people_news(s: &mut State, ui: &PhotosWindow, news: News) {
             people_again(s, ui);
             return;
         }
-        News::Fetching(_) | News::Done => String::new(),
+        News::Done => {
+            share_results(s, |_, _| {});
+            String::new()
+        }
+        News::Fetching(_) => String::new(),
     };
     p.set_line(line.into());
     p.set_on(s.people_on);

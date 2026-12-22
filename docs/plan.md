@@ -196,7 +196,10 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   town away from home in 3 years or more, big days, this month in earlier years, a year's favourites. Today's date gets two cards first, then a trip (one from this
   time of the year if there is one), the others take turns by the day. Looked at with made-up photos: trip, big day, back in, month; person and favourites
   only by the tests. One switch in Options: "Memories".
-- **NEXT, asked for by josh 2026-12-23: results shared through OneDrive**, so the Surface doesn't scan everything again. Plan (not built):
+- **Results shared through OneDrive** (asked for by josh 2026-12-23). **Part 1 is built** (src/results.rs, src/library/results.rs; switch in Options, off until asked
+  for): faces, what's in the photos and duplicates' sums, as parts (small SQLite files, whole, up to 4000 photos, the small one goes into the next) in `Apps/DriveDeck
+  Photos/Results`. Tested with two made-up computers; not yet between real ones. **Part 2 (your choices, also as the backup) and part 3 (settings that fit any
+  computer: looks, memories, slideshow, left-out folders by account; never paths or what's allowed online) aren't built.** The plan it follows:
   - Each computer writes **only its own file** (`Apps/DriveDeck Photos/<random id>.ddshare` in that account's synced folder, whole and renamed into place) and
     reads the others'. Never the live databases: two computers writing one SQLite file through a sync client loses data or makes conflict copies.
   - Part 1, what scans found (faces, faced, seen, compared): keyed by path in the account + size + modified + the scan's version; taken in only where this computer

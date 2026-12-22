@@ -8,6 +8,7 @@
 pub mod compared;
 pub mod marks;
 pub mod people;
+pub mod results;
 pub mod scan;
 pub mod seen;
 pub mod yours;
@@ -154,6 +155,26 @@ CREATE INDEX items_marked ON items(id) WHERE stars IS NOT NULL OR tags IS NOT NU
 DELETE FROM faces;
 DELETE FROM faced;
 ALTER TABLE faces ADD COLUMN kind INTEGER NOT NULL DEFAULT 0;
+", "
+-- results that other computers know too (library/results.rs): which part of this one's they're in
+-- ('': they came from another), and the parts of others that were read
+CREATE TABLE shared (
+    item INTEGER NOT NULL,
+    kind INTEGER NOT NULL,
+    version INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    part TEXT NOT NULL,
+    photo INTEGER NOT NULL,
+    PRIMARY KEY (item, kind)
+) WITHOUT ROWID;
+CREATE TABLE parts (
+    account TEXT NOT NULL,
+    name TEXT NOT NULL,
+    stamp TEXT NOT NULL,
+    waiting INTEGER NOT NULL,
+    here TEXT NOT NULL,
+    PRIMARY KEY (account, name)
+) WITHOUT ROWID;
 "];
 
 /// What a spot is called, as kept.

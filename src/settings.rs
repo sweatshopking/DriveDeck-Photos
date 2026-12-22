@@ -67,6 +67,8 @@ pub struct Settings {
     pub offline: bool,
     /// No "On this day" above the timeline: never, or not on this day any more ("2026-12-22").
     pub no_memories: bool,
+    /// What's found in the photos goes to your other computers, through OneDrive. Off until asked for.
+    pub share_results: bool,
     pub memories_seen: Option<String>,
     /// How long the slideshow shows each photo.
     pub slide_seconds: Option<u32>,
@@ -179,6 +181,7 @@ fn from_json(text: &str) -> Settings {
             let full = w.get("full").and_then(Value::as_bool).unwrap_or(false);
             Some((side("width")?, side("height")?, full))
         }),
+        share_results: v["share_results"].as_bool().unwrap_or(false),
         no_memories: v
             .get("no_memories")
             .and_then(Value::as_bool)
@@ -255,6 +258,7 @@ pub fn save(s: &Settings) {
     v["content"] = json!(s.content);
     v["people"] = json!(s.people);
     v["no_memories"] = json!(s.no_memories);
+    v["share_results"] = json!(s.share_results);
     v["slide_seconds"] = json!(s.slide_seconds);
     v["copy_png"] = json!(s.copy_png);
     v["copy_size"] = json!(s.copy_size);

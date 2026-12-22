@@ -27,6 +27,7 @@ pub mod places;
 pub mod player;
 pub mod private;
 pub mod report;
+pub mod results;
 pub mod search;
 pub mod settings;
 pub mod share;
