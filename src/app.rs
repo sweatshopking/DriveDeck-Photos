@@ -98,6 +98,7 @@ struct Binned {
 }
 
 mod copies_page;
+mod map_page;
 mod slideshow;
 mod stacked;
 
@@ -117,6 +118,7 @@ struct State {
     live: HashMap<i64, Item>,
     stacks: stacked::Stacks,
     show: slideshow::Show,
+    atlas: map_page::Atlas,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -339,6 +341,9 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     if s.view == 4 {
         look_in_bin(s);
     }
+    if s.view == 5 {
+        map_page::look(s);
+    }
     s.scroll = t.scroll.clamp(0.0, most_scroll(s, ui));
     show(s, ui);
     ui.set_scroll_y(-s.scroll);
@@ -491,6 +496,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             lot: None,
             live: HashMap::new(),
             show: slideshow::Show::default(),
+            atlas: map_page::Atlas::default(),
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
             items: Vec::new(),
@@ -669,6 +675,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     copies_page::connect(&ui);
     stacked::connect(&ui);
     slideshow::connect(&ui);
+    map_page::connect(&ui);
     ui.on_filter_kind(|k| {
         with(|s, ui| {
             if k == 9 {
@@ -726,6 +733,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             }
             if v == 4 {
                 look_in_bin(s);
+            }
+            if v == 5 {
+                map_page::look(s);
             }
             show(s, ui);
             ui.invoke_stacks_to(0);
@@ -830,8 +840,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_clear_filter(|| {
         with(|s, ui| {
             // (out of an album: back to the albums)
-            if s.album.take().is_some_and(|a| a >= 0) {
-                s.view = 1;
+            match s.album.take() {
+                Some(a) if a >= 0 => s.view = 1,
+                Some(ON_THE_MAP) => {
+                    s.view = 5;
+                    map_page::look(s);
+                }
+                _ => {}
             }
             if s.person.take().is_some() {
                 s.view = 3;
@@ -1708,6 +1723,7 @@ fn draw_own_map(s: &State) {
             lat,
             lon,
             km,
+            across: 0.0,
             w: 592,
             h: 240,
         };
@@ -3016,6 +3032,7 @@ fn apply_filter(s: &mut State) {
                 day = s.memories.iter().flat_map(|m| m.items.clone()).collect();
                 Some(&day)
             }
+            ON_THE_MAP => Some(&s.atlas.inside),
             a => s.albums.iter().find(|x| x.id == a).map(|x| &x.items),
         };
         s.items.retain(|i| of.is_some_and(|o| o.contains(&i.id)));
@@ -3210,6 +3227,10 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
     }
     if s.view == 3 {
         return show_people(s, ui);
+    }
+    if s.view == 5 {
+        ui.set_folders(ModelRc::default());
+        return map_page::show(s, ui);
     }
     let of = match s.view {
         0 => &s.groups,
@@ -4317,6 +4338,16 @@ fn album_name(s: &State, id: i64) -> String {
     match id {
         0 => "Favourites".into(),
         ON_THIS_DAY => "On this day".into(),
+        ON_THE_MAP => {
+            let mut towns: HashMap<&str, usize> = HashMap::new();
+            for t in s.atlas.inside.iter().filter_map(|i| s.towns.get(i)) {
+                *towns.entry(t).or_default() += 1;
+            }
+            let most = towns
+                .into_iter()
+                .max_by_key(|&(t, n)| (n, std::cmp::Reverse(t)));
+            most.map_or("On the map".into(), |t| t.0.to_string())
+        }
         _ => s
             .albums
             .iter()
@@ -4947,6 +4978,9 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 if s.view == 4 {
                     look_in_bin(s);
                 }
+                if s.view == 5 {
+                    map_page::look(s);
+                }
                 copies_page::again(s, ui);
                 if (edited.is_some() || placed)
                     && let Some(i) = s.viewing
@@ -5022,6 +5056,8 @@ fn zoom_timeline(s: &mut State, ui: &PhotosWindow, by: f32, y: f32) {
 
 /// The album that's made of today's memories.
 const ON_THIS_DAY: i64 = -2;
+/// Another: the photos of one spot on the Map page.
+const ON_THE_MAP: i64 = -3;
 /// How much room the row of memories takes above the timeline.
 const MEMORIES: f32 = 216.0;
 

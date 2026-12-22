@@ -45,32 +45,65 @@ pub struct View {
     pub lat: f64,
     pub lon: f64,
     pub km: f64,
+    /// More than nothing: that many degrees across, drawn as Mercator does (it can be moved about
+    /// without changing shape). Else true to shape around the middle.
+    pub across: f64,
     pub w: u32,
     pub h: u32,
+}
+
+/// How far up a Mercator map a latitude is, in degrees along.
+pub fn mercator(lat: f64) -> f64 {
+    let half = lat.clamp(-85.0, 85.0).to_radians() / 2.0;
+    (std::f64::consts::FRAC_PI_4 + half).tan().ln().to_degrees()
+}
+
+pub fn unmercator(up: f64) -> f64 {
+    2.0 * up.to_radians().exp().atan().to_degrees() - 90.0
 }
 
 impl View {
     /// Pixels per degree, along and up. (True to shape at the middle, which is what a map this
     /// small needs; near the poles a degree along is kept from vanishing.)
     fn scale(&self) -> (f64, f64) {
+        if self.across > 0.0 {
+            let each = f64::from(self.w) / self.across;
+            return (each, each);
+        }
         let up = f64::from(self.w) / self.km * KM_PER_DEGREE;
         (up * self.lat.to_radians().cos().max(0.05), up)
+    }
+
+    /// The latitudes at the bottom and the top.
+    fn ends(&self) -> (f64, f64) {
+        let up = f64::from(self.h) / 2.0 / self.scale().1;
+        if self.across > 0.0 {
+            let middle = mercator(self.lat);
+            (unmercator(middle - up), unmercator(middle + up))
+        } else {
+            (self.lat - up, self.lat + up)
+        }
     }
 
     /// Half the map, in degrees along and up.
     fn half(&self) -> (f64, f64) {
         let (sx, sy) = self.scale();
         (
-            (f64::from(self.w) / 2.0 / sx).min(180.0),
+            (f64::from(self.w) / 2.0 / sx).min(if self.across > 0.0 { 360.0 } else { 180.0 }),
             f64::from(self.h) / 2.0 / sy,
         )
     }
 
     fn point(&self, lat: f64, lon: f64) -> (f32, f32) {
         let (sx, sy) = self.scale();
+        let (lat, middle) = if self.across > 0.0 {
+            (mercator(lat), mercator(self.lat))
+        } else {
+            (lat, self.lat)
+        };
         (
             (f64::from(self.w) / 2.0 + (lon - self.lon) * sx) as f32,
-            (f64::from(self.h) / 2.0 - (lat - self.lat) * sy) as f32,
+            (f64::from(self.h) / 2.0 - (lat - middle) * sy) as f32,
         )
     }
 }
@@ -133,20 +166,37 @@ pub fn render(v: View) -> Option<RgbaImage> {
         return None;
     }
     let mut paths: [PathBuilder; 7] = std::array::from_fn(|_| PathBuilder::new());
-    let (hx, hy) = v.half();
+    let (hx, _) = v.half();
+    let (bottom, top) = v.ends();
+    // (far out: no roads and the like, which would only be a smear, and no bends too small to see)
+    let far = |layer: u8| {
+        v.across > 0.0
+            && match layer {
+                1 | 4 => v.across > 30.0,
+                3 => v.across > 70.0,
+                5 => v.across > 120.0,
+                _ => false,
+            }
+    };
     let cells = |a: f64, b: f64| (a / CELL).floor() as i32..=(b / CELL).floor() as i32;
-    for row in cells(v.lat - hy, v.lat + hy) {
+    for row in cells(bottom, top) {
         for col in cells(v.lon - hx, v.lon + hx) {
             // (over the date line: the cells of the other side, moved here)
             let real = (col + 36).rem_euclid(72) - 36;
             let moved = f64::from(col - real) * CELL;
             let Ok(r) = i16::try_from(row) else { continue };
             for (layer, points) in cell(r, real as i16).unwrap_or_default() {
-                let Some(p) = paths.get_mut(usize::from(layer)) else {
+                let Some(p) = paths.get_mut(usize::from(layer)).filter(|_| !far(layer)) else {
                     continue;
                 };
+                let mut last = (f32::MAX, f32::MAX);
                 for (i, &(lon, lat)) in points.iter().enumerate() {
                     let (x, y) = v.point(lat, lon + moved);
+                    let near = (x - last.0).abs() < 0.6 && (y - last.1).abs() < 0.6;
+                    if v.across > 0.0 && near && i + 1 < points.len() {
+                        continue;
+                    }
+                    last = (x, y);
                     if i == 0 {
                         p.move_to(x, y)
                     } else {
@@ -233,6 +283,46 @@ pub fn labels(places: &mut Places, v: View) -> Vec<Label> {
     out
 }
 
+/// The biggest towns' names for a big map: as many as there's room for, none touching another.
+/// `sharp`: how many of the map's pixels one of the window's is.
+pub fn names(places: &mut Places, v: View, sharp: f32) -> Vec<Label> {
+    let (hx, _) = v.half();
+    let (bottom, top) = v.ends();
+    let up = (top - v.lat).max(v.lat - bottom);
+    let wide = (hx * KM_PER_DEGREE).min(20_000.0);
+    let mut towns = places.towns_near(v.lat, v.lon, wide.hypot(up * KM_PER_DEGREE));
+    towns.sort_by(|a, b| b.3.cmp(&a.3).then_with(|| a.0.cmp(&b.0)));
+    let (w, h) = (v.w as f32, v.h as f32);
+    let most = (w * h / (sharp * sharp) / 26_000.0) as usize;
+    // (what's taken, by squares: looking through all of them for every town would be slow)
+    let cell = 24.0 * sharp;
+    let mut taken = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for (name, lat, lon, _) in towns {
+        let mut along = lon - v.lon;
+        along -= (along / 360.0).round() * 360.0;
+        let (x, y) = v.point(lat, v.lon + along);
+        let wide = (name.chars().count() as f32 * 7.5 + 40.0) * sharp;
+        if x < 0.0 || y < 0.0 || x + wide > w || y > h {
+            continue;
+        }
+        let row = (y / cell) as i32;
+        let columns = (x / cell) as i32..=((x + wide) / cell) as i32;
+        let spots: Vec<(i32, i32)> = columns
+            .flat_map(|c| (row - 1..=row + 1).map(move |r| (c, r)))
+            .collect();
+        if spots.iter().any(|s| taken.contains(s)) {
+            continue;
+        }
+        taken.extend(spots.into_iter().filter(|s| s.1 == row));
+        out.push(Label { x, y, name });
+        if out.len() >= most {
+            break;
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -242,6 +332,7 @@ mod tests {
             lat,
             lon,
             km,
+            across: 0.0,
             w: 600,
             h: 240,
         }
@@ -278,6 +369,31 @@ mod tests {
     }
 
     #[test]
+    fn the_big_map_puts_things_where_mercator_does() {
+        for lat in [-80.0, -16.9, 0.0, 51.5, 84.0] {
+            assert!((unmercator(mercator(lat)) - lat).abs() < 1e-9);
+        }
+        let v = |lat, lon, across| View {
+            lat,
+            lon,
+            km: across * KM_PER_DEGREE,
+            across,
+            w: 900,
+            h: 500,
+        };
+        // Australia from the middle of the world: 133 E, 25 S
+        let m = render(v(0.0, 0.0, 540.0)).unwrap();
+        let (x, y) = v(0.0, 0.0, 540.0).point(-25.0, 133.0);
+        assert!(is(m.get_pixel(x as u32, y as u32), AREAS[0]));
+        // (and once more, the other way round the world)
+        assert!(is(m.get_pixel((x - 600.0) as u32, y as u32), AREAS[0]));
+        assert!(is(m.get_pixel(450, 250), SEA), "off Africa");
+        let mut p = Places::towns().unwrap();
+        let n = names(&mut p, v(-20.0, 140.0, 60.0), 1.0);
+        assert!(n.iter().any(|l| l.name == "Brisbane"), "{n:?}");
+    }
+
+    #[test]
     fn names_the_towns_around_without_overlap() {
         let mut p = Places::towns().unwrap();
         let l = labels(&mut p, at(-16.75, 145.7, 120.0));
@@ -289,5 +405,35 @@ mod tests {
             }
         }
         assert!(labels(&mut p, at(-40.0, -120.0, 120.0)).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod speed {
+    use super::*;
+
+    /// cargo test --release how_long_maps_take -- --ignored --nocapture
+    #[test]
+    #[ignore = "a measurement"]
+    fn how_long_maps_take() {
+        for across in [360.0, 90.0, 20.0, 2.0] {
+            let v = View {
+                lat: 30.0,
+                lon: 10.0,
+                km: across * 100.0,
+                across: across * 1.5,
+                w: 2400,
+                h: 1300,
+            };
+            let t = std::time::Instant::now();
+            render(v).unwrap();
+            let drawn = t.elapsed();
+            let t = std::time::Instant::now();
+            let n = names(&mut Places::towns().unwrap(), v, 1.0).len();
+            println!(
+                "{across} across: map {drawn:?}, {n} names {:?}",
+                t.elapsed()
+            );
+        }
     }
 }

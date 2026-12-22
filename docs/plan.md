@@ -133,3 +133,6 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   Options switches them off.
 - Item 8, first half done: the slideshow (src/app/slideshow.rs, ui/slideshow.slint; F5 or right-click): whole screen, photos fade over and grow a
   little, videos play through, 3/5/10 s. Second half: all photos on one map (a "Map" page).
+- Item 8 done: the Map page (src/app/map_page.rs, ui/map.slint, `View.across` in src/world.rs): our own map, nothing asked online; pictures with
+  counts, drag, wheel, double click, everything in sight; a picture opens the photos of that spot, Escape goes back. 100,000 photos: 7 ms a step.
+  Not done: OpenStreetMap's streets there (closest is about 10 km across).

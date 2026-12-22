@@ -10,7 +10,8 @@ import { PlayerBar, V } from "player.slint";
 import { P, FaceTile, PeopleStart } from "people.slint";
 import { C, Twin, Lot, CopiesPage } from "copies.slint";
 import { S, Slideshow } from "slideshow.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S }
+import { M, MapPage, Pinned } from "map.slint";
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -280,8 +281,8 @@ export component PhotosWindow inherits Window {
     property <int> turn: 0; property <int> turn-to: 0; property <float> turn-way: 1;
     in property <image> soft-old; in property <image> soft-new;
     callback soften(bool);                  // draws one of them: the page as it is now, as the new one or the old
-    pure function place-of(v: int) -> int { return v == 3 ? 2 : v == 2 ? 3 : v; }      // the headings from left to right
-    property <int> heading: root.view == 0 && root.in-album >= 0 ? 1 : root.view == 0 && P.inside ? 3 : root.view;
+    pure function place-of(v: int) -> int { return v == 3 ? 2 : v == 5 ? 3 : v == 2 ? 4 : v == 4 ? 5 : v; }      // the headings from left to right
+    property <int> heading: root.view == 0 && root.in-album >= 0 ? 1 : root.view == 0 && root.in-album == -3 ? 5 : root.view == 0 && P.inside ? 3 : root.view;
     property <int> heading-now: root.turn == 1 ? root.turn-to : root.heading;
     public function turn-page(v: int) {
         if T.calm || (v == root.heading && root.turn == 0) { root.tab-clicked(v); return; }
@@ -406,13 +407,14 @@ export component PhotosWindow inherits Window {
     }
 
     // ---------------- folders: the service's own folders, as they are ----------------
+    if root.view == 5: MapPage { opacity: root.page-shows; x: root.page-x; y: root.grid-top; width: root.width; height: root.height - root.grid-top; }
     // (from one heading to the next: the page slides off into a blur, the next one out of it. The blurred
     // pages are pictures made in Rust. 0 still, 1 going, 2 the pages change over, 3 coming)
     Timer { interval: 110ms; running: root.turn == 1; triggered => { root.tab-clicked(root.turn-to); root.soften(true); root.turn = 2; } }
     Timer { interval: 12ms; running: root.turn == 2; triggered => { root.turn = 3; } }
     Timer { interval: 300ms; running: root.turn == 3; triggered => { root.turn = 0; } }
     stack-flick := Flickable {
-        visible: root.stacks; opacity: root.page-shows;
+        visible: root.stacks && root.view != 5; opacity: root.page-shows;
         x: root.grid-x + root.page-x; y: root.grid-top + 20px; width: root.width - root.grid-x; height: root.height - root.grid-top - 20px;
         out property <length> each-w: root.view == 3 ? 176px : 296px; out property <length> each-h: root.view == 3 ? 212px : 280px;
         out property <int> cols: max(1, floor((self.width - 20px) / self.each-w));
@@ -465,7 +467,7 @@ export component PhotosWindow inherits Window {
     if root.ground != 0: Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
     // (the top bar in a smaller window: smaller words first, then no year, then no Years and Months)
     // (the buttons on the right; a narrow window has F11 only)
-    month-t := Text { x: 40px; y: root.tight ? 35px : 28px; text: root.view == 2 ? "Folders" : root.view == 1 ? "Albums" : root.view == 3 ? "People" : root.view == 4 ? "Recycle bin" : root.month; font-size: root.tight ? 29px : 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
+    month-t := Text { x: 40px; y: root.tight ? 35px : 28px; text: root.view == 2 ? "Folders" : root.view == 1 ? "Albums" : root.view == 3 ? "People" : root.view == 4 ? "Recycle bin" : root.view == 5 ? "Map" : root.month; font-size: root.tight ? 29px : 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
     if root.view == 0 && !root.tighter: Text { x: month-t.x + month-t.width + (root.tight ? 12px : 18px); y: root.tight ? 35px : 28px; text: root.year; font-size: root.tight ? 29px : 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
     if root.view == 0: HorizontalLayout { x: 42px; y: 78px; height: 20px; spacing: 14px; alignment: start;
         Mono { text: root.subtitle; vertical-alignment: center; }
@@ -526,12 +528,13 @@ export component PhotosWindow inherits Window {
         t-moments := TextTab { label: "Moments"; current: root.heading-now == 0; clicked => { root.turn-page(0); } }
         t-albums := TextTab { label: "Albums"; current: root.heading-now == 1; clicked => { root.turn-page(1); } }
         t-people := TextTab { label: "People"; current: root.heading-now == 3; clicked => { root.turn-page(3); } }
+        t-map := TextTab { label: "Map"; current: root.heading-now == 5; clicked => { root.turn-page(5); } }
         t-folders := TextTab { label: "Folders"; current: root.heading-now == 2; clicked => { root.turn-page(2); } }
         t-bin := TextTab { label: root.tight ? "Bin" : "Recycle bin"; current: root.heading-now == 4; clicked => { root.turn-page(4); } } }
     // (one line for them all: it glides to the heading that's pressed)
     Rectangle { x: tabs.x; y: tabs.y + 27px; width: tabs.width; height: 2px;
         Rectangle { width: 18px; height: 2px; background: T.accent;
-            x: root.heading-now == 0 ? t-moments.x : root.heading-now == 1 ? t-albums.x : root.heading-now == 3 ? t-people.x : root.heading-now == 2 ? t-folders.x : t-bin.x;
+            x: root.heading-now == 0 ? t-moments.x : root.heading-now == 1 ? t-albums.x : root.heading-now == 3 ? t-people.x : root.heading-now == 5 ? t-map.x : root.heading-now == 2 ? t-folders.x : t-bin.x;
             animate x { duration: T.calm ? 0ms : 260ms; easing: ease-in-out; } } }
     // the background switch: glass, glow or dark
     Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
