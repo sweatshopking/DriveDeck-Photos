@@ -7,6 +7,8 @@
 
 use std::path::PathBuf;
 
+use sha2::{Digest, Sha256};
+
 use crate::library::{Library, scan};
 use crate::storage::files::{self, Trashed};
 
@@ -27,8 +29,8 @@ pub enum Change {
     /// An edited copy was made.
     Made(Target),
     /// A photo's content was changed: the file with what it was, and the file with the original of
-    /// that, if it wasn't the original itself.
-    Edited(Target, PathBuf, Option<String>),
+    /// that, if it wasn't the original itself. And what was written, to know it again.
+    Edited(Target, PathBuf, Option<String>, [u8; 32]),
     /// Photos became favourites, or no longer are.
     Hearts(Vec<i64>, bool),
     /// Photos were put in an album, or taken out of it.
@@ -152,6 +154,18 @@ pub fn save_copy(lib: &Library, mut target: Target, bytes: &[u8], ext: &str) -> 
     }
 }
 
+/// A photo changed since by something else (another app, another PC) is never written over: that
+/// newer version would be lost.
+fn same(t: &Target, wrote: &[u8; 32]) -> std::io::Result<()> {
+    let now: [u8; 32] = Sha256::digest(std::fs::read(t.root.join(&t.path))?).into();
+    if now == *wrote {
+        return Ok(());
+    }
+    Err(std::io::Error::other(
+        "The photo was changed again since then, so it was left as it is.",
+    ))
+}
+
 /// Puts a kept file's content in a photo's place, and reads it into the library. Its number there.
 fn put_content(lib: &Library, t: &Target, from: &std::path::Path) -> std::io::Result<i64> {
     let file = t.root.join(&t.path);
@@ -180,7 +194,10 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
     let done = (|| {
         std::fs::create_dir_all(kept)?;
         let now = std::fs::read(&file)?;
+        // (the end of a long name: with the numbers before it, it has to fit still)
         let name = target.path.rsplit('/').next().unwrap_or("photo");
+        let long = name.chars().count().saturating_sub(60);
+        let name: String = name.chars().skip(long).collect();
         let mut n = 1;
         let was = loop {
             let was = kept.join(format!("{id}-{n}-{name}"));
@@ -207,7 +224,10 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
         Ok(was)
     })();
     match done {
-        Ok(was) => (Change::Edited(target, was, original), None),
+        Ok(was) => (
+            Change::Edited(target, was, original, Sha256::digest(bytes).into()),
+            None,
+        ),
         Err(e) => {
             if first_time {
                 let _ = lib.set_original(id, None);
@@ -371,16 +391,18 @@ pub fn undo(
                 Change::Made(t)
             }
         },
-        Change::Edited(t, was, original) => match put_content(lib, &t, &was) {
-            Ok(id) => {
-                let _ = lib.set_original(id, original.as_deref());
-                Change::Moved(Vec::new())
+        Change::Edited(t, was, original, wrote) => {
+            match same(&t, &wrote).and_then(|()| put_content(lib, &t, &was)) {
+                Ok(id) => {
+                    let _ = lib.set_original(id, original.as_deref());
+                    Change::Moved(Vec::new())
+                }
+                Err(e) => {
+                    first(&mut problem, e);
+                    Change::Edited(t, was, original, wrote)
+                }
             }
-            Err(e) => {
-                first(&mut problem, e);
-                Change::Edited(t, was, original)
-            }
-        },
+        }
     };
     let back = total - left.len();
     (back, problem.map(|p| (left, p)))
@@ -540,6 +562,12 @@ mod tests {
             Some(id),
             "the same photo"
         );
+        // changed elsewhere since: never written over
+        fs::write(&f, "newer").unwrap();
+        let (left, why) = undo(&lib, two, &trash).1.unwrap();
+        assert!(has("newer") && left.len() == 1 && why.contains("changed again"));
+        fs::write(&f, "third").unwrap();
+        let two = left;
         let (back, _) = to_original(&lib, t(), &kept);
         assert!(has("first") && lib.original(id).unwrap().is_none());
         undo(&lib, back, &trash);

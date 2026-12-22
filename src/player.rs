@@ -302,6 +302,7 @@ fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64
                     Event::Failed => {
                         g.set_problem("This video can't be played. It may be damaged.".into());
                         g.set_playing(false);
+                        awake(false);
                     }
                 }
             });

@@ -82,7 +82,18 @@ fn file() -> PathBuf {
 /// May Photos go online? Asked right before each thing that would, wherever it is, so nothing can
 /// slip past: the setting is read as it is now.
 pub fn online() -> bool {
-    !load().offline
+    may_go_online(std::fs::read_to_string(file()))
+}
+
+/// (Settings that are there but can't be read may say not to: then it's no.)
+fn may_go_online(text: std::io::Result<String>) -> bool {
+    match text {
+        Ok(t) if t.trim().is_empty() => true,
+        Ok(t) => {
+            serde_json::from_str::<Value>(&t).is_ok_and(|v| v.is_object()) && !from_json(&t).offline
+        }
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound,
+    }
 }
 
 pub fn load() -> Settings {
@@ -215,6 +226,18 @@ pub fn save(s: &Settings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn offline_is_never_forgotten_because_the_file_cannot_be_read() {
+        use std::io::{Error, ErrorKind};
+        let ok = |t: &str| may_go_online(Ok(t.into()));
+        assert!(ok("") && ok("{}") && ok(r#"{"offline": false}"#));
+        assert!(!ok(r#"{"offline": true}"#) && !ok(r#"{"offline": true "maps": 1}"#));
+        assert!(may_go_online(Err(Error::from(ErrorKind::NotFound))));
+        assert!(!may_go_online(Err(Error::from(
+            ErrorKind::PermissionDenied
+        ))));
+    }
 
     #[test]
     fn broken_settings_are_kept() {

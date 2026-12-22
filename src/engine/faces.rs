@@ -61,7 +61,7 @@ pub fn ready(dir: &Path) -> bool {
 }
 
 /// Fetches what isn't there, and checks that it's exactly what it should be. `far`: 0 to 1.
-pub fn fetch(dir: &Path, far: &mut dyn FnMut(f32)) -> Result<(), String> {
+pub fn fetch(dir: &Path, far: &mut dyn FnMut(f32) -> bool) -> Result<(), String> {
     let no = |e: std::io::Error| format!("The files couldn't be saved: {e}");
     std::fs::create_dir_all(dir).map_err(no)?;
     let all: u64 = MODELS.iter().map(|m| m.size).sum();
@@ -89,7 +89,9 @@ pub fn fetch(dir: &Path, far: &mut dyn FnMut(f32)) -> Result<(), String> {
                 break;
             }
             got.extend_from_slice(&part[..n]);
-            far((before + got.len() as u64) as f32 / all as f32);
+            if !far((before + got.len() as u64) as f32 / all as f32) {
+                return Ok(());
+            }
         }
         let sum = Sha256::digest(&got)
             .iter()
@@ -359,7 +361,11 @@ mod tests {
     fn the_models_can_be_fetched() {
         let d = tempfile::tempdir().unwrap();
         let mut last = 0.0;
-        fetch(d.path(), &mut |far| last = far).unwrap();
+        fetch(d.path(), &mut |far| {
+            last = far;
+            true
+        })
+        .unwrap();
         assert!(ready(d.path()) && last > 0.99);
         Finder::open(d.path()).unwrap();
     }

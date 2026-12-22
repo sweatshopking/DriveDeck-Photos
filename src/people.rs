@@ -51,18 +51,25 @@ pub fn start(library: PathBuf, places: Vec<Place>, tell: impl Fn(News) + Send + 
     if BUSY.swap(true, Ordering::SeqCst) {
         return;
     }
-    let run = RUN.load(Ordering::SeqCst);
     std::thread::spawn(move || {
-        // (another start may come just as this one ends: it's seen, or it starts its own)
-        while AGAIN.swap(false, Ordering::SeqCst) && on(run) {
-            if let Err(e) = look(&library, run, &tell) {
-                tell(News::Problem(e));
-                break;
+        loop {
+            let run = RUN.load(Ordering::SeqCst);
+            while AGAIN.swap(false, Ordering::SeqCst) && on(run) {
+                if let Err(e) = look(&library, run, &tell) {
+                    tell(News::Problem(e));
+                    break;
+                }
             }
-        }
-        BUSY.store(false, Ordering::SeqCst);
-        if on(run) {
-            tell(News::Done);
+            BUSY.store(false, Ordering::SeqCst);
+            // (another start may have come just as this one ended: it saw this one still busy, so
+            // it's done here, unless one after it has begun its own)
+            if AGAIN.load(Ordering::SeqCst) && !BUSY.swap(true, Ordering::SeqCst) {
+                continue;
+            }
+            if on(run) {
+                tell(News::Done);
+            }
+            break;
         }
     });
 }
@@ -89,7 +96,11 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
                 said = far;
                 tell(News::Fetching(far));
             }
+            on(run)
         })?;
+        if !on(run) {
+            return Ok(());
+        }
     }
     let no = |e: rusqlite::Error| e.to_string();
     let lib = Library::open(library).map_err(no)?;
@@ -126,6 +137,9 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
         .clamp(1, 4);
     let (send, found) = mpsc::sync_channel::<(usize, Option<Vec<faces::Face>>)>(16);
     std::thread::scope(|s| {
+        // (its own here: when this ends early, on an error, the threads see that nobody listens
+        // any more. Else they'd wait for ever, and so would `stop`)
+        let found = found;
         for _ in 0..threads {
             let (send, next, todo, finder) = (send.clone(), &next, &todo, &finder);
             s.spawn(move || {
@@ -203,7 +217,8 @@ fn look_at(finder: &faces::Finder, file: &Path) -> Option<Vec<faces::Face>> {
     // (its own room: what's on screen never waits for this)
     static ROOM: thumbs::Room = thumbs::Room::new(50_000_000);
     let _place = ROOM.for_photo(file);
-    let img = thumbs::decode(file);
+    // (a damaged photo that trips the decoder counts as one that can't be read)
+    let img = std::panic::catch_unwind(|| thumbs::decode(file)).unwrap_or_default();
     if img.is_none() && !file.exists() {
         return None;
     }
@@ -227,23 +242,26 @@ fn stand_back() {
 }
 
 fn on_battery() -> bool {
+    battery_in(Path::new("/sys/class/power_supply"))
+}
+
+fn battery_in(supplies: &Path) -> bool {
     let read = |p: &Path, n: &str| std::fs::read_to_string(p.join(n)).unwrap_or_default();
-    let mut plugged = None;
-    for e in std::fs::read_dir("/sys/class/power_supply")
-        .into_iter()
-        .flatten()
-        .flatten()
-    {
+    let (mut plugged, mut battery) = (false, false);
+    for e in std::fs::read_dir(supplies).into_iter().flatten().flatten() {
         let p = e.path();
         // (a mouse's or a controller's battery isn't the PC's)
         if read(&p, "scope").trim() == "Device" {
             continue;
         }
-        if matches!(read(&p, "type").trim(), "Mains" | "USB") {
-            plugged = Some(plugged.unwrap_or(false) || read(&p, "online").trim() == "1");
+        match read(&p, "type").trim() {
+            "Mains" | "USB" => plugged |= read(&p, "online").trim() == "1",
+            "Battery" => battery = true,
+            _ => {}
         }
     }
-    plugged == Some(false)
+    // (a desktop PC has no battery, but its USB-C ports are listed: with nothing charging it)
+    battery && !plugged
 }
 
 /// The same, asked for at most every few seconds.
@@ -332,6 +350,26 @@ pub fn forget(library: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_pc_with_a_battery_runs_on_it() {
+        let d = tempfile::tempdir().unwrap();
+        let put = |name: &str, files: &[(&str, &str)]| {
+            let p = d.path().join(name);
+            std::fs::create_dir_all(&p).unwrap();
+            for (f, text) in files {
+                std::fs::write(p.join(f), format!("{text}\n")).unwrap();
+            }
+        };
+        assert!(!battery_in(d.path()), "nothing listed");
+        put("ucsi", &[("type", "USB"), ("online", "0")]);
+        put("mouse", &[("type", "Battery"), ("scope", "Device")]);
+        assert!(!battery_in(d.path()), "a desktop with a USB-C port");
+        put("BAT0", &[("type", "Battery")]);
+        assert!(battery_in(d.path()), "a laptop, unplugged");
+        put("ucsi", &[("type", "USB"), ("online", "1")]);
+        assert!(!battery_in(d.path()), "charging over USB-C");
+    }
 
     #[test]
     fn a_face_is_cut_out_inside_its_photo() {
