@@ -15,6 +15,15 @@ pub fn accounts() -> Vec<Source> {
     accounts_in(&app_dir().join("settings.json"))
 }
 
+/// "personal", "business" or "sharepoint", as DriveDeck knows an account; "" if it doesn't yet.
+pub fn kind(id: &str) -> String {
+    std::fs::read_to_string(app_dir().join("settings.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| Some(v["accounts"].get(id)?["kind"].as_str()?.to_string()))
+        .unwrap_or_default()
+}
+
 fn accounts_in(settings: &Path) -> Vec<Source> {
     let Ok(text) = std::fs::read_to_string(settings) else {
         return Vec::new();

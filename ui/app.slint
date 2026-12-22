@@ -24,6 +24,8 @@ export component PhotosWindow inherits Window {
     in property <string> ask-title; in property <string> ask-text; in property <string> ask-error;
     in-out property <string> ask-name;
     in property <[string]> ask-folders;
+    in property <string> ask-links;
+    callback ask-share(int); callback ask-share-folder(int); callback do-share(); callback copy-links();
     in property <string> ask-new;           // the folder that would be made ("" = none)
     // which photo: -1 = the picked ones (or the one being viewed)
     callback ask-delete(int); callback ask-rename(int); callback ask-move(int);
@@ -767,10 +769,11 @@ export component PhotosWindow inherits Window {
         // (nothing under it takes clicks or the wheel; a click beside it closes it)
         TouchArea { clicked => { root.end-ask(); } scroll-event(e) => { return accept; } }
         ask-keys := FocusScope { width: 0px; height: 0px;
-            init => { if root.ask == 1 || root.ask == 7 { self.focus(); } }
+            init => { if root.ask == 1 || root.ask == 7 || root.ask >= 9 { self.focus(); } }
             key-pressed(e) => {
                 if e.text == Key.Escape { root.end-ask(); return accept; }
                 if e.text == Key.Return && root.ask == 1 { root.do-delete(); return accept; }
+                if e.text == Key.Return && root.ask == 10 { root.copy-links(); return accept; }
                 return accept;
             } }
         Rectangle { width: min(520px, parent.width - 40px); height: ask-l.preferred-height; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
@@ -779,7 +782,7 @@ export component PhotosWindow inherits Window {
             ask-l := VerticalLayout { padding: 26px; spacing: 14px;
                 Text { text: root.ask-title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
                 if root.ask-text != "": Text { text: root.ask-text; font-size: 14px; color: T.dim; wrap: word-wrap; }
-                if root.ask >= 2 && root.ask != 7: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
+                if root.ask >= 2 && root.ask != 7 && root.ask < 9: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
                     FocusScope { x: 14px; width: parent.width - 28px;
                         key-pressed(e) => { if e.text == Key.Escape { root.end-ask(); return accept; } return reject; }
                         ask-in := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
@@ -799,10 +802,14 @@ export component PhotosWindow inherits Window {
                             accessible-role: button; accessible-label: f == "" ? "The top folder" : f; accessible-action-default => { root.choose(f); }
                             Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: f == "" ? "The top folder" : f; font-size: 14px; color: T.ink; overflow: elide; }
                             f-ta := TouchArea { mouse-cursor: pointer; clicked => { root.choose(f); } } } } }
+                if root.ask == 10: Rectangle { height: min(150px, links-t.preferred-height + 22px); border-radius: 10px; background: #0b0c0e; border-width: 1px; border-color: #ffffff29; clip: true;
+                    links-t := TextInput { x: 14px; y: 11px; width: parent.width - 28px; read-only: true; single-line: false; wrap: word-wrap; text: root.ask-links; font-size: 13px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink; accessible-label: "The link"; } }
                 if root.ask-error != "": Text { text: root.ask-error; font-size: 13px; color: T.danger; wrap: word-wrap; }
                 HorizontalLayout { alignment: end; spacing: 10px;
-                    PushButton { text: "Cancel"; clicked => { root.end-ask(); } }
+                    PushButton { text: root.ask == 10 ? "Close" : "Cancel"; clicked => { root.end-ask(); } }
                     if root.ask == 1: PushButton { text: root.busy ? "Deleting…" : "Delete"; danger: true; enabled: !root.busy; clicked => { root.do-delete(); } }
+                    if root.ask == 9: PushButton { text: root.busy ? "Making it…" : "Make the link"; main: true; enabled: !root.busy; clicked => { root.do-share(); } }
+                    if root.ask == 10: PushButton { text: "Copy"; main: true; clicked => { root.copy-links(); } }
                     if root.ask == 8: PushButton { text: "Open GitHub"; main: true; clicked => { root.do-report(root.ask-name); } }
                     if root.ask == 7: PushButton { text: "Turn off"; danger: true; clicked => { root.people-off(); } }
                     if root.ask == 6: PushButton { text: "Done"; main: true; clicked => { root.do-person(root.ask-name); } }
@@ -833,6 +840,7 @@ export component PhotosWindow inherits Window {
             { line: true },
             { id: 3, icon: @image-url("icons/copy.svg"), text: "Copy", keys: "Ctrl C", away: root.menu-many },
             { id: 4, icon: @image-url("icons/file.svg"), text: root.menu-many ? "Copy files" : "Copy file" },
+            { id: 16, icon: @image-url("icons/link.svg"), text: root.menu-many ? "Share links…" : "Share a link…" },
             { line: true },
             { id: 12, icon: @image-url("icons/heart.svg"), text: "Favourite", keys: "F" },
             { id: 13, icon: @image-url("icons/album-add.svg"), text: "Add to an album…", keys: "A" },
@@ -860,6 +868,7 @@ export component PhotosWindow inherits Window {
             { id: 11, icon: @image-url("icons/restore.svg"), text: "Back to the original", away: !root.v-edited },
             { id: 3, icon: @image-url("icons/copy.svg"), text: "Copy", keys: "Ctrl C" },
             { id: 4, icon: @image-url("icons/file.svg"), text: "Copy file" },
+            { id: 16, icon: @image-url("icons/link.svg"), text: "Share a link…" },
             { line: true },
             { id: 12, icon: @image-url("icons/heart.svg"), text: "Favourite", keys: "F" },
             { id: 13, icon: @image-url("icons/album-add.svg"), text: "Add to an album…", keys: "A" },
@@ -884,6 +893,7 @@ export component PhotosWindow inherits Window {
         else if what == 7 { root.ask-rename(id); }
         else if what == 8 { root.ask-move(id); }
         else if what == 9 { root.ask-delete(id); }
+        else if what == 16 { root.ask-share(id); }
         else if what == 12 { root.heart(id); }
         else if what == 13 { root.ask-album(id); }
         else if what == 14 { root.out-of-album(id); }
@@ -923,13 +933,14 @@ export component PhotosWindow inherits Window {
             { id: 1, icon: @image-url("icons/folder.svg"), text: "Open" },
             { id: 2, icon: @image-url("icons/timeline.svg"), text: "View as a timeline", away: root.menu-folder-here },
             { id: 3, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
+            { id: 5, icon: @image-url("icons/link.svg"), text: "Share a link…", away: root.menu-folder-here },
             { line: true, away: root.menu-folder-here && root.at-top },
             { id: 4, icon: @image-url("icons/hide.svg"), text: root.menu-folder-here ? "Leave out this folder" : "Leave out of Photos", away: root.menu-folder-here && root.at-top },
         ];
         closed => { root.end-menu(); }
         picked(i) => { root.end-menu();
             if i == 1 { root.folder-clicked(root.menu-folder); } else if i == 2 { root.folder-as-timeline(root.menu-folder); }
-            else if i == 3 { root.folder-in-files(root.menu-folder); } else { root.folder-leave-out(root.menu-folder); } }
+            else if i == 3 { root.folder-in-files(root.menu-folder); } else if i == 5 { root.ask-share-folder(root.menu-folder); } else { root.folder-leave-out(root.menu-folder); } }
     }
     in property <[MenuRow]> filter-rows;
     if root.menu == 2: GlassMenu {

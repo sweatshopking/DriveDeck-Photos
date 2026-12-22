@@ -1,0 +1,207 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Sharing links: view-only, made by OneDrive for one photo, video or folder, and only once the
+//! person has read who can open it and pressed the button.
+
+use std::path::{Path, PathBuf};
+
+use drivedeck_core::graph::{self, LinkScope};
+
+use crate::storage::sources::Source;
+
+/// As many links as are made at once.
+pub const MOST: usize = 20;
+
+/// Something in an account.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Spot {
+    pub account: String,
+    /// "personal", "business", "sharepoint", or "" while it isn't known.
+    pub kind: String,
+    pub drive: Option<String>,
+    /// Its path in the account.
+    pub rel: String,
+}
+
+/// Where these are on OneDrive. An error, in plain words, if one of them isn't there.
+pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String> {
+    use drivedeck_core::core::ClientConfig;
+    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    files
+        .iter()
+        .map(|f| {
+            let f = real(f);
+            // (an account inside another's folder: the inner one's)
+            let (a, rel) = accounts
+                .iter()
+                .filter_map(|a| {
+                    let root = real(&a.root);
+                    Some((
+                        a,
+                        root.components().count(),
+                        f.strip_prefix(&root).ok()?.to_path_buf(),
+                    ))
+                })
+                .max_by_key(|(_, deep, _)| *deep)
+                .map(|(a, _, rel)| (a, rel))
+                .ok_or("Only what's in one of your OneDrive accounts can be shared with a link.")?;
+            let rel = rel
+                .to_str()
+                .ok_or("OneDrive can't use that file's name.")?
+                .to_string();
+            if rel.is_empty() {
+                // (that link would show everything there is)
+                return Err("That's the whole account. Share a folder inside it instead.".into());
+            }
+            Ok(Spot {
+                kind: crate::storage::onedrive::kind(&a.id),
+                drive: ClientConfig::load(Path::new(&a.id))
+                    .get("drive_id")
+                    .filter(|d| !d.is_empty())
+                    .map(|d| d.to_string()),
+                account: a.id.clone(),
+                rel,
+            })
+        })
+        .collect()
+}
+
+/// What's said before a link is made.
+pub fn before(spots: &[Spot], what: &str, folder: bool, places: usize) -> String {
+    let all = |k: &[&str]| spots.iter().all(|s| k.contains(&s.kind.as_str()));
+    let who = if all(&["personal"]) {
+        "Anyone who has the link can see"
+    } else if all(&["business", "sharepoint"]) {
+        "People in your organization who have the link can see"
+    } else {
+        // (OneDrive is asked first; it's said again, for certain, once the link is made)
+        "Anyone who has the link, or only people in your organization for a work or school account, can see"
+    };
+    let mut t = format!("{who} {what}. They can't change it.");
+    if folder {
+        t = format!(
+            "{who} everything in {what}, also what's added to it later. They can't change it."
+        );
+    }
+    if folder {
+        t.push_str("\n\nPhotos can hold where they were taken. That goes along.");
+    } else if places == 1 && spots.len() == 1 {
+        t.push_str("\n\nIt holds the place where it was taken. That goes along.");
+    } else if places > 0 {
+        t.push_str(&format!(
+            "\n\n{places} of them {} the place where {} taken. That goes along.",
+            if places == 1 { "holds" } else { "hold" },
+            if places == 1 { "it was" } else { "they were" },
+        ));
+    }
+    t
+}
+
+/// Makes the links, in order. Off the window's thread. When one can't be made, those before it are
+/// given back too: they work, so the person has to know.
+pub fn make(spots: &[Spot]) -> (Vec<(String, LinkScope)>, Option<String>) {
+    // (the test pictures' build never asks OneDrive for anything)
+    if cfg!(feature = "shots") {
+        let made = |i| {
+            (
+                format!("https://example.com/made-up/{i}/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"),
+                LinkScope::Anyone,
+            )
+        };
+        return ((0..spots.len()).map(made).collect(), None);
+    }
+    let mut made = Vec::new();
+    let mut key: Option<(&str, graph::Token)> = None;
+    for s in spots {
+        if key.as_ref().is_none_or(|(a, _)| *a != s.account) {
+            match graph::token(Path::new(&s.account)) {
+                Ok(t) => key = Some((&s.account, t)),
+                Err(e) => return (made, Some(e)),
+            }
+        }
+        let Some((_, t)) = &key else { break };
+        match graph::create_link(t, s.drive.as_deref(), &s.rel, &s.kind, false) {
+            Ok(l) => made.push(l),
+            Err(e) => {
+                let name = s.rel.rsplit('/').next().unwrap_or(&s.rel);
+                return (made, Some(format!("No link for “{name}”: {e}")));
+            }
+        }
+    }
+    (made, None)
+}
+
+/// What's said once they're made.
+pub fn after(made: &[(String, LinkScope)]) -> String {
+    let who = if made.iter().all(|m| m.1 == LinkScope::Anyone) {
+        "Anyone with"
+    } else if made.iter().all(|m| m.1 == LinkScope::Organization) {
+        "People in your organization with"
+    } else {
+        "Anyone, or people in your organization for the work or school ones, with"
+    };
+    format!(
+        "{who} {} can look, not change anything. You can stop sharing on the OneDrive website: right-click it there and choose Manage access.",
+        if made.len() == 1 { "it" } else { "them" }
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn account(id: &str, root: &Path) -> Source {
+        Source {
+            id: id.into(),
+            name: id.into(),
+            root: root.into(),
+            skip: Vec::new(),
+            hidden: false,
+        }
+    }
+
+    #[test]
+    fn a_file_is_found_in_the_innermost_account_and_never_a_whole_one() {
+        let d = tempfile::tempdir().unwrap();
+        let inner = d.path().join("Shared/Team");
+        std::fs::create_dir_all(inner.join("Trip")).unwrap();
+        std::fs::write(inner.join("Trip/a b.jpg"), "x").unwrap();
+        std::fs::write(d.path().join("top.jpg"), "x").unwrap();
+        let all = [account("/none/a", d.path()), account("/none/b", &inner)];
+        let one = |p: &Path| spots(&[p.to_path_buf()], &all).map(|mut s| s.remove(0));
+        let s = one(&inner.join("Trip/a b.jpg")).unwrap();
+        assert_eq!(
+            (s.account.as_str(), s.rel.as_str()),
+            ("/none/b", "Trip/a b.jpg")
+        );
+        assert_eq!(one(&d.path().join("top.jpg")).unwrap().account, "/none/a");
+        assert!(one(&inner).unwrap_err().contains("whole account"));
+        assert!(one(Path::new("/usr")).unwrap_err().contains("OneDrive"));
+    }
+
+    #[test]
+    fn it_says_who_can_look_and_that_the_place_goes_along() {
+        let s = |k: &str| Spot {
+            account: "/a".into(),
+            kind: k.into(),
+            drive: None,
+            rel: "x.jpg".into(),
+        };
+        let t = before(&[s("personal")], "this photo", false, 1);
+        assert!(
+            t.starts_with("Anyone who has the link can see this photo.") && t.contains("place")
+        );
+        assert!(!before(&[s("personal")], "this photo", false, 0).contains("place"));
+        assert!(before(&[s("business")], "this photo", false, 0).starts_with("People in your org"));
+        // (not known, or some of each: never said to be safer than it may be)
+        assert!(before(&[s("")], "this photo", false, 0).starts_with("Anyone"));
+        assert!(
+            before(&[s("business"), s("personal")], "2 photos", false, 0).starts_with("Anyone")
+        );
+        assert!(before(&[s("personal")], "“Trip”", true, 0).contains("added to it later"));
+        let l = |k| ("https://x".to_string(), k);
+        assert!(after(&[l(LinkScope::Organization)]).starts_with("People in your"));
+        assert!(after(&[l(LinkScope::Organization), l(LinkScope::Anyone)]).starts_with("Anyone"));
+    }
+}

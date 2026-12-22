@@ -21,6 +21,7 @@ pub mod player;
 pub mod report;
 pub mod search;
 pub mod settings;
+pub mod share;
 #[cfg(feature = "shots")]
 pub mod shot;
 pub mod storage;

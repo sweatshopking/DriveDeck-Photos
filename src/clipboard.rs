@@ -54,9 +54,12 @@ pub enum Content {
     /// A picture, as PNG: every pixel, and nothing about where or when it was taken.
     Picture(Arc<Later>),
     Files(Vec<PathBuf>),
+    Text(String),
 }
 
 const PNG: &str = "image/png";
+/// Plain text: every name it goes by.
+const TEXT: [&str; 3] = ["text/plain;charset=utf-8", "text/plain", "UTF8_STRING"];
 const URIS: &str = "text/uri-list";
 /// What GNOME's and Cinnamon's file managers look for.
 const GNOME: &str = "x-special/gnome-copied-files";
@@ -66,6 +69,7 @@ impl Content {
         match self {
             Content::Picture(_) => &[PNG],
             Content::Files(_) => &[URIS, GNOME],
+            Content::Text(_) => &TEXT,
         }
     }
 
@@ -73,6 +77,7 @@ impl Content {
     fn give(&self, kind: &str) -> Option<Arc<Vec<u8>>> {
         match self {
             Content::Picture(p) if kind == PNG => p.get(),
+            Content::Text(t) if TEXT.contains(&kind) => Some(Arc::new(t.clone().into_bytes())),
             Content::Files(f) => {
                 let uris: Vec<String> = f
                     .iter()

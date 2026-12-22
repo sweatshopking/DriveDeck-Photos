@@ -69,6 +69,9 @@ struct Binned {
 struct State {
     /// What a question on screen is about, and the changes that can be taken back, latest last.
     asked_for: Vec<i64>,
+    /// What a link is being made for, and the links once they're there.
+    share: Vec<crate::share::Spot>,
+    links: Vec<String>,
     done: Vec<Change>,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
@@ -285,6 +288,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         *s.borrow_mut() = Some(State {
             to_open: asked.map(|p| p.canonicalize().unwrap_or(p)),
             asked_for: Vec::new(),
+            share: Vec::new(),
+            links: Vec::new(),
             done: Vec::new(),
             all: Vec::new(),
             items: Vec::new(),
@@ -815,6 +820,56 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_ask_move(|id| {
         with(|s, ui| ask(s, ui, id, 3));
+    });
+    ui.on_ask_share(|id| {
+        with(|s, ui| ask_share(s, ui, i64::from(id)));
+    });
+    ui.on_ask_share_folder(|i| {
+        with(|s, ui| {
+            let Some(f) = s.folders.get(i as usize) else {
+                return;
+            };
+            let Some(root) = s.roots.get(&f.account) else {
+                return;
+            };
+            let at = root.join(&f.prefix);
+            let name = format!("“{}”", f.name);
+            ready_to_share(s, ui, &[at], &name, true, 0);
+        });
+    });
+    ui.on_do_share(|| {
+        with(|s, ui| {
+            if ui.get_busy() {
+                return;
+            }
+            ui.set_busy(true);
+            ui.set_ask_error("".into());
+            let spots = s.share.clone();
+            std::thread::spawn(move || {
+                let (made, problem) = crate::share::make(&spots);
+                let _ = slint::invoke_from_event_loop(move || {
+                    with(|s, ui| shared(s, ui, &spots, made, problem));
+                });
+            });
+        });
+    });
+    ui.on_copy_links(|| {
+        with(|s, ui| {
+            let n = s.links.len();
+            let Some(c) = &mut s.clipboard else {
+                return ui.set_ask_error(
+                    "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
+                        .into(),
+                );
+            };
+            c.copy(Content::Text(s.links.join("\n")));
+            ui.invoke_end_ask();
+            ui.set_note_undo(false);
+            ui.set_note(match n {
+                1 => "Link copied. Paste it in a message".into(),
+                n => format!("{n} links copied. Paste them in a message").into(),
+            });
+        });
     });
     ui.on_folder_typed(|text| {
         with(|s, ui| match ui.get_ask() {
@@ -2870,6 +2925,107 @@ fn about(s: &State, ui: &PhotosWindow, id: i64) -> Vec<i64> {
     } else {
         vec![id]
     }
+}
+
+/// Asks before links are made for a photo, or the picked ones (-1).
+fn ask_share(s: &mut State, ui: &PhotosWindow, id: i64) {
+    let ids: HashSet<i64> = about(s, ui, id).into_iter().collect();
+    let these: Vec<&Item> = s.all.iter().filter(|i| ids.contains(&i.id)).collect();
+    let files: Vec<PathBuf> = these
+        .iter()
+        .filter_map(|i| Some(s.roots.get(&i.account)?.join(&i.path)))
+        .collect();
+    // (which of them hold a place: only looked up for as many as can be shared)
+    let few = these.len() <= crate::share::MOST;
+    let places = Library::open(&library_file())
+        .ok()
+        .filter(|_| few)
+        .map_or(0, |l| {
+            let has = |i: &&&Item| {
+                l.details(i.id)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|d| d.latitude.is_some())
+            };
+            these.iter().filter(has).count()
+        });
+    let videos = these.iter().filter(|i| i.video).count();
+    let what = match (these.len(), videos) {
+        (0, _) => return,
+        (1, 0) => "this photo".to_string(),
+        (1, _) => "this video".to_string(),
+        (n, 0) => format!("these {n} photos"),
+        (n, v) if n == v => format!("these {n} videos"),
+        (n, _) => format!("these {n} photos and videos"),
+    };
+    ready_to_share(s, ui, &files, &what, false, places);
+}
+
+fn ready_to_share(
+    s: &mut State,
+    ui: &PhotosWindow,
+    files: &[PathBuf],
+    what: &str,
+    folder: bool,
+    places: usize,
+) {
+    use crate::share;
+    ui.set_note_undo(false);
+    if files.len() > share::MOST {
+        let text = format!(
+            "That would be {} links. Pick {} or fewer, or share their folder.",
+            files.len(),
+            share::MOST
+        );
+        return ui.set_note(text.into());
+    }
+    match share::spots(files, &crate::storage::onedrive::accounts()) {
+        Err(why) => ui.set_note(why.into()),
+        Ok(spots) => {
+            ui.set_ask_title(format!("Share {what}?").into());
+            ui.set_ask_text(share::before(&spots, what, folder, places).into());
+            ui.set_ask_error("".into());
+            ui.set_ask_name("".into());
+            s.links.clear();
+            s.share = spots;
+            ui.set_ask(9);
+        }
+    }
+}
+
+/// The links are there, or not.
+fn shared(
+    s: &mut State,
+    ui: &PhotosWindow,
+    of: &[crate::share::Spot],
+    made: Vec<(String, drivedeck_core::graph::LinkScope)>,
+    problem: Option<String>,
+) {
+    ui.set_busy(false);
+    if made.is_empty() {
+        let why = problem.unwrap_or_else(|| "OneDrive didn't answer.".into());
+        // (it was closed meanwhile)
+        if ui.get_ask() != 9 || s.share != of {
+            ui.set_note_undo(false);
+            return ui.set_note(format!("No link was made. {why}").into());
+        }
+        return ui.set_ask_error(why.into());
+    }
+    // (also when it was closed meanwhile: the link works, so it's shown. Another question that's
+    // open by now stays)
+    if ui.get_ask() != 0 && (ui.get_ask() != 9 || s.share != of) {
+        ui.set_note_undo(false);
+        return ui.set_note("The link was made. Share it again to see it".into());
+    }
+    ui.set_ask_title(match made.len() {
+        1 => "Your link is ready".into(),
+        n => format!("Your {n} links are ready").into(),
+    });
+    ui.set_ask_text(crate::share::after(&made).into());
+    ui.set_ask_error(problem.unwrap_or_default().into());
+    s.links = made.into_iter().map(|m| m.0).collect();
+    ui.set_ask_links(s.links.join("\n").into());
+    ui.set_ask(10);
 }
 
 /// Copies one photo as a picture, every pixel of it; or, for several, videos, or when asked, the
