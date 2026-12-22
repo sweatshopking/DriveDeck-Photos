@@ -127,7 +127,7 @@ fn blank(xmp: &mut [u8]) -> Option<()> {
                 return None;
             }
             let open = space(is + 1);
-            let quote = *xmp.get(open).filter(|q| [b'"', b'\''].contains(q))?;
+            let quote = *xmp.get(open).filter(|q| b"\"'".contains(q))?;
             (from, open + 1 + find(&xmp[open + 1..], &[quote])? + 1)
         };
         xmp[from..to].fill(b' ');
