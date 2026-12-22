@@ -45,7 +45,32 @@ CREATE TABLE items (
 -- the timeline: newest first, by when taken, else when last changed
 CREATE INDEX items_when ON items (COALESCE(taken, modified) DESC);
 CREATE INDEX items_place ON items (latitude, longitude) WHERE latitude IS NOT NULL;
+", "
+-- what each spot is called (thousandths of a degree: photos taken close together share one).
+-- list: which place list named it. exact: OpenStreetMap's answer, NULL = never asked, '' = nothing there
+CREATE TABLE spots (
+    lat INTEGER NOT NULL,
+    lon INTEGER NOT NULL,
+    list INTEGER NOT NULL DEFAULT 0,
+    town TEXT NOT NULL DEFAULT '',
+    near TEXT NOT NULL DEFAULT '',
+    words TEXT NOT NULL DEFAULT '',
+    exact TEXT,
+    exact_words TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (lat, lon)
+) WITHOUT ROWID;
 "];
+
+/// What a spot is called, as kept.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SpotNames {
+    pub list: i64,
+    pub town: String,
+    pub near: String,
+    pub words: String,
+    pub exact: Option<String>,
+    pub exact_words: String,
+}
 
 pub struct Library {
     db: Connection,
@@ -124,6 +149,18 @@ impl Details {
         };
         s.to_uppercase()
     }
+}
+
+/// The names from column `i` on.
+fn spot_names(r: &rusqlite::Row, i: usize) -> rusqlite::Result<SpotNames> {
+    Ok(SpotNames {
+        list: r.get(i)?,
+        town: r.get(i + 1)?,
+        near: r.get(i + 2)?,
+        words: r.get(i + 3)?,
+        exact: r.get(i + 4)?,
+        exact_words: r.get(i + 5)?,
+    })
 }
 
 /// 1.8 -> "1.8", 26.0 -> "26".
@@ -284,6 +321,64 @@ impl Library {
         .collect()
     }
 
+    /// Where each item was taken, for those that say.
+    pub fn coordinates(&self) -> rusqlite::Result<std::collections::HashMap<i64, (f64, f64)>> {
+        let mut q = self.db.prepare(
+            "SELECT id, latitude, longitude FROM items WHERE latitude IS NOT NULL AND longitude IS NOT NULL",
+        )?;
+        q.query_map([], |r| Ok((r.get(0)?, (r.get(1)?, r.get(2)?))))?
+            .collect()
+    }
+
+    /// Every spot that has names.
+    pub fn spots(&self) -> rusqlite::Result<std::collections::HashMap<(i32, i32), SpotNames>> {
+        let mut q = self
+            .db
+            .prepare("SELECT lat, lon, list, town, near, words, exact, exact_words FROM spots")?;
+        q.query_map([], |r| Ok(((r.get(0)?, r.get(1)?), spot_names(r, 2)?)))?
+            .collect()
+    }
+
+    pub fn spot(&self, (lat, lon): (i32, i32)) -> rusqlite::Result<Option<SpotNames>> {
+        self.db
+            .query_row(
+                "SELECT list, town, near, words, exact, exact_words FROM spots WHERE lat = ?1 AND lon = ?2",
+                [lat, lon],
+                |r| spot_names(r, 0),
+            )
+            .optional()
+    }
+
+    /// Keeps the place list's names for a spot (what OpenStreetMap said stays).
+    pub fn put_spot(
+        &self,
+        (lat, lon): (i32, i32),
+        list: i64,
+        p: &crate::places::Place,
+    ) -> rusqlite::Result<()> {
+        self.db.execute(
+            "INSERT INTO spots (lat, lon, list, town, near, words) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT (lat, lon) DO UPDATE SET list = excluded.list, town = excluded.town, near = excluded.near,
+                 words = excluded.words",
+            params![lat, lon, list, p.town, p.near, p.words],
+        )?;
+        Ok(())
+    }
+
+    /// Keeps OpenStreetMap's answer for a spot.
+    pub fn put_exact(
+        &self,
+        (lat, lon): (i32, i32),
+        e: &crate::lookup::Exact,
+    ) -> rusqlite::Result<()> {
+        self.db.execute(
+            "INSERT INTO spots (lat, lon, exact, exact_words) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT (lat, lon) DO UPDATE SET exact = excluded.exact, exact_words = excluded.exact_words",
+            params![lat, lon, e.name, e.words],
+        )?;
+        Ok(())
+    }
+
     /// Each item's camera and lens, as written, for search.
     pub fn cameras(&self) -> rusqlite::Result<std::collections::HashMap<i64, String>> {
         let mut q = self.db.prepare(
@@ -392,6 +487,37 @@ mod tests {
         let seen = ["new.jpg".to_string()].into_iter().collect();
         assert_eq!(lib.forget_except("acc", &seen).unwrap(), 2);
         assert_eq!(lib.count().unwrap(), (1, 0));
+    }
+
+    #[test]
+    fn spots_keep_both_kinds_of_name() {
+        let lib = Library::in_memory().unwrap();
+        let place = |t: &str| crate::places::Place {
+            town: t.into(),
+            words: t.into(),
+            ..Default::default()
+        };
+        let exact = crate::lookup::Exact {
+            name: "The Pier".into(),
+            words: "The Pier".into(),
+        };
+        assert_eq!(lib.spot((1, 2)).unwrap(), None);
+        lib.put_spot((1, 2), 5, &place("Old")).unwrap();
+        assert_eq!(
+            lib.spot((1, 2)).unwrap().unwrap().exact,
+            None,
+            "never asked"
+        );
+        lib.put_exact((1, 2), &exact).unwrap();
+        lib.put_spot((1, 2), 6, &place("New")).unwrap();
+        let s = lib.spot((1, 2)).unwrap().unwrap();
+        assert_eq!((s.list, s.town.as_str()), (6, "New"));
+        assert_eq!(
+            s.exact.as_deref(),
+            Some("The Pier"),
+            "a newer list keeps it"
+        );
+        assert_eq!(lib.spots().unwrap()[&(1, 2)], s);
     }
 
     #[test]

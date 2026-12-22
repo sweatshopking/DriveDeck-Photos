@@ -138,6 +138,11 @@ export component PhotosWindow inherits Window {
     in property <bool> v-has-map;
     in property <bool> maps;
     callback toggle-maps();
+    in property <string> v-near;
+    in property <string> v-exact;
+    in property <bool> v-exact-busy;
+    in property <bool> exact-on;
+    callback toggle-exact();
     in property <string> v-file;
     in property <[image]> strip;
     in property <int> strip-current;
@@ -278,7 +283,7 @@ export component PhotosWindow inherits Window {
         gb-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-glass(); } } }
     Glass { x: root.width - 116px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 12px;
         Text { x: 16px; y: 12px; text: "⌕"; font-size: 18px; color: T.dim; }
-        if search-in.text == "": Text { x: 42px; y: 14px; text: "Search names, dates, cameras…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
+        if search-in.text == "": Text { x: 42px; y: 14px; text: "Search places, names, dates…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
         FocusScope {
             x: 42px; width: parent.width - 84px; height: parent.height;
             // (what the box itself doesn't use arrives here)
@@ -355,7 +360,9 @@ export component PhotosWindow inherits Window {
             Text { x: parent.width - 194px; y: 18px; text: root.v-where-kept; font-size: 12px; color: T.dim; } }
         // right: the facts, as a camera would print them
         Glass { x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
-            VerticalLayout { x: 22px; y: 20px; width: 296px; spacing: 14px; alignment: start;
+            // (a small window: the facts scroll)
+            Flickable { width: parent.width; height: parent.height; content-width: self.width; content-height: max(self.height, facts.preferred-height + 40px);
+            facts := VerticalLayout { x: 22px; y: 20px; width: 296px; height: self.preferred-height; spacing: 14px; alignment: start;
                 Text { text: "Details"; font-size: 17px; font-weight: 600; color: T.ink; }
                 if root.v-exposure != "" || root.v-camera != "": Rectangle { height: 74px; border-radius: 10px; background: #ffffff0d;
                     Mono { x: 14px; y: 12px; width: parent.width - 28px; text: root.v-exposure; color: T.ink; font-size: 12px; overflow: elide; letter-spacing: 0.2px; }
@@ -365,9 +372,18 @@ export component PhotosWindow inherits Window {
                 if root.v-hdr != "": Rectangle { height: 64px; border-radius: 10px; background: #ffd27a14; border-width: 1px; border-color: #ffd27a40;
                     Mono { x: 14px; y: 12px; text: root.v-hdr; color: #ffd27a; font-size: 11px; }
                     Text { x: 14px; y: 32px; width: 270px; wrap: word-wrap; text: "Shown toned for this screen. Edits keep the HDR."; font-size: 12px; color: T.dim; } }
-                if root.v-coords != "": VerticalLayout { spacing: 4px;
-                    Text { text: root.v-place; font-size: 14px; color: T.ink; }
-                    Mono { text: root.v-coords; color: T.faint; font-size: 10px; } }
+                if root.v-coords != "": VerticalLayout { spacing: 5px;
+                    Text { text: "Where it was taken"; font-size: 13px; color: T.dim; }
+                    if root.v-place != "": Text { text: root.v-place; font-size: 15px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+                    if root.v-exact != "": Text { text: root.v-exact; font-size: 13px; color: T.ink; wrap: word-wrap; }
+                    if root.v-near != "": Text { text: "Near " + root.v-near; font-size: 12px; color: T.dim; wrap: word-wrap; }
+                    Mono { text: root.v-coords; color: T.faint; font-size: 10px; }
+                    if root.v-exact-busy: Text { text: "Finding the exact place…"; font-size: 12px; color: T.dim; }
+                    exact-link := Text { text: root.exact-on ? "Stop finding exact places" : "Find the exact place"; font-size: 13px; font-weight: 600; color: exact-ta.has-hover ? T.ink : T.accent;
+                        accessible-role: button; accessible-label: self.text; accessible-action-default => { root.toggle-exact(); }
+                        exact-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-exact(); } } }
+                    if !root.exact-on: Text { text: "Asks OpenStreetMap, which then sees roughly where each photo you open was taken."; font-size: 12px; color: T.dim; wrap: word-wrap; }
+                    Mono { text: root.v-exact != "" ? "GEONAMES · © OPENSTREETMAP" : "PLACE NAMES: GEONAMES"; color: T.faint; font-size: 8px; } }
                 if root.v-coords != "": Rectangle { height: 120px; border-radius: 10px; clip: true; background: #ffffff0a; border-width: 1px; border-color: #ffffff14;
                     if root.v-has-map: Image { width: parent.width; height: parent.height; source: root.v-map; image-fit: cover; }
                     if !root.v-has-map && root.maps: Text { width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; text: "The map shows when you're online"; font-size: 12px; color: T.faint; }
@@ -384,7 +400,7 @@ export component PhotosWindow inherits Window {
                     if root.v-has-map: Mono { x: parent.width - self.width - 6px; y: parent.height - 14px; text: "© OpenStreetMap"; font-size: 8px; color: T.faint; } }
                 Text { text: "File"; font-size: 13px; color: T.dim; }
                 Mono { text: root.v-file; color: T.ink; font-size: 10px; wrap: word-wrap; }
-            } }
+            } } }
         // bottom: the neighbours, the current one lifted
         Glass { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 800px; height: 76px; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
             HorizontalLayout { x: 14px; y: 12px; spacing: 6px;

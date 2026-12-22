@@ -12,11 +12,7 @@ use image::{Rgba, RgbaImage, imageops};
 
 const TILE: u32 = 256;
 const SERVER: &str = "https://tile.openstreetmap.org";
-const AGENT: &str = concat!(
-    "DriveDeck-Photos/",
-    env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/sweatshopking/DriveDeck-Photos)"
-);
+const AGENT: &str = concat!("DriveDeck-Photos/", env!("CARGO_PKG_VERSION"));
 /// A kept tile is fetched again after this long.
 const KEEP: Duration = Duration::from_secs(30 * 24 * 3600);
 

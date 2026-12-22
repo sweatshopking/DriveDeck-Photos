@@ -13,6 +13,8 @@ publish = false
 # a local checkout of its branch until then)
 drivedeck-core = { path = "../drivedeck-photos/crates/drivedeck-core" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+# the place lists are packed (already in the build, through the picture formats)
+flate2 = "1"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
 kamadak-exif = "0.6.1"
 libc = "0.2"

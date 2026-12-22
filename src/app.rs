@@ -7,6 +7,7 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 
 use chrono::{Datelike, Local, TimeZone};
@@ -23,6 +24,9 @@ slint::include_modules!();
 
 /// Thumbnails asked for, newest first: what you scrolled to is made before what you scrolled past.
 type Queue = Arc<(Mutex<Vec<(i64, PathBuf)>>, Condvar)>;
+
+/// The opening of the viewer that is on screen, for threads that wait before they ask the internet.
+static CURRENT: AtomicU64 = AtomicU64::new(0);
 
 /// Small copies for the glass backdrop (it's drawn at a quarter size and blurred).
 const SMALL: u32 = 64;
@@ -78,6 +82,8 @@ struct State {
     /// Maps are on (off until asked for), and where the viewed photo was taken.
     maps: bool,
     place: Option<(f64, f64)>,
+    /// The exact place of an opened photo is looked up (off until asked for).
+    exact: bool,
 }
 
 thread_local! {
@@ -191,6 +197,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             view_gen: 0,
             maps: crate::settings::load().maps,
             place: None,
+            exact: crate::settings::load().exact_places,
         })
     });
 
@@ -399,10 +406,24 @@ pub fn run() -> Result<(), slint::PlatformError> {
             draw_map(s);
         });
     });
+    with(|s, ui| ui.set_exact_on(s.exact));
+    ui.on_toggle_exact(|| {
+        with(|s, ui| {
+            s.exact = !s.exact;
+            // (a question still waiting to be asked isn't, once it's off)
+            CURRENT.store(u64::MAX, Ordering::Relaxed);
+            ui.set_exact_on(s.exact);
+            let mut st = crate::settings::load();
+            st.exact_places = s.exact;
+            crate::settings::save(&st);
+            show_place(s, ui);
+        });
+    });
     ui.on_back(|| {
         with(|s, ui| {
             s.viewing = None;
             s.view_gen += 1;
+            CURRENT.store(s.view_gen, Ordering::Relaxed);
             ui.set_viewing(false);
         });
     });
@@ -467,6 +488,141 @@ fn draw_map(s: &State) {
             });
         });
     });
+}
+
+/// Says where the photo being viewed was taken: the names kept for its spot, else worked out now;
+/// and, if that's turned on, asks OpenStreetMap for the exact place, once per spot.
+fn show_place(s: &State, ui: &PhotosWindow) {
+    ui.set_v_place("".into());
+    ui.set_v_near("".into());
+    ui.set_v_exact("".into());
+    ui.set_v_exact_busy(false);
+    let Some((lat, lon)) = s.place else {
+        ui.set_v_coords("".into());
+        return;
+    };
+    ui.set_v_coords(
+        format!(
+            "{:.4}° {} · {:.4}° {}",
+            lat.abs(),
+            if lat < 0.0 { "S" } else { "N" },
+            lon.abs(),
+            if lon < 0.0 { "W" } else { "E" }
+        )
+        .into(),
+    );
+    let spot = crate::places::spot(lat, lon);
+    let kept = Library::open(&library_file())
+        .ok()
+        .and_then(|l| l.spot(spot).ok().flatten())
+        .unwrap_or_default();
+    ui.set_v_place(kept.town.as_str().into());
+    ui.set_v_near(kept.near.as_str().into());
+    ui.set_v_exact(kept.exact.clone().unwrap_or_default().into());
+    let ask = s.exact && kept.exact.is_none();
+    if kept.list != 0 && !ask {
+        return;
+    }
+    ui.set_v_exact_busy(ask);
+    let opened = s.view_gen;
+    CURRENT.store(opened, Ordering::Relaxed);
+    std::thread::spawn(move || {
+        if kept.list == 0
+            && let Some(mut places) = crate::places::Places::open()
+        {
+            let p = places.name(lat, lon).unwrap_or_default();
+            // (not kept here: the background pass does that, for every photo)
+            let _ = slint::invoke_from_event_loop(move || {
+                with(|s, ui| {
+                    if s.view_gen == opened {
+                        ui.set_v_place(p.town.as_str().into());
+                        ui.set_v_near(p.near.as_str().into());
+                    }
+                });
+            });
+        }
+        if !ask {
+            return;
+        }
+        let server = crate::settings::load()
+            .place_server
+            .unwrap_or_else(|| crate::lookup::SERVER.into());
+        let wanted = || CURRENT.load(Ordering::Relaxed) == opened;
+        let found = crate::lookup::ask(&server, spot, &wanted);
+        if let Some(e) = &found
+            && let Ok(l) = Library::open(&library_file())
+        {
+            let _ = l.put_exact(spot, e);
+        }
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if found.is_some() {
+                    s.texts.clear();
+                }
+                if s.view_gen == opened {
+                    ui.set_v_exact_busy(false);
+                    ui.set_v_exact(found.unwrap_or_default().name.as_str().into());
+                }
+            });
+        });
+    });
+}
+
+/// Works out the names of every spot that has none yet (or has an older list's), in the
+/// background and on this computer only, so search finds photos by place.
+fn name_places() {
+    static BUSY: AtomicBool = AtomicBool::new(false);
+    if BUSY.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    std::thread::spawn(|| {
+        let named = name_places_now(&library_file()).unwrap_or(0);
+        BUSY.store(false, Ordering::Release);
+        if named > 0 {
+            let _ = slint::invoke_from_event_loop(|| {
+                with(|s, ui| {
+                    s.texts.clear();
+                    if !s.query.is_empty() {
+                        apply_filter(s);
+                        show(s, ui);
+                    }
+                });
+            });
+        }
+    });
+}
+
+fn name_places_now(file: &std::path::Path) -> Option<usize> {
+    let lib = Library::open(file).ok()?;
+    let mut places = crate::places::Places::open()?;
+    let version = places.version();
+    let kept = lib.spots().ok()?;
+    let mut todo: Vec<(i32, i32)> = lib
+        .coordinates()
+        .ok()?
+        .values()
+        .map(|&(lat, lon)| crate::places::spot(lat, lon))
+        .filter(|k| kept.get(k).is_none_or(|n| n.list != version))
+        .collect();
+    // (neighbours together: the list is read a piece at a time)
+    todo.sort_unstable();
+    todo.dedup();
+    for some in todo.chunks(200) {
+        let named: Vec<_> = some
+            .iter()
+            .map(|&k| {
+                let at = (f64::from(k.0) / 1000.0, f64::from(k.1) / 1000.0);
+                (k, places.name(at.0, at.1).unwrap_or_default())
+            })
+            .collect();
+        lib.batch(|l| {
+            named
+                .iter()
+                .try_for_each(|(k, p)| l.put_spot(*k, version, p))
+        })
+        .ok()?;
+    }
+    Some(todo.len())
 }
 
 /// Saves what the window shows after a few seconds, then quits. `shot::from_env` has checked that
@@ -571,6 +727,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     s.viewing = Some(i);
     ui.set_viewed_id(s.items[i].id as i32);
     s.view_gen += 1;
+    CURRENT.store(s.view_gen, Ordering::Relaxed);
     let opened = s.view_gen;
     let it = s.items[i].clone();
     let path = s.roots.get(&it.account).map(|r| r.join(&it.path));
@@ -623,27 +780,11 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     );
     ui.set_v_has_map(false);
     s.place = None;
-    match (d.latitude, d.longitude) {
-        (Some(lat), Some(lon)) => {
-            ui.set_v_place("Where it was taken".into());
-            ui.set_v_coords(
-                format!(
-                    "{:.4}° {} · {:.4}° {}",
-                    lat.abs(),
-                    if lat < 0.0 { "S" } else { "N" },
-                    lon.abs(),
-                    if lon < 0.0 { "W" } else { "E" }
-                )
-                .into(),
-            );
-            s.place = Some((lat, lon));
-            draw_map(s);
-        }
-        _ => {
-            ui.set_v_place("".into());
-            ui.set_v_coords("".into());
-        }
+    if let (Some(lat), Some(lon)) = (d.latitude, d.longitude) {
+        s.place = Some((lat, lon));
+        draw_map(s);
     }
+    show_place(s, ui);
     let folder = std::path::Path::new(&it.path)
         .parent()
         .map(|p| p.to_string_lossy().into_owned())
@@ -768,11 +909,13 @@ fn load() {
         // (the photo being viewed is gone: back to the timeline)
         if s.viewing.is_none() && ui.get_viewing() {
             s.view_gen += 1;
+            CURRENT.store(s.view_gen, Ordering::Relaxed);
             ui.set_viewing(false);
         }
         folders(s, ui);
         show(s, ui);
     });
+    name_places();
 }
 
 /// The folder a file is in, as the filter wants it: "Trips/North/", or "" at the top.
@@ -788,6 +931,7 @@ fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String
     ui.set_search_text("".into());
     s.viewing = None;
     s.view_gen += 1;
+    CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
     s.view = 0;
     apply_filter(s);
@@ -798,16 +942,32 @@ fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String
 
 /// What each item can be found by.
 fn search_texts(s: &State) -> HashMap<i64, String> {
-    let cameras = Library::open(&library_file())
-        .and_then(|l| l.cameras())
+    let lib = Library::open(&library_file()).ok();
+    let cameras = lib
+        .as_ref()
+        .and_then(|l| l.cameras().ok())
+        .unwrap_or_default();
+    let taken = lib
+        .as_ref()
+        .and_then(|l| l.coordinates().ok())
+        .unwrap_or_default();
+    let spots = lib
+        .as_ref()
+        .and_then(|l| l.spots().ok())
         .unwrap_or_default();
     s.all
         .iter()
         .map(|i| {
+            let places = taken
+                .get(&i.id)
+                .and_then(|&(lat, lon)| spots.get(&crate::places::spot(lat, lon)))
+                .map(|n| format!("{}\n{}", n.words, n.exact_words))
+                .unwrap_or_default();
             let text = crate::search::text(
                 &i.path,
                 s.names.get(&i.account).map_or("", String::as_str),
                 cameras.get(&i.id).map_or("", String::as_str),
+                &places,
                 &local_time(i.when),
                 i.video,
                 i.hdr.is_some(),
@@ -1208,7 +1368,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     } else if s.items.is_empty() && !s.query.is_empty() {
         (
             nothing.as_str(),
-            "Try part of a file or folder name, a month, a year or a camera.",
+            "Try a place, part of a file or folder name, a month, a year or a camera.",
         )
     } else if s.items.is_empty() {
         (
@@ -1399,6 +1559,33 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_spot_gets_its_names_once() {
+        let f = std::env::temp_dir().join(format!("ddp-spots-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&f);
+        let lib = Library::open(&f).unwrap();
+        for (name, lat, lon) in [
+            ("a.jpg", -16.7890, 145.6970),
+            ("b.jpg", -16.7891, 145.6971),
+            ("sea.jpg", -40.0, -120.0),
+        ] {
+            let m = crate::engine::metadata::Metadata {
+                latitude: Some(lat),
+                longitude: Some(lon),
+                ..Default::default()
+            };
+            lib.put("acc", name, false, 1, 1, None, &m, 1).unwrap();
+        }
+        assert_eq!(name_places_now(&f), Some(2), "two photos share a spot");
+        assert_eq!(name_places_now(&f), Some(0), "nothing left, the sea too");
+        let n = lib.spot(crate::places::spot(-16.789, 145.697)).unwrap();
+        assert!(n.unwrap().words.contains("Cairns"));
+        drop(lib);
+        for end in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{end}", f.display()));
+        }
+    }
 
     #[test]
     fn the_folder_a_file_is_in() {

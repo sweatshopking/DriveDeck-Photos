@@ -8,7 +8,9 @@ pub mod desktop;
 pub mod engine;
 pub mod layout;
 pub mod library;
+pub mod lookup;
 pub mod map;
+pub mod places;
 pub mod search;
 pub mod settings;
 #[cfg(feature = "shots")]

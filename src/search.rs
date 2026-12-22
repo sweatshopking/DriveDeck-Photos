@@ -1,16 +1,18 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Search, all on this computer: names, folders, the account, dates in words, the camera, and
+//! Search, all on this computer: names, folders, the account, places, dates in words, the camera, and
 //! what kind of picture it is. Every word typed has to be found, in any order.
 
 use chrono::{DateTime, TimeZone};
 
-/// Everything one item can be found by, in small letters. `camera` is its maker, model and lens.
+/// Everything one item can be found by, in small letters. `camera` is its maker, model and lens,
+/// `places` the names of where it was taken.
 pub fn text<Tz: TimeZone>(
     path: &str,
     account: &str,
     camera: &str,
+    places: &str,
     when: &DateTime<Tz>,
     video: bool,
     hdr: bool,
@@ -19,7 +21,7 @@ where
     Tz::Offset: std::fmt::Display,
 {
     format!(
-        "{path}\n{account}\n{camera}\n{}\n{}{}",
+        "{path}\n{account}\n{camera}\n{places}\n{}\n{}{}",
         when.format("%A %-d %B %Y %Y-%m-%d"),
         if video { "video" } else { "photo picture" },
         if hdr { " hdr" } else { "" }
@@ -57,6 +59,7 @@ mod tests {
             "Trips/North/Müller-04.jpg",
             "Work",
             "Google Pixel 9",
+            "Trinity Beach\nQueensland\nAustralia",
             &when,
             false,
             true,
@@ -71,6 +74,8 @@ mod tests {
             "tuesday",
             "2026-11",
             "pixel",
+            "trinity beach",
+            "australia 2026",
             "hdr photos",
             "  trips   pixel ",
             "",
@@ -80,7 +85,7 @@ mod tests {
         for q in ["south", "october", "video", "north december", "canon"] {
             assert!(!found(q), "{q}");
         }
-        let clip = text("a.mp4", "", "", &when, true, false);
+        let clip = text("a.mp4", "", "", "", &when, true, false);
         assert!(matches(&clip, &words("videos")) && !matches(&clip, &words("photos")));
     }
 }

@@ -1059,6 +1059,7 @@ dependencies = [
  "chrono",
  "drivedeck-core",
  "fast_image_resize",
+ "flate2",
  "image",
  "kamadak-exif",
  "libc",

@@ -37,6 +37,11 @@ These are mockups, drawn by the same toolkit (Slint) the app is built with, so t
 
 The full plan is in [docs/plan.md](docs/plan.md).
 
+## Credits
+
+Place names come from [GeoNames](https://www.geonames.org) (CC BY 4.0) and are worked out on your computer. Maps, and
+exact places when you turn them on, are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).

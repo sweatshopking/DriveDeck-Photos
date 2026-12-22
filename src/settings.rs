@@ -13,6 +13,10 @@ pub struct Settings {
     /// Show maps in the viewer. Off until asked for: fetching one tells OpenStreetMap's server
     /// roughly where the photo was taken.
     pub maps: bool,
+    /// Ask OpenStreetMap for the exact place of a photo that's opened. Off until asked for, like maps.
+    pub exact_places: bool,
+    /// Another Nominatim server than OpenStreetMap's own (only ever read: set by hand).
+    pub place_server: Option<String>,
 }
 
 fn file() -> PathBuf {
@@ -36,6 +40,15 @@ fn from_json(text: &str) -> Settings {
             .and_then(Value::as_bool)
             .unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
+        exact_places: v
+            .get("exact_places")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        place_server: v
+            .get("place_server")
+            .and_then(Value::as_str)
+            .filter(|s| s.starts_with("https://"))
+            .map(str::to_string),
     }
 }
 
@@ -51,6 +64,7 @@ pub fn save(s: &Settings) {
     }
     v["glass_library"] = json!(s.glass_library);
     v["maps"] = json!(s.maps);
+    v["exact_places"] = json!(s.exact_places);
     if let Some(dir) = f.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -74,6 +88,12 @@ mod tests {
             "off until asked for"
         );
         assert!(from_json(r#"{"maps": true}"#).maps);
+        assert!(
+            !from_json(r#"{"maps": true}"#).exact_places,
+            "its own switch"
+        );
+        let s = from_json(r#"{"exact_places": true, "place_server": "http://plain"}"#);
+        assert!(s.exact_places && s.place_server.is_none(), "https only");
         assert_eq!(from_json("not json"), Settings::default());
         assert_eq!(
             from_json(r#"{"glass_library": "yes"}"#),
