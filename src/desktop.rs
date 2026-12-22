@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The rest of the desktop: the file manager and the folder picker.
+//! The rest of the desktop: the file manager, the folder picker and KDE's blur.
 
 use std::path::{Path, PathBuf};
 
@@ -24,6 +24,32 @@ pub fn show_in_file_manager(path: &Path) {
     if !shown && let Some(dir) = path.parent() {
         let _ = std::process::Command::new("xdg-open").arg(dir).status();
     }
+}
+
+/// Asks KWin about its own blur effect, or to run it. It comes with KWin, so unlike add-ons it
+/// always fits the version that's running. Only for this session: the user's own choice of
+/// effects isn't touched. False where there's no KWin, or it can't (no graphics driver).
+/// Not on the window's thread.
+fn kwin_blur(ask: &str) -> bool {
+    let Ok(c) = zbus::blocking::Connection::session() else {
+        return false;
+    };
+    c.call_method(
+        Some("org.kde.KWin"),
+        "/Effects",
+        Some("org.kde.kwin.Effects"),
+        ask,
+        &"blur",
+    )
+    .is_ok_and(|m| m.body().deserialize().unwrap_or(false))
+}
+
+pub fn blur_possible() -> bool {
+    kwin_blur("isEffectSupported")
+}
+
+pub fn blur_on() -> bool {
+    kwin_blur("isEffectLoaded") || kwin_blur("loadEffect")
 }
 
 /// Asks for a folder with the desktop's own picker. None: closed without picking one. It waits for

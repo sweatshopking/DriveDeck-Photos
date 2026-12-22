@@ -286,6 +286,7 @@ export component PhotosWindow inherits Window {
 
     // the library's background: 0 glass (see-through, blurred by the desktop), 1 glow (the photos' own light), 2 dark
     in property <int> ground: 2;
+    in property <bool> glass-possible;      // it could, with KDE's own blur switched on
     in property <bool> glass-can;           // the desktop can blur what's behind the window
     // the glow: two layers taking turns, each a strip three screens tall that moves with the photos
     in property <image> glow-a; in property <length> glow-a-top;
@@ -674,7 +675,7 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: "Show streets on the map"; detail: "OpenStreetMap then sees roughly where each photo you open was taken"; on: root.maps; used => { root.toggle-maps(); } }
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
                     OptionHead { title: "Look"; }
-                    OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : "Glow or Dark. Glass needs the desktop's blur effect, which is off"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } } } }
+                    OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : root.glass-possible ? "Glass, Glow or Dark. Picking Glass switches on KDE's blur" : "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } } } }
         }
     }
 

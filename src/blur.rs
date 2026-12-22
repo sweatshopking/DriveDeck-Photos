@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Asks the desktop to blur what's behind the window (ext-background-effect, the shared standard
-//! KWin offers now; the toolkit's own switch still speaks KDE's older one). Where the desktop
-//! can't, there is no glass and the window stays solid. Nothing on the screen is ever read: the
+//! KWin offers now, or KDE's own older one on versions before that). Where the desktop can't, the
+//! window stays solid and the photos' own light stands in for the glass. Nothing on the screen is ever read: the
 //! desktop does the blurring, and Photos never sees the result.
 
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle};
@@ -15,11 +15,20 @@ use wayland_protocols::ext::background_effect::v1::client::{
     ext_background_effect_manager_v1::{self as manager, ExtBackgroundEffectManagerV1},
     ext_background_effect_surface_v1::ExtBackgroundEffectSurfaceV1,
 };
+use wayland_protocols_plasma::blur::client::{
+    org_kde_kwin_blur::OrgKdeKwinBlur, org_kde_kwin_blur_manager::OrgKdeKwinBlurManager,
+};
 
 /// What the desktop said it can do.
 #[derive(Default)]
 struct Can {
     blur: bool,
+}
+
+enum Effect {
+    Shared(ExtBackgroundEffectSurfaceV1),
+    /// KDE's older one: a blur is made and taken away for the window.
+    Kde(OrgKdeKwinBlurManager, wl_surface::WlSurface),
 }
 
 /// The window's blur. Kept as long as the window: letting go of it takes the blur away.
@@ -28,7 +37,7 @@ pub struct Blur {
     queue: EventQueue<Can>,
     connection: Connection,
     compositor: wl_compositor::WlCompositor,
-    effect: ExtBackgroundEffectSurfaceV1,
+    effect: Effect,
 }
 
 impl Blur {
@@ -55,10 +64,18 @@ impl Blur {
         let surface = wl_surface::WlSurface::from_id(&connection, id).ok()?;
         let (globals, mut queue) = registry_queue_init::<Can>(&connection).ok()?;
         let qh = queue.handle();
-        let manager: ExtBackgroundEffectManagerV1 = globals.bind(&qh, 1..=1, ()).ok()?;
         let compositor = globals.bind(&qh, 1..=1, ()).ok()?;
-        let effect = manager.get_background_effect(&surface, &qh, ());
         let mut can = Can::default();
+        let shared = globals.bind::<ExtBackgroundEffectManagerV1, _, _>(&qh, 1..=1, ());
+        let effect = match shared {
+            Ok(m) => Effect::Shared(m.get_background_effect(&surface, &qh, ())),
+            Err(_) => {
+                // (KWin only offers this one while its blur is on)
+                let m = globals.bind(&qh, 1..=1, ()).ok()?;
+                can.blur = true;
+                Effect::Kde(m, surface)
+            }
+        };
         queue.roundtrip(&mut can).ok()?;
         Some(Blur {
             can,
@@ -81,10 +98,21 @@ impl Blur {
             let r = self.compositor.create_region(&self.queue.handle(), ());
             // (cut to the window's size by the desktop, so a resize needs nothing)
             r.add(0, 0, 1 << 20, 1 << 20);
-            self.effect.set_blur_region(Some(&r));
+            match &self.effect {
+                Effect::Shared(e) => e.set_blur_region(Some(&r)),
+                Effect::Kde(m, surface) => {
+                    let b = m.create(surface, &self.queue.handle(), ());
+                    b.set_region(Some(&r));
+                    b.commit();
+                    b.release();
+                }
+            }
             r.destroy();
         } else {
-            self.effect.set_blur_region(None);
+            match &self.effect {
+                Effect::Shared(e) => e.set_blur_region(None),
+                Effect::Kde(m, surface) => m.unset(surface),
+            }
         }
         let _ = self.connection.flush();
     }
@@ -120,3 +148,5 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for Can {
 delegate_noop!(Can: ignore wl_compositor::WlCompositor);
 delegate_noop!(Can: ignore wl_region::WlRegion);
 delegate_noop!(Can: ignore ExtBackgroundEffectSurfaceV1);
+delegate_noop!(Can: ignore OrgKdeKwinBlurManager);
+delegate_noop!(Can: ignore OrgKdeKwinBlur);

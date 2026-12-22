@@ -11,9 +11,11 @@ for v in "$@"; do case $v in DDP_SHOT_AFTER=*|DDP_SHOT_TAB=*|DDP_SHOT_FOLDER=*|D
 cargo build -q --features shots --target-dir target/shots
 rm -f ".testlib/shots/$name.png"
 T=/ddp-test
+# (the message bus turns away anyone it can't look up)
+printf 'test:x:%s:%s::/ddp-test/home:/bin/sh\n' "$(id -u)" "$(id -g)" > .testlib/passwd
 timeout 90 bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin --symlink usr/bin /sbin \
-  --ro-bind /etc/fonts /etc/fonts --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
+  --ro-bind .testlib/passwd /etc/passwd --ro-bind /etc/fonts /etc/fonts --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
   --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --perms 0700 --dir /run/user \
   --bind .testlib $T --ro-bind target/shots/debug/drivedeck-photos /app/drivedeck-photos \
   --setenv PATH /usr/bin --setenv HOME $T/home --setenv LANG C.UTF-8 --setenv TZ Pacific/Auckland \

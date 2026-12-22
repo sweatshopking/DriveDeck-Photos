@@ -49,6 +49,8 @@ pub struct Settings {
     /// How tall the timeline's rows are (None: as they come).
     pub row: Option<f32>,
     pub background: Background,
+    /// Glass was picked by hand, so KDE's blur may be switched on for it when nothing blurs.
+    pub glass_picked: bool,
     /// Show maps in the viewer. Off until asked for: fetching one tells OpenStreetMap's server
     /// roughly where the photo was taken.
     pub maps: bool,
@@ -106,6 +108,10 @@ fn from_json(text: &str) -> Settings {
             .and_then(Value::as_str)
             .and_then(Background::parse)
             .unwrap_or_default(),
+        glass_picked: v
+            .get("glass_picked")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
         exact_places: v
             .get("exact_places")
@@ -133,6 +139,7 @@ pub fn save(s: &Settings) {
         v["row"] = json!(r.round());
     }
     v["background"] = json!(s.background.id());
+    v["glass_picked"] = json!(s.glass_picked);
     v["maps"] = json!(s.maps);
     v["exact_places"] = json!(s.exact_places);
     v["accounts_off"] = json!(s.accounts_off);

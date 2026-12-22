@@ -42,6 +42,8 @@ raw-window-handle = "0.6"
 wayland-backend = { version = "0.3", features = ["client_system"] }
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+# (the same for KDE before it spoke the shared standard)
+wayland-protocols-plasma = { version = "0.3", features = ["client"] }
 
 [features]
 # pictures of the window for checks (tools/shot.sh only; never in a release)

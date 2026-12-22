@@ -54,6 +54,15 @@ back for 30 days"), then an Undo bar. Nothing is ever removed for good by Photos
 ## Later
 Faces/People (local AI models, downloaded on first use), RAW, brighter-than-white HDR.
 
+## It has to just work (check all of this before the first release)
+On a clean machine, with nothing set up by hand:
+- KDE new and old, GNOME, X11, and KDE with its blur switched off: opens looking good, no setting needed (glass where the
+  desktop blurs, else the photos' own light; it changes over by itself).
+- No DriveDeck, no accounts: the first window says what to do, and "Add a folder" is enough to start.
+- A system without libheif or a graphics driver: says so in plain words or falls back, never a blank window.
+- Everything it needs is in the package or a dependency of it. The world's place list (97 MB): offered in the app.
+- Every line of text translated. "Report a bug" in the app. Updates by themselves.
+
 ## Order
 1. `drivedeck-core` split out in the DriveDeck repo (DriveDeck unchanged, its tests pass). 2. Storage trait + OneDrive provider + scanner/DB.
 3. Library + timeline. 4. Viewer + map. 5. Folders. 6. Delete/move/rename with sync + Undo (done through the synced folder and the PC trash; the Recycle bin tab comes with Graph). 7. Editor + HDR kept.

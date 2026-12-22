@@ -92,6 +92,8 @@ struct State {
     row: f32,
     /// The blur behind the window, once there is a window. None: this desktop has none.
     blur: Option<crate::blur::Blur>,
+    /// Nothing blurs now, but KDE's own blur could be switched on.
+    blur_possible: bool,
     view_gen: u64,
     /// Maps are on (off until asked for), and where the viewed photo was taken.
     maps: bool,
@@ -210,6 +212,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 .unwrap_or_else(|| crate::settings::load().background),
             row: row_height(crate::settings::load().row.unwrap_or(layout::TARGET)),
             blur: None,
+            blur_possible: false,
             view_gen: 0,
             maps: crate::settings::load().maps,
             place: None,
@@ -463,25 +466,31 @@ pub fn run() -> Result<(), slint::PlatformError> {
                     again.stop();
                     ground(s, ui);
                     backdrop_now(s, ui);
+                    look_for_blur(s.ground == Background::Glass);
                 }
             });
         },
     );
     ui.on_toggle_glass(|| {
         with(|s, ui| {
-            let can = s.blur.as_mut().is_some_and(|b| b.works());
-            // (glass that can't be shown looks dark: the next one after that)
-            let from = if s.ground == Background::Glass && !can {
-                Background::Dark
+            let works = s.blur.as_mut().is_some_and(|b| b.works());
+            let can = works || s.blur_possible;
+            // (glass that can't be shown looks like Glow: the next one after that)
+            let from = if s.ground == Background::Glass && !works {
+                Background::Glow
             } else {
                 s.ground
             };
             s.ground = from.next(can);
             let mut st = crate::settings::load();
             st.background = s.ground;
+            st.glass_picked = s.ground == Background::Glass;
             crate::settings::save(&st);
             ground(s, ui);
             backdrop_now(s, ui);
+            if s.ground == Background::Glass && !works {
+                look_for_blur(true);
+            }
         });
     });
     with(|s, ui| ui.set_maps(s.maps));
@@ -2423,7 +2432,48 @@ fn put_scene(ui: &PhotosWindow, viewer: bool, scene: RgbaImage, scale: f32) {
     lens.set_version(lens.get_version().wrapping_add(1));
 }
 
-/// Shows the background that was picked: glass only when the desktop blurs, else dark.
+/// Finds out whether KDE's own blur could be used, and switches it on when glass was picked by hand
+/// and nothing blurs (an add-on that stopped fitting after an update, for one). Glass that's only
+/// there because it's the default never changes anyone's desktop.
+fn look_for_blur(wanted: bool) {
+    std::thread::spawn(move || {
+        // (what the desktop already does is said a moment after the window opens)
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        let possible = crate::desktop::blur_possible();
+        let _ = slint::invoke_from_event_loop(move || {
+            let switch = with(|s, ui| {
+                s.blur_possible = possible;
+                ui.set_glass_possible(possible);
+                let works = s.blur.as_mut().is_some_and(|b| b.works());
+                wanted
+                    && possible
+                    && !works
+                    && s.ground == Background::Glass
+                    && crate::settings::load().glass_picked
+            });
+            if switch != Some(true) {
+                return;
+            }
+            std::thread::spawn(|| {
+                if !crate::desktop::blur_on() {
+                    return;
+                }
+                let _ = slint::invoke_from_event_loop(|| {
+                    with(|s, ui| {
+                        // (KDE's older way is only offered once the blur runs)
+                        if s.blur.is_none() {
+                            s.blur = crate::blur::Blur::new(ui.window());
+                        }
+                        ground(s, ui);
+                        backdrop_now(s, ui);
+                    });
+                });
+            });
+        });
+    });
+}
+
+/// Shows the background that was picked: glass only when the desktop blurs, else the photos' own light.
 fn ground(s: &mut State, ui: &PhotosWindow) {
     let can = s.blur.as_mut().is_some_and(|b| b.works());
     let glass = s.ground == Background::Glass && can;
@@ -2434,8 +2484,8 @@ fn ground(s: &mut State, ui: &PhotosWindow) {
     ui.global::<Lens>().set_on(glass);
     ui.set_ground(match s.ground {
         Background::Glass if can => 0,
-        Background::Glow => 1,
-        _ => 2,
+        Background::Dark => 2,
+        _ => 1,
     });
     ui.window().request_redraw();
 }
