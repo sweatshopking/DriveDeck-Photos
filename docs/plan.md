@@ -71,6 +71,14 @@ Still to do before a release: every text translated (12 languages, once the word
 the 97 MB place list is fetched from, DriveDeck's "What's new" window (needs a released Photos to point to), real GNOME
 and X11 desktops, a review of everything since the last one, and `drivedeck-core` from a released tag.
 
+**Asked for by josh 2026-12-22, next after the video fix:** "photos should also be able to generate a share link": right-click
+and the viewer, for a photo, a video or a selection; OneDrive through DriveDeck's own code where it has it. Making a link
+lets others see the photo: say so, and only when he presses it.
+
+**Asked for by josh 2026-12-22, after the share link:** "and add a location if one isn't found": where a photo says "No location
+saved", an "Add a location" (search a place by name or click the map; for a selection too). Offline place list first.
+Decide with him: written into the file (other apps see it) or kept beside it in yours.sqlite.
+
 ## Order
 1. `drivedeck-core` split out in the DriveDeck repo (DriveDeck unchanged, its tests pass). 2. Storage trait + OneDrive provider + scanner/DB.
 3. Library + timeline. 4. Viewer + map. 5. Folders. 6. Delete/move/rename with sync + Undo (done through the synced folder and the PC trash; the Recycle bin tab comes with Graph). 7. Editor + HDR kept.

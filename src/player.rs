@@ -188,6 +188,12 @@ pub fn open(ui: &PhotosWindow, file: PathBuf) {
         ("volume", &volume),
         ("mute", if g.get_muted() { "yes" } else { "no" }),
         ("hr-seek", "yes"),
+        // Colour is enlarged the simple way. The finer way (mpv's own choice) drew black and coloured
+        // lines through every picture the card had decoded, on an NVIDIA card (2026-12-22; six
+        // formats checked picture by picture, with it and without).
+        ("cscale", "bilinear"),
+        // (its size is rounded to whole dots: a hair of black at the bottom otherwise)
+        ("keepaspect", "no"),
     ]) else {
         g.set_problem(mpv::MISSING.into());
         return;

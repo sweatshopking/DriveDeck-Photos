@@ -218,7 +218,7 @@ export component PhotosWindow inherits Window {
     in property <image> glow-b; in property <length> glow-b-top;
     in-out property <bool> glow-front;      // the second layer is the newest
     in property <length> strip-top;         // the panels' scene, the same way
-    callback toggle-glass();
+    callback toggle-glass(); in property <bool> full; callback toggle-full(); callback look-full();
     callback strip-clicked(int);
 
     title: "DriveDeck Photos";
@@ -228,7 +228,7 @@ export component PhotosWindow inherits Window {
     min-width: 900px; min-height: 600px;
     background: root.ground == 0 ? #0c0d10a8 : T.bg;
     default-font-family: T.display;
-    changed width => { root.resized(root.grid-w); }
+    changed width => { root.resized(root.grid-w); root.look-full(); }
     // (the app is dark whatever the desktop is: its menus too)
     init => { Palette.color-scheme = ColorScheme.dark; root.resized(root.grid-w); }
 
@@ -364,9 +364,11 @@ export component PhotosWindow inherits Window {
     // heading: the month, big; how many, in mono
     if root.ground != 0: Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
     // (the top bar in a smaller window: smaller words first, then no year, then no Years and Months)
-    property <bool> tight: root.width < 1420px; property <bool> tighter: root.width < 1190px; property <bool> tightest: root.width < 1150px;
+    // (the buttons on the right; a narrow window has F11 only)
+    property <length> right-w: root.width < 1260px ? 184px : 252px;
+    property <bool> tight: root.width < 1490px; property <bool> tighter: root.width < 1190px; property <bool> tightest: root.width < 1150px;
     property <length> tabs-x: month-t.x + month-t.width + (root.view != 0 || root.tighter ? 40px : root.tight ? 90px : 136px);
-    property <length> search-w: max(130px, min(380px, root.width - 184px - 16px - (root.view == 0 && !root.tightest ? 262px : 200px) - 30px - root.tabs-x - tabs.preferred-width));
+    property <length> search-w: max(130px, min(380px, root.width - root.right-w - 16px - (root.view == 0 && !root.tightest ? 262px : 200px) - 30px - root.tabs-x - tabs.preferred-width));
     month-t := Text { x: 40px; y: root.tight ? 35px : 28px; text: root.view == 2 ? "Folders" : root.view == 1 ? "Albums" : root.view == 3 ? "People" : root.view == 4 ? "Recycle bin" : root.month; font-size: root.tight ? 29px : 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
     if root.view == 0 && !root.tighter: Text { x: month-t.x + month-t.width + (root.tight ? 12px : 18px); y: root.tight ? 35px : 28px; text: root.year; font-size: root.tight ? 29px : 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
     if root.view == 0: HorizontalLayout { x: 42px; y: 78px; height: 20px; spacing: 14px; alignment: start;
@@ -381,7 +383,7 @@ export component PhotosWindow inherits Window {
         Text { text: "Deleted from your folders on this PC" + (root.bin-more > 0 ? ". The latest " + root.folders.length + ", " + root.bin-more + " more in the PC's trash" : ""); font-size: 13px; color: T.dim; vertical-alignment: center; }
         for l[i] in root.bin-accounts: Link { text: root.bin-accounts.length > 1 ? l + " on the web" : "OneDrive's bin on the web"; clicked => { root.bin-link(i); } }
         Link { text: "This PC's trash"; clicked => { root.bin-link(-1); } } }
-    if root.view == 4 && root.folders.length > 1: Rectangle { x: root.width - 184px - root.search-w - 24px - self.width; y: 30px; width: all-t.preferred-width + 36px; height: 46px; border-radius: 12px; background: all-ta.has-hover ? #7ee0c333 : #7ee0c31f;
+    if root.view == 4 && root.folders.length > 1: Rectangle { x: root.width - root.right-w - root.search-w - 24px - self.width; y: 30px; width: all-t.preferred-width + 36px; height: 46px; border-radius: 12px; background: all-ta.has-hover ? #7ee0c333 : #7ee0c31f;
         accessible-role: button; accessible-label: all-t.text; accessible-action-default => { root.put-back(-1); }
         all-t := Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: "Put all " + root.folders.length + " back"; font-size: 14px; color: T.accent; }
         all-ta := TouchArea { mouse-cursor: pointer; clicked => { root.put-back(-1); } } }
@@ -396,7 +398,7 @@ export component PhotosWindow inherits Window {
         Text { text: P.problem != "" ? "Something went wrong" : P.fetched >= 0 ? "Getting ready" : P.line != "" ? "Looking through your photos" : "Nobody yet"; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: P.problem != "" ? P.problem : P.fetched >= 0 ? "Getting the files it needs, " + round(P.fetched * 100) + "%." : "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."; font-size: 14px; color: T.dim; horizontal-alignment: center; } }
     if root.view == 1: Mono { x: 42px; y: 80px; text: root.folders.length <= 1 ? "PHOTOS YOU KEEP TOGETHER" : (root.folders.length - 1) + (root.folders.length == 2 ? " ALBUM" : " ALBUMS"); }
-    if root.view == 1: Rectangle { x: root.width - 184px - root.search-w - 24px - self.width; y: 30px; width: 144px; height: 46px; border-radius: 12px; background: na-ta.has-hover ? #7ee0c333 : #7ee0c31f;
+    if root.view == 1: Rectangle { x: root.width - root.right-w - root.search-w - 24px - self.width; y: 30px; width: 144px; height: 46px; border-radius: 12px; background: na-ta.has-hover ? #7ee0c333 : #7ee0c31f;
         accessible-role: button; accessible-label: "New album"; accessible-action-default => { root.ask-album-name(-1); }
         HorizontalLayout { alignment: center; spacing: 8px;
             VerticalLayout { alignment: center; Icon { source: @image-url("icons/album-add.svg"); tone: T.accent; } }
@@ -410,13 +412,13 @@ export component PhotosWindow inherits Window {
         Mono { text: "·   " + root.folder-info; }
     }
     if root.view == 2 && root.crumbs.length > 1: Rectangle {
-        x: root.width - 184px - root.search-w - 24px - self.width; y: 30px; width: 190px; height: 46px; border-radius: 12px;
+        x: root.width - root.right-w - root.search-w - 24px - self.width; y: 30px; width: 190px; height: 46px; border-radius: 12px;
         background: tl-ta.has-hover ? #7ee0c333 : #7ee0c31f;
         Text { width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; text: "View as a timeline"; font-size: 14px; color: T.accent; }
         tl-ta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-timeline(); } } }
 
     // (in the middle where there is room)
-    tabs := HorizontalLayout { x: max(root.tabs-x, min((root.width - self.width) / 2, root.width - 184px - root.search-w - 16px - 262px - 30px - self.width)); y: 40px; spacing: root.tight ? 15px : 26px;
+    tabs := HorizontalLayout { x: max(root.tabs-x, min((root.width - self.width) / 2, root.width - root.right-w - root.search-w - 16px - 262px - 30px - self.width)); y: 40px; spacing: root.tight ? 15px : 26px;
         TextTab { label: "Moments"; current: root.view == 0 && root.in-album < 0 && !P.inside; clicked => { root.page-anew(); root.tab-clicked(0); } }
         TextTab { label: "Albums"; current: root.view == 1 || (root.view == 0 && root.in-album >= 0); clicked => { root.page-anew(); root.tab-clicked(1); } }
         TextTab { label: "People"; current: root.view == 3 || (root.view == 0 && P.inside); clicked => { root.page-anew(); root.tab-clicked(3); } }
@@ -429,13 +431,19 @@ export component PhotosWindow inherits Window {
         Icon { source: @image-url("icons/sliders.svg"); width: 20px; height: 20px; tone: T.dim; x: (parent.width - self.width) / 2; y: 6px; }
         Text { y: 28px; width: parent.width; horizontal-alignment: center; text: "Options"; font-size: 10px; color: T.dim; }
         op-ta := TouchArea { mouse-cursor: pointer; clicked => { root.open-options(); } } }
+    if root.right-w > 200px: Rectangle { x: root.width - 236px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
+        background: fs-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: #ffffff1a;
+        accessible-role: button; accessible-label: root.full ? "Leave full screen" : "Full screen"; accessible-action-default => { root.toggle-full(); }
+        Icon { source: root.full ? @image-url("icons/unfull.svg") : @image-url("icons/full.svg"); width: 19px; height: 19px; tone: root.full ? T.accent : T.dim; x: (parent.width - self.width) / 2; y: 6px; }
+        Text { y: 28px; width: parent.width; horizontal-alignment: center; text: root.full ? "Window" : "Full"; font-size: 10px; color: T.dim; }
+        fs-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-full(); } } }
     glass-btn := Rectangle { x: root.width - 168px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
         background: gb-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: root.ground != 2 ? #7ee0c380 : #ffffff1a;
         accessible-role: button; accessible-label: "Background: " + (root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"); accessible-action-default => { root.toggle-glass(); }
         Icon { source: @image-url("icons/backdrop.svg"); width: 19px; height: 19px; tone: root.ground != 2 ? T.accent : T.dim; x: (parent.width - self.width) / 2; y: 6px; }
         Text { y: 28px; width: parent.width; horizontal-alignment: center; text: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; font-size: 10px; color: T.dim; }
         gb-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-glass(); } } }
-    Flat { x: root.width - 184px - self.width; y: 30px; width: root.search-w; height: 46px; background: search-in.has-focus ? #ffffff1a : #ffffff0f; border-color: search-in.has-focus ? T.accent : #ffffff1a; animate border-color, background { duration: 120ms; }
+    Flat { x: root.width - root.right-w - self.width; y: 30px; width: root.search-w; height: 46px; background: search-in.has-focus ? #ffffff1a : #ffffff0f; border-color: search-in.has-focus ? T.accent : #ffffff1a; animate border-color, background { duration: 120ms; }
         Icon { source: @image-url("icons/search.svg"); width: 18px; height: 18px; tone: T.dim; x: 15px; y: 14px; }
         if search-in.text == "": Text { x: 42px; y: 14px; text: "Search places, names, dates…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
         FocusScope {
@@ -481,7 +489,7 @@ export component PhotosWindow inherits Window {
     // how much at once, and the filter
     // (at the top beside the search box; at the bottom where the window is too narrow for that)
     scale-bar := Rectangle {
-        property <length> beside: root.width - 184px - root.search-w - 16px - self.width;
+        property <length> beside: root.width - root.right-w - root.search-w - 16px - self.width;
         property <bool> up: !root.tightest;
         visible: root.view == 0 && (self.up || root.selected == 0);
         x: self.up ? self.beside : 40px; y: self.up ? 30px : root.height - 56px;
@@ -585,7 +593,11 @@ export component PhotosWindow inherits Window {
             prob-t := Text { x: 22px; y: 18px; width: parent.width - 44px; text: V.problem; font-size: 14px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; } }
         rest := Timer { interval: 2600ms; running: V.active && root.moved-lately; triggered => { root.moved-lately = false; } }
         // top: the way back, the name, where it lives
-        Frost { x: 24px; y: 22px; width: min(620px, root.width - 420px); height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+        Frost { x: 24px + min(620px, root.width - 486px) + 10px; y: 22px; width: 56px; height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
+            accessible-role: button; accessible-label: root.full ? "Leave full screen" : "Full screen"; accessible-action-default => { root.toggle-full(); }
+            Icon { source: root.full ? @image-url("icons/unfull.svg") : @image-url("icons/full.svg"); width: 21px; height: 21px; tone: vfs-ta.has-hover ? T.accent : T.ink; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+            vfs-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-full(); } } }
+        Frost { x: 24px; y: 22px; width: min(620px, root.width - 486px); height: 56px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             back-ta := TouchArea { x: 0; width: 40px; mouse-cursor: pointer; clicked => { root.back(); } }
             Text { x: 16px; y: 13px; text: "‹"; font-size: 24px; color: back-ta.has-hover ? T.accent : T.ink; }
             Text { x: 44px; y: 9px; text: root.v-title; font-size: 17px; font-weight: 600; color: T.ink; overflow: elide; width: parent.width - 290px; }
@@ -922,6 +934,7 @@ export component PhotosWindow inherits Window {
     keys := FocusScope {
         width: 0px; height: 0px;
         key-pressed(e) => {
+            if e.text == Key.F11 { if !e.repeat { root.toggle-full(); } return accept; }
             if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
             if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || root.selected > 0) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
@@ -958,6 +971,7 @@ export component PhotosWindow inherits Window {
             if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }
             if e.text == Key.Escape && search-in.text != "" { root.end-search(); return accept; }
             if e.text == Key.Escape && root.view == 0 && root.filter-name != "" { root.clear-filter(); return accept; }
+            if e.text == Key.Escape && root.full { root.toggle-full(); return accept; }
             return reject;
         }
     }

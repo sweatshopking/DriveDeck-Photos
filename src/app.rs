@@ -244,10 +244,11 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         crate::shot::from_env(&roots)
             .map_err(|e| slint::PlatformError::Other(format!("No picture taken: {e}")))?
     };
+    let ui = PhotosWindow::new()?;
+    // (once there is a window: before, there is nothing to tell it to)
     if let Err(e) = slint::set_xdg_app_id(APP_ID) {
         eprintln!("The window goes without its name: {e}");
     }
-    let ui = PhotosWindow::new()?;
     // (as it was left; pictures for checks are always the same size)
     let left = if cfg!(feature = "shots") {
         Some((1600.0, 1000.0, false))
@@ -714,6 +715,21 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             });
         },
     );
+    let w = ui.as_weak();
+    ui.on_toggle_full(move || {
+        if let Some(ui) = w.upgrade() {
+            let full = !ui.window().is_fullscreen();
+            ui.window().set_fullscreen(full);
+            ui.set_full(full);
+        }
+    });
+    // (the desktop can end it too)
+    let w = ui.as_weak();
+    ui.on_look_full(move || {
+        if let Some(ui) = w.upgrade() {
+            ui.set_full(ui.window().is_fullscreen());
+        }
+    });
     ui.on_toggle_glass(|| {
         with(|s, ui| {
             let works = s.blur.as_mut().is_some_and(|b| b.works());
