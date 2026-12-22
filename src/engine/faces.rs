@@ -364,6 +364,40 @@ mod tests {
         Finder::open(d.path()).unwrap();
     }
 
+    /// The numbers of every face in the photos listed in `DDP_LIST` (a line each), into `DDP_OUT`:
+    /// line, x y w h of the face, how sure, its place in the photo, then what it's like. For
+    /// measuring how well people are told apart, on a public set of faces.
+    #[test]
+    #[ignore = "needs the models and a list of photos"]
+    fn numbers_of_a_list() {
+        use std::io::Write;
+        let var = |k: &str| PathBuf::from(std::env::var_os(k).unwrap());
+        let list = std::fs::read_to_string(var("DDP_LIST")).unwrap();
+        let list: Vec<&str> = list.lines().collect();
+        let (next, out) = (
+            std::sync::atomic::AtomicUsize::new(0),
+            std::sync::Mutex::new(std::fs::File::create(var("DDP_OUT")).unwrap()),
+        );
+        std::thread::scope(|s| {
+            for _ in 0..8 {
+                s.spawn(|| {
+                    let f = Finder::open(&var("DDP_FACES")).unwrap();
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(p) = list.get(i) else { break };
+                        let img = image::open(p).unwrap().to_rgb8();
+                        for a in f.faces(&img).unwrap() {
+                            let like: Vec<String> = a.like.iter().map(f32::to_string).collect();
+                            let at = [a.x, a.y, a.w, a.h, a.sure].map(|v| v.to_string());
+                            let mut out = out.lock().unwrap();
+                            writeln!(out, "{i} {} {}", at.join(" "), like.join(" ")).unwrap();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
     /// With the models and some portraits in `DDP_FACES` ("name-1.jpg", "name-2.jpg"…): only
     /// numbers are said.
     #[test]

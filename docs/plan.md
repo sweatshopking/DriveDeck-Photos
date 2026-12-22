@@ -52,6 +52,12 @@ Many at once: one question that says where they go ("the OneDrive recycle bin an
 back for 30 days"), then an Undo bar. Nothing is ever removed for good by Photos itself.
 
 ## Later
+**Faces: many wrong matches, worst between Black people (josh 2026-12-22; "can do this later").** What's known:
+- InsightFace's models (buffalo_l, by far the best published scores): "non-commercial research purposes only", so not clearly ours
+  to use. AuraFace (Apache-2.0, 260 MB): published scores about the same as SFace's (LFW 99.65 / 99.60, CPLFW 90.9 / 91.05).
+- Next: measure wrong matches per group on FairFace (one photo per person, so every match is wrong; CC BY 4.0,
+  huggingface HuggingFaceM4/FairFace 0.25 validation) and right ones on LFW, with `numbers_of_a_list` (faces.rs); then choose
+  the model and `SAME`/`ONE` (people.rs) by the worst group, not the average. Unsure = leave apart. Never josh's photos.
 Faces/People (local AI models, downloaded on first use), RAW, brighter-than-white HDR.
 
 ## It has to just work (check all of this before the first release)
