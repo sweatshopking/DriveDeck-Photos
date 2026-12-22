@@ -1,0 +1,8 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! DriveDeck Photos' engine: storage services, the library and what is read from each picture.
+
+pub mod engine;
+pub mod library;
+pub mod storage;

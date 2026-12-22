@@ -1,0 +1,23 @@
+[package]
+name = "drivedeck-photos"
+version = "0.1.0"
+edition = "2024"
+description = "DriveDeck Photos: a photo library, viewer and editor for your cloud photos"
+license = "GPL-3.0-or-later"
+authors = ["sweatshopking"]
+repository = "https://github.com/sweatshopking/DriveDeck-Photos"
+publish = false
+
+[dependencies]
+# accounts, Microsoft Graph and translations, shared with DriveDeck (from its repo once released;
+# a local checkout of its branch until then)
+drivedeck-core = { path = "../drivedeck-photos/crates/drivedeck-core" }
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
+kamadak-exif = "0.6.1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = "1.0.154"
+walkdir = "2.5"
+
+[profile.dev.package."*"]
+opt-level = 3

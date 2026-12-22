@@ -1,0 +1,9 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The parts taken from Fotema's engine (GPL-3.0-or-later, by David Bliss and others; each file
+//! names its authors), without anything tied to GTK.
+
+pub mod file_types;
+pub mod gps;
+pub mod metadata;

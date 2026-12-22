@@ -1,0 +1,291 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The library: one SQLite file with every photo and video of every account, and what was read
+//! from each (when and where it was taken, the camera…). It only ever mirrors the services: losing
+//! it loses nothing, the next scan builds it again.
+
+pub mod scan;
+
+use std::path::Path;
+
+use rusqlite::{Connection, OptionalExtension, params};
+
+use crate::engine::metadata::{Hdr, Metadata};
+
+/// Each step brings an older library up to date, in order; never edit one that shipped.
+const MIGRATIONS: &[&str] = &["
+CREATE TABLE items (
+    id INTEGER PRIMARY KEY,
+    account TEXT NOT NULL,
+    path TEXT NOT NULL,
+    video INTEGER NOT NULL DEFAULT 0,
+    size INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    remote_id TEXT,
+    -- when it was taken: Unix seconds (for order), and as written, with its zone when known
+    taken INTEGER,
+    taken_text TEXT,
+    latitude REAL,
+    longitude REAL,
+    make TEXT,
+    model TEXT,
+    lens TEXT,
+    f_number REAL,
+    exposure REAL,
+    iso INTEGER,
+    focal_length REAL,
+    width INTEGER,
+    height INTEGER,
+    orientation INTEGER,
+    hdr TEXT,
+    meta_version INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (account, path)
+);
+-- the timeline: newest first, by when taken, else when last changed
+CREATE INDEX items_when ON items (COALESCE(taken, modified) DESC);
+CREATE INDEX items_place ON items (latitude, longitude) WHERE latitude IS NOT NULL;
+"];
+
+pub struct Library {
+    db: Connection,
+}
+
+/// One row of the timeline.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Item {
+    pub id: i64,
+    pub account: String,
+    pub path: String,
+    pub video: bool,
+    pub when: i64,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    pub hdr: Option<Hdr>,
+}
+
+impl Library {
+    pub fn open(file: &Path) -> rusqlite::Result<Self> {
+        if let Some(dir) = file.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        Self::setup(Connection::open(file)?)
+    }
+
+    pub fn in_memory() -> rusqlite::Result<Self> {
+        Self::setup(Connection::open_in_memory()?)
+    }
+
+    fn setup(db: Connection) -> rusqlite::Result<Self> {
+        db.pragma_update(None, "journal_mode", "WAL")?;
+        db.pragma_update(None, "synchronous", "NORMAL")?;
+        let done: usize = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
+        if done > MIGRATIONS.len() {
+            // (a newer DriveDeck Photos made it: rebuilding is safer than guessing)
+            return Err(rusqlite::Error::InvalidQuery);
+        }
+        for (i, step) in MIGRATIONS.iter().enumerate().skip(done) {
+            let tx = db.unchecked_transaction()?;
+            tx.execute_batch(step)?;
+            tx.pragma_update(None, "user_version", i + 1)?;
+            tx.commit()?;
+        }
+        Ok(Library { db })
+    }
+
+    /// What the library knows of a file: (size, modified, meta_version), to skip unchanged ones.
+    pub fn known(&self, account: &str, path: &str) -> rusqlite::Result<Option<(u64, i64, u32)>> {
+        self.db
+            .query_row(
+                "SELECT size, modified, meta_version FROM items WHERE account = ?1 AND path = ?2",
+                params![account, path],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()
+    }
+
+    /// Adds or updates one file and what was read from it.
+    #[allow(clippy::too_many_arguments)]
+    pub fn put(
+        &self,
+        account: &str,
+        path: &str,
+        video: bool,
+        size: u64,
+        modified: i64,
+        remote_id: Option<&str>,
+        m: &Metadata,
+        meta_version: u32,
+    ) -> rusqlite::Result<()> {
+        // (a time without a zone sorts as if it were UTC: off by hours at most, never by days)
+        let taken = m
+            .taken
+            .map(|t| t.timestamp())
+            .or(m.taken_local.map(|t| t.and_utc().timestamp()));
+        let taken_text = m.taken.map(|t| t.to_rfc3339()).or(m
+            .taken_local
+            .map(|t| t.format("%Y-%m-%dT%H:%M:%S").to_string()));
+        self.db.execute(
+            "INSERT INTO items (account, path, video, size, modified, remote_id, taken, taken_text, latitude, longitude,
+                 make, model, lens, f_number, exposure, iso, focal_length, width, height, orientation, hdr, meta_version)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)
+             ON CONFLICT (account, path) DO UPDATE SET video = excluded.video, size = excluded.size,
+                 modified = excluded.modified, remote_id = COALESCE(excluded.remote_id, remote_id), taken = excluded.taken,
+                 taken_text = excluded.taken_text, latitude = excluded.latitude, longitude = excluded.longitude,
+                 make = excluded.make, model = excluded.model, lens = excluded.lens, f_number = excluded.f_number,
+                 exposure = excluded.exposure, iso = excluded.iso, focal_length = excluded.focal_length,
+                 width = excluded.width, height = excluded.height, orientation = excluded.orientation,
+                 hdr = excluded.hdr, meta_version = excluded.meta_version",
+            params![
+                account, path, video, size, modified, remote_id, taken, taken_text, m.latitude, m.longitude,
+                m.make, m.model, m.lens, m.f_number, m.exposure, m.iso, m.focal_length, m.width, m.height,
+                m.orientation, m.hdr.map(Hdr::as_str), meta_version
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Forgets an account's files that weren't seen in its latest full listing.
+    pub fn forget_except(
+        &self,
+        account: &str,
+        seen: &std::collections::HashSet<String>,
+    ) -> rusqlite::Result<usize> {
+        let mut gone = Vec::new();
+        {
+            let mut q = self
+                .db
+                .prepare("SELECT path FROM items WHERE account = ?1")?;
+            for p in q.query_map([account], |r| r.get::<_, String>(0))? {
+                let p = p?;
+                if !seen.contains(&p) {
+                    gone.push(p);
+                }
+            }
+        }
+        // (no transaction of its own: a scan calls this inside its batch)
+        for p in &gone {
+            self.db.execute(
+                "DELETE FROM items WHERE account = ?1 AND path = ?2",
+                params![account, p],
+            )?;
+        }
+        Ok(gone.len())
+    }
+
+    /// The timeline, newest first.
+    pub fn timeline(&self, limit: usize, offset: usize) -> rusqlite::Result<Vec<Item>> {
+        let mut q = self.db.prepare(
+            "SELECT id, account, path, video, COALESCE(taken, modified), width, height, hdr FROM items
+             ORDER BY COALESCE(taken, modified) DESC, id DESC LIMIT ?1 OFFSET ?2",
+        )?;
+        q.query_map(params![limit as i64, offset as i64], |r| {
+            Ok(Item {
+                id: r.get(0)?,
+                account: r.get(1)?,
+                path: r.get(2)?,
+                video: r.get(3)?,
+                when: r.get(4)?,
+                width: r.get(5)?,
+                height: r.get(6)?,
+                hdr: r
+                    .get::<_, Option<String>>(7)?
+                    .as_deref()
+                    .and_then(Hdr::parse),
+            })
+        })?
+        .collect()
+    }
+
+    pub fn count(&self) -> rusqlite::Result<(u64, u64)> {
+        self.db.query_row(
+            "SELECT COUNT(*) - COALESCE(SUM(video), 0), COALESCE(SUM(video), 0) FROM items",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+    }
+
+    /// For one batch of writes (a scan): far faster than one transaction per file.
+    pub fn batch<T>(&self, f: impl FnOnce(&Self) -> rusqlite::Result<T>) -> rusqlite::Result<T> {
+        let tx = self.db.unchecked_transaction()?;
+        let out = f(self)?;
+        tx.commit()?;
+        Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn put_update_order_and_forget() {
+        let lib = Library::in_memory().unwrap();
+        let mut m = Metadata::default();
+        lib.put("acc", "old.jpg", false, 10, 1_000, None, &m, 1)
+            .unwrap();
+        m.taken = chrono::DateTime::parse_from_rfc3339("2026-12-14T06:42:10+13:00").ok();
+        m.hdr = Some(Hdr::GainMapJpeg);
+        lib.put("acc", "new.jpg", false, 20, 5, Some("ID1"), &m, 1)
+            .unwrap();
+        lib.put(
+            "acc",
+            "clip.mp4",
+            true,
+            30,
+            2_000,
+            None,
+            &Metadata::default(),
+            1,
+        )
+        .unwrap();
+        let t = lib.timeline(10, 0).unwrap();
+        assert_eq!(
+            t.iter().map(|i| i.path.as_str()).collect::<Vec<_>>(),
+            ["new.jpg", "clip.mp4", "old.jpg"]
+        );
+        assert_eq!(
+            t[0].when, 1_797_183_730,
+            "by when taken, not when the file changed"
+        );
+        assert_eq!(t[0].hdr, Some(Hdr::GainMapJpeg));
+        assert_eq!(lib.count().unwrap(), (2, 1));
+        assert_eq!(lib.known("acc", "new.jpg").unwrap(), Some((20, 5, 1)));
+
+        // an update keeps the remote id it had when the new listing has none
+        lib.put("acc", "new.jpg", false, 21, 6, None, &m, 1)
+            .unwrap();
+        let id: Option<String> = lib
+            .db
+            .query_row(
+                "SELECT remote_id FROM items WHERE path = 'new.jpg'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(id.as_deref(), Some("ID1"));
+
+        let seen = ["new.jpg".to_string()].into_iter().collect();
+        assert_eq!(lib.forget_except("acc", &seen).unwrap(), 2);
+        assert_eq!(lib.count().unwrap(), (1, 0));
+    }
+
+    #[test]
+    fn reopening_keeps_the_library_and_a_newer_one_is_refused() {
+        let f = std::env::temp_dir().join(format!("ddp-lib-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&f);
+        Library::open(&f)
+            .unwrap()
+            .put("a", "x.jpg", false, 1, 1, None, &Metadata::default(), 1)
+            .unwrap();
+        assert_eq!(Library::open(&f).unwrap().count().unwrap(), (1, 0));
+        Connection::open(&f)
+            .unwrap()
+            .pragma_update(None, "user_version", 99)
+            .unwrap();
+        assert!(Library::open(&f).is_err());
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", f.display()));
+        }
+    }
+}
