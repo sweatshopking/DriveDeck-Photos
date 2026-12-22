@@ -17,9 +17,10 @@ pub struct Counts {
     pub forgotten: usize,
 }
 
-pub fn scan(lib: &Library, store: &dyn Storage) -> Result<Counts, String> {
+/// `saved` is told each time more of it can be shown.
+pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Result<Counts, String> {
     let mut entries: Vec<Entry> = Vec::new();
-    store
+    let unread = store
         .list(&mut |e| entries.push(e))
         .map_err(|e| e.to_string())?;
     let account = store.id();
@@ -30,21 +31,33 @@ pub fn scan(lib: &Library, store: &dyn Storage) -> Result<Counts, String> {
     let mut seen = HashSet::with_capacity(entries.len());
     // (saved every few hundred files, so the timeline fills in while a first scan runs)
     for chunk in entries.chunks(500) {
+        // (read first and written after, all at once: the library is never held while files are read)
+        let mut found = Vec::new();
+        for e in chunk {
+            seen.insert(e.path.clone());
+            let known = lib.known(account, &e.path).map_err(|e| e.to_string())?;
+            if known.is_some_and(|(size, modified, version)| {
+                size == e.size && modified == e.modified && version >= metadata::VERSION
+            }) {
+                continue;
+            }
+            // (videos: their own reader comes with video playback; until then size and dates)
+            let read = match (&e.local, e.video) {
+                (Some(p), false) => metadata::from_path(p),
+                _ => Ok(Metadata::default()),
+            };
+            match read {
+                Ok(m) => found.push((e, m, metadata::VERSION)),
+                // (couldn't be read just now: what was known stays, and the next scan tries again)
+                Err(_) if known.is_some() => {}
+                Err(_) => found.push((e, Metadata::default(), 0)),
+            }
+        }
+        if found.is_empty() {
+            continue;
+        }
         lib.batch(|lib| {
-            for e in chunk {
-                seen.insert(e.path.clone());
-                if let Some((size, modified, version)) = lib.known(account, &e.path)?
-                    && size == e.size
-                    && modified == e.modified
-                    && version >= metadata::VERSION
-                {
-                    continue;
-                }
-                // (videos: their own reader comes with video playback; until then size and dates)
-                let m = match (&e.local, e.video) {
-                    (Some(p), false) => metadata::from_path(p).unwrap_or_default(),
-                    _ => Metadata::default(),
-                };
+            for (e, m, version) in &found {
                 lib.put(
                     account,
                     &e.path,
@@ -52,17 +65,20 @@ pub fn scan(lib: &Library, store: &dyn Storage) -> Result<Counts, String> {
                     e.size,
                     e.modified,
                     e.remote_id.as_deref(),
-                    &m,
-                    metadata::VERSION,
+                    m,
+                    *version,
                 )?;
                 counts.read += 1;
             }
             Ok(())
         })
         .map_err(|e| e.to_string())?;
+        saved();
     }
+    // (what couldn't be looked at isn't gone)
+    let kept = [store.skipped(), &unread].concat();
     counts.forgotten = lib
-        .batch(|lib| lib.forget_except(account, &seen, store.skipped()))
+        .batch(|lib| lib.forget_except(account, &seen, &kept))
         .map_err(|e| e.to_string())?;
     Ok(counts)
 }
@@ -76,10 +92,10 @@ pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> 
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map_or(0, |d| d.as_secs() as i64);
     let video = crate::engine::file_types::is_supported_video(file);
-    let m = if video {
-        Metadata::default()
+    let (m, version) = if video {
+        (Metadata::default(), metadata::VERSION)
     } else {
-        metadata::from_path(file).unwrap_or_default()
+        metadata::from_path(file).map_or((Metadata::default(), 0), |m| (m, metadata::VERSION))
     };
     lib.put(
         account,
@@ -89,7 +105,7 @@ pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> 
         modified,
         None,
         &m,
-        metadata::VERSION,
+        version,
     )
     .map_err(|e| e.to_string())
 }
@@ -100,7 +116,8 @@ mod tests {
     use crate::storage::{Caps, Result};
     use std::sync::Mutex;
 
-    struct Fake(Mutex<Vec<Entry>>);
+    /// Its files, and what of it can't be read.
+    struct Fake(Mutex<Vec<Entry>>, Mutex<Vec<String>>);
     impl Storage for Fake {
         fn id(&self) -> &str {
             "fake"
@@ -114,9 +131,9 @@ mod tests {
                 ..Caps::default()
             }
         }
-        fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<()> {
+        fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<Vec<String>> {
             self.0.lock().unwrap().iter().cloned().for_each(visit);
-            Ok(())
+            Ok(self.1.lock().unwrap().clone())
         }
     }
     fn entry(path: &str, size: u64, local: Option<std::path::PathBuf>) -> Entry {
@@ -137,12 +154,12 @@ mod tests {
         let p = dir.join("a.jpg");
         std::fs::write(&p, crate::engine::metadata::tests::sample_jpeg(true)).unwrap();
         let lib = Library::in_memory().unwrap();
-        let fake = Fake(Mutex::new(vec![
-            entry("a.jpg", 1, Some(p)),
-            entry("b.jpg", 2, None),
-        ]));
+        let fake = Fake(
+            Mutex::new(vec![entry("a.jpg", 1, Some(p)), entry("b.jpg", 2, None)]),
+            Mutex::default(),
+        );
         assert_eq!(
-            scan(&lib, &fake).unwrap(),
+            scan(&lib, &fake, &mut || {}).unwrap(),
             Counts {
                 seen: 2,
                 read: 2,
@@ -150,12 +167,12 @@ mod tests {
             }
         );
         assert_eq!(
-            lib.timeline(1, 0).unwrap()[0].path,
+            lib.timeline().unwrap()[0].path,
             "a.jpg",
             "dated by its EXIF, so first"
         );
         assert_eq!(
-            scan(&lib, &fake).unwrap(),
+            scan(&lib, &fake, &mut || {}).unwrap(),
             Counts {
                 seen: 2,
                 read: 0,
@@ -163,10 +180,33 @@ mod tests {
             },
             "nothing changed"
         );
+        let all = std::mem::take(&mut *fake.0.lock().unwrap());
+        *fake.1.lock().unwrap() = vec![String::new()];
+        let away = scan(&lib, &fake, &mut || {}).unwrap();
+        assert_eq!(
+            away.forgotten, 0,
+            "its drive isn't connected: nothing is forgotten"
+        );
+        fake.1.lock().unwrap().clear();
+        *fake.0.lock().unwrap() = all;
+        fake.0
+            .lock()
+            .unwrap()
+            .push(entry("later.jpg", 9, Some(dir.join("later.jpg"))));
+        scan(&lib, &fake, &mut || {}).unwrap();
+        std::fs::write(
+            dir.join("later.jpg"),
+            crate::engine::metadata::tests::sample_jpeg(true),
+        )
+        .unwrap();
+        let again = scan(&lib, &fake, &mut || {}).unwrap();
+        assert_eq!(again.read, 1, "what couldn't be read is tried again");
+        fake.0.lock().unwrap().retain(|e| e.path != "later.jpg");
+        scan(&lib, &fake, &mut || {}).unwrap();
         fake.0.lock().unwrap().retain(|e| e.path == "a.jpg");
         fake.0.lock().unwrap()[0].size = 5;
         assert_eq!(
-            scan(&lib, &fake).unwrap(),
+            scan(&lib, &fake, &mut || {}).unwrap(),
             Counts {
                 seen: 1,
                 read: 1,

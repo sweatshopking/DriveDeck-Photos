@@ -76,8 +76,9 @@ pub trait Storage: Send + Sync {
     /// The name people know it by ("OneDrive – Personal").
     fn name(&self) -> &str;
     fn caps(&self) -> Caps;
-    /// Every photo and video it holds.
-    fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<()>;
+    /// Every photo and video it holds. Says which folders ("Trips/", or "" for all of it) couldn't
+    /// be read: what was in them is unknown, not gone.
+    fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<Vec<String>>;
 
     /// Folders in it that are left out ("Trips/"): `list` passes them by.
     fn skipped(&self) -> &[String] {

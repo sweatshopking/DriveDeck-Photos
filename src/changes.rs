@@ -172,7 +172,7 @@ mod tests {
         }
         let paths = || {
             let mut v: Vec<String> = lib
-                .timeline(99, 0)
+                .timeline()
                 .unwrap()
                 .into_iter()
                 .map(|i| i.path)

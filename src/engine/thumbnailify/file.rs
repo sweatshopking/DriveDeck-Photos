@@ -157,7 +157,8 @@ pub fn is_failed(thumbnails_base_dir: &Path, host_path: &Path) -> bool {
     let file_uri = get_file_uri(&host_path).unwrap();
     let file_uri_hash = hash::compute_hash(&file_uri);
     let failed_path = get_failed_thumbnail_output(thumbnails_base_dir, &file_uri_hash);
-    failed_path.exists()
+    // (a file that changed since is tried again)
+    failed_path.exists() && is_thumbnail_up_to_date(&failed_path, host_path)
 }
 
 /// Writes a failed thumbnail using an empty (1x1 transparent) DynamicImage.
@@ -173,6 +174,9 @@ pub fn write_failed_thumbnail(
         "Writing failed thumbnail marker at {:?} for source {:?}",
         fail_path, path.host_path
     );
+
+    // (not there, or not readable just now: that says nothing about the picture)
+    let _ = File::open(&path.sandbox_path)?;
 
     fail_path.parent().as_ref().map(|p| fs::create_dir_all(p));
 

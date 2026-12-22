@@ -284,7 +284,7 @@ impl Edit {
             let tone = Tone::new(l);
             let (f, keep) = (self.filter, 1.0 - self.filter_less);
             in_rows(img, |_, row| {
-                for px in row.chunks_exact_mut(4) {
+                for px in row.as_chunks_mut::<4>().0 {
                     let mut c = tone.apply([px[0], px[1], px[2]]);
                     if filter {
                         let to = f.apply(c);
@@ -309,7 +309,7 @@ impl Edit {
         let (w, h) = img.dimensions();
         let short = w.min(h) as f32;
         // (see-through photos: the drawing library wants the colours scaled by the see-through)
-        let clear = img.as_raw().chunks_exact(4).any(|p| p[3] != 255);
+        let clear = img.as_raw().as_chunks::<4>().0.iter().any(|p| p[3] != 255);
         if clear {
             scale_by_alpha(img, true);
         }
@@ -352,7 +352,7 @@ impl Edit {
             let (pw, ph) = (size.0 as f32, size.1 as f32);
             in_rows(&mut out, |y, row| {
                 let v = c.y + (y as f32 + 0.5) / h as f32 * c.h;
-                for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                for (x, px) in row.as_chunks_mut::<4>().0.iter_mut().enumerate() {
                     let u = c.x + (x as f32 + 0.5) / w as f32 * c.w;
                     let (u, v) = self.to_photo((u, v), size);
                     px.copy_from_slice(&between(&img, u * pw - 0.5, v * ph - 0.5));
@@ -388,7 +388,7 @@ impl Edit {
         let (w, h) = (img.width() as f32, img.height() as f32);
         in_rows(img, |y, row| {
             let dy = (y as f32 + 0.5) / h * 2.0 - 1.0;
-            for (x, px) in row.chunks_exact_mut(4).enumerate() {
+            for (x, px) in row.as_chunks_mut::<4>().0.iter_mut().enumerate() {
                 let dx = (x as f32 + 0.5) / w * 2.0 - 1.0;
                 let far = smooth(((dx * dx + dy * dy) / 2.0 - 0.15) / 0.85);
                 for c in &mut px[..3] {
@@ -601,15 +601,16 @@ fn sharpen(img: &mut RgbaImage, by: f32) {
 
 fn scale_by_alpha(img: &mut RgbaImage, down: bool) {
     in_rows(img, |_, row| {
-        for p in row.chunks_exact_mut(4) {
+        for p in row.as_chunks_mut::<4>().0 {
             let a = u32::from(p[3]);
             for c in &mut p[..3] {
                 *c = if down {
                     (u32::from(*c) * a + 127) / 255
-                } else if a == 0 {
-                    0
                 } else {
-                    ((u32::from(*c) * 255 + a / 2) / a).min(255)
+                    (u32::from(*c) * 255 + a / 2)
+                        .checked_div(a)
+                        .unwrap_or(0)
+                        .min(255)
                 } as u8;
             }
         }

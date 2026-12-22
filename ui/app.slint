@@ -598,8 +598,8 @@ export component PhotosWindow inherits Window {
     if root.viewing: Rectangle {
         background: T.bg;
         Image { x: 0; y: 0; width: root.width; height: root.height; source: root.view-backdrop; image-fit: fill; opacity: 0.55; }
-        // (nothing under the viewer takes clicks)
-        TouchArea { pointer-event(e) => {
+        // (nothing under the viewer takes clicks, or the wheel)
+        TouchArea { scroll-event(e) => { return accept; } pointer-event(e) => {
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
                 viewer-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
             }

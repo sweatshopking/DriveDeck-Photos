@@ -48,8 +48,8 @@ impl Thumbnailer {
         file::is_failed(&self.thumbnails_path, host_path)
     }
 
-    pub fn is_thumbnail_up_to_date(&self, host_path: &Path) -> bool {
-        file::is_thumbnail_up_to_date(&self.thumbnails_path, host_path)
+    pub fn is_thumbnail_up_to_date(&self, thumb: &Path, host_path: &Path) -> bool {
+        file::is_thumbnail_up_to_date(thumb, host_path)
     }
 
     pub fn get_thumbnail_hash_output(&self, hash: &str, size: ThumbnailSize) -> PathBuf {
@@ -198,8 +198,8 @@ pub fn generate_thumbnail(
 
     let scale: f32 = f32::min(1.0, dimension / src_longest_edge);
 
-    let dst_width = (src_width * scale) as u32;
-    let dst_height = (src_height * scale) as u32;
+    let dst_width = ((src_width * scale) as u32).max(1);
+    let dst_height = ((src_height * scale) as u32).max(1);
 
     let mut dst_image = Image::new(dst_width, dst_height, fr::PixelType::U8x4);
 

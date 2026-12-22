@@ -95,7 +95,7 @@ pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<V
 pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
     let size = ThumbnailSize::XLarge;
     let out = t.get_thumbnail_path(path, size);
-    if out.exists() && t.is_thumbnail_up_to_date(path) {
+    if out.exists() && t.is_thumbnail_up_to_date(&out, path) {
         return Some(out);
     }
     if t.is_failed(path) {
@@ -201,10 +201,23 @@ mod tests {
             "reused, not made again"
         );
 
+        // (unreadable now, but the same size and date: only the cache can answer)
+        let meta = std::fs::metadata(&pic).unwrap();
+        std::fs::write(&pic, vec![0; meta.len() as usize]).unwrap();
+        let f = std::fs::File::options().write(true).open(&pic).unwrap();
+        f.set_modified(meta.modified().unwrap()).unwrap();
+        assert_eq!(large(&th, &pic).unwrap(), out, "without reading the photo");
+
         let junk = t.join("junk.jpg");
         std::fs::write(&junk, b"not a picture").unwrap();
         assert!(large(&th, &junk).is_none());
         assert!(th.is_failed(&junk), "noted as failed");
+        image::RgbImage::from_pixel(60, 40, image::Rgb([10, 120, 200]))
+            .save(&junk)
+            .unwrap();
+        assert!(large(&th, &junk).is_some(), "it changed: tried again");
+        let away = t.join("away.jpg");
+        assert!(large(&th, &away).is_none() && !th.is_failed(&away));
         std::fs::remove_dir_all(&t).unwrap();
     }
 }

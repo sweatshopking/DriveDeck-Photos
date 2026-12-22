@@ -79,6 +79,24 @@ pub fn load() -> Settings {
     )
 }
 
+/// For the start: settings that can't be read (a comma forgotten while editing them by hand) are
+/// kept beside the new ones. Says where.
+pub fn keep_broken() -> Option<PathBuf> {
+    keep_if_broken(&file())
+}
+
+fn keep_if_broken(f: &std::path::Path) -> Option<PathBuf> {
+    let text = std::fs::read(f).ok()?;
+    if text.trim_ascii().is_empty()
+        || serde_json::from_slice::<Value>(&text).is_ok_and(|v| v.is_object())
+    {
+        return None;
+    }
+    let kept = f.with_file_name("settings-broken.json");
+    std::fs::rename(f, &kept).ok()?;
+    Some(kept)
+}
+
 fn from_json(text: &str) -> Settings {
     let v: Value = serde_json::from_str(text).unwrap_or(Value::Null);
     let list = |key: &str| -> Vec<String> {
@@ -163,6 +181,18 @@ pub fn save(s: &Settings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn broken_settings_are_kept() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("settings.json");
+        std::fs::write(&f, r#"{"maps": true "row": 3}"#).unwrap();
+        let kept = keep_if_broken(&f).unwrap();
+        assert!(std::fs::read_to_string(kept).unwrap().contains("maps"));
+        assert!(!f.exists() && keep_if_broken(&f).is_none());
+        std::fs::write(&f, r#"{"maps": true}"#).unwrap();
+        assert!(keep_if_broken(&f).is_none() && f.exists());
+    }
 
     #[test]
     fn reads_what_it_knows_and_survives_junk() {

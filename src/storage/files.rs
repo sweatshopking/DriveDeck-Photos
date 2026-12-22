@@ -146,6 +146,20 @@ fn put_in(file: &Path, trash: &Path, noted: &Path) -> Result<Trashed> {
 fn carry(from: &Path, to: &Path) -> Result<()> {
     match rename_noreplace(from, to) {
         Err(e) if e.kind() == ErrorKind::CrossesDevices => {}
+        // (network drives and some Windows ones can't promise that: a second name for the file,
+        // which never replaces one either, then the first name taken away; else a copy)
+        Err(e)
+            if matches!(
+                e.raw_os_error(),
+                Some(libc::EINVAL | libc::ENOSYS | libc::EOPNOTSUPP)
+            ) =>
+        {
+            match std::fs::hard_link(from, to) {
+                Ok(()) => return std::fs::remove_file(from),
+                Err(e) if e.kind() == ErrorKind::AlreadyExists => return Err(e),
+                Err(_) => {}
+            }
+        }
         done => return done,
     }
     let mut source = std::fs::File::open(from)?;

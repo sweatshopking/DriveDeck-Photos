@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 
-use chrono::{Datelike, Local, TimeZone};
+use chrono::{Datelike, Local, TimeZone, Utc};
 use image::{RgbaImage, imageops};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
@@ -59,6 +59,10 @@ struct State {
     items: Vec<Item>,
     view: i32,
     filter: Option<(String, String)>,
+    /// Not the folders inside that one.
+    only_here: bool,
+    /// The sources that are on OneDrive: a folder added by hand may not be.
+    synced: HashSet<String>,
     /// Moments as every photo (0), or stacks for the months (1) or years (2).
     scale: i32,
     groups: Vec<FolderEntry>,
@@ -127,11 +131,9 @@ fn library_file() -> PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/library.db")
 }
 
-fn local_time(ts: i64) -> chrono::DateTime<Local> {
-    Local
-        .timestamp_opt(ts, 0)
-        .single()
-        .unwrap_or_else(Local::now)
+/// `Item::when` as the clock showed it where the photo was taken.
+fn local_time(ts: i64) -> chrono::DateTime<Utc> {
+    Utc.timestamp_opt(ts, 0).single().unwrap_or_else(Utc::now)
 }
 
 fn day_key(ts: i64) -> i64 {
@@ -174,6 +176,18 @@ fn counted(photos: u64, videos: u64) -> String {
 }
 
 pub fn run() -> Result<(), slint::PlatformError> {
+    let broken = crate::settings::keep_broken().map(|f| {
+        format!(
+            "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}",
+            f.display()
+        )
+    });
+    let (_, renewed) = Library::open_or_renew(&library_file());
+    let start_note = broken.or_else(|| {
+        renewed.then(|| {
+            "The list of your photos was damaged, so it's being made again. Your photos are fine.".into()
+        })
+    });
     let accounts = sources::current();
     // (before there's a window: a picture is only ever taken of the made-up library)
     #[cfg(feature = "shots")]
@@ -194,6 +208,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
             items: Vec::new(),
             view: 0,
             filter: None,
+            only_here: false,
+            synced: HashSet::new(),
             scale: 0,
             groups: Vec::new(),
             kind: 0,
@@ -321,7 +337,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             .with(|s| {
                 let s = s.try_borrow().ok()?;
                 let s = s.as_ref()?;
-                let i = ribbon_at(&w.upgrade()?, y, s.months.len()).round() as usize;
+                let i = ribbon_at(&w.upgrade()?, y, s.months.len()) as usize;
                 s.months.get(i).map(|m| month_short(m.0))
             })
             .unwrap_or_default()
@@ -383,12 +399,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
             };
             if f.here {
                 // the photos directly here: as a timeline
-                s.filter = Some((f.account.clone(), f.prefix.clone()));
-                s.scale = 0;
-                s.view = 0;
-                apply_filter(s);
-                ui.set_scroll_y(0.0);
-                s.scroll = 0.0;
+                let (account, prefix) = (f.account.clone(), f.prefix.clone());
+                timeline_of(s, ui, account, prefix, true);
             } else {
                 s.browse = (Some(f.account.clone()), f.prefix.clone());
                 folders(s, ui);
@@ -433,7 +445,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     ui.on_folder_timeline(|| {
         with(|s, ui| {
             if let (Some(acc), prefix) = s.browse.clone() {
-                timeline_of(s, ui, acc, prefix);
+                timeline_of(s, ui, acc, prefix, false);
             }
         });
     });
@@ -457,7 +469,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             if let Some(it) = s.all.iter().find(|it| it.id == i64::from(id)) {
                 let prefix = folder_of(&it.path).to_string();
-                timeline_of(s, ui, it.account.clone(), prefix);
+                timeline_of(s, ui, it.account.clone(), prefix, false);
             }
         });
     });
@@ -465,7 +477,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             if let Some(f) = s.folders.get(i as usize) {
                 let (account, prefix) = (f.account.clone(), f.prefix.clone());
-                timeline_of(s, ui, account, prefix);
+                timeline_of(s, ui, account, prefix, false);
             }
         });
     });
@@ -734,6 +746,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
     });
 
     use_sources(accounts);
+    if let Some(n) = start_note {
+        ui.set_note(n.into());
+    }
     // the scene behind the panels: looked at often, drawn only when it has to be
     let timer = slint::Timer::default();
     timer.start(
@@ -1229,10 +1244,14 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .into(),
     );
     ui.set_v_where_kept(
-        if path.as_ref().is_some_and(|p| p.exists()) {
-            "On OneDrive and this PC"
-        } else {
-            "On OneDrive"
+        match (
+            s.synced.contains(&it.account),
+            path.as_ref().is_some_and(|p| p.exists()),
+        ) {
+            (true, true) => "On OneDrive and this PC",
+            (true, false) => "On OneDrive",
+            (false, true) => "Only on this PC",
+            (false, false) => "Not here just now",
         }
         .into(),
     );
@@ -1271,7 +1290,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         {
             // (with several accounts: which one)
             let top = match s.names.get(&it.account) {
-                Some(n) if s.names.len() > 1 => n.as_str(),
+                Some(n) if s.names.len() > 1 || !s.synced.contains(&it.account) => n.as_str(),
                 _ => "OneDrive",
             };
             if folder.is_empty() {
@@ -1360,6 +1379,13 @@ fn full_size(s: &State, i: usize) {
 /// the one being viewed.
 fn read_photo(path: PathBuf, opened: u64, most: u32) {
     std::thread::spawn(move || {
+        // (one at a time, and only what's still being looked at: with an arrow key held down, the
+        // photos rushed past would fill the memory)
+        static READING: Mutex<()> = Mutex::new(());
+        let _one = READING.lock().unwrap_or_else(|e| e.into_inner());
+        if CURRENT.load(Ordering::Relaxed) != opened {
+            return;
+        }
         let Some(img) = thumbs::decode(&path) else {
             return;
         };
@@ -1424,9 +1450,7 @@ fn toggle(s: &mut State, id: i64) {
 fn load() {
     let lib = Library::open(&library_file());
     let towns = lib.as_ref().map(towns).unwrap_or_default();
-    let items = lib
-        .and_then(|l| l.timeline(usize::MAX >> 1, 0))
-        .unwrap_or_default();
+    let items = lib.and_then(|l| l.timeline()).unwrap_or_default();
     with(|s, ui| {
         s.towns = towns;
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
@@ -1473,10 +1497,13 @@ fn folder_of(path: &str) -> &str {
     path.rfind('/').map_or("", |i| &path[..=i])
 }
 
-/// One folder's photos (and its subfolders') as a timeline, from the top. The viewer and any
-/// search are left first, or they'd hide part of it.
-fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String) {
+/// One folder's photos (and its subfolders', unless `only_here`) as a timeline, from the top. The
+/// viewer, any search and the filter are left first, or they'd hide part of it.
+fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String, only_here: bool) {
     s.filter = Some((account, prefix));
+    s.only_here = only_here;
+    s.kind = 0;
+    s.only = None;
     s.query.clear();
     ui.set_search_text("".into());
     s.viewing = None;
@@ -1615,7 +1642,12 @@ fn apply_filter(s: &mut State) {
         Some((acc, prefix)) => s
             .all
             .iter()
-            .filter(|i| &i.account == acc && i.path.starts_with(prefix.as_str()))
+            .filter(|i| {
+                &i.account == acc
+                    && i.path
+                        .strip_prefix(prefix.as_str())
+                        .is_some_and(|rest| !(s.only_here && rest.contains('/')))
+            })
             .cloned()
             .collect(),
     };
@@ -1849,6 +1881,14 @@ fn scan_in_background(mut sources: Vec<Source>) {
     drop(scan);
     std::thread::spawn(move || {
         let lib = Library::open(&library_file());
+        // (what's found shows while the scan goes on, less often the longer it takes)
+        let (mut shown, mut wait) = (std::time::Instant::now(), 1);
+        let mut saved = move || {
+            if shown.elapsed().as_secs() >= wait {
+                (shown, wait) = (std::time::Instant::now(), (wait * 2).min(30));
+                let _ = slint::invoke_from_event_loop(load);
+            }
+        };
         loop {
             let before = CHANGES.load(Ordering::Acquire);
             if let Ok(lib) = &lib {
@@ -1856,7 +1896,7 @@ fn scan_in_background(mut sources: Vec<Source>) {
                     if SCAN.lock().is_ok_and(|s| s.1.is_some()) {
                         break;
                     }
-                    if let Err(e) = crate::library::scan::scan(lib, a) {
+                    if let Err(e) = crate::library::scan::scan(lib, a, &mut saved) {
                         eprintln!("{}: {e}", a.name);
                     }
                 }
@@ -1890,6 +1930,15 @@ fn use_sources(sources: Vec<Source>) {
         s.names = sources.iter().map(|a| (of(a), a.name.clone())).collect();
         s.roots = sources.iter().map(|a| (of(a), a.root.clone())).collect();
         s.skip = sources.iter().map(|a| (of(a), a.skip.clone())).collect();
+        let accounts = crate::storage::onedrive::accounts();
+        s.synced = sources
+            .iter()
+            .filter(|a| {
+                sources::added_folder(&a.id).is_none()
+                    || sources::synced_by(&a.root, &accounts).is_some()
+            })
+            .map(of)
+            .collect();
         s.scanning = !sources.is_empty();
         let names: Vec<slint::SharedString> = sources_by_name(s)
             .into_iter()
@@ -2254,6 +2303,8 @@ fn change(
     }
     ui.set_busy(true);
     let from_viewer = s.viewing;
+    // (before and after: a scan that ends in between must look again too)
+    CHANGES.fetch_add(1, Ordering::AcqRel);
     std::thread::spawn(move || {
         let done = Library::open(&library_file()).map(|lib| make(&lib));
         CHANGES.fetch_add(1, Ordering::AcqRel);
@@ -2328,6 +2379,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
     }
     let Some(last) = s.done.pop() else { return };
     ui.set_busy(true);
+    CHANGES.fetch_add(1, Ordering::AcqRel);
     std::thread::spawn(move || {
         let lib = match Library::open(&library_file()) {
             Ok(l) => l,
@@ -2750,8 +2802,19 @@ fn ribbon_span(ui: &PhotosWindow) -> (f32, f32) {
 /// `y`: from the timeline's top, as the pointer has it.
 fn ribbon_at(ui: &PhotosWindow, y: f32, months: usize) -> f32 {
     let (top, h) = ribbon_span(ui);
-    let along = ((y + ui.get_grid_top() - top) / h).clamp(0.0, 1.0);
-    along * months.saturating_sub(1) as f32
+    on_mark((y + ui.get_grid_top() - top) / h, h, months)
+}
+
+/// `along`: part of the ribbon's height. A few pixels beside a mark count as on it.
+fn on_mark(along: f32, h: f32, months: usize) -> f32 {
+    let gaps = months.saturating_sub(1) as f32;
+    let at = along.clamp(0.0, 1.0) * gaps;
+    let near = (5.0 * gaps / h).min(0.3);
+    if (at - at.round()).abs() <= near {
+        at.round()
+    } else {
+        at
+    }
 }
 
 /// How far down the timeline each month starts.
@@ -3135,6 +3198,10 @@ mod tests {
         assert_eq!(to(1.5), 250.0, "between two marks");
         assert_eq!(to(3.0), 1200.0, "and the end the end");
         assert_eq!(scroll_for(&tops, 2.0, 300.0), 300.0);
+        assert_eq!(on_mark(0.334, 900.0, 4), 1.0, "nearly on the mark is on it");
+        assert_eq!(on_mark(0.5, 900.0, 4), 1.5);
+        assert_eq!(on_mark(7.0, 900.0, 4), 3.0);
+        assert_eq!(on_mark(0.5, 900.0, 0), 0.0);
         assert_eq!(scroll_for(&[], 1.0, 50.0), 0.0);
         assert_eq!(scroll_for(&[0.0], 0.0, 50.0), 0.0);
     }
@@ -3225,7 +3292,7 @@ mod tests {
             lib.put("a", &format!("{k}.jpg"), false, 1, 100 - k, None, &m, 1)
                 .unwrap();
         }
-        let items = lib.timeline(10, 0).unwrap();
+        let items = lib.timeline().unwrap();
         let id: Vec<i64> = items.iter().map(|i| i.id).collect();
         assert_eq!(between(&items, id[1], id[3]), id[1..=3]);
         assert_eq!(between(&items, id[3], id[1]), id[1..=3], "upwards too");

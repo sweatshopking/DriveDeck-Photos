@@ -95,6 +95,9 @@ DROP TABLE items;
 ALTER TABLE items_new RENAME TO items;
 CREATE INDEX items_when ON items (COALESCE(taken, modified) DESC);
 CREATE INDEX items_place ON items (latitude, longitude) WHERE latitude IS NOT NULL;
+", "
+-- the time on the clock where it was taken, whatever the zone: 9 in the morning stays 9 in the morning
+UPDATE items SET taken = CAST(strftime('%s', substr(taken_text, 1, 19)) AS INTEGER) WHERE taken_text IS NOT NULL;
 "];
 
 /// What a spot is called, as kept.
@@ -222,12 +225,46 @@ impl Item {
     }
 }
 
+/// A moment as this computer's clock shows it, counted like `Item::when`.
+fn here(ts: i64) -> i64 {
+    use chrono::{Offset, TimeZone};
+    chrono::Local
+        .timestamp_opt(ts, 0)
+        .single()
+        .map_or(ts, |t| ts + i64::from(t.offset().fix().local_minus_utc()))
+}
+
 impl Library {
     pub fn open(file: &Path) -> rusqlite::Result<Self> {
         if let Some(dir) = file.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
         Self::setup(Connection::open(file)?)
+    }
+
+    /// For the start: a library that's damaged, or made by a newer version, is put aside and a new
+    /// one begun, which the next scan fills. True when that happened.
+    pub fn open_or_renew(file: &Path) -> (rusqlite::Result<Self>, bool) {
+        use rusqlite::ErrorCode::{DatabaseCorrupt, NotADatabase};
+        let e = match Self::open(file) {
+            Ok(l) => return (Ok(l), false),
+            Err(e) => e,
+        };
+        let broken = matches!(e, rusqlite::Error::InvalidQuery)
+            || matches!(e.sqlite_error_code(), Some(DatabaseCorrupt | NotADatabase));
+        if !broken {
+            return (Err(e), false);
+        }
+        for end in ["", "-wal", "-shm"] {
+            let name = |mid: &str| {
+                let mut n = file.as_os_str().to_owned();
+                n.push(mid);
+                n.push(end);
+                std::path::PathBuf::from(n)
+            };
+            let _ = std::fs::rename(name(""), name(".old"));
+        }
+        (Self::open(file), true)
     }
 
     pub fn in_memory() -> rusqlite::Result<Self> {
@@ -239,7 +276,7 @@ impl Library {
         db.pragma_update(None, "synchronous", "NORMAL")?;
         let done: usize = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
         if done > MIGRATIONS.len() {
-            // (a newer DriveDeck Photos made it: rebuilding is safer than guessing)
+            // (a newer DriveDeck Photos made it: see `open_or_renew`)
             return Err(rusqlite::Error::InvalidQuery);
         }
         for (i, step) in MIGRATIONS.iter().enumerate().skip(done) {
@@ -275,11 +312,12 @@ impl Library {
         m: &Metadata,
         meta_version: u32,
     ) -> rusqlite::Result<()> {
-        // (a time without a zone sorts as if it were UTC: off by hours at most, never by days)
+        // (the time on the clock where it was taken, counted as if it were UTC)
         let taken = m
             .taken
-            .map(|t| t.timestamp())
-            .or(m.taken_local.map(|t| t.and_utc().timestamp()));
+            .map(|t| t.naive_local())
+            .or(m.taken_local)
+            .map(|t| t.and_utc().timestamp());
         let taken_text = m.taken.map(|t| t.to_rfc3339()).or(m
             .taken_local
             .map(|t| t.format("%Y-%m-%dT%H:%M:%S").to_string()));
@@ -352,29 +390,34 @@ impl Library {
     }
 
     /// The timeline, newest first.
-    pub fn timeline(&self, limit: usize, offset: usize) -> rusqlite::Result<Vec<Item>> {
+    pub fn timeline(&self) -> rusqlite::Result<Vec<Item>> {
         let mut q = self.db.prepare(
-            "SELECT id, account, path, video, size, COALESCE(taken, modified), width, height, hdr, orientation FROM items
-             ORDER BY COALESCE(taken, modified) DESC, id DESC LIMIT ?1 OFFSET ?2",
+            "SELECT id, account, path, video, size, taken, width, height, hdr, orientation, modified FROM items",
         )?;
-        q.query_map(params![limit as i64, offset as i64], |r| {
-            Ok(Item {
-                id: r.get(0)?,
-                account: r.get(1)?,
-                path: r.get(2)?,
-                video: r.get(3)?,
-                size: r.get(4)?,
-                when: r.get(5)?,
-                width: r.get(6)?,
-                height: r.get(7)?,
-                hdr: r
-                    .get::<_, Option<String>>(8)?
-                    .as_deref()
-                    .and_then(Hdr::parse),
-                orientation: r.get(9)?,
-            })
-        })?
-        .collect()
+        let mut all = q
+            .query_map([], |r| {
+                Ok(Item {
+                    id: r.get(0)?,
+                    account: r.get(1)?,
+                    path: r.get(2)?,
+                    video: r.get(3)?,
+                    size: r.get(4)?,
+                    when: match r.get::<_, Option<i64>>(5)? {
+                        Some(t) => t,
+                        None => here(r.get(10)?),
+                    },
+                    width: r.get(6)?,
+                    height: r.get(7)?,
+                    hdr: r
+                        .get::<_, Option<String>>(8)?
+                        .as_deref()
+                        .and_then(Hdr::parse),
+                    orientation: r.get(9)?,
+                })
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        all.sort_by_key(|i| std::cmp::Reverse((i.when, i.id)));
+        Ok(all)
     }
 
     /// Where each item was taken, for those that say.
@@ -482,7 +525,11 @@ impl Library {
 
     /// For one batch of writes (a scan): far faster than one transaction per file.
     pub fn batch<T>(&self, f: impl FnOnce(&Self) -> rusqlite::Result<T>) -> rusqlite::Result<T> {
-        let tx = self.db.unchecked_transaction()?;
+        // (the right to write from the start: waiting for it works then, halfway it wouldn't)
+        let tx = rusqlite::Transaction::new_unchecked(
+            &self.db,
+            rusqlite::TransactionBehavior::Immediate,
+        )?;
         let out = f(self)?;
         tx.commit()?;
         Ok(out)
@@ -493,6 +540,39 @@ impl Library {
 mod tests {
     use super::*;
     use std::collections::HashMap;
+
+    #[test]
+    fn a_broken_library_is_put_aside_and_begun_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let f = dir.path().join("library.db");
+        std::fs::write(&f, [7u8; 5000]).unwrap();
+        let (lib, renewed) = Library::open_or_renew(&f);
+        assert!(renewed && lib.unwrap().timeline().unwrap().is_empty());
+        assert!(dir.path().join("library.db.old").exists());
+        assert!(!Library::open_or_renew(&f).1, "and only once");
+    }
+
+    #[test]
+    fn a_photo_keeps_the_time_on_the_clock_where_it_was_taken() {
+        let lib = Library::in_memory().unwrap();
+        let at = chrono::NaiveDate::from_ymd_opt(2026, 12, 14)
+            .unwrap()
+            .and_hms_opt(18, 0, 0)
+            .unwrap();
+        let plain = Metadata {
+            taken_local: Some(at),
+            ..Metadata::default()
+        };
+        let zoned = Metadata {
+            taken: chrono::DateTime::parse_from_rfc3339("2026-12-14T18:00:00+13:00").ok(),
+            ..Metadata::default()
+        };
+        lib.put("a", "1.jpg", false, 1, 5, None, &plain, 1).unwrap();
+        lib.put("a", "2.jpg", false, 1, 5, None, &zoned, 1).unwrap();
+        for i in lib.timeline().unwrap() {
+            assert_eq!(i.when, at.and_utc().timestamp());
+        }
+    }
 
     #[test]
     fn put_update_order_and_forget() {
@@ -515,14 +595,14 @@ mod tests {
             1,
         )
         .unwrap();
-        let t = lib.timeline(10, 0).unwrap();
+        let t = lib.timeline().unwrap();
         assert_eq!(
             t.iter().map(|i| i.path.as_str()).collect::<Vec<_>>(),
             ["new.jpg", "clip.mp4", "old.jpg"]
         );
         assert_eq!(
-            t[0].when, 1_797_183_730,
-            "by when taken, not when the file changed"
+            t[0].when, 1_797_230_530,
+            "by when taken on the clock there, not when the file changed"
         );
         assert_eq!(t[0].hdr, Some(Hdr::GainMapJpeg));
         assert_eq!(lib.count().unwrap(), (2, 1));
@@ -637,7 +717,7 @@ mod tests {
         .unwrap();
         let lib = Library::setup(db).unwrap();
         let ids = || {
-            let t = lib.timeline(9, 0).unwrap();
+            let t = lib.timeline().unwrap();
             t.into_iter()
                 .map(|i| (i.path, i.id))
                 .collect::<HashMap<_, _>>()

@@ -16,7 +16,7 @@ use exif::{Exif, In, Tag};
 use super::gps::GPSLocation;
 
 /// Bump when what is read changes: items scanned with an older version are read again.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 /// The kind of HDR a picture carries. Every kind is kept when editing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,6 +88,15 @@ fn open_for_head(path: &Path) -> std::io::Result<fs::File> {
     Ok(f)
 }
 
+/// What can be read of the camera's notes: one damaged entry doesn't lose the others.
+fn read_exif<R: std::io::BufRead + std::io::Seek>(from: &mut R) -> Option<Exif> {
+    exif::Reader::new()
+        .continue_on_error(true)
+        .read_from_container(from)
+        .or_else(|e| e.distill_partial_result(|_| {}))
+        .ok()
+}
+
 /// Reads a picture's metadata. A file with no EXIF at all still gives its size and HDR kind.
 pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     let mut head = Vec::with_capacity(HEAD as usize);
@@ -97,15 +106,13 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase);
     let heif = matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif"));
-    let exif = match exif::Reader::new().read_from_container(&mut std::io::Cursor::new(&head)) {
-        Ok(e) => Some(e),
-        // (HEIF may keep its EXIF further in: then, and only then, the whole file)
-        Err(_) if heif && head.len() as u64 == HEAD => fs::File::open(path).ok().and_then(|f| {
-            exif::Reader::new()
-                .read_from_container(&mut BufReader::new(f))
-                .ok()
-        }),
-        Err(_) => None,
+    // (these may keep their EXIF further in, or at the end: then, and only then, the whole file)
+    let anywhere = heif || matches!(ext.as_deref(), Some("webp" | "png" | "tif" | "tiff"));
+    let exif = match read_exif(&mut std::io::Cursor::new(&head)) {
+        None if anywhere && head.len() as u64 == HEAD => fs::File::open(path)
+            .ok()
+            .and_then(|f| read_exif(&mut BufReader::new(f))),
+        e => e,
     };
     let mut m = exif.as_ref().map(from_exif).unwrap_or_default();
     if m.width.is_none()
@@ -119,6 +126,9 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     m.hdr = hdr_in(&head);
     // libheif turns HEIF pictures upright itself: turning them again would show them sideways
     if heif {
+        if m.orientation.is_some_and(|o| o >= 5) {
+            (m.width, m.height) = (m.height, m.width);
+        }
         m.orientation = None;
     }
     Ok(m)

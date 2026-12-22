@@ -168,6 +168,15 @@ impl Dispatch<WlDataSource, Content> for Seat {
 fn hand_over(what: Content, kind: String, to: OwnedFd) {
     std::thread::spawn(move || {
         if let Some(data) = what.give(&kind) {
+            // (some programs hand over a pipe that doesn't wait: a big picture would be cut short)
+            // SAFETY: an open descriptor of our own; only its flags are changed
+            unsafe {
+                use std::os::fd::AsRawFd;
+                let flags = libc::fcntl(to.as_raw_fd(), libc::F_GETFL);
+                if flags >= 0 {
+                    libc::fcntl(to.as_raw_fd(), libc::F_SETFL, flags & !libc::O_NONBLOCK);
+                }
+            }
             // (whoever pastes may stop reading halfway: nothing to do about it)
             let _ = std::fs::File::from(to).write_all(&data);
         }

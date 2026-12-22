@@ -37,7 +37,7 @@ fn main() {
     }
     for a in &accounts {
         let started = std::time::Instant::now();
-        match library::scan::scan(&lib, a) {
+        match library::scan::scan(&lib, a, &mut || {}) {
             Ok(c) => println!(
                 "{}: {} found, {} read, {} gone ({:.1} s)",
                 a.name(),

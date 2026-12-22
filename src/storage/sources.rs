@@ -212,7 +212,7 @@ impl Storage for Source {
         &self.skip
     }
 
-    fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<()> {
+    fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<Vec<String>> {
         if !self.root.is_dir() {
             return Err(super::Error::Service(format!(
                 "The folder {} isn't there. Is its drive connected?",
@@ -231,7 +231,25 @@ impl Storage for Source {
                                 .strip_prefix(&self.root)
                                 .is_ok_and(|r| self.skips(&as_prefix(r))))
             });
-        for e in walk.flatten() {
+        let mut unread = Vec::new();
+        // (nothing in it at all: most likely the empty place its drive goes)
+        if std::fs::read_dir(&self.root).is_ok_and(|mut d| d.next().is_none()) {
+            unread.push(String::new());
+        }
+        for e in walk {
+            let e = match e {
+                Ok(e) => e,
+                Err(e) => {
+                    let gone = e
+                        .io_error()
+                        .is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound);
+                    if !gone {
+                        let at = e.path().and_then(|p| p.strip_prefix(&self.root).ok());
+                        unread.push(at.map(as_prefix).unwrap_or_default());
+                    }
+                    continue;
+                }
+            };
             if !e.file_type().is_file() {
                 continue;
             }
@@ -240,8 +258,11 @@ impl Storage for Source {
             if !video && !file_types::is_supported_picture(p) {
                 continue;
             }
-            let Ok(meta) = e.metadata() else { continue };
             let Ok(rel) = p.strip_prefix(&self.root) else {
+                continue;
+            };
+            let Ok(meta) = e.metadata() else {
+                unread.push(rel.to_string_lossy().into_owned());
                 continue;
             };
             let modified = meta
@@ -259,7 +280,7 @@ impl Storage for Source {
                 video,
             });
         }
-        Ok(())
+        Ok(unread)
     }
 }
 
