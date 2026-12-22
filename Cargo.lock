@@ -1165,6 +1165,7 @@ dependencies = [
  "libloading",
  "md5",
  "png",
+ "prost",
  "raw-window-handle",
  "rusqlite",
  "serde_json",

@@ -12,6 +12,9 @@ export global H {
     callback enter(); callback change(); callback does(int); callback typed(string, string);
 }
 
+// search by what's in the photos
+export global F { in property <bool> on; in property <string> line; callback turn(); }
+
 component Secret inherits Rectangle {
     in property <string> hint; out property <string> text: in-t.text;
     callback accepted(); callback escaped();

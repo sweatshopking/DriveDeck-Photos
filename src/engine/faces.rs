@@ -5,12 +5,12 @@
 //! no face goes anywhere. The two models are fetched once, when People is turned on: YuNet (MIT)
 //! finds faces, SFace (Apache 2.0) turns each into 128 numbers that are close for the same person.
 
-use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use image::RgbImage;
-use sha2::{Digest, Sha256};
 use tract_onnx::prelude::*;
+
+use super::fetch::{self, File};
 
 /// Raised when faces have to be looked for again (another model, or a better way).
 pub const VERSION: u32 = 1;
@@ -27,21 +27,14 @@ const LEAST: f32 = 36.0;
 /// The size a photo is looked at.
 pub const LOOK: u32 = 1600;
 
-struct Model {
-    name: &'static str,
-    link: &'static str,
-    sum: &'static str,
-    size: u64,
-}
-
-const MODELS: [Model; 2] = [
-    Model {
+const MODELS: [File; 2] = [
+    File {
         name: "face_detection_yunet_2023mar.onnx",
         link: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
         sum: "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
         size: 232_589,
     },
-    Model {
+    File {
         name: "face_recognition_sface_2021dec.onnx",
         link: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
         sum: "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
@@ -49,64 +42,15 @@ const MODELS: [Model; 2] = [
     },
 ];
 
-/// Where the models are kept.
-pub fn folder() -> PathBuf {
-    drivedeck_core::core::data_home().join("drivedeck-photos/models")
-}
+pub use super::fetch::folder;
 
 pub fn ready(dir: &Path) -> bool {
-    MODELS
-        .iter()
-        .all(|m| std::fs::metadata(dir.join(m.name)).is_ok_and(|f| f.len() == m.size))
+    MODELS.iter().all(|m| fetch::has(dir, m))
 }
 
-/// Fetches what isn't there, and checks that it's exactly what it should be. `far`: 0 to 1.
+/// Fetches what isn't there. `far`: 0 to 1.
 pub fn fetch(dir: &Path, far: &mut dyn FnMut(f32) -> bool) -> Result<(), String> {
-    let no = |e: std::io::Error| format!("The files couldn't be saved: {e}");
-    std::fs::create_dir_all(dir).map_err(no)?;
-    let all: u64 = MODELS.iter().map(|m| m.size).sum();
-    let mut before = 0;
-    for m in &MODELS {
-        let to = dir.join(m.name);
-        if std::fs::metadata(&to).is_ok_and(|f| f.len() == m.size) {
-            before += m.size;
-            continue;
-        }
-        if !crate::settings::online() {
-            return Err("Photos is set to stay offline, and People needs two files once. Turn that off in Options for a minute, then try again.".into());
-        }
-        let answer = ureq::get(m.link)
-            .call()
-            .map_err(|_| "The download didn't work. Check the connection and try again.")?;
-        let mut from = answer.into_body().into_reader().take(m.size + 1);
-        let mut got = Vec::with_capacity(m.size as usize);
-        let mut part = vec![0u8; 1 << 16];
-        loop {
-            let n = from
-                .read(&mut part)
-                .map_err(|_| "The download stopped halfway. Try again.")?;
-            if n == 0 {
-                break;
-            }
-            got.extend_from_slice(&part[..n]);
-            if !far((before + got.len() as u64) as f32 / all as f32) {
-                return Ok(());
-            }
-        }
-        let sum = Sha256::digest(&got)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect::<String>();
-        if sum != m.sum {
-            return Err("What was downloaded isn't what it should be, so it wasn't used.".into());
-        }
-        let new = to.with_extension("part");
-        std::fs::write(&new, &got)
-            .and_then(|()| std::fs::rename(&new, &to))
-            .map_err(no)?;
-        before += m.size;
-    }
-    Ok(())
+    fetch::fetch(dir, &MODELS, "People", far)
 }
 
 /// A face in a photo: where, in parts of its width and height, and its numbers.
@@ -141,7 +85,7 @@ pub struct Finder {
 
 impl Finder {
     pub fn open(dir: &Path) -> Result<Finder, String> {
-        let plan = |m: &Model, side: usize| -> TractResult<Plan> {
+        let plan = |m: &File, side: usize| -> TractResult<Plan> {
             tract_onnx::onnx()
                 .model_for_path(dir.join(m.name))?
                 .with_input_fact(0, f32::fact([1, 3, side, side]).into())?
@@ -326,6 +270,8 @@ fn upright(img: &RgbImage, points: &[(f32, f32); 5]) -> RgbImage {
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use super::*;
 
     #[test]

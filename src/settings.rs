@@ -70,6 +70,8 @@ pub struct Settings {
     pub slide_seconds: Option<u32>,
     /// Every shot of a burst by itself in the timeline.
     pub no_stacks: bool,
+    /// Find photos by what's in them. Off until asked for.
+    pub content: bool,
     /// Find the people in the photos. Off until asked for.
     pub people: bool,
     /// DriveDeck accounts that are turned off here, by their settings folder.
@@ -182,6 +184,7 @@ fn from_json(text: &str) -> Settings {
             .map(|n| n.clamp(1, 60) as u32),
         no_stacks: v.get("no_stacks").and_then(Value::as_bool).unwrap_or(false),
         offline: v.get("offline").and_then(Value::as_bool).unwrap_or(false),
+        content: v.get("content").and_then(Value::as_bool).unwrap_or(false),
         people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
         volume: v
@@ -217,6 +220,7 @@ pub fn save(s: &Settings) {
     v["background"] = json!(s.background.id());
     v["glass_picked"] = json!(s.glass_picked);
     v["maps"] = json!(s.maps);
+    v["content"] = json!(s.content);
     v["people"] = json!(s.people);
     v["no_memories"] = json!(s.no_memories);
     v["slide_seconds"] = json!(s.slide_seconds);

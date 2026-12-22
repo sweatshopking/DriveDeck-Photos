@@ -1,0 +1,199 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Search by what's in the photos: its switch in Options, how it's going, and what it adds to
+//! what the words themselves find.
+
+use super::*;
+use crate::content::{self, News};
+
+#[derive(Default)]
+pub(super) struct Content {
+    pub on: bool,
+    /// What was asked for last, and what came of it.
+    asked: String,
+    found: Option<Found>,
+}
+
+impl Content {
+    pub fn new(on: bool) -> Self {
+        Content {
+            on,
+            ..Self::default()
+        }
+    }
+}
+
+struct Found {
+    query: String,
+    /// What the whole phrase fits.
+    all: HashSet<i64>,
+    /// "dog 2024": these words are found as text, and what the rest fits.
+    part: Option<(Vec<String>, HashSet<i64>)>,
+}
+
+pub(super) fn connect(ui: &PhotosWindow) {
+    ui.global::<F>().on_turn(|| {
+        with(|s, ui| {
+            let on = !s.content.on;
+            let mut st = crate::settings::load();
+            st.content = on;
+            crate::settings::save(&st);
+            s.content = Content::new(on);
+            let f = ui.global::<F>();
+            f.set_on(on);
+            f.set_line("".into());
+            if on {
+                return look(s);
+            }
+            std::thread::spawn(|| {
+                if let Err(e) = content::forget(&library_file()) {
+                    eprintln!("photos: {e}");
+                }
+            });
+        });
+    });
+}
+
+/// Looks at what's new, when it's on.
+pub(super) fn look(s: &State) {
+    if !s.content.on {
+        return;
+    }
+    let places = s
+        .roots
+        .iter()
+        .map(|(a, r)| {
+            let skip = s.skip.get(a).cloned().unwrap_or_default();
+            (a.clone(), r.clone(), skip.into_iter().collect())
+        })
+        .collect();
+    content::start(library_file(), places, |news| {
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| told(s, ui, news));
+        });
+    });
+}
+
+fn told(s: &mut State, ui: &PhotosWindow, news: News) {
+    if !s.content.on {
+        return;
+    }
+    let line = match &news {
+        News::Fetching(far) => format!("Fetching what it needs, {:.0} % of 755 MB", far * 100.0),
+        News::ToGo(1) => "Looking at your photos, 1 to go".into(),
+        News::ToGo(n) => format!("Looking at your photos, {} to go", grouped(*n)),
+        News::Waiting => "Waiting till it's plugged in".into(),
+        News::Done => String::new(),
+        News::Problem(e) => e.clone(),
+    };
+    ui.global::<F>().set_line(line.into());
+    // (what's typed now may fit more photos)
+    if news == News::Done && !s.query.is_empty() {
+        s.content.asked.clear();
+        s.content.found = None;
+        apply_filter(s);
+        show(s, ui);
+    }
+}
+
+/// The photos that fit what's typed by what's in them; None: nothing known (yet).
+pub(super) fn fits(s: &State) -> Option<HashSet<i64>> {
+    let f = s.content.found.as_ref().filter(|f| f.query == s.query)?;
+    let mut out = f.all.clone();
+    if let Some((text, rest)) = &f.part {
+        out.extend(rest.iter().filter(|id| {
+            s.texts
+                .get(id)
+                .is_some_and(|t| crate::search::matches(t, text))
+        }));
+    }
+    Some(out)
+}
+
+/// Finds out what fits, if that's not known yet. It comes a moment later.
+pub(super) fn ask(s: &mut State, words: &[String]) {
+    if !s.content.on || s.texts.is_empty() || s.content.asked == s.query {
+        return;
+    }
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    let ask = LAST.fetch_add(1, Ordering::AcqRel) + 1;
+    s.content.asked = s.query.clone();
+    let (text, rest) = apart(words, |w| {
+        s.texts
+            .values()
+            .any(|t| crate::search::matches(t, std::slice::from_ref(w)))
+    });
+    let query = s.query.clone();
+    // (a number says nothing about a picture; neither does a letter or two, but 犬 does)
+    let whole = says(&query) && !query.chars().any(|c| c.is_ascii_digit());
+    let rest = (!text.is_empty() && !rest.is_empty())
+        .then(|| {
+            // (as typed, with its accents)
+            let typed: Vec<&str> = query.split_whitespace().collect();
+            typed
+                .into_iter()
+                .filter(|t| rest.contains(&crate::places::plain(t).trim().to_string()))
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .filter(|r| says(r) && !r.chars().any(|c| c.is_ascii_digit()));
+    if !whole && rest.is_none() {
+        return;
+    }
+    std::thread::spawn(move || {
+        // (while it's typed: only the last one)
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        if LAST.load(Ordering::Acquire) != ask {
+            return;
+        }
+        let phrases: Vec<&str> = whole
+            .then_some(query.as_str())
+            .into_iter()
+            .chain(rest.as_deref())
+            .collect();
+        let Ok(found) = content::find(&library_file(), &phrases) else {
+            return;
+        };
+        let mut found = found.into_iter();
+        let all = whole.then(|| found.next()).flatten().unwrap_or_default();
+        let part = rest.and_then(|_| found.next()).map(|f| (text, f));
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if s.query != query || !s.content.on {
+                    return;
+                }
+                s.content.found = Some(Found { query, all, part });
+                apply_filter(s);
+                show(s, ui);
+            });
+        });
+    });
+}
+
+fn says(phrase: &str) -> bool {
+    let n = phrase.chars().filter(|c| c.is_alphabetic()).count();
+    n > 2
+        || phrase
+            .chars()
+            .any(|c| c.is_alphabetic() && c as u32 > 0x2e80)
+}
+
+/// The words that are found as text somewhere, and the others.
+fn apart(words: &[String], there: impl Fn(&String) -> bool) -> (Vec<String>, Vec<String>) {
+    words.iter().cloned().partition(there)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_phrases_that_say_something_are_looked_for() {
+        assert!(says("dog") && says("犬") && says("собака") && says("개"));
+        assert!(!says("a") && !says("2024") && !says("12-24"));
+        let w: Vec<String> = ["dog", "2024"].map(String::from).to_vec();
+        let (text, rest) = apart(&w, |w| w == "2024");
+        assert_eq!((text, rest), (vec!["2024".into()], vec!["dog".into()]));
+    }
+}

@@ -10,9 +10,9 @@ import { PlayerBar, V } from "player.slint";
 import { P, FaceTile, PeopleStart } from "people.slint";
 import { C, Twin, Lot, CopiesPage } from "copies.slint";
 import { S, Slideshow } from "slideshow.slint";
-import { H, PrivateAsk } from "private.slint";
+import { H, F, PrivateAsk } from "private.slint";
 import { M, MapPage, Pinned } from "map.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -899,6 +899,8 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
                     OptionHead { title: "People"; about: "Faces are found on this PC only. Turning it off forgets them all."; }
                     OptionLine { name: "Find the people in your photos"; detail: "Fetches 39 MB once, then never goes online"; on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
+                    OptionHead { title: "Search"; about: "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."; }
+                    OptionLine { name: "Find photos by what's in them"; detail: F.line != "" ? F.line : F.on ? "On. Turning it off frees 755 MB" : "Fetches 755 MB once, then never goes online"; on: F.on; used => { F.turn(); } }
                     OptionHead { title: "Tidy up"; }
                     OptionLine { name: "Duplicates"; detail: "Photos that are here twice. Nothing is deleted until you say so"; action: "Find…"; used => { root.end-options(); C.open(); } }
                     OptionHead { title: "Look"; }

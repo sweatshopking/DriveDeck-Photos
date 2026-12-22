@@ -97,6 +97,7 @@ struct Binned {
     when: Option<chrono::NaiveDateTime>,
 }
 
+mod content_page;
 mod copies_page;
 mod map_page;
 mod private_place;
@@ -121,6 +122,7 @@ struct State {
     show: slideshow::Show,
     atlas: map_page::Atlas,
     private: private_place::Private,
+    content: content_page::Content,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -501,6 +503,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             show: slideshow::Show::default(),
             atlas: map_page::Atlas::default(),
             private: private_place::Private::default(),
+            content: content_page::Content::new(crate::settings::load().content),
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
             items: Vec::new(),
@@ -681,6 +684,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     slideshow::connect(&ui);
     map_page::connect(&ui);
     private_place::connect(&ui);
+    content_page::connect(&ui);
+    ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()
         .set_there(quick(|l| l.password()).flatten().is_some());
     ui.on_filter_kind(|k| {
@@ -2802,6 +2807,7 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
         shelves(s);
         show(s, ui);
         find_people(s);
+        content_page::look(s);
         copies_page::still_there(s, ui);
         open_asked(s, ui);
     }
@@ -3067,11 +3073,14 @@ fn apply_filter(s: &mut State) {
         if s.texts.is_empty() && !s.all.is_empty() {
             find_texts(s);
         } else {
+            content_page::ask(s, &words);
+            let by_look = content_page::fits(s).unwrap_or_default();
             let texts = &s.texts;
             s.items.retain(|i| {
-                texts
-                    .get(&i.id)
-                    .is_some_and(|t| crate::search::matches(t, &words))
+                by_look.contains(&i.id)
+                    || texts
+                        .get(&i.id)
+                        .is_some_and(|t| crate::search::matches(t, &words))
             });
         }
     }

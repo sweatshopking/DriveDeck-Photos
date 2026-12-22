@@ -140,3 +140,7 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   the private place", a lock beside "New album" and in Options. Hidden from every page, search, map, people, duplicates and the recycle bin; any
   other page closes it. The window says plainly that the files themselves stay as they are. Forgot it: `drivedeck-photos --forget-password`
   (goes in the README). Not done: closing by itself after a while; copies made in there were not tried by hand.
+- Item 10 done: search by what's in the photos (src/engine/{content,fetch,words}.rs, src/content.rs, src/library/seen.rs, src/app/content_page.rs):
+  SigLIP 2 base (Apache 2.0), off until turned on in Options, 755 MB once, at most 4 quiet threads, about 0.4 s a photo each (100,000: some 3 hours).
+  On 1,000 public COCO photos, in 12 languages: 82 % of what's found is right, 62 % of what's there is found; the int8 files were far worse. Goes
+  together with words that are found as text ("train 2019"). Shown by date, as every search. Download tried from files, not yet from the net in the app.

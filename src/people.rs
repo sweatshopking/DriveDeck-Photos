@@ -236,7 +236,7 @@ fn look_at(finder: &faces::Finder, file: &Path) -> Option<Vec<faces::Face>> {
 }
 
 /// Everything else goes first.
-fn stand_back() {
+pub(crate) fn stand_back() {
     // SAFETY: only changes this thread's own place in the line (on Linux "0" is the thread)
     unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, 19) };
 }
@@ -265,7 +265,7 @@ fn battery_in(supplies: &Path) -> bool {
 }
 
 /// The same, asked for at most every few seconds.
-fn on_battery_now() -> bool {
+pub(crate) fn on_battery_now() -> bool {
     static LAST: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
     let mut last = LAST.lock().unwrap();
     match *last {

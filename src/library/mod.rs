@@ -8,6 +8,7 @@
 pub mod compared;
 pub mod people;
 pub mod scan;
+pub mod seen;
 pub mod yours;
 
 use std::path::Path;
@@ -134,6 +135,14 @@ ALTER TABLE items ADD COLUMN moves INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE items ADD COLUMN burst TEXT;
 ALTER TABLE items ADD COLUMN pair TEXT;
 ALTER TABLE items ADD COLUMN stars INTEGER;
+", "
+-- what's in a photo, for search: a row of numbers, as it was then (empty: it can't be read)
+CREATE TABLE seen (
+    item INTEGER PRIMARY KEY,
+    version INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    row BLOB NOT NULL
+);
 "];
 
 /// What a spot is called, as kept.
