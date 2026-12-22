@@ -382,6 +382,7 @@ pub fn forget(library: &Path) -> Result<(), String> {
     *COVERS.lock().unwrap() = None;
     let yours = crate::library::yours::beside(library);
     let _ = std::fs::remove_file(yours.with_extension("copy.sqlite"));
+    let _ = std::fs::remove_file(crate::results::before(library));
     for file in [library.to_path_buf(), yours] {
         // (damaged ones that were put aside)
         for end in ["", "-wal", "-shm"] {

@@ -214,6 +214,8 @@ struct State {
     memories: Vec<Memory>,
     /// A number for each time they're looked for, and whether that's going on just now.
     memories_gen: u64,
+    /// When it was last looked whether there's something to share.
+    shared: std::time::Instant,
     memories_busy: bool,
     /// The one that's open: its photos, and what it's called.
     memory_open: std::rc::Rc<crate::history::Opened>,
@@ -574,6 +576,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             memories: Vec::new(),
             memory_open: Default::default(),
             memories_gen: 0,
+            shared: std::time::Instant::now(),
             memories_busy: false,
             placed: HashMap::new(),
             memory_items: HashMap::new(),
@@ -1823,6 +1826,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         || {
             with(|s, ui| {
                 new_day(s, ui);
+                share_now_and_then(s);
                 if crate::bright::changed(ui) {
                     light_again(s, ui);
                 }
@@ -2811,6 +2815,7 @@ fn toggle(s: &mut State, id: i64) {
 static KNOWN: AtomicU64 = AtomicU64::new(0);
 
 fn known_changed() {
+    crate::results::due();
     KNOWN.fetch_add(1, Ordering::AcqRel);
 }
 
@@ -3734,6 +3739,7 @@ fn change_sources(how: impl FnOnce(&mut crate::settings::Settings, &[Source]) ->
     let problem = how(&mut st, &accounts);
     if st != before {
         crate::settings::save(&st);
+        crate::results::due();
         use_sources(sources::chosen(&st, &accounts));
     }
     with(|s, ui| {
@@ -4669,18 +4675,66 @@ fn looked_in(s: &State) -> Vec<people::Place> {
 fn share_results(s: &State, then: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
     let places = looked_in(s);
     std::thread::spawn(move || {
-        let new = crate::settings::load().share_results
-            && crate::results::share(&library_file(), &places);
+        let got = crate::results::share(&library_file(), &places);
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 then(s, ui);
-                if new {
+                if got.results || got.came.people {
                     content_page::afresh(s, ui);
                     // (faces another computer found: who they are is sorted out here)
+                    if got.came.people {
+                        people::afresh();
+                    }
                     start_people(s);
                 }
             });
+            took(got.came);
         });
+    });
+}
+
+/// What was chosen on another computer is shown here too.
+fn took(came: crate::library::choices::Came) {
+    if !came.settings.is_empty() || !came.out.is_empty() {
+        change_sources(|st, _| {
+            for (name, v) in came.settings {
+                crate::settings::take(st, &name, v);
+            }
+            for (id, folder, out) in came.out {
+                let it = (id, folder);
+                st.left_out.retain(|l| *l != it);
+                if out {
+                    st.left_out.push(it);
+                }
+            }
+            None
+        });
+        with(|s, ui| {
+            let st = crate::settings::load();
+            s.memories_on = memories_wanted();
+            ui.set_memories_on(!st.no_memories);
+            s.ground = st.background;
+            ground(s, ui);
+        });
+    }
+    if came.choices {
+        load();
+    }
+}
+
+/// Now and then: did something change here, or on another computer?
+fn share_now_and_then(s: &mut State) {
+    if s.shared.elapsed() < std::time::Duration::from_secs(10) || !s.loaded {
+        return;
+    }
+    s.shared = std::time::Instant::now();
+    let places = looked_in(s);
+    std::thread::spawn(move || {
+        if crate::results::wanted(&places) {
+            let _ = slint::invoke_from_event_loop(|| {
+                with(|s, _| share_results(s, |_, _| {}));
+            });
+        }
     });
 }
 

@@ -1,0 +1,1116 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What you chose, the same on all your computers: favourites, stars, tags, albums, places, names.
+//! Each choice is a fact with a time: of two that differ the later one counts, and taking something
+//! away is one too. Every computer writes all the facts it knows in one file of its own, and only
+//! that one, so a lost computer's are still there for the next. What changed here is found by
+//! comparing with how it was the last time, so nothing that changes a choice has to know of this.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+
+use rusqlite::{OptionalExtension, params};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+
+use super::Library;
+
+pub const ENDING: &str = "ddpchoices";
+const FORMAT: &str = "DriveDeck Photos choices 1";
+/// No file of choices is near this big.
+const BIG: u64 = 200_000_000;
+
+type Any = Box<dyn std::error::Error + Send + Sync>;
+/// Whose (an account, "" for what belongs to none), and which: `["heart","Trips/1.jpg"]`.
+type Key = (String, String);
+
+pub struct Own {
+    pub account: String,
+    /// The folder with the files in the account's folder on this computer.
+    pub folder: PathBuf,
+    /// Holds also what belongs to no account: names, albums, settings.
+    pub main: bool,
+    /// What's left out here: nothing is said of the photos in there.
+    pub out: Vec<String>,
+}
+
+pub struct Choices<'a> {
+    pub own: &'a [Own],
+    pub me: &'a str,
+    /// People is on: names go along.
+    pub people: bool,
+    /// The settings that fit any computer, those that aren't as they come.
+    pub settings: BTreeMap<String, Value>,
+    /// Now, in milliseconds.
+    pub now: i64,
+}
+
+/// What came from another computer.
+#[derive(Debug, Default, PartialEq)]
+pub struct Came {
+    /// In the library: it's to be read again.
+    pub choices: bool,
+    /// Who is who.
+    pub people: bool,
+    /// Settings to change. None: as they come.
+    pub settings: Vec<(String, Option<Value>)>,
+    /// Folders to leave out, or to show again.
+    pub out: Vec<(String, String, bool)>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct Fact {
+    /// None: taken away.
+    value: Option<String>,
+    at: i64,
+    by: String,
+    /// How it was here when this was last compared.
+    local: Option<String>,
+}
+
+fn key(parts: &[&str]) -> String {
+    json!(parts).to_string()
+}
+
+fn parts(key: &str) -> Vec<String> {
+    serde_json::from_str(key).unwrap_or_default()
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn unhex(t: &str) -> Option<Vec<u8>> {
+    if !t.is_ascii() || !t.len().is_multiple_of(2) {
+        return None;
+    }
+    (0..t.len() / 2)
+        .map(|i| u8::from_str_radix(&t[i * 2..i * 2 + 2], 16).ok())
+        .collect()
+}
+
+/// An account as every computer calls it: its settings folder without whose home it's in.
+fn anywhere(account: &str) -> String {
+    let home = std::env::var("HOME").unwrap_or_default();
+    match account.strip_prefix(&home) {
+        Some(rest) if !home.is_empty() && rest.starts_with('/') => format!("~{rest}"),
+        _ => account.into(),
+    }
+}
+
+fn at_home(account: &str) -> String {
+    match account.strip_prefix('~') {
+        Some(rest) => format!("{}{rest}", std::env::var("HOME").unwrap_or_default()),
+        None => account.into(),
+    }
+}
+
+impl Choices<'_> {
+    /// Nothing is said about these, nor taken in: private photos, folders that are left out, and
+    /// names while People is off. That's not the same as taking them away.
+    fn closed(&self, private: &HashSet<(String, String)>, (account, k): &Key) -> bool {
+        let p = parts(k);
+        let what = p.first().map(String::as_str).unwrap_or_default();
+        match what {
+            "person" | "look" => !self.people,
+            "heart" | "star" | "tag" | "place" | "stack" | "in" => {
+                let path = p.get(if what == "in" { 2 } else { 1 });
+                let path = path.cloned().unwrap_or_default();
+                let own = self.own.iter().find(|o| o.account == *account);
+                own.is_none_or(|o| crate::storage::sources::is_out(&o.out, &path))
+                    || private.contains(&(account.clone(), path))
+            }
+            _ => false,
+        }
+    }
+
+    /// The accounts whose file says this.
+    fn holds(&self, o: &Own, account: &str) -> bool {
+        o.account == account || (account.is_empty() && o.main)
+    }
+}
+
+/// What another computer says: which, what, when, and who said so.
+type Said = (String, Option<String>, i64, String);
+
+fn read(file: &Path) -> Result<Vec<Said>, Any> {
+    let mut text = String::new();
+    flate2::read::GzDecoder::new(std::fs::File::open(file)?)
+        .take(BIG)
+        .read_to_string(&mut text)?;
+    let mut lines = text.lines();
+    // (another version, or something else: left alone)
+    if lines.next() != Some(FORMAT) {
+        return Err("not one that can be read".into());
+    }
+    let all: Vec<Said> = lines.map(serde_json::from_str).collect::<Result<_, _>>()?;
+    // (its last line says how many there are: half a file is none)
+    match all.split_last() {
+        Some((end, all)) if end.0 == "end" && end.2 == all.len() as i64 => Ok(all.to_vec()),
+        _ => Err("it isn't whole".into()),
+    }
+}
+
+fn write(file: &Path, said: &[Said]) -> Result<(), Any> {
+    let mut text = format!("{FORMAT}\n");
+    let end: Said = ("end".into(), None, said.len() as i64, String::new());
+    for s in said.iter().chain([&end]) {
+        text.push_str(&serde_json::to_string(s)?);
+        text.push('\n');
+    }
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    gz.write_all(text.as_bytes())?;
+    let new = gz.finish()?;
+    if std::fs::read(file).is_ok_and(|old| old == new) {
+        return Ok(());
+    }
+    let folder = file.parent().unwrap_or(Path::new(""));
+    std::fs::create_dir_all(folder)?;
+    // (whole or not at all, and under a name OneDrive's client leaves alone until then)
+    let near = folder.join(format!(
+        "~{}.tmp",
+        file.file_name().unwrap_or_default().to_string_lossy()
+    ));
+    let done = std::fs::File::create(&near)
+        .and_then(|mut f| f.write_all(&new).and_then(|()| f.sync_all()))
+        .and_then(|()| std::fs::rename(&near, file));
+    if done.is_err() {
+        let _ = std::fs::remove_file(&near);
+    }
+    Ok(done?)
+}
+
+impl Library {
+    pub fn share_choices(&self, c: &Choices) -> Result<Came, Any> {
+        let mine = format!("{}.{ENDING}", c.me);
+        let mut theirs: Vec<(&Own, Said)> = Vec::new();
+        for o in c.own {
+            let mut files: Vec<PathBuf> = std::fs::read_dir(&o.folder)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|e| e.path())
+                .filter(|p| p.extension().is_some_and(|e| e == ENDING) && !p.ends_with(&mine))
+                .collect();
+            files.sort();
+            for f in files {
+                // (one that isn't whole yet is read another time)
+                theirs.extend(read(&f).unwrap_or_default().into_iter().map(|s| (o, s)));
+            }
+        }
+        // (names and albums first: what's in them needs them)
+        theirs.sort_by_key(|(_, s)| {
+            !(s.0.starts_with("[\"person\"") || s.0.starts_with("[\"album\""))
+        });
+        let mut came = Came::default();
+        let facts = self.batch(|_| self.agree(c, theirs, &mut came))?;
+        for o in c.own {
+            let said: Vec<Said> = facts
+                .iter()
+                .filter(|((a, _), _)| c.holds(o, a))
+                .map(|((_, k), f)| (k.clone(), f.value.clone(), f.at, f.by.clone()))
+                .collect();
+            write(&o.folder.join(&mine), &said)?;
+        }
+        Ok(came)
+    }
+
+    /// This computer's file goes. What it says stays known here.
+    pub fn unshare_choices(&self, own: &[Own], me: &str) -> std::io::Result<()> {
+        for o in own {
+            match std::fs::remove_file(o.folder.join(format!("{me}.{ENDING}"))) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+                _ => {}
+            }
+            // (only when nothing else is in it)
+            let _ = std::fs::remove_dir(&o.folder);
+        }
+        Ok(())
+    }
+
+    fn agree(
+        &self,
+        c: &Choices,
+        theirs: Vec<(&Own, Said)>,
+        came: &mut Came,
+    ) -> rusqlite::Result<BTreeMap<Key, Fact>> {
+        let private = self.private_paths()?;
+        for table in ["people", "albums"] {
+            self.db.execute(
+                &format!(
+                    "UPDATE yours.{table} SET uid = lower(hex(randomblob(8))) WHERE uid IS NULL"
+                ),
+                [],
+            )?;
+        }
+        let mut facts = self.facts()?;
+        let old = facts.clone();
+        // (the first time nothing is known of when: any change after counts more)
+        let first = facts.is_empty();
+        facts.retain(|k, _| !c.closed(&private, k));
+        let now = self.chosen_now(c, &private)?;
+        for (k, v) in &now {
+            let new = Fact {
+                value: Some(v.clone()),
+                at: if first { 1 } else { c.now },
+                by: c.me.into(),
+                local: Some(v.clone()),
+            };
+            match facts.get_mut(k) {
+                Some(f) if f.local.as_ref() == Some(v) => {}
+                Some(f) if f.value.as_ref() == Some(v) => f.local = Some(v.clone()),
+                Some(f) => *f = new,
+                None => {
+                    facts.insert(k.clone(), new);
+                }
+            }
+        }
+        for (k, f) in &mut facts {
+            if f.local.is_some() && !now.contains_key(k) {
+                f.local = None;
+                if f.value.is_some() {
+                    (f.value, f.at, f.by) = (None, c.now, c.me.into());
+                }
+            }
+        }
+        let mut taken = Vec::new();
+        // (round again while more fits: an album can be in one that comes after it)
+        let mut todo = theirs;
+        loop {
+            let before = todo.len();
+            let mut later = Vec::new();
+            for (o, (k, value, at, by)) in todo {
+                let p = parts(&k);
+                let what = p.first().map(String::as_str).unwrap_or_default();
+                let of_none = ["person", "look", "album", "nocopy", "set"].contains(&what);
+                let k: Key = (if of_none { "" } else { &o.account }.into(), k);
+                if p.len() < 2 || c.closed(&private, &k) {
+                    continue;
+                }
+                // (a clock that's far ahead doesn't win for ever)
+                let at = at.min(c.now + 3_600_000);
+                let had = facts.get(&k);
+                if had.is_some_and(|f| (f.at, &f.by) >= (at, &by)) {
+                    continue;
+                }
+                let same = had.map_or(value.is_none(), |f| f.value == value);
+                if !same {
+                    if !self.apply(&k, &p, value.as_deref(), came)? {
+                        // (what it needs isn't here yet)
+                        later.push((o, (k.1, value, at, by)));
+                        continue;
+                    }
+                    taken.push(k.clone());
+                }
+                let local = had.and_then(|f| f.local.clone());
+                facts.insert(
+                    k,
+                    Fact {
+                        value,
+                        at,
+                        by,
+                        local,
+                    },
+                );
+            }
+            if later.is_empty() || later.len() == before {
+                break;
+            }
+            todo = later;
+        }
+        if !taken.is_empty() {
+            // (as it is here now, however it came out)
+            let now = self.chosen_now(c, &private)?;
+            for k in taken {
+                if let Some(f) = facts.get_mut(&k) {
+                    f.local = now.get(&k).cloned();
+                }
+            }
+            for o in c.own {
+                self.places_again(&o.account)?;
+            }
+        }
+        // (settings aren't kept in here: those that didn't get changed are told again)
+        came.settings.clear();
+        came.out.clear();
+        for ((account, k), f) in facts.iter().filter(|(_, f)| f.value != f.local) {
+            match &parts(k)[..] {
+                [w, name] if w == "set" => {
+                    let v = f.value.as_ref().and_then(|v| serde_json::from_str(v).ok());
+                    came.settings.push((name.clone(), v));
+                }
+                [w, folder] if w == "out" => {
+                    came.out
+                        .push((account.clone(), folder.clone(), f.value.is_some()));
+                }
+                _ => {}
+            }
+        }
+        for k in old.keys().filter(|k| !facts.contains_key(*k)) {
+            self.db.execute(
+                "DELETE FROM yours.facts WHERE account = ?1 AND key = ?2",
+                params![k.0, k.1],
+            )?;
+        }
+        for (k, f) in facts.iter().filter(|(k, f)| old.get(*k) != Some(*f)) {
+            self.db.prepare_cached(
+                "INSERT OR REPLACE INTO yours.facts (account, key, value, at, who, local) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            )?.execute(params![k.0, k.1, f.value, f.at, f.by, f.local])?;
+        }
+        Ok(facts)
+    }
+
+    fn facts(&self) -> rusqlite::Result<BTreeMap<Key, Fact>> {
+        self.db
+            .prepare("SELECT account, key, value, at, who, local FROM yours.facts")?
+            .query_map([], |r| {
+                let f = Fact {
+                    value: r.get(2)?,
+                    at: r.get(3)?,
+                    by: r.get(4)?,
+                    local: r.get(5)?,
+                };
+                Ok(((r.get(0)?, r.get(1)?), f))
+            })?
+            .collect()
+    }
+
+    fn uids(&self, table: &str) -> rusqlite::Result<HashMap<i64, String>> {
+        self.db
+            .prepare(&format!("SELECT id, uid FROM yours.{table}"))?
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect()
+    }
+
+    fn of_uid(&self, table: &str, uid: &str) -> rusqlite::Result<Option<i64>> {
+        self.db
+            .query_row(
+                &format!("SELECT id FROM yours.{table} WHERE uid = ?1"),
+                [uid],
+                |r| r.get(0),
+            )
+            .optional()
+    }
+
+    /// Everything that's chosen here just now.
+    fn chosen_now(
+        &self,
+        c: &Choices,
+        private: &HashSet<(String, String)>,
+    ) -> rusqlite::Result<BTreeMap<Key, String>> {
+        let mut all: BTreeMap<Key, String> = BTreeMap::new();
+        let (people, albums) = (self.uids("people")?, self.uids("albums")?);
+        type Say<'a> = &'a dyn Fn(&rusqlite::Row, &str) -> rusqlite::Result<(String, String)>;
+        let mut of_files = |sql: &str, say: Say| -> rusqlite::Result<()> {
+            let mut q = self.db.prepare(&format!(
+                "SELECT f.account, f.path, t.* FROM yours.{sql} t JOIN yours.files f ON f.id = t.file"
+            ))?;
+            let mut rows = q.query([])?;
+            while let Some(r) = rows.next()? {
+                let path: String = r.get(1)?;
+                let (k, v) = say(r, &path)?;
+                all.insert((r.get(0)?, k), v);
+            }
+            Ok(())
+        };
+        of_files("hearts", &|_, p| Ok((key(&["heart", p]), "1".into())))?;
+        of_files("stars", &|r, p| {
+            Ok((key(&["star", p]), r.get::<_, i64>("stars")?.to_string()))
+        })?;
+        of_files("tags", &|r, p| {
+            let tag: String = r.get("tag")?;
+            let has: i64 = r.get("has")?;
+            Ok((key(&["tag", p, &tag]), has.to_string()))
+        })?;
+        of_files("stacked", &|r, p| {
+            Ok((key(&["stack", p]), r.get::<_, i64>("top")?.to_string()))
+        })?;
+        of_files("taken_at", &|r, p| {
+            let n = |c: &str| r.get::<_, Option<f64>>(c);
+            let v = json!([
+                n("lat")?,
+                n("lon")?,
+                n("own_lat")?,
+                n("own_lon")?,
+                r.get::<_, i64>("in_file")?
+            ]);
+            Ok((key(&["place", p]), v.to_string()))
+        })?;
+        of_files("members", &|r, p| {
+            let album = albums.get(&r.get("album")?).cloned().unwrap_or_default();
+            Ok((key(&["in", &album, p]), "1".into()))
+        })?;
+        let mut mine = |k: &[&str], v: String| {
+            all.insert((String::new(), key(k)), v);
+        };
+        let mut q = self
+            .db
+            .prepare("SELECT uid, name, gone, rule, inside, place FROM yours.albums")?;
+        let mut rows = q.query([])?;
+        while let Some(r) = rows.next()? {
+            let rule: Option<Value> = r
+                .get::<_, Option<String>>(3)?
+                .and_then(|t| serde_json::from_str(&t).ok())
+                .map(|mut v: Value| {
+                    v["person"] = json!(v["person"].as_i64().and_then(|p| people.get(&p)));
+                    if let Some(a) = v["only"].as_str().map(anywhere) {
+                        v["only"] = json!(a);
+                    }
+                    if let Some(a) = v["folder"][0].as_str().map(anywhere) {
+                        v["folder"][0] = json!(a);
+                    }
+                    v
+                });
+            let v = json!({
+                "name": r.get::<_, String>(1)?,
+                "gone": r.get::<_, i64>(2)?,
+                "rule": rule,
+                "inside": albums.get(&r.get(4)?),
+                "place": r.get::<_, Option<i64>>(5)?,
+            });
+            mine(&["album", &r.get::<_, String>(0)?], v.to_string());
+        }
+        let mut q = self.db.prepare("SELECT key FROM yours.no_copies")?;
+        for k in q.query_map([], |r| r.get::<_, Vec<u8>>(0))? {
+            mine(&["nocopy", &hex(&k?)], "1".into());
+        }
+        if c.people {
+            let mut q = self
+                .db
+                .prepare("SELECT id, uid, name, hidden FROM yours.people")?;
+            let mut rows = q.query([])?;
+            while let Some(r) = rows.next()? {
+                let v = json!({
+                    "name": r.get::<_, String>(2)?,
+                    "hidden": r.get::<_, i64>(3)?,
+                    "pet": self.is_pet(r.get(0)?)?,
+                });
+                mine(&["person", &r.get::<_, String>(1)?], v.to_string());
+            }
+            let mut q = self
+                .db
+                .prepare("SELECT person, like, them FROM yours.looks")?;
+            let mut rows = q.query([])?;
+            while let Some(r) = rows.next()? {
+                let Some(uid) = people.get(&r.get(0)?) else {
+                    continue;
+                };
+                let (like, them): (Vec<u8>, i64) = (r.get(1)?, r.get(2)?);
+                let sum = look_sum(&like, them);
+                mine(&["look", uid, &sum], json!([them, hex(&like)]).to_string());
+            }
+        }
+        for (name, v) in &c.settings {
+            mine(&["set", name], v.to_string());
+        }
+        for o in c.own {
+            for folder in &o.out {
+                all.insert((o.account.clone(), key(&["out", folder])), "1".into());
+            }
+        }
+        all.retain(|k, _| {
+            let known = k.0.is_empty() || c.own.iter().any(|o| o.account == k.0);
+            known && !c.closed(private, k)
+        });
+        Ok(all)
+    }
+
+    /// The number of a photo's file in yours, also of one that isn't here (yet).
+    fn file_of(&self, account: &str, path: &str) -> rusqlite::Result<i64> {
+        self.db.execute(
+            "INSERT OR IGNORE INTO yours.files (account, path, size, modified)
+             SELECT ?1, ?2, COALESCE((SELECT size FROM main.items WHERE account = ?1 AND path = ?2), 0),
+                 COALESCE((SELECT modified FROM main.items WHERE account = ?1 AND path = ?2), 0)",
+            [account, path],
+        )?;
+        self.db.query_row(
+            "SELECT id FROM yours.files WHERE account = ?1 AND path = ?2",
+            [account, path],
+            |r| r.get(0),
+        )
+    }
+
+    /// Makes one of them so here. False: not possible yet, or it makes no sense.
+    fn apply(
+        &self,
+        (account, _): &Key,
+        p: &[String],
+        value: Option<&str>,
+        came: &mut Came,
+    ) -> rusqlite::Result<bool> {
+        let v: Value = value
+            .and_then(|v| serde_json::from_str(v).ok())
+            .unwrap_or_default();
+        if value.is_some() && v.is_null() {
+            return Ok(false);
+        }
+        // (one of the tables with a row for a file)
+        let row = |table: &str, more: &str, what: Option<i64>| -> rusqlite::Result<bool> {
+            let file = self.file_of(account, &p[1])?;
+            match what {
+                Some(n) if more.is_empty() => {
+                    let _ = n;
+                    self.db.execute(
+                        &format!("INSERT OR IGNORE INTO yours.{table} (file) VALUES (?1)"),
+                        [file],
+                    )?
+                }
+                Some(n) => self.db.execute(
+                    &format!("INSERT OR REPLACE INTO yours.{table} (file, {more}) VALUES (?1, ?2)"),
+                    [file, n],
+                )?,
+                None => self.db.execute(
+                    &format!("DELETE FROM yours.{table} WHERE file = ?1"),
+                    [file],
+                )?,
+            };
+            Ok(true)
+        };
+        let whole = |v: &Value| v.as_i64();
+        let done = match p[0].as_str() {
+            "heart" => row("hearts", "", value.map(|_| 1))?,
+            "star" => match whole(&v) {
+                Some(n) if !(0..=5).contains(&n) => return Ok(false),
+                n => row("stars", "stars", n)?,
+            },
+            "stack" => row("stacked", "top", whole(&v).map(|n| i64::from(n != 0)))?,
+            "tag" if p.len() == 3 => {
+                let file = self.file_of(account, &p[1])?;
+                match whole(&v) {
+                    Some(n) => self.db.execute(
+                        "INSERT OR REPLACE INTO yours.tags (file, tag, has) VALUES (?1, ?2, ?3)",
+                        params![file, p[2], n != 0],
+                    )?,
+                    None => self.db.execute(
+                        "DELETE FROM yours.tags WHERE file = ?1 AND tag = ?2",
+                        params![file, p[2]],
+                    )?,
+                };
+                true
+            }
+            "place" => self.apply_place(account, &p[1], value.map(|_| &v))?,
+            "in" if p.len() == 3 => {
+                let Some(album) = self.of_uid("albums", &p[1])? else {
+                    return Ok(value.is_none());
+                };
+                let file = self.file_of(account, &p[2])?;
+                self.db.execute(
+                    if value.is_some() {
+                        "INSERT OR IGNORE INTO yours.members (album, file) VALUES (?1, ?2)"
+                    } else {
+                        "DELETE FROM yours.members WHERE album = ?1 AND file = ?2"
+                    },
+                    [album, file],
+                )?;
+                true
+            }
+            "nocopy" => {
+                let Some(k) = unhex(&p[1]).filter(|k| k.len() == 32) else {
+                    return Ok(false);
+                };
+                self.db.execute(
+                    if value.is_some() {
+                        "INSERT OR IGNORE INTO yours.no_copies (key) VALUES (?1)"
+                    } else {
+                        "DELETE FROM yours.no_copies WHERE key = ?1"
+                    },
+                    [k],
+                )?;
+                true
+            }
+            "album" => self.apply_album(&p[1], value.map(|_| &v))?,
+            "person" => {
+                came.people = true;
+                self.apply_person(&p[1], value.map(|_| &v))?
+            }
+            "look" if p.len() == 3 => {
+                let Some(person) = self.of_uid("people", &p[1])? else {
+                    return Ok(value.is_none());
+                };
+                came.people = true;
+                self.apply_look(person, &p[2], value.map(|_| &v))?
+            }
+            // (told to whoever keeps them)
+            "set" | "out" => return Ok(true),
+            _ => return Ok(false),
+        };
+        came.choices |= done;
+        Ok(done)
+    }
+
+    fn apply_place(&self, account: &str, path: &str, v: Option<&Value>) -> rusqlite::Result<bool> {
+        let file = self.file_of(account, path)?;
+        let is = match v {
+            Some(v) => {
+                let n = |i: usize| v[i].as_f64();
+                let own = n(2).zip(n(3));
+                let (Some(lat), Some(lon)) = (n(0), n(1)) else {
+                    return Ok(false);
+                };
+                if lat.abs() > 90.0 || lon.abs() > 180.0 {
+                    return Ok(false);
+                }
+                self.db.execute(
+                    "INSERT OR REPLACE INTO yours.taken_at (file, lat, lon, own_lat, own_lon, in_file)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                    params![file, lat, lon, own.map(|o| o.0), own.map(|o| o.1), v[4].as_i64() == Some(1)],
+                )?;
+                Some((lat, lon))
+            }
+            None => {
+                let own = self
+                    .db
+                    .query_row(
+                        "SELECT own_lat, own_lon FROM yours.taken_at WHERE file = ?1",
+                        [file],
+                        |r| Ok(r.get::<_, Option<f64>>(0)?.zip(r.get(1)?)),
+                    )
+                    .optional()?;
+                self.db
+                    .execute("DELETE FROM yours.taken_at WHERE file = ?1", [file])?;
+                match own {
+                    Some(own) => own,
+                    None => return Ok(true),
+                }
+            }
+        };
+        self.db.execute(
+            "UPDATE main.items SET latitude = ?3, longitude = ?4 WHERE account = ?1 AND path = ?2",
+            params![account, path, is.map(|a| a.0), is.map(|a| a.1)],
+        )?;
+        Ok(true)
+    }
+
+    fn apply_album(&self, uid: &str, v: Option<&Value>) -> rusqlite::Result<bool> {
+        let Some(v) = v else {
+            self.db
+                .execute("UPDATE yours.albums SET gone = 1 WHERE uid = ?1", [uid])?;
+            return Ok(true);
+        };
+        let Some(name) = v["name"].as_str() else {
+            return Ok(false);
+        };
+        let gone = v["gone"].as_i64() == Some(1);
+        // (what it needs first: half an album would count as one that was changed here)
+        let mut rule = v["rule"].clone();
+        if rule.is_object() {
+            // (someone who isn't known here: the album waits for them)
+            if let Some(who) = rule["person"].as_str() {
+                let Some(id) = self.of_uid("people", who)? else {
+                    return Ok(false);
+                };
+                rule["person"] = json!(id);
+            }
+            if let Some(a) = rule["only"].as_str().map(at_home) {
+                rule["only"] = json!(a);
+            }
+            if let Some(a) = rule["folder"][0].as_str().map(at_home) {
+                rule["folder"][0] = json!(a);
+            }
+        }
+        let inside = match v["inside"].as_str() {
+            Some(i) => match self.of_uid("albums", i)? {
+                Some(i) => i,
+                None => return Ok(false),
+            },
+            None => 0,
+        };
+        if self.of_uid("albums", uid)?.is_none() {
+            // (one made here too, by the same name: they're one, under the lesser of the two ids)
+            let here: Option<(i64, String)> = self
+                .db
+                .query_row(
+                    "SELECT id, uid FROM yours.albums WHERE name = ?1 AND gone = 0 AND rule IS NULL",
+                    [name],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .optional()?
+                .filter(|_| !gone && v["rule"].is_null());
+            match here {
+                Some((_, its)) if *its < *uid => return Ok(false),
+                Some((id, _)) => self.db.execute(
+                    "UPDATE yours.albums SET uid = ?2 WHERE id = ?1",
+                    params![id, uid],
+                )?,
+                None => self.db.execute(
+                    "INSERT INTO yours.albums (name, uid) VALUES (?1, ?2)",
+                    [name, uid],
+                )?,
+            };
+        }
+        self.db.execute(
+            "UPDATE yours.albums SET name = ?2, gone = ?3, rule = ?4, inside = ?5, place = ?6 WHERE uid = ?1",
+            params![
+                uid,
+                name,
+                gone,
+                rule.is_object().then(|| rule.to_string()),
+                inside,
+                v["place"].as_i64()
+            ],
+        )?;
+        Ok(true)
+    }
+
+    fn apply_person(&self, uid: &str, v: Option<&Value>) -> rusqlite::Result<bool> {
+        let Some(v) = v else {
+            if let Some(id) = self.of_uid("people", uid)? {
+                self.db
+                    .execute("DELETE FROM yours.looks WHERE person = ?1", [id])?;
+                self.db
+                    .execute("DELETE FROM yours.people WHERE id = ?1", [id])?;
+                self.db
+                    .execute("UPDATE main.faces SET grp = NULL WHERE grp = ?1", [id])?;
+            }
+            return Ok(true);
+        };
+        let (Some(name), Some(hidden)) = (v["name"].as_str(), v["hidden"].as_i64()) else {
+            return Ok(false);
+        };
+        if self.of_uid("people", uid)?.is_none() {
+            // (named here too: the same person, under the lesser of the two ids)
+            let mut here = None;
+            if !name.is_empty() && hidden < 2 {
+                let all: Vec<(i64, String, String)> = self
+                    .db
+                    .prepare("SELECT id, uid, name FROM yours.people WHERE hidden < 2")?
+                    .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+                    .collect::<rusqlite::Result<_>>()?;
+                for (id, its, n) in all {
+                    if n.to_lowercase() == name.to_lowercase()
+                        && self.is_pet(id)? == (v["pet"].as_bool() == Some(true))
+                    {
+                        here = Some((id, its));
+                        break;
+                    }
+                }
+            }
+            match here {
+                Some((_, its)) if *its < *uid => return Ok(false),
+                Some((id, _)) => self.db.execute(
+                    "UPDATE yours.people SET uid = ?2 WHERE id = ?1",
+                    params![id, uid],
+                )?,
+                None => self
+                    .db
+                    .execute("INSERT INTO yours.people (uid) VALUES (?1)", [uid])?,
+            };
+        }
+        self.db.execute(
+            "UPDATE yours.people SET name = ?2, hidden = ?3 WHERE uid = ?1",
+            params![uid, name, hidden.clamp(0, 2)],
+        )?;
+        Ok(true)
+    }
+
+    fn apply_look(&self, person: i64, sum: &str, v: Option<&Value>) -> rusqlite::Result<bool> {
+        let Some(v) = v else {
+            let all: Vec<(i64, Vec<u8>, i64)> = self
+                .db
+                .prepare("SELECT rowid, like, them FROM yours.looks WHERE person = ?1")?
+                .query_map([person], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+                .collect::<rusqlite::Result<_>>()?;
+            for (row, like, them) in all {
+                if look_sum(&like, them) == sum {
+                    self.db
+                        .execute("DELETE FROM yours.looks WHERE rowid = ?1", [row])?;
+                }
+            }
+            return Ok(true);
+        };
+        let (Some(them), Some(like)) = (v[0].as_i64(), v[1].as_str().and_then(unhex)) else {
+            return Ok(false);
+        };
+        let numbers = like.as_chunks::<4>();
+        let sound = numbers.1.is_empty()
+            && !like.is_empty()
+            && like.len() <= 8192
+            && numbers.0.iter().all(|b| f32::from_le_bytes(*b).is_finite());
+        if !sound || look_sum(&like, them) != sum {
+            return Ok(false);
+        }
+        self.db.execute(
+            "INSERT INTO yours.looks (person, like, them) VALUES (?1, ?2, ?3)",
+            params![person, like, them != 0],
+        )?;
+        Ok(true)
+    }
+}
+
+fn look_sum(like: &[u8], them: i64) -> String {
+    hex(&Sha256::digest([like, &[u8::from(them != 0)]].concat())[..12])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::faces::{self, Face, Kind};
+
+    const A: &str = "/c/onedrive";
+
+    struct Pc {
+        lib: Library,
+        me: &'static str,
+        people: bool,
+        settings: BTreeMap<String, Value>,
+        out: Vec<String>,
+    }
+
+    impl Pc {
+        fn new(me: &'static str, photos: &[&str]) -> Self {
+            let lib = Library::in_memory().unwrap();
+            for (n, p) in photos.iter().enumerate() {
+                let m = Default::default();
+                lib.put(A, p, false, n as u64 + 1, 5, None, &m, 1).unwrap();
+            }
+            Pc {
+                lib,
+                me,
+                people: true,
+                settings: BTreeMap::new(),
+                out: Vec::new(),
+            }
+        }
+        fn share(&self, folder: &Path, now: i64) -> Came {
+            let own = [Own {
+                account: A.into(),
+                folder: folder.into(),
+                main: true,
+                out: self.out.clone(),
+            }];
+            self.lib
+                .share_choices(&Choices {
+                    own: &own,
+                    me: self.me,
+                    people: self.people,
+                    settings: self.settings.clone(),
+                    now,
+                })
+                .unwrap()
+        }
+        fn id(&self, path: &str) -> i64 {
+            self.lib.id_of(A, path).unwrap().unwrap()
+        }
+        fn hearts(&self) -> usize {
+            self.lib.hearts().unwrap().len()
+        }
+        fn face(&self, path: &str, who: usize) {
+            let all = self.lib.to_look(99).unwrap();
+            let t = all.iter().find(|t| t.path == path).unwrap();
+            let mut like = vec![0.0; faces::LONG];
+            like[who] = 1.0;
+            let face = Face {
+                kind: Kind::Person,
+                x: 0.1,
+                y: 0.1,
+                w: 0.5,
+                h: 0.5,
+                sure: 0.9,
+                like,
+            };
+            self.lib.put_faces(t, &[face]).unwrap();
+            self.lib.sort_faces().unwrap();
+        }
+        fn people(&self) -> Vec<(String, usize)> {
+            let all = self.lib.people().unwrap().into_iter();
+            all.map(|p| (p.name, p.items.len())).collect()
+        }
+    }
+
+    #[test]
+    fn everything_goes_over_and_what_is_taken_away_stays_away() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path();
+        let photos = ["1.jpg", "2.jpg", "3.jpg"];
+        let (pc, other) = (Pc::new("pc", &photos), Pc::new("sf", &photos));
+        let ids = [pc.id("1.jpg"), pc.id("2.jpg")];
+        pc.lib.set_hearts(&ids, true).unwrap();
+        pc.lib.set_stars(&ids, 4).unwrap();
+        pc.lib.set_tag(&ids[..1], "sea", true).unwrap();
+        pc.lib
+            .tell_places(&[(ids[0], Some((-16.9, 145.7)))])
+            .unwrap();
+        let big = pc.lib.new_album("Trips").unwrap();
+        let small = pc.lib.new_album("North").unwrap();
+        pc.lib.set_album_inside(small, big).unwrap();
+        pc.lib.set_in_album(small, &ids, true).unwrap();
+        pc.lib.set_no_copy(&[7; 32]).unwrap();
+        pc.share(f, 1000);
+        assert!(other.share(f, 2000).choices);
+        assert_eq!(other.hearts(), 2);
+        assert_eq!(other.lib.marks().unwrap().stars.len(), 2);
+        assert_eq!(
+            other.lib.told_place(other.id("1.jpg")).unwrap(),
+            Some((-16.9, 145.7))
+        );
+        assert!(other.lib.no_copies().unwrap().contains(&[7; 32]));
+        let albums = other.lib.albums().unwrap();
+        assert_eq!(
+            albums.iter().map(|a| a.name.as_str()).collect::<Vec<_>>(),
+            ["North", "Trips"]
+        );
+        assert_eq!((albums[0].items.len(), albums[0].inside), (2, albums[1].id));
+        // nothing new: nothing changes, on either
+        assert_eq!(pc.share(f, 3000), Came::default());
+        assert_eq!(other.share(f, 3001), Came::default());
+        // taken away on one, and it doesn't come back from the other
+        other.lib.set_hearts(&[other.id("1.jpg")], false).unwrap();
+        other.lib.tell_places(&[(other.id("1.jpg"), None)]).unwrap();
+        other
+            .lib
+            .set_in_album(albums[0].id, &[other.id("2.jpg")], false)
+            .unwrap();
+        other.share(f, 4000);
+        pc.share(f, 5000);
+        other.share(f, 5001);
+        assert_eq!((pc.hearts(), other.hearts()), (1, 1));
+        assert_eq!(pc.lib.told_place(ids[0]).unwrap(), None);
+        assert_eq!(pc.lib.albums().unwrap()[0].items.len(), 1);
+        // both change the same one while apart: the later counts, on both
+        pc.lib.set_stars(&ids[..1], 1).unwrap();
+        other.lib.set_stars(&[other.id("1.jpg")], 5).unwrap();
+        pc.share(f, 6000);
+        other.share(f, 6001);
+        pc.share(f, 6002);
+        for p in [&pc, &other] {
+            assert_eq!(p.lib.marks().unwrap().stars[&p.id("1.jpg")], 5);
+        }
+        // a new computer gets it all, also from one that's gone
+        std::fs::remove_file(f.join("sf.ddpchoices")).unwrap();
+        let new = Pc::new("new", &photos);
+        new.share(f, 7000);
+        assert_eq!((new.hearts(), new.lib.albums().unwrap().len()), (1, 2));
+        pc.share(f, 8000);
+        assert_eq!(pc.hearts(), 1);
+    }
+
+    #[test]
+    fn private_photos_are_never_told_and_nothing_is_lost_by_hiding() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path();
+        let photos = ["secret.jpg", "x/left.jpg", "2.jpg"];
+        let (mut pc, other) = (Pc::new("pc", &photos), Pc::new("sf", &photos));
+        let all: Vec<i64> = photos.iter().map(|p| pc.id(p)).collect();
+        pc.lib.set_hearts(&all, true).unwrap();
+        pc.share(f, 1000);
+        other.share(f, 1001);
+        assert_eq!(other.hearts(), 3);
+        pc.lib.set_private(&all[..1], true).unwrap();
+        pc.out = vec!["x/".into()];
+        pc.share(f, 2000);
+        let said = read(&f.join("pc.ddpchoices")).unwrap();
+        assert!(!said.iter().any(|s| s.0.contains("secret")));
+        assert!(!said.iter().any(|s| s.0.contains("left.jpg")));
+        let came = other.share(f, 2001);
+        assert_eq!(other.hearts(), 3, "not taken away there");
+        assert_eq!(came.out, [(A.into(), "x/".into(), true)]);
+        // (it's told until it's done)
+        assert_eq!(other.share(f, 2002).out.len(), 1);
+        assert_eq!(pc.share(f, 2003), Came::default());
+        assert_eq!(pc.hearts(), 3);
+    }
+
+    #[test]
+    fn names_go_over_and_two_of_the_same_are_one() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path();
+        let photos = ["1.jpg", "2.jpg", "3.jpg"];
+        let (mut pc, other) = (Pc::new("pc", &photos), Pc::new("sf", &photos));
+        for p in [&pc, &other] {
+            p.face("1.jpg", 0);
+            p.face("2.jpg", 1);
+        }
+        let named = |p: &Pc, photo: &str, name: &str| {
+            let all = p.lib.people().unwrap();
+            let who = all.iter().find(|x| x.items.contains(&p.id(photo))).unwrap();
+            p.lib.name_person(who.id, name).unwrap();
+        };
+        named(&pc, "1.jpg", "Ann");
+        named(&other, "1.jpg", "Ann");
+        named(&pc, "2.jpg", "Bo");
+        for n in 0..3 {
+            pc.share(f, 1000 + n * 10);
+            other.share(f, 1005 + n * 10);
+        }
+        assert!(!pc.share(f, 2000).people && !other.share(f, 2001).people);
+        for p in [&pc, &other] {
+            p.lib.sort_again(|_, _| false).unwrap();
+            let mut who = p.people();
+            who.sort();
+            assert_eq!(
+                who,
+                [("Ann".to_string(), 1), ("Bo".to_string(), 1)],
+                "{}",
+                p.me
+            );
+        }
+        // People off on one: its names are gone there and from its file, not from the other
+        pc.lib.forget_people().unwrap();
+        pc.people = false;
+        pc.share(f, 3000);
+        assert!(
+            !read(&f.join("pc.ddpchoices"))
+                .unwrap()
+                .iter()
+                .any(|s| s.0.contains("person"))
+        );
+        other.share(f, 3001);
+        assert_eq!(other.people().iter().filter(|p| !p.0.is_empty()).count(), 2);
+        assert_eq!(pc.people().len(), 0);
+        // and on again: they're back
+        pc.people = true;
+        pc.share(f, 4000);
+        pc.share(f, 4001);
+        pc.face("1.jpg", 0);
+        pc.lib.sort_again(|_, _| false).unwrap();
+        assert!(pc.people().iter().any(|p| p.0 == "Ann"));
+    }
+
+    #[test]
+    fn settings_go_over_and_what_is_damaged_does_nothing() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path();
+        let (mut pc, mut other) = (Pc::new("pc", &["1.jpg"]), Pc::new("sf", &["1.jpg"]));
+        pc.settings.insert("slide_seconds".into(), json!(9));
+        pc.lib.set_hearts(&[pc.id("1.jpg")], true).unwrap();
+        pc.share(f, 1000);
+        // half of it, nonsense, and a newer version
+        let file = f.join("pc.ddpchoices");
+        let good = std::fs::read(&file).unwrap();
+        let half = {
+            let all = read(&file).unwrap();
+            let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+            let line = serde_json::to_string(&all[0]).unwrap();
+            gz.write_all(format!("{FORMAT}\n{line}\n").as_bytes())
+                .unwrap();
+            gz.finish().unwrap()
+        };
+        for bad in [&good[..good.len() / 2], b"nonsense", &half[..]] {
+            std::fs::write(&file, bad).unwrap();
+            assert_eq!(other.share(f, 1500), Came::default());
+            assert_eq!(other.hearts(), 0);
+        }
+        std::fs::write(&file, &good).unwrap();
+        let came = other.share(f, 2000);
+        assert_eq!(came.settings, [("slide_seconds".into(), Some(json!(9)))]);
+        assert_eq!(other.hearts(), 1);
+        other.settings.insert("slide_seconds".into(), json!(9));
+        assert_eq!(other.share(f, 2001), Came::default());
+        // back to how it comes, on the other
+        other.settings.clear();
+        other.share(f, 3000);
+        assert_eq!(pc.share(f, 3001).settings, [("slide_seconds".into(), None)]);
+        // no longer shared: only its own file goes, and the choices stay
+        let own = [Own {
+            account: A.into(),
+            folder: f.into(),
+            main: true,
+            out: Vec::new(),
+        }];
+        other.lib.unshare_choices(&own, "sf").unwrap();
+        assert!(file.exists() && !f.join("sf.ddpchoices").exists());
+        assert_eq!(other.hearts(), 1);
+    }
+}

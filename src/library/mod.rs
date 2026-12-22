@@ -5,6 +5,7 @@
 //! from each (when and where it was taken, the camera…). It only ever mirrors the services: losing
 //! it loses nothing, the next scan builds it again.
 
+pub mod choices;
 pub mod compared;
 pub mod marks;
 pub mod people;

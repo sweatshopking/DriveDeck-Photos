@@ -478,10 +478,10 @@ msgstr ""
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr ""
 
-msgid "Share results with your other computers"
+msgid "Share with your other computers"
 msgstr ""
 
-msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
+msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
 msgstr ""
 
 msgid "Stacks"

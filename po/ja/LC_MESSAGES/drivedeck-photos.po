@@ -486,11 +486,11 @@ msgstr "思い出"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "過去の今日の日付、旅行などをタイムラインの上に表示します。このPC上で作成されます"
 
-msgid "Share results with your other computers"
-msgstr "結果をほかのコンピューターと共有"
+msgid "Share with your other computers"
+msgstr "ほかのコンピューターと共有"
 
-msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
-msgstr "OneDriveを通じて共有し、もう一度調べる手間を省きます。「人物」がオンなら顔も含みます"
+msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
+msgstr "名前、アルバム、お気に入り、写真から見つかった内容を、あなたのOneDriveを通じて共有します"
 
 msgid "Stacks"
 msgstr "スタック"

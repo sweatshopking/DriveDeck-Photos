@@ -198,8 +198,10 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   only by the tests. One switch in Options: "Memories".
 - **Results shared through OneDrive** (asked for by josh 2026-12-23). **Part 1 is built** (src/results.rs, src/library/results.rs; switch in Options, off until asked
   for): faces, what's in the photos and duplicates' sums, as parts (small SQLite files, whole, up to 4000 photos, the small one goes into the next) in `Apps/DriveDeck
-  Photos/Results`. Tested with two made-up computers; not yet between real ones. **Part 2 (your choices, also as the backup) and part 3 (settings that fit any
-  computer: looks, memories, slideshow, left-out folders by account; never paths or what's allowed online) aren't built.** The plan it follows:
+  Photos/Results`. Tested with two made-up computers; not yet between real ones. **Parts 2 and 3 are built too** (src/library/choices.rs): hearts, stars, tags, albums, places,
+  stacks, names with their looks, left-out folders and the settings that fit any computer, as facts with a time in `Choices/<id>.ddpchoices`; the later one counts,
+  taking away is one too. Names, albums and settings only go to a personal account when there is one. Checked every 10 s while Photos is open. Tried 2026-12-23 with the real app as two
+  computers (`DDP_PC=2 tools/shot.sh`) on the made-up library: all of it came over. Open: a photo that's private on one computer isn't on the other. The plan it follows:
   - Each computer writes **only its own file** (`Apps/DriveDeck Photos/<random id>.ddshare` in that account's synced folder, whole and renamed into place) and
     reads the others'. Never the live databases: two computers writing one SQLite file through a sync client loses data or makes conflict copies.
   - Part 1, what scans found (faces, faced, seen, compared): keyed by path in the account + size + modified + the scan's version; taken in only where this computer

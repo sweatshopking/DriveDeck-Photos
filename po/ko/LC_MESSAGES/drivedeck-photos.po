@@ -486,11 +486,11 @@ msgstr "추억"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "지난 해 오늘의 사진, 여행 등을 타임라인 위에 표시합니다. 이 PC에서 만들어집니다"
 
-msgid "Share results with your other computers"
-msgstr "결과를 다른 컴퓨터와 공유"
+msgid "Share with your other computers"
+msgstr "다른 컴퓨터와 공유"
 
-msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
-msgstr "OneDrive를 통해 공유하므로 다시 살펴볼 필요가 없습니다. 인물이 켜져 있으면 얼굴도 포함됩니다"
+msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
+msgstr "이름, 앨범, 즐겨찾기와 사진에서 찾은 내용을 내 OneDrive를 통해 공유합니다"
 
 msgid "Stacks"
 msgstr "묶음"

@@ -26,6 +26,9 @@ if [ -n "${DDP_X11:-}" ]; then
   X="--xwayland" APP="/usr/bin/env -u WAYLAND_DISPLAY /app/drivedeck-photos"
   GPU="$GPU --tmpfs /tmp --perms 1777 --dir /tmp/.X11-unix --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json"
 fi
+# DDP_PC=2: as another computer: its own settings and library, with the same OneDrive folder
+H=$T/home; C=$H/.config D=$H/.local/share K=$H/.cache
+if [ "${DDP_PC:-1}" = 2 ]; then C=$H/.pc2/config D=$H/.pc2/data K=$H/.pc2/cache; fi
 # (the message bus turns away anyone it can't look up)
 printf 'test:x:%s:%s::/ddp-test/home:/bin/sh\n' "$(id -u)" "$(id -g)" > $L/passwd
 timeout ${DDP_LIMIT:-90} bwrap --unshare-all --die-with-parent --new-session --clearenv \
@@ -34,8 +37,8 @@ timeout ${DDP_LIMIT:-90} bwrap --unshare-all --die-with-parent --new-session --c
   --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --perms 0700 --dir /run/user \
   --bind $L $T --ro-bind target/shots/$B/drivedeck-photos /app/drivedeck-photos \
   --setenv PATH /usr/bin --setenv HOME $T/home --setenv LANG C.UTF-8 --setenv TZ Pacific/Auckland \
-  --setenv XDG_CONFIG_HOME $T/home/.config --setenv XDG_DATA_HOME $T/home/.local/share \
-  --setenv XDG_CACHE_HOME $T/home/.cache --setenv XDG_RUNTIME_DIR /run/user \
+  --setenv XDG_CONFIG_HOME $C --setenv XDG_DATA_HOME $D \
+  --setenv XDG_CACHE_HOME $K --setenv XDG_RUNTIME_DIR /run/user \
   $GPU --setenv SLINT_BACKEND $DRAW --setenv KWIN_SCREENSHOT_NO_PERMISSION_CHECKS 1 --setenv DDP_SHOT "$T/shots/$name.png" \
   -- /usr/bin/env "$@" dbus-run-session -- kwin_wayland --virtual --no-lockscreen --width 1600 --height 1000 \
      --socket ddp-shot $X --exit-with-session "$APP" >$L/shots/log.txt 2>&1 || true

@@ -96,6 +96,21 @@ ALTER TABLE yours.albums ADD COLUMN place INTEGER;
 ALTER TABLE yours.taken_at ADD COLUMN own_lat REAL;
 ALTER TABLE yours.taken_at ADD COLUMN own_lon REAL;
 ",
+    "
+-- what's the same on all your computers (library/choices.rs): each choice, when it was made and on
+-- which one, and how it was here when that was last compared
+CREATE TABLE yours.facts (
+    account TEXT NOT NULL,
+    key TEXT NOT NULL,
+    value TEXT,
+    at INTEGER NOT NULL,
+    who TEXT NOT NULL,
+    local TEXT,
+    PRIMARY KEY (account, key)
+) WITHOUT ROWID;
+ALTER TABLE yours.albums ADD COLUMN uid TEXT;
+ALTER TABLE yours.people ADD COLUMN uid TEXT;
+",
 ];
 
 /// What the timeline can be narrowed to, and what an album can hold by itself.
@@ -242,6 +257,24 @@ impl Library {
                 |r| r.get(0),
             )
             .optional()
+    }
+
+    /// All of this file as it is now, as another.
+    pub fn copy_yours(&self, to: &Path) -> rusqlite::Result<()> {
+        self.db
+            .execute("VACUUM yours INTO ?1", [to.to_string_lossy()])
+            .map(|_| ())
+    }
+
+    /// Is an account's folder really there, with its photos? (Not just where its drive would be.)
+    pub fn is_there(&self, account: &str, root: &Path) -> bool {
+        let some = |q: &mut rusqlite::Statement| -> rusqlite::Result<Vec<String>> {
+            q.query_map([account], |r| r.get(0))?.collect()
+        };
+        self.db
+            .prepare("SELECT path FROM main.items WHERE account = ?1 ORDER BY id DESC LIMIT 50")
+            .and_then(|mut q| some(&mut q))
+            .is_ok_and(|v| v.iter().any(|p| root.join(p).is_file()))
     }
 
     /// The photos chosen to stand for their stack, and those that aren't to be stacked.

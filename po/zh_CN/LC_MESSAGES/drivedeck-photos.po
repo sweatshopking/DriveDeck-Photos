@@ -486,11 +486,11 @@ msgstr "回忆"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "往年今日、旅行等，显示在时间线上方。在这台电脑上生成"
 
-msgid "Share results with your other computers"
-msgstr "与你的其他电脑共享结果"
+msgid "Share with your other computers"
+msgstr "与你的其他电脑共享"
 
-msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
-msgstr "通过你的 OneDrive，它们无需重新查找。开启“人物”时也包括人脸"
+msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
+msgstr "姓名、相册、收藏以及在照片中找到的内容，通过你的 OneDrive"
 
 msgid "Stacks"
 msgstr "叠放"

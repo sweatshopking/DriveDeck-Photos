@@ -487,11 +487,11 @@ msgstr "Herinneringen"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "De datum van vandaag in eerdere jaren, reizen en meer, boven de tijdlijn. Uitgezocht op deze pc"
 
-msgid "Share results with your other computers"
-msgstr "Resultaten delen met je andere computers"
+msgid "Share with your other computers"
+msgstr "Delen met je andere computers"
 
-msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
-msgstr "Via je OneDrive, zodat ze niet opnieuw hoeven te zoeken. Met Personen ook gezichten"
+msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
+msgstr "Namen, albums, favorieten en wat er in je foto's wordt gevonden, via je OneDrive"
 
 msgid "Stacks"
 msgstr "Stapels"

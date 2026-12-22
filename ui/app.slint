@@ -972,7 +972,7 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: @tr("Duplicates"); detail: @tr("Photos that are here twice. Nothing is deleted until you say so"); action: @tr("Find…"); used => { root.end-options(); C.open(); } }
                     OptionHead { title: @tr("Look"); }
                     OptionLine { name: @tr("Memories"); detail: @tr("Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"); on: root.memories-on; used => { root.toggle-memories(); } }
-                    OptionLine { name: @tr("Share results with your other computers"); detail: @tr("Through your OneDrive, so they don't have to look again. With People on, faces too"); on: root.share-results; used => { root.toggle-share-results(); } }
+                    OptionLine { name: @tr("Share with your other computers"); detail: @tr("Names, albums, favourites and what's found in your photos, through your OneDrive"); on: root.share-results; used => { root.toggle-share-results(); } }
                     OptionLine { name: @tr("Stacks"); detail: @tr("A burst, or a RAW and its JPEG, is one photo in the timeline"); on: root.stacks-on; used => { root.toggle-stacks(); } }
                     OptionLine { name: @tr("Background"); detail: root.glass-can ? @tr("Glass, Glow or Dark") : root.glass-possible ? @tr("Glass, Glow or Dark. Picking Glass switches on KDE's blur") : @tr("Glow or Dark. Glass comes by itself when the desktop's blur effect is on"); action: root.ground == 0 ? @tr("Glass") : root.ground == 1 ? @tr("Glow") : @tr("Dark"); used => { root.toggle-glass(); } }
                     OptionHead { title: @tr("Help"); }

@@ -481,11 +481,11 @@ msgstr "Erinnerungen"
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "Das heutige Datum in früheren Jahren, Reisen und mehr, über der Zeitleiste. Auf diesem PC ermittelt"
 
-msgid "Share results with your other computers"
-msgstr "Ergebnisse mit deinen anderen Computern teilen"
+msgid "Share with your other computers"
+msgstr "Mit deinen anderen Computern teilen"
 
-msgid "Through your OneDrive, so they don't have to look again. With People on, faces too"
-msgstr "Über dein OneDrive, damit sie nicht noch einmal suchen müssen. Mit Personen auch Gesichter"
+msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
+msgstr "Namen, Alben, Favoriten und was in deinen Fotos gefunden wird, über dein OneDrive"
 
 msgid "Stacks"
 msgstr "Stapel"

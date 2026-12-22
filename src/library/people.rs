@@ -519,7 +519,7 @@ impl Library {
     }
 
     /// Whether a group is a pet (what those are like is said in more numbers).
-    fn is_pet(&self, group: i64) -> rusqlite::Result<bool> {
+    pub(super) fn is_pet(&self, group: i64) -> rusqlite::Result<bool> {
         let long: Option<i64> = self
             .db
             .query_row(

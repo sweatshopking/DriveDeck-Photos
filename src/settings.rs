@@ -116,6 +116,47 @@ fn may_go_online(text: std::io::Result<String>) -> bool {
     }
 }
 
+/// The settings that are the same on any computer. Not what may go online, what's looked for in the
+/// photos, or where things are.
+const PORTABLE: [&str; 8] = [
+    "background",
+    "no_memories",
+    "slide_seconds",
+    "copy_png",
+    "copy_size",
+    "copy_no_place",
+    "no_stacks",
+    "album_order",
+];
+
+/// Those of them that aren't as they come.
+pub fn portable(s: &Settings) -> std::collections::BTreeMap<String, Value> {
+    let (now, plain) = (with(json!({}), s), with(json!({}), &Settings::default()));
+    PORTABLE
+        .iter()
+        .filter(|k| now[**k] != plain[**k])
+        .map(|k| (k.to_string(), now[*k].clone()))
+        .collect()
+}
+
+/// Changes one of them. None: as it comes.
+pub fn take(s: &mut Settings, name: &str, v: Option<Value>) {
+    if PORTABLE.contains(&name) {
+        let mut all = with(json!({}), s);
+        all[name] = v.unwrap_or_else(|| with(json!({}), &Settings::default())[name].clone());
+        // (only that one: some of the others are in the file and not in here)
+        let new = from_json(&all.to_string());
+        s.background = new.background;
+        s.no_memories = new.no_memories;
+        s.slide_seconds = new.slide_seconds;
+        s.copy_png = new.copy_png;
+        s.copy_size = new.copy_size;
+        s.copy_no_place = new.copy_no_place;
+        s.no_stacks = new.no_stacks;
+        s.album_order = new.album_order;
+    }
+}
+
 pub fn load() -> Settings {
     from_json(
         std::fs::read_to_string(file())
@@ -249,6 +290,20 @@ pub fn save(s: &Settings) {
     if !v.is_object() {
         v = json!({});
     }
+    let v = with(v, s);
+    if let Some(dir) = f.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = drivedeck_core::core::atomic_write(
+        &f,
+        serde_json::to_string_pretty(&v)
+            .unwrap_or_default()
+            .as_bytes(),
+    );
+}
+
+/// The settings, in what's there already.
+fn with(mut v: Value, s: &Settings) -> Value {
     if let Some(r) = s.row {
         v["row"] = json!(r.round());
     }
@@ -282,15 +337,7 @@ pub fn save(s: &Settings) {
         .iter()
         .map(|(a, f)| json!({"in": a, "folder": f}))
         .collect();
-    if let Some(dir) = f.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    let _ = drivedeck_core::core::atomic_write(
-        &f,
-        serde_json::to_string_pretty(&v)
-            .unwrap_or_default()
-            .as_bytes(),
-    );
+    v
 }
 
 #[cfg(test)]
@@ -307,6 +354,38 @@ mod tests {
         assert!(!may_go_online(Err(Error::from(
             ErrorKind::PermissionDenied
         ))));
+    }
+
+    #[test]
+    fn only_what_fits_any_computer_goes_along() {
+        let mut a = Settings {
+            slide_seconds: Some(9),
+            no_stacks: true,
+            people: true,
+            offline: true,
+            folders: vec!["/x".into()],
+            ..Settings::default()
+        };
+        let goes = portable(&a);
+        assert_eq!(
+            goes.keys().collect::<Vec<_>>(),
+            ["no_stacks", "slide_seconds"]
+        );
+        let mut b = Settings {
+            window: Some((800.0, 600.0, false)),
+            place_server: Some("https://x".into()),
+            ..Settings::default()
+        };
+        for (k, v) in goes {
+            take(&mut b, &k, Some(v));
+        }
+        take(&mut b, "people", Some(json!(true)));
+        take(&mut b, "offline", Some(json!(true)));
+        assert!(b.no_stacks && b.slide_seconds == Some(9) && !b.people && !b.offline);
+        assert!(b.window.is_some() && b.place_server.is_some());
+        assert_eq!(portable(&a), portable(&b));
+        take(&mut a, "slide_seconds", None);
+        assert_eq!(portable(&a).len(), 1);
     }
 
     #[test]
