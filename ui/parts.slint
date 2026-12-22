@@ -139,9 +139,12 @@ export component OptionHead inherits VerticalLayout {
 // one of a few words in a row, the current one lit
 export component Pick inherits Rectangle {
     in property <string> text; in property <bool> on; callback clicked;
-    width: pk-t.preferred-width + 24px; height: 100%; border-radius: 8px; background: root.on ? #7ee0c32e : pk.has-hover ? #ffffff1a : transparent;
+    in property <bool> drops; in property <bool> closes;    // a list comes out of it; it is a cross
+    width: root.closes ? 34px : pk-t.preferred-width + (root.drops ? 44px : 24px); height: 100%; border-radius: 8px; background: root.on ? #7ee0c32e : pk.has-hover ? #ffffff1a : transparent;
     accessible-role: button; accessible-label: root.text; accessible-checkable: true; accessible-checked: root.on; accessible-action-default => { root.clicked(); }
-    pk-t := Text { width: 100%; height: 100%; text: root.text; font-size: 13px; font-weight: root.on ? 600 : 400; color: root.on ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; }
+    if root.drops || root.closes: Icon { source: root.closes ? @image-url("icons/close.svg") : @image-url("icons/down.svg"); width: 16px; height: 16px; tone: root.on ? T.accent : T.ink;
+        x: root.closes ? (parent.width - self.width) / 2 : parent.width - 25px; y: (parent.height - self.height) / 2; }
+    pk-t := Text { visible: !root.closes; width: root.drops ? parent.width - 16px : parent.width; x: 0; height: 100%; text: root.text; font-size: 13px; font-weight: root.on ? 600 : 400; color: root.on ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; }
     pk := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 

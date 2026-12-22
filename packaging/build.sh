@@ -187,6 +187,8 @@ build_appimage() {
     local dlopened=(--library "/usr/lib/$multiarch/libxkbcommon.so.0" --library "/usr/lib/$multiarch/libxkbcommon-x11.so.0")
     # (HEIC photos and videos: Photos looks for these when one is opened)
     dlopened+=(--library "/usr/lib/$multiarch/libheif.so.1")
+    # (mpv's library needs these, and not every desktop has them)
+    dlopened+=(--library "/usr/lib/$multiarch/libjack.so.0" --library "/usr/lib/$multiarch/libusb-1.0.so.0")
     dlopened+=(--library "$(ls /usr/lib/"$multiarch"/libmpv.so.[12] | head -1)")
     (
         cd "$WORK"

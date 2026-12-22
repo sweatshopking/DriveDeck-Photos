@@ -35,6 +35,7 @@ case "$kind" in
         apt-get install -y -qq --no-install-recommends fontconfig fonts-dejavu-core \
             libx11-6 libx11-xcb1 libxcursor1 libxrandr2 libxi6 \
             libwayland-client0 libwayland-cursor0 libwayland-egl1 libegl1 libgl1 \
+            libasound2* libdrm2 libgbm1 libharfbuzz0b libfribidi0 libfreetype6 \
             xvfb imagemagick >/dev/null
         image=("$DIST"/DriveDeck-Photos-*-"$ARCH".AppImage)
         export APPIMAGE_EXTRACT_AND_RUN=1

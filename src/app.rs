@@ -3936,8 +3936,8 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     let nothing = format!("Nothing found for “{}”", s.query);
     let (title, text) = if s.roots.is_empty() {
         (
-            "Nothing is turned on",
-            "Choose accounts and folders in Options (the gear, top right). New OneDrive accounts are added in DriveDeck.",
+            "Where are your photos?",
+            "Add the folder they're in. OneDrive accounts you use with DriveDeck are in Options.",
         )
     } else if s.items.is_empty() && s.scanning {
         (
@@ -3977,6 +3977,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     } else {
         ("", "")
     };
+    ui.set_nothing_on(s.roots.is_empty());
     ui.set_empty_title(title.into());
     ui.set_empty_text(text.into());
 
