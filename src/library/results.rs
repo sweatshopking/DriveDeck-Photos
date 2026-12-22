@@ -63,6 +63,14 @@ pub struct Shared<'a> {
 type Any = Box<dyn std::error::Error + Send + Sync>;
 
 impl Shared<'_> {
+    /// What this computer's parts of this account begin with. (Another account has parts too.)
+    fn tag(&self) -> String {
+        use sha2::Digest;
+        let sum = sha2::Sha256::digest(self.account);
+        let of: String = sum[..4].iter().map(|b| format!("{b:02x}")).collect();
+        format!("{}-{of}-", self.me)
+    }
+
     fn all(&self) -> Vec<PathBuf> {
         let mut v: Vec<PathBuf> = std::fs::read_dir(self.parts)
             .into_iter()
@@ -92,6 +100,11 @@ impl Shared<'_> {
             let _ = std::fs::remove_file(&near);
         })
     }
+}
+
+/// Is an account's folder there? (Where a drive isn't mounted there's an empty one, or none.)
+pub fn root_there(root: &Path) -> bool {
+    std::fs::read_dir(root).is_ok_and(|mut d| d.next().is_some())
 }
 
 fn name(p: &Path) -> String {
@@ -136,9 +149,9 @@ fn sound((at, like, kind): &FaceRow) -> bool {
 }
 
 impl Library {
-    /// Takes in what other computers found out, then writes what this one did. True when there
-    /// was something new for this one.
-    pub fn share_results(&self, s: &Shared) -> Result<bool, Any> {
+    /// Takes in what other computers found out, then writes what this one did. `new`: there was
+    /// something for this one (also when writing failed).
+    pub fn share_results(&self, s: &Shared, new: &mut bool) -> Result<(), Any> {
         // (forgotten here since, People was off for a while: to be taken in again)
         let lost = self.db.execute(
             "DELETE FROM main.shared WHERE part = '' AND (
@@ -149,10 +162,45 @@ impl Library {
         if lost > 0 {
             self.db.execute("DELETE FROM main.parts", [])?;
         }
-        let new = self.take_in(s)?;
+        self.take_in(s, new)?;
+        self.own_again(s, new)?;
         self.take_back(s)?;
         while self.write_part(s)? {}
-        Ok(new)
+        Ok(())
+    }
+
+    /// Parts of this computer's that it doesn't know (its library was made again) are read and
+    /// written anew; and what was in parts that someone deleted is written again.
+    fn own_again(&self, s: &Shared, new: &mut bool) -> Result<(), Any> {
+        if !root_there(s.root) {
+            return Ok(());
+        }
+        let tag = s.tag();
+        let known: HashSet<String> = self
+            .db
+            .prepare("SELECT DISTINCT part FROM main.shared")?
+            .query_map([], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        for p in known.iter().filter(|p| p.starts_with(&tag)) {
+            if !s.parts.join(p).try_exists()? {
+                self.db
+                    .execute("DELETE FROM main.shared WHERE part = ?1", [p])?;
+            }
+        }
+        for part in s.all().iter().filter(|p| s.is_mine(p)) {
+            if known.contains(&name(part)) {
+                continue;
+            }
+            let Ok(all) = read_part(part) else { continue };
+            let total = all.len() as i64;
+            let (any, waiting) = self.take(s, all, true)?;
+            *new |= any;
+            // (most aren't here: the first scan isn't through yet)
+            if waiting * 2 <= total {
+                std::fs::remove_file(part)?;
+            }
+        }
+        Ok(())
     }
 
     /// Nothing of this computer's is shared any more.
@@ -172,8 +220,9 @@ impl Library {
         Ok(())
     }
 
-    fn take_in(&self, s: &Shared) -> Result<bool, Any> {
-        let mut any = false;
+    fn take_in(&self, s: &Shared, any: &mut bool) -> Result<(), Any> {
+        let mut out = s.out.to_vec();
+        out.sort();
         let parts = s.all();
         let theirs = parts.iter().filter(|p| !s.is_mine(p));
         for part in theirs {
@@ -185,7 +234,8 @@ impl Library {
                 .ok()
                 .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
                 .map_or(0, |d| d.as_millis());
-            let stamp = format!("{} {changed} {} {}", m.len(), s.faces, s.seen);
+            // (a folder that's shown again: its photos are to be taken in then)
+            let stamp = format!("{} {changed} {} {} {out:?}", m.len(), s.faces, s.seen);
             // (what it says about photos that weren't here yet: again once there are others here)
             let here: String = self.db.query_row(
                 "SELECT count(*) || ' ' || COALESCE(max(id), 0) FROM main.items WHERE account = ?1",
@@ -207,18 +257,19 @@ impl Library {
             }
             // (half there, damaged, or made by a newer Photos: another time, if it changes)
             let Ok(all) = read_part(part) else { continue };
-            let (new, waiting) = self.take(s, all)?;
-            any |= new;
+            let (new, waiting) = self.take(s, all, false)?;
+            *any |= new;
             self.db.execute(
                 "INSERT OR REPLACE INTO main.parts (account, name, stamp, waiting, here) VALUES (?1, ?2, ?3, ?4, ?5)",
                 params![s.account, name(part), stamp, waiting, here],
             )?;
         }
-        Ok(any)
+        Ok(())
     }
 
     /// Notes it for the same files here that weren't looked at yet. How many aren't here.
-    fn take(&self, s: &Shared, all: Vec<About>) -> rusqlite::Result<(bool, i64)> {
+    /// (`own`: this computer found it itself, so it's to be written again.)
+    fn take(&self, s: &Shared, all: Vec<About>, own: bool) -> rusqlite::Result<(bool, i64)> {
         type Here = (i64, String, i64, i64);
         let here: Vec<Here> = self
             .db
@@ -252,7 +303,7 @@ impl Library {
                     if crate::storage::sources::is_out(s.out, path) {
                         continue;
                     }
-                    any |= self.take_one(s, a, item, size, modified)?;
+                    any |= self.take_one(s, a, (item, size, modified), own)?;
                 }
                 Ok(())
             })?;
@@ -264,13 +315,15 @@ impl Library {
         &self,
         s: &Shared,
         a: &About,
-        item: i64,
-        size: i64,
-        modified: i64,
+        (item, size, modified): (i64, i64, i64),
+        own: bool,
     ) -> rusqlite::Result<bool> {
         let mut any = false;
         let mut note = |kind: i64| {
             any = true;
+            if own {
+                return Ok(0);
+            }
             // (it came from elsewhere: not written again)
             self.db.execute(
                 "INSERT OR REPLACE INTO main.shared (item, kind, version, modified, part, photo) VALUES (?1, ?2, ?3, ?4, '', 0)",
@@ -331,7 +384,7 @@ impl Library {
     /// Takes out of this computer's own parts what isn't to be in them (any more): photos that are
     /// private, left out, changed or gone, and faces when People is off.
     fn take_back(&self, s: &Shared) -> Result<(), Any> {
-        let private = self.private()?;
+        let (private, tag) = (self.private()?, s.tag());
         // (part, photo in it, kind)
         let mut gone: HashMap<String, Vec<(i64, i64)>> = HashMap::new();
         let mut rows: Vec<(i64, i64)> = Vec::new();
@@ -353,8 +406,8 @@ impl Library {
                     && (kind != SEEN || s.seen);
                 if !stays {
                     let part: String = r.get(2)?;
-                    // (another account's)
-                    if s.parts.join(&part).is_file() {
+                    // (not another account's)
+                    if part.starts_with(&tag) && s.parts.join(&part).is_file() {
                         gone.entry(part).or_default().push((r.get(3)?, kind));
                         rows.push((item, kind));
                     }
@@ -501,9 +554,10 @@ impl Library {
     }
 
     fn next_name(&self, s: &Shared) -> String {
+        let tag = s.tag();
         let taken: HashSet<String> = s.all().iter().map(|p| name(p)).collect();
         (1..)
-            .map(|n| format!("{}-{n:04}.{ENDING}", s.me))
+            .map(|n| format!("{tag}{n:04}.{ENDING}"))
             .find(|n| !taken.contains(n))
             .unwrap_or_default()
     }
@@ -644,7 +698,9 @@ mod tests {
             pc
         }
         fn photo(&self, (path, size, modified): (&str, i64, i64)) {
-            std::fs::write(self.root.path().join(path), "x").unwrap();
+            let file = self.root.path().join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, "x").unwrap();
             let m = Default::default();
             self.lib
                 .put(self.me, path, false, size as u64, modified, None, &m, 1)
@@ -670,7 +726,11 @@ mod tests {
         }
         fn share(&self, parts: &Path, out: &[&str], faces: bool) -> bool {
             let out: Vec<String> = out.iter().map(|o| o.to_string()).collect();
-            self.with(parts, &out, faces, |s| self.lib.share_results(s).unwrap())
+            self.with(parts, &out, faces, |s| {
+                let mut new = false;
+                self.lib.share_results(s, &mut new).unwrap();
+                new
+            })
         }
         fn with<R>(
             &self,
@@ -756,7 +816,72 @@ mod tests {
             .flatten()
             .map(|e| name(&e.path()))
             .collect();
-        assert_eq!(left, ["pc-0001.ddpresults"]);
+        assert!(left.len() == 1 && left[0].starts_with("pc-"));
+    }
+
+    #[test]
+    fn its_own_are_known_again_and_written_again() {
+        let d = tempfile::tempdir().unwrap();
+        let parts = d.path().join("p");
+        let all = [("a.jpg", 10, 100), ("x/b.jpg", 20, 200)];
+        let pc = Pc::new("pc", &all);
+        ["a.jpg", "x/b.jpg"].iter().for_each(|p| pc.look(p));
+        pc.share(&parts, &[], true);
+        // a new library: nothing has to be looked at again, and a private one is taken out
+        let new = Pc::new("pc", &all);
+        new.lib.set_private(&[new.id("a.jpg")], true).unwrap();
+        assert!(new.share(&parts, &[], true));
+        assert_eq!(new.to_look(), [""; 0]);
+        assert_eq!(std::fs::read_dir(&parts).unwrap().count(), 1);
+        assert!(!says(&parts).contains("a.jpg") && says(&parts).contains("b.jpg"));
+        assert!(!new.share(&parts, &[], true));
+        // someone deleted it all in OneDrive
+        std::fs::remove_dir_all(&parts).unwrap();
+        new.share(&parts, &[], true);
+        assert!(says(&parts).contains("b.jpg"));
+        // left out on another when it read the part, and shown again there later
+        let other = Pc::new("sf", &all);
+        other.share(&parts, &["x/"], true);
+        assert_eq!(other.to_look(), ["a.jpg", "x/b.jpg"]);
+        assert!(other.share(&parts, &[], true));
+        assert_eq!(other.to_look(), ["a.jpg"]);
+    }
+
+    #[test]
+    fn two_accounts_keep_their_parts_apart() {
+        let d = tempfile::tempdir().unwrap();
+        let (one, two) = (d.path().join("1"), d.path().join("2"));
+        let pc = Pc::new("pc", &[("a.jpg", 10, 100)]);
+        let m = Default::default();
+        pc.lib
+            .put("work", "w.jpg", false, 5, 5, None, &m, 1)
+            .unwrap();
+        std::fs::write(pc.root.path().join("w.jpg"), "x").unwrap();
+        pc.look("a.jpg");
+        pc.look("w.jpg");
+        let share = |account: &str, parts: &Path| {
+            let s = Shared {
+                account,
+                root: pc.root.path(),
+                parts,
+                me: "pc",
+                out: &[],
+                faces: true,
+                seen: true,
+            };
+            pc.lib.share_results(&s, &mut false).unwrap();
+        };
+        share("pc", &one);
+        share("work", &two);
+        // a new one in the first: its small part is written anew, and the other's stays known
+        pc.photo(("b.jpg", 11, 100));
+        pc.look("b.jpg");
+        share("pc", &one);
+        let w = pc.lib.id_of("work", "w.jpg").unwrap().unwrap();
+        pc.lib.set_private(&[w], true).unwrap();
+        share("work", &two);
+        assert!(!says(&two).contains("w.jpg"));
+        assert!(says(&one).contains("a.jpg") && says(&one).contains("b.jpg"));
     }
 
     #[test]
@@ -798,7 +923,8 @@ mod tests {
         let pc = Pc::new("pc", &[("a.jpg", 10, 100)]);
         pc.look("a.jpg");
         pc.share(&parts, &[], true);
-        let part = parts.join("pc-0001.ddpresults");
+        let part = std::fs::read_dir(&parts).unwrap().next().unwrap();
+        let part = part.unwrap().path();
         let good = std::fs::read(&part).unwrap();
         let other = Pc::new("surface", &[("a.jpg", 10, 100)]);
         std::fs::write(&part, &good[..good.len() / 2]).unwrap();

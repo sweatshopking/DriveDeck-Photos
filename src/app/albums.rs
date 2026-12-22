@@ -300,6 +300,13 @@ fn put_inside(s: &mut State, ui: &PhotosWindow, name: &str) {
     ui.invoke_end_ask();
 }
 
+/// The order another computer has them in.
+pub(super) fn take_order(s: &mut State, ui: &PhotosWindow, st: &crate::settings::Settings) {
+    s.page.order = st.album_order as u8;
+    shelves(s);
+    tell(s, ui);
+}
+
 fn order(s: &mut State, by: u8) {
     s.page.order = by;
     let mut st = crate::settings::load();

@@ -1024,8 +1024,8 @@ msgstr "名前のない人"
 msgid "Who's this?"
 msgstr "これは誰？"
 
-msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr "「写真」は、同じ人、猫、犬の写真をまとめ、名前を付けて探せるようにします。すべてこのPCの中で行われ、写真も顔もどこにも送信されません。オフにするとすべて忘れます。"
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "「写真」は同じ人、猫、犬の写真をまとめ、名前を付けて探せるようにします。すべてこのPC上で行われ、オフにするとすべて忘れます。顔と名前が送られるのはあなた自身のOneDriveだけで、ほかのコンピューターと共有する場合に限ります。"
 
 msgid "Turn on"
 msgstr "オンにする"
@@ -1370,8 +1370,8 @@ msgstr "明日まで隠します。オプションで完全にオフにできま
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "このPCの結果をOneDriveから取り除きました"
 
-msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
-msgstr "このPCの結果の一部がまだOneDriveのApps/DriveDeck Photosにあります"
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "このPCの結果の一部に今はアクセスできません。アクセスできるようになりしだい、OneDriveから取り除きます"
 
 msgid "Where was this taken?"
 msgstr "どこで撮影しましたか？"

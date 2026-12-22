@@ -1017,7 +1017,7 @@ msgstr ""
 msgid "Who's this?"
 msgstr ""
 
-msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr ""
 
 msgid "Turn on"
@@ -1367,7 +1367,7 @@ msgstr ""
 msgid "This PC's results are taken out of OneDrive again"
 msgstr ""
 
-msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr ""
 
 msgid "Where was this taken?"

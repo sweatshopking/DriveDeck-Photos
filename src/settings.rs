@@ -290,6 +290,10 @@ pub fn save(s: &Settings) {
     if !v.is_object() {
         v = json!({});
     }
+    // (your other computers get to know)
+    if portable(&from_json(&v.to_string())) != portable(s) {
+        crate::results::due();
+    }
     let v = with(v, s);
     if let Some(dir) = f.parent() {
         let _ = std::fs::create_dir_all(dir);

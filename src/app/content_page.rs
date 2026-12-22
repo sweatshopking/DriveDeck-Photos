@@ -50,6 +50,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
                 if let Err(e) = content::forget(&library_file()) {
                     eprintln!("photos: {e}");
                 }
+                crate::results::due();
                 // (turned on again meanwhile: from the start)
                 let _ = slint::invoke_from_event_loop(|| {
                     with(|s, _| look(s));

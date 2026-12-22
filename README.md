@@ -41,8 +41,9 @@ These are mockups, drawn by the same toolkit (Slint) the app is built with, so t
 - **Eleven languages** besides English.
 - **Updates itself:** it asks GitHub once a day for a newer version. Options switches that off, or keeps Photos offline.
 
-Everything is worked out on your own computer. What People and the search need is downloaded once, when you turn them on; no
-photo and no face is ever sent anywhere.
+Everything is worked out on your own computer. What People and the search need is downloaded once, when you turn them on.
+Faces, names and albums only ever go to your own OneDrive, and only if you turn on **Share with your other computers**: then
+they all know what one of them found and what you chose, and it's your backup too.
 
 It works with OneDrive through DriveDeck's accounts, and with any folder you add.
 

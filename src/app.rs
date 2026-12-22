@@ -896,15 +896,14 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 share_results(s, |s, _| find_people(s));
                 return;
             }
-            let places = looked_in(s);
             std::thread::spawn(move || {
-                let well = crate::results::stop(&library_file(), &places);
+                let well = crate::results::stop(&library_file());
                 let _ = slint::invoke_from_event_loop(move || {
                     with(|_, ui| {
                         ui.set_note(if well {
                             tr!("This PC's results are taken out of OneDrive again").into()
                         } else {
-                            tr!("Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos").into()
+                            tr!("Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be").into()
                         });
                         ui.set_note_undo(false);
                     });
@@ -3677,6 +3676,8 @@ fn scan_in_background(mut sources: Vec<Source>) {
         let _ = slint::invoke_from_event_loop(|| {
             // (a newer one may have started meanwhile: that one says when it's done)
             let running = SCAN.lock().is_ok_and(|s| s.0);
+            // (choices for photos that weren't here till now)
+            crate::results::due();
             with(|s, _| s.scanning = running);
             load_then(move |s, ui| {
                 if !running {
@@ -4679,6 +4680,9 @@ fn share_results(s: &State, then: impl FnOnce(&mut State, &PhotosWindow) + Send 
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 then(s, ui);
+                if got.results {
+                    crate::content::more();
+                }
                 if got.results || got.came.people {
                     content_page::afresh(s, ui);
                     // (faces another computer found: who they are is sorted out here)
@@ -4715,6 +4719,9 @@ fn took(came: crate::library::choices::Came) {
             ui.set_memories_on(!st.no_memories);
             s.ground = st.background;
             ground(s, ui);
+            slideshow::set_seconds(ui, &st);
+            albums::take_order(s, ui, &st);
+            stacked::take(s, ui, &st);
         });
     }
     if came.choices {
@@ -4730,7 +4737,7 @@ fn share_now_and_then(s: &mut State) {
     s.shared = std::time::Instant::now();
     let places = looked_in(s);
     std::thread::spawn(move || {
-        if crate::results::wanted(&places) {
+        if crate::results::wanted(&library_file(), &places) {
             let _ = slint::invoke_from_event_loop(|| {
                 with(|s, _| share_results(s, |_, _| {}));
             });

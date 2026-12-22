@@ -23,9 +23,14 @@ pub(super) struct Show {
     was_full: bool,
 }
 
+pub(super) fn set_seconds(ui: &PhotosWindow, st: &crate::settings::Settings) {
+    ui.global::<S>()
+        .set_seconds(st.slide_seconds.unwrap_or(5) as i32);
+}
+
 pub(super) fn connect(ui: &PhotosWindow) {
     let g = ui.global::<S>();
-    g.set_seconds(crate::settings::load().slide_seconds.unwrap_or(5) as i32);
+    set_seconds(ui, &crate::settings::load());
     g.on_start(|id| {
         with(|s, ui| start(s, ui, i64::from(id)));
     });

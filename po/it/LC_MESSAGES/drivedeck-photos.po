@@ -1026,8 +1026,8 @@ msgstr "Qualcuno senza nome"
 msgid "Who's this?"
 msgstr "Chi è?"
 
-msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr "Foto può mettere insieme le immagini della stessa persona, dello stesso gatto o cane, così puoi dar loro un nome e ritrovarle. Succede tutto su questo PC: nessuna foto e nessun volto viene mai inviato da nessuna parte, e disattivando si dimentica tutto."
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "Foto può mettere insieme le immagini della stessa persona, gatto o cane, così puoi dare loro un nome e ritrovarle. Avviene tutto su questo PC, e disattivandolo si dimentica tutto. Volti e nomi vanno solo nel tuo OneDrive, e solo se condividi con gli altri tuoi computer."
 
 msgid "Turn on"
 msgstr "Attiva"
@@ -1376,8 +1376,8 @@ msgstr "Nascosto fino a domani. Nelle Opzioni si può disattivare del tutto"
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "I risultati di questo PC sono stati tolti da OneDrive"
 
-msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
-msgstr "Alcuni risultati di questo PC sono ancora in OneDrive, in Apps/DriveDeck Photos"
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "Alcuni risultati di questo PC non sono raggiungibili in questo momento. Verranno tolti da OneDrive appena possibile"
 
 msgid "Where was this taken?"
 msgstr "Dove è stata scattata?"

@@ -1026,8 +1026,8 @@ msgstr "Adı olmayan biri"
 msgid "Who's this?"
 msgstr "Bu kim?"
 
-msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr "Fotoğraflar, aynı kişinin, kedinin ya da köpeğin resimlerini bir araya getirebilir; böylece ad verip bulabilirsiniz. Hepsi bu bilgisayarda olur: hiçbir fotoğraf ya da yüz hiçbir yere gönderilmez ve kapatınca hepsi unutulur."
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "Fotoğraflar aynı kişinin, kedinin veya köpeğin resimlerini bir araya getirebilir; böylece onlara ad verip bulabilirsin. Her şey bu bilgisayarda olur ve kapatınca hepsi unutulur. Yüzler ve adlar yalnızca kendi OneDrive'ına gider, o da yalnızca diğer bilgisayarlarınla paylaşırsan."
 
 msgid "Turn on"
 msgstr "Aç"
@@ -1376,8 +1376,8 @@ msgstr "Yarına kadar gizlendi. Seçenekler’den tümüyle kapatabilirsiniz"
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "Bu bilgisayarın sonuçları OneDrive'dan kaldırıldı"
 
-msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
-msgstr "Bu bilgisayarın bazı sonuçları hâlâ OneDrive'da, Apps/DriveDeck Photos içinde"
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "Bu bilgisayarın bazı sonuçlarına şu anda ulaşılamıyor. Ulaşılabilir olduklarında OneDrive'dan çıkarılacaklar"
 
 msgid "Where was this taken?"
 msgstr "Bu nerede çekildi?"

@@ -1024,8 +1024,8 @@ msgstr "이름 없는 사람"
 msgid "Who's this?"
 msgstr "누구인가요?"
 
-msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr "사진 앱은 같은 사람, 고양이, 개의 사진을 모아 이름을 붙이고 찾을 수 있게 해 줍니다. 모두 이 PC에서 이루어지며 사진도 얼굴도 어디로도 보내지 않습니다. 끄면 모두 잊습니다."
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "사진 앱은 같은 사람, 고양이, 개의 사진을 한데 모아 이름을 붙이고 찾을 수 있게 해 줍니다. 모든 작업은 이 PC에서 이루어지며, 끄면 모두 잊습니다. 얼굴과 이름은 다른 컴퓨터와 공유할 때만, 그리고 내 OneDrive로만 갑니다."
 
 msgid "Turn on"
 msgstr "켜기"
@@ -1370,8 +1370,8 @@ msgstr "내일까지 숨깁니다. 옵션에서 완전히 끌 수 있습니다"
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "이 PC의 결과를 OneDrive에서 다시 지웠습니다"
 
-msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
-msgstr "이 PC의 결과 일부가 아직 OneDrive의 Apps/DriveDeck Photos에 있습니다"
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "이 PC의 결과 일부에 지금은 접근할 수 없습니다. 접근할 수 있게 되면 OneDrive에서 제거합니다"
 
 msgid "Where was this taken?"
 msgstr "어디서 찍었나요?"

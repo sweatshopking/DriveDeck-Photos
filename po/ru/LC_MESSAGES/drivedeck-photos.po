@@ -1028,8 +1028,8 @@ msgstr "Кто-то без имени"
 msgid "Who's this?"
 msgstr "Кто это?"
 
-msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr "«Фото» может собрать вместе снимки одного человека, кошки или собаки, чтобы вы дали им имена и могли их найти. Всё происходит на этом ПК: ни фото, ни лица никуда не отправляются, а при выключении всё забывается."
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "«Фото» может собрать вместе снимки одного человека, кошки или собаки, чтобы вы могли дать им имена и находить их. Всё происходит на этом ПК, а при выключении всё забывается. Лица и имена попадают только в ваш собственный OneDrive и только если вы делитесь с другими своими компьютерами."
 
 msgid "Turn on"
 msgstr "Включить"
@@ -1382,8 +1382,8 @@ msgstr "Скрыто до завтра. В параметрах это можн�
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "Результаты этого компьютера убраны из OneDrive"
 
-msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
-msgstr "Часть результатов этого компьютера ещё в OneDrive, в Apps/DriveDeck Photos"
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "Некоторые результаты этого ПК сейчас недоступны. Они будут убраны из OneDrive, как только это станет возможно"
 
 msgid "Where was this taken?"
 msgstr "Где это снято?"

@@ -1026,8 +1026,8 @@ msgstr "Iemand zonder naam"
 msgid "Who's this?"
 msgstr "Wie is dit?"
 
-msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr "Foto's kan foto's van dezelfde persoon, kat of hond bij elkaar zetten, zodat je ze een naam kunt geven en terugvindt. Dat gebeurt allemaal op deze pc: geen foto en geen gezicht wordt ooit ergens heen gestuurd, en uitzetten vergeet alles."
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "Foto's kan beelden van dezelfde persoon, kat of hond bij elkaar zetten, zodat je ze een naam kunt geven en kunt terugvinden. Alles gebeurt op deze pc, en uitzetten vergeet alles. Gezichten en namen gaan alleen naar je eigen OneDrive, en alleen als je deelt met je andere computers."
 
 msgid "Turn on"
 msgstr "Aanzetten"
@@ -1376,8 +1376,8 @@ msgstr "Verborgen tot morgen. Bij Opties kun je het helemaal uitzetten"
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "De resultaten van deze pc zijn weer uit OneDrive gehaald"
 
-msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
-msgstr "Sommige resultaten van deze pc staan nog in OneDrive, in Apps/DriveDeck Photos"
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "Sommige resultaten van deze pc zijn nu niet bereikbaar. Ze worden uit OneDrive gehaald zodra dat kan"
 
 msgid "Where was this taken?"
 msgstr "Waar is dit gemaakt?"

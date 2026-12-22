@@ -673,7 +673,8 @@ impl Library {
         self.batch(|_| {
             self.db.execute_batch(
                 "DELETE FROM main.faces; DELETE FROM main.faced;
-                 DELETE FROM yours.looks; DELETE FROM yours.people;",
+                 DELETE FROM yours.looks; DELETE FROM yours.people;
+                 DELETE FROM yours.facts WHERE key LIKE '[\"person\"%' OR key LIKE '[\"look\"%';",
             )
         })?;
         for name in ["main", "yours"] {

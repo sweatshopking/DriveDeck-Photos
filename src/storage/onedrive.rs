@@ -25,6 +25,15 @@ pub fn kind(id: &str) -> String {
         .unwrap_or_default()
 }
 
+/// Of all the accounts DriveDeck has, whether they're here or not.
+pub fn kinds() -> Vec<String> {
+    let text = std::fs::read_to_string(app_dir().join("settings.json")).unwrap_or_default();
+    let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+    let all = v["accounts"].as_object().into_iter().flatten();
+    all.map(|(_, a)| a["kind"].as_str().unwrap_or_default().to_string())
+        .collect()
+}
+
 fn accounts_in(settings: &Path) -> Vec<Source> {
     let Ok(text) = std::fs::read_to_string(settings) else {
         return Vec::new();

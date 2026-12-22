@@ -53,7 +53,7 @@ export component PeopleStart inherits VerticalLayout {
     alignment: start; spacing: 14px;
     HorizontalLayout { alignment: center; Icon { width: 56px; height: 56px; source: @image-url("icons/people.svg"); tone: T.accent; } }
     Text { text: @tr("Find the people and pets in your photos"); font-size: 28px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
-    Text { text: @tr("Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."); font-size: 15px; color: T.dim; wrap: word-wrap; horizontal-alignment: center; }
+    Text { text: @tr("Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."); font-size: 15px; color: T.dim; wrap: word-wrap; horizontal-alignment: center; }
     if P.fetched < 0: HorizontalLayout { alignment: center; padding-top: 8px; PushButton { text: P.problem == "" ? @tr("Turn on") : @tr("Try again"); main: true; clicked => { P.turn-on(); } } }
     if P.fetched >= 0: HorizontalLayout { alignment: center; padding-top: 22px;
         Rectangle { width: 260px; height: 4px; border-radius: 2px; background: #ffffff1f;

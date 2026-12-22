@@ -377,6 +377,8 @@ fn square(at: [f32; 4], w: u32, h: u32) -> (u32, u32, u32) {
 /// Leaves nothing of the faces: groups, names, pictures, and the day's copy that has them too.
 pub fn forget(library: &Path) -> Result<(), String> {
     stop();
+    // (a round that's bringing names in ends first)
+    let _alone = crate::results::alone();
     let lib = Library::open(library).map_err(|e| e.to_string())?;
     lib.forget_people().map_err(|e| e.to_string())?;
     *COVERS.lock().unwrap() = None;

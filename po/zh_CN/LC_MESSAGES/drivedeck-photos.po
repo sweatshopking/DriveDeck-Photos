@@ -1024,8 +1024,8 @@ msgstr "未命名的人"
 msgid "Who's this?"
 msgstr "这是谁？"
 
-msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC: no photo and no face is ever sent anywhere, and turning it off forgets them all."
-msgstr "“照片”可以把同一个人、猫或狗的照片放在一起，方便你命名和查找。一切都在这台电脑上完成：照片和面孔绝不会发送到任何地方，关闭后会全部忘记。"
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "“照片”可以把同一个人、猫或狗的照片放在一起，方便你命名和查找。一切都在这台电脑上完成，关闭后会全部忘记。面孔和姓名只会进入你自己的 OneDrive，而且仅在你与其他电脑共享时才会。"
 
 msgid "Turn on"
 msgstr "开启"
@@ -1370,8 +1370,8 @@ msgstr "已隐藏到明天。可在“选项”中彻底关闭"
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "这台电脑的结果已从 OneDrive 中移除"
 
-msgid "Some of this PC's results are still in OneDrive, in Apps/DriveDeck Photos"
-msgstr "这台电脑的部分结果仍在 OneDrive 的 Apps/DriveDeck Photos 中"
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "这台电脑的部分结果目前无法访问。一旦可以访问，就会从 OneDrive 中移除"
 
 msgid "Where was this taken?"
 msgstr "这是在哪里拍的？"

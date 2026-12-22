@@ -220,6 +220,11 @@ static READER: Mutex<Option<Reader>> = Mutex::new(None);
 static STALE: AtomicBool = AtomicBool::new(false);
 const KEPT: Duration = Duration::from_secs(120);
 
+/// Rows came from another computer.
+pub fn more() {
+    STALE.store(true, Ordering::Release);
+}
+
 /// The photos and videos each phrase fits. Not on the window's thread.
 pub fn find(library: &Path, phrases: &[&str]) -> Result<Vec<HashSet<i64>>, String> {
     let dir = fetch::folder();
