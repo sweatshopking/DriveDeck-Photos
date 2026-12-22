@@ -121,6 +121,8 @@ struct State {
     /// The item open in the viewer (an index into items), and a number that changes with each
     /// opening, so a slow decode of the previous photo never lands on the next.
     viewing: Option<usize>,
+    /// When another photo was last gone to.
+    stepped: Option<std::time::Instant>,
     /// The library's background (kept in the settings file).
     ground: Background,
     /// How tall the timeline's rows aim to be: its zoom.
@@ -270,6 +272,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             months: Vec::new(),
             scanning: false,
             viewing: None,
+            stepped: None,
             // (checks: DDP_GLASS=glass, glow or dark overrides the setting without touching it)
             ground: std::env::var("DDP_GLASS")
                 .ok()
@@ -316,6 +319,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 show(s, ui);
             } else if let Some(i) = s.items.iter().position(|it| it.id == id) {
                 open(s, ui, i);
+                fly(s, ui, i, true);
             }
         });
     });
@@ -517,6 +521,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             if let Some(i) = s.items.iter().position(|it| it.id == i64::from(id)) {
                 open(s, ui, i);
+                fly(s, ui, i, true);
             }
         });
     });
@@ -556,6 +561,11 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 crate::editor::open(ui, root.join(&it.path), ui.get_photo());
             }
         });
+    });
+    let calm = ui.as_weak();
+    std::thread::spawn(move || {
+        let on = crate::desktop::wants_calm();
+        let _ = calm.upgrade_in_event_loop(move |ui| ui.global::<T>().set_calm(on));
     });
     crate::player::setup(&ui);
     crate::editor::setup(&ui, |file, edit, copy| {
@@ -853,6 +863,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
     });
     ui.on_back(|| {
         with(|s, ui| {
+            if let Some(i) = s.viewing {
+                come_back_to(s, ui, i);
+            }
             s.viewing = None;
             s.view_gen += 1;
             CURRENT.store(s.view_gen, Ordering::Relaxed);
@@ -865,6 +878,13 @@ pub fn run() -> Result<(), slint::PlatformError> {
             if let Some(i) = s.viewing {
                 let n = (i as i64 + i64::from(d)).clamp(0, s.items.len() as i64 - 1) as usize;
                 if n != i {
+                    // (a key held down: no movement, just the photos)
+                    let now = std::time::Instant::now();
+                    let quick = s
+                        .stepped
+                        .replace(now)
+                        .is_some_and(|l| now.duration_since(l).as_millis() < 260);
+                    ui.invoke_stepped(if n > i { 1 } else { -1 }, quick);
                     open(s, ui, n);
                 }
             }
@@ -1260,6 +1280,7 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         slint::Timer::default(),
     ];
     let w = ui.as_weak();
+    let film = shot.out.with_extension("");
     let out = shot.out;
     timers[0].start(SingleShot, Duration::from_secs(shot.after), move || {
         if let Some(ui) = w.upgrade()
@@ -1326,6 +1347,24 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         let to = slint::LogicalPosition::new(wheel, times);
         let (wheel, times) = (if drag { 0.0 } else { wheel }, times.max(1.0) as u64);
         let typed = click.trim().strip_prefix("type ").map(str::to_string);
+        // ("film": six pictures, 45 ms apart, of what the click after it does)
+        if click.trim() == "film" {
+            for k in 0..6u64 {
+                let (w, out) = (ui.as_weak(), film.clone());
+                let at = 5000 + 700 * (n as u64 + 1) + 250 + 45 * k + 5;
+                slint::Timer::single_shot(Duration::from_millis(at), move || {
+                    if let Some(ui) = w.upgrade()
+                        && let Ok(p) = ui.window().take_snapshot()
+                        && let Some(img) =
+                            RgbaImage::from_raw(p.width(), p.height(), p.as_bytes().to_vec())
+                    {
+                        let _ = imageops::thumbnail(&img, img.width() / 2, img.height() / 2)
+                            .save(format!("{}-{k}.png", out.display()));
+                    }
+                });
+            }
+            continue;
+        }
         let w = ui.as_weak();
         slint::Timer::single_shot(Duration::from_millis(5000 + 700 * n as u64), move || {
             let Some(ui) = w.upgrade() else { return };
@@ -1565,6 +1604,41 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         Some(p) if it.video && p.exists() => crate::player::open(ui, p),
         Some(p) if !it.video => read_photo(p, opened, 2560),
         _ => {}
+    }
+}
+
+/// The opened photo grows out of its place in the timeline, or goes back to it.
+fn fly(s: &State, ui: &PhotosWindow, i: usize, into: bool) {
+    if s.view != 0 || s.scale != 0 || ui.get_photo().size().width == 0 {
+        return;
+    }
+    let Some(t) = s.layout.tiles.iter().find(|t| t.index == i) else {
+        return;
+    };
+    let y = t.y - s.scroll;
+    if y + t.h > 0.0 && y < ui.get_win_height() - ui.get_grid_top() {
+        let (x, y) = (ui.get_grid_x() + t.x, ui.get_grid_top() + y);
+        ui.invoke_fly(into, x, y, t.w, t.h);
+    }
+}
+
+/// Leaving the viewer: the timeline shows the photo that was open, wherever the steps went.
+fn come_back_to(s: &mut State, ui: &PhotosWindow, i: usize) {
+    if s.view != 0 || s.scale != 0 {
+        return;
+    }
+    if let Some(t) = s.layout.tiles.iter().find(|t| t.index == i) {
+        let (top, h) = (t.y, t.h);
+        let view_h = ui.get_win_height() - ui.get_grid_top();
+        if top < s.scroll || top + h > s.scroll + view_h {
+            let most = most_scroll(s, ui);
+            s.scroll = (top + h / 2.0 - view_h / 2.0).clamp(0.0, most);
+            ui.set_scroll_y(-s.scroll);
+            show(s, ui);
+        }
+    }
+    if ui.get_zoom() <= 1.0 {
+        fly(s, ui, i, false);
     }
 }
 

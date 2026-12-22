@@ -31,6 +31,33 @@ pub fn open_link(link: &str) {
     let _ = std::process::Command::new("xdg-open").arg(link).status();
 }
 
+/// This desktop asks for less movement (its accessibility settings, or animations turned off).
+/// Not on the window's thread.
+pub fn wants_calm() -> bool {
+    let Ok(c) = zbus::blocking::Connection::session() else {
+        return false;
+    };
+    let ask = |space: &str, key: &str| {
+        let m = c
+            .call_method(
+                Some("org.freedesktop.portal.Desktop"),
+                "/org/freedesktop/portal/desktop",
+                Some("org.freedesktop.portal.Settings"),
+                "ReadOne",
+                &(space, key),
+            )
+            .ok()?;
+        m.body().deserialize::<zbus::zvariant::OwnedValue>().ok()
+    };
+    let reduced = ask("org.freedesktop.appearance", "reduced-motion")
+        .and_then(|v| u32::try_from(v).ok())
+        == Some(1);
+    let off = ask("org.gnome.desktop.interface", "enable-animations")
+        .and_then(|v| bool::try_from(v).ok())
+        == Some(false);
+    reduced || off
+}
+
 /// Asks KWin about its own blur effect, or to run it. It comes with KWin, so unlike add-ons it
 /// always fits the version that's running. Only for this session: the user's own choice of
 /// effects isn't touched. False where there's no KWin, or it can't (no graphics driver).

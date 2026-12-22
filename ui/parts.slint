@@ -13,6 +13,7 @@ export struct Bar { y: length, w: length, year: string, here: bool }
 export struct Folder { name: string, count: string, a: image, b: image, c: image, n: int, here: bool }
 
 export global T {
+    in property <bool> calm;                // this desktop asks for no movement
     out property <color> ink: #f2efe9;
     out property <color> dim: #f2efe98c;
     out property <color> faint: #f2efe978;
@@ -167,4 +168,31 @@ export component Link inherits Text {
     font-size: 13px; font-weight: 600; color: ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
     accessible-role: button; accessible-label: self.text; accessible-action-default => { root.clicked(); }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// a picture on its way from one place to another: out of the timeline into the viewer, and back
+export component Flight inherits Image {
+    in property <length> x0; in property <length> y0; in property <length> w0; in property <length> h0;
+    in property <length> x1; in property <length> y1; in property <length> w1; in property <length> h1;
+    callback landed();
+    property <float> t: 0;
+    animate t { duration: 230ms; easing: cubic-bezier(0.2, 0.7, 0.2, 1); }
+    init => { root.t = 1; }
+    changed t => { if root.t >= 1 { root.landed(); } }
+    x: root.x0 + (root.x1 - root.x0) * root.t; y: root.y0 + (root.y1 - root.y0) * root.t;
+    width: root.w0 + (root.w1 - root.w0) * root.t; height: root.h0 + (root.h1 - root.h0) * root.t;
+    image-fit: fill;
+    // (whatever happens, it doesn't stay in the way)
+    Timer { interval: 420ms; running: true; triggered => { root.landed(); } }
+}
+
+// comes in softly: from a little lower, or from a side
+export component Arrive inherits Rectangle {
+    in property <length> from-x: 0px; in property <length> from-y: 10px; in property <duration> time: 170ms;
+    property <float> t: T.calm ? 1 : 0;
+    animate t { duration: root.time; easing: ease-out; }
+    init => { root.t = 1; }
+    opacity: root.t;
+    in property <length> to-x: 0px; in property <length> to-y: 0px;
+    x: root.to-x + root.from-x * (1 - root.t); y: root.to-y + root.from-y * (1 - root.t);
 }

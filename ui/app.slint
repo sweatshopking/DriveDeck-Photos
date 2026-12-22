@@ -3,7 +3,7 @@
 //
 // DriveDeck Photos' window, as the approved mockups (docs/mockups) draw it.
 import { Palette } from "std-widgets.slint";
-import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link } from "parts.slint";
+import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive } from "parts.slint";
 import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
@@ -161,6 +161,20 @@ export component PhotosWindow inherits Window {
     function end-search() { search-in.text = ""; root.search(""); keys.focus(); }
 
     property <bool> moved-lately: true;      // the pointer: a video's bar shows then
+    // from the timeline into the viewer and back; and from one photo to the next
+    in-out property <bool> flying; property <bool> flying-in; property <image> flown;
+    property <length> tile-x; property <length> tile-y; property <length> tile-w; property <length> tile-h;
+    in-out property <int> steps-taken; property <length> step-from; property <duration> step-time: 0ms;
+    public function fly(in: bool, x: length, y: length, w: length, h: length) {
+        if T.calm { return; }
+        root.tile-x = x; root.tile-y = y; root.tile-w = w; root.tile-h = h;
+        root.flown = root.photo; root.flying-in = in; root.step-time = 0ms; root.flying = true;
+    }
+    public function stepped(way: int, quick: bool) {
+        root.flying = false;
+        root.step-from = way * 56px; root.step-time = quick || T.calm ? 0ms : 190ms;
+        root.steps-taken += 1;
+    }
     // the viewer
     in property <bool> viewing: false;
     in property <image> photo;
@@ -293,8 +307,12 @@ export component PhotosWindow inherits Window {
     }
 
     // ---------------- folders: the service's own folders, as they are ----------------
+    // (a page that's gone to comes in softly)
+    property <bool> page-in: true;
+    public function page-anew() { if !T.calm { root.page-in = false; page-t.restart(); } }
+    page-t := Timer { interval: 12ms; running: !root.page-in; triggered => { root.page-in = true; } }
     stack-flick := Flickable {
-        visible: root.stacks;
+        visible: root.stacks; opacity: root.page-in ? 1 : 0; animate opacity { duration: root.page-in ? 170ms : 0ms; easing: ease-out; }
         x: root.grid-x; y: root.grid-top + 20px; width: root.width - root.grid-x; height: root.height - root.grid-top - 20px;
         out property <int> cols: max(1, floor((self.width - 20px) / 296px));
         content-height: (floor((root.folders.length + self.cols - 1) / self.cols)) * 280px + 60px;
@@ -374,10 +392,10 @@ export component PhotosWindow inherits Window {
 
     HorizontalLayout { x: max(month-t.x + month-t.width + 160px, (root.width - self.width) / 2); y: 40px; spacing: 26px;
         // (3 People: shown once it does something)
-        TextTab { label: "Moments"; current: root.view == 0 && root.in-album < 0; clicked => { root.tab-clicked(0); } }
-        TextTab { label: "Albums"; current: root.view == 1 || (root.view == 0 && root.in-album >= 0); clicked => { root.tab-clicked(1); } }
-        TextTab { label: "Folders"; current: root.view == 2; clicked => { root.tab-clicked(2); } }
-        TextTab { label: "Recycle bin"; current: root.view == 4; clicked => { root.tab-clicked(4); } } }
+        TextTab { label: "Moments"; current: root.view == 0 && root.in-album < 0; clicked => { root.page-anew(); root.tab-clicked(0); } }
+        TextTab { label: "Albums"; current: root.view == 1 || (root.view == 0 && root.in-album >= 0); clicked => { root.page-anew(); root.tab-clicked(1); } }
+        TextTab { label: "Folders"; current: root.view == 2; clicked => { root.page-anew(); root.tab-clicked(2); } }
+        TextTab { label: "Recycle bin"; current: root.view == 4; clicked => { root.page-anew(); root.tab-clicked(4); } } }
     // the background switch: glass, glow or dark
     Rectangle { x: root.width - 100px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
         background: op-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: #ffffff1a;
@@ -482,7 +500,7 @@ export component PhotosWindow inherits Window {
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.ribbon-month(ribbon-ta.mouse-y); color: #0b0c0e; font-size: 13px; font-weight: 600; } }
 
     // ---------------- viewer ----------------
-    if root.viewing: Rectangle {
+    if root.viewing: Arrive { from-y: 0px; time: 200ms; width: root.width; height: root.height;
         background: T.bg;
         Image { x: 0; y: 0; width: root.width; height: root.height; source: root.view-backdrop; image-fit: fill; opacity: 0.55; }
         // (nothing under the viewer takes clicks, or the wheel)
@@ -494,8 +512,13 @@ export component PhotosWindow inherits Window {
         // the photo: as big as fits beside the details
         // Ctrl and the wheel (or two fingers) zoom, a double click goes to its real size and back, dragging moves it
         Rectangle { x: 24px; y: 96px; width: root.box-w; height: root.box-h; clip: true;
-            Image { width: root.fit-w * root.zoom; height: root.fit-h * root.zoom; source: root.photo; image-fit: fill;
-                x: (parent.width - self.width) / 2 + root.pan-x; y: (parent.height - self.height) / 2 + root.pan-y; }
+            // (two, one after the other: each step to another photo comes in anew, from the side it's on)
+            if mod(root.steps-taken, 2) == 0: Arrive { from-x: root.step-from; from-y: 0px; time: root.step-time; visible: !root.flying;
+                Image { width: root.fit-w * root.zoom; height: root.fit-h * root.zoom; source: root.photo; image-fit: fill;
+                    x: (parent.width - self.width) / 2 + root.pan-x; y: (parent.height - self.height) / 2 + root.pan-y; } }
+            if mod(root.steps-taken, 2) == 1: Arrive { from-x: root.step-from; from-y: 0px; time: root.step-time; visible: !root.flying;
+                Image { width: root.fit-w * root.zoom; height: root.fit-h * root.zoom; source: root.photo; image-fit: fill;
+                    x: (parent.width - self.width) / 2 + root.pan-x; y: (parent.height - self.height) / 2 + root.pan-y; } }
             pinch := ScaleRotateGestureHandler {
                 property <float> from;
                 started => { self.from = root.zoom; }
@@ -641,7 +664,7 @@ export component PhotosWindow inherits Window {
     }
 
     // ---------------- options ----------------
-    if root.options: Rectangle { background: #000000a6;
+    if root.options: Arrive { from-y: 0px; time: 130ms; width: root.width; height: root.height; background: #000000a6;
         TouchArea { clicked => { root.end-options(); } scroll-event(e) => { return accept; } }
         FocusScope { width: 0px; height: 0px; init => { self.focus(); }
             key-pressed(e) => { if e.text == Key.Escape { root.end-options(); } return accept; } }
@@ -671,9 +694,17 @@ export component PhotosWindow inherits Window {
         }
     }
 
+    if root.flying: Rectangle { x: 0; y: 0; width: root.width; height: root.height; clip: true;
+        // (back in the timeline it lands under the top bar)
+        Flight { source: root.flown;
+            property <length> vx: 24px + (root.box-w - root.fit-w) / 2; property <length> vy: 96px + (root.box-h - root.fit-h) / 2;
+            x0: root.flying-in ? root.tile-x : self.vx; y0: root.flying-in ? root.tile-y : self.vy; w0: root.flying-in ? root.tile-w : root.fit-w; h0: root.flying-in ? root.tile-h : root.fit-h;
+            x1: root.flying-in ? self.vx : root.tile-x; y1: root.flying-in ? self.vy : root.tile-y; w1: root.flying-in ? root.fit-w : root.tile-w; h1: root.flying-in ? root.fit-h : root.tile-h;
+            landed => { root.flying = false; } } }
+
     // ---------------- questions ----------------
     function choose(name: string) { if root.ask == 4 { root.do-album(name); } else { root.do-move(name); } }
-    if root.ask != 0: Rectangle { background: #000000a6;
+    if root.ask != 0: Arrive { from-y: 0px; time: 130ms; width: root.width; height: root.height; background: #000000a6;
         // (nothing under it takes clicks or the wheel; a click beside it closes it)
         TouchArea { clicked => { root.end-ask(); } scroll-event(e) => { return accept; } }
         ask-keys := FocusScope { width: 0px; height: 0px;
@@ -724,7 +755,7 @@ export component PhotosWindow inherits Window {
     callback edit(int); callback to-original(int);
     function edit-photo() { if root.v-can-edit { root.edit(root.viewed-id); } }
     public function editor-closed() { root.editing = false; keys.focus(); }
-    if root.editing: Editor { width: 100%; height: 100%; backdrop: root.view-backdrop; }
+    if root.editing: Arrive { from-y: 0px; time: 160ms; width: root.width; height: root.height; Editor { width: 100%; height: 100%; backdrop: root.view-backdrop; } }
 
     // ---------------- the right-click menus ----------------
     property <int> menu: 0;     // 0 none, 1 a photo, 2 the filter, 3 a folder, 4 the opened photo
