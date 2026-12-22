@@ -20,6 +20,12 @@ if [ -n "${DDP_GPU:-}" ]; then
   DRAW=winit-femtovg GPU="--ro-bind /sys /sys"
   for d in /dev/dri /dev/nvidia*; do [ ! -e "$d" ] || GPU="$GPU --dev-bind $d $d"; done
 fi
+# DDP_X11=1: on a desktop where windows speak X11
+APP=/app/drivedeck-photos X=
+if [ -n "${DDP_X11:-}" ]; then
+  X="--xwayland" APP="/usr/bin/env -u WAYLAND_DISPLAY /app/drivedeck-photos"
+  GPU="$GPU --tmpfs /tmp --perms 1777 --dir /tmp/.X11-unix --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json"
+fi
 # (the message bus turns away anyone it can't look up)
 printf 'test:x:%s:%s::/ddp-test/home:/bin/sh\n' "$(id -u)" "$(id -g)" > $L/passwd
 timeout ${DDP_LIMIT:-90} bwrap --unshare-all --die-with-parent --new-session --clearenv \
@@ -32,6 +38,6 @@ timeout ${DDP_LIMIT:-90} bwrap --unshare-all --die-with-parent --new-session --c
   --setenv XDG_CACHE_HOME $T/home/.cache --setenv XDG_RUNTIME_DIR /run/user \
   $GPU --setenv SLINT_BACKEND $DRAW --setenv KWIN_SCREENSHOT_NO_PERMISSION_CHECKS 1 --setenv DDP_SHOT "$T/shots/$name.png" \
   -- /usr/bin/env "$@" dbus-run-session -- kwin_wayland --virtual --no-lockscreen --width 1600 --height 1000 \
-     --socket ddp-shot --exit-with-session /app/drivedeck-photos >$L/shots/log.txt 2>&1 || true
+     --socket ddp-shot $X --exit-with-session "$APP" >$L/shots/log.txt 2>&1 || true
 [ -f "$L/shots/$name.png" ] || { echo "No picture. The end of the log:" >&2; tail -20 $L/shots/log.txt >&2; exit 1; }
 echo "$PWD/$L/shots/$name.png"

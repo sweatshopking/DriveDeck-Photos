@@ -1184,6 +1184,7 @@ dependencies = [
  "wayland-client",
  "wayland-protocols",
  "wayland-protocols-plasma",
+ "x11rb",
  "zbus",
 ]
 

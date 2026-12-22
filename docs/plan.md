@@ -161,3 +161,10 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   together of what's right 98.7 -> 97.6 %. Children 3-9 put with a stranger: 44-68 % -> 0-25 %; grown-ups 13-23 % -> 4-12 % (FairFace has real repeats in it,
   so never 0), and no group is far worse off now. Small children stay the hardest; how often one child ends up in two groups couldn't be measured
   (no public set). AuraFace (250 MB more) gave less than these 57 KB. Everyone with People on is looked at again once, by itself; names stay.
+- Item 13 done: src/update.rs asks GitHub once a day (off in Options, and never while offline). AppImage: replaced by itself, checked against
+  SHA256SUMS.txt and tried (`--version`) before it takes the old one's place, there at the next opening. deb/rpm: "Photos x is out · Update" (password).
+  Arch's packages and own builds: left alone. **Every release has to carry SHA256SUMS.txt.** The world's place list is in Options (Maps and places),
+  fetched from the release **places-1**, which has to be published with the first version (file: ~/.local/share/drivedeck-photos/places-world.ddp).
+  Not yet tried against a real release: there is none. josh's own copy (~/.local/bin) doesn't update itself: swap it for the AppImage at the release.
+- Item 14 done: copying on X11 (src/clipboard_x.rs; tools/x11-test.sh pastes into another program, 30 MB pictures too); the window on X11
+  (DDP_X11=1 tools/shot.sh); a real GNOME 51 in a container (tools/gnome-shot.sh): opens, real glass, right click and copying with real clicks.

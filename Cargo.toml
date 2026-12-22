@@ -52,6 +52,9 @@ wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 # (the same for KDE before it spoke the shared standard)
 wayland-protocols-plasma = { version = "0.3", features = ["client"] }
 
+# copying on X11 (already in the build, through the window toolkit)
+x11rb = "0.13"
+
 [features]
 # pictures of the window for checks (tools/shot.sh only; never in a release)
 shots = []

@@ -8,6 +8,7 @@ pub mod blur;
 pub mod bright;
 pub mod changes;
 pub mod clipboard;
+mod clipboard_x;
 pub mod content;
 pub mod copies;
 pub mod desktop;

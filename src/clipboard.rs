@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Copying photos and files (the window toolkit only copies text). It speaks plain Wayland, which
-//! every such desktop has, on the window's own connection. What's copied is handed over when
+//! every such desktop has, on the window's own connection; and X11 where that's what the desktop
+//! speaks (`clipboard_x`). What's copied is handed over when
 //! something is pasted, and is gone when Photos closes, like any app's.
 
 use std::io::Write;
@@ -65,7 +66,7 @@ const URIS: &str = "text/uri-list";
 const GNOME: &str = "x-special/gnome-copied-files";
 
 impl Content {
-    fn kinds(&self) -> &'static [&'static str] {
+    pub(crate) fn kinds(&self) -> &'static [&'static str] {
         match self {
             Content::Picture(_) => &[PNG],
             Content::Files(_) => &[URIS, GNOME],
@@ -74,7 +75,7 @@ impl Content {
     }
 
     /// It can wait for the picture: never on the window's thread.
-    fn give(&self, kind: &str) -> Option<Arc<Vec<u8>>> {
+    pub(crate) fn give(&self, kind: &str) -> Option<Arc<Vec<u8>>> {
         match self {
             Content::Picture(p) if kind == PNG => p.get(),
             Content::Text(t) if TEXT.contains(&kind) => Some(Arc::new(t.clone().into_bytes())),
@@ -105,7 +106,41 @@ struct Seat {
     serial: u32,
 }
 
-pub struct Clipboard {
+pub enum Clipboard {
+    Wayland(Box<Wayland>),
+    X11(crate::clipboard_x::Copier),
+}
+
+impl Clipboard {
+    /// None when there's no window yet.
+    pub fn new(window: &slint::Window) -> Option<Self> {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        let handle = window.window_handle();
+        match handle.window_handle().ok()?.as_raw() {
+            RawWindowHandle::Wayland(_) => Wayland::new(window).map(|w| Self::Wayland(Box::new(w))),
+            RawWindowHandle::Xlib(_) | RawWindowHandle::Xcb(_) => {
+                crate::clipboard_x::Copier::new().map(Self::X11)
+            }
+            _ => None,
+        }
+    }
+
+    /// Answers what the desktop asked since the last time (a paste, mostly).
+    pub fn tend(&mut self) {
+        if let Self::Wayland(w) = self {
+            w.tend();
+        }
+    }
+
+    pub fn copy(&mut self, what: Content) {
+        match self {
+            Self::Wayland(w) => w.copy(what),
+            Self::X11(x) => x.copy(what),
+        }
+    }
+}
+
+pub struct Wayland {
     seat: Seat,
     queue: EventQueue<Seat>,
     connection: Connection,
@@ -113,9 +148,8 @@ pub struct Clipboard {
     device: WlDataDevice,
 }
 
-impl Clipboard {
-    /// None when there's no window yet, or it isn't on Wayland.
-    pub fn new(window: &slint::Window) -> Option<Self> {
+impl Wayland {
+    fn new(window: &slint::Window) -> Option<Self> {
         let (connection, _) = crate::blur::surface_of(window)?;
         let (globals, mut queue) = registry_queue_init::<Seat>(&connection).ok()?;
         let qh = queue.handle();
@@ -124,7 +158,7 @@ impl Clipboard {
         let device = manager.get_data_device(&wl_seat, &qh, ());
         let mut seat = Seat::default();
         queue.roundtrip(&mut seat).ok()?;
-        Some(Clipboard {
+        Some(Wayland {
             seat,
             queue,
             connection,
@@ -133,13 +167,12 @@ impl Clipboard {
         })
     }
 
-    /// Answers what the desktop asked since the last time (a paste, mostly).
-    pub fn tend(&mut self) {
+    fn tend(&mut self) {
         let _ = self.queue.dispatch_pending(&mut self.seat);
         let _ = self.connection.flush();
     }
 
-    pub fn copy(&mut self, what: Content) {
+    fn copy(&mut self, what: Content) {
         self.tend();
         let kinds = what.kinds();
         let source = self.manager.create_data_source(&self.queue.handle(), what);
