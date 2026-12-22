@@ -190,7 +190,7 @@ pub fn write_failed_thumbnail(
     // FIXME metadata is copy-and-pasted from thumbnailer.rs
 
     // FIXME hard-coded app-id
-    encoder.add_text_chunk("Software".to_string(), "app.fotema.Fotema".to_string())?;
+    encoder.add_text_chunk("Software".to_string(), "DriveDeck Photos".to_string())?;
 
     let uri = get_file_uri(&path.host_path)?;
     encoder.add_text_chunk("Thumb::URI".to_string(), uri)?;
@@ -315,7 +315,7 @@ pub fn add_thumbnail_metadata(
     }
 
     // FIXME hard-coded app-id.
-    encoder.add_text_chunk("Software".to_string(), "app.fotema.Fotema".to_string())?;
+    encoder.add_text_chunk("Software".to_string(), "DriveDeck Photos".to_string())?;
 
     let uri = get_file_uri(source_image_host_path)?;
     encoder.add_text_chunk("Thumb::URI".to_string(), uri)?;

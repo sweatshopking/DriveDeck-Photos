@@ -222,7 +222,7 @@ pub fn generate_thumbnail(
     encoder.set_depth(png::BitDepth::Eight);
 
     // FIXME hard-coded app-id
-    encoder.add_text_chunk("Software".to_string(), "app.fotema.Fotema".to_string())?;
+    encoder.add_text_chunk("Software".to_string(), "DriveDeck Photos".to_string())?;
 
     let uri = get_file_uri(&path.host_path)?;
     encoder.add_text_chunk("Thumb::URI".to_string(), uri)?;
