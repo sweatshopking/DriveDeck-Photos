@@ -61,6 +61,8 @@ struct State {
     /// What's typed in the search box, and what each item can be found by (made at the first search).
     query: String,
     texts: HashMap<i64, String>,
+    /// The town each photo was taken in, for the heading.
+    towns: HashMap<i64, String>,
     /// The folder being browsed: (account, prefix); account None = the list of accounts.
     browse: (Option<String>, String),
     folders: Vec<FolderEntry>,
@@ -183,6 +185,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             filter: None,
             query: String::new(),
             texts: HashMap::new(),
+            towns: HashMap::new(),
             browse: (None, String::new()),
             folders: Vec::new(),
             names: HashMap::new(),
@@ -644,7 +647,14 @@ pub fn run() -> Result<(), slint::PlatformError> {
         slint::TimerMode::Repeated,
         std::time::Duration::from_millis(40),
         || {
-            with(backdrop);
+            with(|s, ui| {
+                // (the desktop's blur can be switched on or off while Photos is open)
+                let can = s.blur.as_mut().is_some_and(|b| b.works());
+                if can != ui.get_glass_can() {
+                    ground(s, ui);
+                }
+                backdrop(s, ui);
+            });
         },
     );
     #[cfg(feature = "shots")]
@@ -806,6 +816,68 @@ fn show_place(s: &State, ui: &PhotosWindow) {
 
 /// Works out the names of every spot that has none yet (or has an older list's), in the
 /// background and on this computer only, so search finds photos by place.
+/// The town of every photo with a location, as far as they're named.
+fn towns(lib: &Library) -> HashMap<i64, String> {
+    let spots = lib.spots().unwrap_or_default();
+    lib.coordinates()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|(id, (lat, lon))| {
+            let place = &spots.get(&crate::places::spot(lat, lon))?.town;
+            let town = place.split(", ").next().filter(|t| !t.is_empty())?;
+            Some((id, town.to_string()))
+        })
+        .collect()
+}
+
+/// The heading's small line about what's on screen: "CAIRNS, KURANDA · 12–15 DEC". `seen`: when
+/// each photo was taken, newest first, and its town.
+fn on_screen<'a>(seen: impl Iterator<Item = (i64, Option<&'a str>)>) -> String {
+    let mut ends: Option<(i64, i64)> = None;
+    let mut towns: Vec<(&str, usize)> = Vec::new();
+    for (when, town) in seen {
+        ends = Some((ends.map_or(when, |e| e.0), when));
+        if let Some(t) = town {
+            match towns.iter_mut().find(|x| x.0 == t) {
+                Some(x) => x.1 += 1,
+                None => towns.push((t, 1)),
+            }
+        }
+    }
+    let Some((new, old)) = ends else {
+        return String::new();
+    };
+    // (the most photographed first; as many as fit)
+    towns.sort_by_key(|t| std::cmp::Reverse(t.1));
+    let more = towns.len().saturating_sub(3);
+    let mut places = towns
+        .iter()
+        .take(3)
+        .map(|t| t.0)
+        .collect::<Vec<_>>()
+        .join(", ");
+    if more > 0 {
+        places.push_str(&format!(" + {more} more"));
+    }
+    let (a, b) = (local_time(old), local_time(new));
+    let end = b.format("%-d %b %Y").to_string();
+    let dates = if a.date_naive() == b.date_naive() {
+        end
+    } else if (a.year(), a.month()) == (b.year(), b.month()) {
+        format!("{}–{end}", a.day())
+    } else if a.year() == b.year() {
+        format!("{} – {end}", a.format("%-d %b"))
+    } else {
+        format!("{} – {end}", a.format("%-d %b %Y"))
+    };
+    [places, dates]
+        .into_iter()
+        .filter(|t| !t.is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ")
+        .to_uppercase()
+}
+
 fn name_places() {
     static BUSY: AtomicBool = AtomicBool::new(false);
     if BUSY.swap(true, Ordering::AcqRel) {
@@ -816,12 +888,16 @@ fn name_places() {
         BUSY.store(false, Ordering::Release);
         if named > 0 {
             let _ = slint::invoke_from_event_loop(|| {
+                let towns = Library::open(&library_file())
+                    .map(|l| towns(&l))
+                    .unwrap_or_default();
                 with(|s, ui| {
                     s.texts.clear();
+                    s.towns = towns;
                     if !s.query.is_empty() {
                         apply_filter(s);
-                        show(s, ui);
                     }
+                    show(s, ui);
                 });
             });
         }
@@ -950,9 +1026,13 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                     send(WindowEvent::KeyPressed { text: k.into() });
                 }
                 if let Some(text) = &typed {
-                    // ("type words": into whatever has the keyboard; ~ is Enter)
+                    // ("type words": into whatever has the keyboard; ~ is Enter, ^ is Esc)
                     for c in text.chars() {
-                        let c = if c == '~' { '\n' } else { c };
+                        let c = match c {
+                            '~' => '\n',
+                            '^' => slint::platform::Key::Escape.into(),
+                            c => c,
+                        };
                         send(WindowEvent::KeyPressed { text: c.into() });
                         send(WindowEvent::KeyReleased { text: c.into() });
                     }
@@ -1220,10 +1300,13 @@ fn toggle(s: &mut State, id: i64) {
 
 /// Reads the library again (at the start, and when a scan has saved more).
 fn load() {
-    let items = Library::open(&library_file())
+    let lib = Library::open(&library_file());
+    let towns = lib.as_ref().map(towns).unwrap_or_default();
+    let items = lib
         .and_then(|l| l.timeline(usize::MAX >> 1, 0))
         .unwrap_or_default();
     with(|s, ui| {
+        s.towns = towns;
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
         s.all = items
             .into_iter()
@@ -2191,11 +2274,25 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             ui.set_month(MONTHS[k.rem_euclid(12) as usize].into());
             ui.set_year(k.div_euclid(12).to_string().into());
             // (searching: how many were found, not how many that month)
-            let subtitle = if s.query.is_empty() {
-                counted(p, v)
+            let count = if s.query.is_empty() {
+                format!("{} THIS MONTH", counted(p, v))
             } else {
                 format!("{} FOUND", s.items.len())
             };
+            let bottom = s.scroll + view_h;
+            let about = on_screen(
+                s.layout
+                    .tiles
+                    .iter()
+                    .filter(|t| t.y + t.h > s.scroll && t.y < bottom)
+                    .map(|t| &s.items[t.index])
+                    .map(|i| (i.when, s.towns.get(&i.id).map(String::as_str))),
+            );
+            let subtitle = [about, count]
+                .into_iter()
+                .filter(|t| !t.is_empty())
+                .collect::<Vec<_>>()
+                .join(" · ");
             ui.set_subtitle(subtitle.into());
             ui.set_lens(
                 format!(
@@ -2330,6 +2427,7 @@ fn put_scene(ui: &PhotosWindow, viewer: bool, scene: RgbaImage, scale: f32) {
 fn ground(s: &mut State, ui: &PhotosWindow) {
     let can = s.blur.as_mut().is_some_and(|b| b.works());
     let glass = s.ground == Background::Glass && can;
+    ui.set_glass_can(can);
     if let Some(b) = &s.blur {
         b.set(glass);
     }
@@ -2518,6 +2616,38 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_heading_says_where_and_when() {
+        let at = |y, m, d| {
+            Local
+                .with_ymd_and_hms(y, m, d, 12, 0, 0)
+                .unwrap()
+                .timestamp()
+        };
+        let of = |v: &[(i64, Option<&'static str>)]| on_screen(v.iter().copied());
+        let (c, k) = (Some("Cairns"), Some("Kuranda"));
+        assert_eq!(
+            of(&[
+                (at(2026, 12, 15), k),
+                (at(2026, 12, 13), c),
+                (at(2026, 12, 12), c)
+            ]),
+            "CAIRNS, KURANDA · 12–15 DEC 2026"
+        );
+        assert_eq!(of(&[(at(2026, 12, 15), None)]), "15 DEC 2026");
+        assert_eq!(
+            of(&[(at(2026, 1, 2), None), (at(2025, 12, 30), None)]),
+            "30 DEC 2025 – 2 JAN 2026"
+        );
+        assert_eq!(
+            of(&[(at(2026, 2, 2), None), (at(2026, 1, 30), None)]),
+            "30 JAN – 2 FEB 2026"
+        );
+        let many = ["A", "B", "C", "D", "E"].map(|t| (at(2026, 1, 1), Some(t)));
+        assert_eq!(on_screen(many.into_iter()), "A, B, C + 2 MORE · 1 JAN 2026");
+        assert_eq!(of(&[]), "");
+    }
 
     #[test]
     fn folders_come_with_the_ones_above() {

@@ -286,6 +286,7 @@ export component PhotosWindow inherits Window {
 
     // the library's background: 0 glass (see-through, blurred by the desktop), 1 glow (the photos' own light), 2 dark
     in property <int> ground: 2;
+    in property <bool> glass-can;           // the desktop can blur what's behind the window
     // the glow: two layers taking turns, each a strip three screens tall that moves with the photos
     in property <image> glow-a; in property <length> glow-a-top;
     in property <image> glow-b; in property <length> glow-b-top;
@@ -332,6 +333,7 @@ export component PhotosWindow inherits Window {
                 }
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
+                        keys.focus();   // (out of the search box: Esc, Delete and Ctrl+A are about the photos now)
                         root.tile-clicked(t.id, e.modifiers.control || e.modifiers.meta, e.modifiers.shift);
                     }
                     if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
@@ -347,6 +349,7 @@ export component PhotosWindow inherits Window {
                 accessible-role: checkbox; accessible-checked: t.sel; accessible-label: "Select"; accessible-action-default => { root.check-clicked(t.id, false); }
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && self.has-hover {
+                        keys.focus();
                         root.check-clicked(t.id, e.modifiers.shift);
                     }
                 } }
@@ -455,6 +458,7 @@ export component PhotosWindow inherits Window {
             x: 42px; width: parent.width - 84px; height: parent.height;
             // (what the box itself doesn't use arrives here)
             key-pressed(e) => {
+                if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }
                 if e.text == Key.Escape { root.end-search(); return accept; }
                 if e.text == Key.DownArrow { keys.focus(); return accept; }
                 return reject;
@@ -670,7 +674,7 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: "Show streets on the map"; detail: "OpenStreetMap then sees roughly where each photo you open was taken"; on: root.maps; used => { root.toggle-maps(); } }
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
                     OptionHead { title: "Look"; }
-                    OptionLine { name: "Background"; detail: "Glass, Glow or Dark"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } } } }
+                    OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : "Glow or Dark. Glass needs the desktop's blur effect, which is off"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } } } }
         }
     }
 
