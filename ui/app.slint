@@ -242,7 +242,30 @@ export component PhotosWindow inherits Window {
     callback check-clicked(int, bool);        // id, Shift held
     callback select-all();
     callback clear-selection();
-    callback ribbon-clicked(length); callback ribbon-step(int);
+    callback ribbon-clicked(length); callback ribbon-step(length);
+    // how far a turn of the mouse wheel goes: further the faster it's spun. 0: not a mouse wheel
+    callback wheel-step(length) -> length;
+    // (added up here and passed on as it glides, so that a click on the ribbon meanwhile still counts)
+    property <length> wheel-sum: 0px;
+    property <length> wheel-last: 0px;
+    animate wheel-sum { duration: 200ms; easing: ease-out; }
+    changed wheel-sum => {
+        if root.stacks { stack-flick.content-y = max(min(0px, stack-flick.height - stack-flick.content-height), min(0px, stack-flick.content-y + root.wheel-sum - root.wheel-last)); }
+        else { root.scroll-y = max(min(0px, flick.height - root.content-height), min(0px, root.scroll-y + root.wheel-sum - root.wheel-last)); root.scrolled(-root.scroll-y); }
+        root.wheel-last = root.wheel-sum;
+    }
+    property <length> wheel-to: 0px;
+    function wheel(delta: length) -> bool {
+        if delta == 0px { return false; }
+        root.wheel-by = root.wheel-step(delta);
+        if root.wheel-by == 0px { return false; }
+        // (turned round: stop there, rather than finish the way it was going)
+        if (root.wheel-by > 0px) != (root.wheel-to > root.wheel-last) { root.wheel-to = root.wheel-last; }
+        root.wheel-to += root.wheel-by;
+        root.wheel-sum = root.wheel-to;
+        return true;
+    }
+    property <length> wheel-by: 0px;
     pure callback ribbon-month(length) -> string;
 
     // the views: 0 Moments, 2 Folders (Albums, People, Recycle bin come later)
@@ -349,7 +372,7 @@ export component PhotosWindow inherits Window {
         TouchArea { x: 0; y: 0; width: root.grid-w; height: max(root.content-height, root.height);
             scroll-event(e) => {
                 if e.modifiers.control { root.zoom-timeline(pow(1.12, e.delta-y / 60px), self.mouse-y + root.scroll-y); return accept; }
-                return reject;
+                return root.wheel(e.delta-y) ? accept : reject;
             } }
         for t in root.tiles: Rectangle {
             x: t.x; y: t.y; width: t.w; height: t.h; border-radius: 3px; clip: true; background: T.tile;
@@ -358,7 +381,7 @@ export component PhotosWindow inherits Window {
                 mouse-cursor: pointer;
                 scroll-event(e) => {
                     if e.modifiers.control { root.zoom-timeline(pow(1.12, e.delta-y / 60px), t.y + self.mouse-y + root.scroll-y); return accept; }
-                    return reject;
+                    return root.wheel(e.delta-y) ? accept : reject;
                 }
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
@@ -413,6 +436,8 @@ export component PhotosWindow inherits Window {
         x: root.grid-x; y: root.grid-top + 20px; width: root.width - root.grid-x; height: root.height - root.grid-top - 20px;
         out property <int> cols: max(1, floor((self.width - 20px) / 296px));
         content-height: (floor((root.folders.length + self.cols - 1) / self.cols)) * 280px + 60px;
+        TouchArea { x: 0; y: 0; width: stack-flick.width; height: max(stack-flick.content-height, stack-flick.height);
+            scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; } }
         for f[i] in root.stacks ? root.folders : []: Rectangle {
             x: mod(i, stack-flick.cols) * 296px; y: floor(i / stack-flick.cols) * 280px; width: 272px; height: 256px;
             if f.n >= 3: Rectangle { x: 20px; y: 0; width: 232px; height: 168px; border-radius: 4px; clip: true; opacity: 0.45; background: T.tile;
@@ -427,6 +452,7 @@ export component PhotosWindow inherits Window {
             Mono { x: 2px; y: 228px; text: f.count; }
             Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             fta := TouchArea { mouse-cursor: pointer; clicked => { root.folder-clicked(i); }
+                scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; }
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && root.view == 2 {
                         root.menu-folder = i; root.menu-folder-here = f.here;
@@ -514,12 +540,12 @@ export component PhotosWindow inherits Window {
         x: root.width - 64px; y: b.y; width: b.w; height: 3px; border-radius: 1px; background: b.here ? T.accent : #ffffff3d;
         if b.year != "": Mono { x: -42px; y: -6px; text: b.year; color: T.faint; font-size: 10px; }
     }
-    // click or drag to go there; the wheel goes a month at a time
+    // click or drag to go there; the wheel goes a month at a time, more when spun fast
     ribbon-ta := TouchArea { enabled: !root.stacks && !root.viewing;
         x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top; mouse-cursor: pointer;
         pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { keys.focus(); root.ribbon-clicked(self.mouse-y); } }
         moved => { root.ribbon-clicked(self.mouse-y); }
-        scroll-event(e) => { if e.delta-y != 0 { root.ribbon-step(e.delta-y > 0 ? -1 : 1); } return accept; }
+        scroll-event(e) => { if e.delta-y != 0 { root.ribbon-step(e.delta-y); } return accept; }
     }
     if root.lens != "" && !root.stacks && !(ribbon-ta.has-hover && !ribbon-ta.pressed): Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 164px; y: root.lens-y; width: 86px; height: 28px; border-radius: 14px;
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.lens; color: T.ink; font-size: 13px; font-weight: 600; } }

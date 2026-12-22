@@ -100,6 +100,7 @@ struct State {
     /// The blur behind the window, once there is a window. None: this desktop has none.
     blur: Option<crate::blur::Blur>,
     clipboard: Option<Clipboard>,
+    wheel: Wheel,
     /// Nothing blurs now, but KDE's own blur could be switched on.
     blur_possible: bool,
     view_gen: u64,
@@ -225,6 +226,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             row: row_height(crate::settings::load().row.unwrap_or(layout::TARGET)),
             blur: None,
             clipboard: None,
+            wheel: Wheel::default(),
             blur_possible: false,
             view_gen: 0,
             maps: crate::settings::load().maps,
@@ -296,19 +298,20 @@ pub fn run() -> Result<(), slint::PlatformError> {
             go_to(s, ui, top);
         });
     });
-    ui.on_ribbon_step(|by| {
+    ui.on_wheel_step(|delta| {
         with(|s, ui| {
-            let tops = month_tops(s);
-            // (the wheel up goes to the start of this month first, then to the ones before)
-            let here = tops.partition_point(|t| *t <= s.scroll + 1.0);
-            let to = if by > 0 {
-                tops.get(here).copied().unwrap_or(f32::MAX)
-            } else {
-                let i = tops.partition_point(|t| *t < s.scroll - 1.0);
-                i.checked_sub(1).map_or(0.0, |i| tops[i])
-            };
-            let to = to.min(most_scroll(s, ui));
-            go_to(s, ui, to);
+            let page = ui.get_win_height() - ui.get_grid_top();
+            s.wheel.pixels(delta, std::time::Instant::now(), page)
+        })
+        .unwrap_or(0.0)
+    });
+    ui.on_ribbon_step(|delta| {
+        with(|s, ui| {
+            let by = s.wheel.months(delta, std::time::Instant::now());
+            if by != 0 {
+                let to = months_on(&month_tops(s), s.scroll, by).min(most_scroll(s, ui));
+                go_to(s, ui, to);
+            }
         });
     });
     let w = ui.as_weak();
@@ -1103,6 +1106,7 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         let held = match click.split_whitespace().next() {
             Some("shift") => Some(slint::platform::Key::Shift),
             Some("ctrl" | "zoom") => Some(slint::platform::Key::Control),
+            // ("wheel x y -60 12": twelve notches down, quickly)
             _ => None,
         };
         let mut at = || {
@@ -1112,7 +1116,7 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                 .unwrap_or(0.0)
         };
         let position = slint::LogicalPosition::new(at(), at());
-        let wheel = at();
+        let (wheel, times) = (at(), at().max(1.0) as u64);
         let typed = click.trim().strip_prefix("type ").map(str::to_string);
         let w = ui.as_weak();
         slint::Timer::single_shot(Duration::from_millis(5000 + 700 * n as u64), move || {
@@ -1144,11 +1148,24 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                     send(WindowEvent::PointerPressed { position, button });
                     send(WindowEvent::PointerReleased { position, button });
                 } else {
-                    send(WindowEvent::PointerScrolled {
-                        position,
-                        delta_x: 0.0,
-                        delta_y: wheel,
-                    });
+                    for i in 0..times {
+                        let w = ui.as_weak();
+                        let turn = move || {
+                            if let Some(ui) = w.upgrade() {
+                                ui.window().dispatch_event(WindowEvent::PointerScrolled {
+                                    position,
+                                    delta_x: 0.0,
+                                    delta_y: wheel,
+                                });
+                            }
+                        };
+                        // (the first one now, while Ctrl is held)
+                        if i == 0 {
+                            turn();
+                        } else {
+                            slint::Timer::single_shot(Duration::from_millis(40 * i), turn);
+                        }
+                    }
                 }
                 if let Some(k) = held {
                     send(WindowEvent::KeyReleased { text: k.into() });
@@ -2653,6 +2670,76 @@ fn evict(s: &mut State, view_h: f32) {
     q.lock().unwrap().retain(|(id, _)| keep.contains(id));
 }
 
+/// How a mouse wheel is being turned.
+#[derive(Default)]
+struct Wheel {
+    last: Option<std::time::Instant>,
+    up: bool,
+    /// 1 for a slow turn, more the longer it's spun fast.
+    pace: f32,
+    /// Part of a month still to go, on the ribbon.
+    rest: f32,
+}
+
+impl Wheel {
+    /// One notch, as the window toolkit counts it.
+    const NOTCH: f32 = 60.0;
+
+    /// Notices a turn, and says how many notches it was.
+    fn turn(&mut self, delta: f32, now: std::time::Instant) -> f32 {
+        let notches = delta / Self::NOTCH;
+        let fast = self
+            .last
+            .is_some_and(|l| now.duration_since(l) < std::time::Duration::from_millis(140));
+        if fast && self.up == (delta > 0.0) {
+            // (fine wheels send many small turns: together they count as much)
+            self.pace = (self.pace * 1.2f32.powf(notches.abs())).min(12.0);
+        } else {
+            self.pace = 1.0;
+            self.rest = 0.0;
+        }
+        self.last = Some(now);
+        self.up = delta > 0.0;
+        notches
+    }
+
+    /// How far to scroll. 0 for a touchpad, which the toolkit already moves with the fingers.
+    fn pixels(&mut self, delta: f32, now: std::time::Instant, page: f32) -> f32 {
+        // (wheels turn by whole notches, or by eighths of one)
+        if delta == 0.0 || delta % (Self::NOTCH / 8.0) != 0.0 {
+            return 0.0;
+        }
+        let notches = self.turn(delta, now);
+        // (a screen and a half at most: any more is a jump, not scrolling)
+        let most = page.max(300.0) * 1.5 * notches.abs().max(1.0);
+        (notches * 150.0 * self.pace).clamp(-most, most)
+    }
+
+    /// How many months on, back when negative.
+    fn months(&mut self, delta: f32, now: std::time::Instant) -> i32 {
+        if delta == 0.0 {
+            return 0;
+        }
+        let notches = self.turn(delta, now);
+        let all = self.rest - notches * self.pace;
+        self.rest = all.fract();
+        all.trunc() as i32
+    }
+}
+
+/// Where the timeline goes for so many months on from here, or back.
+fn months_on(tops: &[f32], from: f32, by: i32) -> f32 {
+    let n = by.unsigned_abs() as usize;
+    if by > 0 {
+        let next = tops.partition_point(|t| *t <= from + 1.0);
+        tops.get(next + n - 1).copied().unwrap_or(f32::MAX)
+    } else {
+        // (up goes to the start of this month first, then to the ones before)
+        let before = tops.partition_point(|t| *t < from - 1.0);
+        before.checked_sub(n).map_or(0.0, |i| tops[i])
+    }
+}
+
 /// Where the ribbon's marks start, from the window's top, and how far down they go.
 fn ribbon_span(ui: &PhotosWindow) -> (f32, f32) {
     let top = ui.get_grid_top() + 24.0;
@@ -2996,6 +3083,48 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_wheel_goes_further_the_faster_it_is_spun() {
+        let start = std::time::Instant::now();
+        let at = |ms| start + std::time::Duration::from_millis(ms);
+        let mut w = Wheel::default();
+        assert_eq!(w.pixels(-60.0, at(0), 900.0), -150.0);
+        assert_eq!(w.pixels(-60.0, at(500), 900.0), -150.0, "slowly: the same");
+        let far: f32 = (0..30)
+            .map(|i| w.pixels(-60.0, at(550 + i * 40), 900.0))
+            .sum();
+        assert!(far < -25_000.0, "{far}");
+        assert_eq!(
+            w.pixels(-60.0, at(1750), 900.0),
+            -1350.0,
+            "but no more than this"
+        );
+        assert_eq!(
+            w.pixels(60.0, at(1760), 900.0),
+            150.0,
+            "turned round: slow again"
+        );
+        assert_eq!(w.pixels(-3.3, at(1770), 900.0), 0.0, "a touchpad");
+    }
+
+    #[test]
+    fn the_wheel_steps_through_months() {
+        let start = std::time::Instant::now();
+        let mut w = Wheel::default();
+        assert_eq!(w.months(-60.0, start), 1);
+        let later = start + std::time::Duration::from_secs(1);
+        let mut fine = Wheel::default();
+        let n: i32 = (0..8).map(|_| fine.months(-7.5, later)).sum();
+        assert!((1..=2).contains(&n), "eight eighths: {n}");
+        let tops = [0.0, 100.0, 400.0, 1000.0];
+        assert_eq!(months_on(&tops, 0.0, 1), 100.0);
+        assert_eq!(months_on(&tops, 0.0, 3), 1000.0);
+        assert_eq!(months_on(&tops, 0.0, 9), f32::MAX);
+        assert_eq!(months_on(&tops, 450.0, -1), 400.0);
+        assert_eq!(months_on(&tops, 400.0, -1), 100.0);
+        assert_eq!(months_on(&tops, 400.0, -9), 0.0);
+    }
 
     #[test]
     fn the_ribbon_goes_where_it_is_clicked() {
