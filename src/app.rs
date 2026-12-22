@@ -477,6 +477,10 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_tab_clicked(|v| {
         with(|s, ui| {
+            // (Folders starts at the top; only from a folder's own timeline it's back to that folder)
+            if v == 2 && !(s.view == 0 && s.filter.is_some()) {
+                s.browse = (None, String::new());
+            }
             s.view = v;
             // (Moments, from inside an album: all of them)
             if s.album.take().is_some() | s.person.take().is_some() {
@@ -1149,9 +1153,25 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_option_leave_out(|| pick("Leave a folder out of Photos", sources::leave_out_path));
     ui.on_folder_leave_out(|i| {
         let Some(Some((id, prefix, name))) = with(|s, _| {
-            s.folders
-                .get(i as usize)
-                .map(|f| (f.account.clone(), f.prefix.clone(), f.name.clone()))
+            let f = s.folders.get(i as usize)?;
+            let (id, prefix) = (f.account.clone(), f.prefix.clone());
+            if !f.here {
+                return Some((id, prefix, f.name.clone()));
+            }
+            // (the folder being looked at: up to the one above it. Never the whole account)
+            let inside = prefix.trim_end_matches('/');
+            let (above, name) = inside.rsplit_once('/').unwrap_or(("", inside));
+            if name.is_empty() {
+                return None;
+            }
+            let up = if above.is_empty() {
+                String::new()
+            } else {
+                format!("{above}/")
+            };
+            let name = name.to_string();
+            s.browse = (Some(id.clone()), up);
+            Some((id, prefix, name))
         }) else {
             return;
         };
@@ -2384,6 +2404,7 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
         return folders(s, ui);
     }
     s.folders = out;
+    ui.set_at_top(prefix.is_empty());
     let mut crumbs = vec!["FOLDERS".to_string()];
     if let Some(a) = &acc
         && s.all.iter().any(|i| &i.account != a)

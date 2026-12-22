@@ -125,6 +125,8 @@ export component PhotosWindow inherits Window {
     in property <int> view: 0;
     in property <[Folder]> folders;
     in property <[string]> crumbs;
+    // the folder being looked at is an account itself (or the list of them)
+    in property <bool> at-top: true;
     in property <string> folder-info;
     in property <string> filter-name: "";
     callback tab-clicked(int);
@@ -341,7 +343,7 @@ export component PhotosWindow inherits Window {
                 if root.view == 1 && f.n == 0: Icon { width: 44px; height: 44px; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; source: f.here ? @image-url("icons/heart.svg") : @image-url("icons/album.svg"); tone: #ffffff40; }
                 Image { width: parent.width; height: parent.height; source: f.a; image-fit: cover; }
                 if fta.has-hover: Rectangle { border-radius: 4px; border-width: 2px; border-color: T.accent; } }
-            Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.here && root.view == 2 ? "Photos here" : f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
+            Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.here && root.view == 2 ? "Not in a subfolder" : f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
             Mono { x: 2px; y: 228px; text: f.count == "" && root.view == 1 ? "NOTHING YET" : f.count; }
             if root.view != 1 && root.view != 4: Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             fta := TouchArea { mouse-cursor: pointer;
@@ -404,12 +406,19 @@ export component PhotosWindow inherits Window {
             VerticalLayout { alignment: center; Icon { source: @image-url("icons/album-add.svg"); tone: T.accent; } }
             Text { text: "New album"; font-size: 14px; color: T.accent; vertical-alignment: center; } }
         na-ta := TouchArea { mouse-cursor: pointer; clicked => { root.ask-album-name(-1); } } }
-    if root.view == 2: HorizontalLayout { x: 42px; y: 78px; spacing: 8px; alignment: start;
+    if root.view == 2: HorizontalLayout { x: 42px; y: 74px; height: 24px; width: self.preferred-width; spacing: 8px; alignment: start;
+        if root.crumbs.length > 1: Rectangle { width: up-l.preferred-width; height: 24px; border-radius: 12px; background: up-ta.has-hover ? #7ee0c333 : #7ee0c31f;
+            accessible-role: button; accessible-label: "Back to the folder above"; accessible-action-default => { root.crumb-clicked(root.crumbs.length - 2); }
+            up-l := HorizontalLayout { padding-left: 8px; padding-right: 12px; spacing: 5px;
+                VerticalLayout { alignment: center; Icon { source: @image-url("icons/back.svg"); width: 14px; height: 14px; tone: T.accent; } }
+                Text { text: "Back"; font-size: 13px; color: T.accent; vertical-alignment: center; } }
+            up-ta := TouchArea { mouse-cursor: pointer; clicked => { root.crumb-clicked(root.crumbs.length - 2); } } }
         for c[i] in root.crumbs: HorizontalLayout { spacing: 8px;
-            if i > 0: Mono { text: "›"; color: T.faint; }
-            Mono { text: c; color: i == root.crumbs.length - 1 ? T.ink : (cta.has-hover ? T.accent : T.dim);
+            if i > 0: Mono { text: "›"; color: T.dim; vertical-alignment: center; font-size: 13px; }
+            Mono { text: c; font-size: 13px; vertical-alignment: center; color: i == root.crumbs.length - 1 ? T.ink : (cta.has-hover ? T.accent : T.dim);
+                accessible-role: button; accessible-label: c; accessible-action-default => { root.crumb-clicked(i); }
                 cta := TouchArea { mouse-cursor: pointer; clicked => { root.crumb-clicked(i); } } } }
-        Mono { text: "·   " + root.folder-info; }
+        Mono { text: "·   " + root.folder-info; vertical-alignment: center; }
     }
     if root.view == 2 && root.crumbs.length > 1: Rectangle {
         x: root.width - root.right-w - root.search-w - 24px - self.width; y: 30px; width: 190px; height: 46px; border-radius: 12px;
@@ -914,8 +923,8 @@ export component PhotosWindow inherits Window {
             { id: 1, icon: @image-url("icons/folder.svg"), text: "Open" },
             { id: 2, icon: @image-url("icons/timeline.svg"), text: "View as a timeline", away: root.menu-folder-here },
             { id: 3, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
-            { line: true, away: root.menu-folder-here },
-            { id: 4, icon: @image-url("icons/hide.svg"), text: "Leave out of Photos", away: root.menu-folder-here },
+            { line: true, away: root.menu-folder-here && root.at-top },
+            { id: 4, icon: @image-url("icons/hide.svg"), text: root.menu-folder-here ? "Leave out this folder" : "Leave out of Photos", away: root.menu-folder-here && root.at-top },
         ];
         closed => { root.end-menu(); }
         picked(i) => { root.end-menu();
