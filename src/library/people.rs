@@ -616,4 +616,26 @@ mod tests {
         assert!(lib.people().unwrap().is_empty());
         assert_eq!(lib.to_look(9).unwrap().len(), 1);
     }
+
+    #[test]
+    fn forgetting_leaves_nothing_in_the_files() {
+        let d = tempfile::tempdir().unwrap();
+        let file = d.path().join("library.db");
+        let lib = Library::open(&file).unwrap();
+        (0..40).for_each(|n| add(&lib, n, &[1]));
+        lib.sort_faces().unwrap();
+        lib.name_person(lib.people().unwrap()[0].id, "Zanzibarnia")
+            .unwrap();
+        let like = bytes(&face(1, 3).like);
+        let left = |what: &[u8]| {
+            std::fs::read_dir(d.path())
+                .unwrap()
+                .map(|e| std::fs::read(e.unwrap().path()).unwrap())
+                .filter(|b| b.windows(what.len()).any(|w| w == what))
+                .count()
+        };
+        assert!(left(b"Zanzibarnia") > 0 && left(&like) > 0);
+        lib.forget_people().unwrap();
+        assert_eq!((left(b"Zanzibarnia"), left(&like)), (0, 0));
+    }
 }
