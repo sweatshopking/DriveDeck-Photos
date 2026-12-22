@@ -242,7 +242,8 @@ export component PhotosWindow inherits Window {
     callback check-clicked(int, bool);        // id, Shift held
     callback select-all();
     callback clear-selection();
-    callback ribbon-clicked(length);
+    callback ribbon-clicked(length); callback ribbon-step(int);
+    pure callback ribbon-month(length) -> string;
 
     // the views: 0 Moments, 2 Folders (Albums, People, Recycle bin come later)
     in property <int> view: 0;
@@ -513,11 +514,14 @@ export component PhotosWindow inherits Window {
         x: root.width - 64px; y: b.y; width: b.w; height: 3px; border-radius: 1px; background: b.here ? T.accent : #ffffff3d;
         if b.year != "": Mono { x: -42px; y: -6px; text: b.year; color: T.faint; font-size: 10px; }
     }
-    TouchArea { enabled: !root.stacks;
-        x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top - 36px; mouse-cursor: pointer;
-        clicked => { root.ribbon-clicked(self.mouse-y); }
+    // click or drag to go there; the wheel goes a month at a time
+    ribbon-ta := TouchArea { enabled: !root.stacks && !root.viewing;
+        x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top; mouse-cursor: pointer;
+        pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { keys.focus(); root.ribbon-clicked(self.mouse-y); } }
+        moved => { root.ribbon-clicked(self.mouse-y); }
+        scroll-event(e) => { if e.delta-y != 0 { root.ribbon-step(e.delta-y > 0 ? -1 : 1); } return accept; }
     }
-    if root.lens != "" && !root.stacks: Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 164px; y: root.lens-y; width: 86px; height: 28px; border-radius: 14px;
+    if root.lens != "" && !root.stacks && !(ribbon-ta.has-hover && !ribbon-ta.pressed): Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 164px; y: root.lens-y; width: 86px; height: 28px; border-radius: 14px;
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.lens; color: T.ink; font-size: 13px; font-weight: 600; } }
 
     // how much at once, and the filter
@@ -559,6 +563,11 @@ export component PhotosWindow inherits Window {
         Rectangle { x: 644px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
         Act { x: 668px; y: 11px; glyph: "⌫"; label: "Delete"; tone: T.danger; clicked => { root.ask-delete(-1); } }
     }
+    // the month under the pointer
+    if ribbon-ta.has-hover && !ribbon-ta.pressed && !root.stacks: Rectangle { x: root.width - 164px; width: 86px; height: 28px; border-radius: 14px; background: T.accent;
+        y: max(root.grid-top, min(root.height - 34px, ribbon-ta.y + ribbon-ta.mouse-y - 14px));
+        Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.ribbon-month(ribbon-ta.mouse-y); color: #0b0c0e; font-size: 13px; font-weight: 600; } }
+
     // ---------------- viewer ----------------
     if root.viewing: Rectangle {
         background: T.bg;

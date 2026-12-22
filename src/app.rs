@@ -291,21 +291,39 @@ pub fn run() -> Result<(), slint::PlatformError> {
     });
     ui.on_ribbon_clicked(|y| {
         with(|s, ui| {
-            let h = (ui.get_win_height() - ui.get_grid_top() - 36.0).max(1.0);
-            let frac = (y / h).clamp(0.0, 1.0);
-            if let Some(&(_, _, _, first)) = s
-                .months
-                .get(((s.months.len() as f32 - 1.0) * frac).round() as usize)
-                && let Some(t) = s.layout.tiles.iter().find(|t| t.index >= first)
-            {
-                let top = (t.y - 30.0).max(0.0);
-                ui.set_scroll_y(-top);
-                s.scroll = top;
-                show(s, ui);
-            }
+            let at = ribbon_at(ui, y, s.months.len());
+            let top = scroll_for(&month_tops(s), at, most_scroll(s, ui));
+            go_to(s, ui, top);
         });
     });
-
+    ui.on_ribbon_step(|by| {
+        with(|s, ui| {
+            let tops = month_tops(s);
+            // (the wheel up goes to the start of this month first, then to the ones before)
+            let here = tops.partition_point(|t| *t <= s.scroll + 1.0);
+            let to = if by > 0 {
+                tops.get(here).copied().unwrap_or(f32::MAX)
+            } else {
+                let i = tops.partition_point(|t| *t < s.scroll - 1.0);
+                i.checked_sub(1).map_or(0.0, |i| tops[i])
+            };
+            let to = to.min(most_scroll(s, ui));
+            go_to(s, ui, to);
+        });
+    });
+    let w = ui.as_weak();
+    ui.on_ribbon_month(move |y| {
+        // (asked for while drawing: never when the state is in use)
+        STATE
+            .with(|s| {
+                let s = s.try_borrow().ok()?;
+                let s = s.as_ref()?;
+                let i = ribbon_at(&w.upgrade()?, y, s.months.len()).round() as usize;
+                s.months.get(i).map(|m| month_short(m.0))
+            })
+            .unwrap_or_default()
+            .into()
+    });
     ui.on_scale_clicked(|v| {
         with(|s, ui| {
             // (from every photo to the stacks: the month on screen stays in sight)
@@ -2546,14 +2564,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
                 .collect::<Vec<_>>()
                 .join(" · ");
             ui.set_subtitle(subtitle.into());
-            ui.set_lens(
-                format!(
-                    "{} {}",
-                    &MONTHS[k.rem_euclid(12) as usize][..3],
-                    k.div_euclid(12)
-                )
-                .into(),
-            );
+            ui.set_lens(month_short(k).into());
             ribbon(s, ui, mi);
         }
         None => {
@@ -2642,10 +2653,63 @@ fn evict(s: &mut State, view_h: f32) {
     q.lock().unwrap().retain(|(id, _)| keep.contains(id));
 }
 
+/// Where the ribbon's marks start, from the window's top, and how far down they go.
+fn ribbon_span(ui: &PhotosWindow) -> (f32, f32) {
+    let top = ui.get_grid_top() + 24.0;
+    (top, (ui.get_win_height() - top - 60.0).max(100.0))
+}
+
+/// Which month a point on the ribbon is at (2.5: halfway between the third and fourth marks).
+/// `y`: from the timeline's top, as the pointer has it.
+fn ribbon_at(ui: &PhotosWindow, y: f32, months: usize) -> f32 {
+    let (top, h) = ribbon_span(ui);
+    let along = ((y + ui.get_grid_top() - top) / h).clamp(0.0, 1.0);
+    along * months.saturating_sub(1) as f32
+}
+
+/// How far down the timeline each month starts.
+fn month_tops(s: &State) -> Vec<f32> {
+    s.months
+        .iter()
+        .map(|m| {
+            let i = s.layout.tiles.partition_point(|t| t.index < m.3);
+            let y = s.layout.tiles.get(i).map_or(0.0, |t| t.y);
+            // (the very first one: all the way up)
+            if m.3 == 0 { 0.0 } else { (y - 30.0).max(0.0) }
+        })
+        .collect()
+}
+
+/// Where to scroll for a point on the ribbon: between two marks, that far between the months.
+fn scroll_for(tops: &[f32], at: f32, most: f32) -> f32 {
+    let i = at.max(0.0) as usize;
+    let Some(&a) = tops.get(i) else { return 0.0 };
+    // (the last mark is the end of the timeline)
+    if i + 1 >= tops.len() {
+        return if i == 0 { a.min(most) } else { most };
+    }
+    (a + (tops[i + 1] - a) * at.fract()).min(most)
+}
+
+fn most_scroll(s: &State, ui: &PhotosWindow) -> f32 {
+    (s.layout.height + 140.0 - (ui.get_win_height() - ui.get_grid_top())).max(0.0)
+}
+
+fn go_to(s: &mut State, ui: &PhotosWindow, top: f32) {
+    ui.set_scroll_y(-top);
+    s.scroll = top;
+    show(s, ui);
+}
+
+/// "Dec 2026".
+fn month_short(key: i32) -> String {
+    let m = MONTHS[key.rem_euclid(12) as usize];
+    format!("{} {}", &m[..3], key.div_euclid(12))
+}
+
 /// The time ribbon: a mark per month (longer = more photos), years labelled, newest at the top.
 fn ribbon(s: &State, ui: &PhotosWindow, here: usize) {
-    let top = ui.get_grid_top() + 24.0;
-    let h = (ui.get_win_height() - top - 60.0).max(100.0);
+    let (top, h) = ribbon_span(ui);
     let n = s.months.len().max(2) as f32 - 1.0;
     let most = s.months.iter().map(|m| m.1 + m.2).max().unwrap_or(1).max(1) as f32;
     let mut last_year = None;
@@ -2932,6 +2996,19 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_ribbon_goes_where_it_is_clicked() {
+        let tops = [0.0, 100.0, 400.0, 1000.0];
+        let to = |at| scroll_for(&tops, at, 1200.0);
+        assert_eq!(to(0.0), 0.0, "the top is the top");
+        assert_eq!((to(1.0), to(2.0)), (100.0, 400.0));
+        assert_eq!(to(1.5), 250.0, "between two marks");
+        assert_eq!(to(3.0), 1200.0, "and the end the end");
+        assert_eq!(scroll_for(&tops, 2.0, 300.0), 300.0);
+        assert_eq!(scroll_for(&[], 1.0, 50.0), 0.0);
+        assert_eq!(scroll_for(&[0.0], 0.0, 50.0), 0.0);
+    }
 
     #[test]
     fn months_and_years_stack_up() {
