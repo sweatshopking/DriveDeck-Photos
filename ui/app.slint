@@ -1,0 +1,200 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// DriveDeck Photos' window, as the approved mockups (docs/mockups) draw it.
+// Glass = a blurred copy of what's behind (made in Rust) shown through a clipped, rounded panel.
+import "../fonts/FamiljenGrotesk.ttf";
+import "../fonts/IBMPlexMono-Regular.ttf";
+import "../fonts/IBMPlexMono-Medium.ttf";
+
+export struct Tile { id: int, x: length, y: length, w: length, h: length, img: image, loaded: bool, sel: bool, sync: int, hdr: bool, video: bool }
+export struct Label { x: length, y: length, text: string }
+export struct Bar { y: length, w: length, year: string, here: bool }
+
+export global T {
+    out property <color> ink: #f2efe9;
+    out property <color> dim: #f2efe98c;
+    out property <color> faint: #f2efe978;
+    out property <color> bg: #0b0c0e;
+    out property <color> tile: #17191d;
+    out property <color> accent: #7ee0c3;
+    out property <color> danger: #ff7a6b;
+    out property <string> display: "Familjen Grotesk";
+    out property <string> mono: "IBM Plex Mono";
+}
+
+component Glass inherits Rectangle {
+    in property <image> backdrop;
+    in property <length> win-w;
+    in property <length> win-h;
+    in property <float> shade: 0.42;
+    border-radius: 14px;
+    clip: true;
+    Image { x: -root.absolute-position.x; y: -root.absolute-position.y; width: root.win-w; height: root.win-h; source: root.backdrop; image-fit: fill; }
+    Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
+    Rectangle { y: 0; height: parent.height * 0.5; background: @linear-gradient(180deg, #ffffff14 0%, #ffffff00 100%); }
+    Rectangle { border-radius: root.border-radius; border-width: 1px; border-color: #ffffff21; }
+    @children
+}
+
+component Mono inherits Text { font-family: T.mono; color: T.dim; font-size: 11px; letter-spacing: 0.6px; }
+
+component TextTab inherits Rectangle {
+    in property <string> label;
+    in property <bool> current;
+    callback clicked;
+    width: t.preferred-width + 4px; height: 30px;
+    t := Text { text: root.label; font-family: T.display; font-size: 15px; font-weight: root.current ? 600 : 400; color: root.current || ta.has-hover ? T.ink : T.dim; y: 4px; }
+    if root.current: Rectangle { y: parent.height - 3px; x: 0; width: 18px; height: 2px; background: T.accent; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component Act inherits Rectangle {
+    in property <string> glyph;
+    in property <string> label;
+    in property <color> tone: T.ink;
+    in property <bool> enabled: true;
+    callback clicked;
+    width: 74px; height: 54px;
+    border-radius: 10px;
+    background: ta.pressed ? #ffffff1f : ta.has-hover && root.enabled ? #ffffff12 : transparent;
+    opacity: root.enabled ? 1 : 0.4;
+    Text { y: 6px; width: parent.width; horizontal-alignment: center; text: root.glyph; font-size: 19px; color: root.tone; }
+    Text { y: 32px; width: parent.width; horizontal-alignment: center; text: root.label; font-family: T.display; font-size: 12px; color: root.tone; }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+export component PhotosWindow inherits Window {
+    in property <[Tile]> tiles;
+    in property <[Label]> labels;
+    in property <[Bar]> bars;
+    in property <image> backdrop;
+    in property <string> month: "";
+    in property <string> year: "";
+    in property <string> subtitle: "";
+    in property <length> content-height: 0px;
+    in property <string> lens: "";
+    in property <length> lens-y: 131px;
+    in property <int> selected: 0;
+    in property <string> selected-info: "";
+    in property <string> empty-title: "";
+    in property <string> empty-text: "";
+    in-out property <length> scroll-y: 0px;
+    // the grid's left edge and width: the Rust layout fills it
+    out property <length> grid-x: 40px;
+    out property <length> grid-w: root.width - 140px;
+    out property <length> grid-top: 104px;
+    out property <length> win-width: root.width;
+    out property <length> win-height: root.height;
+    callback scrolled(length);
+    callback resized(length);
+    callback tile-clicked(int, bool);   // id, Ctrl held
+    callback check-clicked(int);
+    callback clear-selection();
+    callback ribbon-clicked(length);
+
+    title: "DriveDeck Photos";
+    preferred-width: 1600px; preferred-height: 1000px;
+    min-width: 900px; min-height: 600px;
+    background: T.bg;
+    default-font-family: T.display;
+    changed width => { root.resized(root.grid-w); }
+    init => { root.resized(root.grid-w); }
+
+    // ---------------- the timeline ----------------
+    flick := Flickable {
+        x: root.grid-x; y: root.grid-top; width: root.grid-w; height: root.height - root.grid-top;
+        content-height: root.content-height;
+        content-y <=> root.scroll-y;
+        changed content-y => { root.scrolled(-self.content-y); }
+        for t in root.tiles: Rectangle {
+            x: t.x; y: t.y; width: t.w; height: t.h; border-radius: 3px; clip: true; background: T.tile;
+            if t.loaded: Image { width: parent.width; height: parent.height; source: t.img; image-fit: cover; }
+            tile-ta := TouchArea {
+                mouse-cursor: pointer;
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
+                        root.tile-clicked(t.id, e.modifiers.control);
+                    }
+                }
+            }
+            if t.sel: Rectangle { border-radius: 3px; border-width: 3px; border-color: T.accent; background: #7ee0c31f; }
+            // the check: shown on hover or when picked; click it to pick without opening
+            if t.sel || tile-ta.has-hover || root.selected > 0: Rectangle {
+                x: 8px; y: 8px; width: 20px; height: 20px; border-radius: 10px;
+                background: t.sel ? T.accent : #0b0c0e66; border-width: t.sel ? 0px : 1.5px; border-color: #ffffffd9;
+                if t.sel: Text { text: "✓"; color: #0b0c0e; font-size: 13px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
+                TouchArea { mouse-cursor: pointer; clicked => { root.check-clicked(t.id); } }
+            }
+            // sync mark: hollow = only on OneDrive, filled = on this PC too, arrows = syncing
+            Rectangle { x: 7px; y: parent.height - 21px; width: 14px; height: 14px; border-radius: 7px;
+                background: t.sync == 1 ? #ffffffd9 : #00000000; border-width: t.sync == 0 ? 1.5px : 0px; border-color: #ffffffd9;
+                if t.sync == 2: Text { text: "⇅"; color: #ffffffe6; font-size: 11px; width: parent.width; horizontal-alignment: center; } }
+            if t.hdr: Rectangle { x: parent.width - 38px; y: 7px; width: 31px; height: 16px; border-radius: 3px; background: #0b0c0e99;
+                Text { text: "HDR"; font-family: T.mono; font-size: 9px; font-weight: 600; color: #ffd27a; width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; } }
+            if t.video: Rectangle { x: parent.width - 30px; y: parent.height - 22px; width: 24px; height: 16px; border-radius: 3px; background: #0b0c0e99;
+                Text { text: "▶"; font-size: 9px; color: T.ink; width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; } }
+        }
+        for l in root.labels: Mono { x: l.x; y: l.y; text: l.text; }
+    }
+
+    // nothing yet: say why, and what to do
+    if root.empty-title != "": VerticalLayout {
+        x: 0; y: root.grid-top; width: root.width; height: root.height - root.grid-top - 120px;
+        alignment: center; spacing: 10px;
+        Text { text: root.empty-title; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
+        Text { text: root.empty-text; font-size: 15px; color: T.dim; horizontal-alignment: center; wrap: word-wrap; }
+    }
+
+    // heading: the month, big; how many, in mono
+    Rectangle { x: 0; y: 0; width: root.width; height: root.grid-top; background: @linear-gradient(180deg, T.bg 70%, #0b0c0e00 100%); }
+    month-t := Text { x: 40px; y: 28px; text: root.month; font-size: 40px; font-weight: 600; color: T.ink; letter-spacing: -0.8px; }
+    Text { x: month-t.x + month-t.width + 18px; y: 28px; text: root.year; font-size: 40px; font-weight: 300; color: T.faint; letter-spacing: -0.8px; }
+    Mono { x: 42px; y: 80px; text: root.subtitle; }
+
+    HorizontalLayout { x: max(month-t.x + month-t.width + 160px, (root.width - self.width) / 2); y: 40px; spacing: 26px;
+        TextTab { label: "Moments"; current: true; } TextTab { label: "Albums"; current: false; }
+        TextTab { label: "Folders"; current: false; } TextTab { label: "People"; current: false; } TextTab { label: "Recycle bin"; current: false; } }
+    Glass { x: root.width - 116px - self.width; y: 30px; width: min(380px, root.width * 0.24); height: 46px; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 12px;
+        Text { x: 16px; y: 12px; text: "⌕"; font-size: 18px; color: T.dim; }
+        Text { x: 42px; y: 14px; text: "Search photos, places, things…"; font-size: 14px; color: T.faint; overflow: elide; width: parent.width - 110px; }
+        Mono { x: parent.width - 54px; y: 16px; text: "Ctrl K"; color: T.faint; } }
+
+    // the time ribbon: how many photos each month, years marked; the lens shows where you are
+    Rectangle { x: root.width - 70px; y: root.grid-top; width: 1px; height: root.height - root.grid-top - 36px; background: #ffffff14; }
+    for b in root.bars: Rectangle {
+        x: root.width - 64px; y: b.y; width: b.w; height: 3px; border-radius: 1px; background: b.here ? T.accent : #ffffff3d;
+        if b.year != "": Mono { x: -42px; y: -6px; text: b.year; color: T.faint; font-size: 10px; }
+    }
+    TouchArea {
+        x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top - 36px; mouse-cursor: pointer;
+        clicked => { root.ribbon-clicked(self.mouse-y); }
+    }
+    if root.lens != "": Glass { x: root.width - 170px; y: root.lens-y; width: 92px; height: 30px; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 8px; shade: 0.55;
+        Mono { x: 0; width: parent.width; horizontal-alignment: center; y: 7px; text: root.lens; color: T.ink; font-size: 12px; } }
+
+    // the selection bar: comes up from the bottom when something is picked
+    sel-bar := Glass {
+        width: 776px; height: 76px; x: (root.width - 80px - self.width) / 2;
+        y: root.selected > 0 ? root.height - 108px : root.height + 10px;
+        animate y { duration: 220ms; easing: ease-out; }
+        backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 18px;
+        Text { x: 22px; y: 14px; text: root.selected; font-size: 30px; font-weight: 600; color: T.accent; }
+        Text { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 18px; text: "selected"; font-size: 14px; color: T.ink; }
+        Mono { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 40px; text: root.selected-info; color: T.faint; font-size: 10px; }
+        HorizontalLayout { x: 170px; y: 11px; spacing: 2px;
+            // (each arrives with its step of the plan: shown, not yet usable)
+            Act { glyph: "↗"; label: "Move to…"; enabled: false; } Act { glyph: "▦"; label: "Album"; enabled: false; } Act { glyph: "⇪"; label: "Share"; enabled: false; }
+            Act { glyph: "⟳"; label: "Rotate"; enabled: false; } Act { glyph: "✎"; label: "Edit"; enabled: false; } Act { glyph: "✕"; label: "Clear"; clicked => { root.clear-selection(); } } }
+        Rectangle { x: 644px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
+        Act { x: 668px; y: 11px; glyph: "⌫"; label: "Delete"; tone: T.danger; enabled: false; }
+    }
+    forward-focus: keys;
+    keys := FocusScope {
+        width: 0px; height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }
+            return reject;
+        }
+    }
+}

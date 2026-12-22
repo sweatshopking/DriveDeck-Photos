@@ -3,6 +3,8 @@
 
 //! DriveDeck Photos' engine: storage services, the library and what is read from each picture.
 
+pub mod app;
 pub mod engine;
+pub mod layout;
 pub mod library;
 pub mod storage;

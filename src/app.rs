@@ -1,0 +1,569 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The window: the timeline from the library, thumbnails made in the background, the glass's
+//! blurred backdrop, selection. Everything here runs on the window's thread except the workers.
+
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+use std::sync::{Arc, Condvar, Mutex};
+
+use chrono::{Datelike, Local, TimeZone};
+use image::{RgbaImage, imageops};
+use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
+
+use crate::engine::thumbnailify::Thumbnailer;
+use crate::engine::thumbs;
+use crate::layout::{self, Layout};
+use crate::library::{Item, Library};
+use crate::storage::Storage;
+
+slint::include_modules!();
+
+/// Thumbnails asked for, newest first: what you scrolled to is made before what you scrolled past.
+type Queue = Arc<(Mutex<Vec<(i64, PathBuf)>>, Condvar)>;
+
+/// Small copies for the glass backdrop (it's drawn at a quarter size and blurred).
+const SMALL: u32 = 64;
+/// How far past the screen tiles are kept made (one screen above and below).
+const AHEAD: f32 = 1000.0;
+
+struct State {
+    items: Vec<Item>,
+    roots: HashMap<String, PathBuf>,
+    layout: Layout,
+    width: f32,
+    scroll: f32,
+    selected: HashSet<i64>,
+    images: HashMap<i64, Image>,
+    small: HashMap<i64, RgbaImage>,
+    asked: HashSet<i64>,
+    queue: Queue,
+    /// Month key (year * 12 + month0) of each day label, and per month: (photos, videos, first item).
+    months: Vec<(i32, u64, u64, usize)>,
+    scanning: bool,
+    accounts: usize,
+}
+
+thread_local! {
+    static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
+    static WINDOW: RefCell<Option<slint::Weak<PhotosWindow>>> = const { RefCell::new(None) };
+}
+
+fn with<R>(f: impl FnOnce(&mut State, &PhotosWindow) -> R) -> Option<R> {
+    let w = WINDOW.with(|w| w.borrow().as_ref().and_then(|w| w.upgrade()))?;
+    STATE.with(|s| s.borrow_mut().as_mut().map(|s| f(s, &w)))
+}
+
+fn library_file() -> PathBuf {
+    drivedeck_core::core::data_home().join("drivedeck-photos/library.db")
+}
+
+fn local_time(ts: i64) -> chrono::DateTime<Local> {
+    Local
+        .timestamp_opt(ts, 0)
+        .single()
+        .unwrap_or_else(Local::now)
+}
+
+fn day_key(ts: i64) -> i64 {
+    let d = local_time(ts);
+    i64::from(d.year()) * 400 + i64::from(d.ordinal())
+}
+
+fn month_key(ts: i64) -> i32 {
+    let d = local_time(ts);
+    d.year() * 12 + d.month0() as i32
+}
+
+const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+fn counted(photos: u64, videos: u64) -> String {
+    let p = match photos {
+        0 => None,
+        1 => Some("1 PHOTO".to_string()),
+        n => Some(format!("{n} PHOTOS")),
+    };
+    let v = match videos {
+        0 => None,
+        1 => Some("1 VIDEO".to_string()),
+        n => Some(format!("{n} VIDEOS")),
+    };
+    [p, v].into_iter().flatten().collect::<Vec<_>>().join(" · ")
+}
+
+pub fn run() -> Result<(), slint::PlatformError> {
+    let ui = PhotosWindow::new()?;
+    let accounts = crate::storage::onedrive::accounts();
+    let roots = accounts
+        .iter()
+        .map(|a| (a.id().to_string(), a.root().to_path_buf()))
+        .collect();
+    let queue: Queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
+    start_workers(&queue);
+    WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
+    STATE.with(|s| {
+        *s.borrow_mut() = Some(State {
+            items: Vec::new(),
+            roots,
+            layout: Layout::default(),
+            width: 0.0,
+            scroll: 0.0,
+            selected: HashSet::new(),
+            images: HashMap::new(),
+            small: HashMap::new(),
+            asked: HashSet::new(),
+            queue,
+            months: Vec::new(),
+            scanning: !accounts.is_empty(),
+            accounts: accounts.len(),
+        })
+    });
+
+    ui.on_resized(|w| {
+        with(|s, ui| {
+            if (s.width - w).abs() > 0.5 {
+                s.width = w;
+                relayout(s);
+                show(s, ui);
+            }
+        });
+    });
+    ui.on_scrolled(|y| {
+        with(|s, ui| {
+            s.scroll = y;
+            show(s, ui);
+        });
+    });
+    ui.on_tile_clicked(|id, ctrl| {
+        with(|s, ui| {
+            // (a plain click opens the viewer once it's built; picking: Ctrl, the check, or any
+            // click while something is already picked)
+            if ctrl || !s.selected.is_empty() {
+                toggle(s, i64::from(id));
+                show(s, ui);
+            }
+        });
+    });
+    ui.on_check_clicked(|id| {
+        with(|s, ui| {
+            toggle(s, i64::from(id));
+            show(s, ui);
+        });
+    });
+    ui.on_clear_selection(|| {
+        with(|s, ui| {
+            s.selected.clear();
+            show(s, ui);
+        });
+    });
+    ui.on_ribbon_clicked(|y| {
+        with(|s, ui| {
+            let h = (ui.get_win_height() - ui.get_grid_top() - 36.0).max(1.0);
+            let frac = (y / h).clamp(0.0, 1.0);
+            if let Some(&(_, _, _, first)) = s
+                .months
+                .get(((s.months.len() as f32 - 1.0) * frac).round() as usize)
+                && let Some(t) = s.layout.tiles.iter().find(|t| t.index >= first)
+            {
+                let top = (t.y - 30.0).max(0.0);
+                ui.set_scroll_y(-top);
+                s.scroll = top;
+                show(s, ui);
+            }
+        });
+    });
+
+    load();
+    if !accounts.is_empty() {
+        scan_in_background(accounts);
+    }
+    // the glass: redrawn a little after scrolling stops changing what's behind it
+    let timer = slint::Timer::default();
+    timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_millis(120),
+        || {
+            with(backdrop);
+        },
+    );
+    // (tests and checks: DDP_SHOT=file.png saves what the window shows after a few seconds, then quits)
+    let shot_timer = slint::Timer::default();
+    if let Some(out) = std::env::var_os("DDP_SHOT") {
+        let w = ui.as_weak();
+        let secs = std::env::var("DDP_SHOT_AFTER")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(8);
+        shot_timer.start(
+            slint::TimerMode::SingleShot,
+            std::time::Duration::from_secs(secs),
+            move || {
+                if let Some(ui) = w.upgrade()
+                    && let Ok(shot) = ui.window().take_snapshot()
+                    && let Some(img) =
+                        RgbaImage::from_raw(shot.width(), shot.height(), shot.as_bytes().to_vec())
+                {
+                    let _ = img.save(&out);
+                }
+                let _ = slint::quit_event_loop();
+            },
+        );
+    }
+    ui.run()
+}
+
+fn toggle(s: &mut State, id: i64) {
+    if !s.selected.remove(&id) {
+        s.selected.insert(id);
+    }
+}
+
+/// Reads the library again (at the start, and when a scan has saved more).
+fn load() {
+    let items = Library::open(&library_file())
+        .and_then(|l| l.timeline(usize::MAX >> 1, 0))
+        .unwrap_or_default();
+    with(|s, ui| {
+        s.items = items;
+        let mut months: Vec<(i32, u64, u64, usize)> = Vec::new();
+        for (i, it) in s.items.iter().enumerate() {
+            let k = month_key(it.when);
+            match months.last_mut() {
+                Some(m) if m.0 == k => {
+                    if it.video {
+                        m.2 += 1
+                    } else {
+                        m.1 += 1
+                    }
+                }
+                _ => months.push((k, u64::from(!it.video), u64::from(it.video), i)),
+            }
+        }
+        s.months = months;
+        relayout(s);
+        show(s, ui);
+    });
+}
+
+fn scan_in_background(accounts: Vec<crate::storage::onedrive::OneDrive>) {
+    std::thread::spawn(move || {
+        if let Ok(lib) = Library::open(&library_file()) {
+            for a in &accounts {
+                if let Err(e) = crate::library::scan::scan(&lib, a) {
+                    eprintln!("{}: {e}", a.name());
+                }
+            }
+        }
+        let _ = slint::invoke_from_event_loop(|| {
+            with(|s, _| s.scanning = false);
+            load();
+        });
+    });
+}
+
+fn relayout(s: &mut State) {
+    let ratios: Vec<f32> = s.items.iter().map(Item::ratio).collect();
+    let days: Vec<i64> = s.items.iter().map(|i| day_key(i.when)).collect();
+    s.layout = layout::justify(&ratios, &days, s.width);
+}
+
+/// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
+fn show(s: &mut State, ui: &PhotosWindow) {
+    let view_h = ui.get_win_height() - ui.get_grid_top();
+    let range = layout::visible(&s.layout, s.scroll - AHEAD, s.scroll + view_h + AHEAD);
+    let mut tiles = Vec::with_capacity(range.len());
+    let mut wanted = Vec::new();
+    for t in &s.layout.tiles[range.clone()] {
+        let it = &s.items[t.index];
+        let img = s.images.get(&it.id).cloned();
+        if img.is_none()
+            && !s.asked.contains(&it.id)
+            && !it.video
+            && let Some(root) = s.roots.get(&it.account)
+        {
+            wanted.push((it.id, root.join(&it.path)));
+        }
+        tiles.push(Tile {
+            id: it.id as i32,
+            x: t.x,
+            y: t.y,
+            w: t.w,
+            h: t.h,
+            loaded: img.is_some(),
+            img: img.unwrap_or_default(),
+            sel: s.selected.contains(&it.id),
+            sync: 1,
+            hdr: it.hdr.is_some(),
+            video: it.video,
+        });
+    }
+    if !wanted.is_empty() {
+        let (q, cv) = &*s.queue;
+        let mut q = q.lock().unwrap();
+        // (the top of the screen last, so it comes off the stack first)
+        for w in wanted.into_iter().rev() {
+            s.asked.insert(w.0);
+            q.push(w);
+        }
+        cv.notify_all();
+    }
+    ui.set_tiles(ModelRc::new(VecModel::from(tiles)));
+    evict(s, view_h);
+
+    let labels: Vec<Label> = s
+        .layout
+        .labels
+        .iter()
+        .filter(|l| l.y > s.scroll - AHEAD && l.y < s.scroll + view_h + AHEAD)
+        .map(|l| {
+            let first = &s.items[l.first];
+            let day = day_key(first.when);
+            let (mut p, mut v) = (0u64, 0u64);
+            for it in s.items[l.first..]
+                .iter()
+                .take_while(|i| day_key(i.when) == day)
+            {
+                if it.video { v += 1 } else { p += 1 }
+            }
+            let d = local_time(first.when);
+            let mut text = d.format("%a %-d %b").to_string().to_uppercase();
+            if d.year() != Local::now().year() {
+                text.push_str(&format!(" {}", d.year()));
+            }
+            Label {
+                x: 0.0,
+                y: l.y,
+                text: format!("{text} · {}", counted(p, v)).into(),
+            }
+        })
+        .collect();
+    ui.set_labels(ModelRc::new(VecModel::from(labels)));
+    ui.set_content_height(s.layout.height + 140.0);
+
+    // the heading and the ribbon's lens: the month at the top of the screen
+    let top = s
+        .layout
+        .labels
+        .iter()
+        .take_while(|l| l.y <= s.scroll + 20.0)
+        .last()
+        .map(|l| l.first);
+    let current = top
+        .or(if s.items.is_empty() { None } else { Some(0) })
+        .map(|i| month_key(s.items[i].when));
+    match current.and_then(|k| s.months.iter().position(|m| m.0 == k)) {
+        Some(mi) => {
+            let (k, p, v, _) = s.months[mi];
+            ui.set_month(MONTHS[k.rem_euclid(12) as usize].into());
+            ui.set_year(k.div_euclid(12).to_string().into());
+            ui.set_subtitle(counted(p, v).into());
+            ui.set_lens(
+                format!(
+                    "{} {}",
+                    MONTHS[k.rem_euclid(12) as usize][..3].to_uppercase(),
+                    k.div_euclid(12)
+                )
+                .into(),
+            );
+            ribbon(s, ui, mi);
+        }
+        None => {
+            ui.set_month("Photos".into());
+            ui.set_year("".into());
+            ui.set_subtitle("".into());
+            ui.set_lens("".into());
+            ui.set_bars(ModelRc::new(VecModel::from(Vec::<Bar>::new())));
+        }
+    }
+
+    let (title, text) = if s.accounts == 0 {
+        (
+            "No OneDrive accounts yet",
+            "Add one in DriveDeck, then open Photos again.",
+        )
+    } else if s.items.is_empty() && s.scanning {
+        (
+            "Looking for your photos…",
+            "They appear here as they're found.",
+        )
+    } else if s.items.is_empty() {
+        (
+            "No photos found",
+            "Photos and videos in your OneDrive folders show here.",
+        )
+    } else {
+        ("", "")
+    };
+    ui.set_empty_title(title.into());
+    ui.set_empty_text(text.into());
+
+    let picked: Vec<&Item> = s
+        .items
+        .iter()
+        .filter(|i| s.selected.contains(&i.id))
+        .collect();
+    let bytes: u64 = picked.iter().map(|i| i.size).sum();
+    let hdr = picked.iter().filter(|i| i.hdr.is_some()).count();
+    let mut info = format!("{:.1} MB", bytes as f64 / 1_000_000.0);
+    if hdr > 0 {
+        info.push_str(&format!(" · {hdr} HDR"));
+    }
+    ui.set_selected(picked.len() as i32);
+    ui.set_selected_info(info.into());
+}
+
+/// Keeps memory flat in a big library: thumbnails far from the screen are let go (made again from
+/// the disk cache, quickly, when scrolled back to).
+fn evict(s: &mut State, view_h: f32) {
+    const KEEP: usize = 800;
+    if s.images.len() <= KEEP {
+        return;
+    }
+    let near = layout::visible(&s.layout, s.scroll - 4.0 * view_h, s.scroll + 5.0 * view_h);
+    let keep: HashSet<i64> = s.layout.tiles[near]
+        .iter()
+        .map(|t| s.items[t.index].id)
+        .collect();
+    s.images.retain(|id, _| keep.contains(id));
+    s.small.retain(|id, _| keep.contains(id));
+    s.asked.retain(|id| keep.contains(id));
+    let (q, _) = &*s.queue;
+    q.lock().unwrap().retain(|(id, _)| keep.contains(id));
+}
+
+/// The time ribbon: a mark per month (longer = more photos), years labelled, newest at the top.
+fn ribbon(s: &State, ui: &PhotosWindow, here: usize) {
+    let top = ui.get_grid_top() + 24.0;
+    let h = (ui.get_win_height() - top - 60.0).max(100.0);
+    let n = s.months.len().max(2) as f32 - 1.0;
+    let most = s.months.iter().map(|m| m.1 + m.2).max().unwrap_or(1).max(1) as f32;
+    let mut last_year = None;
+    let mut last_label_y = f32::NEG_INFINITY;
+    let bars: Vec<Bar> = s
+        .months
+        .iter()
+        .enumerate()
+        .map(|(i, m)| {
+            let year = m.0.div_euclid(12);
+            let y = top + h * i as f32 / n;
+            // (a year's label only where there's room for it: never on top of the one before)
+            let label = if last_year != Some(year) && y - last_label_y >= 26.0 {
+                last_label_y = y;
+                year.to_string()
+            } else {
+                String::new()
+            };
+            last_year = Some(year);
+            Bar {
+                y,
+                w: 8.0 + 22.0 * ((m.1 + m.2) as f32).ln_1p() / most.ln_1p(),
+                year: label.into(),
+                here: i == here,
+            }
+        })
+        .collect();
+    let lens_y = bars.get(here).map(|b| b.y - 14.0).unwrap_or(131.0);
+    ui.set_lens_y(lens_y);
+    ui.set_bars(ModelRc::new(VecModel::from(bars)));
+}
+
+/// The scene behind the glass: the tiles on screen drawn at a quarter size, blurred hard.
+fn backdrop(s: &mut State, ui: &PhotosWindow) {
+    thread_local!(static LAST: RefCell<(f32, usize, f32)> = const { RefCell::new((f32::NAN, 0, 0.0)) });
+    let (w, h) = (ui.get_win_width(), ui.get_win_height());
+    let key = (s.scroll, s.small.len(), w + h * 7.0);
+    if LAST.with(|l| *l.borrow() == key) {
+        return;
+    }
+    LAST.with(|l| *l.borrow_mut() = key);
+    let (sw, sh) = (((w / 4.0) as u32).max(8), ((h / 4.0) as u32).max(8));
+    let mut scene = RgbaImage::from_pixel(sw, sh, image::Rgba([11, 12, 14, 255]));
+    let (gx, gy) = (ui.get_grid_x(), ui.get_grid_top());
+    let range = layout::visible(&s.layout, s.scroll, s.scroll + h);
+    for t in &s.layout.tiles[range] {
+        let id = s.items[t.index].id;
+        let Some(small) = s.small.get(&id) else {
+            continue;
+        };
+        let (tw, th) = (((t.w / 4.0) as u32).max(1), ((t.h / 4.0) as u32).max(1));
+        let piece = imageops::resize(small, tw, th, imageops::FilterType::Triangle);
+        let (x, y) = (
+            ((gx + t.x) / 4.0) as i64,
+            ((gy + t.y - s.scroll) / 4.0) as i64,
+        );
+        imageops::overlay(&mut scene, &piece, x, y);
+    }
+    let blurred = imageops::fast_blur(&scene, 7.0);
+    ui.set_backdrop(Image::from_rgba8(
+        SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(blurred.as_raw(), sw, sh),
+    ));
+}
+
+fn start_workers(queue: &Queue) {
+    let n = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4)
+        .clamp(2, 6);
+    for _ in 0..n {
+        let queue = queue.clone();
+        std::thread::spawn(move || {
+            let th = Thumbnailer::build(&thumbs::cache_dir());
+            loop {
+                let (id, path) = {
+                    let (q, cv) = &*queue;
+                    let mut q = q.lock().unwrap();
+                    loop {
+                        if let Some(job) = q.pop() {
+                            break job;
+                        }
+                        q = cv.wait(q).unwrap();
+                    }
+                };
+                let img = thumbs::large(&th, &path)
+                    .and_then(|p| image::open(p).ok())
+                    .map(|i| i.to_rgba8());
+                let Some(img) = img else { continue };
+                let small = imageops::thumbnail(&img, SMALL, SMALL);
+                let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
+                    img.as_raw(),
+                    img.width(),
+                    img.height(),
+                );
+                let _ = slint::invoke_from_event_loop(move || {
+                    with(|s, ui| {
+                        s.images.insert(id, Image::from_rgba8(buf));
+                        s.small.insert(id, small);
+                        refresh_soon(s, ui);
+                    });
+                });
+            }
+        });
+    }
+}
+
+/// Many thumbnails arrive at once: the screen is redrawn once per frame, not once per picture.
+fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
+    thread_local!(static PENDING: RefCell<bool> = const { RefCell::new(false) });
+    if PENDING.with(|p| p.replace(true)) {
+        return;
+    }
+    slint::Timer::single_shot(std::time::Duration::from_millis(16), || {
+        PENDING.with(|p| *p.borrow_mut() = false);
+        with(show);
+    });
+}

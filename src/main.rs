@@ -14,7 +14,10 @@ fn library_file() -> std::path::PathBuf {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) != Some("--scan") {
-        println!("DriveDeck Photos is under construction. Try: drivedeck-photos --scan");
+        if let Err(e) = drivedeck_photos::app::run() {
+            eprintln!("Couldn't open the window: {e}");
+            std::process::exit(1);
+        }
         return;
     }
     let lib = match library::Library::open(&library_file()) {

@@ -58,10 +58,30 @@ pub struct Item {
     pub account: String,
     pub path: String,
     pub video: bool,
+    pub size: u64,
     pub when: i64,
     pub width: Option<u32>,
     pub height: Option<u32>,
     pub hdr: Option<Hdr>,
+    /// EXIF orientation: 5-8 mean the picture is shown turned, so width and height swap.
+    pub orientation: Option<u32>,
+}
+
+impl Item {
+    /// Width / height as shown (turned the right way up).
+    pub fn ratio(&self) -> f32 {
+        match (self.width, self.height) {
+            (Some(w), Some(h)) if w > 0 && h > 0 => {
+                let r = w as f32 / h as f32;
+                if matches!(self.orientation, Some(5..=8)) {
+                    1.0 / r
+                } else {
+                    r
+                }
+            }
+            _ => 1.5,
+        }
+    }
 }
 
 impl Library {
@@ -176,7 +196,7 @@ impl Library {
     /// The timeline, newest first.
     pub fn timeline(&self, limit: usize, offset: usize) -> rusqlite::Result<Vec<Item>> {
         let mut q = self.db.prepare(
-            "SELECT id, account, path, video, COALESCE(taken, modified), width, height, hdr FROM items
+            "SELECT id, account, path, video, size, COALESCE(taken, modified), width, height, hdr, orientation FROM items
              ORDER BY COALESCE(taken, modified) DESC, id DESC LIMIT ?1 OFFSET ?2",
         )?;
         q.query_map(params![limit as i64, offset as i64], |r| {
@@ -185,13 +205,15 @@ impl Library {
                 account: r.get(1)?,
                 path: r.get(2)?,
                 video: r.get(3)?,
-                when: r.get(4)?,
-                width: r.get(5)?,
-                height: r.get(6)?,
+                size: r.get(4)?,
+                when: r.get(5)?,
+                width: r.get(6)?,
+                height: r.get(7)?,
                 hdr: r
-                    .get::<_, Option<String>>(7)?
+                    .get::<_, Option<String>>(8)?
                     .as_deref()
                     .and_then(Hdr::parse),
+                orientation: r.get(9)?,
             })
         })?
         .collect()
