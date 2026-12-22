@@ -76,10 +76,22 @@ pub struct Metadata {
 /// and not whole pictures (on a spinning drive that is the difference between minutes and hours).
 const HEAD: u64 = 256 * 1024;
 
+/// Opens a file to read only its start: tells the kernel not to read ahead (on a spinning drive
+/// its read-ahead fetched megabytes of picture data no one looks at, per file).
+fn open_for_head(path: &Path) -> std::io::Result<fs::File> {
+    use std::os::fd::AsRawFd;
+    let f = fs::File::open(path)?;
+    // SAFETY: a valid open descriptor; advice only, failure is harmless
+    unsafe {
+        libc::posix_fadvise(f.as_raw_fd(), 0, 0, libc::POSIX_FADV_RANDOM);
+    }
+    Ok(f)
+}
+
 /// Reads a picture's metadata. A file with no EXIF at all still gives its size and HDR kind.
 pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     let mut head = Vec::with_capacity(HEAD as usize);
-    fs::File::open(path)?.take(HEAD).read_to_end(&mut head)?;
+    open_for_head(path)?.take(HEAD).read_to_end(&mut head)?;
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -223,7 +235,7 @@ fn gps(e: &Exif) -> Option<GPSLocation> {
 /// The HDR kind, from the markers each format leaves in the file's first part.
 pub fn hdr_kind(path: &Path) -> Option<Hdr> {
     let mut head = Vec::with_capacity(HEAD as usize);
-    fs::File::open(path)
+    open_for_head(path)
         .ok()?
         .take(HEAD)
         .read_to_end(&mut head)

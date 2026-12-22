@@ -15,6 +15,7 @@ drivedeck-core = { path = "../drivedeck-photos/crates/drivedeck-core" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
 kamadak-exif = "0.6.1"
+libc = "0.2"
 # (thumbnailify, from Fotema)
 fast_image_resize = { version = "6.0.0", features = ["image"] }
 md5 = "0.8.0"
