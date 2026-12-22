@@ -33,4 +33,5 @@ pub mod share;
 pub mod shot;
 pub mod storage;
 pub mod together;
+pub mod update;
 pub mod world;

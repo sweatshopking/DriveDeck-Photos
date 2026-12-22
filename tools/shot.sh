@@ -10,7 +10,7 @@ case $name in *[!a-z0-9-]*|'') echo "Name: small letters, digits and - only" >&2
 L=${DDP_LIB:-.testlib}; case $L in .testlib|.testlib-huge) ;; *) echo "Not a test library" >&2; exit 2;; esac
 B=debug; [ -z "${DDP_FAST:-}" ] || B=release
 [ -f $L/MADE-UP-LIBRARY ] || { echo "No made-up library yet: run tools/make-test-library.py" >&2; exit 1; }
-for v in "$@"; do case $v in DDP_SHOT_AFTER=*|DDP_SHOT_TAB=*|DDP_SHOT_FOLDER=*|DDP_SHOT_OPEN=*|DDP_SHOT_SEARCH=*|DDP_SHOT_TYPED=*|DDP_SHOT_CLICKS=*|DDP_GLASS=*|DDP_LACKS=1|DDP_DESK=1|DDP_ROOM=*) ;; *) echo "Not allowed: $v" >&2; exit 2;; esac; done
+for v in "$@"; do case $v in DDP_SHOT_AFTER=*|DDP_SHOT_TAB=*|DDP_SHOT_FOLDER=*|DDP_SHOT_OPEN=*|DDP_SHOT_SEARCH=*|DDP_SHOT_TYPED=*|DDP_SHOT_CLICKS=*|DDP_GLASS=*|DDP_LACKS=1|DDP_NEWS=[0-9.]*|DDP_DESK=1|DDP_ROOM=*) ;; *) echo "Not allowed: $v" >&2; exit 2;; esac; done
 cargo build -q $([ $B = debug ] || echo --release) --features shots --target-dir target/shots
 rm -f "$L/shots/$name.png"
 T=/ddp-test

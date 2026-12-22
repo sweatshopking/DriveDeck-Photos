@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// What Photos gets for itself: newer versions, and the whole world's list of places.
+
+export global G {
+    in property <string> version; in property <bool> ours; in property <bool> on;
+    in property <string> out;           // this version is out: it's offered
+    in property <string> ready;         // this one is there at the next opening
+    in property <bool> working;
+    in property <string> note;          // the note at the bottom that is about this
+    in property <bool> world; in property <float> world-far: -1; in property <string> world-problem;
+    callback turn(); callback update(); callback page(); callback turn-world();
+}

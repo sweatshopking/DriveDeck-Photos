@@ -107,6 +107,7 @@ mod private_place;
 mod save_copies;
 mod slideshow;
 mod stacked;
+mod updates;
 
 struct State {
     /// What a question on screen is about, and the changes that can be taken back, latest last.
@@ -705,6 +706,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     marks::connect(&ui);
     albums::connect(&ui);
     save_copies::connect(&ui);
+    updates::connect(&ui);
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()
         .set_there(quick(|l| l.password()).flatten().is_some());

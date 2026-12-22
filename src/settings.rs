@@ -61,6 +61,8 @@ pub struct Settings {
     pub maps: bool,
     /// Ask OpenStreetMap for the exact place of a photo that's opened. Off until asked for, like maps.
     pub exact_places: bool,
+    /// Don't look for newer versions of Photos.
+    pub no_updates: bool,
     /// Never connect to anything.
     pub offline: bool,
     /// No "On this day" above the timeline: never, or not on this day any more ("2026-12-22").
@@ -209,6 +211,10 @@ fn from_json(text: &str) -> Settings {
             .unwrap_or(0)
             .min(2),
         no_stacks: v.get("no_stacks").and_then(Value::as_bool).unwrap_or(false),
+        no_updates: v
+            .get("no_updates")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
         offline: v.get("offline").and_then(Value::as_bool).unwrap_or(false),
         content: v.get("content").and_then(Value::as_bool).unwrap_or(false),
         people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
@@ -257,6 +263,7 @@ pub fn save(s: &Settings) {
     v["album_order"] = json!(s.album_order);
     v["no_stacks"] = json!(s.no_stacks);
     v["memories_seen"] = json!(s.memories_seen);
+    v["no_updates"] = json!(s.no_updates);
     v["offline"] = json!(s.offline);
     if let Some((width, height, full)) = s.window {
         v["window"] = json!({"width": width, "height": height, "full": full});

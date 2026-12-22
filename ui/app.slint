@@ -8,6 +8,7 @@ import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
 import { P, FaceTile, PeopleStart } from "people.slint";
+import { G } from "updates.slint";
 import { C, Twin, Lot, CopiesPage } from "copies.slint";
 import { S, Slideshow } from "slideshow.slint";
 import { H, F, PrivateAsk } from "private.slint";
@@ -15,7 +16,7 @@ import { M, MapPage, Pinned } from "map.slint";
 import { A } from "albums.slint";
 import { W, SaveCopies, Saving } from "save.slint";
 import { K, Stars, Tags, TagRow } from "marks.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -887,6 +888,9 @@ export component PhotosWindow inherits Window {
             if root.note == root.need-note && root.needs.length > 0: fix-t := Text { text: "How to fix it"; font-size: 14px; font-weight: 600; color: fix-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
                 accessible-role: button; accessible-label: self.text; accessible-action-default => { root.ask-need(root.needs[0].kind); }
                 fix-ta := TouchArea { mouse-cursor: pointer; clicked => { root.ask-need(root.needs[0].kind); } } }
+            if root.note == G.note && G.out != "" && !G.working: upd-t := Text { text: "Update"; font-size: 14px; font-weight: 600; color: upd-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
+                accessible-role: button; accessible-label: self.text; accessible-action-default => { G.update(); }
+                upd-ta := TouchArea { mouse-cursor: pointer; clicked => { G.update(); } } }
             if root.note-undo: undo-t := Text { text: "Undo"; font-size: 14px; font-weight: 600; color: undo-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
                 accessible-role: button; accessible-label: "Undo"; accessible-action-default => { root.undo(); }
                 undo-ta := TouchArea { mouse-cursor: pointer; clicked => { root.undo(); } } }
@@ -925,6 +929,7 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: "Maps and places"; about: root.offline ? "The built-in map and town names work offline. These two wait until Photos may go online." : "The built-in map and town names never go online. These two do."; }
                     OptionLine { name: "Show streets on the map"; detail: "OpenStreetMap then sees roughly where each photo you open was taken"; on: root.maps; used => { root.toggle-maps(); } }
                     OptionLine { name: "Find the exact place"; detail: "Asks OpenStreetMap about each photo you open"; on: root.exact-on; used => { root.toggle-exact(); } }
+                    OptionLine { name: "Names of beaches, parks and landmarks"; detail: G.world-problem != "" ? G.world-problem : G.world-far >= 0 ? "Getting the list, " + round(G.world-far * 100) + "%" : G.world ? "On, everywhere in the world. Turning it off frees 97 MB" : "Fetches 97 MB once, then never goes online"; on: G.world || G.world-far >= 0; used => { G.turn-world(); } }
                     OptionHead { title: "People"; about: "People, cats and dogs are found on this PC only. Turning it off forgets them all."; }
                     OptionLine { name: "Find the people and pets in your photos"; detail: P.on ? "On" : "Fetches 148 MB once, then never goes online"; on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
                     OptionHead { title: "Search"; about: "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."; }
@@ -936,6 +941,8 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: "Stacks"; detail: "A burst, or a RAW and its JPEG, is one photo in the timeline"; on: root.stacks-on; used => { root.toggle-stacks(); } }
                     OptionLine { name: "Background"; detail: root.glass-can ? "Glass, Glow or Dark" : root.glass-possible ? "Glass, Glow or Dark. Picking Glass switches on KDE's blur" : "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"; action: root.ground == 0 ? "Glass" : root.ground == 1 ? "Glow" : "Dark"; used => { root.toggle-glass(); } }
                     OptionHead { title: "Help"; }
+                    if G.out != "": OptionLine { name: "Photos " + G.out + " is out"; detail: G.working ? "Getting the new version…" : "You have " + G.version + ". It asks for your password"; action: "Update"; used => { G.update(); } }
+                    if G.ours: OptionLine { name: "Keep Photos up to date"; detail: G.ready != "" ? "Photos " + G.ready + " is there the next time you open it" : root.offline ? "Waits while Photos stays offline. You have " + G.version : "Asks GitHub once a day for a newer one. You have " + G.version; on: G.on; used => { G.turn(); } }
                     for n in root.needs: OptionLine { name: n.name + " can't be shown yet"; detail: "Your system is missing one part. It's free to add"; action: "Fix…"; used => { root.options = false; root.ask-need(n.kind); } }
                     OptionLine { name: "Report a bug"; detail: "You read it and send it yourself"; action: "Report…"; used => { root.ask-report(); } } } }
         }
