@@ -196,3 +196,14 @@ packages, and the "just work" list above. 14. Last: Nextcloud, Google Photos (jo
   town away from home in 3 years or more, big days, this month in earlier years, a year's favourites. Today's date gets two cards first, then a trip (one from this
   time of the year if there is one), the others take turns by the day. Looked at with made-up photos: trip, big day, back in, month; person and favourites
   only by the tests. One switch in Options: "Memories".
+- **NEXT, asked for by josh 2026-12-23: results shared through OneDrive**, so the Surface doesn't scan everything again. Plan (not built):
+  - Each computer writes **only its own file** (`Apps/DriveDeck Photos/<random id>.ddshare` in that account's synced folder, whole and renamed into place) and
+    reads the others'. Never the live databases: two computers writing one SQLite file through a sync client loses data or makes conflict copies.
+  - Part 1, what scans found (faces, faced, seen, compared): keyed by path in the account + size + modified + the scan's version; taken in only where this computer
+    has the very same file and hasn't looked itself. Losing it costs a scan, nothing else. Groups (`grp`) aren't shared: each computer sorts the faces itself.
+  - Part 2, what you chose (names and looks, favourites, albums, stars, tags, places told): needs a time on every change and a mark for what was taken away, so the
+    newest wins and an un-favourite doesn't come back. Person and album ids differ between computers: they need ids of their own that are the same everywhere.
+  - Off until switched on, and it says that faces and names go into your OneDrive. Off again: asks whether to delete the shared files too.
+  - Private photos and their password, and folders left out: never written to the shared file. Photos shared with others or in SharePoint: nothing written there.
+  - Check first: whether `modified` is the same on both computers after a sync (to the second), else compare by size + the file's sum.
+  - Tests: two made-up homes with one folder between them; both change things while apart; a half-written, an old and a newer-version file are left alone.
