@@ -99,6 +99,9 @@ CREATE INDEX items_place ON items (latitude, longitude) WHERE latitude IS NOT NU
 ", "
 -- the time on the clock where it was taken, whatever the zone: 9 in the morning stays 9 in the morning
 UPDATE items SET taken = CAST(strftime('%s', substr(taken_text, 1, 19)) AS INTEGER) WHERE taken_text IS NOT NULL;
+", "
+-- how long a video is
+ALTER TABLE items ADD COLUMN seconds REAL;
 "];
 
 /// What a spot is called, as kept.
@@ -130,6 +133,8 @@ pub struct Item {
     pub hdr: Option<Hdr>,
     /// EXIF orientation: 5-8 mean the picture is shown turned, so width and height swap.
     pub orientation: Option<u32>,
+    /// How long a video is, when it says.
+    pub seconds: Option<f64>,
 }
 
 /// What the viewer's Details panel shows.
@@ -324,19 +329,19 @@ impl Library {
             .map(|t| t.format("%Y-%m-%dT%H:%M:%S").to_string()));
         self.db.execute(
             "INSERT INTO items (account, path, video, size, modified, remote_id, taken, taken_text, latitude, longitude,
-                 make, model, lens, f_number, exposure, iso, focal_length, width, height, orientation, hdr, meta_version)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)
+                 make, model, lens, f_number, exposure, iso, focal_length, width, height, orientation, hdr, meta_version, seconds)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)
              ON CONFLICT (account, path) DO UPDATE SET video = excluded.video, size = excluded.size,
                  modified = excluded.modified, remote_id = COALESCE(excluded.remote_id, remote_id), taken = excluded.taken,
                  taken_text = excluded.taken_text, latitude = excluded.latitude, longitude = excluded.longitude,
                  make = excluded.make, model = excluded.model, lens = excluded.lens, f_number = excluded.f_number,
                  exposure = excluded.exposure, iso = excluded.iso, focal_length = excluded.focal_length,
                  width = excluded.width, height = excluded.height, orientation = excluded.orientation,
-                 hdr = excluded.hdr, meta_version = excluded.meta_version",
+                 hdr = excluded.hdr, meta_version = excluded.meta_version, seconds = excluded.seconds",
             params![
                 account, path, video, size, modified, remote_id, taken, taken_text, m.latitude, m.longitude,
                 m.make, m.model, m.lens, m.f_number, m.exposure, m.iso, m.focal_length, m.width, m.height,
-                m.orientation, m.hdr.map(Hdr::as_str), meta_version
+                m.orientation, m.hdr.map(Hdr::as_str), meta_version, m.seconds
             ],
         )?;
         Ok(())
@@ -403,7 +408,7 @@ impl Library {
     /// The timeline, newest first.
     pub fn timeline(&self) -> rusqlite::Result<Vec<Item>> {
         let mut q = self.db.prepare(
-            "SELECT id, account, path, video, size, taken, width, height, hdr, orientation, modified FROM items",
+            "SELECT id, account, path, video, size, taken, width, height, hdr, orientation, modified, seconds FROM items",
         )?;
         let mut all = q
             .query_map([], |r| {
@@ -424,6 +429,7 @@ impl Library {
                         .as_deref()
                         .and_then(Hdr::parse),
                     orientation: r.get(9)?,
+                    seconds: r.get(11)?,
                 })
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;

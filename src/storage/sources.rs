@@ -254,7 +254,7 @@ impl Storage for Source {
                 continue;
             }
             let p = e.path();
-            let video = file_types::is_supported_video(p);
+            let video = file_types::is_supported_video(p) && !file_types::is_code(p);
             if !video && !file_types::is_supported_picture(p) {
                 continue;
             }

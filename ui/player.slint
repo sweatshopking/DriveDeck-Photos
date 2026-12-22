@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// What's over a video while it plays: play, where it is, and how loud. It goes away by itself.
+import { T, Mono, Icon, Frost } from "parts.slint";
+
+// what the player shows and tells (src/player.rs)
+export global V {
+    in property <bool> active;              // the opened one is a video that can be played
+    in property <bool> playing; in property <bool> ended;
+    in property <float> at; in property <float> length;     // seconds
+    in property <float> volume: 1; in property <bool> muted;
+    in property <string> problem;
+    callback toggle(); callback seek(float, bool); callback skip(float); callback frame(bool);
+    callback set-volume(float, bool); callback mute();
+    public pure function clock(s: float) -> string {
+        return (s >= 3600 ? floor(s / 3600) + ":" + (mod(floor(s / 60), 60) < 10 ? "0" : "") : "") + mod(floor(s / 60), 60) + ":" + (mod(floor(s), 60) < 10 ? "0" : "") + mod(floor(s), 60);
+    }
+}
+
+component Round inherits Rectangle {
+    in property <image> icon; in property <string> label; in property <length> size: 20px;
+    callback clicked;
+    width: 38px; height: 38px; border-radius: 19px; background: ta.pressed ? #ffffff33 : ta.has-hover ? #ffffff1f : transparent;
+    accessible-role: button; accessible-label: root.label; accessible-action-default => { root.clicked(); }
+    Icon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; width: root.size; height: root.size; source: root.icon; tone: T.ink; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// a line that's clicked or dragged, from 0 to 1
+component Line inherits Rectangle {
+    in property <float> value; in property <string> label; in property <string> shown;
+    callback set(float, bool); callback step(float);
+    accessible-role: slider; accessible-label: root.label; accessible-value: root.shown;
+    accessible-action-increment => { root.step(1); } accessible-action-decrement => { root.step(-1); }
+    out property <bool> hover: ta.has-hover; out property <float> under: clamp(ta.mouse-x / ta.width, 0, 1); out property <bool> held: ta.pressed;
+    Rectangle { x: 0; y: (parent.height - self.height) / 2; height: ta.has-hover || ta.pressed ? 6px : 4px; border-radius: self.height / 2; background: #ffffff33; animate height { duration: 90ms; } }
+    Rectangle { x: 0; y: (parent.height - self.height) / 2; width: parent.width * clamp(root.value, 0, 1); height: ta.has-hover || ta.pressed ? 6px : 4px; border-radius: self.height / 2; background: T.accent; animate height { duration: 90ms; } }
+    Rectangle { x: parent.width * clamp(root.value, 0, 1) - 7px; y: (parent.height - 14px) / 2; width: 14px; height: 14px; border-radius: 7px; background: white; opacity: ta.has-hover || ta.pressed ? 1 : 0; animate opacity { duration: 90ms; } }
+    ta := TouchArea { mouse-cursor: pointer;
+        pointer-event(e) => {
+            if e.button != PointerEventButton.left { return; }
+            if e.kind == PointerEventKind.down { root.set(clamp(self.mouse-x / self.width, 0, 1), false); }
+            if e.kind == PointerEventKind.up { root.set(clamp(self.mouse-x / self.width, 0, 1), true); }
+        }
+        moved => { if self.pressed { root.set(clamp(self.mouse-x / self.width, 0, 1), false); } }
+        scroll-event(e) => { if e.delta-y != 0 { root.step(e.delta-y > 0 ? 1 : -1); } return accept; }
+    }
+}
+
+export component PlayerBar inherits Frost {
+    in property <bool> awake: true;
+    out property <bool> used: hover-ta.has-hover || line.held || vol.held;
+    height: 54px; viewer: true; border-radius: 16px;
+    visible: self.opacity > 0; opacity: root.awake || root.used || !V.playing ? 1 : 0; animate opacity { duration: 220ms; }
+    // (the bar takes its own clicks: beside a button isn't on the video)
+    hover-ta := TouchArea { scroll-event(e) => { return accept; } }
+    HorizontalLayout { padding-left: 10px; padding-right: 14px; spacing: 10px;
+        VerticalLayout { alignment: center; Round { icon: V.ended ? @image-url("icons/turn-right.svg") : V.playing ? @image-url("icons/pause.svg") : @image-url("icons/play.svg"); label: V.ended ? "Play again" : V.playing ? "Pause" : "Play"; clicked => { V.toggle(); } } }
+        Mono { text: V.clock(V.at); color: T.ink; font-size: 12px; vertical-alignment: center; }
+        line := Line { horizontal-stretch: 1; label: "Where it is"; shown: V.clock(V.at); value: V.length > 0 ? V.at / V.length : 0;
+            set(v, done) => { V.seek(v * V.length, done); } step(n) => { V.skip(n * 5); } }
+        Mono { text: V.clock(V.length); font-size: 12px; vertical-alignment: center; }
+        VerticalLayout { alignment: center; Round { icon: V.muted || V.volume == 0 ? @image-url("icons/mute.svg") : @image-url("icons/sound.svg"); label: V.muted ? "Sound on" : "Sound off"; clicked => { V.mute(); } } }
+        vol := Line { width: 84px; label: "How loud"; shown: round(V.volume * 100) + "%"; value: V.muted ? 0 : V.volume;
+            set(v, done) => { V.set-volume(v, done); } step(n) => { V.set-volume(clamp(V.volume + n * 0.05, 0, 1), true); } }
+    }
+    // the time under the pointer
+    if line.hover && V.length > 0: Rectangle { x: clamp(line.x + line.under * line.width - self.width / 2, 0px, root.width - self.width); y: -34px; width: tip.preferred-width + 20px; height: 26px; border-radius: 13px; background: #0b0c0ed9;
+        tip := Mono { width: 100%; height: 100%; text: V.clock(line.under * V.length); color: T.ink; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; } }
+}

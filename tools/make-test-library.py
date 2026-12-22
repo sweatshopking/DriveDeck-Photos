@@ -96,3 +96,20 @@ for lat, lon in PLACES:
             f.parent.mkdir(parents=True, exist_ok=True)
             t.save(f)
 print(f"Made-up library: {COUNT} pictures in {out}")
+
+# three made-up videos: wide with sound, upright (turned by its notes, as phones do), and with a place
+import shutil, subprocess
+if shutil.which("ffmpeg"):
+    roll = out / "home/OneDrive/Pictures/Camera Roll"
+    def video(name, more, when):
+        f = roll / name
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *more, str(f)], check=True)
+        os.utime(f, (when, when))
+    picture = ["-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=12"]
+    sound = ["-f", "lavfi", "-i", "sine=f=330:d=12"]
+    code = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"]
+    video("20261213_101500.mp4", [*picture, *sound, *code], 1797110100)
+    video("flat.mp4", [*picture, *code], 1797110100)
+    video("20261212_160000.mp4", ["-display_rotation", "90", "-i", str(roll / "flat.mp4"), "-c", "copy",
+          "-metadata", "creation_time=2026-12-12T03:00:00Z", "-metadata", "location=-44.6414+167.8974/"], 1797044400)
+    (roll / "flat.mp4").unlink()

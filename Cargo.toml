@@ -20,6 +20,10 @@ flate2 = "1"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
 kamadak-exif = "0.6.1"
 libc = "0.2"
+# mpv's library, looked for when a video is opened (already in the build, through the window toolkit)
+libloading = "0.8"
+# videos drawn on the graphics card (already in the build, through the window toolkit)
+glow = "0.18"
 # HEIC/HEIF/AVIF through the system's libheif
 libheif-rs = "2"
 ureq = "3.4.2"

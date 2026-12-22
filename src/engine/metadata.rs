@@ -70,6 +70,8 @@ pub struct Metadata {
     /// EXIF orientation 1-8.
     pub orientation: Option<u32>,
     pub hdr: Option<Hdr>,
+    /// How long a video is.
+    pub seconds: Option<f64>,
 }
 
 /// How much of each file is read: the camera's data sits at the start, so a scan reads this much
@@ -184,6 +186,7 @@ fn from_exif(e: &Exif) -> Metadata {
         height: uint(Tag::PixelYDimension),
         orientation: uint(Tag::Orientation).filter(|o| (1..=8).contains(o)),
         hdr: None,
+        seconds: None,
     }
 }
 

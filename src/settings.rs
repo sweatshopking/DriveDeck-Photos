@@ -46,6 +46,9 @@ impl Background {
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Settings {
+    /// How loud videos are (0 to 1; None: as loud as it comes), and whether their sound is off.
+    pub volume: Option<f32>,
+    pub muted: bool,
     /// How tall the timeline's rows are (None: as they come).
     pub row: Option<f32>,
     pub background: Background,
@@ -131,6 +134,11 @@ fn from_json(text: &str) -> Settings {
             .and_then(Value::as_bool)
             .unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
+        volume: v
+            .get("volume")
+            .and_then(|b| b.as_f64())
+            .map(|b| b.clamp(0.0, 1.0) as f32),
+        muted: v.get("muted").and_then(|b| b.as_bool()).unwrap_or(false),
         exact_places: v
             .get("exact_places")
             .and_then(Value::as_bool)
@@ -160,6 +168,8 @@ pub fn save(s: &Settings) {
     v["glass_picked"] = json!(s.glass_picked);
     v["maps"] = json!(s.maps);
     v["exact_places"] = json!(s.exact_places);
+    v["volume"] = json!(s.volume);
+    v["muted"] = json!(s.muted);
     v["accounts_off"] = json!(s.accounts_off);
     v["folders"] = json!(s.folders);
     v["left_out"] = s

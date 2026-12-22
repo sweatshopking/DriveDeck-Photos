@@ -102,7 +102,17 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
         return None;
     }
     let fp = FlatpakPathBuf::build(path, path);
-    match decode(path) {
+    let video = super::file_types::is_supported_video(path);
+    if video && !super::mpv::there() {
+        // (not its fault: tried again once there's a player)
+        return None;
+    }
+    let img = if video {
+        super::mpv::still(path, 512).map(DynamicImage::ImageRgba8)
+    } else {
+        decode(path)
+    };
+    match img {
         Some(img) => t
             .generate_thumbnail(&fp, size, ThumbnailQuality::Normal, img)
             .ok()

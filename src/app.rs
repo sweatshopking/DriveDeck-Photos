@@ -537,6 +537,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
         });
     });
+    crate::player::setup(&ui);
     crate::editor::setup(&ui, |file, edit, copy| {
         with(|s, ui| save_edit(s, ui, file, edit, copy));
     });
@@ -820,6 +821,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             s.view_gen += 1;
             CURRENT.store(s.view_gen, Ordering::Relaxed);
             ui.set_viewing(false);
+            crate::player::close(ui);
         });
     });
     ui.on_step(|d| {
@@ -1003,7 +1005,7 @@ fn draw_map(s: &State) {
 /// Why a photo may have no location. `camera`: it says what took it, so it's likely the original.
 fn no_place(video: bool, camera: bool) -> &'static str {
     if video {
-        "Photos can't read locations from videos yet."
+        "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
     } else if camera {
         "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
     } else {
@@ -1439,6 +1441,9 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     if let (Some(w), Some(h)) = (d.width, d.height) {
         size = format!("{w} × {h} · {size}");
     }
+    if let Some(t) = it.seconds {
+        size = format!("{} · {size}", clock(t));
+    }
     ui.set_v_size(size.into());
     ui.set_v_hdr(
         match it.hdr {
@@ -1519,8 +1524,11 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_full_width(d.width.unwrap_or(0) as f32);
     ui.set_v_full_height(d.height.unwrap_or(0) as f32);
     ui.invoke_zoom_reset();
-    if let (Some(path), false) = (path, it.video) {
-        read_photo(path, opened, 2560);
+    crate::player::close(ui);
+    match path {
+        Some(p) if it.video && p.exists() => crate::player::open(ui, p),
+        Some(p) if !it.video => read_photo(p, opened, 2560),
+        _ => {}
     }
 }
 
@@ -1659,6 +1667,7 @@ fn load() {
             s.view_gen += 1;
             CURRENT.store(s.view_gen, Ordering::Relaxed);
             ui.set_viewing(false);
+            crate::player::close(ui);
         }
         folders(s, ui);
         shelves(s);
@@ -1695,6 +1704,7 @@ fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
+    crate::player::close(ui);
     s.scale = 0;
     s.view = 0;
     apply_filter(s);
@@ -1787,13 +1797,8 @@ fn groups(months: &[(i32, u64, u64, usize)], items: &[Item], years: bool) -> Vec
         let end = months.get(k + 1).map_or(items.len(), |n| n.3);
         let most = if years { 1 } else { 3 };
         let room = 3 - g.samples.len();
-        g.samples.extend(
-            items[first..end]
-                .iter()
-                .filter(|i| !i.video)
-                .take(most.min(room))
-                .map(|i| i.id),
-        );
+        g.samples
+            .extend(items[first..end].iter().take(most.min(room)).map(|i| i.id));
     }
     out
 }
@@ -1907,7 +1912,7 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
                     } else {
                         e.photos += 1
                     }
-                    if e.samples.len() < 3 && !it.video {
+                    if e.samples.len() < 3 {
                         e.samples.push(it.id);
                     }
                 }
@@ -1957,7 +1962,7 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
                 } else {
                     e.photos += 1
                 }
-                if e.samples.len() < 3 && !it.video {
+                if e.samples.len() < 3 {
                     e.samples.push(it.id);
                 }
             }
@@ -2537,6 +2542,15 @@ fn changed_inside(s: &mut State, t: &Target) {
     }
 }
 
+/// 75.4 -> "1:15".
+fn clock(seconds: f64) -> String {
+    let s = seconds.round() as u64;
+    match s / 3600 {
+        0 => format!("{}:{:02}", s / 60, s % 60),
+        h => format!("{h}:{:02}:{:02}", s % 3600 / 60, s % 60),
+    }
+}
+
 fn album_name(s: &State, id: i64) -> String {
     match id {
         0 => "Favourites".into(),
@@ -2566,9 +2580,9 @@ fn shelves(s: &mut State) {
                 e.videos += 1;
             } else {
                 e.photos += 1;
-                if e.samples.len() < 3 {
-                    e.samples.push(i.id);
-                }
+            }
+            if e.samples.len() < 3 {
+                e.samples.push(i.id);
             }
         }
         e
@@ -3005,7 +3019,6 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         let img = s.images.get(&it.id).cloned();
         if img.is_none()
             && !s.asked.contains(&it.id)
-            && !it.video
             && let Some(root) = s.roots.get(&it.account)
         {
             wanted.push((it.id, root.join(&it.path)));
@@ -3022,6 +3035,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             sync: 1,
             hdr: it.hdr.is_some(),
             video: it.video,
+            long: it.seconds.map(clock).unwrap_or_default().into(),
             heart: s.hearts.contains(&it.id),
         });
     }
@@ -3628,7 +3642,6 @@ fn show_strip(s: &mut State, ui: &PhotosWindow) {
         strip.push(s.images.get(&other.id).cloned().unwrap_or_default());
         if !s.images.contains_key(&other.id)
             && !s.asked.contains(&other.id)
-            && !other.video
             && let Some(root) = s.roots.get(&other.account)
         {
             wanted.push((other.id, root.join(&other.path)));
@@ -3738,11 +3751,11 @@ mod tests {
         let m = groups(&months, &items, false);
         let names: Vec<&str> = m.iter().map(|g| g.name.as_str()).collect();
         assert_eq!(names, ["December 2026", "November 2026", "December 2025"]);
-        assert_eq!(m[0].samples, [1, 2, 3], "no videos on the stack");
+        assert_eq!(m[0].samples, [0, 1, 2], "videos have pictures too");
         let y = groups(&months, &items, true);
         assert_eq!((y.len(), y[0].name.as_str()), (2, "2026"));
         assert_eq!((y[0].photos, y[0].videos), (5, 1));
-        assert_eq!(y[0].samples, [1, 5], "from different months");
+        assert_eq!(y[0].samples, [0, 5], "from different months");
         assert!(groups(&[], &[], true).is_empty());
     }
 

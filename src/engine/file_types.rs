@@ -34,6 +34,21 @@ pub fn is_supported_picture(path: &Path) -> bool {
     false
 }
 
+/// ".ts" and ".mod" are videos of TV recorders and old camcorders, but also program code. Those
+/// videos have a certain byte at the start of every packet.
+pub fn is_code(path: &Path) -> bool {
+    use std::io::Read;
+    let unsure = path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("ts") || e.eq_ignore_ascii_case("mod"));
+    if !unsure {
+        return false;
+    }
+    let mut b = [0u8; 5];
+    let read = std::fs::File::open(path).and_then(|mut f| f.read_exact(&mut b));
+    read.is_err() || !(b[0] == 0x47 || b[4] == 0x47 || b[..4] == [0, 0, 1, 0xba])
+}
+
 pub fn is_supported_video(path: &Path) -> bool {
     let Some(path_ext) = path.extension() else {
         return false;

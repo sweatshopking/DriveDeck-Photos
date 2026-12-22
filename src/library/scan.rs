@@ -8,6 +8,7 @@ use std::collections::HashSet;
 
 use super::Library;
 use crate::engine::metadata::{self, Metadata};
+use crate::engine::movie;
 use crate::storage::{Entry, Storage};
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -41,9 +42,9 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
             }) {
                 continue;
             }
-            // (videos: their own reader comes with video playback; until then size and dates)
             let read = match (&e.local, e.video) {
                 (Some(p), false) => metadata::from_path(p),
+                (Some(p), true) => movie::from_path(p),
                 _ => Ok(Metadata::default()),
             };
             match read {
@@ -93,11 +94,12 @@ pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> 
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map_or(0, |d| d.as_secs() as i64);
     let video = crate::engine::file_types::is_supported_video(file);
-    let (m, version) = if video {
-        (Metadata::default(), metadata::VERSION)
+    let read = if video {
+        movie::from_path(file)
     } else {
-        metadata::from_path(file).map_or((Metadata::default(), 0), |m| (m, metadata::VERSION))
+        metadata::from_path(file)
     };
+    let (m, version) = read.map_or((Metadata::default(), 0), |m| (m, metadata::VERSION));
     lib.put(
         account,
         path,
