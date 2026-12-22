@@ -352,6 +352,18 @@ msgstr "Fermer"
 msgid "Done"
 msgstr "Terminé"
 
+msgid "Sync between your computers"
+msgstr "Synchroniser entre vos ordinateurs"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "Les noms, albums, favoris, photos privées et ce qui est trouvé dans vos photos passent par votre propre OneDrive : un autre ordinateur ne repart pas de zéro."
+
+msgid "Sync with your other computers"
+msgstr "Synchroniser avec vos autres ordinateurs"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "Activez-le dans Photos sur chacun d'eux. Utilise le dossier OneDrive {}"
+
 msgid "Accounts"
 msgstr "Comptes"
 
@@ -375,6 +387,15 @@ msgstr "Écartés"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
 msgstr "Les dossiers que Photos n'affiche pas. Vous pouvez aussi faire un clic droit sur un dossier dans Dossiers et choisir « Écarter de Photos »."
+
+msgid "{} folders left out"
+msgstr "{} dossiers écartés"
+
+msgid "Hide the list"
+msgstr "Masquer la liste"
+
+msgid "Show the list"
+msgstr "Afficher la liste"
 
 msgid "Show again"
 msgstr "Réafficher"
@@ -486,12 +507,6 @@ msgstr "Souvenirs"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "La date du jour les années passées, les voyages et plus, au-dessus de la chronologie. Établi sur ce PC"
-
-msgid "Share with your other computers"
-msgstr "Partager avec vos autres ordinateurs"
-
-msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
-msgstr "Noms, albums, favoris et ce qui est trouvé dans vos photos, par votre OneDrive"
 
 msgid "Stacks"
 msgstr "Piles"

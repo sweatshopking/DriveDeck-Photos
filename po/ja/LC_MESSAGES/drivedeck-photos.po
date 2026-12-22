@@ -351,6 +351,18 @@ msgstr "閉じる"
 msgid "Done"
 msgstr "完了"
 
+msgid "Sync between your computers"
+msgstr "コンピューター間の同期"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "名前、アルバム、お気に入り、非公開の写真、写真から見つかった内容は、あなた自身のOneDriveを通じて同期されます。ほかのコンピューターで最初からやり直す必要はありません。"
+
+msgid "Sync with your other computers"
+msgstr "ほかのコンピューターと同期"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "それぞれのコンピューターの「写真」でオンにしてください。OneDriveのフォルダー {} を使います"
+
 msgid "Accounts"
 msgstr "アカウント"
 
@@ -374,6 +386,15 @@ msgstr "除外中"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
 msgstr "「写真」に表示しないフォルダーです。「フォルダー」でフォルダーを右クリックし、「写真から除外」を選ぶこともできます。"
+
+msgid "{} folders left out"
+msgstr "{} 個のフォルダーを除外中"
+
+msgid "Hide the list"
+msgstr "一覧を隠す"
+
+msgid "Show the list"
+msgstr "一覧を表示"
 
 msgid "Show again"
 msgstr "再び表示"
@@ -485,12 +506,6 @@ msgstr "思い出"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "過去の今日の日付、旅行などをタイムラインの上に表示します。このPC上で作成されます"
-
-msgid "Share with your other computers"
-msgstr "ほかのコンピューターと共有"
-
-msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
-msgstr "名前、アルバム、お気に入り、写真から見つかった内容を、あなたのOneDriveを通じて共有します"
 
 msgid "Stacks"
 msgstr "スタック"

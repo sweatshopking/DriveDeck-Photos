@@ -352,6 +352,18 @@ msgstr "Sluiten"
 msgid "Done"
 msgstr "Klaar"
 
+msgid "Sync between your computers"
+msgstr "Synchroniseren tussen je computers"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "Namen, albums, favorieten, privéfoto's en wat er in je foto's wordt gevonden gaan via je eigen OneDrive, zodat een andere computer niet opnieuw hoeft te beginnen."
+
+msgid "Sync with your other computers"
+msgstr "Synchroniseren met je andere computers"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "Zet het in Foto's aan op elk van je computers. Gebruikt de OneDrive-map {}"
+
 msgid "Accounts"
 msgstr "Accounts"
 
@@ -375,6 +387,15 @@ msgstr "Weggelaten"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
 msgstr "Mappen die Foto's niet toont. Je kunt ook bij Mappen met rechts op een map klikken en “Weglaten uit Foto's” kiezen."
+
+msgid "{} folders left out"
+msgstr "{} mappen weggelaten"
+
+msgid "Hide the list"
+msgstr "Lijst verbergen"
+
+msgid "Show the list"
+msgstr "Lijst tonen"
 
 msgid "Show again"
 msgstr "Weer tonen"
@@ -486,12 +507,6 @@ msgstr "Herinneringen"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "De datum van vandaag in eerdere jaren, reizen en meer, boven de tijdlijn. Uitgezocht op deze pc"
-
-msgid "Share with your other computers"
-msgstr "Delen met je andere computers"
-
-msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
-msgstr "Namen, albums, favorieten en wat er in je foto's wordt gevonden, via je OneDrive"
 
 msgid "Stacks"
 msgstr "Stapels"

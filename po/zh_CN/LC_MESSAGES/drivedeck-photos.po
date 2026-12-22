@@ -351,6 +351,18 @@ msgstr "关闭"
 msgid "Done"
 msgstr "完成"
 
+msgid "Sync between your computers"
+msgstr "在你的电脑之间同步"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "姓名、相册、收藏、私密照片以及在照片中找到的内容都通过你自己的 OneDrive 传递，其他电脑无需从头开始。"
+
+msgid "Sync with your other computers"
+msgstr "与你的其他电脑同步"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "请在每台电脑的“照片”中开启。使用 OneDrive 文件夹 {}"
+
 msgid "Accounts"
 msgstr "帐户"
 
@@ -374,6 +386,15 @@ msgstr "已排除"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
 msgstr "“照片”不显示的文件夹。你也可以在“文件夹”中右键单击某个文件夹，然后选择“从照片中排除”。"
+
+msgid "{} folders left out"
+msgstr "已排除 {} 个文件夹"
+
+msgid "Hide the list"
+msgstr "隐藏列表"
+
+msgid "Show the list"
+msgstr "显示列表"
 
 msgid "Show again"
 msgstr "重新显示"
@@ -485,12 +506,6 @@ msgstr "回忆"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "往年今日、旅行等，显示在时间线上方。在这台电脑上生成"
-
-msgid "Share with your other computers"
-msgstr "与你的其他电脑共享"
-
-msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
-msgstr "姓名、相册、收藏以及在照片中找到的内容，通过你的 OneDrive"
 
 msgid "Stacks"
 msgstr "叠放"

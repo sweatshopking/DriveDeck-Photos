@@ -22,7 +22,7 @@ export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
     // Options: what Photos shows, and how
     in-out property <bool> options;
-    in property <[OptionRow]> o-accounts; in property <[OptionRow]> o-folders; in property <[OptionRow]> o-left-out;
+    in property <[OptionRow]> o-accounts; in property <[OptionRow]> o-folders; in property <[OptionRow]> o-left-out; property <bool> left-open;
     in property <string> o-note;
     in property <bool> offline; callback toggle-offline();
     // what this system can't show yet (1 HEIC, 2 AVIF, 3 videos), and the way to fix it
@@ -947,15 +947,18 @@ export component PhotosWindow inherits Window {
                 o-l := VerticalLayout { x: 28px; width: parent.width - 56px; alignment: start; padding-bottom: 12px;
                     if root.o-note != "": Rectangle { height: o-n.preferred-height + 20px; border-radius: 10px; background: #ff7a6b24;
                         o-n := Text { x: 14px; y: 10px; width: parent.width - 28px; text: root.o-note; font-size: 13px; color: T.ink; wrap: word-wrap; } }
+                    if root.o-accounts.length > 0 || root.share-results: OptionHead { title: @tr("Sync between your computers"); about: @tr("Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."); }
+                    if root.o-accounts.length > 0 || root.share-results: OptionLine { name: @tr("Sync with your other computers"); detail: @tr("Turn it on in Photos on each of them. It uses the OneDrive folder {}", "Apps/DriveDeck Photos"); on: root.share-results; used => { root.toggle-share-results(); } }
                     OptionHead { title: @tr("Accounts"); about: @tr("Turn off an account to keep its photos out of here. Its files and its sync stay as they are."); }
                     if root.o-accounts.length == 0: Text { text: @tr("No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."); font-size: 14px; color: T.dim; }
                     for a[i] in root.o-accounts: OptionLine { name: a.name; detail: a.detail; on: a.on; used => { root.option-account(i, !a.on); } }
-                    if root.o-accounts.length > 0 || root.share-results: OptionLine { name: @tr("Share with your other computers"); detail: @tr("Names, albums, favourites and what's found in your photos, through your OneDrive"); on: root.share-results; used => { root.toggle-share-results(); } }
                     OptionHead { title: @tr("Other folders on this PC"); about: @tr("Photos that aren't in an account, or one folder of an account that's turned off."); }
                     for f[i] in root.o-folders: OptionLine { name: f.name; detail: f.detail; action: @tr("Remove"); used => { root.option-remove-folder(i); } }
                     HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: @tr("Add a folder…"); clicked => { root.option-add-folder(); } } }
                     OptionHead { title: @tr("Left out"); about: @tr("Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."); }
-                    for l[i] in root.o-left-out: OptionLine { name: l.name; detail: l.detail; action: @tr("Show again"); used => { root.option-show-again(i); } }
+                    // (a long list is one line till it's opened)
+                    if root.o-left-out.length > 2: OptionLine { name: @tr("{} folders left out", root.o-left-out.length); action: root.left-open ? @tr("Hide the list") : @tr("Show the list"); used => { root.left-open = !root.left-open; } }
+                    for l[i] in root.left-open || root.o-left-out.length <= 2 ? root.o-left-out : []: OptionLine { name: l.name; detail: l.detail; action: @tr("Show again"); used => { root.option-show-again(i); } }
                     HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: @tr("Leave out a folder…"); clicked => { root.option-leave-out(); } } }
                     OptionHead { title: @tr("Privacy"); about: @tr("Photos has no servers of its own and sends nothing about you anywhere."); }
                     OptionLine { name: @tr("Stay offline"); detail: @tr("Photos never connects to anything, whatever else is turned on"); on: root.offline; used => { root.toggle-offline(); } }

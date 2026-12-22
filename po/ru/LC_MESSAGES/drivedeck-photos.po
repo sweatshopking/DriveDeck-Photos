@@ -353,6 +353,18 @@ msgstr "Закрыть"
 msgid "Done"
 msgstr "Готово"
 
+msgid "Sync between your computers"
+msgstr "Синхронизация между вашими компьютерами"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "Имена, альбомы, избранное, личные фото и найденное в ваших фото передаются через ваш собственный OneDrive, чтобы другой компьютер не начинал с нуля."
+
+msgid "Sync with your other computers"
+msgstr "Синхронизировать с другими вашими компьютерами"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "Включите это в «Фото» на каждом из них. Используется папка OneDrive {}"
+
 msgid "Accounts"
 msgstr "Учётные записи"
 
@@ -376,6 +388,15 @@ msgstr "Исключено"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
 msgstr "Папки, которые «Фото» не показывает. Можно также щёлкнуть папку правой кнопкой в разделе «Папки» и выбрать «Исключить из „Фото“»."
+
+msgid "{} folders left out"
+msgstr "Исключено папок: {}"
+
+msgid "Hide the list"
+msgstr "Скрыть список"
+
+msgid "Show the list"
+msgstr "Показать список"
 
 msgid "Show again"
 msgstr "Показывать снова"
@@ -487,12 +508,6 @@ msgstr "Воспоминания"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "Сегодняшняя дата в прошлые годы, поездки и другое, над лентой. Составляется на этом ПК"
-
-msgid "Share with your other computers"
-msgstr "Общее с другими вашими компьютерами"
-
-msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
-msgstr "Имена, альбомы, избранное и найденное в ваших фото — через ваш OneDrive"
 
 msgid "Stacks"
 msgstr "Стопки"

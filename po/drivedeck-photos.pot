@@ -343,6 +343,18 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
+msgid "Sync between your computers"
+msgstr ""
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr ""
+
+msgid "Sync with your other computers"
+msgstr ""
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr ""
+
 msgid "Accounts"
 msgstr ""
 
@@ -365,6 +377,15 @@ msgid "Left out"
 msgstr ""
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
+msgstr ""
+
+msgid "{} folders left out"
+msgstr ""
+
+msgid "Hide the list"
+msgstr ""
+
+msgid "Show the list"
 msgstr ""
 
 msgid "Show again"
@@ -476,12 +497,6 @@ msgid "Memories"
 msgstr ""
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
-msgstr ""
-
-msgid "Share with your other computers"
-msgstr ""
-
-msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
 msgstr ""
 
 msgid "Stacks"

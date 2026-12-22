@@ -351,6 +351,18 @@ msgstr "닫기"
 msgid "Done"
 msgstr "완료"
 
+msgid "Sync between your computers"
+msgstr "내 컴퓨터 간 동기화"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "이름, 앨범, 즐겨찾기, 비공개 사진과 사진에서 찾은 내용이 내 OneDrive를 통해 전달되므로 다른 컴퓨터에서 처음부터 다시 시작하지 않아도 됩니다."
+
+msgid "Sync with your other computers"
+msgstr "다른 컴퓨터와 동기화"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "각 컴퓨터의 사진 앱에서 켜세요. OneDrive 폴더 {}을(를) 사용합니다"
+
 msgid "Accounts"
 msgstr "계정"
 
@@ -374,6 +386,15 @@ msgstr "제외됨"
 
 msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
 msgstr "사진 앱에 표시하지 않는 폴더입니다. ‘폴더’에서 폴더를 마우스 오른쪽 버튼으로 클릭하고 “사진에서 제외”를 선택해도 됩니다."
+
+msgid "{} folders left out"
+msgstr "제외된 폴더 {}개"
+
+msgid "Hide the list"
+msgstr "목록 숨기기"
+
+msgid "Show the list"
+msgstr "목록 보기"
 
 msgid "Show again"
 msgstr "다시 표시"
@@ -485,12 +506,6 @@ msgstr "추억"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
 msgstr "지난 해 오늘의 사진, 여행 등을 타임라인 위에 표시합니다. 이 PC에서 만들어집니다"
-
-msgid "Share with your other computers"
-msgstr "다른 컴퓨터와 공유"
-
-msgid "Names, albums, favourites and what's found in your photos, through your OneDrive"
-msgstr "이름, 앨범, 즐겨찾기와 사진에서 찾은 내용을 내 OneDrive를 통해 공유합니다"
 
 msgid "Stacks"
 msgstr "묶음"
