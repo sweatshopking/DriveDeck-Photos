@@ -2,160 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // DriveDeck Photos' window, as the approved mockups (docs/mockups) draw it.
-// Glass = a blurred copy of what's behind (made in Rust) shown through a clipped, rounded panel.
 import { Palette } from "std-widgets.slint";
-import "../fonts/FamiljenGrotesk.ttf";
-import "../fonts/IBMPlexMono-Regular.ttf";
-import "../fonts/IBMPlexMono-Medium.ttf";
-
-export struct Tile { id: int, x: length, y: length, w: length, h: length, img: image, loaded: bool, sel: bool, sync: int, hdr: bool, video: bool }
-export struct Label { x: length, y: length, text: string }
-export struct Bar { y: length, w: length, year: string, here: bool }
-export struct Folder { name: string, count: string, a: image, b: image, c: image, n: int, here: bool }
-
-export global T {
-    out property <color> ink: #f2efe9;
-    out property <color> dim: #f2efe98c;
-    out property <color> faint: #f2efe978;
-    out property <color> bg: #0b0c0e;
-    out property <color> tile: #17191d;
-    out property <color> accent: #7ee0c3;
-    out property <color> danger: #ff7a6b;
-    out property <string> display: "Familjen Grotesk";
-    out property <string> mono: "IBM Plex Mono";
-}
-
-// the panes of glass, drawn by Photos (src/glass.rs) from what's under each; `version` changes with the scene
-export global Lens {
-    pure callback pane(length, length, length, length, length, bool, bool, int) -> image;
-    in property <int> version;
-    in property <bool> on;
-}
-
-component Glass inherits Rectangle {
-    // in the viewer: over its scene, not the library's
-    in property <bool> viewer: false;
-    in property <image> backdrop;
-    in property <length> win-w;
-    in property <length> win-h;
-    // where the scene starts, from the window's top (the library's moves with the photos)
-    in property <length> shift: 0px;
-    in property <float> shade: 0.42;
-    // the bent, shining edge: for panels. On small controls it would be all there is to see
-    in property <bool> edge: true;
-    border-radius: 14px;
-    clip: true;
-    if !Lens.on: Image { x: -root.absolute-position.x; y: root.shift - root.absolute-position.y; width: root.win-w; height: root.win-h; source: root.backdrop; image-fit: fill; }
-    if Lens.on: Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
-    if Lens.on: Image { width: 100%; height: 100%; image-fit: fill; opacity: 0.72;
-        source: Lens.pane(root.absolute-position.x, root.absolute-position.y - root.shift, root.width, root.height, root.border-radius, root.viewer, root.edge, Lens.version); }
-    if !Lens.on: Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
-    if root.edge: Rectangle { y: 0; height: parent.height * 0.5; background: @linear-gradient(180deg, #ffffff14 0%, #ffffff00 100%); }
-    if !Lens.on || !root.edge: Rectangle { border-radius: root.border-radius; border-width: 1px; border-color: #ffffff21; }
-    @children
-}
-
-// a control in the heading: nothing is ever under it
-component Flat inherits Rectangle { border-radius: 12px; border-width: 1px; border-color: #ffffff1a; background: #ffffff0f; }
-
-// what lies over the photos: frosted glass with a plain edge, big and small alike
-component Frost inherits Glass { edge: false; shade: 0.6; border-radius: 12px; }
-
-component Mono inherits Text { font-family: T.mono; color: T.dim; font-size: 11px; letter-spacing: 0.6px; }
-
-component TextTab inherits Rectangle {
-    in property <string> label;
-    in property <bool> current;
-    callback clicked;
-    width: t.preferred-width + 4px; height: 30px;
-    t := Text { text: root.label; font-family: T.display; font-size: 15px; font-weight: root.current ? 600 : 400; color: root.current || ta.has-hover ? T.ink : T.dim; y: 4px; }
-    if root.current: Rectangle { y: parent.height - 3px; x: 0; width: 18px; height: 2px; background: T.accent; }
-    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
-}
-
-component Act inherits Rectangle {
-    in property <string> glyph;
-    in property <string> label;
-    in property <color> tone: T.ink;
-    in property <bool> enabled: true;
-    callback clicked;
-    width: 74px; height: 54px;
-    border-radius: 10px;
-    background: ta.pressed ? #ffffff1f : ta.has-hover && root.enabled ? #ffffff12 : transparent;
-    opacity: root.enabled ? 1 : 0.4;
-    Text { y: 6px; width: parent.width; horizontal-alignment: center; text: root.glyph; font-size: 19px; color: root.tone; }
-    Text { y: 32px; width: parent.width; horizontal-alignment: center; text: root.label; font-family: T.display; font-size: 12px; color: root.tone; }
-    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
-}
-
-// a town's name on the little map, from its corner
-export struct OptionRow { name: string, detail: string, on: bool }
-export struct Town { x: float, y: float, name: string }
-
-component PushButton inherits Rectangle {
-    in property <string> text; in property <bool> main; in property <bool> danger; in property <bool> enabled: true;
-    callback clicked;
-    width: max(96px, pb-t.preferred-width + 36px); height: 40px; border-radius: 12px; opacity: root.enabled ? 1 : 0.4;
-    background: root.danger ? (pb.has-hover ? #ff8b7d : T.danger) : root.main ? (pb.has-hover ? #97ecd4 : T.accent) : pb.has-hover ? #ffffff24 : #ffffff14;
-    accessible-role: button; accessible-label: root.text; accessible-enabled: root.enabled; accessible-action-default => { if root.enabled { root.clicked(); } }
-    pb-t := Text { width: 100%; height: 100%; text: root.text; font-size: 14px; font-weight: 600; color: root.main || root.danger ? #0b0c0e : T.ink; horizontal-alignment: center; vertical-alignment: center; }
-    pb := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
-}
-
-component Switch inherits Rectangle {
-    in property <bool> on; in property <string> label; callback toggled;
-    width: 46px; height: 26px; border-radius: 13px;
-    background: root.on ? T.accent : sw.has-hover ? #ffffff38 : #ffffff24;
-    animate background { duration: 120ms; }
-    accessible-role: switch; accessible-label: root.label; accessible-checkable: true; accessible-checked: root.on; accessible-action-default => { root.toggled(); }
-    Rectangle { x: root.on ? 23px : 3px; y: 3px; width: 20px; height: 20px; border-radius: 10px; background: root.on ? #0b0c0e : T.ink; animate x { duration: 120ms; easing: ease-out; } }
-    sw := TouchArea { mouse-cursor: pointer; clicked => { root.toggled(); } }
-}
-
-// one line in Options: what it is, about it, and what can be done
-component OptionLine inherits Rectangle {
-    in property <string> name; in property <string> detail; in property <string> action;    // "" = a switch
-    in property <bool> on; callback used;
-    height: 58px;
-    Rectangle { y: parent.height - 1px; height: 1px; background: #ffffff12; }
-    VerticalLayout { x: 0; width: parent.width - 140px; alignment: center; spacing: 3px;
-        Text { text: root.name; font-size: 15px; color: root.on || root.action != "" ? T.ink : T.dim; overflow: elide; }
-        if root.detail != "": Text { text: root.detail; font-size: 12px; color: T.dim; overflow: elide; } }
-    if root.action == "": Switch { x: parent.width - self.width; y: (parent.height - self.height) / 2; on: root.on; label: root.name; toggled => { root.used(); } }
-    if root.action != "": PushButton { x: parent.width - self.width; y: (parent.height - self.height) / 2; height: 34px; text: root.action; clicked => { root.used(); } }
-}
-
-component OptionHead inherits VerticalLayout {
-    in property <string> title; in property <string> about;
-    padding-top: 20px; padding-bottom: 6px; spacing: 4px;
-    Text { text: root.title; font-size: 16px; font-weight: 600; color: T.accent; }
-    if root.about != "": Text { text: root.about; font-size: 13px; color: T.dim; wrap: word-wrap; }
-}
-
-// one of a few words in a row, the current one lit
-component Pick inherits Rectangle {
-    in property <string> text; in property <bool> on; callback clicked;
-    width: pk-t.preferred-width + 24px; height: 100%; border-radius: 8px; background: root.on ? #7ee0c32e : pk.has-hover ? #ffffff1a : transparent;
-    accessible-role: button; accessible-label: root.text; accessible-checkable: true; accessible-checked: root.on; accessible-action-default => { root.clicked(); }
-    pk-t := Text { width: 100%; height: 100%; text: root.text; font-size: 13px; font-weight: root.on ? 600 : 400; color: root.on ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; }
-    pk := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
-}
-
-// − how much +, for the timeline and for a photo
-component ZoomBar inherits Frost {
-    in property <string> amount;
-    callback less(); callback more(); callback reset();
-    width: 142px; height: 38px;
-    l := TouchArea { x: 0; width: 38px; mouse-cursor: pointer; clicked => { root.less(); }
-        accessible-role: button; accessible-label: "Zoom out"; accessible-action-default => { root.less(); }
-        Text { width: 100%; height: 100%; text: "−"; font-size: 19px; color: l.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
-    m := TouchArea { x: 38px; width: 66px; mouse-cursor: pointer; clicked => { root.reset(); }
-        accessible-role: button; accessible-label: "Zoom " + root.amount + ", back to the usual size"; accessible-action-default => { root.reset(); }
-        Mono { width: 100%; height: 100%; text: root.amount; color: m.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
-    p := TouchArea { x: 104px; width: 38px; mouse-cursor: pointer; clicked => { root.more(); }
-        accessible-role: button; accessible-label: "Zoom in"; accessible-action-default => { root.more(); }
-        Text { width: 100%; height: 100%; text: "+"; font-size: 19px; color: p.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
-}
+import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon } from "parts.slint";
+import { GlassMenu, MenuRow } from "menu.slint";
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow }
 
 export component PhotosWindow inherits Window {
     // Options: what Photos shows, and how
@@ -280,7 +130,7 @@ export component PhotosWindow inherits Window {
     property <bool> stacks: root.view == 2 || root.scale != 0;
     public function stacks-to(i: int) { stack-flick.content-y = -min(floor(i / stack-flick.cols) * 280px, max(0px, stack-flick.content-height - stack-flick.height)); }
     // the filter: 0 everything, 1 photos, 2 videos; and one account (-1 all)
-    in property <int> only-kind; in property <int> only-source: -1; in property <[string]> sources; in property <string> only-name;
+    in property <int> only-kind; in property <string> only-name;
     callback filter-kind(int); callback filter-source(int); callback filter-off();
     callback folder-clicked(int);
     callback crumb-clicked(int);
@@ -329,7 +179,8 @@ export component PhotosWindow inherits Window {
     in property <bool> v-exact-busy;
     in property <bool> exact-on;
     callback toggle-exact();
-    in property <string> v-file;
+    in property <string> v-file;           // its folder
+    in property <string> v-file-name;
     in property <[image]> strip;
     in property <int> strip-current;
     callback back();
@@ -390,7 +241,7 @@ export component PhotosWindow inherits Window {
                     }
                     if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
                         root.menu-id = t.id; root.menu-picked = t.sel;
-                        photo-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                        root.show-menu(1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
                     }
                 }
             }
@@ -456,7 +307,7 @@ export component PhotosWindow inherits Window {
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && root.view == 2 {
                         root.menu-folder = i; root.menu-folder-here = f.here;
-                        folder-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                        root.show-menu(3, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
                     }
                 } }
         }
@@ -566,7 +417,7 @@ export component PhotosWindow inherits Window {
             Pick { text: "All"; on: root.scale == 0; clicked => { root.scale-clicked(0); } }
             Rectangle { width: 13px; Rectangle { width: 1px; background: #ffffff26; } }
             fb := Pick { text: root.only-name == "" ? "Filter  ▾" : root.only-name + "  ▾"; on: root.only-name != "";
-                clicked => { filter-menu.show({ x: fb.absolute-position.x, y: scale-bar.up ? scale-bar.absolute-position.y + scale-bar.height + 6px : fb.absolute-position.y - (root.sources.length > 1 ? 190px + root.sources.length * 32px : 110px) }); } }
+                clicked => { root.show-menu(2, fb.absolute-position.x, scale-bar.up ? scale-bar.absolute-position.y + scale-bar.height + 6px : fb.absolute-position.y); } }
             if root.only-name != "": Pick { text: "✕"; clicked => { root.filter-off(); } } } }
 
     if !root.stacks && root.empty-title == "": ZoomBar { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 116px - self.width; y: root.height - 56px;
@@ -601,7 +452,7 @@ export component PhotosWindow inherits Window {
         // (nothing under the viewer takes clicks, or the wheel)
         TouchArea { scroll-event(e) => { return accept; } pointer-event(e) => {
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
-                viewer-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                root.show-menu(4, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
             }
         } }
         // the photo: as big as fits beside the details
@@ -623,7 +474,7 @@ export component PhotosWindow inherits Window {
                     pointer-event(e) => {
                         if e.kind == PointerEventKind.down { self.px = root.pan-x; self.py = root.pan-y; }
                         if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
-                            viewer-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                            root.show-menu(4, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
                         }
                     }
                     scroll-event(e) => {
@@ -696,7 +547,14 @@ export component PhotosWindow inherits Window {
                         Text { x: 8px; width: parent.width - 16px; height: 100%; text: "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."; font-size: 10px; color: T.ink; wrap: word-wrap; vertical-alignment: center; } }
                     if !hide-ta.has-hover && root.v-has-map: Mono { x: parent.width - self.width - 6px; y: parent.height - 14px; text: "© OpenStreetMap"; font-size: 8px; color: T.dim; } }
                 Text { text: "File"; font-size: 13px; color: T.dim; }
-                Mono { text: root.v-file; color: T.ink; font-size: 10px; wrap: word-wrap; }
+                VerticalLayout { spacing: 5px;
+                    Text { text: root.v-file-name; font-size: 14px; font-weight: 600; color: T.ink; wrap: char-wrap; }
+                    Mono { text: root.v-file; font-size: 10px; wrap: word-wrap; }
+                    HorizontalLayout { alignment: start; spacing: 6px;
+                        accessible-role: button; accessible-label: "Open in the file manager"; accessible-action-default => { root.item-in-files(root.viewed-id); }
+                        VerticalLayout { alignment: center; Icon { source: @image-url("icons/external.svg"); width: 15px; height: 15px; tone: files-ta.has-hover ? T.ink : T.accent; } }
+                        Text { text: "Open in the file manager"; font-size: 13px; font-weight: 600; color: files-ta.has-hover ? T.ink : T.accent;
+                            files-ta := TouchArea { x: -21px; width: parent.width + 21px; mouse-cursor: pointer; clicked => { root.item-in-files(root.viewed-id); } } } } }
             } } }
         // bottom: the neighbours, the current one lifted
         Frost { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 862px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
@@ -809,55 +667,80 @@ export component PhotosWindow inherits Window {
         }
     }
 
-    photo-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
-        Menu {
-            MenuItem { title: "Open"; activated => { root.open-item(root.menu-id); } }
-            MenuItem { title: root.menu-picked ? "Unselect" : "Select"; activated => { root.check-clicked(root.menu-id, false); } }
-            MenuSeparator { }
-            if !root.menu-picked || root.selected < 2: MenuItem { title: "Copy"; activated => { root.copy-photo(root.menu-id); } }
-            MenuItem { title: root.menu-picked && root.selected > 1 ? "Copy files" : "Copy file"; activated => { root.copy-file(root.menu-id); } }
-            MenuSeparator { }
-            MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.menu-id); } }
-            MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.menu-id); } }
-            MenuSeparator { }
-            if !root.menu-picked || root.selected < 2: MenuItem { title: "Rename…"; activated => { root.ask-rename(root.menu-id); } }
-            MenuItem { title: "Move to…"; activated => { root.ask-move(root.menu-id); } }
-            MenuItem { title: "Delete…"; activated => { root.ask-delete(root.menu-id); } }
-        }
+    // ---------------- the right-click menus ----------------
+    property <int> menu: 0;     // 0 none, 1 a photo, 2 the filter, 3 a folder, 4 the opened photo
+    property <length> menu-x; property <length> menu-y;
+    function show-menu(which: int, x: length, y: length) { root.menu = 0; root.menu-x = x; root.menu-y = y; root.menu = which; }
+    function end-menu() { root.menu = 0; keys.focus(); }
+    property <bool> menu-many: root.menu-picked && root.selected > 1;
+    if root.menu == 1: GlassMenu {
+        at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
+        rows: [
+            { id: 1, icon: @image-url("icons/open.svg"), text: "Open" },
+            { id: 2, icon: @image-url("icons/select.svg"), text: root.menu-picked ? "Unselect" : "Select", ticked: root.menu-picked },
+            { line: true },
+            { id: 3, icon: @image-url("icons/copy.svg"), text: "Copy", keys: "Ctrl C", away: root.menu-many },
+            { id: 4, icon: @image-url("icons/file.svg"), text: root.menu-many ? "Copy files" : "Copy file" },
+            { line: true },
+            { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
+            { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
+            { line: true },
+            { id: 7, icon: @image-url("icons/rename.svg"), text: "Rename…", keys: "F2", away: root.menu-many },
+            { id: 8, icon: @image-url("icons/folder-go.svg"), text: "Move to…" },
+            { id: 9, icon: @image-url("icons/delete.svg"), text: "Delete…", keys: "Del", red: true },
+        ];
+        closed => { root.end-menu(); }
+        picked(i) => { root.end-menu();
+            if i == 1 { root.open-item(root.menu-id); } else if i == 2 { root.check-clicked(root.menu-id, false); }
+            else { root.photo-does(i, root.menu-id); } }
     }
-    filter-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
-        Menu {
-            MenuItem { title: "Photos and videos"; checkable: true; checked: root.only-kind == 0; activated => { root.filter-kind(0); } }
-            MenuItem { title: "Photos only"; checkable: true; checked: root.only-kind == 1; activated => { root.filter-kind(1); } }
-            MenuItem { title: "Videos only"; checkable: true; checked: root.only-kind == 2; activated => { root.filter-kind(2); } }
-            if root.sources.length > 1: MenuSeparator { }
-            if root.sources.length > 1: MenuItem { title: "Every account and folder"; checkable: true; checked: root.only-source < 0; activated => { root.filter-source(-1); } }
-            for n[i] in root.sources.length > 1 ? root.sources : []: MenuItem { title: n; checkable: true; checked: root.only-source == i; activated => { root.filter-source(i); } }
-        }
+    if root.menu == 4: GlassMenu {
+        at-x: root.menu-x; at-y: root.menu-y; viewer: true; backdrop: root.view-backdrop;
+        rows: [
+            { id: 1, icon: @image-url("icons/back.svg"), text: "Back to the photos", keys: "Esc" },
+            { line: true },
+            { id: 3, icon: @image-url("icons/copy.svg"), text: "Copy", keys: "Ctrl C" },
+            { id: 4, icon: @image-url("icons/file.svg"), text: "Copy file" },
+            { line: true },
+            { id: 5, icon: @image-url("icons/timeline.svg"), text: "See the rest of its folder" },
+            { id: 6, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
+            { line: true },
+            { id: 7, icon: @image-url("icons/rename.svg"), text: "Rename…", keys: "F2" },
+            { id: 8, icon: @image-url("icons/folder-go.svg"), text: "Move to…" },
+            { id: 9, icon: @image-url("icons/delete.svg"), text: "Delete…", keys: "Del", red: true },
+        ];
+        closed => { root.end-menu(); }
+        picked(i) => { root.end-menu(); if i == 1 { root.back(); } else { root.photo-does(i, root.viewed-id); } }
     }
-    folder-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
-        Menu {
-            MenuItem { title: "Open"; activated => { root.folder-clicked(root.menu-folder); } }
-            if !root.menu-folder-here: MenuItem { title: "View as a timeline"; activated => { root.folder-as-timeline(root.menu-folder); } }
-            MenuItem { title: "Show in the file manager"; activated => { root.folder-in-files(root.menu-folder); } }
-            if !root.menu-folder-here: MenuSeparator { }
-            if !root.menu-folder-here: MenuItem { title: "Leave out of Photos"; activated => { root.folder-leave-out(root.menu-folder); } }
-        }
+    function photo-does(what: int, id: int) {
+        if what == 3 { root.copy-photo(id); }
+        else if what == 4 { root.copy-file(id); }
+        else if what == 5 { root.item-folder(id); }
+        else if what == 6 { root.item-in-files(id); }
+        else if what == 7 { root.ask-rename(id); }
+        else if what == 8 { root.ask-move(id); }
+        else if what == 9 { root.ask-delete(id); }
     }
-    viewer-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
-        Menu {
-            MenuItem { title: "Back to the photos"; activated => { root.back(); } }
-            MenuSeparator { }
-            MenuItem { title: "Copy"; activated => { root.copy-photo(root.viewed-id); } }
-            MenuItem { title: "Copy file"; activated => { root.copy-file(root.viewed-id); } }
-            MenuSeparator { }
-            MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.viewed-id); } }
-            MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.viewed-id); } }
-            MenuSeparator { }
-            MenuItem { title: "Rename…"; activated => { root.ask-rename(root.viewed-id); } }
-            MenuItem { title: "Move to…"; activated => { root.ask-move(root.viewed-id); } }
-            MenuItem { title: "Delete…"; activated => { root.ask-delete(root.viewed-id); } }
-        }
+    if root.menu == 3: GlassMenu {
+        at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
+        rows: [
+            { id: 1, icon: @image-url("icons/folder.svg"), text: "Open" },
+            { id: 2, icon: @image-url("icons/timeline.svg"), text: "View as a timeline", away: root.menu-folder-here },
+            { id: 3, icon: @image-url("icons/external.svg"), text: "Open in the file manager" },
+            { line: true, away: root.menu-folder-here },
+            { id: 4, icon: @image-url("icons/hide.svg"), text: "Leave out of Photos", away: root.menu-folder-here },
+        ];
+        closed => { root.end-menu(); }
+        picked(i) => { root.end-menu();
+            if i == 1 { root.folder-clicked(root.menu-folder); } else if i == 2 { root.folder-as-timeline(root.menu-folder); }
+            else if i == 3 { root.folder-in-files(root.menu-folder); } else { root.folder-leave-out(root.menu-folder); } }
+    }
+    in property <[MenuRow]> filter-rows;
+    if root.menu == 2: GlassMenu {
+        at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
+        rows: root.filter-rows;
+        closed => { root.end-menu(); }
+        picked(i) => { root.end-menu(); if i < 10 { root.filter-kind(i); } else { root.filter-source(i - 11); } }
     }
 
     forward-focus: keys;
@@ -877,7 +760,7 @@ export component PhotosWindow inherits Window {
             }
             if root.viewing {
                 if e.text == Key.Escape && root.zoom > 1 { root.zoom-to(1, 0px, 0px); return accept; }
-                if e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift) { viewer-menu.show({ x: 60px, y: 120px }); return accept; }
+                if e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift) { root.show-menu(4, 60px, 120px); return accept; }
                 if e.text == Key.Escape || e.text == Key.Backspace { root.back(); return accept; }
                 if e.text == Key.LeftArrow { root.step(-1); return accept; }
                 if e.text == Key.RightArrow || e.text == " " { root.step(1); return accept; }

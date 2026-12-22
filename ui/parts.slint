@@ -1,0 +1,161 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The pieces the window is made of.
+// Glass = a blurred copy of what's behind (made in Rust) shown through a clipped, rounded panel.
+import "../fonts/FamiljenGrotesk.ttf";
+import "../fonts/IBMPlexMono-Regular.ttf";
+import "../fonts/IBMPlexMono-Medium.ttf";
+
+export struct Tile { id: int, x: length, y: length, w: length, h: length, img: image, loaded: bool, sel: bool, sync: int, hdr: bool, video: bool }
+export struct Label { x: length, y: length, text: string }
+export struct Bar { y: length, w: length, year: string, here: bool }
+export struct Folder { name: string, count: string, a: image, b: image, c: image, n: int, here: bool }
+
+export global T {
+    out property <color> ink: #f2efe9;
+    out property <color> dim: #f2efe98c;
+    out property <color> faint: #f2efe978;
+    out property <color> bg: #0b0c0e;
+    out property <color> tile: #17191d;
+    out property <color> accent: #7ee0c3;
+    out property <color> danger: #ff7a6b;
+    out property <string> display: "Familjen Grotesk";
+    out property <string> mono: "IBM Plex Mono";
+}
+
+// the panes of glass, drawn by Photos (src/glass.rs) from what's under each; `version` changes with the scene
+export global Lens {
+    pure callback pane(length, length, length, length, length, bool, bool, int) -> image;
+    in property <int> version;
+    in property <bool> on;
+}
+
+export component Glass inherits Rectangle {
+    // in the viewer: over its scene, not the library's
+    in property <bool> viewer: false;
+    in property <image> backdrop;
+    in property <length> win-w;
+    in property <length> win-h;
+    // where the scene starts, from the window's top (the library's moves with the photos)
+    in property <length> shift: 0px;
+    in property <float> shade: 0.42;
+    // the bent, shining edge: for panels. On small controls it would be all there is to see
+    in property <bool> edge: true;
+    border-radius: 14px;
+    clip: true;
+    if !Lens.on: Image { x: -root.absolute-position.x; y: root.shift - root.absolute-position.y; width: root.win-w; height: root.win-h; source: root.backdrop; image-fit: fill; }
+    if Lens.on: Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
+    if Lens.on: Image { width: 100%; height: 100%; image-fit: fill; opacity: 0.72;
+        source: Lens.pane(root.absolute-position.x, root.absolute-position.y - root.shift, root.width, root.height, root.border-radius, root.viewer, root.edge, Lens.version); }
+    if !Lens.on: Rectangle { background: Colors.rgba(12, 13, 16, root.shade); }
+    if root.edge: Rectangle { y: 0; height: parent.height * 0.5; background: @linear-gradient(180deg, #ffffff14 0%, #ffffff00 100%); }
+    if !Lens.on || !root.edge: Rectangle { border-radius: root.border-radius; border-width: 1px; border-color: #ffffff21; }
+    @children
+}
+
+// a control in the heading: nothing is ever under it
+export component Flat inherits Rectangle { border-radius: 12px; border-width: 1px; border-color: #ffffff1a; background: #ffffff0f; }
+
+// what lies over the photos: frosted glass with a plain edge, big and small alike
+export component Frost inherits Glass { edge: false; shade: 0.6; border-radius: 12px; }
+
+export component Mono inherits Text { font-family: T.mono; color: T.dim; font-size: 11px; letter-spacing: 0.6px; }
+
+export component TextTab inherits Rectangle {
+    in property <string> label;
+    in property <bool> current;
+    callback clicked;
+    width: t.preferred-width + 4px; height: 30px;
+    t := Text { text: root.label; font-family: T.display; font-size: 15px; font-weight: root.current ? 600 : 400; color: root.current || ta.has-hover ? T.ink : T.dim; y: 4px; }
+    if root.current: Rectangle { y: parent.height - 3px; x: 0; width: 18px; height: 2px; background: T.accent; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+export component Act inherits Rectangle {
+    in property <string> glyph;
+    in property <string> label;
+    in property <color> tone: T.ink;
+    in property <bool> enabled: true;
+    callback clicked;
+    width: 74px; height: 54px;
+    border-radius: 10px;
+    background: ta.pressed ? #ffffff1f : ta.has-hover && root.enabled ? #ffffff12 : transparent;
+    opacity: root.enabled ? 1 : 0.4;
+    Text { y: 6px; width: parent.width; horizontal-alignment: center; text: root.glyph; font-size: 19px; color: root.tone; }
+    Text { y: 32px; width: parent.width; horizontal-alignment: center; text: root.label; font-family: T.display; font-size: 12px; color: root.tone; }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// a town's name on the little map, from its corner
+export struct OptionRow { name: string, detail: string, on: bool }
+export struct Town { x: float, y: float, name: string }
+
+export component PushButton inherits Rectangle {
+    in property <string> text; in property <bool> main; in property <bool> danger; in property <bool> enabled: true;
+    callback clicked;
+    width: max(96px, pb-t.preferred-width + 36px); height: 40px; border-radius: 12px; opacity: root.enabled ? 1 : 0.4;
+    background: root.danger ? (pb.has-hover ? #ff8b7d : T.danger) : root.main ? (pb.has-hover ? #97ecd4 : T.accent) : pb.has-hover ? #ffffff24 : #ffffff14;
+    accessible-role: button; accessible-label: root.text; accessible-enabled: root.enabled; accessible-action-default => { if root.enabled { root.clicked(); } }
+    pb-t := Text { width: 100%; height: 100%; text: root.text; font-size: 14px; font-weight: 600; color: root.main || root.danger ? #0b0c0e : T.ink; horizontal-alignment: center; vertical-alignment: center; }
+    pb := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+export component Switch inherits Rectangle {
+    in property <bool> on; in property <string> label; callback toggled;
+    width: 46px; height: 26px; border-radius: 13px;
+    background: root.on ? T.accent : sw.has-hover ? #ffffff38 : #ffffff24;
+    animate background { duration: 120ms; }
+    accessible-role: switch; accessible-label: root.label; accessible-checkable: true; accessible-checked: root.on; accessible-action-default => { root.toggled(); }
+    Rectangle { x: root.on ? 23px : 3px; y: 3px; width: 20px; height: 20px; border-radius: 10px; background: root.on ? #0b0c0e : T.ink; animate x { duration: 120ms; easing: ease-out; } }
+    sw := TouchArea { mouse-cursor: pointer; clicked => { root.toggled(); } }
+}
+
+// one line in Options: what it is, about it, and what can be done
+export component OptionLine inherits Rectangle {
+    in property <string> name; in property <string> detail; in property <string> action;    // "" = a switch
+    in property <bool> on; callback used;
+    height: 58px;
+    Rectangle { y: parent.height - 1px; height: 1px; background: #ffffff12; }
+    VerticalLayout { x: 0; width: parent.width - 140px; alignment: center; spacing: 3px;
+        Text { text: root.name; font-size: 15px; color: root.on || root.action != "" ? T.ink : T.dim; overflow: elide; }
+        if root.detail != "": Text { text: root.detail; font-size: 12px; color: T.dim; overflow: elide; } }
+    if root.action == "": Switch { x: parent.width - self.width; y: (parent.height - self.height) / 2; on: root.on; label: root.name; toggled => { root.used(); } }
+    if root.action != "": PushButton { x: parent.width - self.width; y: (parent.height - self.height) / 2; height: 34px; text: root.action; clicked => { root.used(); } }
+}
+
+export component OptionHead inherits VerticalLayout {
+    in property <string> title; in property <string> about;
+    padding-top: 20px; padding-bottom: 6px; spacing: 4px;
+    Text { text: root.title; font-size: 16px; font-weight: 600; color: T.accent; }
+    if root.about != "": Text { text: root.about; font-size: 13px; color: T.dim; wrap: word-wrap; }
+}
+
+// one of a few words in a row, the current one lit
+export component Pick inherits Rectangle {
+    in property <string> text; in property <bool> on; callback clicked;
+    width: pk-t.preferred-width + 24px; height: 100%; border-radius: 8px; background: root.on ? #7ee0c32e : pk.has-hover ? #ffffff1a : transparent;
+    accessible-role: button; accessible-label: root.text; accessible-checkable: true; accessible-checked: root.on; accessible-action-default => { root.clicked(); }
+    pk-t := Text { width: 100%; height: 100%; text: root.text; font-size: 13px; font-weight: root.on ? 600 : 400; color: root.on ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; }
+    pk := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// − how much +, for the timeline and for a photo
+export component ZoomBar inherits Frost {
+    in property <string> amount;
+    callback less(); callback more(); callback reset();
+    width: 142px; height: 38px;
+    l := TouchArea { x: 0; width: 38px; mouse-cursor: pointer; clicked => { root.less(); }
+        accessible-role: button; accessible-label: "Zoom out"; accessible-action-default => { root.less(); }
+        Text { width: 100%; height: 100%; text: "−"; font-size: 19px; color: l.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+    m := TouchArea { x: 38px; width: 66px; mouse-cursor: pointer; clicked => { root.reset(); }
+        accessible-role: button; accessible-label: "Zoom " + root.amount + ", back to the usual size"; accessible-action-default => { root.reset(); }
+        Mono { width: 100%; height: 100%; text: root.amount; color: m.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+    p := TouchArea { x: 104px; width: 38px; mouse-cursor: pointer; clicked => { root.more(); }
+        accessible-role: button; accessible-label: "Zoom in"; accessible-action-default => { root.more(); }
+        Text { width: 100%; height: 100%; text: "+"; font-size: 19px; color: p.has-hover ? T.accent : T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+}
+
+
+// a line icon (ui/icons), in any colour
+export component Icon inherits Image { in property <color> tone: T.ink; width: 20px; height: 20px; colorize: root.tone; image-fit: contain; }

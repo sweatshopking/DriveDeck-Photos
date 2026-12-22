@@ -1286,6 +1286,13 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .parent()
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_default();
+    ui.set_v_file_name(
+        std::path::Path::new(&it.path)
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
+            .into(),
+    );
     ui.set_v_file(
         {
             // (with several accounts: which one)
@@ -1925,7 +1932,7 @@ fn scan_in_background(mut sources: Vec<Source>) {
 
 /// Shows these accounts and folders from now on, and brings the library up to date with them.
 fn use_sources(sources: Vec<Source>) {
-    with(|s, ui| {
+    with(|s, _| {
         let of = |s: &Source| s.id.clone();
         s.names = sources.iter().map(|a| (of(a), a.name.clone())).collect();
         s.roots = sources.iter().map(|a| (of(a), a.root.clone())).collect();
@@ -1940,11 +1947,6 @@ fn use_sources(sources: Vec<Source>) {
             .map(of)
             .collect();
         s.scanning = !sources.is_empty();
-        let names: Vec<slint::SharedString> = sources_by_name(s)
-            .into_iter()
-            .map(|(_, n)| n.into())
-            .collect();
-        ui.set_sources(ModelRc::new(VecModel::from(names)));
     });
     load();
     // (also when nothing is left: a running scan then stops looking at what was turned off)
@@ -2509,7 +2511,31 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             .into(),
     );
     ui.set_only_kind(s.kind);
-    ui.set_only_source(only.map_or(-1, |i| i as i32));
+    // (its numbers: 0 to 2 the kinds, 10 every source, 11 and up each of them)
+    let row = |id: i32, text: &str, ticked: bool| MenuRow {
+        id,
+        text: text.into(),
+        ticked,
+        ..MenuRow::default()
+    };
+    let mut rows = vec![
+        row(0, "Photos and videos", s.kind == 0),
+        row(1, "Photos only", s.kind == 1),
+        row(2, "Videos only", s.kind == 2),
+    ];
+    if from.len() > 1 {
+        rows.push(MenuRow {
+            line: true,
+            ..MenuRow::default()
+        });
+        rows.push(row(10, "Every account and folder", only.is_none()));
+        for (i, (_, name)) in from.iter().enumerate() {
+            rows.push(row(11 + i as i32, name, only == Some(i)));
+        }
+    }
+    if slint::Model::iter(&ui.get_filter_rows()).ne(rows.iter().cloned()) {
+        ui.set_filter_rows(ModelRc::new(VecModel::from(rows)));
+    }
     ui.set_filter_name(
         s.filter
             .as_ref()

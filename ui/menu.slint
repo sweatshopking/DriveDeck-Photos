@@ -1,0 +1,70 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The right-click menus: the app's own frosted panel, with keys and arrows like any menu.
+import { T, Mono, Icon, Frost } from "parts.slint";
+
+export struct MenuRow {
+    // what's told when it's picked
+    id: int, icon: image, text: string, keys: string,
+    line: bool,       // only a line between the others
+    away: bool,       // not for this one
+    red: bool, ticked: bool }
+
+export component GlassMenu inherits Rectangle {
+    in property <[MenuRow]> rows;
+    in property <length> at-x; in property <length> at-y;
+    in property <bool> viewer; in property <image> backdrop; in property <length> shift;
+    callback picked(int); callback closed();
+    property <int> current: -1;
+    property <bool> shown: false;
+    // (never more than three to pass by in a row)
+    pure function at(n: int) -> int { return mod(n + 4 * root.rows.length, root.rows.length); }
+    pure function stops(n: int) -> bool { return !root.rows[root.at(n)].line && !root.rows[root.at(n)].away; }
+    function step(from: int, by: int) {
+        root.current = root.at(root.stops(from + by) ? from + by : root.stops(from + 2 * by) ? from + 2 * by : root.stops(from + 3 * by) ? from + 3 * by : from + 4 * by);
+    }
+    function pick(i: int) { if i >= 0 && !root.rows[i].line { root.picked(root.rows[i].id); } }
+    init => { root.shown = true; }
+
+    TouchArea {
+        pointer-event(e) => { if e.kind == PointerEventKind.down { root.closed(); } }
+        scroll-event(e) => { root.closed(); return accept; }
+    }
+    panel := Rectangle {
+        width: max(224px, list.preferred-width); height: list.preferred-height;
+        x: max(8px, min(root.width - self.width - 8px, root.at-x));
+        // (no room below: above the pointer, as far as the window goes)
+        y: max(8px, min(root.height - self.height - 8px, root.at-y)) + (root.shown ? 0px : -8px);
+        opacity: root.shown ? 1 : 0;
+        animate opacity { duration: 110ms; easing: ease-out; }
+        animate y { duration: 150ms; easing: ease-out; }
+        Rectangle { border-radius: 14px; background: #101215e0; drop-shadow-blur: 34px; drop-shadow-offset-y: 10px; drop-shadow-color: #000000b0; }
+        Frost { width: 100%; height: 100%; border-radius: 14px; shade: 0.72; viewer: root.viewer; backdrop: root.backdrop; win-w: root.width; win-h: root.viewer ? root.height : root.height * 3; shift: root.shift; }
+        TouchArea { }
+        list := VerticalLayout { padding: 6px;
+            for r[i] in root.rows: row := Rectangle {
+                height: r.away ? 0px : r.line ? 11px : 36px; visible: !r.away; clip: r.away;
+                border-radius: 9px;
+                property <color> tone: r.red ? T.danger : i == root.current ? T.accent : T.ink;
+                background: !r.line && i == root.current ? (r.red ? #ff7a6b26 : #7ee0c324) : transparent;
+                if r.line: Rectangle { x: 8px; y: 5px; width: parent.width - 16px; height: 1px; background: #ffffff1a; }
+                if !r.line && !r.away: HorizontalLayout { padding-left: 11px; padding-right: 13px; spacing: 11px;
+                    VerticalLayout { alignment: center; Icon { width: 18px; height: 18px; source: r.icon.width == 0 && r.ticked ? @image-url("icons/check.svg") : r.icon; tone: r.ticked ? T.accent : row.tone; } }
+                    Text { text: r.text; font-size: 14px; color: row.tone; vertical-alignment: center; horizontal-stretch: 1; }
+                    Mono { text: r.keys; vertical-alignment: center; font-size: 10px; color: T.faint; } }
+                if !r.line && !r.away: TouchArea { mouse-cursor: pointer;
+                    accessible-role: button; accessible-label: r.text; accessible-action-default => { root.pick(i); }
+                    changed has-hover => { if self.has-hover { root.current = i; } }
+                    clicked => { root.pick(i); } }
+            } }
+    }
+    FocusScope { width: 0px; height: 0px; init => { self.focus(); }
+        key-pressed(e) => {
+            if e.text == Key.DownArrow { root.step(root.current, 1); }
+            else if e.text == Key.UpArrow { root.step(max(root.current, 0), -1); }
+            else if e.text == Key.Return || e.text == " " { root.pick(root.current); }
+            else if e.text == Key.Escape || e.text == Key.LeftArrow { root.closed(); }
+            return accept;
+        } }
+}
