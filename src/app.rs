@@ -4,6 +4,7 @@
 //! The window: the timeline from the library, thumbnails made in the background, the glass's
 //! blurred backdrop, selection. Everything here runs on the window's thread except the workers.
 
+use crate::changes::{self, Change, Target};
 use crate::settings::Background;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -49,6 +50,9 @@ struct FolderEntry {
 }
 
 struct State {
+    /// What a question on screen is about, and the changes that can be taken back, latest last.
+    asked_for: Vec<i64>,
+    done: Vec<Change>,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     items: Vec<Item>,
@@ -174,6 +178,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
     STATE.with(|s| {
         *s.borrow_mut() = Some(State {
+            asked_for: Vec::new(),
+            done: Vec::new(),
             all: Vec::new(),
             items: Vec::new(),
             view: 0,
@@ -515,6 +521,45 @@ pub fn run() -> Result<(), slint::PlatformError> {
             crate::settings::save(&st);
             show_place(s, ui);
         });
+    });
+    ui.on_ask_delete(|id| {
+        with(|s, ui| ask(s, ui, id, 1));
+    });
+    ui.on_ask_rename(|id| {
+        with(|s, ui| ask(s, ui, id, 2));
+    });
+    ui.on_ask_move(|id| {
+        with(|s, ui| ask(s, ui, id, 3));
+    });
+    ui.on_folder_typed(|text| {
+        with(|s, ui| offer_folders(s, ui, &text));
+    });
+    ui.on_do_delete(|| {
+        with(|s, ui| {
+            let targets = targets(s);
+            change(s, ui, move |lib| {
+                changes::delete(lib, targets, &crate::storage::files::home_trash())
+            });
+        });
+    });
+    ui.on_do_rename(|name| {
+        with(|s, ui| {
+            if let Some(t) = targets(s).pop() {
+                change(s, ui, move |lib| changes::rename(lib, t, &name));
+            }
+        });
+    });
+    ui.on_do_move(|dir| {
+        with(|s, ui| {
+            let targets = targets(s);
+            change(s, ui, move |lib| changes::move_to(lib, targets, &dir));
+        });
+    });
+    ui.on_undo(|| {
+        with(undo);
+    });
+    ui.on_close_note(|| {
+        with(|_, ui| ui.set_note("".into()));
     });
     ui.on_back(|| {
         with(|s, ui| {
@@ -1425,17 +1470,296 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
     }
 }
 
+/// Counts the changes made here: a scan that was listing files meanwhile saw them as they were.
+static CHANGES: AtomicU64 = AtomicU64::new(0);
+
 fn scan_in_background(accounts: Vec<crate::storage::onedrive::OneDrive>) {
     std::thread::spawn(move || {
         if let Ok(lib) = Library::open(&library_file()) {
-            for a in &accounts {
-                if let Err(e) = crate::library::scan::scan(&lib, a) {
-                    eprintln!("{}: {e}", a.name());
+            loop {
+                let before = CHANGES.load(Ordering::Acquire);
+                for a in &accounts {
+                    if let Err(e) = crate::library::scan::scan(&lib, a) {
+                        eprintln!("{}: {e}", a.name());
+                    }
+                }
+                if CHANGES.load(Ordering::Acquire) == before {
+                    break;
                 }
             }
         }
         let _ = slint::invoke_from_event_loop(|| {
             with(|s, _| s.scanning = false);
+            load();
+        });
+    });
+}
+
+/// The most that's deleted at once: OneDrive's client takes a thousand for an accident, and stops
+/// syncing.
+const MOST: usize = 900;
+
+/// Asks before deleting (1), or for a new name (2) or folder (3). `id` -1: the picked photos; a
+/// picked photo stands for all of them.
+fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
+    let id = i64::from(id);
+    s.asked_for = if id < 0 || (s.selected.contains(&id) && !ui.get_viewing()) {
+        // (in the timeline's order)
+        s.items
+            .iter()
+            .map(|i| i.id)
+            .filter(|i| s.selected.contains(i))
+            .collect()
+    } else {
+        vec![id]
+    };
+    let about: Vec<&Item> = s
+        .asked_for
+        .iter()
+        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
+        .collect();
+    let Some(one) = about.first() else { return };
+    let videos = about.iter().filter(|i| i.video).count();
+    let what_kind = match (about.len(), videos) {
+        (1, 0) => "this photo".to_string(),
+        (1, _) => "this video".to_string(),
+        (n, 0) => format!("{n} photos"),
+        (n, v) if n == v => format!("{n} videos"),
+        (n, _) => format!("{n} photos and videos"),
+    };
+    ui.set_ask_error("".into());
+    ui.set_ask_text("".into());
+    ui.set_ask_name("".into());
+    let refuse = |ui: &PhotosWindow, why: &str| {
+        ui.set_note(why.into());
+        ui.set_note_undo(false);
+    };
+    match what {
+        1 => {
+            if about.len() > MOST {
+                return refuse(ui, "That's a lot at once. Pick fewer than 900 to delete.");
+            }
+            ui.set_ask_title(format!("Delete {what_kind}?").into());
+            ui.set_ask_text(where_deleted_go(&about).into());
+        }
+        2 => {
+            let name = one.path.rsplit('/').next().unwrap_or(&one.path);
+            ui.set_ask_title(format!("Rename {what_kind}").into());
+            ui.set_ask_name(name.rsplit_once('.').map_or(name, |(n, _)| n).into());
+        }
+        _ => {
+            if about.iter().any(|i| i.account != one.account) {
+                return refuse(
+                    ui,
+                    "Those are in different accounts. Move each account's photos by themselves.",
+                );
+            }
+            ui.set_ask_title(format!("Move {what_kind} to…").into());
+            offer_folders(s, ui, "");
+        }
+    }
+    ui.set_ask(what);
+}
+
+/// What deleting does, as the accounts' sync is set up.
+fn where_deleted_go(items: &[&Item]) -> String {
+    let accounts: HashSet<&str> = items.iter().map(|i| i.account.as_str()).collect();
+    let on = |a: &str, key: &str| {
+        drivedeck_core::core::ClientConfig::load(std::path::Path::new(a))
+            .get(key)
+            .is_some_and(|v| v == "true")
+    };
+    // (accounts that only download, or keep what's deleted here)
+    if accounts
+        .iter()
+        .any(|a| on(a, "download_only") || (on(a, "upload_only") && on(a, "no_remote_delete")))
+    {
+        "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this.".into()
+    } else {
+        "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this.".into()
+    }
+}
+
+/// The account's folders with what's typed in their name, and that as a new one if it isn't there.
+fn offer_folders(s: &State, ui: &PhotosWindow, typed: &str) {
+    let Some(acc) = s
+        .asked_for
+        .first()
+        .and_then(|id| s.all.iter().find(|i| i.id == *id))
+        .map(|i| i.account.as_str())
+    else {
+        return;
+    };
+    let folders = folders_of(
+        s.all
+            .iter()
+            .filter(|i| i.account == acc)
+            .map(|i| i.path.as_str()),
+    );
+    let typed = typed.trim().trim_matches('/');
+    let low = typed.to_lowercase();
+    let there = folders.iter().any(|f| f.to_lowercase() == low);
+    let found: Vec<slint::SharedString> = folders
+        .iter()
+        .filter(|f| f.to_lowercase().contains(&low))
+        .take(200)
+        .map(Into::into)
+        .collect();
+    let bad = typed
+        .split('/')
+        .find_map(crate::storage::files::bad_name)
+        .filter(|_| !typed.is_empty());
+    ui.set_ask_error(if there { "" } else { bad.unwrap_or("") }.into());
+    let new = if there || bad.is_some() { "" } else { typed };
+    ui.set_ask_new(new.into());
+    ui.set_ask_folders(ModelRc::new(VecModel::from(found)));
+}
+
+/// Every folder in some paths, the ones above them and the top one (""), in order.
+fn folders_of<'a>(paths: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut all = std::collections::BTreeSet::from([""]);
+    for p in paths {
+        let mut p = p;
+        while let Some((up, _)) = p.rsplit_once('/') {
+            if !all.insert(up) {
+                break;
+            }
+            p = up;
+        }
+    }
+    let mut all: Vec<String> = all.into_iter().map(str::to_string).collect();
+    all.sort_by_key(|f| f.to_lowercase());
+    all
+}
+
+fn targets(s: &State) -> Vec<Target> {
+    s.asked_for
+        .iter()
+        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
+        .filter_map(|i| {
+            Some(Target {
+                account: i.account.clone(),
+                root: s.roots.get(&i.account)?.clone(),
+                path: i.path.clone(),
+            })
+        })
+        .collect()
+}
+
+/// Makes a change off the window's thread, then shows what became of it.
+fn change(
+    s: &mut State,
+    ui: &PhotosWindow,
+    make: impl FnOnce(&Library) -> changes::Outcome + Send + 'static,
+) {
+    if ui.get_busy() {
+        return;
+    }
+    ui.set_busy(true);
+    let from_viewer = s.viewing;
+    std::thread::spawn(move || {
+        let done = Library::open(&library_file()).map(|lib| make(&lib));
+        CHANGES.fetch_add(1, Ordering::AcqRel);
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|_, ui| ui.set_busy(false));
+            let (change, problem) = match done {
+                Ok(d) => d,
+                Err(e) => (Change::Moved(Vec::new()), Some(e.to_string())),
+            };
+            let n = change.len();
+            if n == 0 {
+                // (nothing changed: the question stays, with the reason; there already: it goes)
+                with(|_, ui| match problem {
+                    Some(p) => ui.set_ask_error(p.into()),
+                    None => ui.invoke_end_ask(),
+                });
+                return;
+            }
+            let deleted = matches!(change, Change::Deleted(_));
+            let mut text = match (deleted, n) {
+                (true, 1) => "Deleted".to_string(),
+                (true, n) => format!("{n} deleted"),
+                (false, 1) => match &change {
+                    Change::Moved(v) => {
+                        let (now, was) = (&v[0].0.path, &v[0].1);
+                        if folder_of(now) == folder_of(was) {
+                            "Renamed".into()
+                        } else {
+                            "Moved".into()
+                        }
+                    }
+                    Change::Deleted(_) => String::new(),
+                },
+                (false, n) => format!("{n} moved"),
+            };
+            if let Some(p) = problem {
+                text.push_str(&format!(". Not all of them: {p}"));
+            }
+            with(|s, ui| {
+                s.done.push(change);
+                if deleted {
+                    s.selected.clear();
+                    s.picked_last = None;
+                }
+                ui.set_note(text.into());
+                ui.set_note_undo(true);
+                ui.invoke_end_ask();
+            });
+            load();
+            with(|s, ui| {
+                match from_viewer {
+                    // (the one being viewed is gone: the next one, as when going through them)
+                    Some(i) if deleted && !s.items.is_empty() => {
+                        open(s, ui, i.min(s.items.len() - 1))
+                    }
+                    Some(_) if s.viewing.is_some() => {
+                        if let Some(i) = s.viewing {
+                            open(s, ui, i);
+                        }
+                    }
+                    _ => {}
+                }
+            });
+        });
+    });
+}
+
+/// Takes the last change back.
+fn undo(s: &mut State, ui: &PhotosWindow) {
+    if ui.get_busy() {
+        return;
+    }
+    let Some(last) = s.done.pop() else { return };
+    ui.set_busy(true);
+    std::thread::spawn(move || {
+        let lib = match Library::open(&library_file()) {
+            Ok(l) => l,
+            Err(e) => {
+                let _ = slint::invoke_from_event_loop(move || {
+                    with(|s, ui| {
+                        s.done.push(last);
+                        ui.set_busy(false);
+                        ui.set_note(e.to_string().into());
+                    });
+                });
+                return;
+            }
+        };
+        let (back, left) = changes::undo(&lib, last);
+        CHANGES.fetch_add(1, Ordering::AcqRel);
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                ui.set_busy(false);
+                let text = match (&left, back) {
+                    (None, 1) => "Undone: it's back where it was".to_string(),
+                    (None, n) => format!("Undone: {n} are back where they were"),
+                    (Some((l, why)), _) => format!("{} couldn't be put back: {why}", l.len()),
+                };
+                // (what couldn't can be tried again)
+                s.done.extend(left.map(|l| l.0));
+                ui.set_note(text.into());
+                ui.set_note_undo(false);
+            });
             load();
         });
     });
@@ -1945,6 +2269,12 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn folders_come_with_the_ones_above() {
+        let f = folders_of(["b/c/d/1.jpg", "b/c/2.jpg", "A/3.jpg", "4.jpg"].into_iter());
+        assert_eq!(f, ["", "A", "b", "b/c", "b/c/d"]);
+    }
 
     #[test]
     fn zooming_keeps_the_photo_under_the_mouse() {

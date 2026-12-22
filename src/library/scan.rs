@@ -67,6 +67,33 @@ pub fn scan(lib: &Library, store: &dyn Storage) -> Result<Counts, String> {
     Ok(counts)
 }
 
+/// Reads one file into the library (it came back from the trash).
+pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> Result<(), String> {
+    let meta = std::fs::metadata(file).map_err(|e| e.to_string())?;
+    let modified = meta
+        .modified()
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_secs() as i64);
+    let video = crate::engine::file_types::is_supported_video(file);
+    let m = if video {
+        Metadata::default()
+    } else {
+        metadata::from_path(file).unwrap_or_default()
+    };
+    lib.put(
+        account,
+        path,
+        video,
+        meta.len(),
+        modified,
+        None,
+        &m,
+        metadata::VERSION,
+    )
+    .map_err(|e| e.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

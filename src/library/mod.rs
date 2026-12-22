@@ -267,6 +267,24 @@ impl Library {
         Ok(())
     }
 
+    /// Forgets one file.
+    pub fn forget(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "DELETE FROM items WHERE account = ?1 AND path = ?2",
+            params![account, path],
+        )?;
+        Ok(())
+    }
+
+    /// A file has another path now: what's known of it stays.
+    pub fn moved(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "UPDATE OR REPLACE items SET path = ?3 WHERE account = ?1 AND path = ?2",
+            params![account, from, to],
+        )?;
+        Ok(())
+    }
+
     /// Forgets an account's files that weren't seen in its latest full listing.
     pub fn forget_except(
         &self,

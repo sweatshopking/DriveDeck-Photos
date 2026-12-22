@@ -83,6 +83,16 @@ component Act inherits Rectangle {
 // a town's name on the little map, from its corner
 export struct Town { x: float, y: float, name: string }
 
+component PushButton inherits Rectangle {
+    in property <string> text; in property <bool> main; in property <bool> danger; in property <bool> enabled: true;
+    callback clicked;
+    width: max(96px, pb-t.preferred-width + 36px); height: 40px; border-radius: 12px; opacity: root.enabled ? 1 : 0.4;
+    background: root.danger ? (pb.has-hover ? #ff8b7d : T.danger) : root.main ? (pb.has-hover ? #97ecd4 : T.accent) : pb.has-hover ? #ffffff24 : #ffffff14;
+    accessible-role: button; accessible-label: root.text; accessible-enabled: root.enabled; accessible-action-default => { if root.enabled { root.clicked(); } }
+    pb-t := Text { width: 100%; height: 100%; text: root.text; font-size: 14px; font-weight: 600; color: root.main || root.danger ? #0b0c0e : T.ink; horizontal-alignment: center; vertical-alignment: center; }
+    pb := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
 // − how much +, for the timeline and for a photo
 component ZoomBar inherits Glass {
     in property <string> amount;
@@ -100,6 +110,20 @@ component ZoomBar inherits Glass {
 }
 
 export component PhotosWindow inherits Window {
+    // a question over everything: 0 none, 1 delete, 2 rename, 3 move
+    in-out property <int> ask: 0;
+    in property <string> ask-title; in property <string> ask-text; in property <string> ask-error;
+    in-out property <string> ask-name;
+    in property <[string]> ask-folders;
+    in property <string> ask-new;           // the folder that would be made ("" = none)
+    // which photo: -1 = the picked ones (or the one being viewed)
+    callback ask-delete(int); callback ask-rename(int); callback ask-move(int);
+    callback do-delete(); callback do-rename(string); callback do-move(string);
+    callback folder-typed(string);
+    callback undo(); callback close-note();
+    in property <string> note; in property <bool> note-undo;
+    in-out property <bool> busy;            // a change is being made
+    public function end-ask() { root.ask = 0; keys.focus(); }
     // zoom: the timeline's by a factor (0 = back to the usual size) around a height in it
     callback zoom-timeline(float, length);
     in property <int> row-zoom: 100;
@@ -433,10 +457,10 @@ export component PhotosWindow inherits Window {
         Mono { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 40px; text: root.selected-info; color: T.faint; font-size: 10px; }
         HorizontalLayout { x: 170px; y: 11px; spacing: 2px;
             // (each arrives with its step of the plan: shown, not yet usable)
-            Act { glyph: "↗"; label: "Move to…"; enabled: false; } Act { glyph: "▦"; label: "Album"; enabled: false; } Act { glyph: "⇪"; label: "Share"; enabled: false; }
+            Act { glyph: "↗"; label: "Move to…"; clicked => { root.ask-move(-1); } } Act { glyph: "▦"; label: "Album"; enabled: false; } Act { glyph: "⇪"; label: "Share"; enabled: false; }
             Act { glyph: "⟳"; label: "Rotate"; enabled: false; } Act { glyph: "✎"; label: "Edit"; enabled: false; } Act { glyph: "✕"; label: "Clear"; clicked => { root.clear-selection(); } } }
         Rectangle { x: 644px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
-        Act { x: 668px; y: 11px; glyph: "⌫"; label: "Delete"; tone: T.danger; enabled: false; }
+        Act { x: 668px; y: 11px; glyph: "⌫"; label: "Delete"; tone: T.danger; clicked => { root.ask-delete(-1); } }
     }
     // ---------------- viewer ----------------
     if root.viewing: Rectangle {
@@ -546,7 +570,7 @@ export component PhotosWindow inherits Window {
                     if i == root.strip-current: Rectangle { border-radius: 4px; border-width: 2px; border-color: T.ink; }
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
-                Act { glyph: "♡"; label: "Favourite"; width: 62px; enabled: false; } Act { glyph: "✎"; label: "Edit"; width: 62px; enabled: false; } Act { glyph: "⌫"; label: "Delete"; tone: T.danger; width: 62px; enabled: false; } } }
+                Act { glyph: "♡"; label: "Favourite"; width: 62px; enabled: false; } Act { glyph: "✎"; label: "Edit"; width: 62px; enabled: false; } Act { glyph: "⌫"; label: "Delete"; tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
         ZoomBar { x: root.width - 380px - self.width; y: root.height - 160px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
@@ -557,6 +581,67 @@ export component PhotosWindow inherits Window {
     }
 
     // ---------------- right-click menus ----------------
+    // what was just done, and the way back
+    if root.note != "": Rectangle {
+        x: (root.width - self.width) / 2; y: root.height - 108px - (root.selected > 0 && !root.viewing ? 64px : 0px) - (root.viewing ? 60px : 0px); height: 48px; border-radius: 14px;
+        width: note-l.preferred-width; background: #1b1e23f5; border-width: 1px; border-color: #ffffff29;
+        drop-shadow-blur: 24px; drop-shadow-color: #00000099; drop-shadow-offset-y: 6px;
+        TouchArea { }
+        note-l := HorizontalLayout { padding-left: 20px; padding-right: 10px; spacing: 16px; alignment: start;
+            Text { text: root.note; font-size: 14px; color: T.ink; vertical-alignment: center; }
+            if root.note-undo: undo-t := Text { text: "Undo"; font-size: 14px; font-weight: 600; color: undo-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
+                accessible-role: button; accessible-label: "Undo"; accessible-action-default => { root.undo(); }
+                undo-ta := TouchArea { mouse-cursor: pointer; clicked => { root.undo(); } } }
+            Text { width: 28px; text: "✕"; font-size: 12px; color: close-ta.has-hover ? T.ink : T.dim; vertical-alignment: center; horizontal-alignment: center;
+                accessible-role: button; accessible-label: "Close"; accessible-action-default => { root.close-note(); }
+                close-ta := TouchArea { mouse-cursor: pointer; clicked => { root.close-note(); } } } }
+    }
+
+    // ---------------- questions ----------------
+    if root.ask != 0: Rectangle { background: #000000a6;
+        // (nothing under it takes clicks or the wheel; a click beside it closes it)
+        TouchArea { clicked => { root.end-ask(); } scroll-event(e) => { return accept; } }
+        ask-keys := FocusScope { width: 0px; height: 0px;
+            init => { if root.ask == 1 { self.focus(); } }
+            key-pressed(e) => {
+                if e.text == Key.Escape { root.end-ask(); return accept; }
+                if e.text == Key.Return && root.ask == 1 { root.do-delete(); return accept; }
+                return accept;
+            } }
+        Rectangle { width: min(520px, parent.width - 40px); height: ask-l.preferred-height; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+            TouchArea { }
+            ask-l := VerticalLayout { padding: 26px; spacing: 14px;
+                Text { text: root.ask-title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+                if root.ask-text != "": Text { text: root.ask-text; font-size: 14px; color: T.dim; wrap: word-wrap; }
+                if root.ask >= 2: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
+                    FocusScope { x: 14px; width: parent.width - 28px;
+                        key-pressed(e) => { if e.text == Key.Escape { root.end-ask(); return accept; } return reject; }
+                        ask-in := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
+                            text <=> root.ask-name;
+                            accessible-label: root.ask == 2 ? "New name" : "Find or make a folder";
+                            init => { self.focus(); self.select-all(); }
+                            edited => { if root.ask == 3 { root.folder-typed(self.text); } }
+                            accepted => { if root.ask == 2 { root.do-rename(self.text); } } } }
+                    if root.ask == 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: "Find a folder, or type a new one"; font-size: 15px; color: T.faint; } }
+                if root.ask == 3: Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
+                    folder-l := VerticalLayout { alignment: start;
+                        if root.ask-new != "": Rectangle { height: 38px; border-radius: 8px; background: new-ta.has-hover ? #ffffff1a : transparent;
+                            accessible-role: button; accessible-label: "Make " + root.ask-new; accessible-action-default => { root.do-move(root.ask-new); }
+                            Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: "+  Make “" + root.ask-new + "” and move there"; font-size: 14px; color: T.accent; overflow: elide; }
+                            new-ta := TouchArea { mouse-cursor: pointer; clicked => { root.do-move(root.ask-new); } } }
+                        for f in root.ask-folders: Rectangle { height: 38px; border-radius: 8px; background: f-ta.has-hover ? #ffffff1a : transparent;
+                            accessible-role: button; accessible-label: f == "" ? "The top folder" : f; accessible-action-default => { root.do-move(f); }
+                            Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: f == "" ? "The top folder" : f; font-size: 14px; color: T.ink; overflow: elide; }
+                            f-ta := TouchArea { mouse-cursor: pointer; clicked => { root.do-move(f); } } } } }
+                if root.ask-error != "": Text { text: root.ask-error; font-size: 13px; color: T.danger; wrap: word-wrap; }
+                HorizontalLayout { alignment: end; spacing: 10px;
+                    PushButton { text: "Cancel"; clicked => { root.end-ask(); } }
+                    if root.ask == 1: PushButton { text: root.busy ? "Deleting…" : "Delete"; danger: true; enabled: !root.busy; clicked => { root.do-delete(); } }
+                    if root.ask == 2: PushButton { text: "Rename"; main: true; clicked => { root.do-rename(root.ask-name); } } } }
+        }
+    }
+
     photo-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
         Menu {
             MenuItem { title: "Open"; activated => { root.open-item(root.menu-id); } }
@@ -564,6 +649,10 @@ export component PhotosWindow inherits Window {
             MenuSeparator { }
             MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.menu-id); } }
             MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.menu-id); } }
+            MenuSeparator { }
+            if !root.menu-picked || root.selected < 2: MenuItem { title: "Rename…"; activated => { root.ask-rename(root.menu-id); } }
+            MenuItem { title: "Move to…"; activated => { root.ask-move(root.menu-id); } }
+            MenuItem { title: "Delete…"; activated => { root.ask-delete(root.menu-id); } }
         }
     }
     folder-menu := ContextMenuArea { x: 0; y: 0; width: 0; height: 0;
@@ -579,6 +668,10 @@ export component PhotosWindow inherits Window {
             MenuSeparator { }
             MenuItem { title: "See the rest of its folder"; activated => { root.item-folder(root.viewed-id); } }
             MenuItem { title: "Show in the file manager"; activated => { root.item-in-files(root.viewed-id); } }
+            MenuSeparator { }
+            MenuItem { title: "Rename…"; activated => { root.ask-rename(root.viewed-id); } }
+            MenuItem { title: "Move to…"; activated => { root.ask-move(root.viewed-id); } }
+            MenuItem { title: "Delete…"; activated => { root.ask-delete(root.viewed-id); } }
         }
     }
 
@@ -586,6 +679,9 @@ export component PhotosWindow inherits Window {
     keys := FocusScope {
         width: 0px; height: 0px;
         key-pressed(e) => {
+            if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
+            if e.text == Key.Delete && (root.viewing || root.selected > 0) { root.ask-delete(root.viewing ? root.viewed-id : -1); return accept; }
+            if e.text == Key.F2 && (root.viewing || root.selected == 1) { root.ask-rename(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "g" || e.text == "G") { root.toggle-glass(); return accept; }
             if e.modifiers.control && (e.text == "+" || e.text == "=" || e.text == "-" || e.text == "_" || e.text == "0") {
                 if root.viewing { root.zoom-to(e.text == "0" ? 1 : (e.text == "-" || e.text == "_") ? root.zoom / 1.25 : root.zoom * 1.25, 0px, 0px); }

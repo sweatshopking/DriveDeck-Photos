@@ -315,8 +315,13 @@ pub fn move_to(root: &Path, rel: &str, dir: &str) -> Result<String> {
         if let Some(why) = dir.split('/').find_map(bad_name) {
             return Err(Error::new(ErrorKind::InvalidInput, why));
         }
-        inside(root, dir)?
+        real_case(root, inside(root, dir)?)
     };
+    let dir = &to
+        .strip_prefix(root)
+        .unwrap_or(&to)
+        .to_string_lossy()
+        .into_owned();
     // (a file that's gone must not leave a new, empty folder behind)
     std::fs::symlink_metadata(&from)?;
     if from.parent() == Some(&to) {
@@ -325,6 +330,25 @@ pub fn move_to(root: &Path, rel: &str, dir: &str) -> Result<String> {
     std::fs::create_dir_all(&to)?;
     let at = place(&from, &to, name_of(&from)?)?;
     Ok(join(dir, name_of(&at)?))
+}
+
+/// A folder as it's written on the disk: "trips" is the "Trips" that's there, not a second one
+/// (OneDrive couldn't have both).
+fn real_case(root: &Path, dir: PathBuf) -> PathBuf {
+    let mut at = root.to_path_buf();
+    for part in dir.strip_prefix(root).unwrap_or(&dir).components() {
+        let part = part.as_os_str().to_string_lossy();
+        let there = (!at.join(&*part).exists())
+            .then(|| std::fs::read_dir(&at).ok())
+            .flatten()
+            .and_then(|d| {
+                d.flatten()
+                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .find(|n| n.to_lowercase() == part.to_lowercase())
+            });
+        at.push(there.unwrap_or_else(|| part.into_owned()));
+    }
+    at
 }
 
 /// Puts a moved or renamed file back exactly where it was; when that place is taken, beside it.
@@ -444,6 +468,12 @@ mod tests {
         assert_eq!(move_to(&r, "a.jpg", "Trips").unwrap(), "Trips/a (2).jpg");
         assert_eq!(d.read("Trips/A.jpg"), "there");
         assert_eq!(put_back(&r, "Trips/a (2).jpg", "a.jpg").unwrap(), "a.jpg");
+        assert_eq!(
+            move_to(&r, "a.jpg", "trips").unwrap(),
+            "Trips/a (2).jpg",
+            "the folder there is"
+        );
+        put_back(&r, "Trips/a (2).jpg", "a.jpg").unwrap();
         assert_eq!(move_to(&r, "a.jpg", "New/Deep").unwrap(), "New/Deep/a.jpg");
         assert_eq!(
             move_to(&r, "New/Deep/a.jpg", "New/Deep").unwrap(),

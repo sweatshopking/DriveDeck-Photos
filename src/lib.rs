@@ -5,6 +5,7 @@
 
 pub mod app;
 pub mod blur;
+pub mod changes;
 pub mod desktop;
 pub mod engine;
 pub mod glass;
