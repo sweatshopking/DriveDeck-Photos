@@ -658,6 +658,19 @@ impl Library {
             }
             let held = l.held(account, &photos, whole)?;
             let told = l.told_private(account)?;
+            // private ones that aren't where they were, as far as this list knows: what's just like
+            // one of them may be it, moved by another computer
+            let has: HashMap<&str, (u64, i64)> = photos
+                .iter()
+                .filter_map(|(path, c)| c.photo.as_ref().map(|p| (path.as_str(), (p.size, p.modified))))
+                .collect();
+            let lost: HashSet<(u64, i64)> = l
+                .private_files(account)?
+                .into_iter()
+                .filter(|f| has.get(f.path.as_str()) != Some(&f.like))
+                .map(|f| f.like)
+                .collect();
+            let all_read = whole || l.cloud_done(account)?;
             let mut there = HashSet::with_capacity(photos.len());
             for (path, c) in &photos {
                 let Some(p) = &c.photo else { continue };
@@ -692,8 +705,13 @@ impl Library {
                     None if held.contains(path) || root.join(path).exists() => continue,
                     _ => {}
                 }
-                there.insert(path.as_str());
                 let new = !known.contains_key(path);
+                let private = lost.contains(&(p.size, p.modified));
+                // (where the private ones are isn't read yet: it waits for that)
+                if private && new && !all_read {
+                    continue;
+                }
+                there.insert(path.as_str());
                 l.put(
                     account,
                     path,
@@ -708,10 +726,11 @@ impl Library {
                     "UPDATE items SET online = 1 WHERE account = ?1 AND path = ?2",
                     [account, path],
                 )?;
-                if new
-                    && told
-                        .get(&choices::veiled(path))
-                        .is_some_and(|v| choices::is_it(v, p.size as i64, p.modified))
+                if private
+                    || new
+                        && told
+                            .get(&choices::veiled(path))
+                            .is_some_and(|v| choices::is_it(v, p.size as i64, p.modified))
                 {
                     l.hide_now(account, path)?;
                 }
@@ -1318,6 +1337,54 @@ mod tests {
         assert!(join(&l));
         let id = l.id_of("a", "Travel/1.jpg").unwrap().unwrap();
         assert_eq!(l.private().unwrap(), HashSet::from([id]));
+    }
+
+    #[test]
+    fn a_private_photo_that_another_computer_moved_is_never_shown() {
+        let l = Library::in_memory().unwrap();
+        here(&l, "x.jpg", 7);
+        let id = l.id_of("a", "x.jpg").unwrap().unwrap();
+        l.set_private(&[id], true).unwrap();
+        l.set_hearts(&[id], true).unwrap();
+        // while the list is still being read nobody knows where it is: it waits
+        let nowhere = Path::new("/nonexistent-ddp");
+        l.cloud_news(
+            "a",
+            &[photo("1", "top", "y.jpg", 7), photo("2", "top", "z.jpg", 8)],
+        )
+        .unwrap();
+        assert!(l.join_cloud("a", "top", nowhere, &[], false).unwrap());
+        assert_eq!(l.id_of("a", "y.jpg").unwrap(), None);
+        // (the file here is still in its old place: the sync hasn't got to it)
+        l.set_cloud_from("a", "next", "top", true).unwrap();
+        assert!(join(&l));
+        let new = l.id_of("a", "y.jpg").unwrap().unwrap();
+        let z = l.id_of("a", "z.jpg").unwrap().unwrap();
+        assert!(l.private().unwrap().contains(&new));
+        assert!(!l.private().unwrap().contains(&z));
+        // it has, and the next scan sorts it out
+        l.forget_except("a", &HashSet::new(), &[]).unwrap();
+        l.follow("a").unwrap();
+        assert_eq!(l.private().unwrap(), HashSet::from([new]));
+        assert_eq!(l.hearts().unwrap(), HashSet::from([new]));
+        // a copy of one that's where it was is just a copy
+        here(&l, "p.jpg", 9);
+        let p = l.id_of("a", "p.jpg").unwrap().unwrap();
+        l.set_private(&[p], true).unwrap();
+        l.cloud_news(
+            "a",
+            &[
+                photo("3", "top", "p.jpg", 9),
+                photo("4", "top", "copy.jpg", 9),
+            ],
+        )
+        .unwrap();
+        assert!(join(&l));
+        let copy = l.id_of("a", "copy.jpg").unwrap().unwrap();
+        assert!(!l.private().unwrap().contains(&copy));
+        assert!(!l.all_online("a") && !l.all_online("nobody"));
+        l.forget_except("a", &HashSet::new(), &[]).unwrap();
+        assert!(l.all_online("a"));
     }
 
     #[test]

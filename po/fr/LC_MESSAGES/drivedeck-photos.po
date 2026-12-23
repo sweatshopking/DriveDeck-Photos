@@ -1616,6 +1616,9 @@ msgstr "Aucune image prise : {}"
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "Masqué jusqu'à demain. Les Options permettent de le désactiver pour de bon"
 
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "Le dossier {} n'est pas synchronisé avec ce PC, donc rien n'est encore partagé. Ajoutez-le dans DriveDeck, sous Dossiers"
+
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "Les résultats de ce PC ont été retirés de OneDrive"
 

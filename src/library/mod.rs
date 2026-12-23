@@ -536,6 +536,17 @@ impl Library {
             .exists([account])
     }
 
+    /// Has it photos, and are they all only online?
+    pub fn all_online(&self, account: &str) -> bool {
+        self.db
+            .query_row(
+                "SELECT MIN(online) FROM items WHERE account = ?1",
+                [account],
+                |r| r.get::<_, Option<bool>>(0),
+            )
+            .is_ok_and(|all| all == Some(true))
+    }
+
     /// Where it is now: its account and path.
     pub fn place_of(&self, id: i64) -> rusqlite::Result<Option<(String, String)>> {
         self.db
@@ -548,6 +559,8 @@ impl Library {
     /// A file has another path now: what's known of it stays.
     pub fn moved(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
         self.hold_until_gone(account, from)?;
+        // (other computers are told which one was here, if it's private)
+        self.as_it_is(account, from)?;
         if from != to && self.id_of(account, from)?.is_some() {
             // (what was known of a photo that used to be there isn't true of this one, also when
             // nothing is known of this one)

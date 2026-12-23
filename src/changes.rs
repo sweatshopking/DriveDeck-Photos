@@ -848,6 +848,12 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
                 .map_err(|e| std::io::Error::other(e.words))?;
             return Ok((was, Some(now)));
         }
+        // (another app may have saved it while it was kept: that would be lost)
+        if std::fs::read(&file)? != now {
+            return Err(std::io::Error::other(tr!(
+                "The file changed meanwhile. Try again."
+            )));
+        }
         files::write_over(&file, bytes)?;
         let _ = scan::add(lib, &target.account, &file, &target.path);
         Ok((was, None))

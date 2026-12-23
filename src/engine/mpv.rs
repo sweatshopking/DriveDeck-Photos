@@ -253,7 +253,8 @@ impl Mpv {
             (c"eof-reached", 3),
             (c"dwidth", 4),
             (c"dheight", 4),
-            (c"video-out-params/rotate", 4),
+            // (as the file says it: also where mpv is told to leave it, in memory)
+            (c"video-dec-params/rotate", 4),
         ];
         for (i, (name, format)) in watched.iter().enumerate() {
             // SAFETY: a name that lives on, and a documented format.
@@ -370,12 +371,15 @@ impl Picture {
         })
     }
 
-    /// `tell` is called (from any thread) when there may be a new picture.
+    /// `tell` is called (from any thread) when there may be a new picture. To be made before it plays.
     pub fn in_memory(mpv: &Arc<Mpv>, tell: Told) -> Option<Picture> {
         let api = Param {
             kind: 1,
             data: c"sw".as_ptr().cast_mut().cast(),
         };
+        // (it can't turn one here, and an older mpv, as Ubuntu 24.04 has it, ends the whole app when
+        // it's asked to draw one that's on its side)
+        mpv.command(&["set", "video-rotate", "no"]);
         Self::with(mpv, vec![api], tell)
     }
 

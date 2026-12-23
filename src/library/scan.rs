@@ -5,7 +5,7 @@
 //! went are forgotten, unchanged ones are skipped (so a second scan takes seconds).
 
 use drivedeck_core::tr;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use super::Library;
 use crate::engine::metadata::{self, Metadata};
@@ -110,25 +110,39 @@ fn keep_private(
     if lost.is_empty() {
         return Ok(maybe);
     }
-    let there: HashSet<&str> = entries.iter().map(|e| e.path.as_str()).collect();
-    lost.retain(|(p, ..)| !there.contains(p.as_str()));
-    for (path, size, modified) in &lost {
+    let there: HashMap<&str, (u64, i64)> = entries
+        .iter()
+        .map(|e| (e.path.as_str(), (e.size, e.modified)))
+        .collect();
+    // (another file may have its name now: two that changed names, or one saved over it)
+    lost.retain(|l| there.get(l.path.as_str()) != Some(&l.like));
+    let mut alike: HashMap<(u64, i64), Vec<&Entry>> =
+        lost.iter().map(|l| (l.like, Vec::new())).collect();
+    for e in entries {
+        if let Some(v) = alike.get_mut(&(e.size, e.modified)) {
+            v.push(e);
+        }
+    }
+    for l in &lost {
         let mut new = Vec::new();
-        for e in entries {
-            if e.size == *size && e.modified == *modified && lib.known(account, &e.path)?.is_none()
-            {
-                new.push(&e.path);
+        for e in &alike[&l.like] {
+            match lib.known(account, &e.path)? {
+                None => new.push(&e.path),
+                Some((size, modified, _)) if (size, modified) == l.like => {}
+                // (it took the place of a photo that's known: hidden now, as reading it may fail)
+                Some(_) => lib.batch(|lib| lib.hide_now(account, &e.path))?,
             }
         }
-        // (one in a folder that's left out, or that can't be read just now, may still be there:
-        // what's just like it is private too, and it stays what it is)
-        if crate::storage::sources::is_out(kept, path) {
-            maybe.extend(new.into_iter().cloned());
-            continue;
-        }
-        let alike = lost.iter().filter(|l| (l.1, l.2) == (*size, *modified));
+        // (what's just like it is private too, and it stays what it is, when it may still be there:
+        // in a folder that's left out or that can't be read just now, or only online. Or when it was
+        // deleted: the recycle bin has it)
+        let stays = there.contains_key(l.path.as_str())
+            || l.deleted
+            || crate::storage::sources::is_out(kept, &l.path)
+            || lib.far(account, &l.path)?.is_some();
+        let one = lost.iter().filter(|o| o.like == l.like).count() == 1;
         match new[..] {
-            [to] if alike.count() == 1 => lib.batch(|l| l.moved(account, path, to))?,
+            [to] if one && !stays => lib.batch(|lib| lib.moved(account, &l.path, to))?,
             _ => maybe.extend(new.into_iter().cloned()),
         }
     }
@@ -271,6 +285,95 @@ mod tests {
         ];
         scan(&lib, &fake, &mut || {}).unwrap();
         assert_eq!(seen(&lib), ["b.jpg"]);
+    }
+
+    /// A library with a.jpg (1 long, private and a favourite) and b.jpg (2 long).
+    fn one_private() -> (Library, Fake) {
+        let lib = Library::in_memory().unwrap();
+        let fake = Fake(
+            Mutex::new(vec![entry("a.jpg", 1, None), entry("b.jpg", 2, None)]),
+            Mutex::default(),
+        );
+        scan(&lib, &fake, &mut || {}).unwrap();
+        let a = lib.id_of("fake", "a.jpg").unwrap().unwrap();
+        lib.set_private(&[a], true).unwrap();
+        lib.set_hearts(&[a], true).unwrap();
+        (lib, fake)
+    }
+
+    /// What's to be seen after a scan that finds these, and at each moment of it.
+    fn seen_with(lib: &Library, fake: &Fake, files: &[(&str, u64)]) -> Vec<(String, u64)> {
+        *fake.0.lock().unwrap() = files.iter().map(|f| entry(f.0, f.1, None)).collect();
+        let seen = |lib: &Library| -> Vec<(String, u64)> {
+            let private = lib.private().unwrap();
+            let all = lib.timeline().unwrap().into_iter();
+            let mut all: Vec<_> = all
+                .filter(|i| !private.contains(&i.id))
+                .map(|i| (lib.known("fake", &i.path).unwrap().unwrap().0, i.path))
+                .map(|(size, path)| (path, size))
+                .collect();
+            all.sort();
+            all
+        };
+        scan(lib, fake, &mut || {
+            assert!(seen(lib).iter().all(|f| f.1 != 1), "{:?}", seen(lib));
+        })
+        .unwrap();
+        seen(lib)
+    }
+
+    #[test]
+    fn a_private_photo_whose_name_another_one_has_now_stays_private() {
+        // the two changed names
+        let (lib, fake) = one_private();
+        let swapped = [("a.jpg", 2), ("b.jpg", 1)];
+        assert!(seen_with(&lib, &fake, &swapped).iter().all(|f| f.1 != 1));
+        assert!(seen_with(&lib, &fake, &swapped).iter().all(|f| f.1 != 1));
+        // one moved on, and a new one came in its place
+        let (lib, fake) = one_private();
+        let moved = [("a.jpg", 3), ("b.jpg", 2), ("x/a.jpg", 1)];
+        assert_eq!(seen_with(&lib, &fake, &moved), [("b.jpg".into(), 2)]);
+        // it was saved over another one
+        let (lib, fake) = one_private();
+        assert_eq!(seen_with(&lib, &fake, &[("b.jpg", 1)]), []);
+        assert_eq!(seen_with(&lib, &fake, &[("b.jpg", 1)]), []);
+    }
+
+    #[test]
+    fn one_just_like_a_deleted_private_photo_is_private_and_the_bin_keeps_it_hidden() {
+        let (lib, fake) = one_private();
+        lib.deleted("fake", "a.jpg").unwrap();
+        let back = [("b.jpg", 2), ("x/a.jpg", 1)];
+        assert_eq!(seen_with(&lib, &fake, &back), [("b.jpg".into(), 2)]);
+        let there = ("fake".to_string(), "a.jpg".to_string());
+        assert!(lib.private_in_bin().unwrap().contains(&there));
+        // (shown again by you: others like it are nothing new)
+        let x = lib.id_of("fake", "x/a.jpg").unwrap().unwrap();
+        lib.set_private(&[x], false).unwrap();
+        *fake.0.lock().unwrap() = [("b.jpg", 2), ("x/a.jpg", 1), ("y.jpg", 1)]
+            .map(|f| entry(f.0, f.1, None))
+            .into();
+        scan(&lib, &fake, &mut || {}).unwrap();
+        assert!(lib.private().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_copy_of_a_private_photo_thats_only_online_is_private_and_so_is_that_one() {
+        let (lib, fake) = one_private();
+        lib.db
+            .execute(
+                "UPDATE items SET online = 1, remote_id = '1' WHERE path = 'a.jpg'",
+                [],
+            )
+            .unwrap();
+        let files = [("b.jpg", 2), ("copy.jpg", 1)];
+        assert_eq!(seen_with(&lib, &fake, &files), [("b.jpg".into(), 2)]);
+        let id = |p: &str| lib.id_of("fake", p).unwrap().unwrap();
+        assert_eq!(
+            lib.private().unwrap(),
+            HashSet::from([id("a.jpg"), id("copy.jpg")])
+        );
+        assert_eq!(lib.hearts().unwrap(), HashSet::from([id("a.jpg")]));
     }
 
     #[test]

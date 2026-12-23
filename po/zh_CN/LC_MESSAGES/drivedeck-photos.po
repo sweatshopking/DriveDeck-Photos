@@ -1610,6 +1610,9 @@ msgstr "未能截取画面：{}"
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "已隐藏到明天。可在“选项”中彻底关闭"
 
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "文件夹 {} 没有同步到这台电脑，所以还没有共享任何内容。请在 DriveDeck 的“文件夹”中添加它"
+
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "这台电脑的结果已从 OneDrive 中移除"
 

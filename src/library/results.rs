@@ -187,6 +187,10 @@ impl Library {
                     .execute("DELETE FROM main.shared WHERE part = ?1", [p])?;
             }
         }
+        let private: HashSet<String> = (self.private_paths()?.into_iter())
+            .filter(|(a, _)| a == s.account)
+            .map(|(_, p)| p)
+            .collect();
         for part in s.all().iter().filter(|p| s.is_mine(p)) {
             if !name(part).starts_with(&tag) {
                 // (from when the account was somewhere else, or had no name in it: written anew)
@@ -197,10 +201,12 @@ impl Library {
             }
             let Ok(all) = read_part(part) else { continue };
             let total = all.len() as i64;
+            // (one that's private since: it's not to stay there)
+            let told = all.iter().any(|a| private.contains(&a.path));
             let (any, waiting) = self.take(s, all, true)?;
             *new |= any;
             // (most aren't here: the first scan isn't through yet)
-            if waiting * 2 <= total {
+            if told || waiting * 2 <= total {
                 std::fs::remove_file(part)?;
             }
         }

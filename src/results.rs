@@ -59,6 +59,31 @@ fn yours(account: &str) -> bool {
     )
 }
 
+/// Does what's written there get to the other computers? (Not when only some folders sync to this one
+/// and that isn't one of them. With rules of its own nothing can be told: it may.)
+fn syncs(account: &str) -> bool {
+    use drivedeck_core::core::{folder_syncs, read_sync_list};
+    read_sync_list(Path::new(account))
+        .is_ok_and(|rules| folder_syncs(&rules, &format!("/{FOLDER}")) != Some(false))
+}
+
+/// The accounts that share nothing, as that folder doesn't sync to this computer.
+pub fn unsynced<'a>(accounts: impl Iterator<Item = &'a String>) -> Vec<String> {
+    accounts
+        .filter(|a| yours(a) && !syncs(a))
+        .cloned()
+        .collect()
+}
+
+/// Makes the folder online, so that it's there to be picked in DriveDeck.
+pub fn make_folder(account: &str) {
+    if crate::settings::online()
+        && let Err(e) = crate::online::folder_id(account, FOLDER)
+    {
+        eprintln!("sharing: {}", e.words);
+    }
+}
+
 /// Something was chosen or changed here since the last round.
 static DUE: AtomicBool = AtomicBool::new(true);
 
@@ -128,7 +153,13 @@ pub fn wanted(library: &Path, places: &[Place]) -> bool {
 
 fn there(places: &[Place]) -> Vec<(PathBuf, u64, SystemTime)> {
     let mut all = Vec::new();
-    for (_, root, _) in places.iter().filter(|p| yours(&p.0)) {
+    for (account, root, _) in places.iter().filter(|p| yours(&p.0)) {
+        // (seen again once the folder syncs, or doesn't any more)
+        let on = syncs(account);
+        all.push((root.join(FOLDER), u64::from(on), SystemTime::UNIX_EPOCH));
+        if !on {
+            continue;
+        }
         for sub in ["Results", "Choices"] {
             let files = std::fs::read_dir(root.join(FOLDER).join(sub));
             for f in files.into_iter().flatten().flatten() {
@@ -170,7 +201,7 @@ fn note(all: &[(String, PathBuf)]) -> Result<(), Any> {
 fn noted(places: &[Place]) -> Result<(), Any> {
     let old = listed();
     let mut all = old.clone();
-    for (account, root, _) in places.iter().filter(|p| yours(&p.0)) {
+    for (account, root, _) in places.iter().filter(|p| yours(&p.0) && syncs(&p.0)) {
         let it = (account.clone(), root.clone());
         if root_there(root) && !all.contains(&it) {
             all.push(it);
@@ -198,7 +229,7 @@ fn own(places: &[Place]) -> Vec<Own> {
     let kinds = crate::storage::onedrive::kinds();
     places
         .iter()
-        .filter(|p| yours(&p.0))
+        .filter(|p| yours(&p.0) && syncs(&p.0))
         .map(|(account, root, out)| Own {
             account: account.clone(),
             folder: root.join(FOLDER).join("Choices"),
@@ -212,7 +243,7 @@ fn choose(library: &Path, places: &[Place], st: &Settings, came: &mut Came) -> R
     let (me, lib) = (me()?, Library::open(library)?);
     let places: Vec<Place> = places
         .iter()
-        .filter(|(a, root, _)| lib.is_there(a, root))
+        .filter(|(a, root, _)| lib.is_there(a, root) || lib.all_online(a) && root_there(root))
         .cloned()
         .collect();
     let own = own(&places);
@@ -295,7 +326,7 @@ type Any = Box<dyn std::error::Error + Send + Sync>;
 fn each(library: &Path, places: &[Place], st: &Settings, new: &mut bool) -> Result<(), Any> {
     let (me, lib) = (me()?, Library::open(library)?);
     let mut done = Ok(());
-    for (account, root, out) in places.iter().filter(|p| yours(&p.0)) {
+    for (account, root, out) in places.iter().filter(|p| yours(&p.0) && syncs(&p.0)) {
         let s = Shared {
             account,
             root,

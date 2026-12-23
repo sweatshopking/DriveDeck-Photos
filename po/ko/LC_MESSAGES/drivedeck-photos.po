@@ -1610,6 +1610,9 @@ msgstr "장면을 저장하지 못했습니다: {}"
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "내일까지 숨깁니다. 옵션에서 완전히 끌 수 있습니다"
 
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "{} 폴더가 이 PC와 동기화되지 않아서 아직 아무것도 공유되지 않습니다. DriveDeck의 폴더에서 추가하세요"
+
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "이 PC의 결과를 OneDrive에서 다시 지웠습니다"
 

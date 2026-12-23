@@ -1610,6 +1610,9 @@ msgstr "画像を取り込めませんでした: {}"
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "明日まで隠します。オプションで完全にオフにできます"
 
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "フォルダー{}はこのPCと同期されていないため、まだ何も共有されていません。DriveDeckの「フォルダー」で追加してください"
+
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "このPCの結果をOneDriveから取り除きました"
 

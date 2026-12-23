@@ -1616,6 +1616,9 @@ msgstr "Görüntü alınamadı: {}"
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "Yarına kadar gizlendi. Seçenekler’den tümüyle kapatabilirsiniz"
 
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "{} klasörü bu bilgisayarla eşitlenmiyor, bu yüzden henüz hiçbir şey paylaşılmıyor. Klasörü DriveDeck'te, Klasörler bölümünde ekle"
+
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "Bu bilgisayarın sonuçları OneDrive'dan kaldırıldı"
 

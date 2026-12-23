@@ -1616,6 +1616,9 @@ msgstr "No se ha hecho ninguna imagen: {}"
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "Oculto hasta mañana. En Opciones se puede desactivar del todo"
 
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "La carpeta {} no se sincroniza con este PC, así que aún no se comparte nada. Añádela en DriveDeck, en Carpetas"
+
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "Los resultados de este PC ya no están en OneDrive"
 

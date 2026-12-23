@@ -1622,6 +1622,9 @@ msgstr "Снимок не сделан: {}"
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "Скрыто до завтра. В параметрах это можно выключить совсем"
 
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "Папка {} не синхронизируется с этим компьютером, поэтому пока ничего не передаётся. Добавьте её в DriveDeck, в разделе «Папки»"
+
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "Результаты этого компьютера убраны из OneDrive"
 

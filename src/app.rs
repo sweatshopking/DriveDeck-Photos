@@ -1016,6 +1016,20 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             ui.set_share_results(st.share_results);
             if st.share_results {
                 share_results(s, |s, _| find_people(s));
+                let accounts: Vec<String> = s.roots.keys().cloned().collect();
+                std::thread::spawn(move || {
+                    let not = crate::results::unsynced(accounts.iter());
+                    if not.is_empty() {
+                        return;
+                    }
+                    not.iter().for_each(|a| crate::results::make_folder(a));
+                    let _ = slint::invoke_from_event_loop(|| {
+                        with(|_, ui| {
+                            ui.set_note(tr!("The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders", "Apps/DriveDeck Photos").into());
+                            ui.set_note_undo(false);
+                        });
+                    });
+                });
                 return;
             }
             std::thread::spawn(move || {
@@ -4142,6 +4156,8 @@ fn use_sources(sources: Vec<Source>) {
     });
     load();
     crate::online::watch(&library_file(), &sources, || {
+        // (what another computer chose for the photos that just came is taken in)
+        crate::results::due();
         let _ = slint::invoke_from_event_loop(load);
     });
     let all = sources.clone();

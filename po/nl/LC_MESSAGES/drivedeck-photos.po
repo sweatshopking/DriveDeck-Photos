@@ -1616,6 +1616,9 @@ msgstr "Geen beeld gemaakt: {}"
 msgid "Put away until tomorrow. Options can switch it off for good"
 msgstr "Verborgen tot morgen. Bij Opties kun je het helemaal uitzetten"
 
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "De map {} wordt niet met deze pc gesynchroniseerd, dus er wordt nog niets gedeeld. Voeg hem toe in DriveDeck, onder Mappen"
+
 msgid "This PC's results are taken out of OneDrive again"
 msgstr "De resultaten van deze pc zijn weer uit OneDrive gehaald"
 
