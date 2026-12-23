@@ -251,9 +251,55 @@ fn moved(
     (Change::Moved(done), problem)
 }
 
+/// Other names for those that belong together by their name, where one of them is taken in `dir`: they
+/// all get the same number.
+fn names_for(
+    lib: &Library,
+    targets: &[Target],
+    dir: &str,
+) -> std::collections::HashMap<(String, String), String> {
+    let dir = dir.trim_matches('/');
+    let mut sets: std::collections::BTreeMap<(&str, &str), Vec<&Target>> = Default::default();
+    for t in targets {
+        let (up, name) = t.path.rsplit_once('/').unwrap_or(("", &t.path));
+        // (those that are there already stay as they are)
+        if up.to_lowercase() != dir.to_lowercase()
+            && let Some((stem, _)) = name.rsplit_once('.')
+        {
+            let of = t.path.len() - name.len() + stem.len();
+            sets.entry((&t.account, &t.path[..of])).or_default().push(t);
+        }
+    }
+    let mut out = std::collections::HashMap::new();
+    for set in sets.into_values().filter(|s| s.len() > 1) {
+        let of = |t: &Target| t.path.rsplit('/').next().unwrap_or_default().to_string();
+        let names: Vec<String> = set.iter().map(|t| of(t)).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let known = |name: &str| {
+            let path = match dir {
+                "" => name.to_string(),
+                d => format!("{d}/{name}"),
+            };
+            lib.id_of(&set[0].account, &path).ok().flatten().is_some()
+        };
+        let n = files::number_for(&set[0].root, dir, &names, known);
+        if n > 1 {
+            for t in &set {
+                let name = files::numbered(&of(t), n);
+                out.insert((t.account.clone(), t.path.clone()), name);
+            }
+        }
+    }
+    out
+}
+
 pub fn move_to(lib: &Library, targets: Vec<Target>, dir: &str) -> Outcome {
+    let names = names_for(lib, &targets, dir);
+    let name = |t: &Target| names.get(&(t.account.clone(), t.path.clone()));
     let (here, far) = apart(lib, targets);
-    let done = moved(lib, here, |t| files::move_to(&t.root, &t.path, dir));
+    let done = moved(lib, here, |t| {
+        files::move_to(&t.root, &t.path, dir, name(t).map(String::as_str))
+    });
     if far.is_empty() {
         return done;
     }
@@ -268,7 +314,8 @@ pub fn move_to(lib: &Library, targets: Vec<Target>, dir: &str) -> Outcome {
         Ok(id) => id,
         Err(e) => return (done.0, done.1.or(Some(e.words))),
     };
-    with_far(done, move_far(lib, far, dir, &at, None))
+    let name = |t: &Target| name(t).cloned();
+    with_far(done, move_far(lib, far, dir, &at, &name, true))
 }
 
 /// A file to add, and the folder it's in below the one that was picked ("" when it was picked itself).
@@ -440,7 +487,8 @@ fn move_far(
     far: Vec<(Target, Far)>,
     dir: &str,
     at: &str,
-    name: Option<&str>,
+    name: &(dyn Fn(&Target) -> Option<String> + Sync),
+    number: bool,
 ) -> (Vec<Far1>, Option<String>) {
     let (mut from, mut problem) = (Vec::new(), None);
     for (t, f) in far {
@@ -451,15 +499,16 @@ fn move_far(
             .map(|c| c.parent);
         match parent {
             // (it's there already)
-            Some(p) if p == at && name.is_none() => {}
+            Some(p) if p == at && number => {}
             Some(p) => from.push((t, f, p)),
             None => {
                 problem.get_or_insert(tr!("The library doesn't have this photo yet."));
             }
         }
     }
-    let done = together(&from, 4, |(_, f, _)| {
-        crate::online::rename(f, name.unwrap_or(&f.name), at, name.is_none())
+    let done = together(&from, 4, |(t, f, _)| {
+        let name = name(t).unwrap_or_else(|| f.name.clone());
+        crate::online::rename(f, &name, at, number)
     });
     let mut out = Vec::new();
     let account = from.first().map(|x| x.1.account.clone());
@@ -513,7 +562,7 @@ pub fn rename(lib: &Library, target: Target, stem: &str) -> Outcome {
         return nothing(tr!("The library doesn't have this photo yet."));
     };
     let dir = t.path.rsplit_once('/').map_or("", |p| p.0).to_string();
-    let done = move_far(lib, far, &dir, &now.parent, Some(&name));
+    let done = move_far(lib, far, &dir, &now.parent, &|_| Some(name.clone()), false);
     with_far((Change::Moved(Vec::new()), None), done)
 }
 
@@ -1499,6 +1548,36 @@ mod tests {
         assert_eq!((now.size, now.modified), (11, 102));
         // (another version isn't)
         assert_eq!(since_online(&far(9, 100)).size, 9);
+    }
+
+    #[test]
+    fn those_with_one_name_keep_it_when_it_is_taken() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, trash) = (d.path().join("root"), d.path().join("Trash"));
+        fs::create_dir_all(root.join("Trips")).unwrap();
+        let lib = Library::in_memory().unwrap();
+        let t = |path: &str| Target {
+            account: "a".into(),
+            root: root.clone(),
+            path: path.into(),
+        };
+        for p in ["1.jpg", "1.cr2", "2.jpg", "2.mov", "Trips/1.JPG"] {
+            fs::write(root.join(p), p).unwrap();
+            scan::add(&lib, "a", &root.join(p), p).unwrap();
+        }
+        let four = ["1.jpg", "1.cr2", "2.jpg", "2.mov"];
+        let (c, problem) = move_to(&lib, four.map(t).to_vec(), "Trips");
+        assert!(c.len() == 4 && problem.is_none());
+        for (p, was) in [
+            ("1 (2).jpg", "1.jpg"),
+            ("1 (2).cr2", "1.cr2"),
+            ("2.mov", "2.mov"),
+        ] {
+            let at = root.join("Trips").join(p);
+            assert_eq!(fs::read_to_string(at).unwrap(), was);
+        }
+        undo(&lib, c, &trash);
+        assert!(four.iter().all(|p| root.join(p).exists()));
     }
 
     #[test]

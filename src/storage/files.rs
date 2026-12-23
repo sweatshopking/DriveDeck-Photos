@@ -207,7 +207,7 @@ fn name_of(p: &Path) -> Result<&str> {
 }
 
 /// Moves a file into a folder under a name, or that name with a number when it's taken.
-fn place(from: &Path, dir: &Path, name: &str) -> Result<PathBuf> {
+pub fn place(from: &Path, dir: &Path, name: &str) -> Result<PathBuf> {
     for n in 1..10_000 {
         let name = if n == 1 {
             name.to_string()
@@ -408,11 +408,16 @@ pub fn trashed(roots: &[PathBuf], home: &Path) -> Vec<(Trashed, Option<chrono::N
 
 /// Writes a file's new content beside it first, under a name the sync client passes by.
 fn written(dir: &Path, bytes: &[u8]) -> Result<PathBuf> {
+    written_from(dir, &mut &bytes[..])
+}
+
+/// The same, from anything that can be read.
+pub fn written_from(dir: &Path, from: &mut dyn std::io::Read) -> Result<PathBuf> {
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let tmp = dir.join(format!(".~photos-{}-{n}.tmp", std::process::id()));
     let mut f = std::fs::File::create_new(&tmp)?;
-    match f.write_all(bytes).and_then(|()| f.sync_all()) {
+    match std::io::copy(from, &mut f).and_then(|_| f.sync_all()) {
         Ok(()) => Ok(tmp),
         Err(e) => {
             let _ = std::fs::remove_file(&tmp);
@@ -658,7 +663,8 @@ pub fn add(
 
 /// Moves a file to another folder ("" is the top one), made if it isn't there. A name that's
 /// taken there gets a number. Says its new path.
-pub fn move_to(root: &Path, rel: &str, dir: &str) -> Result<String> {
+/// `name`: what it's called there. None: as it is now.
+pub fn move_to(root: &Path, rel: &str, dir: &str, name: Option<&str>) -> Result<String> {
     let from = inside(root, rel)?;
     let dir = dir.trim_matches('/');
     let to = if dir.is_empty() {
@@ -680,8 +686,23 @@ pub fn move_to(root: &Path, rel: &str, dir: &str) -> Result<String> {
         return Ok(rel.to_string());
     }
     std::fs::create_dir_all(&to)?;
-    let at = place(&from, &to, name_of(&from)?)?;
+    let at = place(&from, &to, name.unwrap_or(name_of(&from)?))?;
     Ok(join(dir, name_of(&at)?))
+}
+
+/// Files that belong together by their name (a photo with its RAW, or a Live Photo's video) keep one
+/// name in a folder: the number they all need there. `there`: is it known to be there?
+pub fn number_for(root: &Path, dir: &str, names: &[&str], there: impl Fn(&str) -> bool) -> usize {
+    let at = inside(root, dir.trim_matches('/')).map(|d| real_case(root, d));
+    let used = |name: &str| {
+        there(name) || (at.as_ref()).is_ok_and(|d| taken(d, name, None).unwrap_or(false))
+    };
+    (1..1000)
+        .find(|n| match n {
+            1 => !names.iter().any(|name| used(name)),
+            n => !names.iter().any(|name| used(&numbered(name, *n))),
+        })
+        .unwrap_or(1)
 }
 
 /// A folder as it's written on the disk: "trips" is the "Trips" that's there, not a second one
@@ -918,26 +939,32 @@ mod tests {
         d.put("a.jpg", "top");
         d.put("Trips/A.jpg", "there");
         let r = d.root();
-        assert_eq!(move_to(&r, "a.jpg", "Trips").unwrap(), "Trips/a (2).jpg");
+        assert_eq!(
+            move_to(&r, "a.jpg", "Trips", None).unwrap(),
+            "Trips/a (2).jpg"
+        );
         assert_eq!(d.read("Trips/A.jpg"), "there");
         assert_eq!(put_back(&r, "Trips/a (2).jpg", "a.jpg").unwrap(), "a.jpg");
         assert_eq!(
-            move_to(&r, "a.jpg", "trips").unwrap(),
+            move_to(&r, "a.jpg", "trips", None).unwrap(),
             "Trips/a (2).jpg",
             "the folder there is"
         );
         put_back(&r, "Trips/a (2).jpg", "a.jpg").unwrap();
-        assert_eq!(move_to(&r, "a.jpg", "New/Deep").unwrap(), "New/Deep/a.jpg");
         assert_eq!(
-            move_to(&r, "New/Deep/a.jpg", "New/Deep").unwrap(),
+            move_to(&r, "a.jpg", "New/Deep", None).unwrap(),
             "New/Deep/a.jpg"
         );
-        assert_eq!(move_to(&r, "New/Deep/a.jpg", "").unwrap(), "a.jpg");
+        assert_eq!(
+            move_to(&r, "New/Deep/a.jpg", "New/Deep", None).unwrap(),
+            "New/Deep/a.jpg"
+        );
+        assert_eq!(move_to(&r, "New/Deep/a.jpg", "", None).unwrap(), "a.jpg");
         std::os::unix::fs::symlink(&d.0, r.join("out")).unwrap();
         for bad in ["..", "../x", "out", "out/x", "a|b", "Trips/../.."] {
-            assert!(move_to(&r, "a.jpg", bad).is_err(), "{bad}");
+            assert!(move_to(&r, "a.jpg", bad, None).is_err(), "{bad}");
         }
-        assert!(move_to(&r, "gone.jpg", "Empty").is_err() && !r.join("Empty").exists());
+        assert!(move_to(&r, "gone.jpg", "Empty", None).is_err() && !r.join("Empty").exists());
         assert_eq!(d.read("a.jpg"), "top");
     }
 

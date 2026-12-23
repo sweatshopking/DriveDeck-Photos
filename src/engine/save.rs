@@ -143,6 +143,11 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         }
         to.write_image(img.as_bytes(), size.0, size.1, img.color().into())
             .map_err(|e| e.to_string())?;
+        if how.place
+            && let Some(w) = std::fs::read(path).ok().and_then(|o| words(&o))
+        {
+            png_words(&mut out, &w[XMP.len()..]);
+        }
         return Ok(Finished {
             bytes: out,
             ext: "png",
@@ -163,11 +168,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
             p[3] = 255;
         }
     }
-    let original = if jpeg {
-        std::fs::read(path).map_err(|e| e.to_string())?
-    } else {
-        Vec::new()
-    };
+    let original = std::fs::read(path).map_err(|e| e.to_string())?;
     let turn = image::codecs::jpeg::JpegDecoder::new(std::io::Cursor::new(&original))
         .and_then(|mut d| image::ImageDecoder::orientation(&mut d))
         .ok();
@@ -190,7 +191,8 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         if layer.is_some() {
             told = carried(&original);
         } else {
-            before.extend(words(&original));
+            // (what a JPEG part has room for)
+            before.extend(words(&original).filter(|w| w.len() < 65000));
         }
     }
     let hdr_lost = was_hdr && layer.is_none();
@@ -204,7 +206,6 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
     })
 }
 
-/// With no side longer than `long` (0: as it is). Never made bigger.
 /// The size with no side longer than `long`. None: it's no bigger.
 fn size_for((w, h): (u32, u32), long: u32) -> Option<(u32, u32)> {
     if long == 0 || w.max(h) <= long {
@@ -229,6 +230,7 @@ fn smaller_deep(img: &DynamicImage, long: u32) -> DynamicImage {
     }
 }
 
+/// With no side longer than `long` (0: as it is). Never made bigger.
 fn smaller(img: RgbaImage, long: u32) -> RgbaImage {
     let Some((w, h)) = size_for(img.dimensions(), long) else {
         return img;
@@ -317,8 +319,10 @@ fn words(original: &[u8]) -> Option<Vec<u8>> {
         b"HasExtendedXMP",
         b"mwg-rs",
     ];
-    let all = xmp(original)?;
-    if !gone.iter().any(|g| holds(all, g)) {
+    // (another kind of file may say more in there than is true of a copy)
+    if let Some(all) = xmp(original)
+        && !gone.iter().any(|g| holds(all, g))
+    {
         return Some([XMP, all].concat());
     }
     let only = carried(original)?;
@@ -334,9 +338,54 @@ fn xmp(jpeg: &[u8]) -> Option<&[u8]> {
         .find_map(|(_, d)| d.strip_prefix(XMP))
 }
 
+/// The notes in any other kind of file, which has them as plain text: a phone's may have some about
+/// its HDR layer too.
+fn packets(file: &[u8]) -> Vec<&[u8]> {
+    if file.starts_with(&[0xff, 0xd8]) {
+        return xmp(file).into_iter().collect();
+    }
+    const END: &[u8] = b"</x:xmpmeta>";
+    let find = |from: usize, what: &[u8]| {
+        let rest = &file[from..];
+        Some(from + rest.windows(what.len()).position(|w| w == what)?)
+    };
+    let (mut all, mut at) = (Vec::new(), 0);
+    while let Some(start) = find(at, b"<x:xmpmeta")
+        && let Some(end) = find(start, END)
+        && all.len() < 8
+    {
+        at = end + END.len();
+        all.push(&file[start..at]);
+    }
+    all
+}
+
+/// Puts notes into a finished PNG, right after its first part.
+fn png_words(png: &mut Vec<u8>, xmp: &[u8]) {
+    const AFTER: usize = 8 + 4 + 4 + 13 + 4;
+    let inside = [b"iTXtXML:com.adobe.xmp\0\0\0\0\0", xmp].concat();
+    let mut crc = u32::MAX;
+    for b in &inside {
+        crc ^= u32::from(*b);
+        for _ in 0..8 {
+            crc = (crc >> 1) ^ (0xedb8_8320 & (crc & 1).wrapping_neg());
+        }
+    }
+    let long = (inside.len() - 4) as u32;
+    let part = [&long.to_be_bytes()[..], &inside, &(!crc).to_be_bytes()].concat();
+    if png.len() > AFTER {
+        png.splice(AFTER..AFTER, part);
+    }
+}
+
 /// What people write in a photo with other apps (stars, tags, title, description, whose it is), as
 /// a block of its own for new notes. Nothing else of the old ones: that was about the old picture.
 fn carried(original: &[u8]) -> Option<String> {
+    let mut all = packets(original).into_iter().filter_map(carried_in);
+    all.find(|s| !s.is_empty())
+}
+
+fn carried_in(xmp: &[u8]) -> Option<String> {
     const RDF: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
     const XML: &str = "http://www.w3.org/XML/1998/namespace";
     const BASIC: &str = "http://ns.adobe.com/xap/1.0/";
@@ -350,7 +399,7 @@ fn carried(original: &[u8]) -> Option<String> {
         "http://ns.microsoft.com/photo/1.0",
         "http://www.digikam.org/ns/1.0/",
     ];
-    let text = std::str::from_utf8(xmp(original)?).ok()?;
+    let text = std::str::from_utf8(xmp).ok()?;
     let text = text.trim_matches(|c: char| c == '\0' || c == '\u{feff}' || c.is_whitespace());
     let doc = roxmltree::Document::parse(text).ok()?;
     let ours = |space: Option<&str>, name: &str| match space {
@@ -813,6 +862,46 @@ mod tests {
                 h: 1.0,
             },
             ..Edit::default()
+        }
+    }
+
+    #[test]
+    fn stars_and_tags_stay_with_an_edited_png_and_its_copies() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("scan.png");
+        let mut png = std::io::Cursor::new(Vec::new());
+        (DynamicImage::new_rgb8(40, 20))
+            .write_to(&mut png, image::ImageFormat::Png)
+            .unwrap();
+        let mut png = png.into_inner();
+        let other = r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:h="http://example.com/h/" h:Layer="1"/></rdf:RDF></x:xmpmeta>"#;
+        let ours = r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:h="http://example.com/h/" h:Layer="1" xmp:Rating="4"/></rdf:RDF></x:xmpmeta>"#;
+        png_words(&mut png, other.as_bytes());
+        png_words(&mut png, ours.as_bytes());
+        std::fs::write(&f, &png).unwrap();
+        assert_eq!(
+            crate::engine::metadata::from_path(&f).unwrap().stars,
+            Some(4)
+        );
+        let turned = Edit {
+            turns: 1,
+            ..Edit::default()
+        };
+        for png in [true, false] {
+            let how = How {
+                png: Some(png),
+                long: 0,
+                place: true,
+            };
+            let made = finish_as(&f, &turned, &how).unwrap();
+            assert!(!holds(&made.bytes, b"Layer"));
+            let to = d.path().join(format!("to.{}", made.ext));
+            std::fs::write(&to, &made.bytes).unwrap();
+            assert_eq!(image::image_dimensions(&to).unwrap(), (20, 40));
+            assert_eq!(
+                crate::engine::metadata::from_path(&to).unwrap().stars,
+                Some(4)
+            );
         }
     }
 

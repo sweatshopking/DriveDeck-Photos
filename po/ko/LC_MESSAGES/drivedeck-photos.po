@@ -1555,9 +1555,6 @@ msgstr[0] "사본 {0}개를 “{1}”에 저장했습니다"
 msgid "The copies of HDR photos aren't HDR any more; the originals still are."
 msgstr "HDR 사진의 사본은 더 이상 HDR이 아닙니다. 원본은 그대로 HDR입니다."
 
-msgid "There are too many files with that name."
-msgstr "같은 이름의 파일이 너무 많습니다."
-
 msgid "{} of {}"
 msgstr "{} / {}"
 

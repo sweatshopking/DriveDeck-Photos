@@ -1555,9 +1555,6 @@ msgstr[0] "已将 {} 个副本保存到“{}”"
 msgid "The copies of HDR photos aren't HDR any more; the originals still are."
 msgstr "HDR 照片的副本不再是 HDR；原件仍是。"
 
-msgid "There are too many files with that name."
-msgstr "同名文件太多。"
-
 msgid "{} of {}"
 msgstr "{} / {}"
 

@@ -111,7 +111,10 @@ fn save(s: &mut State, ui: &PhotosWindow) {
     ui.invoke_copies_done();
     w.set_done(0.0);
     let run = STOP.fetch_add(1, Ordering::AcqRel) + 1;
+    // (closing Photos waits for it)
+    let working = super::Working::new();
     std::thread::spawn(move || {
+        let _working = working;
         let on = || STOP.load(Ordering::Acquire) == run;
         let (mut made, mut problem, mut hdr_lost) = (0, None, false);
         for (n, f) in files.iter().enumerate() {
@@ -160,47 +163,26 @@ fn save(s: &mut State, ui: &PhotosWindow) {
     });
 }
 
-/// Says whether its HDR was lost. (A video goes as it is.)
+/// Says whether its HDR was lost. (A video goes as it is.) It has its name once all of it is there.
 fn one(from: &std::path::Path, to: &std::path::Path, how: &How) -> Result<bool, String> {
-    use std::io::Write;
+    use crate::storage::files;
+    let no = |e: std::io::Error| e.to_string();
     let stem = from.file_stem().unwrap_or_default().to_string_lossy();
-    if is_supported_video(from) {
+    let (new, ext, lost) = if is_supported_video(from) {
         let ext = from.extension().unwrap_or_default().to_string_lossy();
-        let (mut out, name) = new_file(to, &stem, &ext)?;
-        let copied = std::fs::File::open(from).and_then(|mut f| std::io::copy(&mut f, &mut out));
-        return copied.map(|_| false).map_err(|e| {
-            let _ = std::fs::remove_file(name);
-            e.to_string()
-        });
+        let new = std::fs::File::open(from).and_then(|mut f| files::written_from(to, &mut f));
+        (new, ext, false)
+    } else {
+        let done = finish_as(from, &Default::default(), how)?;
+        let new = files::written_from(to, &mut &done.bytes[..]);
+        (new, done.ext.into(), done.hdr_lost)
+    };
+    let new = new.map_err(no)?;
+    let placed = files::place(&new, to, &format!("{stem}.{ext}"));
+    if placed.is_err() {
+        let _ = std::fs::remove_file(&new);
     }
-    let done = finish_as(from, &Default::default(), how)?;
-    let (mut out, name) = new_file(to, &stem, done.ext)?;
-    out.write_all(&done.bytes).map_err(|e| {
-        let _ = std::fs::remove_file(name);
-        e.to_string()
-    })?;
-    Ok(done.hdr_lost)
-}
-
-/// A file that wasn't there: "IMG_1.jpg", else "IMG_1 (2).jpg" and on.
-fn new_file(
-    dir: &std::path::Path,
-    stem: &str,
-    ext: &str,
-) -> Result<(std::fs::File, PathBuf), String> {
-    for n in 1..10_000 {
-        let name = match n {
-            1 => format!("{stem}.{ext}"),
-            n => format!("{stem} ({n}).{ext}"),
-        };
-        let at = dir.join(name);
-        match std::fs::File::create_new(&at) {
-            Ok(f) => return Ok((f, at)),
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(e) => return Err(e.to_string()),
-        }
-    }
-    Err(tr!("There are too many files with that name."))
+    placed.map(|_| lost).map_err(no)
 }
 
 #[cfg(test)]

@@ -167,9 +167,22 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
         // (not its fault: tried again once the system can)
         return None;
     }
+    // (videos that took too long: tried again the next time Photos opens)
+    static SLOW: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+    let slow = || SLOW.lock().unwrap_or_else(|e| e.into_inner());
+    if video && slow().iter().any(|p| p == path) {
+        return None;
+    }
     let _place = (!video).then(|| ROOM.for_photo(path));
     let img = if video {
-        super::mpv::still(path, 512).map(DynamicImage::ImageRgba8)
+        match super::mpv::still(path, 512) {
+            Ok(i) => Some(DynamicImage::ImageRgba8(i)),
+            Err(super::mpv::NoStill::Broken) => None,
+            Err(super::mpv::NoStill::NotNow) => {
+                slow().push(path.to_path_buf());
+                return None;
+            }
+        }
     } else if super::file_types::is_raw(path) {
         std::panic::catch_unwind(|| super::raw::quick(path)).unwrap_or_default()
     } else {

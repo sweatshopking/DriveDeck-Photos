@@ -152,7 +152,7 @@ fn read(file: &std::path::Path, video: bool, most: u32) -> Option<SharedPixelBuf
             .ok()?
             .into_rgba8()
     } else if video {
-        crate::engine::mpv::still(file, most)?
+        crate::engine::mpv::still(file, most).ok()?
     } else {
         let img = match &far {
             Some(_) => thumbs::decode(&crate::online::here(file).ok()?)?,

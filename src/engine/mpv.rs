@@ -490,8 +490,17 @@ impl Picture {
     }
 }
 
-/// A picture from near a video's start, no side longer than `most`. None when it can't be read.
-pub fn still(file: &Path, most: u32) -> Option<RgbaImage> {
+/// Why there's no picture of a video.
+#[derive(Debug, PartialEq)]
+pub enum NoStill {
+    /// It can't be played.
+    Broken,
+    /// It took too long this time (a drive that slept, a slow network), or there's no player.
+    NotNow,
+}
+
+/// A picture from near a video's start, no side longer than `most`.
+pub fn still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
     // (a second in, or in a short one a tenth of the way: the very start is often black)
     static TWO: OnceLock<(Mutex<u32>, Condvar)> = OnceLock::new();
     let (free, freed) = TWO.get_or_init(|| (Mutex::new(2), Condvar::new()));
@@ -509,8 +518,9 @@ pub fn still(file: &Path, most: u32) -> Option<RgbaImage> {
     img
 }
 
-fn one_still(file: &Path, most: u32) -> Option<RgbaImage> {
-    let seconds = super::movie::from_path(file).ok()?.seconds;
+fn one_still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
+    let seconds = super::movie::from_path(file).map_err(|_| NoStill::Broken)?;
+    let seconds = seconds.seconds;
     let start = seconds.map_or(1.0, |s| (s / 10.0).min(1.5));
     let mpv = Mpv::new(&[
         ("pause", "yes"),
@@ -523,7 +533,8 @@ fn one_still(file: &Path, most: u32) -> Option<RgbaImage> {
         ("vd-lavc-threads", "2"),
         ("sws-scaler", "bilinear"),
         ("demuxer-max-bytes", "16MiB"),
-    ])?;
+    ])
+    .ok_or(NoStill::NotNow)?;
     let news = Arc::new((Mutex::new(0u32), Condvar::new()));
     let tell = news.clone();
     let picture = Picture::in_memory(
@@ -532,7 +543,8 @@ fn one_still(file: &Path, most: u32) -> Option<RgbaImage> {
             *tell.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
             tell.1.notify_one();
         }),
-    )?;
+    )
+    .ok_or(NoStill::NotNow)?;
     mpv.play(file);
     let (stop, seen) = (Arc::default(), Arc::new(Mutex::new((None, false))));
     let (heard, player, end) = (seen.clone(), mpv.clone(), Arc::clone(&stop));
@@ -547,7 +559,7 @@ fn one_still(file: &Path, most: u32) -> Option<RgbaImage> {
         });
     });
     let until = Instant::now() + Duration::from_secs(12);
-    let mut out = None;
+    let mut out = Err(NoStill::NotNow);
     let mut drawable = false;
     let mut settled = Instant::now();
     while Instant::now() < until {
@@ -558,12 +570,13 @@ fn one_still(file: &Path, most: u32) -> Option<RgbaImage> {
         }
         let (size, failed) = *seen.lock().unwrap_or_else(|e| e.into_inner());
         if failed {
+            out = Err(NoStill::Broken);
             break;
         }
         if let (true, Some((w, h, turn))) = (drawable && Instant::now() >= settled, size) {
             let k = (f64::from(most) / f64::from(w.max(h))).min(1.0);
             let side = |v: u32| ((f64::from(v) * k).round() as u32).max(1);
-            out = picture.draw(side(w), side(h), turn);
+            out = picture.draw(side(w), side(h), turn).ok_or(NoStill::NotNow);
             break;
         }
         let n = news.0.lock().unwrap_or_else(|e| e.into_inner());
@@ -622,6 +635,6 @@ mod tests {
             assert!(a[2] > 200 && b[0] > 200, "a turn to the left: {a:?} {b:?}");
         }
         std::fs::write(d.path().join("x.mp4"), "not a video").unwrap();
-        assert!(still(&d.path().join("x.mp4"), 512).is_none());
+        assert!(still(&d.path().join("x.mp4"), 512).is_err());
     }
 }

@@ -1551,9 +1551,6 @@ msgstr[1] ""
 msgid "The copies of HDR photos aren't HDR any more; the originals still are."
 msgstr ""
 
-msgid "There are too many files with that name."
-msgstr ""
-
 msgid "{} of {}"
 msgstr ""
 

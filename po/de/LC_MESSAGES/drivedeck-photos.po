@@ -1554,9 +1554,6 @@ msgstr[1] "{} Kopien in „{}“ gespeichert"
 msgid "The copies of HDR photos aren't HDR any more; the originals still are."
 msgstr "Die Kopien von HDR-Fotos sind nicht mehr HDR, die Originale schon."
 
-msgid "There are too many files with that name."
-msgstr "Es gibt zu viele Dateien mit diesem Namen."
-
 msgid "{} of {}"
 msgstr "{} von {}"
 

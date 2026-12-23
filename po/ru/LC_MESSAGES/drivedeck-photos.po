@@ -1565,9 +1565,6 @@ msgstr[2] "{} копий сохранено в «{}»"
 msgid "The copies of HDR photos aren't HDR any more; the originals still are."
 msgstr "Копии HDR-фото больше не HDR; оригиналы остались HDR."
 
-msgid "There are too many files with that name."
-msgstr "Слишком много файлов с таким именем."
-
 msgid "{} of {}"
 msgstr "{} из {}"
 

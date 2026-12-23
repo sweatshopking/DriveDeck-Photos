@@ -1560,9 +1560,6 @@ msgstr[1] "{} kopieën opgeslagen in “{}”"
 msgid "The copies of HDR photos aren't HDR any more; the originals still are."
 msgstr "De kopieën van HDR-foto's zijn geen HDR meer; de originelen nog wel."
 
-msgid "There are too many files with that name."
-msgstr "Er zijn te veel bestanden met die naam."
-
 msgid "{} of {}"
 msgstr "{} van {}"
 

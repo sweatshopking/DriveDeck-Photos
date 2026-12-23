@@ -1560,9 +1560,6 @@ msgstr[1] "{} kopya “{}” içine kaydedildi"
 msgid "The copies of HDR photos aren't HDR any more; the originals still are."
 msgstr "HDR fotoğrafların kopyaları artık HDR değil; orijinalleri hâlâ öyle."
 
-msgid "There are too many files with that name."
-msgstr "Bu adda çok fazla dosya var."
-
 msgid "{} of {}"
 msgstr "{} / {}"
 
