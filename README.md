@@ -14,10 +14,10 @@ companion to [DriveDeck](https://github.com/sweatshopking/DriveDeck), and it wor
 - **Albums** and favourites, albums that fill themselves from a search, **stars** and **tags**.
 - **Search** by place, date, camera, name or tag. Turned on in Options, also by what's in the picture ("dog on a beach").
 - **People and pets**, when you turn it on: pictures of the same person, cat or dog together, to name and find.
-- **Private place** behind a password for photos that shouldn't show anywhere else in the app. The files themselves stay
-  as they are, so other apps can still see them.
+- **Private place** behind a password for photos that shouldn't show anywhere else in the app. It closes by itself after a
+  while. The files themselves stay as they are, so other apps can still see them.
 - **Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, the RAW files of the usual cameras, and video played in the app.
-  HDR photos keep their HDR. Moving photos (Live Photos and the ones of Google's and Samsung's phones) move.
+  HDR photos keep their HDR, and wide colours (iPhones, many cameras) look as they were meant. Moving photos (Live Photos and the ones of Google's and Samsung's phones) move.
 - **Editing** without losing the original: crop, rotate, straighten, light, colour and drawing.
 - **Save a copy** as JPEG or PNG, smaller if you like, and without the location if you like.
 - **Slideshow** (F5), and **duplicates** found and shown side by side. Nothing is deleted until you say so.

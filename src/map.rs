@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! OpenStreetMap's streets, in the dark look: around a photo's place in the viewer, and on the Map
-//! page once it's close. Only what's looked at is asked for (their rules for apps say so). Tiles are kept on disk (OpenStreetMap asks apps to, and not to fetch the same one again
-//! and again); the map data is © OpenStreetMap contributors, which the map always says.
+//! page once it's close. Their rules for apps: only what's looked at is asked for, tiles are kept on
+//! disk so the same one isn't fetched again and again, and the map always says that its data is
+//! © OpenStreetMap contributors.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -219,12 +220,12 @@ pub fn streets(
     static TIDY: std::sync::Once = std::sync::Once::new();
     TIDY.call_once(|| crate::online::trim(&cache_dir(), MOST));
     let mut out = RgbaImage::new(size.0, size.1);
-    let mut put = |mut t: RgbaImage, at: (i64, i64)| {
+    let put = |out: &mut RgbaImage, mut t: RgbaImage, at: (i64, i64)| {
         darken(&mut t);
-        imageops::replace(&mut out, &t, at.0, at.1);
-        out.clone()
+        imageops::replace(out, &t, at.0, at.1);
+        true
     };
-    let (mut last, mut missing) = (None, Vec::new());
+    let (mut new, mut missing) = (false, Vec::new());
     for ((x, y), at) in around(middle, z, size) {
         if !on() {
             return;
@@ -237,11 +238,11 @@ pub fn streets(
             missing.push(((x, y), at, file));
         }
         if let Some((t, _)) = old {
-            last = Some(put(t, at));
+            new = put(&mut out, t, at);
         }
     }
-    if let Some(all) = last.take() {
-        show(&all);
+    if std::mem::take(&mut new) {
+        show(&out);
     }
     // (a few at a time: a browser asks for more at once)
     let next = AtomicUsize::new(0);
@@ -263,17 +264,16 @@ pub fn streets(
         drop(tell);
         let mut shown = Instant::now();
         while let Ok((t, at)) = hear.recv() {
-            last = Some(put(t, at));
-            if shown.elapsed() > Duration::from_millis(300)
-                && let Some(all) = last.take()
-            {
-                show(&all);
+            new = put(&mut out, t, at);
+            if shown.elapsed() > Duration::from_millis(300) {
+                new = false;
+                show(&out);
                 shown = Instant::now();
             }
         }
     });
-    if let Some(all) = last {
-        show(&all);
+    if new {
+        show(&out);
     }
 }
 

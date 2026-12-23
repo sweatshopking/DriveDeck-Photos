@@ -46,20 +46,19 @@ pub(super) fn curves(icc: &[u8]) -> Option<[[f32; 256]; 3]> {
 
 /// The photo as sRGB. Untouched when it's that already, or its profile can't be used.
 pub fn to_srgb(img: DynamicImage, icc: Option<&[u8]>) -> DynamicImage {
-    let Some(from) = icc.and_then(known) else {
-        return img;
-    };
     let layout = if img.color().has_alpha() {
         Layout::Rgba
     } else {
         Layout::Rgb
     };
-    let to = ColorProfile::new_srgb();
-    let make = |l| from.create_transform_8bit(l, &to, l, TransformOptions::default());
-    if make(Layout::Rgb).is_ok_and(|t| same(&*t)) {
-        return img;
-    }
-    let Ok(t) = make(layout) else {
+    // (a damaged profile: as if there were none, never the end of the thread)
+    let way = std::panic::catch_unwind(|| {
+        let (from, to) = (known(icc?)?, ColorProfile::new_srgb());
+        let make = |l| from.create_transform_8bit(l, &to, l, TransformOptions::default());
+        let plain = same(&*make(Layout::Rgb).ok()?);
+        (!plain).then(|| make(layout).ok()).flatten()
+    });
+    let Ok(Some(t)) = way else {
         return img;
     };
     match layout {
@@ -97,7 +96,7 @@ fn all(t: &Arc<Transform8BitExecutor>, pixels: &mut [u8], each: usize) {
     let threads = std::thread::available_parallelism().map_or(2, |n| n.get().clamp(1, 6));
     let some = (pixels.len() / each).div_ceil(threads).max(1) * each;
     std::thread::scope(|s| {
-        for part in pixels.chunks_mut(some) {
+        let parts = pixels.chunks_mut(some).map(|part| {
             s.spawn(move || {
                 let mut was = Vec::with_capacity(PIXELS * each);
                 for p in part.chunks_mut(PIXELS * each) {
@@ -106,7 +105,11 @@ fn all(t: &Arc<Transform8BitExecutor>, pixels: &mut [u8], each: usize) {
                     // (it only fails for sizes that don't fit together, which these do)
                     let _ = t.transform(&was, p);
                 }
-            });
+            })
+        });
+        // (all of them started first; one that failed leaves its part as it was)
+        for t in parts.collect::<Vec<_>>() {
+            let _ = t.join();
         }
     });
 }
@@ -159,6 +162,17 @@ mod tests {
         let pq = ColorProfile::new_bt2020_pq().encode().unwrap();
         assert_eq!(one([200, 100, 50], &pq), [200, 100, 50]);
         assert!(curves(&pq).is_none());
+        // (damaged anywhere: no trouble, whatever comes out)
+        let p3 = p3().unwrap();
+        for at in 0..p3.len() {
+            for v in [0, 1, 0x7f, 0xff] {
+                let mut bad = p3.clone();
+                bad[at] = v;
+                one([200, 100, 50], &bad);
+                curves(&bad);
+            }
+            one([200, 100, 50], &p3[..at]);
+        }
         let i = DynamicImage::ImageRgb8(RgbImage::from_pixel(1, 1, Rgb([9, 8, 7])));
         assert_eq!(to_srgb(i.clone(), None), i);
     }

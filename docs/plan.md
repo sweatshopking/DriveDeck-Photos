@@ -1,7 +1,7 @@
 # DriveDeck Photos: the plan
 
 A photo library, viewer, and editor for the photos in your cloud folders: an optional app of its own beside
-DriveDeck. This says what's there, what's being made, and what may come later.
+DriveDeck. This says what's there, and what may come later.
 
 ## How it's put together
 - **Two repositories, one shared core.** `drivedeck-core` (in the DriveDeck repository) has what both apps need:
@@ -13,18 +13,13 @@ DriveDeck. This says what's there, what's being made, and what may come later.
 - **Nothing is removed for good** by Photos itself, and nothing goes online that isn't needed or wasn't turned on.
 
 ## There already
-Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos that shine on screens that can, video,
-folders, albums (also ones that fill themselves), stars and tags, favourites, people and pets, search by what's in the
-photos, memories, duplicates, stacks, photos that move, slideshow, a map of all photos, places, the private place,
-the recycle bin, sharing links, copies in other sizes, photos that are only online, sync of all this between your
-computers, updates by itself, 12 languages. DriveDeck offers to install Photos once there's a release.
-
-## Being made now
-1. The private place closes by itself after a while.
-2. The older IPTC keywords are read as tags.
-3. A "What's new" window with pictures.
-4. OpenStreetMap's streets on the Map page, when zoomed in close.
-5. Exact colours for wide-colour photos that aren't HDR.
+Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos that shine on screens that can, colours
+outside sRGB as they were meant, video, folders, albums (also ones that fill themselves), stars and tags (the older IPTC
+keywords too), favourites, people and pets, search by what's in the photos, memories, duplicates, stacks, photos that
+move, slideshow, a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
+(it closes by itself), the recycle bin, sharing links, copies in other sizes, photos that are only online, sync of all
+this between your computers, updates by itself, 12 languages. DriveDeck offers to install Photos once there's a release,
+and shows once, in pictures, what it does.
 
 ## Later, not started
 - **HDR videos** that shine as HDR photos do. (Now they're shown correctly toned.)

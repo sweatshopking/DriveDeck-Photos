@@ -56,13 +56,21 @@ pub fn read(path: &Path, most: u32, room: f32) -> Option<Light> {
 
 /// The light of a photo with colours outside sRGB, for a screen that shows more of them: white
 /// stays white, and nothing is brighter. `img` is in its own numbers, as its profile has them.
-/// None: every colour in it is one that any screen has.
+/// None: every colour in it is one that any screen has, or something shows through it.
 pub fn wide(img: DynamicImage, icc: &[u8], most: u32) -> Option<Light> {
     std::panic::catch_unwind(|| {
         let linear = super::colours::curves(icc)?;
         let from = colorants(icc)?;
         let (to, plain) = (between(&from), times(&inverse(&SRGB), &from));
-        let img = smaller(img, most).into_rgb8();
+        let mut img = smaller(img, most);
+        if img.color().has_alpha() {
+            let i = img.into_rgba8();
+            if i.pixels().any(|p| p.0[3] != 255) {
+                return None;
+            }
+            img = DynamicImage::ImageRgba8(i);
+        }
+        let img = img.into_rgb8();
         let pq = Pq::new();
         let mut l = rows(img.width(), img.height(), |y, out| {
             let mut outside = 0f32;
@@ -651,6 +659,9 @@ pub(crate) mod tests {
         let i = DynamicImage::ImageRgb8(RgbImage::from_pixel(2, 2, image::Rgb([255, 0, 0])));
         assert!(wide(i.clone(), &srgb, 100).is_none());
         assert!(wide(i, b"what", 100).is_none());
+        // (what's behind it would be hidden)
+        let clear = image::RgbaImage::from_pixel(2, 2, image::Rgba([255, 0, 0, 254]));
+        assert!(wide(DynamicImage::ImageRgba8(clear), &p3, 100).is_none());
         // (another kind of curve: Adobe's, whose green is far outside)
         let adobe = moxcms::ColorProfile::new_adobe_rgb().encode().unwrap();
         let i = DynamicImage::ImageRgb8(RgbImage::from_fn(300, 200, |x, _| {
