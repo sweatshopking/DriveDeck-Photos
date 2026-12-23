@@ -18,8 +18,8 @@ for d in (cfg / "drivedeck", cache, home / ".local/share", out / "shots"):
 (out / "MADE-UP-LIBRARY").write_text("Drawn by tools/make-test-library.py. No real photos.\n")
 
 rnd = random.Random(7)
-PLACES = [(-43.89, 170.51), (-44.67, 167.93), (-39.29, 175.56), (-40.90, 172.97)]
-FOLDERS = ["Pictures/South Island", "Pictures/Camera Roll", "Pictures/Camera Roll/Lakes", "Trips/North"]
+PLACES = [(61.23, 7.10), (62.10, 7.21), (68.15, 13.61), (69.65, 18.96)]
+FOLDERS = ["Pictures/Fjords", "Pictures/Camera Roll", "Pictures/Camera Roll/Lakes", "Trips/North"]
 accounts = {}
 for conf, folder, name in (("onedrive", "OneDrive", None), ("onedrive-work", "OneDrive Work", "Work")):
     c = cfg / conf

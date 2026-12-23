@@ -1198,11 +1198,11 @@ msgstr "長辺1280ピクセル。ウェブや遅い回線に。"
 msgid "Format"
 msgstr "形式"
 
-msgid "Nothing is lost, but the files are much bigger."
-msgstr "何も失われませんが、ファイルはずっと大きくなります。"
+msgid "No detail is lost, but HDR is, and the files are much bigger."
+msgstr "細部は失われませんが、HDR は失われ、ファイルはかなり大きくなります。"
 
-msgid "Opens everywhere. Keeps HDR when the photo has it."
-msgstr "どこでも開けます。写真がHDRならHDRも残ります。"
+msgid "Opens everywhere. Keeps the HDR of JPEG photos."
+msgstr "どこでも開けます。JPEG 写真の HDR は保たれます。"
 
 msgid "Say where it was taken"
 msgstr "撮影場所を含める"
@@ -1551,6 +1551,9 @@ msgstr "何も保存されませんでした"
 msgid "{} copy saved in “{}”"
 msgid_plural "{} copies saved in “{}”"
 msgstr[0] "コピー{0}件を「{1}」に保存しました"
+
+msgid "The copies of HDR photos aren't HDR any more; the originals still are."
+msgstr "HDR 写真のコピーは HDR ではなくなりました。元の写真は HDR のままです。"
 
 msgid "There are too many files with that name."
 msgstr "同じ名前のファイルが多すぎます。"
@@ -1977,6 +1980,12 @@ msgstr "コピーはHDRではなくなりました。オリジナルはHDRのま
 
 msgid "It isn't HDR any more; “Back to the original” brings that back."
 msgstr "HDRではなくなりました。「オリジナルに戻す」で元に戻せます。"
+
+msgid "The copy has 8 bits a colour; the original still has 16."
+msgstr "コピーは 1 色あたり 8 ビットです。元の写真は 16 ビットのままです。"
+
+msgid "It has 8 bits a colour now; “Back to the original” brings 16 back."
+msgstr "1 色あたり 8 ビットになりました。「オリジナルに戻す」で 16 ビットに戻せます。"
 
 msgid "The copy has no short video in it; the original still does."
 msgstr "コピーには短い動画が含まれていません。オリジナルには残っています。"

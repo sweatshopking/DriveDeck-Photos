@@ -208,6 +208,10 @@ fn look_at(looks: &content::Looks, small: &Thumbnailer, file: &Path) -> Option<V
     }
     // (the small picture is plenty, and the timeline wants it anyway)
     let img = thumbs::large(small, file).and_then(|f| image::open(f).ok());
+    // (the photo is fine, but its small picture couldn't be kept; or the drive went)
+    if img.is_none() && !small.is_failed(file) {
+        return None;
+    }
     Some(
         img.and_then(|i| looks.look(&i.to_rgb8()))
             .map(|r| content::small(&r))

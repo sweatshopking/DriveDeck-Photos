@@ -249,7 +249,11 @@ impl Library {
             )));
         }
         for (i, step) in MIGRATIONS.iter().enumerate().skip(done) {
-            let tx = self.db.unchecked_transaction()?;
+            // (the right to write from the start: it's waited for then)
+            let tx = rusqlite::Transaction::new_unchecked(
+                &self.db,
+                rusqlite::TransactionBehavior::Immediate,
+            )?;
             // (two windows starting at once: only one does it)
             let now: usize = tx.query_row("PRAGMA yours.user_version", [], |r| r.get(0))?;
             if now > i {

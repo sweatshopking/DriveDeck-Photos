@@ -51,7 +51,7 @@ timeout ${DDP_LIMIT:-90} bwrap --unshare-all --die-with-parent --new-session --c
   --ro-bind $L/passwd /etc/passwd --ro-bind /etc/fonts /etc/fonts --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
   --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --perms 0700 --dir /run/user \
   --bind $L $T --ro-bind target/shots/$B/drivedeck-photos /app/drivedeck-photos \
-  --setenv PATH /usr/bin --setenv HOME $T/home --setenv LANG C.UTF-8 --setenv TZ Pacific/Auckland \
+  --setenv PATH /usr/bin --setenv HOME $T/home --setenv LANG C.UTF-8 --setenv TZ Europe/Oslo \
   --setenv XDG_CONFIG_HOME $C --setenv XDG_DATA_HOME $D \
   --setenv XDG_CACHE_HOME $K --setenv XDG_RUNTIME_DIR /run/user \
   $GPU $FAKE --setenv SLINT_BACKEND $DRAW --setenv KWIN_SCREENSHOT_NO_PERMISSION_CHECKS 1 --setenv DDP_SHOT "$T/shots/$name.png" \

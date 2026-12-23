@@ -2383,6 +2383,18 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
             });
             continue;
         }
+        // ("key f": that key)
+        if let Some(key) = click.trim().strip_prefix("key ") {
+            let (w, key) = (ui.as_weak(), slint::SharedString::from(key));
+            slint::Timer::single_shot(Duration::from_millis(5250 + 700 * n as u64), move || {
+                if let Some(ui) = w.upgrade() {
+                    let text = key.clone();
+                    ui.window().dispatch_event(WindowEvent::KeyPressed { text });
+                    (ui.window()).dispatch_event(WindowEvent::KeyReleased { text: key });
+                }
+            });
+            continue;
+        }
         // ("drop /a/file.jpg|/a/folder": as if dropped on the window)
         if let Some(files) = click.trim().strip_prefix("drop ") {
             let files: Vec<PathBuf> = files.split('|').map(PathBuf::from).collect();
@@ -5183,6 +5195,13 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
                 tr!("The copy isn't HDR any more; the original still is.")
             } else {
                 tr!("It isn't HDR any more; “Back to the original” brings that back.")
+            });
+        }
+        if made.depth_lost {
+            lost.push(if copy {
+                tr!("The copy has 8 bits a colour; the original still has 16.")
+            } else {
+                tr!("It has 8 bits a colour now; “Back to the original” brings 16 back.")
             });
         }
         if made.video_lost {

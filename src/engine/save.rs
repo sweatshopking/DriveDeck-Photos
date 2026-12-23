@@ -29,6 +29,8 @@ pub struct Finished {
     pub ext: &'static str,
     /// It had an HDR layer that couldn't be kept.
     pub hdr_lost: bool,
+    /// It had 16 bits a colour, and has 8 now.
+    pub depth_lost: bool,
     /// It had a few seconds of video inside. They'd still show what was cropped out or painted
     /// over, so they're left out.
     pub video_lost: bool,
@@ -99,6 +101,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
                 bytes: std::fs::read(path).map_err(|e| e.to_string())?,
                 ext: "jpg",
                 hdr_lost: false,
+                depth_lost: false,
                 video_lost: false,
             });
         }
@@ -106,6 +109,12 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
     let (img, colours) =
         thumbs::decode_with_colours(path).ok_or(tr!("This photo can't be read."))?;
     let clear = img.color().has_alpha();
+    let was_hdr = super::metadata::hdr_kind(path).is_some();
+    let colour = img.color();
+    let deep = colour.bytes_per_pixel() / colour.channel_count() > 1;
+    // (as fine as it was, when only its size and kind change)
+    let fine = (deep && *edit == Edit::default() && how.png.unwrap_or(ext == "png"))
+        .then(|| smaller_deep(&img, how.long));
     let img = smaller(edit.apply(img.into_rgba8()), how.long);
     let size = img.dimensions();
     let video_lost = super::motion::inside(path);
@@ -115,7 +124,10 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         exif = exif.and_then(without_place);
     }
     if how.png.unwrap_or(ext == "png" || clear) {
-        let img = if clear {
+        let depth_lost = deep && fine.is_none();
+        let img = if let Some(fine) = fine {
+            fine
+        } else if clear {
             DynamicImage::ImageRgba8(img)
         } else {
             DynamicImage::ImageRgb8(DynamicImage::ImageRgba8(img).into_rgb8())
@@ -134,7 +146,8 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         return Ok(Finished {
             bytes: out,
             ext: "png",
-            hdr_lost: false,
+            hdr_lost: was_hdr,
+            depth_lost,
             video_lost,
         });
     }
@@ -155,7 +168,6 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
     } else {
         Vec::new()
     };
-    let was_hdr = super::metadata::hdr_kind(path).is_some();
     let turn = image::codecs::jpeg::JpegDecoder::new(std::io::Cursor::new(&original))
         .and_then(|mut d| image::ImageDecoder::orientation(&mut d))
         .ok();
@@ -186,24 +198,45 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         bytes: put_together(main, before, layer, told.as_deref(), &original),
         ext: "jpg",
         hdr_lost,
+        // (a JPEG never has more)
+        depth_lost: false,
         video_lost,
     })
 }
 
 /// With no side longer than `long` (0: as it is). Never made bigger.
-fn smaller(img: RgbaImage, long: u32) -> RgbaImage {
-    let (w, h) = img.dimensions();
+/// The size with no side longer than `long`. None: it's no bigger.
+fn size_for((w, h): (u32, u32), long: u32) -> Option<(u32, u32)> {
     if long == 0 || w.max(h) <= long {
-        return img;
+        return None;
     }
     let side = |s: u32| {
         let s = u64::from(s) * u64::from(long) + u64::from(w.max(h)) / 2;
         (s / u64::from(w.max(h))).max(1) as u32
     };
-    let mut out = RgbaImage::new(side(w), side(h));
+    Some((side(w), side(h)))
+}
+
+/// With 16 bits a colour.
+fn smaller_deep(img: &DynamicImage, long: u32) -> DynamicImage {
+    let img = match size_for((img.width(), img.height()), long) {
+        Some((w, h)) => &img.resize_exact(w, h, image::imageops::FilterType::CatmullRom),
+        None => img,
+    };
+    match img.color().has_alpha() {
+        true => DynamicImage::ImageRgba16(img.to_rgba16()),
+        false => DynamicImage::ImageRgb16(img.to_rgb16()),
+    }
+}
+
+fn smaller(img: RgbaImage, long: u32) -> RgbaImage {
+    let Some((w, h)) = size_for(img.dimensions(), long) else {
+        return img;
+    };
+    let mut out = RgbaImage::new(w, h);
     let done = fast_image_resize::Resizer::new().resize(&img, &mut out, None);
     if done.is_err() {
-        return image::imageops::thumbnail(&img, side(w), side(h));
+        return image::imageops::thumbnail(&img, w, h);
     }
     out
 }
@@ -781,6 +814,32 @@ mod tests {
             },
             ..Edit::default()
         }
+    }
+
+    #[test]
+    fn a_png_copy_keeps_sixteen_bits() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("scan.png");
+        let img = image::ImageBuffer::from_pixel(40, 20, image::Rgb([257u16, 300, 65000]));
+        DynamicImage::ImageRgb16(img).save(&f).unwrap();
+        let how = How {
+            png: Some(true),
+            long: 20,
+            place: true,
+        };
+        let made = finish_as(&f, &Edit::default(), &how).unwrap();
+        let back = image::load_from_memory(&made.bytes).unwrap();
+        assert!(!made.depth_lost && (back.width(), back.height()) == (20, 10));
+        assert_eq!(
+            back.as_rgb16().unwrap().get_pixel(5, 5).0,
+            [257, 300, 65000]
+        );
+        let turned = Edit {
+            turns: 1,
+            ..Edit::default()
+        };
+        let made = finish(&f, &turned).unwrap();
+        assert!(made.depth_lost && !made.hdr_lost);
     }
 
     #[test]

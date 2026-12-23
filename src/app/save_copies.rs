@@ -113,7 +113,7 @@ fn save(s: &mut State, ui: &PhotosWindow) {
     let run = STOP.fetch_add(1, Ordering::AcqRel) + 1;
     std::thread::spawn(move || {
         let on = || STOP.load(Ordering::Acquire) == run;
-        let (mut made, mut problem) = (0, None);
+        let (mut made, mut problem, mut hdr_lost) = (0, None, false);
         for (n, f) in files.iter().enumerate() {
             if !on() {
                 break;
@@ -122,7 +122,10 @@ fn save(s: &mut State, ui: &PhotosWindow) {
             let saved = crate::online::here(f)
                 .and_then(|from| carefully(|| one(&from, &to, &how)).flatten());
             match saved {
-                Ok(()) => made += 1,
+                Ok(lost) => {
+                    made += 1;
+                    hdr_lost |= lost;
+                }
                 Err(e) => problem = Some(format!("{}: {e}", name_of(f))),
             }
             let far = (n + 1) as f32 / files.len() as f32;
@@ -139,6 +142,11 @@ fn save(s: &mut State, ui: &PhotosWindow) {
                 folder
             ),
         };
+        if hdr_lost {
+            let more =
+                tr!("The copies of HDR photos aren't HDR any more; the originals still are.");
+            text = format!("{text}. {more}");
+        }
         if let Some(p) = problem {
             text = format!("{text}. {p}");
         }
@@ -152,15 +160,15 @@ fn save(s: &mut State, ui: &PhotosWindow) {
     });
 }
 
-/// (A video goes as it is.)
-fn one(from: &std::path::Path, to: &std::path::Path, how: &How) -> Result<(), String> {
+/// Says whether its HDR was lost. (A video goes as it is.)
+fn one(from: &std::path::Path, to: &std::path::Path, how: &How) -> Result<bool, String> {
     use std::io::Write;
     let stem = from.file_stem().unwrap_or_default().to_string_lossy();
     if is_supported_video(from) {
         let ext = from.extension().unwrap_or_default().to_string_lossy();
         let (mut out, name) = new_file(to, &stem, &ext)?;
         let copied = std::fs::File::open(from).and_then(|mut f| std::io::copy(&mut f, &mut out));
-        return copied.map(|_| ()).map_err(|e| {
+        return copied.map(|_| false).map_err(|e| {
             let _ = std::fs::remove_file(name);
             e.to_string()
         });
@@ -170,7 +178,8 @@ fn one(from: &std::path::Path, to: &std::path::Path, how: &How) -> Result<(), St
     out.write_all(&done.bytes).map_err(|e| {
         let _ = std::fs::remove_file(name);
         e.to_string()
-    })
+    })?;
+    Ok(done.hdr_lost)
 }
 
 /// A file that wasn't there: "IMG_1.jpg", else "IMG_1 (2).jpg" and on.

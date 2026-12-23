@@ -230,11 +230,12 @@ pub fn watch(tell: impl Fn(News) + Send + 'static) {
         std::thread::sleep(Duration::from_secs(20));
         let Some(way) = way() else { return };
         let mut told = String::new();
+        let mut first = matches!(way, Way::Package(..));
         loop {
             let s = crate::settings::load();
             // (a package that was offered is offered again the next time Photos opens)
-            let first = told.is_empty() && matches!(way, Way::Package(..));
             let ask = !s.no_updates && !s.offline && (first || due(&asked_file()));
+            first &= !ask;
             if let Some(news) = ask.then(|| look(&way, &told)).flatten() {
                 if let News::Out(v) | News::Ready(v) = &news {
                     told.clone_from(v);

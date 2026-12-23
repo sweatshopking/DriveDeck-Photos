@@ -1198,11 +1198,11 @@ msgstr "긴 쪽 1280픽셀. 웹이나 느린 연결에 알맞습니다."
 msgid "Format"
 msgstr "형식"
 
-msgid "Nothing is lost, but the files are much bigger."
-msgstr "잃는 것이 없지만 파일이 훨씬 큽니다."
+msgid "No detail is lost, but HDR is, and the files are much bigger."
+msgstr "세부 묘사는 그대로지만 HDR은 사라지고 파일이 훨씬 커집니다."
 
-msgid "Opens everywhere. Keeps HDR when the photo has it."
-msgstr "어디서나 열립니다. 사진에 HDR이 있으면 유지합니다."
+msgid "Opens everywhere. Keeps the HDR of JPEG photos."
+msgstr "어디서나 열립니다. JPEG 사진의 HDR은 유지됩니다."
 
 msgid "Say where it was taken"
 msgstr "찍은 곳 포함"
@@ -1551,6 +1551,9 @@ msgstr "저장된 것이 없습니다"
 msgid "{} copy saved in “{}”"
 msgid_plural "{} copies saved in “{}”"
 msgstr[0] "사본 {0}개를 “{1}”에 저장했습니다"
+
+msgid "The copies of HDR photos aren't HDR any more; the originals still are."
+msgstr "HDR 사진의 사본은 더 이상 HDR이 아닙니다. 원본은 그대로 HDR입니다."
 
 msgid "There are too many files with that name."
 msgstr "같은 이름의 파일이 너무 많습니다."
@@ -1977,6 +1980,12 @@ msgstr "사본은 이제 HDR이 아닙니다. 원본은 그대로 HDR입니다."
 
 msgid "It isn't HDR any more; “Back to the original” brings that back."
 msgstr "이제 HDR이 아닙니다. “원본으로 되돌리기”로 되돌릴 수 있습니다."
+
+msgid "The copy has 8 bits a colour; the original still has 16."
+msgstr "사본은 색상당 8비트입니다. 원본은 그대로 16비트입니다."
+
+msgid "It has 8 bits a colour now; “Back to the original” brings 16 back."
+msgstr "이제 색상당 8비트입니다. ‘원본으로 되돌리기’을(를) 누르면 16비트로 돌아갑니다."
 
 msgid "The copy has no short video in it; the original still does."
 msgstr "사본에는 짧은 동영상이 없습니다. 원본에는 그대로 있습니다."

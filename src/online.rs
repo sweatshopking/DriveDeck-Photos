@@ -175,12 +175,13 @@ fn news(v: &Value) -> Option<News> {
             about: Metadata {
                 // (the camera's own clock, whatever the Z behind it says)
                 taken_local: time(&p["takenDateTime"])
+                    // (what's written when a camera has no date; there are older photos than 1970)
+                    .filter(|t| chrono::Datelike::year(t) > 1800 && t.timestamp() != 0)
                     .map(|t| match video {
                         // (a video's is in UTC: as the clock here had it, like those of files)
                         true => t.with_timezone(&chrono::Local).naive_local(),
                         false => t.naive_utc(),
-                    })
-                    .filter(|t| t.and_utc().timestamp() > 0),
+                    }),
                 latitude: place.map(|p| p.0),
                 longitude: place.map(|p| p.1),
                 make: text(&p["cameraMake"]),
@@ -1561,7 +1562,7 @@ pub fn write_over(lib: &Library, f: &Far, bytes: &[u8], when: i64) -> Result<Far
 
 /// Is it still the one that's known here? (It may have been changed on a phone since the last look.)
 /// Gives which version it is, to write over that one only.
-fn same_there(f: &Far) -> Result<Option<String>, No> {
+pub fn same_there(f: &Far) -> Result<Option<String>, No> {
     let now = patiently(f, &mut |t| {
         cloud::json(t, &format!("{}?$select={FIELDS},eTag", item(t, f)))
     })?;

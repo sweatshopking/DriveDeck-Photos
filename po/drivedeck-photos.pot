@@ -1191,10 +1191,10 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
-msgid "Nothing is lost, but the files are much bigger."
+msgid "No detail is lost, but HDR is, and the files are much bigger."
 msgstr ""
 
-msgid "Opens everywhere. Keeps HDR when the photo has it."
+msgid "Opens everywhere. Keeps the HDR of JPEG photos."
 msgstr ""
 
 msgid "Say where it was taken"
@@ -1547,6 +1547,9 @@ msgid "{} copy saved in “{}”"
 msgid_plural "{} copies saved in “{}”"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "The copies of HDR photos aren't HDR any more; the originals still are."
+msgstr ""
 
 msgid "There are too many files with that name."
 msgstr ""
@@ -1981,6 +1984,12 @@ msgid "The copy isn't HDR any more; the original still is."
 msgstr ""
 
 msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr ""
+
+msgid "The copy has 8 bits a colour; the original still has 16."
+msgstr ""
+
+msgid "It has 8 bits a colour now; “Back to the original” brings 16 back."
 msgstr ""
 
 msgid "The copy has no short video in it; the original still does."

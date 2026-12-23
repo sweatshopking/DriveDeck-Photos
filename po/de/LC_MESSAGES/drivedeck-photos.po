@@ -1194,11 +1194,11 @@ msgstr "1280 Pixel lang. Fürs Web oder eine langsame Verbindung."
 msgid "Format"
 msgstr "Format"
 
-msgid "Nothing is lost, but the files are much bigger."
-msgstr "Nichts geht verloren, aber die Dateien sind viel größer."
+msgid "No detail is lost, but HDR is, and the files are much bigger."
+msgstr "Kein Detail geht verloren, HDR aber schon, und die Dateien sind viel größer."
 
-msgid "Opens everywhere. Keeps HDR when the photo has it."
-msgstr "Lässt sich überall öffnen. HDR bleibt erhalten, wenn das Foto es hat."
+msgid "Opens everywhere. Keeps the HDR of JPEG photos."
+msgstr "Lässt sich überall öffnen. Behält das HDR von JPEG-Fotos."
 
 msgid "Say where it was taken"
 msgstr "Aufnahmeort mitgeben"
@@ -1550,6 +1550,9 @@ msgid "{} copy saved in “{}”"
 msgid_plural "{} copies saved in “{}”"
 msgstr[0] "{} Kopie in „{}“ gespeichert"
 msgstr[1] "{} Kopien in „{}“ gespeichert"
+
+msgid "The copies of HDR photos aren't HDR any more; the originals still are."
+msgstr "Die Kopien von HDR-Fotos sind nicht mehr HDR, die Originale schon."
 
 msgid "There are too many files with that name."
 msgstr "Es gibt zu viele Dateien mit diesem Namen."
@@ -1985,6 +1988,12 @@ msgstr "Die Kopie ist nicht mehr HDR, das Original schon."
 
 msgid "It isn't HDR any more; “Back to the original” brings that back."
 msgstr "Es ist nicht mehr HDR; „Zurück zum Original“ holt das zurück."
+
+msgid "The copy has 8 bits a colour; the original still has 16."
+msgstr "Die Kopie hat 8 Bit pro Farbe, das Original hat weiterhin 16."
+
+msgid "It has 8 bits a colour now; “Back to the original” brings 16 back."
+msgstr "Es hat jetzt 8 Bit pro Farbe; „Zurück zum Original“ bringt 16 zurück."
 
 msgid "The copy has no short video in it; the original still does."
 msgstr "In der Kopie ist kein kurzes Video mehr, im Original schon."

@@ -648,6 +648,7 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
     };
     let first_time = original.is_none();
     let far = one(lib, &target).1.map(|x| x.1);
+    let mut sent = false;
     let done = (|| {
         std::fs::create_dir_all(kept)?;
         // (one that's only online was fetched to be edited)
@@ -684,6 +685,10 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
                 .map_err(std::io::Error::other)?;
         }
         if let Some(f) = &far {
+            if first_time {
+                crate::online::same_there(f).map_err(|e| std::io::Error::other(e.words))?;
+                sent = true;
+            }
             let now = crate::online::write_over(lib, f, bytes, f.modified + 1)
                 .map_err(|e| std::io::Error::other(e.words))?;
             return Ok((was, Some(now)));
@@ -701,7 +706,12 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
             None,
         ),
         Err(e) => {
-            if first_time {
+            // (it may have come through, and only the answer didn't: then the way back stays)
+            let as_it_was = || match &far {
+                Some(f) if sent => crate::online::same_there(f).is_ok(),
+                _ => true,
+            };
+            if first_time && as_it_was() {
                 let _ = lib.set_original(id, None);
             }
             let mut problem = None;

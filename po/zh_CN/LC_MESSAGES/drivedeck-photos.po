@@ -1198,11 +1198,11 @@ msgstr "长边 1280 像素。适合网页或较慢的网络。"
 msgid "Format"
 msgstr "格式"
 
-msgid "Nothing is lost, but the files are much bigger."
-msgstr "没有任何损失，但文件大得多。"
+msgid "No detail is lost, but HDR is, and the files are much bigger."
+msgstr "细节不会丢失，但会失去 HDR，而且文件大得多。"
 
-msgid "Opens everywhere. Keeps HDR when the photo has it."
-msgstr "到处都能打开。照片有 HDR 时会保留。"
+msgid "Opens everywhere. Keeps the HDR of JPEG photos."
+msgstr "随处可打开。保留 JPEG 照片的 HDR。"
 
 msgid "Say where it was taken"
 msgstr "包含拍摄地点"
@@ -1551,6 +1551,9 @@ msgstr "没有保存任何内容"
 msgid "{} copy saved in “{}”"
 msgid_plural "{} copies saved in “{}”"
 msgstr[0] "已将 {} 个副本保存到“{}”"
+
+msgid "The copies of HDR photos aren't HDR any more; the originals still are."
+msgstr "HDR 照片的副本不再是 HDR；原件仍是。"
 
 msgid "There are too many files with that name."
 msgstr "同名文件太多。"
@@ -1977,6 +1980,12 @@ msgstr "副本不再是 HDR，原图仍然是。"
 
 msgid "It isn't HDR any more; “Back to the original” brings that back."
 msgstr "它不再是 HDR；使用“恢复原图”可以找回。"
+
+msgid "The copy has 8 bits a colour; the original still has 16."
+msgstr "副本为每色 8 位；原件仍为 16 位。"
+
+msgid "It has 8 bits a colour now; “Back to the original” brings 16 back."
+msgstr "现在为每色 8 位；“恢复原图”可恢复 16 位。"
 
 msgid "The copy has no short video in it; the original still does."
 msgstr "副本中没有短视频，原图中仍然有。"

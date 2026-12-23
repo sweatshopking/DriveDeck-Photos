@@ -9,7 +9,7 @@ case $name in *[!a-z0-9-]*|'') echo "Name: small letters, digits and - only" >&2
 [ -f .testlib/MADE-UP-LIBRARY ] || { echo "No made-up library yet" >&2; exit 1; }
 cat > target/gnome/run.sh <<'R'
 export HOME=/ddp-test/home XDG_CONFIG_HOME=/ddp-test/home/.config XDG_DATA_HOME=/ddp-test/home/.local/share XDG_CACHE_HOME=/ddp-test/home/.cache
-export XDG_RUNTIME_DIR=/run/ddp LANG=C.UTF-8 TZ=Pacific/Auckland LIBGL_ALWAYS_SOFTWARE=1 XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland
+export XDG_RUNTIME_DIR=/run/ddp LANG=C.UTF-8 TZ=Europe/Oslo LIBGL_ALWAYS_SOFTWARE=1 XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland
 mkdir -p -m 700 /run/ddp /run/dbus; export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket; dbus-daemon --session --fork --address=$DBUS_SYSTEM_BUS_ADDRESS; (python -m dbusmock --system --template logind >/dev/null 2>&1 &); sleep 1
 exec dbus-run-session -- sh -c '
   gsettings set org.gnome.desktop.interface color-scheme prefer-dark
