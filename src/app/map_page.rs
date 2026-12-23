@@ -40,6 +40,8 @@ pub(super) struct Atlas {
     groups: Vec<Group>,
     grouped_at: f64,
     shown: Vec<usize>,
+    /// Whose pictures are on the map.
+    pub near: HashSet<i64>,
     /// Where the eye was when those were put there.
     put: Option<Eye>,
     busy: bool,
@@ -334,11 +336,16 @@ pub(super) fn show(s: &mut State, ui: &PhotosWindow) {
             .into(),
         });
     }
+    s.atlas.near = shown.iter().map(|n| s.atlas.groups[*n].items[0]).collect();
     s.atlas.shown = shown;
     s.atlas.put = Some(e);
     m.set_dx(0.0);
     m.set_dy(0.0);
-    m.set_spots(ModelRc::new(VecModel::from(spots)));
+    // (the same ones are left as they are)
+    let now = m.get_spots();
+    if now.row_count() != spots.len() || !now.iter().eq(spots.iter().cloned()) {
+        m.set_spots(ModelRc::new(VecModel::from(spots)));
+    }
     if wanted.is_empty() {
         return;
     }

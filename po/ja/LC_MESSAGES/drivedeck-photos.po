@@ -71,14 +71,8 @@ msgstr "「{}」に保存"
 msgid "Keep as an album"
 msgstr "アルバムとして残す"
 
-msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
-msgstr "このPCまたはOneDriveから削除したもの。最新の{}件、ほかに{}件"
-
 msgid "Deleted from this PC or from OneDrive"
 msgstr "このPCまたはOneDriveから削除したもの"
-
-msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr "このPCのフォルダーから削除されました。最新は{}、ほかに{}件がPCのごみ箱にあります"
 
 msgid "Deleted from your folders on this PC"
 msgstr "このPCのフォルダーから削除されました"
@@ -233,6 +227,12 @@ msgstr "フィルター"
 
 msgid "No filter"
 msgstr "フィルターなし"
+
+msgid "Photos"
+msgstr "写真"
+
+msgid "Videos"
+msgstr "動画"
 
 msgid "selected"
 msgstr "件を選択中"
@@ -822,6 +822,15 @@ msgstr "同じ"
 msgid "Look alike"
 msgstr "似ている"
 
+msgid "Untick all"
+msgstr "すべてのチェックを外す"
+
+msgid "Tick all of lower quality"
+msgstr "画質が低いものをすべてチェック"
+
+msgid "Tick every extra copy"
+msgstr "余分なコピーをすべてチェック"
+
 msgid "You can close this. It carries on, and is quicker the next time."
 msgstr "閉じてもかまいません。処理は続き、次回は速くなります。"
 
@@ -858,14 +867,14 @@ msgstr "指定どおり{}件はそのままです。"
 msgid "Show them again"
 msgstr "再び表示"
 
-msgid "And {} more, once these are done."
-msgstr "これらが終わると、あと{}件あります。"
-
 msgid "{} ticked · {}"
 msgstr "{}件にチェック · {}"
 
 msgid "Delete it…"
 msgstr "削除…"
+
+msgid "Delete the first {}…"
+msgstr "最初の{}件を削除…"
 
 msgid "Delete these {}…"
 msgstr "これら{}件を削除…"
@@ -1385,8 +1394,26 @@ msgstr "{}に入っています"
 msgid "One of them has to stay. Untick another one first"
 msgstr "1つは残す必要があります。先に別のチェックを外してください"
 
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "一部は自分で決められるように残してあります：お気に入り、アルバム内の写真、同じくらい良いもの"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "一部は自分で決められるように残してあります：お気に入りとアルバム内の写真"
+
+msgid " The best one of each stays."
+msgstr "それぞれ一番良いものは残ります。"
+
 msgid " One of each stays."
 msgstr " それぞれ1つは残ります。"
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr "これらは見た目が似ているだけです。編集や切り抜きをした写真が含まれることもあるので、先に確認してください。"
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr "そのうち{}件は、残るほうが別のアカウントにあります。"
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr "一度に削除できるのはここまでです。一度に多くのファイルがなくなるとOneDriveが停止するためです。残りはチェックされたままです。"
 
 msgid "Delete this duplicate?"
 msgstr "この重複を削除しますか？"
@@ -1729,9 +1756,6 @@ msgstr "HEIC写真"
 msgid "AVIF photos"
 msgstr "AVIF写真"
 
-msgid "Videos"
-msgstr "動画"
-
 msgid "{} photos and videos"
 msgstr "写真と動画{}件"
 
@@ -2058,15 +2082,6 @@ msgstr "このころの思い出"
 msgid "On this day"
 msgstr "この日の思い出"
 
-msgid "Photos"
-msgstr "写真"
-
-msgid "Photos only"
-msgstr "写真だけ"
-
-msgid "Videos only"
-msgstr "動画だけ"
-
 msgid "{} and up"
 msgstr "{}以上"
 
@@ -2094,6 +2109,15 @@ msgstr "写真を探しています…"
 msgid "They appear here as they're found."
 msgstr "見つかったものからここに表示されます。"
 
+msgid "No videos here"
+msgstr "ここに動画はありません"
+
+msgid "No photos here"
+msgstr "ここには写真がありません"
+
+msgid "Click “All” below to see everything again."
+msgstr "下の「すべて」をクリックすると、すべてに戻ります。"
+
 msgid "Nothing found for “{}”"
 msgstr "「{}」は見つかりませんでした"
 
@@ -2111,9 +2135,6 @@ msgstr "お気に入りはまだありません"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
 msgstr "好きな写真で F を押すか、ハートをクリックしてください。ここにまとまります。"
-
-msgid "No photos here"
-msgstr "ここには写真がありません"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
 msgstr "この人の写真は、今表示しているアカウントとフォルダーにはありません。"

@@ -71,14 +71,8 @@ msgstr "“{}” içine kaydet"
 msgid "Keep as an album"
 msgstr "Albüm olarak tut"
 
-msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
-msgstr "Bu bilgisayardan veya OneDrive'dan silinenler. En son {}, {} tane daha var"
-
 msgid "Deleted from this PC or from OneDrive"
 msgstr "Bu bilgisayardan veya OneDrive'dan silinenler"
-
-msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr "Bu bilgisayardaki klasörlerinizden silindi. En yenisi: {}, bilgisayarın çöpünde {} tane daha var"
 
 msgid "Deleted from your folders on this PC"
 msgstr "Bu bilgisayardaki klasörlerinizden silindi"
@@ -234,6 +228,12 @@ msgstr "Filtre"
 
 msgid "No filter"
 msgstr "Filtre yok"
+
+msgid "Photos"
+msgstr "Fotoğraflar"
+
+msgid "Videos"
+msgstr "Videolar"
 
 msgid "selected"
 msgstr "seçildi"
@@ -823,6 +823,15 @@ msgstr "Aynı"
 msgid "Look alike"
 msgstr "Benzer"
 
+msgid "Untick all"
+msgstr "Tüm işaretleri kaldır"
+
+msgid "Tick all of lower quality"
+msgstr "Düşük kalitelilerin hepsini işaretle"
+
+msgid "Tick every extra copy"
+msgstr "Fazla kopyaların hepsini işaretle"
+
 msgid "You can close this. It carries on, and is quicker the next time."
 msgstr "Bunu kapatabilirsiniz. İş sürer ve bir dahaki sefere daha hızlı olur."
 
@@ -859,14 +868,14 @@ msgstr "Dediğiniz gibi {} tanesine dokunulmadı."
 msgid "Show them again"
 msgstr "Yeniden göster"
 
-msgid "And {} more, once these are done."
-msgstr "Bunlar bitince {} tane daha var."
-
 msgid "{} ticked · {}"
 msgstr "{} işaretli · {}"
 
 msgid "Delete it…"
 msgstr "Sil…"
+
+msgid "Delete the first {}…"
+msgstr "İlk {} tanesini sil…"
 
 msgid "Delete these {}…"
 msgstr "Bu {} öğeyi sil…"
@@ -1388,8 +1397,26 @@ msgstr "Albüm: {}"
 msgid "One of them has to stay. Untick another one first"
 msgstr "Biri kalmalı. Önce başka birinin işaretini kaldırın"
 
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "Bazılarının kararı sana bırakıldı: favoriler, albümlerdeki fotoğraflar ve aynı derecede iyi olanlar"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "Bazılarının kararı sana bırakıldı: favoriler ve albümlerdeki fotoğraflar"
+
+msgid " The best one of each stays."
+msgstr " Her birinin en iyisi kalır."
+
 msgid " One of each stays."
 msgstr " Her birinden biri kalır."
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr " Bunlar yalnızca birbirine benziyor: aralarında düzenlenmiş veya kırpılmış bir fotoğraf olabilir, önce göz at."
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr " Bunların {} tanesinde kalan, başka bir hesapta."
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr " Bir seferde en fazla bu kadar silinir, çünkü çok fazla dosya aynı anda kaybolunca OneDrive durur. Diğerleri işaretli kalır."
 
 msgid "Delete this duplicate?"
 msgstr "Bu kopya silinsin mi?"
@@ -1737,9 +1764,6 @@ msgstr "HEIC fotoğraflar"
 msgid "AVIF photos"
 msgstr "AVIF fotoğraflar"
 
-msgid "Videos"
-msgstr "Videolar"
-
 msgid "{} photos and videos"
 msgstr "{} fotoğraf ve video"
 
@@ -2077,15 +2101,6 @@ msgstr "BUGÜNLERDE"
 msgid "On this day"
 msgstr "Bugün"
 
-msgid "Photos"
-msgstr "Fotoğraflar"
-
-msgid "Photos only"
-msgstr "Yalnızca fotoğraflar"
-
-msgid "Videos only"
-msgstr "Yalnızca videolar"
-
 msgid "{} and up"
 msgstr "{} ve üzeri"
 
@@ -2113,6 +2128,15 @@ msgstr "Fotoğraflarınız aranıyor…"
 msgid "They appear here as they're found."
 msgstr "Bulundukça burada görünürler."
 
+msgid "No videos here"
+msgstr "Burada video yok"
+
+msgid "No photos here"
+msgstr "Burada fotoğraf yok"
+
+msgid "Click “All” below to see everything again."
+msgstr "Her şeyi yeniden görmek için aşağıda “Tümü” düğmesine tıkla."
+
 msgid "Nothing found for “{}”"
 msgstr "“{}” için bir şey bulunamadı"
 
@@ -2130,9 +2154,6 @@ msgstr "Henüz favori yok"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
 msgstr "Sevdiğiniz bir fotoğrafta F’ye basın ya da kalbine tıklayın. Burada bir arada dururlar."
-
-msgid "No photos here"
-msgstr "Burada fotoğraf yok"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
 msgstr "Bu kişinin fotoğrafları şu anda gösterilen hesap ve klasörlerde değil."

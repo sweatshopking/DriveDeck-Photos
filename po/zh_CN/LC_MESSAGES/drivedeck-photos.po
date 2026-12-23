@@ -71,14 +71,8 @@ msgstr "保存到“{}”"
 msgid "Keep as an album"
 msgstr "保留为相册"
 
-msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
-msgstr "已从此电脑或 OneDrive 删除。最近 {} 项，还有 {} 项"
-
 msgid "Deleted from this PC or from OneDrive"
 msgstr "已从此电脑或 OneDrive 删除"
-
-msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr "已从这台电脑的文件夹中删除。最近一项：{}，电脑回收站中还有 {} 项"
 
 msgid "Deleted from your folders on this PC"
 msgstr "已从这台电脑的文件夹中删除"
@@ -233,6 +227,12 @@ msgstr "筛选"
 
 msgid "No filter"
 msgstr "不筛选"
+
+msgid "Photos"
+msgstr "照片"
+
+msgid "Videos"
+msgstr "视频"
 
 msgid "selected"
 msgstr "项已选"
@@ -822,6 +822,15 @@ msgstr "相同"
 msgid "Look alike"
 msgstr "相似"
 
+msgid "Untick all"
+msgstr "全部取消勾选"
+
+msgid "Tick all of lower quality"
+msgstr "勾选所有质量较低的"
+
+msgid "Tick every extra copy"
+msgstr "勾选所有多余的副本"
+
 msgid "You can close this. It carries on, and is quicker the next time."
 msgstr "可以关闭此页面。工作会继续，下次会更快。"
 
@@ -858,14 +867,14 @@ msgstr "已按你的意思保留 {} 项。"
 msgid "Show them again"
 msgstr "重新显示"
 
-msgid "And {} more, once these are done."
-msgstr "处理完这些后，还有 {} 项。"
-
 msgid "{} ticked · {}"
 msgstr "已勾选 {} 项 · {}"
 
 msgid "Delete it…"
 msgstr "删除…"
+
+msgid "Delete the first {}…"
+msgstr "删除前 {} 个…"
 
 msgid "Delete these {}…"
 msgstr "删除这 {} 项…"
@@ -1385,8 +1394,26 @@ msgstr "在“{}”中"
 msgid "One of them has to stay. Untick another one first"
 msgstr "必须保留一个。请先取消勾选另一个"
 
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "有些留给你决定：收藏、相册中的照片，以及同样好的照片"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "有些留给你决定：收藏和相册中的照片"
+
+msgid " The best one of each stays."
+msgstr "每组中最好的一张会保留。"
+
 msgid " One of each stays."
 msgstr " 每样会保留一份。"
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr "这些只是看起来相似：其中可能有编辑或裁剪过的照片，请先查看一遍。"
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr "其中 {} 张，保留的那张在另一个账户中。"
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr "一次最多只能删除这么多，因为一下子消失太多文件时 OneDrive 会停止。其余的仍保持勾选。"
 
 msgid "Delete this duplicate?"
 msgstr "要删除此重复项吗？"
@@ -1729,9 +1756,6 @@ msgstr "HEIC 照片"
 msgid "AVIF photos"
 msgstr "AVIF 照片"
 
-msgid "Videos"
-msgstr "视频"
-
 msgid "{} photos and videos"
 msgstr "{} 个照片和视频"
 
@@ -2058,15 +2082,6 @@ msgstr "往年此时"
 msgid "On this day"
 msgstr "往年今日"
 
-msgid "Photos"
-msgstr "照片"
-
-msgid "Photos only"
-msgstr "仅照片"
-
-msgid "Videos only"
-msgstr "仅视频"
-
 msgid "{} and up"
 msgstr "{} 及以上"
 
@@ -2094,6 +2109,15 @@ msgstr "正在查找你的照片…"
 msgid "They appear here as they're found."
 msgstr "找到后会显示在这里。"
 
+msgid "No videos here"
+msgstr "这里没有视频"
+
+msgid "No photos here"
+msgstr "这里没有照片"
+
+msgid "Click “All” below to see everything again."
+msgstr "点击下方的“全部”可重新查看全部内容。"
+
 msgid "Nothing found for “{}”"
 msgstr "没有找到“{}”"
 
@@ -2111,9 +2135,6 @@ msgstr "还没有收藏"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
 msgstr "在喜欢的照片上按 F，或点击它的心形。它们会集中在这里。"
-
-msgid "No photos here"
-msgstr "这里没有照片"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
 msgstr "此人的照片不在当前显示的帐户和文件夹中。"

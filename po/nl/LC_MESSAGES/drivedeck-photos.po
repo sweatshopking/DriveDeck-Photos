@@ -71,14 +71,8 @@ msgstr "Opslaan in “{}”"
 msgid "Keep as an album"
 msgstr "Als album bewaren"
 
-msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
-msgstr "Verwijderd van deze pc of uit OneDrive. De nieuwste {}, er zijn er nog {}"
-
 msgid "Deleted from this PC or from OneDrive"
 msgstr "Verwijderd van deze pc of uit OneDrive"
-
-msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr "Verwijderd uit je mappen op deze pc. Het laatst: {}, nog {} in de prullenbak van de pc"
 
 msgid "Deleted from your folders on this PC"
 msgstr "Verwijderd uit je mappen op deze pc"
@@ -234,6 +228,12 @@ msgstr "Filter"
 
 msgid "No filter"
 msgstr "Geen filter"
+
+msgid "Photos"
+msgstr "Foto's"
+
+msgid "Videos"
+msgstr "Video's"
 
 msgid "selected"
 msgstr "geselecteerd"
@@ -823,6 +823,15 @@ msgstr "Hetzelfde"
 msgid "Look alike"
 msgstr "Lijken op elkaar"
 
+msgid "Untick all"
+msgstr "Alles uitvinken"
+
+msgid "Tick all of lower quality"
+msgstr "Alles van lagere kwaliteit aanvinken"
+
+msgid "Tick every extra copy"
+msgstr "Elke extra kopie aanvinken"
+
 msgid "You can close this. It carries on, and is quicker the next time."
 msgstr "Je kunt dit sluiten. Het gaat gewoon door en is de volgende keer sneller."
 
@@ -859,14 +868,14 @@ msgstr "{} met rust gelaten, zoals je zei."
 msgid "Show them again"
 msgstr "Weer tonen"
 
-msgid "And {} more, once these are done."
-msgstr "En nog {}, als deze klaar zijn."
-
 msgid "{} ticked · {}"
 msgstr "{} aangevinkt · {}"
 
 msgid "Delete it…"
 msgstr "Verwijderen…"
+
+msgid "Delete the first {}…"
+msgstr "De eerste {} verwijderen…"
 
 msgid "Delete these {}…"
 msgstr "Deze {} verwijderen…"
@@ -1388,8 +1397,26 @@ msgstr "In {}"
 msgid "One of them has to stay. Untick another one first"
 msgstr "Er moet er één blijven. Haal eerst een ander vinkje weg"
 
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "Over sommige beslis je zelf: favorieten, foto's in albums en foto's die net zo goed zijn"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "Over sommige beslis je zelf: favorieten en foto's in albums"
+
+msgid " The best one of each stays."
+msgstr " De beste van elk blijft."
+
 msgid " One of each stays."
 msgstr " Van elk blijft er één."
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr " Deze lijken alleen op elkaar: er kan een bewerkte of bijgesneden foto tussen zitten, dus kijk ze eerst na."
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr " Bij {} ervan staat degene die blijft in een ander account."
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr " Meer kan niet in één keer, omdat OneDrive stopt als er te veel bestanden tegelijk weg zijn. De andere blijven aangevinkt."
 
 msgid "Delete this duplicate?"
 msgstr "Deze dubbele verwijderen?"
@@ -1737,9 +1764,6 @@ msgstr "HEIC-foto's"
 msgid "AVIF photos"
 msgstr "AVIF-foto's"
 
-msgid "Videos"
-msgstr "Video's"
-
 msgid "{} photos and videos"
 msgstr "{} foto's en video's"
 
@@ -2077,15 +2101,6 @@ msgstr "ROND DEZE DAG"
 msgid "On this day"
 msgstr "Op deze dag"
 
-msgid "Photos"
-msgstr "Foto's"
-
-msgid "Photos only"
-msgstr "Alleen foto's"
-
-msgid "Videos only"
-msgstr "Alleen video's"
-
 msgid "{} and up"
 msgstr "{} en meer"
 
@@ -2113,6 +2128,15 @@ msgstr "Je foto's worden gezocht…"
 msgid "They appear here as they're found."
 msgstr "Ze verschijnen hier zodra ze gevonden zijn."
 
+msgid "No videos here"
+msgstr "Geen video's hier"
+
+msgid "No photos here"
+msgstr "Geen foto's hier"
+
+msgid "Click “All” below to see everything again."
+msgstr "Klik onderaan op “Alles” om alles weer te zien."
+
 msgid "Nothing found for “{}”"
 msgstr "Niets gevonden voor “{}”"
 
@@ -2130,9 +2154,6 @@ msgstr "Nog geen favorieten"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
 msgstr "Druk op F bij een foto waar je van houdt, of klik op het hartje. Hier staan ze bij elkaar."
-
-msgid "No photos here"
-msgstr "Geen foto's hier"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
 msgstr "De foto's van deze persoon staan niet in de accounts en mappen die nu worden getoond."

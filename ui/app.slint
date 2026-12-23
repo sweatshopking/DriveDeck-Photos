@@ -191,7 +191,7 @@ export component PhotosWindow inherits Window {
     callback crumb-clicked(int);
     callback folder-timeline();
     callback clear-filter();
-    in property <int> bin-more; in property <int> bin-online; property <bool> bin-sure; in property <[string]> bin-accounts; callback put-back(int); callback bin-link(int);
+    callback bin-seen(length, length, int); in property <int> bin-online; property <bool> bin-sure; in property <[string]> bin-accounts; callback put-back(int); callback bin-link(int);
     // albums: which is open (-1 none, 0 the favourites)
     in property <int> in-album: -1; in property <bool> v-heart;
     callback heart(int); callback out-of-album(int); callback ask-album(int); callback do-album(string);
@@ -439,6 +439,9 @@ export component PhotosWindow inherits Window {
         out property <length> each-w: root.view == 3 ? 176px : 296px; out property <length> each-h: root.view == 3 ? 212px : 280px;
         out property <int> cols: max(1, floor((self.width - 20px) / self.each-w));
         content-height: (floor((root.folders.length + self.cols - 1) / self.cols)) * self.each-h + 60px;
+        function tell() { if root.view == 4 { root.bin-seen(-self.content-y, self.height, self.cols); } }
+        changed content-y => { self.tell(); } changed height => { self.tell(); } changed cols => { self.tell(); }
+        property <int> which: root.view; changed which => { self.tell(); }
         TouchArea { x: 0; y: 0; width: stack-flick.width; height: max(stack-flick.content-height, stack-flick.height);
             scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; } }
         for f[i] in root.view == 3 && P.on ? root.folders : []: FaceTile {
@@ -448,44 +451,47 @@ export component PhotosWindow inherits Window {
             menu(x, y) => { root.menu-folder = i; root.menu-folder-here = f.here; root.show-menu(3, x, y); } }
         for f[i] in root.stacks && root.view != 3 ? root.folders : []: Rectangle {
             x: mod(i, stack-flick.cols) * 296px; y: floor(i / stack-flick.cols) * 280px; width: 272px; height: 256px;
-            if f.n >= 3: Rectangle { x: 20px; y: 0; width: 232px; height: 168px; border-radius: 4px; clip: true; opacity: 0.45; background: T.tile;
-                Image { width: parent.width; height: parent.height; source: f.c; image-fit: cover; } }
-            if f.n >= 2: Rectangle { x: 10px; y: 8px; width: 252px; height: 168px; border-radius: 4px; clip: true; opacity: 0.7; background: T.tile;
-                Image { width: parent.width; height: parent.height; source: f.b; image-fit: cover; } }
-            Rectangle { x: 0; y: 16px; width: 272px; height: 176px; border-radius: 4px; clip: true; background: T.tile;
-                drop-shadow-blur: 18px; drop-shadow-color: #00000080; drop-shadow-offset-y: 6px;
-                if root.view == 1 && f.n == 0: Icon { width: 44px; height: 44px; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; source: f.here && A.inside == "" ? @image-url("icons/heart.svg") : @image-url("icons/album.svg"); tone: #ffffff40; }
-                Image { width: parent.width; height: parent.height; source: f.a; image-fit: cover; }
-                if fta.has-hover || f.sel: Rectangle { border-radius: 4px; border-width: f.sel ? 3px : 2px; border-color: T.accent; background: f.sel ? #7ee0c31f : transparent; } }
-            Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.here && root.view == 2 ? @tr("Not in a subfolder") : f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
-            Mono { x: 2px; y: 228px; text: f.count == "" && root.view == 1 ? @tr("NOTHING YET") : f.count; }
-            if root.view != 1 && root.view != 4: Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
-            fta := TouchArea { mouse-cursor: pointer;
-                property <bool> picking;
-                clicked => { if self.picking { self.picking = false; } else if root.view == 2 && root.folders-picked > 0 { root.folder-pick(i, false); } else if root.view == 4 { root.menu-folder = i; root.menu-folder-here = f.here; root.show-menu(3, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } else { root.folder-clicked(i); } }
-                scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; }
-                pointer-event(e) => {
-                    // (Ctrl or Shift picks, as with photos)
-                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
-                        keys.focus();
-                        self.picking = root.view == 2 && (e.modifiers.control || e.modifiers.meta || e.modifiers.shift);
-                        if self.picking { root.folder-pick(i, e.modifiers.shift); }
-                    }
-                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && root.view != 0 {
-                        root.menu-folder = i; root.menu-folder-here = f.here; root.menu-folders = f.sel && root.folders-picked > 1;
-                        root.show-menu(3, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
-                    }
-                } }
-            pick-ta := TouchArea { visible: root.view == 2; x: 0; y: 16px; width: 40px; height: 40px; mouse-cursor: pointer;
-                accessible-role: checkbox; accessible-checked: f.sel; accessible-label: @tr("Select"); accessible-action-default => { root.folder-pick(i, false); }
-                scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; }
-                pointer-event(e) => {
-                    if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && self.has-hover { keys.focus(); root.folder-pick(i, e.modifiers.shift); }
-                } }
-            if root.view == 2 && (f.sel || fta.has-hover || pick-ta.has-hover || root.folders-picked > 0): Rectangle {
-                x: 10px; y: 26px; width: 20px; height: 20px; border-radius: 10px;
-                background: f.sel ? T.accent : #0b0c0e66; border-width: f.sel ? 0px : 1.5px; border-color: #ffffffd9;
-                if f.sel: Icon { source: @image-url("icons/check.svg"); width: 16px; height: 16px; tone: #0b0c0e; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+            // (only those near the screen are really there: the Recycle bin can have thousands)
+            if self.y + stack-flick.content-y > -900px && self.y + stack-flick.content-y < stack-flick.height + 900px: Rectangle { width: 272px; height: 256px;
+                if f.n >= 3: Rectangle { x: 20px; y: 0; width: 232px; height: 168px; border-radius: 4px; clip: true; opacity: 0.45; background: T.tile;
+                    Image { width: parent.width; height: parent.height; source: f.c; image-fit: cover; } }
+                if f.n >= 2: Rectangle { x: 10px; y: 8px; width: 252px; height: 168px; border-radius: 4px; clip: true; opacity: 0.7; background: T.tile;
+                    Image { width: parent.width; height: parent.height; source: f.b; image-fit: cover; } }
+                Rectangle { x: 0; y: 16px; width: 272px; height: 176px; border-radius: 4px; clip: true; background: T.tile;
+                    drop-shadow-blur: 18px; drop-shadow-color: #00000080; drop-shadow-offset-y: 6px;
+                    if root.view == 1 && f.n == 0: Icon { width: 44px; height: 44px; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; source: f.here && A.inside == "" ? @image-url("icons/heart.svg") : @image-url("icons/album.svg"); tone: #ffffff40; }
+                    Image { width: parent.width; height: parent.height; source: f.a; image-fit: cover; }
+                    if fta.has-hover || f.sel: Rectangle { border-radius: 4px; border-width: f.sel ? 3px : 2px; border-color: T.accent; background: f.sel ? #7ee0c31f : transparent; } }
+                Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.here && root.view == 2 ? @tr("Not in a subfolder") : f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
+                Mono { x: 2px; y: 228px; text: f.count == "" && root.view == 1 ? @tr("NOTHING YET") : f.count; }
+                if root.view != 1 && root.view != 4: Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
+                fta := TouchArea { mouse-cursor: pointer;
+                    property <bool> picking;
+                    clicked => { if self.picking { self.picking = false; } else if root.view == 2 && root.folders-picked > 0 { root.folder-pick(i, false); } else if root.view == 4 { root.menu-folder = i; root.menu-folder-here = f.here; root.show-menu(3, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } else { root.folder-clicked(i); } }
+                    scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; }
+                    pointer-event(e) => {
+                        // (Ctrl or Shift picks, as with photos)
+                        if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                            keys.focus();
+                            self.picking = root.view == 2 && (e.modifiers.control || e.modifiers.meta || e.modifiers.shift);
+                            if self.picking { root.folder-pick(i, e.modifiers.shift); }
+                        }
+                        if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && root.view != 0 {
+                            root.menu-folder = i; root.menu-folder-here = f.here; root.menu-folders = f.sel && root.folders-picked > 1;
+                            root.show-menu(3, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                        }
+                    } }
+                pick-ta := TouchArea { visible: root.view == 2; x: 0; y: 16px; width: 40px; height: 40px; mouse-cursor: pointer;
+                    accessible-role: checkbox; accessible-checked: f.sel; accessible-label: @tr("Select"); accessible-action-default => { root.folder-pick(i, false); }
+                    scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; }
+                    pointer-event(e) => {
+                        if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && self.has-hover { keys.focus(); root.folder-pick(i, e.modifiers.shift); }
+                    } }
+                if root.view == 2 && (f.sel || fta.has-hover || pick-ta.has-hover || root.folders-picked > 0): Rectangle {
+                    x: 10px; y: 26px; width: 20px; height: 20px; border-radius: 10px;
+                    background: f.sel ? T.accent : #0b0c0e66; border-width: f.sel ? 0px : 1.5px; border-color: #ffffffd9;
+                    if f.sel: Icon { source: @image-url("icons/check.svg"); width: 16px; height: 16px; tone: #0b0c0e; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
+                }
             }
         }
     }
@@ -521,7 +527,7 @@ export component PhotosWindow inherits Window {
             keep-ta := TouchArea { mouse-cursor: pointer; clicked => { A.keep(); } } }
     }
     if root.view == 4: HorizontalLayout { x: 42px; y: 76px; height: 24px; spacing: 18px; alignment: start;
-        Text { text: root.bin-online > 0 ? (root.bin-more > 0 ? @tr("Deleted from this PC or from OneDrive. The latest {}, there are {} more", root.folders.length, root.bin-more) : @tr("Deleted from this PC or from OneDrive")) : root.bin-more > 0 ? @tr("Deleted from your folders on this PC. The latest {}, {} more in the PC's trash", root.folders.length, root.bin-more) : @tr("Deleted from your folders on this PC"); font-size: 13px; color: T.dim; vertical-alignment: center; }
+        Text { text: root.bin-online > 0 ? @tr("Deleted from this PC or from OneDrive") : @tr("Deleted from your folders on this PC"); font-size: 13px; color: T.dim; vertical-alignment: center; }
         for l[i] in root.bin-accounts: Link { text: root.bin-accounts.length > 1 ? @tr("{} on the web", l) : @tr("OneDrive's bin on the web"); clicked => { root.bin-link(i); } }
         Link { text: @tr("This PC's trash"); clicked => { root.bin-link(-1); } } }
     if root.view == 4 && root.folders.length > 1: Rectangle { x: root.width - root.right-w - root.search-w - 24px - self.width; y: 30px; width: all-t.preferred-width + 36px; height: 46px; border-radius: 12px; background: all-ta.has-hover ? #7ee0c333 : #7ee0c31f;
@@ -686,6 +692,15 @@ export component PhotosWindow inherits Window {
             fb := Pick { drops: true; text: root.only-name == "" ? @tr("Filter") : root.only-name; on: root.only-name != "";
                 clicked => { root.show-menu(2, fb.absolute-position.x, scale-bar.up ? scale-bar.absolute-position.y + scale-bar.height + 6px : fb.absolute-position.y); } }
             if root.only-name != "": Pick { text: @tr("No filter"); closes: true; clicked => { root.filter-off(); } } } }
+
+    // photos, videos or both: always in sight
+    if root.view == 0 && root.scale == 0 && root.selected == 0 && !root.nothing-on: Frost {
+        x: scale-bar.up ? 40px : scale-bar.x + scale-bar.width + 8px; y: root.height - 56px; width: kd-l.preferred-width; height: 38px;
+        backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y;
+        kd-l := HorizontalLayout { padding: 4px; spacing: 2px;
+            Pick { text: @tr("All"); on: root.only-kind == 0; clicked => { root.filter-kind(0); } }
+            Pick { text: @tr("Photos"); on: root.only-kind == 1; clicked => { root.filter-kind(1); } }
+            Pick { text: @tr("Videos"); on: root.only-kind == 2; clicked => { root.filter-kind(2); } } } }
 
     if !root.stacks && root.empty-title == "": ZoomBar { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 116px - self.width; y: root.height - 56px;
         amount: root.row-zoom + "%";

@@ -71,14 +71,8 @@ msgstr "“{}”에 저장"
 msgid "Keep as an album"
 msgstr "앨범으로 보관"
 
-msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
-msgstr "이 PC 또는 OneDrive에서 삭제됨. 최근 {}개, {}개 더 있음"
-
 msgid "Deleted from this PC or from OneDrive"
 msgstr "이 PC 또는 OneDrive에서 삭제됨"
-
-msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr "이 PC의 폴더에서 삭제됨. 최근 항목: {}, PC 휴지통에 {}개 더 있음"
 
 msgid "Deleted from your folders on this PC"
 msgstr "이 PC의 폴더에서 삭제됨"
@@ -233,6 +227,12 @@ msgstr "필터"
 
 msgid "No filter"
 msgstr "필터 없음"
+
+msgid "Photos"
+msgstr "사진"
+
+msgid "Videos"
+msgstr "동영상"
 
 msgid "selected"
 msgstr "개 선택됨"
@@ -822,6 +822,15 @@ msgstr "같음"
 msgid "Look alike"
 msgstr "비슷함"
 
+msgid "Untick all"
+msgstr "모두 선택 해제"
+
+msgid "Tick all of lower quality"
+msgstr "품질이 낮은 것 모두 선택"
+
+msgid "Tick every extra copy"
+msgstr "남는 사본 모두 선택"
+
 msgid "You can close this. It carries on, and is quicker the next time."
 msgstr "닫아도 됩니다. 작업은 계속되고 다음에는 더 빠릅니다."
 
@@ -858,14 +867,14 @@ msgstr "말씀하신 대로 {}개는 그대로 두었습니다."
 msgid "Show them again"
 msgstr "다시 표시"
 
-msgid "And {} more, once these are done."
-msgstr "이것들을 마치면 {}개 더 있습니다."
-
 msgid "{} ticked · {}"
 msgstr "{}개 표시됨 · {}"
 
 msgid "Delete it…"
 msgstr "삭제…"
+
+msgid "Delete the first {}…"
+msgstr "처음 {}개 삭제…"
 
 msgid "Delete these {}…"
 msgstr "이 {}개 삭제…"
@@ -1385,8 +1394,26 @@ msgstr "{}에 있음"
 msgid "One of them has to stay. Untick another one first"
 msgstr "하나는 남아야 합니다. 먼저 다른 것의 표시를 해제하세요"
 
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "일부는 직접 결정하도록 남겨 두었습니다: 즐겨찾기, 앨범에 있는 사진, 똑같이 좋은 사진"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "일부는 직접 결정하도록 남겨 두었습니다: 즐겨찾기와 앨범에 있는 사진"
+
+msgid " The best one of each stays."
+msgstr " 각각 가장 좋은 것은 남습니다."
+
 msgid " One of each stays."
 msgstr " 각각 하나는 남습니다."
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr " 이 사진들은 비슷해 보일 뿐입니다. 편집하거나 자른 사진이 섞여 있을 수 있으니 먼저 살펴보세요."
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr " 그중 {}개는 남는 것이 다른 계정에 있습니다."
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr " 한 번에 삭제할 수 있는 최대 개수입니다. 한꺼번에 너무 많은 파일이 없어지면 OneDrive가 멈추기 때문입니다. 나머지는 선택된 채로 남습니다."
 
 msgid "Delete this duplicate?"
 msgstr "이 중복을 삭제할까요?"
@@ -1729,9 +1756,6 @@ msgstr "HEIC 사진"
 msgid "AVIF photos"
 msgstr "AVIF 사진"
 
-msgid "Videos"
-msgstr "동영상"
-
 msgid "{} photos and videos"
 msgstr "사진과 동영상 {}개"
 
@@ -2058,15 +2082,6 @@ msgstr "이맘때의 추억"
 msgid "On this day"
 msgstr "이날의 추억"
 
-msgid "Photos"
-msgstr "사진"
-
-msgid "Photos only"
-msgstr "사진만"
-
-msgid "Videos only"
-msgstr "동영상만"
-
 msgid "{} and up"
 msgstr "{} 이상"
 
@@ -2094,6 +2109,15 @@ msgstr "사진을 찾는 중…"
 msgid "They appear here as they're found."
 msgstr "찾는 대로 여기에 나타납니다."
 
+msgid "No videos here"
+msgstr "여기에 동영상이 없습니다"
+
+msgid "No photos here"
+msgstr "여기에는 사진이 없습니다"
+
+msgid "Click “All” below to see everything again."
+msgstr "아래의 “전체”을(를) 클릭하면 다시 모두 볼 수 있습니다."
+
 msgid "Nothing found for “{}”"
 msgstr "“{}”에 대한 결과가 없습니다"
 
@@ -2111,9 +2135,6 @@ msgstr "아직 즐겨찾기가 없습니다"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
 msgstr "마음에 드는 사진에서 F를 누르거나 하트를 클릭하세요. 여기에 함께 모입니다."
-
-msgid "No photos here"
-msgstr "여기에는 사진이 없습니다"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
 msgstr "이 사람의 사진은 지금 표시된 계정과 폴더에 없습니다."

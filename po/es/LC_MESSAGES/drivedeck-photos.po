@@ -71,14 +71,8 @@ msgstr "Guardar en «{}»"
 msgid "Keep as an album"
 msgstr "Conservar como álbum"
 
-msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
-msgstr "Eliminado de este PC o de OneDrive. Lo más reciente: {}, hay {} más"
-
 msgid "Deleted from this PC or from OneDrive"
 msgstr "Eliminado de este PC o de OneDrive"
-
-msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr "Eliminado de tus carpetas en este PC. Lo último: {}, {} más en la papelera del PC"
 
 msgid "Deleted from your folders on this PC"
 msgstr "Eliminado de tus carpetas en este PC"
@@ -234,6 +228,12 @@ msgstr "Filtro"
 
 msgid "No filter"
 msgstr "Sin filtro"
+
+msgid "Photos"
+msgstr "Fotos"
+
+msgid "Videos"
+msgstr "Vídeos"
 
 msgid "selected"
 msgstr "seleccionados"
@@ -823,6 +823,15 @@ msgstr "Iguales"
 msgid "Look alike"
 msgstr "Parecidas"
 
+msgid "Untick all"
+msgstr "Desmarcar todo"
+
+msgid "Tick all of lower quality"
+msgstr "Marcar todas las de menor calidad"
+
+msgid "Tick every extra copy"
+msgstr "Marcar todas las copias de más"
+
 msgid "You can close this. It carries on, and is quicker the next time."
 msgstr "Puedes cerrar esto. Sigue trabajando, y la próxima vez irá más rápido."
 
@@ -859,14 +868,14 @@ msgstr "{} sin tocar, como dijiste."
 msgid "Show them again"
 msgstr "Volver a mostrarlas"
 
-msgid "And {} more, once these are done."
-msgstr "Y {} más, cuando termines con estas."
-
 msgid "{} ticked · {}"
 msgstr "{} marcados · {}"
 
 msgid "Delete it…"
 msgstr "Eliminar…"
+
+msgid "Delete the first {}…"
+msgstr "Eliminar las primeras {}…"
 
 msgid "Delete these {}…"
 msgstr "Eliminar estos {}…"
@@ -1388,8 +1397,26 @@ msgstr "En {}"
 msgid "One of them has to stay. Untick another one first"
 msgstr "Tiene que quedar una. Desmarca antes otra"
 
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "Algunas quedan para que decidas tú: favoritas, fotos en álbumes y las que son igual de buenas"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "Algunas quedan para que decidas tú: favoritas y fotos en álbumes"
+
+msgid " The best one of each stays."
+msgstr " Se queda la mejor de cada grupo."
+
 msgid " One of each stays."
 msgstr " Queda una de cada."
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr " Estas solo se parecen: puede haber alguna foto editada o recortada, así que revísalas antes."
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr " En {} de ellas, la que se queda está en otra cuenta."
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr " No se pueden eliminar más a la vez, porque OneDrive se detiene cuando desaparecen demasiados archivos de golpe. Las demás siguen marcadas."
 
 msgid "Delete this duplicate?"
 msgstr "¿Eliminar este duplicado?"
@@ -1737,9 +1764,6 @@ msgstr "Fotos HEIC"
 msgid "AVIF photos"
 msgstr "Fotos AVIF"
 
-msgid "Videos"
-msgstr "Vídeos"
-
 msgid "{} photos and videos"
 msgstr "{} fotos y vídeos"
 
@@ -2077,15 +2101,6 @@ msgstr "POR ESTAS FECHAS"
 msgid "On this day"
 msgstr "Tal día como hoy"
 
-msgid "Photos"
-msgstr "Fotos"
-
-msgid "Photos only"
-msgstr "Solo fotos"
-
-msgid "Videos only"
-msgstr "Solo vídeos"
-
 msgid "{} and up"
 msgstr "{} o más"
 
@@ -2113,6 +2128,15 @@ msgstr "Buscando tus fotos…"
 msgid "They appear here as they're found."
 msgstr "Aparecen aquí a medida que se encuentran."
 
+msgid "No videos here"
+msgstr "Aquí no hay vídeos"
+
+msgid "No photos here"
+msgstr "No hay fotos aquí"
+
+msgid "Click “All” below to see everything again."
+msgstr "Haz clic abajo en «Todo» para volver a verlo todo."
+
 msgid "Nothing found for “{}”"
 msgstr "No se ha encontrado nada para «{}»"
 
@@ -2130,9 +2154,6 @@ msgstr "Aún no hay favoritos"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
 msgstr "Pulsa F en una foto que te encante, o haz clic en su corazón. Aquí están todas juntas."
-
-msgid "No photos here"
-msgstr "No hay fotos aquí"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
 msgstr "Las fotos de esta persona no están en las cuentas y carpetas que se muestran ahora."

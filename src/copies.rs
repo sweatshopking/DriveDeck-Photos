@@ -442,6 +442,52 @@ pub fn extra(g: &Group, marks: &dyn Fn(i64) -> HashSet<i64>) -> HashSet<i64> {
     out
 }
 
+/// The best of photos that look the same: the most pixels, then the biggest file.
+pub fn best(g: &Group) -> Option<&One> {
+    let raw = |o: &One| crate::engine::file_types::is_raw(&o.file);
+    g.items
+        .iter()
+        .max_by_key(|o| (pixels(o), raw(o), o.size, std::cmp::Reverse(o.id)))
+}
+
+fn pixels(o: &One) -> u64 {
+    u64::from(o.across.0) * u64::from(o.across.1)
+}
+
+/// Every one of a lot that may go when all of them are asked for: of the same files all but one, in
+/// other accounts too; of those that look the same the ones of lower quality than the best. What's
+/// marked in a way that the one that stays isn't is still left, and so is what can't be told apart:
+/// a JPEG and a HEIC of one size say nothing by how big the file is.
+pub fn lesser(g: &Group, marks: &dyn Fn(i64) -> HashSet<i64>) -> HashSet<i64> {
+    if !g.alike {
+        let mut one = g.clone();
+        // (as if in one account: one stays in all, not one in each)
+        one.items.iter_mut().for_each(|o| o.account.clear());
+        return extra(&one, marks);
+    }
+    let Some(best) = best(g).filter(|b| pixels(b) > 0) else {
+        return HashSet::new();
+    };
+    let kind = |o: &One| {
+        let e = o.file.extension().unwrap_or_default().to_string_lossy();
+        match e.to_lowercase().as_str() {
+            "jpeg" => "jpg".to_string(),
+            e => e.to_string(),
+        }
+    };
+    let has = marks(best.id);
+    g.items
+        .iter()
+        .filter(|o| pixels(o) > 0)
+        .filter(|o| {
+            pixels(o) < pixels(best)
+                || (pixels(o) == pixels(best) && o.size < best.size && kind(o) == kind(best))
+        })
+        .filter(|o| marks(o.id).is_subset(&has))
+        .map(|o| o.id)
+        .collect()
+}
+
 /// Folders things land in by themselves: the one put somewhere on purpose is the one to keep.
 fn in_passing(file: &Path) -> bool {
     file.parent()
@@ -489,15 +535,15 @@ pub fn may_go(groups: &[Group], ticked: &HashSet<i64>) -> HashSet<PathBuf> {
     for g in groups {
         let (go, stay): (Vec<&One>, Vec<&One>) =
             g.items.iter().partition(|o| ticked.contains(&o.id));
-        let Some(stay) = stay.into_iter().find(|o| as_it_was(o)) else {
+        // (only the lots something goes from: looking at all of them takes minutes on a hard drive)
+        if go.is_empty() || !stay.into_iter().any(as_it_was) {
             continue;
-        };
-        let is = part(&stay.file).ok();
-        for o in go {
-            if as_it_was(o) && (g.alike || (is.is_some() && part(&o.file).ok() == is)) {
-                out.insert(o.file.clone());
-            }
         }
+        out.extend(
+            go.into_iter()
+                .filter(|o| as_it_was(o))
+                .map(|o| o.file.clone()),
+        );
     }
     out
 }
@@ -628,6 +674,53 @@ mod tests {
         assert!(may_go(&g, &ticked).is_empty());
         std::fs::remove_file(d.path().join("a.mp4")).unwrap();
         assert!(may_go(&g, &ticked).is_empty());
+    }
+
+    #[test]
+    fn all_of_lower_quality_but_never_the_best() {
+        let one = |id: i64, file: &str, account: &str, across, size| One {
+            id,
+            file: file.into(),
+            account: account.into(),
+            video: false,
+            size,
+            modified: id,
+            across,
+        };
+        let lot = |alike, items| Group {
+            key: Default::default(),
+            alike,
+            items,
+        };
+        let none = |_: i64| HashSet::new();
+        let g = lot(
+            true,
+            vec![
+                one(1, "/a/small.jpg", "x", (800, 600), 90),
+                one(2, "/a/big.jpg", "x", (4000, 3000), 50),
+                one(3, "/a/saved-again.JPEG", "x", (3000, 4000), 40),
+                one(4, "/a/other-kind.heic", "x", (4000, 3000), 20),
+                one(5, "/a/just-as-good.jpg", "x", (4000, 3000), 50),
+                one(6, "/a/not-known.jpg", "x", (0, 0), 1),
+                one(7, "/b/elsewhere.jpg", "y", (400, 300), 5),
+            ],
+        );
+        assert_eq!(best(&g).unwrap().id, 2);
+        assert_eq!(lesser(&g, &none), HashSet::from([1, 3, 7]));
+        // a small one that's a favourite is left, unless the best is one too
+        let small = |id| HashSet::from_iter((id == 1).then_some(0));
+        assert_eq!(lesser(&g, &small), HashSet::from([3, 7]));
+        let both = |id| HashSet::from_iter((id < 3).then_some(0));
+        assert_eq!(lesser(&g, &both), HashSet::from([1, 3, 7]));
+        // the same file in two accounts: one stays in all
+        let same = || {
+            vec![
+                one(1, "/a/p.jpg", "x", (1, 1), 9),
+                one(2, "/b/p.jpg", "y", (1, 1), 9),
+            ]
+        };
+        assert!(extra(&lot(false, same()), &none).is_empty());
+        assert_eq!(lesser(&lot(false, same()), &none).len(), 1);
     }
 
     #[test]

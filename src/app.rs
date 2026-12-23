@@ -14,12 +14,13 @@ use drivedeck_core::tr;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 
 use chrono::{Datelike, Local, NaiveDate, TimeZone, Utc};
 use image::{RgbaImage, imageops};
-use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
+use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
 use crate::engine::edit::Edit;
 use crate::engine::faces::Kind;
@@ -197,6 +198,8 @@ struct State {
     person: Option<i64>,
     faces: Vec<i64>,
     faces_here: Vec<i64>,
+    /// Some of their pictures aren't there yet.
+    faces_wait: bool,
     /// The photos that are shown at all: not in an account or folder that's left out.
     shown: HashSet<i64>,
     hidden_too: bool,
@@ -211,7 +214,11 @@ struct State {
     /// The Recycle bin page: what this PC's trash has of the folders in Photos, and how many more
     /// there are than it shows.
     bin: Vec<Binned>,
-    bin_more: usize,
+    /// The page of them, how far it's scrolled, how much of it is seen and how many go in a row, and
+    /// whose pictures are near the screen: only those are held.
+    bin_page: Rc<VecModel<Folder>>,
+    bin_screen: (f32, f32, usize),
+    bin_near: HashSet<i64>,
     /// The sources that are on OneDrive: a folder added by hand may not be.
     synced: HashSet<String>,
     /// Moments as every photo (0), or stacks for the months (1) or years (2).
@@ -579,6 +586,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             person: None,
             faces: Vec::new(),
             faces_here: Vec::new(),
+            faces_wait: false,
             shown: HashSet::new(),
             hidden_too: false,
             album: None,
@@ -586,7 +594,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             hearts: HashSet::new(),
             shelves: Vec::new(),
             bin: Vec::new(),
-            bin_more: 0,
+            bin_page: Rc::default(),
+            bin_screen: (0.0, 1000.0, 5),
+            bin_near: HashSet::new(),
             synced: HashSet::new(),
             scale: 0,
             groups: Vec::new(),
@@ -791,7 +801,6 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_filter_off(|| {
         with(|s, ui| {
-            s.kind = 0;
             s.stars = 0;
             s.only = None;
             filtered(s, ui);
@@ -1603,6 +1612,15 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             show(s, ui);
         });
     });
+    ui.on_bin_seen(|y, h, cols| {
+        // (a moment later: the page may be drawn while the state is in use)
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            with(|s, _| {
+                s.bin_screen = (y, h, cols.max(1) as usize);
+                bin_pictures(s);
+            });
+        });
+    });
     ui.on_do_delete(|| {
         with(|s, ui| {
             let mut targets = targets(s);
@@ -1710,7 +1728,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     ui.on_play_motion(|| {
-        with(|s, ui| play_motion(s, ui));
+        with(|s, ui| play_motion(s, ui, false));
     });
     ui.on_close_note(|| {
         with(|_, ui| ui.set_note("".into()));
@@ -2579,6 +2597,9 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.invoke_zoom_reset();
     crate::player::close(ui);
     let Some(path) = path else { return };
+    if ui.get_v_moves() {
+        moves_by_itself(ui, opened);
+    }
     let (video, synced) = (it.video, s.synced.contains(&it.account));
     let original = quick(|l| l.original(it.id)).flatten();
     if !video {
@@ -2784,7 +2805,11 @@ fn look_inside(far: &Far, file: &std::path::Path, opened: u64) -> Option<f32> {
                 && let Some(it) = it
             {
                 ui.set_v_hdr(hdr_words(it).into());
+                let known = ui.get_v_moves();
                 ui.set_v_moves(it.moves || s.live.contains_key(&it.id));
+                if !known && ui.get_v_moves() {
+                    moves_by_itself(ui, opened);
+                }
                 let _ = say.send(shines(ui, it));
             }
         });
@@ -3707,9 +3732,6 @@ fn bin_page(account: &str) -> String {
         .unwrap_or_else(|_| "https://onedrive.live.com/?v=recyclebin".into())
 }
 
-/// How many deleted ones the page shows: the latest.
-const BIN: usize = 300;
-
 /// Looks in the trash again, off the window's thread.
 fn look_in_bin(s: &State) {
     let mut roots: Vec<(String, PathBuf)> = s.roots.clone().into_iter().collect();
@@ -3763,9 +3785,8 @@ fn look_in_bin(s: &State) {
         all.sort_by_key(|b| std::cmp::Reverse(b.when));
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
-                s.bin_more = all.len().saturating_sub(BIN);
                 s.bin = all;
-                s.bin.truncate(BIN);
+                s.bin_page = Rc::default();
                 if s.view == 4 {
                     show(s, ui);
                 }
@@ -3821,20 +3842,9 @@ fn ago(when: chrono::NaiveDateTime, now: chrono::NaiveDateTime) -> String {
 }
 
 fn show_bin(s: &mut State, ui: &PhotosWindow) {
-    let now = Local::now().naive_local();
-    let (mut wanted, mut kept) = (Vec::new(), Vec::new());
-    let list: Vec<Folder> = s
-        .bin
-        .iter()
-        .map(|b| {
-            let img = s.images.get(&b.id).cloned();
-            if img.is_none() && s.asked.insert(b.id) {
-                match &b.lies {
-                    Lies::Here(t) => wanted.push((b.id, t.file.clone())),
-                    Lies::Online(_, _, Some(p)) => kept.push((b.id, p.clone())),
-                    Lies::Online(..) => {}
-                }
-            }
+    if s.bin_page.row_count() != s.bin.len() {
+        let now = Local::now().naive_local();
+        let row = |b: &Binned| {
             let mut says: Vec<String> = Vec::new();
             says.extend(b.when.map(|w| tr!("DELETED {}", ago(w, now))));
             if let Lies::Online(_, folder, _) = &b.lies {
@@ -3844,7 +3854,6 @@ fn show_bin(s: &mut State, ui: &PhotosWindow) {
             Folder {
                 name: name_in(&b.path).into(),
                 count: says.join(" · ").into(),
-                a: img.unwrap_or_default(),
                 here: matches!(b.lies, Lies::Online(..)),
                 n: match b.lies {
                     Lies::Online(_, Some(_), _) => 3,
@@ -3852,15 +3861,53 @@ fn show_bin(s: &mut State, ui: &PhotosWindow) {
                 },
                 ..Folder::default()
             }
-        })
-        .collect();
-    ui.set_bin_more(s.bin_more as i32);
-    ui.set_bin_online(
-        s.bin
-            .iter()
-            .filter(|b| matches!(b.lies, Lies::Online(..)))
-            .count() as i32,
-    );
+        };
+        s.bin_page = Rc::new(VecModel::from(s.bin.iter().map(row).collect::<Vec<_>>()));
+        s.bin_near.clear();
+    }
+    let online = |b: &&Binned| matches!(b.lies, Lies::Online(..));
+    ui.set_bin_online(s.bin.iter().filter(online).count() as i32);
+    ui.set_folders(s.bin_page.clone().into());
+    bin_pictures(s);
+}
+
+/// The pictures of what's near the screen: put on the page, or asked for; the others are let go of.
+fn bin_pictures(s: &mut State) {
+    let (y, h, cols) = s.bin_screen;
+    let cols = cols.max(1);
+    // (as tall as ui/app.slint makes a row)
+    let row = |y: f32| (y / 280.0).floor().max(0.0) as usize;
+    let last = s.bin.len().min((row(y + 2.0 * h) + 1) * cols);
+    let first = (row(y - h) * cols).min(last);
+    let (mut wanted, mut kept, mut near) = (Vec::new(), Vec::new(), HashSet::new());
+    let before = std::mem::take(&mut s.bin_near);
+    for (k, b) in s.bin.iter().enumerate() {
+        if !(first..last).contains(&k) {
+            if before.contains(&b.id)
+                && let Some(mut f) = s.bin_page.row_data(k)
+            {
+                f.a = Image::default();
+                s.bin_page.set_row_data(k, f);
+            }
+            continue;
+        }
+        near.insert(b.id);
+        if let Some(img) = s.images.get(&b.id) {
+            if let Some(mut f) = s.bin_page.row_data(k)
+                && f.a.size().width == 0
+            {
+                f.a = img.clone();
+                s.bin_page.set_row_data(k, f);
+            }
+        } else if s.asked.insert(b.id) {
+            match &b.lies {
+                Lies::Here(t) => wanted.push((b.id, t.file.clone())),
+                Lies::Online(_, _, Some(p)) => kept.push((b.id, p.clone())),
+                Lies::Online(..) => {}
+            }
+        }
+    }
+    s.bin_near = near;
     if !kept.is_empty() {
         std::thread::spawn(move || {
             for (id, file) in kept {
@@ -3870,7 +3917,6 @@ fn show_bin(s: &mut State, ui: &PhotosWindow) {
             }
         });
     }
-    ui.set_folders(ModelRc::new(VecModel::from(list)));
     let (q, cv) = &*s.queue;
     q.lock().unwrap().extend(wanted.into_iter().rev());
     cv.notify_all();
@@ -4817,7 +4863,7 @@ pub(crate) fn moved_through() {
 }
 
 /// Plays a video over the picture from where it is, here or online, if it's still `wanted` by then.
-fn motion_from(file: PathBuf, wanted: impl Fn(&State) -> bool + Send + 'static) {
+fn motion_from(file: PathBuf, unasked: bool, wanted: impl Fn(&State) -> bool + Send + 'static) {
     std::thread::spawn(move || {
         let from = if file.exists() {
             Ok(file)
@@ -4829,11 +4875,12 @@ fn motion_from(file: PathBuf, wanted: impl Fn(&State) -> bool + Send + 'static) 
         };
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
-                if !wanted(s) {
+                if !wanted(s) || (unasked && ui.get_editing()) {
                     return;
                 }
                 match from {
-                    Ok(f) => crate::player::open_motion(ui, f, None),
+                    Ok(f) => crate::player::open_motion(ui, f, None, unasked),
+                    Err(_) if unasked => {}
                     Err(why) => {
                         ui.set_note(why.into());
                         ui.set_note_undo(false);
@@ -4846,8 +4893,29 @@ fn motion_from(file: PathBuf, wanted: impl Fn(&State) -> bool + Send + 'static) 
     });
 }
 
-/// Plays the opened photo's few seconds of video; pressed again, stops.
-fn play_motion(s: &State, ui: &PhotosWindow) {
+/// A photo that moves does so once when it's opened, if it's still looked at a moment later (not
+/// for each one that's leafed past), and not where the desktop asks for less movement.
+fn moves_by_itself(ui: &PhotosWindow, opened: u64) {
+    if ui.global::<T>().get_calm() {
+        return;
+    }
+    slint::Timer::single_shot(std::time::Duration::from_millis(500), move || {
+        with(|s, ui| {
+            if s.view_gen == opened
+                && ui.get_viewing()
+                && ui.get_v_moves()
+                && !ui.global::<V>().get_motion()
+                && !ui.get_editing()
+                && !ui.global::<S>().get_on()
+            {
+                play_motion(s, ui, true);
+            }
+        });
+    });
+}
+
+/// Plays the opened photo's few seconds of video; pressed again, stops. `unasked`: by itself.
+fn play_motion(s: &State, ui: &PhotosWindow, unasked: bool) {
     if ui.global::<V>().get_motion() {
         return crate::player::close(ui);
     }
@@ -4859,7 +4927,7 @@ fn play_motion(s: &State, ui: &PhotosWindow) {
     };
     let (live, opened) = (s.live.get(&it.id), s.view_gen);
     if let Some(v) = live {
-        return motion_from(root.join(&v.path), move |s| s.view_gen == opened);
+        return motion_from(root.join(&v.path), unasked, move |s| s.view_gen == opened);
     }
     let file = root.join(&it.path);
     std::thread::spawn(move || {
@@ -4868,15 +4936,16 @@ fn play_motion(s: &State, ui: &PhotosWindow) {
             .and_then(|f| crate::engine::motion::video(&f));
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
-                if s.view_gen != opened {
+                if s.view_gen != opened || (unasked && ui.get_editing()) {
                     return;
                 }
                 match video {
                     Some(v) => {
                         use std::os::fd::AsRawFd;
                         let at = PathBuf::from(format!("/proc/self/fd/{}", v.as_raw_fd()));
-                        crate::player::open_motion(ui, at, Some(v));
+                        crate::player::open_motion(ui, at, Some(v), unasked);
                     }
+                    None if unasked => {}
                     None => {
                         ui.set_note(
                             tr!("The moving part of this photo isn't there any more").into(),
@@ -5289,6 +5358,7 @@ fn show_faces_here(s: &mut State, ui: &PhotosWindow, item: i64) {
         .filter_map(|id| face_of(s, *id, &mut wanted))
         .collect();
     s.faces_here = ids;
+    s.faces_wait = list.iter().any(|f| f.a.size().width == 0);
     ui.global::<P>()
         .set_here(ModelRc::new(VecModel::from(list)));
     ask_for(s, wanted);
@@ -6159,15 +6229,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         5 => marks::line(5),
         n => marks::line(n) + if n > 0 { "+" } else { "" },
     };
-    let name = [
-        match s.kind {
-            1 => tr!("Photos"),
-            2 => tr!("Videos"),
-            _ => String::new(),
-        },
-        stars,
-        only.map_or(String::new(), |i| from[i].1.clone()),
-    ];
+    let name = [stars, only.map_or(String::new(), |i| from[i].1.clone())];
     ui.set_only_name(
         name.into_iter()
             .filter(|n| !n.is_empty())
@@ -6176,22 +6238,14 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             .into(),
     );
     ui.set_only_kind(s.kind);
-    // (its numbers: 0 to 2 the kinds, 4 to 8 the stars, 10 every source, 11 and up each of them)
+    // (its numbers: 0 to 2 the kinds, which have buttons of their own, 4 to 8 the stars, 10 every source, 11 and up each of them)
     let row = |id: i32, text: &str, ticked: bool| MenuRow {
         id,
         text: text.into(),
         ticked,
         ..MenuRow::default()
     };
-    let mut rows = vec![
-        row(0, &tr!("Photos and videos"), s.kind == 0),
-        row(1, &tr!("Photos only"), s.kind == 1),
-        row(2, &tr!("Videos only"), s.kind == 2),
-        MenuRow {
-            line: true,
-            ..MenuRow::default()
-        },
-    ];
+    let mut rows = Vec::new();
     for n in (1..=5u8).rev() {
         let text = if n < 5 {
             tr!("{} and up", marks::line(n))
@@ -6391,6 +6445,15 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             tr!("Looking for your photos…"),
             tr!("They appear here as they're found."),
         )
+    } else if s.items.is_empty() && s.kind > 0 && s.stars == 0 && s.only.is_none() {
+        (
+            if s.kind == 2 {
+                tr!("No videos here")
+            } else {
+                tr!("No photos here")
+            },
+            tr!("Click “All” below to see everything again."),
+        )
     } else if s.items.is_empty() && !s.query.is_empty() {
         (
             tr!("Nothing found for “{}”", s.query),
@@ -6465,7 +6528,7 @@ fn evict(s: &mut State, view_h: f32) {
         .map(|t| s.items[t.index].id)
         // (the stacks' pictures too, or they'd be made again and again)
         .chain(stacks.flat_map(|f| f.samples.iter().copied()))
-        .chain(s.bin.iter().map(|b| b.id))
+        .chain(s.bin_near.iter().copied())
         .chain(s.memories.iter().flat_map(|m| m.items.iter().copied()))
         // (and the film strip's, wherever the timeline is)
         .chain(
@@ -6481,7 +6544,11 @@ fn evict(s: &mut State, view_h: f32) {
                 .map(Person::picture),
         )
         .collect();
-    let keep: HashSet<i64> = keep.union(&s.copies.near).copied().collect();
+    let mut keep: HashSet<i64> = keep.union(&s.copies.near).copied().collect();
+    // (thrown out while the map shows them, they'd come and go without end)
+    if s.view == 5 {
+        keep.extend(&s.atlas.near);
+    }
     s.images.retain(|id, _| keep.contains(id));
     s.small.retain(|id, _| keep.contains(id));
     s.asked.retain(|id| keep.contains(id));
@@ -6995,6 +7062,9 @@ fn start_workers(queue: &Queue) {
                 };
                 if let Some(img) = img {
                     preview_ready(id, img);
+                } else if id < people::FACES {
+                    // (cut from a photo that's online, and it couldn't be had just now)
+                    preview_later(id, std::time::Duration::from_secs(20));
                 }
             }
         });
@@ -7107,6 +7177,11 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
         with(|s, ui| {
             show(s, ui);
             show_strip(s, ui);
+            if s.faces_wait
+                && let Some(id) = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id)
+            {
+                show_faces_here(s, ui, id);
+            }
             copies_page::pictures(s, ui);
         });
     });

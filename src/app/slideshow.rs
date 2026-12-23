@@ -237,7 +237,7 @@ fn bring_in(s: &mut State, ui: &PhotosWindow, buf: Option<SharedPixelBuffer<Rgba
     g.set_second(second);
     if video {
         s.show.plays = true;
-        super::motion_from(file_now, move |s| s.show.turn == turn);
+        super::motion_from(file_now, false, move |s| s.show.turn == turn);
     } else {
         wait(s, ui);
     }

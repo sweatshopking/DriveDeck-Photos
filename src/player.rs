@@ -199,10 +199,14 @@ pub fn open(ui: &PhotosWindow, file: PathBuf) {
 }
 
 /// Plays the few seconds of a photo that moves, once, over the photo: from a file beside it, or
-/// from one in memory.
-pub fn open_motion(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>) {
+/// from one in memory. `unasked`: it began by itself, so without its sound, and nothing is said
+/// when it can't be played.
+pub fn open_motion(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, unasked: bool) {
+    UNASKED.store(unasked, Ordering::Relaxed);
     start(ui, file, held, true);
 }
+
+static UNASKED: AtomicBool = AtomicBool::new(false);
 
 /// A new picture of what plays.
 fn show(ui: &PhotosWindow, i: Image) {
@@ -223,11 +227,19 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: 
     g.set_at(0.0);
     g.set_length(0.0);
     let volume = format!("{:.0}", g.get_volume() * 100.0);
+    let unasked = motion && UNASKED.load(Ordering::Relaxed);
     let Some(mpv) = Mpv::new(&[
         ("hwdec", "auto-safe"),
         ("audio-client-name", "DriveDeck Photos"),
         ("volume", &volume),
-        ("mute", if g.get_muted() { "yes" } else { "no" }),
+        (
+            "mute",
+            if g.get_muted() || unasked {
+                "yes"
+            } else {
+                "no"
+            },
+        ),
         ("hr-seek", "yes"),
         // Colour is enlarged the simple way. The finer way (mpv's own choice) drew black and coloured
         // lines through every picture the card had decoded, on an NVIDIA card (2026-12-22; six
@@ -236,6 +248,10 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: 
         // (its size is rounded to whole dots: a hair of black at the bottom otherwise)
         ("keepaspect", "no"),
     ]) else {
+        if unasked {
+            g.set_motion(false);
+            return;
+        }
         g.set_problem(mpv::missing().into());
         g.set_motion(false);
         ui.set_v_need(3);
@@ -336,6 +352,9 @@ fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64
                         Event::Failed => {
                             close(&ui);
                             crate::app::moved_through();
+                            if UNASKED.load(Ordering::Relaxed) {
+                                return;
+                            }
                             ui.set_note(
                                 tr!("The moving part of this photo can't be played").into(),
                             );

@@ -71,14 +71,8 @@ msgstr "Сохранить в «{}»"
 msgid "Keep as an album"
 msgstr "Оставить как альбом"
 
-msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
-msgstr "Удалено с этого ПК или из OneDrive. Последние: {}, ещё: {}"
-
 msgid "Deleted from this PC or from OneDrive"
 msgstr "Удалено с этого ПК или из OneDrive"
-
-msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
-msgstr "Удалено из ваших папок на этом ПК. Последнее: {}, ещё {} в корзине ПК"
 
 msgid "Deleted from your folders on this PC"
 msgstr "Удалено из ваших папок на этом ПК"
@@ -235,6 +229,12 @@ msgstr "Фильтр"
 
 msgid "No filter"
 msgstr "Без фильтра"
+
+msgid "Photos"
+msgstr "Фото"
+
+msgid "Videos"
+msgstr "Видео"
 
 msgid "selected"
 msgstr "выбрано"
@@ -824,6 +824,15 @@ msgstr "Одинаковые"
 msgid "Look alike"
 msgstr "Похожие"
 
+msgid "Untick all"
+msgstr "Снять все отметки"
+
+msgid "Tick all of lower quality"
+msgstr "Отметить все худшего качества"
+
+msgid "Tick every extra copy"
+msgstr "Отметить все лишние копии"
+
 msgid "You can close this. It carries on, and is quicker the next time."
 msgstr "Это можно закрыть. Работа продолжится, а в следующий раз пойдёт быстрее."
 
@@ -860,14 +869,14 @@ msgstr "Не тронуто, как вы просили: {}."
 msgid "Show them again"
 msgstr "Показать их снова"
 
-msgid "And {} more, once these are done."
-msgstr "И ещё {}, когда закончите с этими."
-
 msgid "{} ticked · {}"
 msgstr "Отмечено: {} · {}"
 
 msgid "Delete it…"
 msgstr "Удалить…"
+
+msgid "Delete the first {}…"
+msgstr "Удалить первые {}…"
 
 msgid "Delete these {}…"
 msgstr "Удалить эти {}…"
@@ -1391,8 +1400,26 @@ msgstr "В альбоме «{}»"
 msgid "One of them has to stay. Untick another one first"
 msgstr "Одно должно остаться. Сначала снимите другую отметку"
 
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "Некоторые оставлены на ваше решение: избранное, фото в альбомах и те, что не хуже"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "Некоторые оставлены на ваше решение: избранное и фото в альбомах"
+
+msgid " The best one of each stays."
+msgstr " Лучшее в каждой группе остаётся."
+
 msgid " One of each stays."
 msgstr " По одному останется."
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr " Они только похожи: среди них может быть обработанное или обрезанное фото, поэтому сначала просмотрите их."
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr " Для {} из них то, что остаётся, находится в другой учётной записи."
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr " Больше за один раз нельзя: OneDrive останавливается, когда сразу пропадает слишком много файлов. Остальные останутся отмеченными."
 
 msgid "Delete this duplicate?"
 msgstr "Удалить этот дубликат?"
@@ -1745,9 +1772,6 @@ msgstr "Фото HEIC"
 msgid "AVIF photos"
 msgstr "Фото AVIF"
 
-msgid "Videos"
-msgstr "Видео"
-
 msgid "{} photos and videos"
 msgstr "{} фото и видео"
 
@@ -2096,15 +2120,6 @@ msgstr "ОКОЛО ЭТОГО ДНЯ"
 msgid "On this day"
 msgstr "В этот день"
 
-msgid "Photos"
-msgstr "Фото"
-
-msgid "Photos only"
-msgstr "Только фото"
-
-msgid "Videos only"
-msgstr "Только видео"
-
 msgid "{} and up"
 msgstr "{} и больше"
 
@@ -2132,6 +2147,15 @@ msgstr "Поиск ваших фотографий…"
 msgid "They appear here as they're found."
 msgstr "Они появляются здесь по мере нахождения."
 
+msgid "No videos here"
+msgstr "Здесь нет видео"
+
+msgid "No photos here"
+msgstr "Здесь нет фото"
+
+msgid "Click “All” below to see everything again."
+msgstr "Нажмите «Все» внизу, чтобы снова увидеть всё."
+
 msgid "Nothing found for “{}”"
 msgstr "По запросу «{}» ничего не найдено"
 
@@ -2149,9 +2173,6 @@ msgstr "В избранном пока пусто"
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
 msgstr "Нажмите F на любимом фото или щёлкните по его сердечку. Здесь они все вместе."
-
-msgid "No photos here"
-msgstr "Здесь нет фото"
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
 msgstr "Фото этого человека нет в учётных записях и папках, которые показаны сейчас."

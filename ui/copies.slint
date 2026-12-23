@@ -7,7 +7,7 @@ import { T, Mono, Icon, PushButton, Link, Pick } from "parts.slint";
 
 // one of a lot
 export struct Twin { id: int, img: image, loaded: bool, name: string, about: string, gone: bool }
-export struct Lot { items: [Twin], title: string }
+export struct Lot { items: [Twin], title: string, y: length, n: int }
 
 export global C {
     in property <bool> on;
@@ -15,10 +15,12 @@ export global C {
     in property <int> same-n; in property <int> alike-n;
     in property <string> line;             // how the looking goes, "" when it's done
     in property <float> done: -1;
-    in property <[Lot]> lots; in property <int> more;
-    in property <int> ticked; in property <string> room;
+    in property <[Lot]> lots;             // those near the screen
+    in property <length> tall;             // how tall all of them are
+    in property <int> ticked; in property <string> room; in property <int> at-once;
     callback open(); callback close(); callback list(bool);
     callback tick(int); callback look(int); callback fine(int); callback delete();
+    callback all(); callback none();       // ticks all of lower quality (or all but one), or nothing
     in property <int> left-n; callback again();      // the ones you said are meant to be there
     callback seen(length, length, int);              // what part of the list is on screen, and how many go in a row
 }
@@ -35,25 +37,30 @@ export component CopiesPage inherits Rectangle {
     PushButton { x: root.width - root.pad - self.width; y: 32px; text: @tr("Done"); clicked => { C.close(); } }
     Rectangle { x: root.pad; y: 120px; height: 38px; width: lists.preferred-width; border-radius: 10px; background: #ffffff0d;
         lists := HorizontalLayout { padding: 3px; spacing: 3px;
-            Pick { text: @tr("The same") + (C.line == "" ? "  " + C.same-n : ""); on: !C.alike; clicked => { C.list(false); } }
-            Pick { text: @tr("Look alike") + (C.line == "" ? "  " + C.alike-n : ""); on: C.alike; clicked => { C.list(true); } } } }
+            Pick { text: @tr("The same") + (C.line == "" ? "  " + C.same-n : ""); on: !C.alike; clicked => { flick.content-y = 0; C.list(false); } }
+            Pick { text: @tr("Look alike") + (C.line == "" ? "  " + C.alike-n : ""); on: C.alike; clicked => { flick.content-y = 0; C.list(true); } } } }
+    if C.line == "" && C.tall > 0: HorizontalLayout { x: root.width - root.pad - self.width; y: 120px; height: 38px; width: self.preferred-width; spacing: 18px;
+        if C.ticked > 0: Link { text: @tr("Untick all"); clicked => { C.none(); } }
+        PushButton { text: C.alike ? @tr("Tick all of lower quality") : @tr("Tick every extra copy"); clicked => { C.all(); } } }
     if C.line != "": VerticalLayout { x: root.pad; y: root.height * 0.4; width: root.width - 2 * root.pad; alignment: start; spacing: 16px;
         Text { text: C.line; font-size: 20px; color: T.ink; horizontal-alignment: center; }
         HorizontalLayout { alignment: center; Rectangle { width: 280px; height: 4px; border-radius: 2px; background: #ffffff1f;
             Rectangle { x: 0; width: parent.width * max(0, C.done); height: 4px; border-radius: 2px; background: T.accent; } } }
         Text { text: @tr("You can close this. It carries on, and is quicker the next time."); font-size: 13px; color: T.dim; horizontal-alignment: center; } }
-    if C.line == "" && C.lots.length == 0: VerticalLayout { x: root.pad; y: root.height * 0.4; width: root.width - 2 * root.pad; alignment: start; spacing: 10px;
+    if C.line == "" && C.tall == 0: VerticalLayout { x: root.pad; y: root.height * 0.4; width: root.width - 2 * root.pad; alignment: start; spacing: 10px;
         Text { text: C.alike ? @tr("No photos that look the same") : @tr("No duplicates"); font-size: 24px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: C.alike ? @tr("Every photo here is one of its own.") : @tr("No file is here twice."); font-size: 14px; color: T.dim; horizontal-alignment: center; } }
     flick := Flickable { x: root.pad; y: 174px; width: root.width - 2 * root.pad; height: root.height - 174px - (C.ticked > 0 ? 84px : 0px);
-        content-height: rows.preferred-height + 30px;
+        content-height: C.tall + 60px;
+        // (some went: never further down than there is)
+        changed content-height => { self.content-y = min(0px, max(self.content-y, self.height - self.content-height)); }
         property <int> cols: max(1, floor((self.width - 20px) / 200px));
         function tell() { C.seen(-self.content-y, self.height, self.cols); }
         changed content-y => { self.tell(); } changed height => { self.tell(); } changed cols => { self.tell(); } init => { self.tell(); }
-        rows := VerticalLayout { width: parent.width; spacing: 14px;
-            for l[n] in C.line == "" ? C.lots : []: Rectangle { height: 40px + 238px * ceil(l.items.length / flick.cols) + 6px; border-radius: 12px; background: #ffffff0a; border-width: 1px; border-color: #ffffff12;
+        Rectangle { width: parent.width; height: C.tall + 60px;
+            for l in C.line == "" ? C.lots : []: Rectangle { x: 0; y: l.y; width: 100%; height: 40px + 238px * ceil(l.items.length / flick.cols) + 6px; border-radius: 12px; background: #ffffff0a; border-width: 1px; border-color: #ffffff12;
                 Mono { x: 16px; y: 14px; text: l.title; }
-                Link { x: parent.width - self.width - 16px; y: 11px; text: C.alike ? @tr("Leave these") : @tr("These are meant to be here"); clicked => { C.fine(n); } }
+                Link { x: parent.width - self.width - 16px; y: 11px; text: C.alike ? @tr("Leave these") : @tr("These are meant to be here"); clicked => { C.fine(l.n); } }
                 for c[i] in l.items: Rectangle { x: 12px + mod(i, flick.cols) * 200px; y: 40px + floor(i / flick.cols) * 238px; width: 190px; height: 228px;
                     accessible-role: checkbox; accessible-checkable: true; accessible-checked: c.gone; accessible-label: @tr("Delete {}, {}", c.name, c.about); accessible-action-default => { C.tick(c.id); }
                     Rectangle { x: 4px; y: 4px; width: 182px; height: 150px; border-radius: 6px; clip: true; background: T.tile;
@@ -69,10 +76,10 @@ export component CopiesPage inherits Rectangle {
                     Text { x: 6px; y: 162px; width: 178px; text: c.name; font-size: 13px; font-weight: 600; color: c.gone ? T.dim : T.ink; overflow: elide; }
                     Text { x: 6px; y: 181px; width: 178px; height: 58px; text: c.about; font-size: 11px; color: T.dim; overflow: elide; } }
             }
-            if C.left-n > 0 && C.line == "": HorizontalLayout { alignment: center; spacing: 8px; Text { text: @tr("{} left alone, as you said.", C.left-n); font-size: 13px; color: T.dim; } Link { text: @tr("Show them again"); clicked => { C.again(); } } }
-            if C.more > 0 && C.line == "": Text { text: @tr("And {} more, once these are done.", C.more); font-size: 13px; color: T.dim; horizontal-alignment: center; } } }
+            if C.left-n > 0 && C.line == "": HorizontalLayout { y: C.tall + 14px; width: 100%; height: 20px; alignment: center; spacing: 8px; Text { text: @tr("{} left alone, as you said.", C.left-n); font-size: 13px; color: T.dim; } Link { text: @tr("Show them again"); clicked => { C.again(); } } }
+        } }
     if C.ticked > 0 && C.line == "": Rectangle { y: parent.height - 84px; height: 84px; background: #14161a;
         Rectangle { height: 1px; y: 0; background: #ffffff1a; }
         Text { x: root.pad; height: 100%; vertical-alignment: center; text: @tr("{} ticked · {}", C.ticked, C.room); font-size: 15px; color: T.ink; }
-        PushButton { x: parent.width - root.pad - self.width; y: 22px; danger: true; text: C.ticked == 1 ? @tr("Delete it…") : @tr("Delete these {}…", C.ticked); clicked => { C.delete(); } } }
+        PushButton { x: parent.width - root.pad - self.width; y: 22px; danger: true; text: C.ticked == 1 ? @tr("Delete it…") : C.ticked > C.at-once ? @tr("Delete the first {}…", C.at-once) : @tr("Delete these {}…", C.ticked); clicked => { C.delete(); } } }
 }

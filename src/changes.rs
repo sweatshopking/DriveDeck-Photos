@@ -861,11 +861,14 @@ pub fn undo(
     let left = match change {
         Change::Deleted(v) => {
             let mut left = Vec::new();
-            for (t, trashed) in v {
-                match files::restore(&trashed) {
-                    Ok(at) => {
-                        if let Ok(rel) = at.strip_prefix(&t.root) {
-                            let _ = scan::add(lib, &t.account, &at, &rel.to_string_lossy());
+            let back = together(&v, 16, |(_, trashed)| {
+                files::restore(trashed).map(|at| (scan::facts(&at), at))
+            });
+            for ((t, trashed), back) in v.into_iter().zip(back) {
+                match back {
+                    Ok((facts, at)) => {
+                        if let (Ok(rel), Ok(f)) = (at.strip_prefix(&t.root), facts) {
+                            let _ = scan::put(lib, &t.account, &rel.to_string_lossy(), &f);
                         }
                     }
                     Err(e) => {

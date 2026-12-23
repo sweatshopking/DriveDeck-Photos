@@ -148,6 +148,20 @@ pub fn read(file: &std::path::Path, video: bool) -> std::io::Result<Metadata> {
 
 /// Reads one file into the library (it came back from the trash).
 pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> Result<(), String> {
+    put(lib, account, path, &facts(file)?)
+}
+
+/// What the library keeps of a file.
+pub struct Facts {
+    video: bool,
+    size: u64,
+    modified: i64,
+    about: Metadata,
+    version: u32,
+}
+
+/// Reads them, which is the slow part of adding one: it can be done for several at a time.
+pub fn facts(file: &std::path::Path) -> Result<Facts, String> {
     let meta = std::fs::metadata(file).map_err(|e| e.to_string())?;
     let modified = meta
         .modified()
@@ -155,17 +169,20 @@ pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> 
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map_or(0, |d| d.as_secs() as i64);
     let video = crate::engine::file_types::is_supported_video(file);
-    let (m, version) =
+    let (about, version) =
         read(file, video).map_or((Metadata::default(), 0), |m| (m, metadata::VERSION));
-    lib.put(
-        account,
-        path,
+    Ok(Facts {
         video,
-        meta.len(),
+        size: meta.len(),
         modified,
-        None,
-        &m,
+        about,
         version,
+    })
+}
+
+pub fn put(lib: &Library, account: &str, path: &str, f: &Facts) -> Result<(), String> {
+    lib.put(
+        account, path, f.video, f.size, f.modified, None, &f.about, f.version,
     )
     .and_then(|()| lib.places_again(account))
     .map_err(|e| e.to_string())

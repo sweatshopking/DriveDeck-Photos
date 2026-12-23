@@ -4,18 +4,15 @@
 //! The Duplicates page: starts the looking, shows what it found, and asks before anything goes.
 
 use drivedeck_core::tr;
-use std::rc::Rc;
 use std::time::{Duration, Instant};
-
-use slint::Model;
 
 use super::*;
 use crate::copies::{self, Going, Group, One};
 
-/// As many are shown at once; the rest once these are done. (Together fewer than the OneDrive
-/// client takes for an accident.)
-const LOTS: usize = 100;
+/// As many go at a time: fewer than the OneDrive client takes for an accident.
 const FILES: usize = 800;
+/// Between two lots.
+const GAP: f32 = 14.0;
 
 #[derive(Default)]
 pub(super) struct Page {
@@ -27,8 +24,10 @@ pub(super) struct Page {
     groups: Vec<Group>,
     ticked: HashSet<i64>,
     alike: bool,
-    /// The lots on the page: which group, and its photos.
-    lots: Vec<(usize, Rc<VecModel<Twin>>)>,
+    /// The lots of the list: which group, its photos, and what's over them. Only those near the
+    /// screen are on the page.
+    lots: Vec<(usize, Rc<VecModel<Twin>>, slint::SharedString)>,
+    page: Rc<VecModel<Lot>>,
     /// How far the list is scrolled, how much of it is seen, and how many go in a row.
     screen: (f32, f32, usize),
     /// Whose pictures are on screen, or nearly.
@@ -111,6 +110,19 @@ pub(super) fn connect(ui: &PhotosWindow) {
         with(|s, ui| {
             quick(|l| l.forget_no_copies());
             start(s, ui);
+        });
+    });
+    c.on_all(|| {
+        with(tick_all);
+    });
+    c.on_none(|| {
+        with(|s, ui| {
+            for g in s.copies.groups.iter().filter(|g| g.alike == s.copies.alike) {
+                g.items.iter().for_each(|o| {
+                    s.copies.ticked.remove(&o.id);
+                });
+            }
+            show_ticks(s, ui);
         });
     });
     c.on_delete(|| {
@@ -231,6 +243,31 @@ fn compare(
     Ok((found.unwrap_or_default(), fine.len()))
 }
 
+/// What you gave each photo: a heart, albums, stars and tags, as numbers that can be compared.
+fn marks_of(s: &State) -> impl Fn(i64) -> HashSet<i64> + '_ {
+    let tag_no = RefCell::new(HashMap::<String, i64>::new());
+    move |id: i64| -> HashSet<i64> {
+        let heart = s.hearts.contains(&id).then_some(0);
+        let in_albums = s
+            .albums
+            .iter()
+            .filter(|a| a.rule.is_none() && a.items.contains(&id));
+        // (the files are the same, so what differs in stars and tags is what you gave)
+        let mut tags = tag_no.borrow_mut();
+        let tagged = s.marks.tags.get(&id).into_iter().flatten().map(|t| {
+            let n = tags.len() as i64;
+            -100 - *tags.entry(t.to_lowercase()).or_insert(n)
+        });
+        let stars = s.marks.stars.get(&id).map(|n| -i64::from(*n));
+        heart
+            .into_iter()
+            .chain(in_albums.map(|a| a.id))
+            .chain(tagged)
+            .chain(stars)
+            .collect()
+    }
+}
+
 fn found_them(s: &mut State, ui: &PhotosWindow, found: Result<(Vec<Group>, usize), String>) {
     s.copies.running = false;
     if std::mem::take(&mut s.copies.once_more) {
@@ -242,27 +279,7 @@ fn found_them(s: &mut State, ui: &PhotosWindow, found: Result<(Vec<Group>, usize
     match found {
         Ok((mut groups, left)) => {
             groups.retain(|g| !g.alike || !stacked::is_one(s, g.items.iter().map(|o| o.id)));
-            let tag_no = RefCell::new(HashMap::<String, i64>::new());
-            let marks = |id: i64| -> HashSet<i64> {
-                let heart = s.hearts.contains(&id).then_some(0);
-                let in_albums = s
-                    .albums
-                    .iter()
-                    .filter(|a| a.rule.is_none() && a.items.contains(&id));
-                // (the files are the same, so what differs in stars and tags is what you gave)
-                let mut tags = tag_no.borrow_mut();
-                let tagged = s.marks.tags.get(&id).into_iter().flatten().map(|t| {
-                    let n = tags.len() as i64;
-                    -100 - *tags.entry(t.to_lowercase()).or_insert(n)
-                });
-                let stars = s.marks.stars.get(&id).map(|n| -i64::from(*n));
-                heart
-                    .into_iter()
-                    .chain(in_albums.map(|a| a.id))
-                    .chain(tagged)
-                    .chain(stars)
-                    .collect()
-            };
+            let marks = marks_of(s);
             // (a lot that was there already keeps the ticks you gave it)
             let before: HashSet<copies::Sum> = s.copies.groups.iter().map(|g| g.key).collect();
             let mut ticked = HashSet::new();
@@ -274,6 +291,7 @@ fn found_them(s: &mut State, ui: &PhotosWindow, found: Result<(Vec<Group>, usize
                     ticked.extend(copies::extra(g, &marks));
                 }
             }
+            drop(marks);
             s.copies.groups = groups;
             s.copies.ticked = ticked;
             c.set_left_n(left as i32);
@@ -370,14 +388,9 @@ fn list(s: &mut State, ui: &PhotosWindow) {
         let them = s.all.iter().filter(|i| ids.contains(&i.id));
         them.map(|i| (i.id, i)).collect()
     };
-    let (mut lots, mut rows, mut files) = (Vec::new(), Vec::new(), 0);
+    let mut lots = Vec::new();
     let of_list = s.copies.groups.iter().enumerate();
     for (n, g) in of_list.filter(|(_, g)| g.alike == alike) {
-        files += g.items.len();
-        // (a lot too big for a page by itself is still shown)
-        if lots.len() == LOTS || (files > FILES && !lots.is_empty()) {
-            break;
-        }
         let mut items: Vec<&One> = g.items.iter().collect();
         if alike {
             // (the best one first)
@@ -401,20 +414,12 @@ fn list(s: &mut State, ui: &PhotosWindow) {
             title = tr!("{} · {} EACH", title, how_big(g.items[0].size));
         }
         let twins = Rc::new(VecModel::from(twins));
-        rows.push(Lot {
-            items: twins.clone().into(),
-            title: title.into(),
-        });
-        lots.push((n, twins));
+        lots.push((n, twins, title.into()));
     }
-    let of = if alike {
-        s.copies.groups.len() - same_n
-    } else {
-        same_n
-    };
-    c.set_more((of - lots.len()) as i32);
     s.copies.lots = lots;
-    c.set_lots(ModelRc::new(VecModel::from(rows)));
+    // (all of it is new: nothing of the last list stays on the page)
+    s.copies.page = Rc::default();
+    c.set_lots(s.copies.page.clone().into());
     tally(s, ui);
     pictures(s, ui);
 }
@@ -458,21 +463,34 @@ fn twin(s: &State, o: &One, item: Option<&Item>) -> Twin {
     }
 }
 
-/// What's ticked on the page.
+/// What's ticked in the list, lot by lot.
+fn all_ticked(s: &State) -> impl Iterator<Item = Vec<&One>> {
+    s.copies.lots.iter().map(|l| {
+        let items = s.copies.groups[l.0].items.iter();
+        items.filter(|o| s.copies.ticked.contains(&o.id)).collect()
+    })
+}
+
+/// What of it goes at a time: whole lots.
 fn ticked(s: &State) -> Vec<&One> {
-    s.copies
-        .lots
-        .iter()
-        .flat_map(|l| s.copies.groups[l.0].items.iter())
-        .filter(|o| s.copies.ticked.contains(&o.id))
-        .collect()
+    let mut out = Vec::new();
+    for lot in all_ticked(s) {
+        if !out.is_empty() && out.len() + lot.len() > FILES {
+            break;
+        }
+        out.extend(lot);
+    }
+    out
 }
 
 fn tally(s: &State, ui: &PhotosWindow) {
-    let these = ticked(s);
     let c = ui.global::<C>();
-    c.set_ticked(these.len() as i32);
-    c.set_room(how_big(these.iter().map(|o| o.size).sum()).into());
+    let (n, room) = all_ticked(s)
+        .flatten()
+        .fold((0, 0), |(n, room), o| (n + 1, room + o.size));
+    c.set_ticked(n);
+    c.set_at_once(ticked(s).len() as i32);
+    c.set_room(how_big(room).into());
 }
 
 fn tick(s: &mut State, ui: &PhotosWindow, id: i64) {
@@ -489,9 +507,46 @@ fn tick(s: &mut State, ui: &PhotosWindow, id: i64) {
     } else {
         s.copies.ticked.remove(&id);
     }
-    for (_, twins) in &s.copies.lots {
+    show_ticks(s, ui);
+}
+
+/// Ticks everything of lower quality, or every extra copy, in the whole list.
+fn tick_all(s: &mut State, ui: &PhotosWindow) {
+    let (mut on, mut left) = (Vec::new(), false);
+    {
+        let marks = marks_of(s);
+        for g in s.copies.groups.iter().filter(|g| g.alike == s.copies.alike) {
+            let go = copies::lesser(g, &marks);
+            left |= go.len() + 1 < g.items.len();
+            on.push((g.items.iter().map(|o| o.id).collect::<Vec<_>>(), go));
+        }
+    }
+    for (all, go) in on {
+        for id in all {
+            if go.contains(&id) {
+                s.copies.ticked.insert(id);
+            } else {
+                s.copies.ticked.remove(&id);
+            }
+        }
+    }
+    show_ticks(s, ui);
+    ui.set_note(
+        match (left, s.copies.alike) {
+            (false, _) => String::new(),
+            (true, true) => tr!("Some are left for you to decide: favourites, photos in albums, and ones that are just as good"),
+            (true, false) => tr!("Some are left for you to decide: favourites, and photos in albums"),
+        }
+        .into(),
+    );
+    ui.set_note_undo(false);
+}
+
+fn show_ticks(s: &State, ui: &PhotosWindow) {
+    for (_, twins, _) in &s.copies.lots {
         for (n, mut t) in twins.iter().enumerate() {
-            if i64::from(t.id) == id {
+            let on = s.copies.ticked.contains(&i64::from(t.id));
+            if t.gone != on {
                 t.gone = on;
                 twins.set_row_data(n, t);
             }
@@ -507,7 +562,47 @@ fn ask_delete(s: &mut State, ui: &PhotosWindow) {
     }
     let these = those(&s.all, &ids);
     let mut text = where_deleted_go(&these, &s.roots);
-    text.push_str(&tr!(" One of each stays."));
+    let going: HashSet<i64> = ids.iter().copied().collect();
+    let went = |id: &i64| going.contains(id);
+    let of: Vec<&Group> = s
+        .copies
+        .groups
+        .iter()
+        .filter(|g| g.items.iter().any(|o| went(&o.id)))
+        .collect();
+    if s.copies.alike {
+        let best = of
+            .iter()
+            .all(|g| copies::best(g).is_none_or(|b| !went(&b.id)));
+        text.push_str(&if best {
+            tr!(" The best one of each stays.")
+        } else {
+            tr!(" One of each stays.")
+        });
+        text.push_str(&tr!(" These only look the same: an edited or cropped photo can be among them, so look through them first."));
+    } else {
+        text.push_str(&tr!(" One of each stays."));
+    }
+    // (an account that has none of it any more)
+    let bare: usize = of
+        .iter()
+        .map(|g| {
+            let accounts = |gone: bool| -> HashSet<&str> {
+                let these = g.items.iter().filter(|o| went(&o.id) == gone);
+                these.map(|o| o.account.as_str()).collect()
+            };
+            accounts(true).difference(&accounts(false)).count()
+        })
+        .sum();
+    if bare > 0 {
+        text.push_str(&tr!(
+            " For {} of them, the one that stays is in another account.",
+            words::grouped(bare)
+        ));
+    }
+    if all_ticked(s).flatten().count() > ids.len() {
+        text.push_str(&tr!(" That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."));
+    }
     ui.set_ask_title(
         match ids.len() {
             1 => tr!("Delete this duplicate?"),
@@ -564,11 +659,20 @@ pub(super) fn pictures(s: &mut State, ui: &PhotosWindow) {
     let mut top = 0.0;
     let mut near = HashSet::new();
     let mut wanted = Vec::new();
-    for (n, twins) in &s.copies.lots {
+    let mut rows = Vec::new();
+    for (at, (n, twins, title)) in s.copies.lots.iter().enumerate() {
         // (as tall as ui/copies.slint makes it)
         let tall = 46.0 + 238.0 * twins.row_count().div_ceil(cols.max(1)) as f32;
         let is_near = top + tall > y - h && top < y + 2.0 * h;
-        top += tall + 14.0;
+        if is_near {
+            rows.push(Lot {
+                items: twins.clone().into(),
+                title: title.clone(),
+                y: top,
+                n: at as i32,
+            });
+        }
+        top += tall + GAP;
         for (k, mut t) in twins.iter().enumerate() {
             let id = i64::from(t.id);
             if !is_near {
@@ -593,6 +697,27 @@ pub(super) fn pictures(s: &mut State, ui: &PhotosWindow) {
         }
     }
     s.copies.near = near;
+    ui.global::<C>().set_tall(top);
+    // (what stays on the page isn't made anew)
+    let page = &s.copies.page;
+    let mut k = 0;
+    for row in rows {
+        while page.row_data(k).is_some_and(|p| p.n < row.n) {
+            page.remove(k);
+        }
+        match page.row_data(k) {
+            Some(p) if p.n == row.n => {
+                if p.y != row.y {
+                    page.set_row_data(k, row);
+                }
+            }
+            _ => page.insert(k, row),
+        }
+        k += 1;
+    }
+    while page.row_count() > k {
+        page.remove(k);
+    }
     if !wanted.is_empty() {
         let (q, cv) = &*s.queue;
         let mut q = q.lock().unwrap();

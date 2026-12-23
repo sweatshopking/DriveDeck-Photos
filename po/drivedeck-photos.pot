@@ -62,13 +62,7 @@ msgstr ""
 msgid "Keep as an album"
 msgstr ""
 
-msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
-msgstr ""
-
 msgid "Deleted from this PC or from OneDrive"
-msgstr ""
-
-msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
 msgstr ""
 
 msgid "Deleted from your folders on this PC"
@@ -224,6 +218,12 @@ msgid "Filter"
 msgstr ""
 
 msgid "No filter"
+msgstr ""
+
+msgid "Photos"
+msgstr ""
+
+msgid "Videos"
 msgstr ""
 
 msgid "selected"
@@ -814,6 +814,15 @@ msgstr ""
 msgid "Look alike"
 msgstr ""
 
+msgid "Untick all"
+msgstr ""
+
+msgid "Tick all of lower quality"
+msgstr ""
+
+msgid "Tick every extra copy"
+msgstr ""
+
 msgid "You can close this. It carries on, and is quicker the next time."
 msgstr ""
 
@@ -850,13 +859,13 @@ msgstr ""
 msgid "Show them again"
 msgstr ""
 
-msgid "And {} more, once these are done."
-msgstr ""
-
 msgid "{} ticked · {}"
 msgstr ""
 
 msgid "Delete it…"
+msgstr ""
+
+msgid "Delete the first {}…"
 msgstr ""
 
 msgid "Delete these {}…"
@@ -1379,7 +1388,25 @@ msgstr ""
 msgid "One of them has to stay. Untick another one first"
 msgstr ""
 
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr ""
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr ""
+
+msgid " The best one of each stays."
+msgstr ""
+
 msgid " One of each stays."
+msgstr ""
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr ""
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr ""
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
 msgstr ""
 
 msgid "Delete this duplicate?"
@@ -1728,9 +1755,6 @@ msgstr ""
 msgid "AVIF photos"
 msgstr ""
 
-msgid "Videos"
-msgstr ""
-
 msgid "{} photos and videos"
 msgstr ""
 
@@ -2068,15 +2092,6 @@ msgstr ""
 msgid "On this day"
 msgstr ""
 
-msgid "Photos"
-msgstr ""
-
-msgid "Photos only"
-msgstr ""
-
-msgid "Videos only"
-msgstr ""
-
 msgid "{} and up"
 msgstr ""
 
@@ -2104,6 +2119,15 @@ msgstr ""
 msgid "They appear here as they're found."
 msgstr ""
 
+msgid "No videos here"
+msgstr ""
+
+msgid "No photos here"
+msgstr ""
+
+msgid "Click “All” below to see everything again."
+msgstr ""
+
 msgid "Nothing found for “{}”"
 msgstr ""
 
@@ -2120,9 +2144,6 @@ msgid "No favourites yet"
 msgstr ""
 
 msgid "Press F on a photo you love, or click its heart. They're kept together here."
-msgstr ""
-
-msgid "No photos here"
 msgstr ""
 
 msgid "The photos of this person aren't in the accounts and folders shown now."
