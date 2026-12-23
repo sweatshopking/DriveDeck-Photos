@@ -802,6 +802,11 @@ export component PhotosWindow inherits Window {
                 }
             }
         }
+        // the sides: the photo before and after (what's on the photo lies over them)
+        prev-ta := TouchArea { visible: root.zoom == 1 && !root.cinema; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
+            Text { x: 16px; text: "‹"; font-size: 44px; color: prev-ta.has-hover ? T.ink : #ffffff8c; } }
+        next-ta := TouchArea { visible: root.zoom == 1 && !root.cinema; x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
+            Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
         // a video: what plays it, over its lower edge
         if V.active && V.problem == "": PlayerBar { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h - 70px; width: min(720px, root.box-w - 32px); backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             awake: root.moved-lately; full: root.full; toggle-full => { root.toggle-full(); } }
@@ -930,10 +935,6 @@ export component PhotosWindow inherits Window {
         if root.v-problem == "" && !root.cinema: ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
-        prev-ta := TouchArea { visible: root.zoom == 1 && !root.cinema; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
-            Text { x: 16px; text: "‹"; font-size: 44px; color: prev-ta.has-hover ? T.ink : #ffffff8c; } }
-        next-ta := TouchArea { visible: root.zoom == 1 && !root.cinema; x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
-            Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
     }
 
     // ---------------- the slideshow ----------------

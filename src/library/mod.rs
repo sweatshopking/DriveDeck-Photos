@@ -237,6 +237,9 @@ ALTER TABLE cloud_held ADD COLUMN size INTEGER;
 ALTER TABLE cloud_held ADD COLUMN modified INTEGER;
 ALTER TABLE cloud_held ADD COLUMN seen_size INTEGER;
 ALTER TABLE cloud_held ADD COLUMN seen_modified INTEGER;
+", "
+-- where it was when it was deleted: a folder above it may get another name since
+ALTER TABLE cloud_bin ADD COLUMN path TEXT;
 "];
 
 /// What a spot is called, as kept.

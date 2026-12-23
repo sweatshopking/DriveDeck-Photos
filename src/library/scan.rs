@@ -160,6 +160,13 @@ pub struct Facts {
     version: u32,
 }
 
+impl Facts {
+    /// The file's size and time.
+    pub fn like(&self) -> (i64, i64) {
+        (self.size as i64, self.modified)
+    }
+}
+
 /// Reads them, which is the slow part of adding one: it can be done for several at a time.
 pub fn facts(file: &std::path::Path) -> Result<Facts, String> {
     let meta = std::fs::metadata(file).map_err(|e| e.to_string())?;

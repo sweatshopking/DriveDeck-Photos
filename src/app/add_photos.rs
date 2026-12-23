@@ -299,6 +299,7 @@ fn ask_where(s: &mut State, ui: &PhotosWindow, found: Found, at: Option<(String,
                 bytes: adding.found.bytes(),
                 ids: Vec::new(),
                 picked,
+                before: None,
                 add: Some(adding),
             })
         };

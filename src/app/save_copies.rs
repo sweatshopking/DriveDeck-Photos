@@ -103,9 +103,8 @@ fn save(s: &mut State, ui: &PhotosWindow) {
         place: w.get_place(),
     };
     let ids = std::mem::take(&mut s.asked_for);
-    let files: Vec<PathBuf> = ids
-        .iter()
-        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
+    let files: Vec<PathBuf> = super::those(&s.all, &ids)
+        .into_iter()
         .filter_map(|i| Some(s.roots.get(&i.account)?.join(&i.path)))
         .collect();
     let to = folder();

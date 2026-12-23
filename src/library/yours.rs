@@ -120,13 +120,17 @@ CREATE TABLE yours.deleted (file INTEGER PRIMARY KEY) WITHOUT ROWID;
 /// Behind the path of a deleted photo when another one has its name now. (No file is called so.)
 const ASIDE: &str = "\u{1}deleted";
 
-fn aside(path: &str) -> String {
-    format!("{path}{ASIDE}")
+/// `n`: there can be more than one, each put aside for the next.
+fn aside(path: &str, n: usize) -> String {
+    match n {
+        0 => format!("{path}{ASIDE}"),
+        n => format!("{path}{ASIDE}{n}"),
+    }
 }
 
 /// Is this what's kept of a deleted photo, and not where a file is?
 pub(super) fn is_aside(path: &str) -> bool {
-    path.ends_with(ASIDE)
+    path.contains(ASIDE)
 }
 
 /// What the timeline can be narrowed to, and what an album can hold by itself.
@@ -344,7 +348,7 @@ impl Library {
     /// Where they are, or were: a deleted one is still private.
     pub fn private_paths(&self) -> rusqlite::Result<HashSet<(String, String)>> {
         let mut all = self.private_ever()?;
-        all.retain(|(_, p)| !p.ends_with(ASIDE));
+        all.retain(|(_, p)| !is_aside(p));
         Ok(all)
     }
 
@@ -361,8 +365,8 @@ impl Library {
     pub fn private_in_bin(&self) -> rusqlite::Result<HashSet<(String, String)>> {
         let all = self.private_ever()?.into_iter();
         Ok(all
-            .map(|(a, p)| match p.strip_suffix(ASIDE) {
-                Some(was) => (a, was.to_string()),
+            .map(|(a, p)| match p.split_once(ASIDE) {
+                Some((was, _)) => (a, was.to_string()),
                 None => (a, p),
             })
             .collect())
@@ -421,22 +425,61 @@ impl Library {
 
     /// A deleted photo came back under another name, as there's a new one in its place: what's yours
     /// goes with it.
-    pub fn yours_follow(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
-        self.batch(|l| {
-            let kept = aside(from);
-            let from = if l.has_yours(account, &kept)? {
-                &kept
-            } else {
-                from
-            };
-            l.yours_moved(account, from, to)?;
-            l.db.execute(
-                "DELETE FROM yours.deleted WHERE file IN
-                     (SELECT id FROM yours.files WHERE account = ?1 AND path = ?2)",
-                [account, to],
-            )?;
-            Ok(())
-        })
+    /// (`like`: its size and time, to know which of several it is.)
+    pub fn yours_follow(
+        &self,
+        account: &str,
+        from: &str,
+        to: &str,
+        like: (i64, i64),
+    ) -> rusqlite::Result<()> {
+        self.batch(|l| l.back_elsewhere(account, from, to, like))
+    }
+
+    /// The same, in a batch that's running.
+    pub(super) fn back_elsewhere(
+        &self,
+        account: &str,
+        from: &str,
+        to: &str,
+        like: (i64, i64),
+    ) -> rusqlite::Result<()> {
+        let Some(kept) = self.kept_of(account, from, like)? else {
+            return Ok(());
+        };
+        if kept != to {
+            self.make_way(account, to)?;
+            self.yours_moved(account, &kept, to)?;
+        }
+        self.db.execute(
+            "DELETE FROM yours.deleted WHERE file IN
+                 (SELECT id FROM yours.files WHERE account = ?1 AND path = ?2)",
+            [account, to],
+        )?;
+        Ok(())
+    }
+
+    /// Where what's yours of a deleted photo is kept: the one just like it, else a private one, else
+    /// the last one.
+    fn kept_of(
+        &self,
+        account: &str,
+        path: &str,
+        like: (i64, i64),
+    ) -> rusqlite::Result<Option<String>> {
+        let first = aside(path, 0);
+        self.db
+            .prepare_cached(
+                "SELECT f.path FROM yours.files f
+                 WHERE f.account = ?1 AND (f.path >= ?3 AND f.path < ?3 || ':'
+                     OR f.path = ?2 AND NOT EXISTS (SELECT 1 FROM main.items i
+                         WHERE i.account = ?1 AND i.path = ?2))
+                 ORDER BY f.size IS ?4 AND f.modified IS ?5 DESC,
+                     EXISTS (SELECT 1 FROM yours.private p WHERE p.file = f.id) DESC,
+                     f.path <> ?2 DESC, f.id DESC LIMIT 1",
+            )?
+            .query_row(params![account, path, first, like.0, like.1], |r| r.get(0))
+            .optional()
     }
 
     pub fn password(&self) -> rusqlite::Result<Option<crate::private::Kept>> {
@@ -832,16 +875,15 @@ impl Library {
     }
 
     /// A deleted one was brought back where it was: it's that one, whatever its file says now.
-    pub fn returned(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+    pub fn returned(&self, account: &str, path: &str, like: (i64, i64)) -> rusqlite::Result<()> {
         self.batch(|l| {
-            if l.has_yours(account, &aside(path))? {
-                l.db.execute(
-                    "DELETE FROM yours.files WHERE account = ?1 AND path = ?2",
-                    [account, path],
-                )?;
+            if let Some(kept) = l.kept_of(account, path, like)?
+                && kept != path
+            {
+                l.make_way(account, path)?;
                 l.db.execute(
                     "UPDATE yours.files SET path = ?3 WHERE account = ?1 AND path = ?2",
-                    [account, &aside(path), path],
+                    [account, &kept, path],
                 )?;
             }
             l.db.execute(
@@ -860,22 +902,24 @@ impl Library {
     }
 
     /// Another photo comes to this path: what's yours of the one that was there isn't about it. Of a
-    /// deleted one it's put aside, for when it's brought back.
+    /// deleted one it's put aside, for when it's brought back; of a private one always, as the bin
+    /// mustn't show it, wherever it was deleted.
     pub(super) fn make_way(&self, account: &str, path: &str) -> rusqlite::Result<()> {
-        let deleted = self
+        let keep = self
             .db
             .prepare(
-                "SELECT 1 FROM yours.deleted d JOIN yours.files f ON f.id = d.file
-                 WHERE f.account = ?1 AND f.path = ?2",
+                "SELECT 1 FROM yours.files f WHERE f.account = ?1 AND f.path = ?2
+                 AND (EXISTS (SELECT 1 FROM yours.deleted d WHERE d.file = f.id)
+                     OR EXISTS (SELECT 1 FROM yours.private p WHERE p.file = f.id))",
             )?
             .exists([account, path])?;
-        let to = aside(path);
-        if deleted {
+        if keep {
+            let mut n = 0;
+            while self.has_yours(account, &aside(path, n))? {
+                n += 1;
+            }
+            let to = aside(path, n);
             self.private_moved(account, path, &to)?;
-            self.db.execute(
-                "DELETE FROM yours.files WHERE account = ?1 AND path = ?2",
-                [account, &to],
-            )?;
             self.db.execute(
                 "UPDATE yours.files SET path = ?3 WHERE account = ?1 AND path = ?2",
                 [account, path, &to],
@@ -1012,6 +1056,30 @@ mod tests {
     }
 
     #[test]
+    fn every_private_photo_of_one_name_is_remembered() {
+        let lib = Library::in_memory().unwrap();
+        let there = ("a".to_string(), "1.jpg".to_string());
+        // (deleted on the website: only its item goes)
+        for size in [1, 2] {
+            let id = put(&lib, "1.jpg", size);
+            lib.set_private(&[id], true).unwrap();
+            lib.forget("a", "1.jpg").unwrap();
+            put(&lib, "2.jpg", 9);
+            lib.moved("a", "2.jpg", "1.jpg").unwrap();
+            assert!(lib.private().unwrap().is_empty());
+            assert!(lib.private_in_bin().unwrap().contains(&there));
+            lib.deleted("a", "1.jpg").unwrap();
+        }
+        // each is itself again, whichever comes back first
+        lib.returned("a", "1.jpg", (1, 7)).unwrap();
+        let one = put(&lib, "1.jpg", 1);
+        lib.yours_follow("a", "1.jpg", "1 (2).jpg", (2, 7)).unwrap();
+        let two = put(&lib, "1 (2).jpg", 2);
+        lib.follow("a").unwrap();
+        assert_eq!(lib.private().unwrap(), HashSet::from([one, two]));
+    }
+
+    #[test]
     fn a_deleted_photo_hands_nothing_to_another_one() {
         let lib = Library::in_memory().unwrap();
         let (one, copy) = (put(&lib, "1.jpg", 1), put(&lib, "x/copy.jpg", 1));
@@ -1038,7 +1106,8 @@ mod tests {
         assert!(!lib.private_paths().unwrap().contains(&there));
         assert!(lib.private_in_bin().unwrap().contains(&there));
         // (the first one is brought back, beside it)
-        lib.yours_follow("a", "y/1.jpg", "y/1 (2).jpg").unwrap();
+        lib.yours_follow("a", "y/1.jpg", "y/1 (2).jpg", (1, 7))
+            .unwrap();
         let first = put(&lib, "y/1 (2).jpg", 1);
         lib.follow("a").unwrap();
         assert_eq!(lib.private().unwrap(), HashSet::from([first]));
@@ -1048,7 +1117,7 @@ mod tests {
         put(&lib, "y/1 (2).jpg", 6);
         lib.follow("a").unwrap();
         lib.deleted("a", "y/1 (2).jpg").unwrap();
-        lib.returned("a", "y/1 (2).jpg").unwrap();
+        lib.returned("a", "y/1 (2).jpg", (1, 7)).unwrap();
         let first = put(&lib, "y/1 (2).jpg", 1);
         lib.follow("a").unwrap();
         assert_eq!(lib.private().unwrap(), HashSet::from([first]));

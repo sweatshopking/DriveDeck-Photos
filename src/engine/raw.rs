@@ -257,7 +257,11 @@ pub fn notes(file: &[u8]) -> Option<Exif> {
 
 /// The notes worth keeping in a JPEG made of it, as a block of their own.
 pub fn notes_for_a_copy(path: &Path) -> Option<Vec<u8>> {
-    let e = notes(&std::fs::read(path).ok()?)?;
+    kept(&notes(&std::fs::read(path).ok()?)?)
+}
+
+/// Written anew, so there's nothing else in it.
+pub fn kept(e: &Exif) -> Option<Vec<u8>> {
     let keep = |f: &&Field| match f.tag {
         Tag::MakerNote | Tag::UserComment => false,
         Tag(Context::Exif | Context::Gps, _) => true,

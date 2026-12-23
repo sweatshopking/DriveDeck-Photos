@@ -1027,9 +1027,9 @@ pub fn undo(
                         if let (Ok(rel), Ok(f)) = (at.strip_prefix(&t.root), facts) {
                             let rel = rel.to_string_lossy();
                             if rel != t.path {
-                                let _ = lib.yours_follow(&t.account, &t.path, &rel);
+                                let _ = lib.yours_follow(&t.account, &t.path, &rel, f.like());
                             } else {
-                                let _ = lib.returned(&t.account, &rel);
+                                let _ = lib.returned(&t.account, &rel, f.like());
                             }
                             let _ = scan::put(lib, &t.account, &rel, &f);
                         }

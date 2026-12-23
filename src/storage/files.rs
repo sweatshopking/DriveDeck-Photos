@@ -65,6 +65,7 @@ fn escaped(p: &Path) -> String {
 
 /// "a.jpg" -> "a (2).jpg".
 pub fn numbered(name: &str, n: usize) -> String {
+    let name = &shorter(name, LONGEST - 8);
     match name.rsplit_once('.') {
         Some((stem, ext)) if !stem.is_empty() => format!("{stem} ({n}).{ext}"),
         _ => format!("{name} ({n})"),
@@ -429,11 +430,7 @@ pub fn write_beside(root: &Path, rel: &str, bytes: &[u8], ext: &str) -> Result<S
         .file_stem()
         .and_then(|n| n.to_str())
         .ok_or(ErrorKind::InvalidInput)?;
-    let name = if stem.contains(" (edited)") {
-        format!("{stem}.{ext}")
-    } else {
-        format!("{stem} (edited).{ext}")
-    };
+    let name = edited_name(stem, ext);
     let when = std::fs::metadata(&from)?.modified()?;
     let tmp = written(dir, bytes)?;
     let done = std::fs::File::options()
@@ -505,19 +502,35 @@ pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
     done
 }
 
+/// How many bytes a name may have, here and on OneDrive.
+const LONGEST: usize = 250;
+
+/// What an edited copy is called.
+pub fn edited_name(stem: &str, ext: &str) -> String {
+    let long = LONGEST - ext.len() - 1;
+    if stem.contains(" (edited)") {
+        return format!("{}.{ext}", cut(stem, long));
+    }
+    format!("{} (edited).{ext}", cut(stem, long - " (edited)".len()))
+}
+
+fn cut(s: &str, most: usize) -> &str {
+    let mut end = most.min(s.len());
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
+}
+
 /// A name of so many bytes at most, with the same end.
 fn shorter(name: &str, most: usize) -> String {
     if name.len() <= most {
         return name.to_string();
     }
-    let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
-    let mut end = (most - ext.len().min(100) - 1).min(stem.len());
-    while !stem.is_char_boundary(end) {
-        end -= 1;
-    }
-    match ext.is_empty() {
-        true => stem[..end].to_string(),
-        false => format!("{}.{ext}", &stem[..end]),
+    // (what follows the last dot of a long sentence is no ending)
+    match name.rsplit_once('.').filter(|(_, ext)| ext.len() < 100) {
+        Some((stem, ext)) => format!("{}.{ext}", cut(stem, most - ext.len() - 1)),
+        None => cut(name, most).to_string(),
     }
 }
 
@@ -737,6 +750,19 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn a_copy_of_a_very_long_name_can_be_saved() {
+        let d = tempfile::tempdir().unwrap();
+        let name = format!("{}.jpg", "照".repeat(83));
+        std::fs::write(d.path().join(&name), b"x").unwrap();
+        let one = write_beside(d.path(), &name, b"1", "jpg").unwrap();
+        let two = write_beside(d.path(), &name, b"2", "jpg").unwrap();
+        assert!(one.ends_with(" (edited).jpg") && two.ends_with(" (2).jpg") && one != two);
+        assert!(shorter(&"é.".repeat(200), 230).len() <= 230);
+        assert_eq!(numbered("a.jpg", 2), "a (2).jpg");
+        assert_eq!(edited_name("a (edited)", "png"), "a (edited).png");
     }
 
     #[test]

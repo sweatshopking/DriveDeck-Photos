@@ -4770,11 +4770,7 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
         let these = std::mem::take(&mut s.asked_for);
         s.asked_for = stacked::whole(s, these);
     }
-    let about: Vec<&Item> = s
-        .asked_for
-        .iter()
-        .filter_map(|id| s.all.iter().find(|i| i.id == *id))
-        .collect();
+    let about = those(&s.all, &s.asked_for);
     let Some(one) = about.first() else { return };
     let videos = about.iter().filter(|i| i.video).count();
     let what_kind = match (about.len(), videos) {

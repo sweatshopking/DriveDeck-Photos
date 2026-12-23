@@ -200,10 +200,23 @@ impl Library {
         self.batch(|l| {
             l.db.prepare_cached("DELETE FROM cloud_bin WHERE gone < ?1")?
                 .execute([now() - KEPT])?;
+            // (before any of the news: that's how the library knows them)
+            let mut was_at: HashMap<&str, String> = HashMap::new();
+            for n in news {
+                if let News::Gone(id) = n
+                    && let Some(p) = l.cloud_path(account, id)?
+                {
+                    was_at.insert(id, p);
+                }
+            }
+            let mut returned: Vec<(&Cloud, String)> = Vec::new();
             let mut bin = l.db.prepare_cached(
-                "INSERT OR REPLACE INTO cloud_bin (account, id, parent, name, photo, video, size, modified, gone)
-                 SELECT account, id, parent, name, photo, video, size, modified, ?3 FROM cloud WHERE account = ?1 AND id = ?2",
+                "INSERT OR REPLACE INTO cloud_bin (account, id, parent, name, photo, video, size, modified, gone, path)
+                 SELECT account, id, parent, name, photo, video, size, modified, ?3, ?4 FROM cloud WHERE account = ?1 AND id = ?2",
             )?;
+            let mut binned = l
+                .db
+                .prepare_cached("SELECT path FROM cloud_bin WHERE account = ?1 AND id = ?2")?;
             let mut back = l
                 .db
                 .prepare_cached("DELETE FROM cloud_bin WHERE account = ?1 AND id = ?2")?;
@@ -224,7 +237,7 @@ impl Library {
             for n in news {
                 match n {
                     News::Gone(id) => {
-                        bin.execute(params![account, id, now()])?;
+                        bin.execute(params![account, id, now(), was_at.get(id.as_str())])?;
                         gone.execute([account, id])?;
                     }
                     News::Other(id) => {
@@ -234,6 +247,12 @@ impl Library {
                     News::Is(c) => {
                         let p = c.photo.clone().unwrap_or_default();
                         let m = &p.about;
+                        let was = binned
+                            .query_row([account, &c.id], |r| r.get::<_, Option<String>>(0))
+                            .optional()?;
+                        if let Some(was) = was.flatten() {
+                            returned.push((c, was));
+                        }
                         back.execute([account, &c.id])?;
                         put.execute(params![
                             account,
@@ -261,12 +280,49 @@ impl Library {
                     }
                 }
             }
+            // (brought back in a folder that has another name now: what's yours goes along)
+            for (c, was) in returned {
+                if let Some(p) = &c.photo
+                    && let Some(to) = l.cloud_path(account, &c.id)?
+                    && to != was
+                {
+                    l.back_elsewhere(account, &was, &to, (p.size as i64, p.modified))?;
+                }
+            }
             Ok(())
         })
     }
 
-    /// The photos of the list, each with its path in the account. (One whose folder isn't known, or
-    /// that's in a hidden one, isn't among them.)
+    /// Where one of the list is, by its folders' names now.
+    fn cloud_path(&self, account: &str, id: &str) -> rusqlite::Result<Option<String>> {
+        let Some((_, top)) = self.cloud_from(account)? else {
+            return Ok(None);
+        };
+        let mut up = self
+            .db
+            .prepare_cached("SELECT parent, name FROM cloud WHERE account = ?1 AND id = ?2")?;
+        let (mut path, mut at) = (String::new(), id.to_string());
+        for _ in 0..200 {
+            if at == top {
+                return Ok((!path.is_empty()).then_some(path));
+            }
+            let one = up
+                .query_row([account, &at], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                })
+                .optional()?;
+            let Some((parent, name)) = one else {
+                return Ok(None);
+            };
+            path = match path.is_empty() {
+                true => name,
+                false => format!("{name}/{path}"),
+            };
+            at = parent;
+        }
+        Ok(None)
+    }
+
     /// Every folder of the online list by its path, with what's in it and in the folders in it.
     pub fn cloud_folders(&self, account: &str) -> rusqlite::Result<BTreeMap<String, Inside>> {
         let Some((_, top)) = self.cloud_from(account)? else {
@@ -344,6 +400,7 @@ impl Library {
             size: u64,
             modified: i64,
             gone: Option<i64>,
+            was: Option<String>,
         }
         let row = |r: &rusqlite::Row| {
             Ok((
@@ -356,13 +413,14 @@ impl Library {
                     size: r.get::<_, i64>(5)?.max(0) as u64,
                     modified: r.get(6)?,
                     gone: r.get(7)?,
+                    was: r.get(8)?,
                 },
             ))
         };
         let gone: HashMap<String, Row> = self
             .db
             .prepare(
-                "SELECT id, parent, name, photo, video, size, modified, gone FROM cloud_bin
+                "SELECT id, parent, name, photo, video, size, modified, gone, path FROM cloud_bin
                  WHERE account = ?1 AND gone >= ?2",
             )?
             .query_map(params![account, now() - KEPT], row)?
@@ -373,7 +431,7 @@ impl Library {
         let folders: HashMap<String, Row> = self
             .db
             .prepare(
-                "SELECT id, parent, name, photo, video, size, modified, NULL FROM cloud
+                "SELECT id, parent, name, photo, video, size, modified, NULL, NULL FROM cloud
                  WHERE account = ?1 AND photo = 0",
             )?
             .query_map([account], row)?
@@ -428,7 +486,8 @@ impl Library {
                 continue;
             };
             if r.photo {
-                if private.contains(&(account.to_string(), path.clone())) {
+                let hidden = |p: &String| private.contains(&(account.to_string(), p.clone()));
+                if hidden(&path) || r.was.as_ref().is_some_and(hidden) {
                     continue;
                 }
                 if let Some(folder) = with {
@@ -443,7 +502,7 @@ impl Library {
         // (OneDrive may tell of the folder only: what was in it is still in the list then)
         if gone.values().any(|r| !r.photo) {
             let mut q = self.db.prepare(
-                "SELECT id, parent, name, photo, video, size, modified, NULL FROM cloud
+                "SELECT id, parent, name, photo, video, size, modified, NULL, NULL FROM cloud
                  WHERE account = ?1 AND photo = 1",
             )?;
             for r in q.query_map([account], row)? {
@@ -1234,6 +1293,31 @@ mod tests {
         l.db.execute("UPDATE cloud_held SET until = 0", []).unwrap();
         assert!(join(&l));
         assert_eq!(l.private().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_deleted_private_photo_stays_hidden_when_its_folder_gets_another_name() {
+        let l = Library::in_memory().unwrap();
+        l.set_cloud_from("a", "next", "top", true).unwrap();
+        l.cloud_news(
+            "a",
+            &[folder("t", "top", "Trips"), photo("1", "t", "1.jpg", 5)],
+        )
+        .unwrap();
+        assert!(join(&l));
+        let id = l.id_of("a", "Trips/1.jpg").unwrap().unwrap();
+        l.set_private(&[id], true).unwrap();
+        l.deleted("a", "Trips/1.jpg").unwrap();
+        // (told of both at once, in any order)
+        l.cloud_news("a", &[folder("t", "top", "Travel"), News::Gone("1".into())])
+            .unwrap();
+        join(&l);
+        assert!(l.in_cloud_bin("a").unwrap().is_empty());
+        // brought back on the website
+        l.cloud_news("a", &[photo("1", "t", "1.jpg", 5)]).unwrap();
+        assert!(join(&l));
+        let id = l.id_of("a", "Travel/1.jpg").unwrap().unwrap();
+        assert_eq!(l.private().unwrap(), HashSet::from([id]));
     }
 
     #[test]

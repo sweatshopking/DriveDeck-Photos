@@ -542,10 +542,20 @@ fn camera_notes(path: &Path, (w, h): (u32, u32)) -> Option<Vec<u8>> {
         .read_from_container(&mut std::io::BufReader::new(f))
         .or_else(|e| e.distill_partial_result(|_| {}))
         .ok()?;
-    let mut raw = exif.buf().to_vec();
+    // (of a TIFF that's the whole file, picture and all: only the notes themselves then)
+    let mut raw = match std::fs::File::open(path).and_then(|f| is_tiff(&f)).ok()? {
+        true => super::raw::kept(&exif)?,
+        false => exif.buf().to_vec(),
+    };
     clean(&mut raw, w, h)?;
     // (what a JPEG part has room for)
     (raw.len() < 65000).then_some(raw)
+}
+
+fn is_tiff(mut f: &std::fs::File) -> std::io::Result<bool> {
+    let mut start = [0; 4];
+    std::io::Read::read_exact(&mut f, &mut start)?;
+    Ok(matches!(&start, b"II*\0" | b"MM\0*" | b"II+\0" | b"MM\0+"))
 }
 
 fn clean(raw: &mut Vec<u8>, w: u32, h: u32) -> Option<()> {
@@ -771,6 +781,27 @@ mod tests {
             },
             ..Edit::default()
         }
+    }
+
+    #[test]
+    fn a_copy_of_a_tiff_holds_nothing_of_the_picture() {
+        let make = exif::Field {
+            tag: exif::Tag::Make,
+            ifd_num: exif::In::PRIMARY,
+            value: exif::Value::Ascii(vec![b"Scanner".to_vec()]),
+        };
+        let mut w = exif::experimental::Writer::new();
+        w.push_field(&make);
+        let mut file = std::io::Cursor::new(Vec::new());
+        w.write(&mut file, true).unwrap();
+        let mut file = file.into_inner();
+        file.extend(b"what was cut away");
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("letter.tif");
+        std::fs::write(&f, &file).unwrap();
+        let notes = camera_notes(&f, (10, 10)).unwrap();
+        let has = |what: &[u8]| notes.windows(what.len()).any(|w| w == what);
+        assert!(has(b"Scanner") && !has(b"cut away"));
     }
 
     #[test]

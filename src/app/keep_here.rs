@@ -23,6 +23,8 @@ pub(super) struct Plan {
     pub what: String,
     pub ids: Vec<i64>,
     pub picked: Option<String>,
+    /// What was picked before something was typed: that again when it's taken away.
+    pub before: Option<Option<String>>,
     /// Set: it's about adding these, not about keeping what's there.
     pub add: Option<add_photos::Adding>,
 }
@@ -39,6 +41,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
         with(|s, ui| {
             if let Some(plan) = &mut s.keep {
                 plan.picked = Some(p.to_string());
+                plan.before = None;
             }
             tell(s, ui);
         });
@@ -110,6 +113,7 @@ fn ask_folder(s: &mut State, ui: &PhotosWindow, id: i64) {
                 what,
                 ids,
                 picked,
+                before: None,
                 add: None,
             })
         };
@@ -145,6 +149,7 @@ pub(super) fn offer(s: &mut State, ui: &PhotosWindow, typed: &str) {
     let Some(plan) = &mut s.keep else { return };
     let j = ui.global::<J>();
     let typed = typed.trim().trim_matches('/');
+    let typed = &as_there(&plan.folders, typed);
     let low = typed.to_lowercase();
     let same = |f: &String| f.to_lowercase() == low;
     let exact = plan.folders.keys().find(|f| same(f)).cloned();
@@ -190,7 +195,13 @@ pub(super) fn offer(s: &mut State, ui: &PhotosWindow, typed: &str) {
         rows.sort_by_key(|r| (!r.from, !r.here));
     }
     rows.truncate(200);
-    if !typed.is_empty() {
+    if typed.is_empty() {
+        if let Some(before) = plan.before.take() {
+            plan.picked = before;
+        }
+    } else {
+        let was = plan.picked.clone();
+        plan.before.get_or_insert(was);
         plan.picked = exact.or_else(|| (!new.is_empty()).then(|| new.to_string()));
     }
     j.set_new(new.into());
@@ -199,6 +210,20 @@ pub(super) fn offer(s: &mut State, ui: &PhotosWindow, typed: &str) {
     if let Some(bad) = bad {
         j.set_error(bad.into());
     }
+}
+
+/// A new folder in one that's there: that one as it's written there. (OneDrive doesn't mind capitals,
+/// but its folder list on this computer does.)
+fn as_there(folders: &BTreeMap<String, Inside>, typed: &str) -> String {
+    let mut end = typed.len();
+    while let Some(at) = typed[..end].rfind('/') {
+        let up = typed[..at].to_lowercase();
+        if let Some(f) = folders.keys().find(|f| f.to_lowercase() == up) {
+            return format!("{f}{}", &typed[at..]);
+        }
+        end = at;
+    }
+    typed.to_string()
 }
 
 /// Says what the picked folder means.

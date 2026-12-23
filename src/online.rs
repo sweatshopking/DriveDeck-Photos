@@ -53,7 +53,10 @@ fn token(account: &str, fresh: bool) -> Result<Token, No> {
     }
     let t = graph::token(Path::new(account)).map_err(|words| No {
         // (0 is only no network, which is waited for: signing in again isn't)
-        status: u16::from(words != graph::not_reached()),
+        status: match words == graph::not_reached() {
+            true => 0,
+            false => 401,
+        },
         wait: None,
         words,
     })?;
@@ -1140,6 +1143,7 @@ pub fn join(lib: &Library, account: &str) {
 
 /// It's out of the recycle bin: into the library with it.
 pub fn back(lib: &Library, f: &Far, path: &str, now: &Value) {
+    let like = (f.size as i64, f.modified);
     // (its name was taken: what's yours goes along to the new one, before anyone sees it)
     if let Some(name) = now["name"].as_str() {
         let to = match path.rsplit_once('/') {
@@ -1147,9 +1151,9 @@ pub fn back(lib: &Library, f: &Far, path: &str, now: &Value) {
             None => name.to_string(),
         };
         if to.to_lowercase() != path.to_lowercase() {
-            let _ = lib.yours_follow(&f.account, path, &to);
+            let _ = lib.yours_follow(&f.account, path, &to, like);
         } else {
-            let _ = lib.returned(&f.account, path);
+            let _ = lib.returned(&f.account, path, like);
         }
     }
     // (it's back, whatever comes of this: the next look at the account finds it too)
@@ -1399,7 +1403,7 @@ pub fn upload(
         );
         // (all of it may have come through the first time, and only the answer didn't)
         if tries > 1
-            && let Some(v) = cloud::made_there(t, &url, &about, size)
+            && let Some(v) = cloud::made_there(t, &url, &about, size)?
         {
             return Ok(Some(v));
         }
@@ -1481,10 +1485,7 @@ pub fn write_beside(
     let was = lib.cloud_one(&f.account, &f.id).ok().flatten();
     let parent = was.ok_or_else(strange)?.parent;
     let stem = f.name.rsplit_once('.').map_or(f.name.as_str(), |n| n.0);
-    let first = match stem.contains(" (edited)") {
-        true => format!("{stem}.{ext}"),
-        false => format!("{stem} (edited).{ext}"),
-    };
+    let first = crate::storage::files::edited_name(stem, ext);
     let folder = address(f, &parent)?;
     let mut n = 1;
     let made = loop {
@@ -1503,14 +1504,22 @@ pub fn write_beside(
         });
         match done {
             Err(e) if e.status == 409 && n < 100 => {
-                // (it came through the first time, only the answer didn't: it's this one then)
-                let there = (tries > 1).then(|| {
+                // (it came through the first time, only the answer didn't? Then it's the very same)
+                let long = bytes.len() as u64;
+                let there = (tries > 1).then(|| -> Result<_, No> {
                     let at = format!("{folder}:/{}", cloud::part(&name));
-                    patiently(f, &mut |t| cloud::json(t, &at)).ok()
+                    let v = patiently(f, &mut |t| cloud::json(t, &at))?;
+                    if v["size"].as_u64() != Some(long) {
+                        return Ok(None);
+                    }
+                    let id = v["id"].as_str().ok_or_else(strange)?;
+                    let at = format!("{}/content", address(f, id)?);
+                    let is = patiently(f, &mut |t| cloud::bytes(t, &at, long + 1))?;
+                    Ok((is == bytes).then_some(v))
                 });
-                match there.flatten() {
-                    Some(v) if v["size"].as_u64() == Some(bytes.len() as u64) => break v,
-                    _ => n += 1,
+                match there.transpose()?.flatten() {
+                    Some(v) => break v,
+                    None => n += 1,
                 }
             }
             r => break r?,
