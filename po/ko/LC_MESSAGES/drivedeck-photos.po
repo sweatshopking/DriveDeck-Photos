@@ -477,8 +477,14 @@ msgstr "내장 지도와 도시 이름은 온라인에 연결하지 않습니다
 msgid "Show streets on the map"
 msgstr "지도에 거리 표시"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "여는 사진마다 대략 어디서 찍었는지 OpenStreetMap이 알 수 있습니다"
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap 기여자"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "거리를 보려면 옵션에서 “지도에 거리 표시”를 켜세요"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "어떤 장소를 보는지 OpenStreetMap이 대략 알 수 있습니다"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "사진을 열 때마다 OpenStreetMap에 물어봅니다"

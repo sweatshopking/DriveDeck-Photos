@@ -478,8 +478,14 @@ msgstr "El mapa incluido y los nombres de poblaciones nunca se conectan. Estos d
 msgid "Show streets on the map"
 msgstr "Mostrar calles en el mapa"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "OpenStreetMap ve entonces más o menos dónde se hizo cada foto que abres"
+msgid "© OpenStreetMap contributors"
+msgstr "© colaboradores de OpenStreetMap"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Para ver calles, activa «Mostrar calles en el mapa» en Opciones"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap ve entonces más o menos qué lugares miras"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "Pregunta a OpenStreetMap por cada foto que abres"

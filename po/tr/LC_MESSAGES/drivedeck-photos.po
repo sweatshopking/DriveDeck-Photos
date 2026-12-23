@@ -478,8 +478,14 @@ msgstr "Yerleşik harita ve şehir adları hiç çevrimiçi olmaz. Bu ikisi olur
 msgid "Show streets on the map"
 msgstr "Haritada sokakları göster"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "OpenStreetMap böylece açtığınız her fotoğrafın aşağı yukarı nerede çekildiğini görür"
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap katkıda bulunanlar"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Sokaklar için Seçenekler'de “Haritada sokakları göster”i açın"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap böylece aşağı yukarı hangi yerlere baktığınızı görür"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "Açtığınız her fotoğrafı OpenStreetMap’e sorar"

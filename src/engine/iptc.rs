@@ -156,7 +156,7 @@ pub(crate) mod tests {
 
     fn eight_bim(id: u16, name: &[u8], inside: &[u8]) -> Vec<u8> {
         let mut out = [&b"8BIM"[..], &id.to_be_bytes(), &[name.len() as u8], name].concat();
-        if name.len() % 2 == 0 {
+        if name.len().is_multiple_of(2) {
             out.push(0);
         }
         out.extend((inside.len() as u32).to_be_bytes());

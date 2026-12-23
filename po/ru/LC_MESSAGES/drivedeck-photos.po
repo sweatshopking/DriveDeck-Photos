@@ -479,8 +479,14 @@ msgstr "Встроенная карта и названия городов ни�
 msgid "Show streets on the map"
 msgstr "Показывать улицы на карте"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "В OpenStreetMap тогда примерно видно, где снято каждое открытое фото"
+msgid "© OpenStreetMap contributors"
+msgstr "© участники OpenStreetMap"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Чтобы видеть улицы, включите «Показывать улицы на карте» в параметрах"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "В OpenStreetMap тогда примерно видно, какие места вы смотрите"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "Спрашивает у OpenStreetMap о каждом открытом фото"

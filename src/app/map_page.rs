@@ -4,12 +4,13 @@
 //! The Map page: every photo with a location on one map, those close together as one picture.
 //! The map is the app's own (src/world.rs), so moving about tells nobody anything. It's drawn
 //! bigger than the page and off the window's thread; till the next one is there, the last one is
-//! moved and stretched along.
+//! moved and stretched along. Close by, OpenStreetMap's streets go over it, once they're turned on.
 
 use std::time::Duration;
 
 use super::*;
 use crate::world::{View, mercator, unmercator};
+use drivedeck_core::tr;
 
 /// Pictures closer together than this are one.
 const APART: f64 = 74.0;
@@ -17,6 +18,16 @@ const APART: f64 = 74.0;
 const MORE: f64 = 1.5;
 /// As close as it goes, in degrees across: about ten kilometres (it has no streets).
 const CLOSEST: f64 = 0.1;
+/// The same with streets: a few houses.
+const CLOSEST_STREETS: f64 = 0.006;
+/// From here on there are streets.
+const STREETS: f64 = 0.6;
+/// How much bigger than the page they're fetched: hardly, as nobody may look there.
+const MORE_STREETS: f64 = 1.15;
+/// The eye has to rest this long first.
+const REST: Duration = Duration::from_millis(250);
+/// Goes up when other streets are wanted, or none: what's on its way stops.
+static STREETS_FOR: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Eye {
@@ -45,6 +56,11 @@ pub(super) struct Atlas {
     /// Where the eye was when those were put there.
     put: Option<Eye>,
     busy: bool,
+    /// Streets may be fetched: they're turned on, and Photos may go online.
+    streets: bool,
+    /// What they were last fetched for, and what those that are shown are of.
+    streets_asked: Option<(Eye, f64, f64)>,
+    streets_drawn: Option<(Eye, f64, f64)>,
     /// The photos of the group that was opened.
     pub inside: HashSet<i64>,
 }
@@ -103,11 +119,11 @@ fn along(from: f64, to: f64) -> f64 {
 }
 
 /// Keeps it on the world: not past the poles, not further out than all of it.
-fn on_the_world(e: Eye, (w, h): (f64, f64)) -> Eye {
+fn on_the_world(e: Eye, (w, h): (f64, f64), closest: f64) -> Eye {
     let top = mercator(84.0);
     let across = e
         .across
-        .clamp(CLOSEST, 360f64.min(2.0 * top * w / h.max(1.0)));
+        .clamp(closest, 360f64.min(2.0 * top * w / h.max(1.0)));
     let room = (top - across * h / w.max(1.0) / 2.0).max(0.0);
     Eye {
         lat: unmercator(mercator(e.lat).clamp(-room, room)),
@@ -187,6 +203,27 @@ pub(super) fn connect(ui: &PhotosWindow) {
             moved(s, ui);
         });
     });
+    m.on_who(|| {
+        std::thread::spawn(|| crate::desktop::open_link(crate::map::WHO));
+    });
+}
+
+impl Atlas {
+    fn closest(&self) -> f64 {
+        if self.streets {
+            CLOSEST_STREETS
+        } else {
+            CLOSEST
+        }
+    }
+}
+
+/// Streets were turned on or off, or Photos may go online now, or not any more.
+pub(super) fn streets_changed(s: &mut State, ui: &PhotosWindow) {
+    s.atlas.streets = s.maps && crate::settings::online();
+    if s.view == 5 {
+        moved(s, ui);
+    }
 }
 
 fn zoom(s: &mut State, ui: &PhotosWindow, by: f64, (x, y): (f64, f64)) {
@@ -194,6 +231,11 @@ fn zoom(s: &mut State, ui: &PhotosWindow, by: f64, (x, y): (f64, f64)) {
     let Some(e) = s.atlas.eye.filter(|_| w > 1.0) else {
         return;
     };
+    if by > 1.0 && !s.maps && e.across <= CLOSEST {
+        ui.set_note(tr!("For streets, turn on “Show streets on the map” in Options").into());
+        ui.set_note_undo(false);
+        return;
+    }
     // (what's under the pointer stays there)
     let new = on_the_world(
         Eye {
@@ -201,6 +243,7 @@ fn zoom(s: &mut State, ui: &PhotosWindow, by: f64, (x, y): (f64, f64)) {
             ..e
         },
         (w, h),
+        s.atlas.closest(),
     );
     let (a, b) = (e.across / w, new.across / w);
     s.atlas.eye = Some(Eye {
@@ -221,7 +264,8 @@ pub(super) fn look_afresh(s: &mut State) {
 }
 
 /// The page was opened, or the library changed: where the photos are, off the window's thread.
-pub(super) fn look(s: &State) {
+pub(super) fn look(s: &mut State) {
+    s.atlas.streets = s.maps && crate::settings::online();
     // (looked again meanwhile: only the last one counts)
     static LOOKS: AtomicU64 = AtomicU64::new(0);
     let look = LOOKS.fetch_add(1, Ordering::AcqRel) + 1;
@@ -264,7 +308,8 @@ fn moved(s: &mut State, ui: &PhotosWindow) {
     if a.eye.is_none() && !a.at.is_empty() {
         a.eye = Some(all_of(&a.at, a.size));
     }
-    let e = on_the_world(a.eye.unwrap_or_else(|| all_of(&[], (w, h))), (w, h));
+    let e = a.eye.unwrap_or_else(|| all_of(&[], (w, h)));
+    let e = on_the_world(e, (w, h), a.closest());
     if a.eye.is_some() {
         a.eye = Some(e);
     }
@@ -290,19 +335,110 @@ fn moved(s: &mut State, ui: &PhotosWindow) {
         show(s, ui);
     }
     draw(s, ui);
+    streets(s, ui, e);
 }
 
-/// Puts the map that's there where it belongs now.
-fn place_map(a: &Atlas, e: Eye, ui: &PhotosWindow) {
-    let Some((of, wide, high)) = a.drawn else {
+/// Shows the streets that are there where they belong, and asks for others when it's time.
+fn streets(s: &mut State, ui: &PhotosWindow, e: Eye) {
+    let m = ui.global::<M>();
+    let a = &mut s.atlas;
+    if !a.streets || e.across > STREETS {
+        STREETS_FOR.fetch_add(1, Ordering::AcqRel);
+        (a.streets_asked, a.streets_drawn) = (None, None);
+        m.set_streets_on(false);
+        m.set_streets(Image::default());
         return;
-    };
+    }
+    place_streets(a, e, ui);
     let (w, h) = a.size;
+    let does = a.streets_asked.is_some_and(|(of, wide, high)| {
+        let per = w / e.across;
+        let (x, y) = (
+            along(e.lon, of.lon) * per,
+            (mercator(e.lat) - mercator(of.lat)) * per,
+        );
+        of.across == e.across && x.abs() * 2.0 <= wide - w + 1.0 && y.abs() * 2.0 <= high - h + 1.0
+    });
+    if does {
+        return;
+    }
+    let turn = STREETS_FOR.fetch_add(1, Ordering::AcqRel) + 1;
+    a.streets_asked = None;
+    slint::Timer::single_shot(REST, move || {
+        with(|s, _| {
+            if s.view == 5 && STREETS_FOR.load(Ordering::Acquire) == turn {
+                fetch_streets(s, e, turn);
+            }
+        });
+    });
+}
+
+fn fetch_streets(s: &mut State, e: Eye, turn: u64) {
+    let (w, h) = s.atlas.size;
+    let (wide, high) = (w * MORE_STREETS, h * MORE_STREETS);
+    s.atlas.streets_asked = Some((e, wide, high));
+    let per = w / e.across;
+    let z = crate::map::level(per);
+    // (so many dots of the tiles for one of the page)
+    let k = crate::map::per_degree(z) / per;
+    let size = ((wide * k).round() as u32, (high * k).round() as u32);
+    std::thread::spawn(move || {
+        let on = || STREETS_FOR.load(Ordering::Acquire) == turn;
+        crate::map::streets((e.lat, e.lon), z, size, &on, &mut |img| {
+            let img = pixels(img);
+            let _ = slint::invoke_from_event_loop(move || {
+                with(|s, ui| {
+                    // (another page: the rest isn't looked at)
+                    if s.view != 5 {
+                        STREETS_FOR.fetch_add(1, Ordering::AcqRel);
+                        s.atlas.streets_asked = None;
+                    }
+                    if STREETS_FOR.load(Ordering::Acquire) != turn {
+                        return;
+                    }
+                    let m = ui.global::<M>();
+                    m.set_streets(Image::from_rgba8(img));
+                    m.set_streets_on(true);
+                    s.atlas.streets_drawn = Some((e, wide, high));
+                    place_streets(&s.atlas, s.atlas.eye.unwrap_or(e), ui);
+                });
+            });
+        });
+    });
+}
+
+fn place_streets(a: &Atlas, e: Eye, ui: &PhotosWindow) {
+    if let Some(drawn) = a.streets_drawn {
+        let (x, y, w, h, _) = place(a.size, e, drawn);
+        let m = ui.global::<M>();
+        m.set_sx(x as f32);
+        m.set_sy(y as f32);
+        m.set_sw(w as f32);
+        m.set_sh(h as f32);
+    }
+}
+
+/// Where on the page something drawn for another eye goes now: left, top, how wide and high, and
+/// how much it's stretched.
+fn place(
+    (w, h): (f64, f64),
+    e: Eye,
+    (of, wide, high): (Eye, f64, f64),
+) -> (f64, f64, f64, f64, f64) {
     let per = w / e.across;
     let k = of.across / e.across;
     let (dw, dh) = (wide * k, high * k);
     let x = w / 2.0 + along(e.lon, of.lon) * per - dw / 2.0;
     let y = h / 2.0 + (mercator(e.lat) - mercator(of.lat)) * per - dh / 2.0;
+    (x, y, dw, dh, k)
+}
+
+/// Puts the map that's there where it belongs now.
+fn place_map(a: &Atlas, e: Eye, ui: &PhotosWindow) {
+    let Some(drawn) = a.drawn else {
+        return;
+    };
+    let (x, y, dw, dh, k) = place(a.size, e, drawn);
     let m = ui.global::<M>();
     m.set_x(x as f32);
     m.set_y(y as f32);
@@ -382,7 +518,7 @@ fn draw(s: &mut State, ui: &PhotosWindow) {
     let e = s
         .atlas
         .eye
-        .unwrap_or_else(|| on_the_world(all_of(&[], (w, h)), (w, h)));
+        .unwrap_or_else(|| on_the_world(all_of(&[], (w, h)), (w, h), CLOSEST));
     let does = s.atlas.drawn.is_some_and(|(of, wide, high)| {
         let per = w / e.across;
         let (x, y) = (
@@ -497,6 +633,7 @@ mod tests {
                 across: 9999.0,
             },
             size,
+            CLOSEST,
         );
         assert!(out.across <= 360.0 && out.lat < 84.0);
         assert!((out.lon + 170.0).abs() < 1e-9);
@@ -505,5 +642,10 @@ mod tests {
         assert!(e.across < 5.0, "{e:?}");
         assert!((along(180.0, e.lon)).abs() < 0.1);
         assert_eq!(all_of(&[], size).across, 360.0);
+        // (without streets there's nothing to see closer by)
+        let close = Eye { across: 0.0, ..e };
+        assert_eq!(on_the_world(close, size, CLOSEST).across, CLOSEST);
+        let streets = on_the_world(close, size, CLOSEST_STREETS).across;
+        assert!(streets < 0.01 && crate::map::level(size.0 / streets) <= 19);
     }
 }

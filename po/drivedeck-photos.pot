@@ -469,7 +469,13 @@ msgstr ""
 msgid "Show streets on the map"
 msgstr ""
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
+msgid "© OpenStreetMap contributors"
+msgstr ""
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr ""
+
+msgid "OpenStreetMap then sees roughly which places you look at"
 msgstr ""
 
 msgid "Asks OpenStreetMap about each photo you open"

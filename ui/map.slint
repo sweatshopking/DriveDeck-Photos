@@ -12,6 +12,9 @@ export global M {
     in property <image> map; in property <[Town]> towns; in property <[Pinned]> spots;
     // where the drawn map goes (it's bigger than the page), and how far the pictures moved since
     in property <length> x; in property <length> y; in property <length> w; in property <length> h; in property <float> k: 1;
+    // OpenStreetMap's streets over it, the same way
+    in property <image> streets; in property <bool> streets-on; callback who();
+    in property <length> sx; in property <length> sy; in property <length> sw; in property <length> sh;
     in property <length> dx; in property <length> dy;
     in property <bool> empty; in property <string> line;
     callback sized(length, length); callback drag(length, length); callback zoom(float, length, length); callback open(int); callback all();
@@ -24,7 +27,9 @@ export component MapPage inherits Rectangle {
     changed width => { M.sized(root.width, root.height); }
     changed height => { M.sized(root.width, root.height); }
     Image { x: M.x; y: M.y; width: M.w; height: M.h; source: M.map; image-fit: fill; }
-    for l in M.towns: Rectangle { x: M.x + l.x * M.k * 1px; y: M.y + l.y * M.k * 1px; width: 0px; height: 0px;
+    if M.streets-on: Image { x: M.sx; y: M.sy; width: M.sw; height: M.sh; source: M.streets; image-fit: fill; }
+    // (streets have their own names)
+    for l in M.towns: Rectangle { visible: !M.streets-on; x: M.x + l.x * M.k * 1px; y: M.y + l.y * M.k * 1px; width: 0px; height: 0px;
         Rectangle { x: -1.5px; y: -1.5px; width: 3px; height: 3px; border-radius: 1.5px; background: #ffffff8c; }
         Text { x: 5px; y: -8px; text: l.name; font-size: 12px; color: #ffffffa6; } }
     ta := TouchArea {
@@ -54,5 +59,9 @@ export component MapPage inherits Rectangle {
             accessible-role: button; accessible-label: b.l; accessible-action-default => { b-ta.clicked(); }
             Text { width: 100%; height: 100%; text: b.t; font-size: 18px; color: T.ink; horizontal-alignment: center; vertical-alignment: center; }
             b-ta := TouchArea { mouse-cursor: pointer; clicked => { if i == 2 { M.all(); } else { M.zoom(i == 0 ? 1.6 : 1 / 1.6, root.width / 2, root.height / 2); } } } } }
-    Mono { x: 40px; y: parent.height - 26px; text: @tr("MAP: NATURAL EARTH · GEONAMES"); color: T.faint; font-size: 8px; }
+    if M.streets-on: Rectangle { x: parent.width - self.width - 24px; y: parent.height - 30px; width: who-t.preferred-width + 16px; height: 22px; border-radius: 7px; background: #14161ae6;
+        accessible-role: button; accessible-label: who-t.text; accessible-action-default => { M.who(); }
+        who-t := Text { width: 100%; height: 100%; text: @tr("© OpenStreetMap contributors"); font-size: 11px; color: who-ta.has-hover ? T.ink : T.dim; horizontal-alignment: center; vertical-alignment: center; }
+        who-ta := TouchArea { mouse-cursor: pointer; clicked => { M.who(); } } }
+    if !M.streets-on: Mono { x: 40px; y: parent.height - 26px; text: @tr("MAP: NATURAL EARTH · GEONAMES"); color: T.faint; font-size: 8px; }
 }

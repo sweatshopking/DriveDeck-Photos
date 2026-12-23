@@ -1275,6 +1275,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             st.maps = s.maps;
             crate::settings::save(&st);
             draw_map(s);
+            map_page::streets_changed(s, ui);
         });
     });
     ui.on_map_closer(|closer| {
@@ -1458,11 +1459,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     with(|_, ui| ui.set_offline(crate::settings::load().offline));
     ui.on_toggle_offline(|| {
-        with(|_, ui| {
+        with(|s, ui| {
             let mut st = crate::settings::load();
             st.offline = !st.offline;
             crate::settings::save(&st);
             ui.set_offline(st.offline);
+            map_page::streets_changed(s, ui);
         });
     });
     ui.on_add_pictures(|| {

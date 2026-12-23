@@ -472,8 +472,14 @@ msgstr "Die eingebaute Karte und die Ortsnamen gehen nie online. Diese beiden sc
 msgid "Show streets on the map"
 msgstr "Straßen auf der Karte anzeigen"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "OpenStreetMap sieht dann ungefähr, wo jedes geöffnete Foto aufgenommen wurde"
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap-Mitwirkende"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Für Straßen schalte in den Optionen „Straßen auf der Karte anzeigen“ ein"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap sieht dann ungefähr, welche Orte du dir ansiehst"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "Fragt OpenStreetMap zu jedem Foto, das du öffnest"

@@ -1724,7 +1724,7 @@ fn tidy() {
     }
 }
 
-fn trim(dir: &Path, most: u64) {
+pub(crate) fn trim(dir: &Path, most: u64) {
     let mut all: Vec<(SystemTime, u64, PathBuf)> = walkdir::WalkDir::new(dir)
         .into_iter()
         .flatten()

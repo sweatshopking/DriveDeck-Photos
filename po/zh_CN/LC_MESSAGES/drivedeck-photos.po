@@ -477,8 +477,14 @@ msgstr "内置地图和城镇名称从不联网。这两项会联网。"
 msgid "Show streets on the map"
 msgstr "在地图上显示街道"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "OpenStreetMap 因此会大致知道你打开的每张照片是在哪里拍的"
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap 贡献者"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "要看街道，请在选项中打开“在地图上显示街道”"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap 因此会大致知道你在看哪些地方"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "每次打开照片时询问 OpenStreetMap"

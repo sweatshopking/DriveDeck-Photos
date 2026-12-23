@@ -478,8 +478,14 @@ msgstr "De ingebouwde kaart en plaatsnamen gaan nooit online. Deze twee wel."
 msgid "Show streets on the map"
 msgstr "Straten op de kaart tonen"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "OpenStreetMap ziet dan ongeveer waar elke foto die je opent is gemaakt"
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap-bijdragers"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Zet voor straten “Straten op de kaart tonen” aan bij Opties"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap ziet dan ongeveer welke plaatsen je bekijkt"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "Vraagt OpenStreetMap naar elke foto die je opent"

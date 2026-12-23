@@ -478,8 +478,14 @@ msgstr "La mappa inclusa e i nomi delle località non vanno mai online. Questi d
 msgid "Show streets on the map"
 msgstr "Mostra le strade sulla mappa"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "OpenStreetMap vede così all'incirca dove è stata scattata ogni foto aperta"
+msgid "© OpenStreetMap contributors"
+msgstr "© contributori di OpenStreetMap"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Per le strade, attiva “Mostra le strade sulla mappa” nelle Opzioni"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap vede così all'incirca quali luoghi guardi"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "Chiede a OpenStreetMap di ogni foto che apri"

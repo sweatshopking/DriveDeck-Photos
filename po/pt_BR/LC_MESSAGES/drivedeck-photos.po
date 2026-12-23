@@ -478,8 +478,14 @@ msgstr "O mapa embutido e os nomes de cidades nunca ficam online. Estes dois, si
 msgid "Show streets on the map"
 msgstr "Mostrar ruas no mapa"
 
-msgid "OpenStreetMap then sees roughly where each photo you open was taken"
-msgstr "O OpenStreetMap vê então mais ou menos onde cada foto aberta foi tirada"
+msgid "© OpenStreetMap contributors"
+msgstr "© colaboradores do OpenStreetMap"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Para ver ruas, ative “Mostrar ruas no mapa” em Opções"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "O OpenStreetMap vê então mais ou menos que lugares você olha"
 
 msgid "Asks OpenStreetMap about each photo you open"
 msgstr "Pergunta ao OpenStreetMap sobre cada foto que você abre"
