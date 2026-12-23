@@ -11,6 +11,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Drop photos, videos or folders to add them"
+msgstr "Eklemek için fotoğrafları, videoları veya klasörleri buraya bırak"
+
+msgid "Stopping…"
+msgstr "Durduruluyor…"
+
+msgid "Stop"
+msgstr "Durdur"
+
 msgid "Select"
 msgstr "Seç"
 
@@ -180,6 +189,12 @@ msgstr "Pencere"
 
 msgid "Full"
 msgstr "Tam"
+
+msgid "Add photos and videos"
+msgstr "Fotoğraf ve video ekle"
+
+msgid "Add"
+msgstr "Ekle"
 
 msgid "Background: {}"
 msgstr "Arka plan: {}"
@@ -784,6 +799,15 @@ msgstr "Arkaya taşı"
 msgid "Delete the album"
 msgstr "Albümü sil"
 
+msgid "Photos and videos…"
+msgstr "Fotoğraflar ve videolar…"
+
+msgid "A whole folder…"
+msgstr "Bütün bir klasör…"
+
+msgid "Add photos here…"
+msgstr "Buraya fotoğraf ekle…"
+
 msgid "Leave out of Photos"
 msgstr "Fotoğraflar dışında bırak"
 
@@ -1009,6 +1033,9 @@ msgstr "Düzenlemeye devam et"
 msgid "Throw away"
 msgstr "At"
 
+msgid "Pick the folder they go in, or type a new one."
+msgstr "Gidecekleri klasörü seç veya yenisini yaz."
+
 msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
 msgstr "Bu bilgisayarda tutulacak OneDrive klasörünü seç veya yeni bir ad yaz."
 
@@ -1176,9 +1203,6 @@ msgstr "Kapalı: kopyada konum olmaz. Videolarda kalır"
 msgid "Saving copies"
 msgstr "Kopyalar kaydediliyor"
 
-msgid "Stop"
-msgstr "Durdur"
-
 msgid "The one before"
 msgstr "Önceki"
 
@@ -1194,6 +1218,81 @@ msgstr "{} sn"
 msgid "End the slideshow"
 msgstr "Slayt gösterisini bitir"
 
+msgid "Add a folder of photos"
+msgstr "Bir fotoğraf klasörü ekle"
+
+msgid "Photos and videos"
+msgstr "Fotoğraflar ve videolar"
+
+msgid "All files"
+msgstr "Tüm dosyalar"
+
+msgid "The folder picker couldn't be opened."
+msgstr "Klasör seçici açılamadı."
+
+msgid "Those are in OneDrive already"
+msgstr "Bunlar zaten OneDrive'da"
+
+msgid "There are no photos or videos in that"
+msgstr "Onun içinde fotoğraf veya video yok"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "Şu anda fotoğraflar ekleniyor. Bitince daha fazlasını ekle"
+
+msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
+msgstr "Önce DriveDeck'te OneDrive'ı kur veya Seçenekler bölümünde bir klasör ekle"
+
+msgid "That didn't work: {}"
+msgstr "Olmadı: {}"
+
+msgid "Add {} ({})"
+msgstr "{} ekle ({})"
+
+msgid "The drive with that folder isn't connected."
+msgstr "O klasörün bulunduğu sürücü bağlı değil."
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "Bu bilgisayardaki o klasöre kopyalanırlar, OneDrive da oradan yükler."
+
+msgid "They're copied into that folder."
+msgstr "O klasöre kopyalanırlar."
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "“Çevrimdışı kal” açık. Seçenekler bölümünde kapat veya bu bilgisayarda olan bir klasör seç."
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "Doğrudan OneDrive'a yüklenirler. O klasör bu bilgisayarda tutulmadığı için burada yer kaplamazlar."
+
+msgid "The files you're adding stay where they are, too."
+msgstr "Eklediğin dosyalar oldukları yerde de kalır."
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "Fotoğraf veya video olmadıkları için alınmayanlar: {}."
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "Zaten OneDrive'da oldukları için alınmayanlar: {}."
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "O klasör Fotoğraflar'ın dışında bırakılmış, bu yüzden burada görünmezler."
+
+msgid "Adding {}"
+msgstr "{} ekleniyor"
+
+msgid "Adding {} · {} of {}"
+msgstr "{} ekleniyor · {} / {}"
+
+msgid "Added: {}"
+msgstr "Eklenen: {}"
+
+msgid "Already there: {}"
+msgstr "Zaten orada: {}"
+
+msgid "Stopped before the rest"
+msgstr "Gerisi eklenmeden durduruldu"
+
+msgid "Not all of them: {}"
+msgstr "Hepsi değil: {}"
+
 msgid "Put “{}” in another album"
 msgstr "“{}” albümünü başka albüme koy"
 
@@ -1202,9 +1301,6 @@ msgstr "Kendi fotoğrafları onda kalır. Diğer albüm de onları gösterir."
 
 msgid "“{}” holds what's found here now"
 msgstr "“{}” şimdi burada bulunanları içeriyor"
-
-msgid "That didn't work: {}"
-msgstr "Olmadı: {}"
 
 msgid "Keep this as an album"
 msgstr "Bunu albüm olarak tut"
@@ -1675,9 +1771,6 @@ msgstr "SİLİNDİ: {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "“{}” Fotoğraflar’ın gösterdiği klasörlerde değil. Klasörünü Seçenekler’den ekleyin"
 
-msgid "The folder picker couldn't be opened."
-msgstr "Klasör seçici açılamadı."
-
 msgid "no photos yet"
 msgstr "henüz fotoğraf yok"
 
@@ -1935,6 +2028,9 @@ msgstr "{} taşındı"
 msgid ". Not all of them: {}"
 msgstr ". Hepsi değil: {}"
 
+msgid "Taken out again: {}"
+msgstr "Yeniden çıkarılan: {}"
+
 msgid "{} are back where they were"
 msgstr "Yeniden oldukları yerde: {}"
 
@@ -1983,9 +2079,6 @@ msgstr "Bugün"
 
 msgid "Photos"
 msgstr "Fotoğraflar"
-
-msgid "Photos and videos"
-msgstr "Fotoğraflar ve videolar"
 
 msgid "Photos only"
 msgstr "Yalnızca fotoğraflar"

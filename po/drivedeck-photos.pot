@@ -2,6 +2,15 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Drop photos, videos or folders to add them"
+msgstr ""
+
+msgid "Stopping…"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
 msgid "Select"
 msgstr ""
 
@@ -170,6 +179,12 @@ msgid "Window"
 msgstr ""
 
 msgid "Full"
+msgstr ""
+
+msgid "Add photos and videos"
+msgstr ""
+
+msgid "Add"
 msgstr ""
 
 msgid "Background: {}"
@@ -775,6 +790,15 @@ msgstr ""
 msgid "Delete the album"
 msgstr ""
 
+msgid "Photos and videos…"
+msgstr ""
+
+msgid "A whole folder…"
+msgstr ""
+
+msgid "Add photos here…"
+msgstr ""
+
 msgid "Leave out of Photos"
 msgstr ""
 
@@ -1000,6 +1024,9 @@ msgstr ""
 msgid "Throw away"
 msgstr ""
 
+msgid "Pick the folder they go in, or type a new one."
+msgstr ""
+
 msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
 msgstr ""
 
@@ -1167,9 +1194,6 @@ msgstr ""
 msgid "Saving copies"
 msgstr ""
 
-msgid "Stop"
-msgstr ""
-
 msgid "The one before"
 msgstr ""
 
@@ -1185,6 +1209,81 @@ msgstr ""
 msgid "End the slideshow"
 msgstr ""
 
+msgid "Add a folder of photos"
+msgstr ""
+
+msgid "Photos and videos"
+msgstr ""
+
+msgid "All files"
+msgstr ""
+
+msgid "The folder picker couldn't be opened."
+msgstr ""
+
+msgid "Those are in OneDrive already"
+msgstr ""
+
+msgid "There are no photos or videos in that"
+msgstr ""
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr ""
+
+msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
+msgstr ""
+
+msgid "That didn't work: {}"
+msgstr ""
+
+msgid "Add {} ({})"
+msgstr ""
+
+msgid "The drive with that folder isn't connected."
+msgstr ""
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr ""
+
+msgid "They're copied into that folder."
+msgstr ""
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr ""
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr ""
+
+msgid "The files you're adding stay where they are, too."
+msgstr ""
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr ""
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr ""
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr ""
+
+msgid "Adding {}"
+msgstr ""
+
+msgid "Adding {} · {} of {}"
+msgstr ""
+
+msgid "Added: {}"
+msgstr ""
+
+msgid "Already there: {}"
+msgstr ""
+
+msgid "Stopped before the rest"
+msgstr ""
+
+msgid "Not all of them: {}"
+msgstr ""
+
 msgid "Put “{}” in another album"
 msgstr ""
 
@@ -1192,9 +1291,6 @@ msgid "It keeps its own photos. The other album shows them too."
 msgstr ""
 
 msgid "“{}” holds what's found here now"
-msgstr ""
-
-msgid "That didn't work: {}"
 msgstr ""
 
 msgid "Keep this as an album"
@@ -1666,9 +1762,6 @@ msgstr ""
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr ""
 
-msgid "The folder picker couldn't be opened."
-msgstr ""
-
 msgid "no photos yet"
 msgstr ""
 
@@ -1926,6 +2019,9 @@ msgstr ""
 msgid ". Not all of them: {}"
 msgstr ""
 
+msgid "Taken out again: {}"
+msgstr ""
+
 msgid "{} are back where they were"
 msgstr ""
 
@@ -1973,9 +2069,6 @@ msgid "On this day"
 msgstr ""
 
 msgid "Photos"
-msgstr ""
-
-msgid "Photos and videos"
 msgstr ""
 
 msgid "Photos only"

@@ -1225,6 +1225,168 @@ fn like(lib: &Library, f: &Far, bytes: &[u8], now: &Value) -> Option<News> {
     Some(n)
 }
 
+/// The folders of "Trips/North" as the list would tell of them, for those it hasn't told of yet.
+fn new_folders(lib: &Library, account: &str, dir: &str) -> Vec<News> {
+    let parts: Vec<String> = dir
+        .split('/')
+        .filter(|p| !p.is_empty())
+        .map(cloud::part)
+        .collect();
+    let mut found = Vec::new();
+    for n in (1..=parts.len()).rev() {
+        let now = ask(account, &mut |t| {
+            let base = cloud::drive(t, drive_id(account).as_deref());
+            let at = parts[..n].join("/");
+            cloud::json(t, &format!("{base}/root:/{at}:?$select={FIELDS}"))
+        });
+        let Some(n @ News::Is(_)) = now.ok().and_then(|v| news(&v)) else {
+            break;
+        };
+        if let News::Is(c) = &n
+            && lib.cloud_at(account, &c.id).ok().flatten().is_some()
+        {
+            break;
+        }
+        found.push(n);
+    }
+    found
+}
+
+/// A file that's in a folder there: its name, size and time.
+pub type There = (String, u64, i64);
+
+/// The files of a folder, as OneDrive has them now. (What's remembered here may be old, and whoever
+/// is told that a photo is there already may delete their own.)
+pub fn files_of(account: &str, folder: &str) -> Result<Vec<There>, No> {
+    let mut out = Vec::new();
+    let mut next: Option<String> = None;
+    loop {
+        let v = ask(account, &mut |t| {
+            let base = cloud::drive(t, drive_id(account).as_deref());
+            let first = format!(
+                "{base}/items/{}/children?$top=1000&$select=name,size,file,fileSystemInfo",
+                cloud::part(folder)
+            );
+            cloud::json(t, next.as_deref().unwrap_or(&first))
+        })?;
+        for f in v["value"].as_array().ok_or_else(strange)? {
+            let when = f["fileSystemInfo"]["lastModifiedDateTime"].as_str();
+            let when = when.and_then(|w| chrono::DateTime::parse_from_rfc3339(w).ok());
+            if let (Some(name), Some(size), Some(when), true) = (
+                f["name"].as_str(),
+                f["size"].as_u64(),
+                when,
+                f["file"].is_object(),
+            ) {
+                out.push((name.to_string(), size, when.timestamp()));
+            }
+        }
+        next = v["@odata.nextLink"].as_str().map(String::from);
+        if next.is_none() {
+            return Ok(out);
+        }
+    }
+}
+
+/// Is a file with this name, size and time one of them? Also as "name 1.jpg", which is what
+/// OneDrive calls it when the name was taken.
+pub fn has(files: &[There], name: &str, size: u64, modified: i64) -> bool {
+    let split = |n: &str| {
+        let n = n.to_lowercase();
+        n.rsplit_once('.')
+            .map_or((n.clone(), String::new()), |(a, b)| (a.into(), b.into()))
+    };
+    let (stem, ext) = split(name);
+    files.iter().any(|(n, s, m)| {
+        let (other, e) = split(n);
+        let number = |r: &str| {
+            r.strip_prefix(' ')
+                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+        };
+        *s == size
+            && (m - modified).abs() <= 2
+            && e == ext
+            && other
+                .strip_prefix(&stem)
+                .is_some_and(|r| r.is_empty() || number(r))
+    })
+}
+
+/// Uploads a file into a folder there, with the date it has. A name that's taken gets a number.
+/// None: `far` said to stop.
+pub fn upload(
+    account: &str,
+    folder: &str,
+    file: &Path,
+    far: &mut dyn FnMut(u64) -> bool,
+) -> Result<Option<Value>, No> {
+    let name = file.file_name().unwrap_or_default().to_string_lossy();
+    let name = crate::storage::files::good_name(&name);
+    let when = std::fs::metadata(file)
+        .and_then(|m| m.modified())
+        .map_err(unkept)?;
+    let when = chrono::DateTime::<chrono::Utc>::from(when)
+        .format("%Y-%m-%dT%H:%M:%SZ")
+        .to_string();
+    let about = serde_json::json!({"@microsoft.graph.conflictBehavior": "rename",
+        "fileSystemInfo": {"lastModifiedDateTime": when}});
+    ask(account, &mut |t| {
+        let url = format!(
+            "{}/items/{}:/{}:/createUploadSession",
+            cloud::drive(t, drive_id(account).as_deref()),
+            cloud::part(folder),
+            cloud::part(&name)
+        );
+        cloud::upload(t, &url, about.clone(), file, far)
+    })
+}
+
+/// What was uploaded is in the library: each as OneDrive says it is now, the folder it went to and
+/// the file it's from, which tells more. Says which they are.
+pub fn uploaded(
+    lib: &Library,
+    account: &str,
+    these: &[(Value, String, PathBuf)],
+) -> Vec<(String, Far)> {
+    let dirs: std::collections::BTreeSet<&String> = these.iter().map(|t| &t.1).collect();
+    let mut all: Vec<News> = dirs
+        .into_iter()
+        .flat_map(|d| new_folders(lib, account, d))
+        .collect();
+    let (mut out, mut read) = (Vec::new(), Vec::new());
+    for (now, dir, file) in these {
+        let Some(News::Is(mut c)) = news(now) else {
+            continue;
+        };
+        let Some(p) = &mut c.photo else { continue };
+        if let Ok(m) = crate::library::scan::read(file, p.video) {
+            p.about = m;
+        }
+        let path = match dir.as_str() {
+            "" => c.name.clone(),
+            d => format!("{d}/{}", c.name),
+        };
+        let far = Far {
+            account: account.into(),
+            id: c.id.clone(),
+            name: c.name.clone(),
+            size: p.size,
+            modified: p.modified,
+            video: p.video,
+        };
+        read.push((far.clone(), p.about.clone()));
+        let _ = lib.let_back(account, &path);
+        out.push((path, far));
+        all.push(News::Is(c));
+    }
+    let _ = lib.cloud_news(account, &all);
+    note(lib, account, None);
+    for (far, m) in &read {
+        let _ = lib.tell_whole(far, m);
+    }
+    out
+}
+
 fn dated(f: &Far, item: &str, when: i64) -> Result<Value, No> {
     let when = chrono::DateTime::from_timestamp(when, 0).ok_or_else(strange)?;
     let when = when.format("%Y-%m-%dT%H:%M:%SZ").to_string();

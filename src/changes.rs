@@ -28,6 +28,8 @@ pub enum Change {
     Deleted(Vec<(Target, Trashed)>),
     /// Some or all of them were only online, and are in OneDrive's recycle bin now.
     DeletedOnline(Vec<(Target, Trashed)>, Vec<(Target, Far)>),
+    /// Files from elsewhere were added: copies on this computer, and those that went straight online.
+    Added(Vec<Target>, Vec<(Target, Far)>),
     /// Each as it is now, and its path before.
     Moved(Vec<(Target, String)>),
     /// Some or all of them only online: each as it is now, its path before, and its folder's id then.
@@ -66,6 +68,7 @@ impl Change {
         match self {
             Change::Deleted(v) => v.len(),
             Change::DeletedOnline(v, far) => v.len() + far.len(),
+            Change::Added(v, far) => v.len() + far.len(),
             Change::Moved(v) => v.len(),
             Change::MovedOnline(v, far) => v.len() + far.len(),
             Change::Hearts(v, _) | Change::Private(v, _) | Change::Album(_, v, _) => v.len(),
@@ -90,6 +93,7 @@ impl Change {
                 let far = far.iter().map(|x| &x.0);
                 v.iter().map(|x| &x.0).chain(far).collect()
             }
+            Change::Added(v, far) => v.iter().chain(far.iter().map(|x| &x.0)).collect(),
             Change::Moved(v) => v.iter().map(|x| &x.0).collect(),
             Change::MovedOnline(v, far) => {
                 let far = far.iter().map(|x| &x.0);
@@ -262,6 +266,153 @@ pub fn move_to(lib: &Library, targets: Vec<Target>, dir: &str) -> Outcome {
         Err(e) => return (done.0, done.1.or(Some(e.words))),
     };
     with_far(done, move_far(lib, far, dir, &at, None))
+}
+
+/// A file to add, and the folder it's in below the one that was picked ("" when it was picked itself).
+#[derive(Debug, Clone, PartialEq)]
+pub struct New {
+    pub file: std::path::PathBuf,
+    pub dir: String,
+    pub size: u64,
+}
+
+/// What came of adding files.
+pub struct Added {
+    pub change: Change,
+    /// How many were there already, the very same.
+    pub same: usize,
+    pub problem: Option<String>,
+}
+
+/// Adds files to a folder of an account. `here`: the folder syncs on this computer, so they're
+/// copied into it and OneDrive uploads them; else they go straight online. The files themselves
+/// stay as they are. `far` hears how many bytes are done, and says whether to go on.
+pub fn add(
+    lib: &Library,
+    at: &Target,
+    dir: &str,
+    new: &[New],
+    here: bool,
+    far: &(dyn Fn(u64) -> bool + Sync),
+) -> Added {
+    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
+    let into = |n: &New| {
+        let all = format!("{}/{}", dir.trim_matches('/'), n.dir);
+        all.trim_matches('/').to_string()
+    };
+    let (sent, halt) = (AtomicU64::new(0), AtomicBool::new(false));
+    // (one file's progress, as part of all of it)
+    let step = |was: &mut u64, now: u64| {
+        let more = now.saturating_sub(*was);
+        *was = (*was).max(now);
+        far(sent.fetch_add(more, Relaxed) + more) && !halt.load(Relaxed)
+    };
+    let (mut same, mut problem) = (0, None);
+    if here {
+        let mut out = Vec::new();
+        for n in new {
+            let (mut was, mut stopped) = (0, false);
+            let done = files::add(&at.root, &into(n), &n.file, &mut |b| {
+                let on = step(&mut was, b);
+                stopped |= !on;
+                on
+            });
+            match done {
+                Ok(Some(path)) => {
+                    let _ = scan::add(lib, &at.account, &at.root.join(&path), &path);
+                    out.push(Target { path, ..at.clone() });
+                }
+                Ok(None) if stopped => break,
+                Ok(None) => {
+                    same += 1;
+                    if !step(&mut was, n.size) {
+                        break;
+                    }
+                }
+                Err(e) => {
+                    let full = e.kind() == std::io::ErrorKind::StorageFull;
+                    first(&mut problem, e);
+                    if full || !at.root.is_dir() {
+                        break;
+                    }
+                }
+            }
+        }
+        let change = Change::Added(out, Vec::new());
+        return Added {
+            change,
+            same,
+            problem,
+        };
+    }
+    let mut folders = std::collections::BTreeMap::new();
+    for n in new {
+        let d = into(n);
+        if folders.contains_key(&d) {
+            continue;
+        }
+        let got = crate::online::folder_id(&at.account, &d)
+            .and_then(|id| Ok((crate::online::files_of(&at.account, &id)?, id)));
+        match got {
+            Ok(f) => folders.insert(d, f),
+            Err(e) => {
+                return Added {
+                    change: Change::Added(Vec::new(), Vec::new()),
+                    same,
+                    problem: Some(e.words),
+                };
+            }
+        };
+    }
+    let todo: Vec<(&New, String, String)> = new
+        .iter()
+        .filter_map(|n| {
+            let d = into(n);
+            let (files_there, id) = folders.get(&d)?;
+            let when = std::fs::metadata(&n.file).and_then(|m| m.modified()).ok();
+            let when = when.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+            let name = n.file.file_name().unwrap_or_default().to_string_lossy();
+            let modified = when.map_or(0, |d| d.as_secs() as i64);
+            if crate::online::has(files_there, &files::good_name(&name), n.size, modified) {
+                same += 1;
+                step(&mut 0, n.size);
+                return None;
+            }
+            let id = id.clone();
+            Some((n, d, id))
+        })
+        .collect();
+    let done = together(&todo, 3, |(n, _, id)| {
+        if halt.load(Relaxed) {
+            return Ok(None);
+        }
+        let mut was = 0;
+        let r = crate::online::upload(&at.account, id, &n.file, &mut |b| step(&mut was, b));
+        // (no network, no room or no permission: the others would fail the same way)
+        if matches!(&r, Err(e) if matches!(e.status, 0 | 401 | 403 | 507)) {
+            halt.store(true, Relaxed);
+        }
+        r
+    });
+    let mut up = Vec::new();
+    for ((n, d, _), r) in todo.into_iter().zip(done) {
+        match r {
+            Ok(Some(now)) => up.push((now, d, n.file.clone())),
+            Ok(None) => {}
+            Err(e) => {
+                problem.get_or_insert(e.words);
+            }
+        }
+    }
+    let far = crate::online::uploaded(lib, &at.account, &up)
+        .into_iter()
+        .map(|(path, f)| (Target { path, ..at.clone() }, f))
+        .collect();
+    Added {
+        change: Change::Added(Vec::new(), far),
+        same,
+        problem,
+    }
 }
 
 type Far1 = (Target, String, Far, String);
@@ -760,6 +911,34 @@ pub fn undo(
                 }
             }
             Change::DeletedOnline(here, left)
+        }
+        Change::Added(here, far) => {
+            let (mut here_left, mut left) = (Vec::new(), Vec::new());
+            for t in here {
+                match files::trash(&t.root.join(&t.path), &t.root, trash) {
+                    Ok(_) => {
+                        let _ = lib.forget(&t.account, &t.path);
+                    }
+                    Err(e) => {
+                        first(&mut problem, e);
+                        here_left.push(t);
+                    }
+                }
+            }
+            let gone = together(&far, 4, |(_, f)| crate::online::delete(f));
+            for ((t, f), gone) in far.into_iter().zip(gone) {
+                match gone {
+                    Err(e) if e.status != 404 => {
+                        problem.get_or_insert(e.words);
+                        left.push((t, f));
+                    }
+                    _ => {
+                        let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
+                        let _ = lib.forget(&t.account, &t.path);
+                    }
+                }
+            }
+            Change::Added(here_left, left)
         }
         Change::Moved(v) => {
             let mut left = Vec::new();

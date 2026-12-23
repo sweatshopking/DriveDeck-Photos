@@ -217,6 +217,87 @@ fn all_of_it() {
     undo(c);
     assert!(source.root.join(here).is_file() && there(a) && hearted(a));
 
+    // files from elsewhere: straight online, a big one in pieces with an answer lost on the way
+    let mine = top.join("camera");
+    std::fs::create_dir_all(mine.join("Day 2")).unwrap();
+    let big: Vec<u8> = (0..25_000_000u32).map(|n| (n * 7 / 3) as u8).collect();
+    std::fs::write(mine.join("clip.mp4"), &big).unwrap();
+    std::fs::copy(source.root.join(here), mine.join("far-10.jpg")).unwrap();
+    std::fs::copy(source.root.join(here), mine.join("Day 2/a: b.jpg")).unwrap();
+    let when = std::time::UNIX_EPOCH + Duration::from_secs(1_600_000_000);
+    let mut new = Vec::new();
+    for (f, d) in [
+        ("clip.mp4", ""),
+        ("far-10.jpg", ""),
+        ("Day 2/a: b.jpg", "Day 2"),
+    ] {
+        let file = mine.join(f);
+        let open = std::fs::File::options().append(true).open(&file).unwrap();
+        open.set_modified(when).unwrap();
+        let size = open.metadata().unwrap().len();
+        new.push(changes::New {
+            file,
+            dir: d.into(),
+            size,
+        });
+    }
+    let total: u64 = new.iter().map(|n| n.size).sum();
+    let sent = std::sync::atomic::AtomicU64::new(0);
+    let far = |n: u64| {
+        sent.fetch_max(n, std::sync::atomic::Ordering::Relaxed);
+        true
+    };
+    let add = |new: &[changes::New]| {
+        let r = changes::add(&lib, &at(""), "New/Trip", new, false, &far);
+        assert_eq!(r.problem, None);
+        (r.change, r.same)
+    };
+    let (c, same) = add(&new);
+    assert_eq!((c.len(), same), (3, 0));
+    assert_eq!(sent.load(std::sync::atomic::Ordering::Relaxed), total);
+    assert_eq!(std::fs::read(cloud.join("New/Trip/clip.mp4")).unwrap(), big);
+    for p in [
+        "New/Trip/clip.mp4",
+        "New/Trip/far-10.jpg",
+        "New/Trip/Day 2/a- b.jpg",
+    ] {
+        assert!(there(p) && id(p).is_some(), "{p}");
+        let is = std::fs::metadata(cloud.join(p))
+            .unwrap()
+            .modified()
+            .unwrap();
+        assert_eq!(is, when, "{p}");
+    }
+    // (again: nothing twice. And another one with a name that's taken)
+    let (none, same) = add(&new);
+    assert_eq!((none.len(), same), (0, 3));
+    std::fs::write(
+        mine.join("far-10.jpg"),
+        std::fs::read(cloud.join(a)).unwrap(),
+    )
+    .unwrap();
+    let size = std::fs::metadata(mine.join("far-10.jpg")).unwrap().len();
+    let other = changes::New {
+        size,
+        ..new[1].clone()
+    };
+    let (second, _) = add(std::slice::from_ref(&other));
+    assert_eq!(add(&[other]).1, 1, "not a third time");
+    assert!(there("New/Trip/far-10 1.jpg") && id("New/Trip/far-10 1.jpg").is_some());
+    // (deleted there a moment ago, which isn't known here yet: it isn't "there already")
+    std::fs::rename(cloud.join("New/Trip/clip.mp4"), top.join("away.mp4")).unwrap();
+    let (again, _) = add(&new[..1]);
+    assert!(again.len() == 1 && there("New/Trip/clip.mp4"));
+    undo(second);
+    undo(c);
+    assert!(!there("New/Trip/clip.mp4") && id("New/Trip/clip.mp4").is_none());
+    assert!(mine.join("clip.mp4").is_file(), "the files themselves stay");
+    // (stopped halfway: nothing of it is there)
+    let r = changes::add(&lib, &at(""), "New/Trip", &new[..1], false, &|n| {
+        n < 11_000_000
+    });
+    assert!(r.change.is_empty() && r.problem.is_none() && !there("New/Trip/clip.mp4"));
+
     // gone there already, and never touched while it's to stay offline
     std::fs::remove_file(cloud.join(b)).unwrap();
     let (_, why) = changes::delete_all(&lib, vec![at(b)], &trash);

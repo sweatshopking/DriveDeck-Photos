@@ -11,6 +11,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Drop photos, videos or folders to add them"
+msgstr "Rilascia foto, video o cartelle per aggiungerli"
+
+msgid "Stopping…"
+msgstr "Interruzione…"
+
+msgid "Stop"
+msgstr "Ferma"
+
 msgid "Select"
 msgstr "Seleziona"
 
@@ -180,6 +189,12 @@ msgstr "Finestra"
 
 msgid "Full"
 msgstr "Intero"
+
+msgid "Add photos and videos"
+msgstr "Aggiungi foto e video"
+
+msgid "Add"
+msgstr "Aggiungi"
 
 msgid "Background: {}"
 msgstr "Sfondo: {}"
@@ -784,6 +799,15 @@ msgstr "Sposta dopo"
 msgid "Delete the album"
 msgstr "Elimina l'album"
 
+msgid "Photos and videos…"
+msgstr "Foto e video…"
+
+msgid "A whole folder…"
+msgstr "Una cartella intera…"
+
+msgid "Add photos here…"
+msgstr "Aggiungi foto qui…"
+
 msgid "Leave out of Photos"
 msgstr "Escludi da Foto"
 
@@ -1009,6 +1033,9 @@ msgstr "Continua a modificare"
 msgid "Throw away"
 msgstr "Scarta"
 
+msgid "Pick the folder they go in, or type a new one."
+msgstr "Scegli la cartella in cui metterli, o scrivine una nuova."
+
 msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
 msgstr "Scegli la cartella di OneDrive da tenere su questo computer, o scrivine una nuova."
 
@@ -1176,9 +1203,6 @@ msgstr "Disattivo: la copia non contiene la posizione. I video mantengono la lor
 msgid "Saving copies"
 msgstr "Salvataggio delle copie"
 
-msgid "Stop"
-msgstr "Ferma"
-
 msgid "The one before"
 msgstr "La precedente"
 
@@ -1194,6 +1218,81 @@ msgstr "{} s"
 msgid "End the slideshow"
 msgstr "Termina la presentazione"
 
+msgid "Add a folder of photos"
+msgstr "Aggiungi una cartella di foto"
+
+msgid "Photos and videos"
+msgstr "Foto e video"
+
+msgid "All files"
+msgstr "Tutti i file"
+
+msgid "The folder picker couldn't be opened."
+msgstr "Non è stato possibile aprire la scelta della cartella."
+
+msgid "Those are in OneDrive already"
+msgstr "Sono già in OneDrive"
+
+msgid "There are no photos or videos in that"
+msgstr "Lì non ci sono foto né video"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "Si stanno già aggiungendo foto. Aggiungine altre quando ha finito"
+
+msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
+msgstr "Configura prima OneDrive in DriveDeck, o aggiungi una cartella in Opzioni"
+
+msgid "That didn't work: {}"
+msgstr "Non ha funzionato: {}"
+
+msgid "Add {} ({})"
+msgstr "Aggiungi {} ({})"
+
+msgid "The drive with that folder isn't connected."
+msgstr "L'unità con quella cartella non è collegata."
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "Vengono copiati in quella cartella su questo computer, e OneDrive li carica da lì."
+
+msgid "They're copied into that folder."
+msgstr "Vengono copiati in quella cartella."
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "“Resta offline” è attivo. Disattivalo in Opzioni, o scegli una cartella che sia su questo computer."
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "Vengono caricati direttamente su OneDrive. Quella cartella non è tenuta su questo computer, quindi qui non occupano spazio."
+
+msgid "The files you're adding stay where they are, too."
+msgstr "I file che aggiungi restano anche dove sono."
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "Tralasciati, perché non sono foto o video: {}."
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "Tralasciati, perché sono già in OneDrive: {}."
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "Quella cartella è esclusa da Foto, quindi qui non si vedranno."
+
+msgid "Adding {}"
+msgstr "Aggiunta di {}"
+
+msgid "Adding {} · {} of {}"
+msgstr "Aggiunta di {} · {} di {}"
+
+msgid "Added: {}"
+msgstr "Aggiunti: {}"
+
+msgid "Already there: {}"
+msgstr "Già presenti: {}"
+
+msgid "Stopped before the rest"
+msgstr "Interrotto prima del resto"
+
+msgid "Not all of them: {}"
+msgstr "Non tutti: {}"
+
 msgid "Put “{}” in another album"
 msgstr "Metti «{}» in un altro album"
 
@@ -1202,9 +1301,6 @@ msgstr "Tiene le sue foto. Anche l'altro album le mostra."
 
 msgid "“{}” holds what's found here now"
 msgstr "«{}» contiene quello che si trova qui ora"
-
-msgid "That didn't work: {}"
-msgstr "Non ha funzionato: {}"
 
 msgid "Keep this as an album"
 msgstr "Tieni questo come album"
@@ -1675,9 +1771,6 @@ msgstr "ELIMINATO {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "«{}» non è nelle cartelle che Foto mostra. Aggiungi la sua cartella nelle Opzioni"
 
-msgid "The folder picker couldn't be opened."
-msgstr "Non è stato possibile aprire la scelta della cartella."
-
 msgid "no photos yet"
 msgstr "ancora nessuna foto"
 
@@ -1935,6 +2028,9 @@ msgstr "Spostamento fatto: {}"
 msgid ". Not all of them: {}"
 msgstr ". Non tutti: {}"
 
+msgid "Taken out again: {}"
+msgstr "Tolti di nuovo: {}"
+
 msgid "{} are back where they were"
 msgstr "Di nuovo al loro posto: {}"
 
@@ -1983,9 +2079,6 @@ msgstr "In questo giorno"
 
 msgid "Photos"
 msgstr "Foto"
-
-msgid "Photos and videos"
-msgstr "Foto e video"
 
 msgid "Photos only"
 msgstr "Solo foto"

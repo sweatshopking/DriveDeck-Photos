@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A pretend OneDrive for tools/shot.sh (DDP_ONLINE=1), in its sandbox: photos of the made-up
 library that are only online.  fake-onedrive.py make DIR | serve DIR PORT"""
-import calendar, http.server, io, json, os, re, subprocess, sys, threading, time, urllib.parse
+import calendar, itertools, http.server, io, json, os, re, subprocess, sys, threading, time, urllib.parse
 from pathlib import Path
 
 
@@ -89,6 +89,8 @@ def serve(top, port):
         w, h = ((1600, 1200), (1200, 1600), (1800, 1000))[n % 3]
         return v | {"image": {"width": w, "height": h}, "photo": {"takenDateTime": when, "cameraMake": "Pretend", "cameraModel": "One"}}
 
+    sessions, numbers = {}, itertools.count()
+
     class H(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -115,6 +117,13 @@ def serve(top, port):
                 d = of(m[1]) / json.loads(sent)["name"]
                 d.mkdir()
                 return self.out(201, about(d))
+            m = re.fullmatch(r"/v1.0/me/drive/items/([^/:]+):/(.+):/createUploadSession", urllib.parse.unquote(self.path))
+            if m:
+                if not self.allowed():
+                    return self.out(401, {})
+                n = f"s{next(numbers)}"
+                sessions[n] = {"dir": of(m[1]), "name": m[2], "item": json.loads(sent)["item"], "got": b"", "cut": 0}
+                return self.out(200, {"uploadUrl": f"http://127.0.0.1:{port}/up/{n}", "nextExpectedRanges": ["0-"]})
             m = re.fullmatch(r"/v1.0/me/drive/items/([^/]+)/restore", urllib.parse.unquote(self.path))
             if m:
                 if not (top / "cloud-bin" / m[1]).exists():
@@ -142,8 +151,40 @@ def serve(top, port):
                 os.utime(to, (t, t))
             self.out(200, about(to))
 
+        def piece(self, b):
+            # (as Microsoft's: no sign-in here, the pieces in order, and nothing there until all of it is)
+            s = sessions.get(self.path[4:])
+            if not s or self.headers.get("Authorization"):
+                return self.out(404 if not s else 400, {})
+            a, z, size = map(int, re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", self.headers["Content-Range"]).groups())
+            if a != len(s["got"]) or z - a + 1 != len(b):
+                return self.out(416, {})
+            if z + 1 < size and len(b) % 327680:
+                return self.out(400, {})
+            s["got"] += b
+            if a and not s["cut"]:
+                # (the piece came, but the answer is lost on the way)
+                s["cut"] = 1
+                self.close_connection = True
+                return self.connection.close()
+            if len(s["got"]) < size:
+                return self.out(202, {"nextExpectedRanges": [f"{len(s['got'])}-"]})
+            del sessions[self.path[4:]]
+            p, n = s["dir"] / s["name"], 1
+            while p.exists():
+                assert s["item"]["@microsoft.graph.conflictBehavior"] == "rename"
+                p, n = p.with_name(f"{Path(s['name']).stem} {n}{p.suffix}"), n + 1
+            p.write_bytes(s["got"])
+            when = calendar.timegm(time.strptime(s["item"]["fileSystemInfo"]["lastModifiedDateTime"], "%Y-%m-%dT%H:%M:%SZ"))
+            os.utime(p, (when, when))
+            v = about(p)
+            v.pop("photo", None)
+            self.out(201, v)
+
         def do_PUT(self):
             b = self.rfile.read(int(self.headers["Content-Length"]))
+            if self.path.startswith("/up/"):
+                return self.piece(b)
             u = urllib.parse.unquote(self.path).split("/items/")[1].split("?")[0]
             if not self.allowed():
                 return self.out(401, {})
@@ -157,6 +198,8 @@ def serve(top, port):
             self.out(201 if m else 200, v)
 
         def do_DELETE(self):
+            if self.path.startswith("/up/"):
+                return self.out(204 if sessions.pop(self.path[4:], None) else 404, b"")
             m = re.fullmatch(r"/v1.0/me/drive/items/([^/]+)", urllib.parse.unquote(self.path))
             if self.headers.get("Authorization") != "Bearer pretend" or not m or not of(m[1]).exists():
                 return self.out(404, {})
@@ -182,6 +225,9 @@ def serve(top, port):
             q = dict(urllib.parse.parse_qsl(u.query))
             base = f"http://127.0.0.1:{port}"
             path = urllib.parse.unquote(u.path)
+            if path.startswith("/up/"):
+                s = sessions.get(path[4:])
+                return self.out(200, {"nextExpectedRanges": [f"{len(s['got'])}-"]}) if s else self.out(404, {})
             if path.startswith("/store/"):
                 # (where files are really kept: without the sign-in, in pieces when asked)
                 if self.headers.get("Authorization"):

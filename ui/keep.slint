@@ -5,7 +5,7 @@
 
 import { T, PushButton } from "parts.slint";
 
-export struct KeepRow { path: string, here: bool, from: bool }
+export struct KeepRow { path: string, name: string, here: bool, from: bool }
 
 export global J {
     in-out property <bool> open; in property <string> title;
@@ -13,6 +13,8 @@ export global J {
     in property <string> picked; in property <bool> chosen;
     in property <string> about; in property <string> warning; in property <string> error;
     in property <bool> ready; in property <bool> busy;
+    // the same question for photos that are added; and which account or folder of Photos they go to
+    in property <bool> adding; in property <[string]> accounts; in property <int> account; callback pick-account(int);
     callback ask(int); callback typed(string); callback pick(string); callback keep();
 }
 
@@ -34,7 +36,10 @@ export component KeepHere inherits Rectangle {
         TouchArea { }
         l := VerticalLayout { padding: 26px; spacing: 14px;
             Text { text: J.title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
-            Text { text: @tr("Pick the OneDrive folder to keep on this computer, or type a new one."); font-size: 14px; color: T.dim; wrap: word-wrap; }
+            Text { text: J.adding ? @tr("Pick the folder they go in, or type a new one.") : @tr("Pick the OneDrive folder to keep on this computer, or type a new one."); font-size: 14px; color: T.dim; wrap: word-wrap; }
+            if J.adding && J.accounts.length > 1: Flickable { height: 38px; content-width: acc-l.preferred-width;
+                acc-l := HorizontalLayout { alignment: start; spacing: 8px;
+                    for a[i] in J.accounts: PushButton { text: a; main: i == J.account; enabled: !J.busy; clicked => { if i != J.account { in-t.text = ""; J.pick-account(i); } } } } }
             Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: in-t.has-focus ? 2px : 1px; border-color: in-t.has-focus ? T.accent : #ffffff29;
                 FocusScope { x: 14px; width: parent.width - 28px;
                     key-pressed(e) => { if e.text == Key.Escape { if !J.busy { root.closed(); } return accept; } return reject; }
@@ -47,7 +52,7 @@ export component KeepHere inherits Rectangle {
             Flickable { height: min(228px, max(1, J.rows.length + (J.new != "" ? 1 : 0)) * 38px); content-height: rows-l.preferred-height;
                 rows-l := VerticalLayout { alignment: start;
                     if J.new != "": Row { name: "+  " + @tr("Make “{}”", J.new); new: true; at: J.chosen && J.picked == J.new; used => { J.pick(J.new); } }
-                    for f in J.rows: Row { name: f.path; at: J.chosen && J.picked == f.path;
+                    for f in J.rows: Row { name: f.name; at: J.chosen && J.picked == f.path;
                         note: f.from && f.here ? @tr("It's in here · on this computer") : f.from ? @tr("It's in here") : f.here ? @tr("On this computer") : ""; used => { J.pick(f.path); } } } }
             if J.about != "": Text { text: J.about; font-size: 14px; color: T.ink; wrap: word-wrap; }
             if J.warning != "": Rectangle { border-radius: 10px; background: #ffc46b1f; border-width: 1px; border-color: #ffc46b66;
@@ -55,5 +60,5 @@ export component KeepHere inherits Rectangle {
             if J.error != "": Text { text: J.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
             HorizontalLayout { alignment: end; spacing: 10px;
                 PushButton { text: @tr("Cancel"); enabled: !J.busy; clicked => { root.closed(); } }
-                PushButton { text: J.busy ? @tr("One moment…") : @tr("Keep here"); main: true; enabled: J.ready && !J.busy; clicked => { J.keep(); } } } } }
+                PushButton { text: J.busy ? @tr("One moment…") : J.adding ? @tr("Add") : @tr("Keep here"); main: true; enabled: J.ready && !J.busy; clicked => { J.keep(); } } } } }
 }

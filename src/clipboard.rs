@@ -4,18 +4,20 @@
 //! Copying photos and files (the window toolkit only copies text). It speaks plain Wayland, which
 //! every such desktop has, on the window's own connection; and X11 where that's what the desktop
 //! speaks (`clipboard_x`). What's copied is handed over when
-//! something is pasted, and is gone when Photos closes, like any app's.
+//! something is pasted, and is gone when Photos closes, like any app's. The same connection hears
+//! of files that are dropped on the window, and has the ones to paste.
 
-use std::io::Write;
-use std::os::fd::OwnedFd;
+use std::io::{Read, Write};
+use std::os::fd::{AsFd, OwnedFd};
 use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex};
 
 use wayland_client::globals::{GlobalListContents, registry_queue_init};
 use wayland_client::protocol::{
     wl_data_device::{self, WlDataDevice},
-    wl_data_device_manager::WlDataDeviceManager,
-    wl_data_offer::WlDataOffer,
+    wl_data_device_manager::{DndAction, WlDataDeviceManager},
+    wl_data_offer::{self, WlDataOffer},
     wl_data_source::{self, WlDataSource},
     wl_keyboard::{self, WlKeyboard},
     wl_pointer::{self, WlPointer},
@@ -23,7 +25,7 @@ use wayland_client::protocol::{
     wl_seat::{self, WlSeat},
 };
 use wayland_client::{
-    Connection, Dispatch, EventQueue, QueueHandle, WEnum, delegate_noop, event_created_child,
+    Connection, Dispatch, EventQueue, Proxy, QueueHandle, WEnum, delegate_noop, event_created_child,
 };
 
 /// A picture that's still being made ready: a paste waits for it. None inside: it can't be read.
@@ -99,11 +101,74 @@ impl Content {
 
 /// What the desktop told: its devices, and the latest key press or click (a copy has to follow
 /// one, so that no app can change the clipboard behind the user's back).
-#[derive(Default)]
 struct Seat {
     keyboard: Option<WlKeyboard>,
     pointer: Option<WlPointer>,
     serial: u32,
+    /// Files that were copied elsewhere, and those held over the window. Only what can be files is
+    /// kept, and it's read only when it's pasted or dropped.
+    copied: Option<WlDataOffer>,
+    held: Option<WlDataOffer>,
+    files: (Sender<Vec<PathBuf>>, Receiver<Vec<PathBuf>>),
+}
+
+impl Default for Seat {
+    fn default() -> Self {
+        Seat {
+            keyboard: None,
+            pointer: None,
+            serial: 0,
+            copied: None,
+            held: None,
+            files: channel(),
+        }
+    }
+}
+
+/// The kinds of data an offer has.
+type Kinds = Mutex<Vec<String>>;
+
+fn has_files(offer: &WlDataOffer) -> bool {
+    offer.data::<Kinds>().is_some_and(|k| {
+        k.lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .iter()
+            .any(|k| k == URIS)
+    })
+}
+
+/// "file:///a%20b.jpg", one on a line; what isn't on this computer isn't taken.
+fn files_in(list: &str) -> Vec<PathBuf> {
+    list.lines()
+        .map(str::trim)
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| url::Url::parse(l).ok())
+        .filter(|u| u.scheme() == "file")
+        .filter_map(|u| u.to_file_path().ok())
+        .collect()
+}
+
+/// Has the files of an offer read, without waiting for them here. `dropped`: it's done with after.
+fn fetch(offer: WlDataOffer, dropped: bool, to: Sender<Vec<PathBuf>>, connection: &Connection) {
+    let Ok((from, end)) = std::io::pipe() else {
+        return;
+    };
+    offer.receive(URIS.into(), end.as_fd());
+    let _ = connection.flush();
+    drop(end);
+    let connection = connection.clone();
+    std::thread::spawn(move || {
+        let mut list = Vec::new();
+        let _ = from.take(16 << 20).read_to_end(&mut list);
+        if dropped {
+            if offer.version() >= 3 {
+                offer.finish();
+            }
+            offer.destroy();
+            let _ = connection.flush();
+        }
+        let _ = to.send(files_in(&String::from_utf8_lossy(&list)));
+    });
 }
 
 pub enum Clipboard {
@@ -129,6 +194,29 @@ impl Clipboard {
     pub fn tend(&mut self) {
         if let Self::Wayland(w) = self {
             w.tend();
+        }
+    }
+
+    /// Files are held over the window.
+    pub fn over(&self) -> bool {
+        matches!(self, Self::Wayland(w) if w.seat.held.is_some())
+    }
+
+    /// Files that were dropped, or that `paste` asked for.
+    pub fn came(&mut self) -> Option<Vec<PathBuf>> {
+        match self {
+            Self::Wayland(w) => w.seat.files.1.try_recv().ok(),
+            Self::X11(_) => None,
+        }
+    }
+
+    /// Asks for the files that were copied, if it's files.
+    pub fn paste(&mut self) {
+        if let Self::Wayland(w) = self {
+            w.tend();
+            if let Some(o) = &w.seat.copied {
+                fetch(o.clone(), false, w.seat.files.0.clone(), &w.connection);
+            }
         }
     }
 
@@ -283,21 +371,57 @@ impl Dispatch<WlPointer, ()> for Seat {
 
 impl Dispatch<WlDataDevice, ()> for Seat {
     fn event(
-        _: &mut Self,
+        s: &mut Self,
         _: &WlDataDevice,
         event: wl_data_device::Event,
         _: &(),
-        _: &Connection,
+        connection: &Connection,
         _: &QueueHandle<Self>,
     ) {
-        // (what others copied is offered to every window: not wanted, and never read)
-        if let wl_data_device::Event::Selection { id: Some(offer) } = event {
-            offer.destroy();
+        // (what others copied is offered to every window: what isn't files isn't wanted)
+        let files = |o: Option<WlDataOffer>| {
+            let o = o?;
+            if has_files(&o) {
+                return Some(o);
+            }
+            o.destroy();
+            None
+        };
+        match event {
+            wl_data_device::Event::Selection { id } => {
+                if let Some(o) = std::mem::replace(&mut s.copied, files(id)) {
+                    o.destroy();
+                }
+            }
+            wl_data_device::Event::Enter { serial, id, .. } => {
+                if let Some(o) = s.held.take() {
+                    o.destroy();
+                }
+                s.held = files(id);
+                if let Some(o) = &s.held {
+                    o.accept(serial, Some(URIS.into()));
+                    if o.version() >= 3 {
+                        // (copied, never moved: nothing is taken away from where it was)
+                        o.set_actions(DndAction::Copy, DndAction::Copy);
+                    }
+                }
+            }
+            wl_data_device::Event::Leave => {
+                if let Some(o) = s.held.take() {
+                    o.destroy();
+                }
+            }
+            wl_data_device::Event::Drop => {
+                if let Some(o) = s.held.take() {
+                    fetch(o, true, s.files.0.clone(), connection);
+                }
+            }
+            _ => {}
         }
     }
 
     event_created_child!(Seat, WlDataDevice, [
-        wl_data_device::EVT_DATA_OFFER_OPCODE => (WlDataOffer, ()),
+        wl_data_device::EVT_DATA_OFFER_OPCODE => (WlDataOffer, Kinds::default()),
     ]);
 }
 
@@ -313,7 +437,23 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for Seat {
     }
 }
 
-delegate_noop!(Seat: ignore WlDataOffer);
+impl Dispatch<WlDataOffer, Kinds> for Seat {
+    fn event(
+        _: &mut Self,
+        _: &WlDataOffer,
+        event: wl_data_offer::Event,
+        kinds: &Kinds,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        if let wl_data_offer::Event::Offer { mime_type } = event {
+            kinds
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .push(mime_type);
+        }
+    }
+}
 delegate_noop!(Seat: ignore WlDataDeviceManager);
 
 #[cfg(test)]
@@ -333,6 +473,14 @@ mod tests {
             "copy\nfile:///a/Zo%C3%AB%201.jpg\nfile:///b.jpg"
         );
         assert!(text(PNG).is_none());
+    }
+
+    #[test]
+    fn files_are_read_the_way_file_managers_give_them() {
+        let list =
+            "# made by\r\nfile:///a/Zo%C3%AB%201.jpg\r\nhttps://x.org/b.jpg\r\nfile:///c\r\n";
+        assert_eq!(files_in(list), ["/a/Zoë 1.jpg", "/c"].map(PathBuf::from));
+        assert!(files_in("").is_empty());
     }
 
     #[test]

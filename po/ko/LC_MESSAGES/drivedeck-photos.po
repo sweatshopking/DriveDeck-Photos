@@ -11,6 +11,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "Drop photos, videos or folders to add them"
+msgstr "사진, 동영상 또는 폴더를 놓으면 추가됩니다"
+
+msgid "Stopping…"
+msgstr "중지하는 중…"
+
+msgid "Stop"
+msgstr "중지"
+
 msgid "Select"
 msgstr "선택"
 
@@ -179,6 +188,12 @@ msgstr "창"
 
 msgid "Full"
 msgstr "전체"
+
+msgid "Add photos and videos"
+msgstr "사진과 동영상 추가"
+
+msgid "Add"
+msgstr "추가"
 
 msgid "Background: {}"
 msgstr "배경: {}"
@@ -783,6 +798,15 @@ msgstr "뒤로 이동"
 msgid "Delete the album"
 msgstr "앨범 삭제"
 
+msgid "Photos and videos…"
+msgstr "사진과 동영상…"
+
+msgid "A whole folder…"
+msgstr "폴더 전체…"
+
+msgid "Add photos here…"
+msgstr "여기에 사진 추가…"
+
 msgid "Leave out of Photos"
 msgstr "사진에서 제외"
 
@@ -1008,6 +1032,9 @@ msgstr "계속 편집"
 msgid "Throw away"
 msgstr "버리기"
 
+msgid "Pick the folder they go in, or type a new one."
+msgstr "넣을 폴더를 고르거나 새 폴더를 입력하세요."
+
 msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
 msgstr "이 컴퓨터에 보관할 OneDrive 폴더를 고르거나 새 이름을 입력하세요."
 
@@ -1174,9 +1201,6 @@ msgstr "꺼짐: 사본에 위치가 들어가지 않음. 동영상에는 그대�
 msgid "Saving copies"
 msgstr "사본을 저장하는 중"
 
-msgid "Stop"
-msgstr "중지"
-
 msgid "The one before"
 msgstr "이전"
 
@@ -1192,6 +1216,81 @@ msgstr "{}초"
 msgid "End the slideshow"
 msgstr "슬라이드쇼 끝내기"
 
+msgid "Add a folder of photos"
+msgstr "사진 폴더 추가"
+
+msgid "Photos and videos"
+msgstr "사진과 동영상"
+
+msgid "All files"
+msgstr "모든 파일"
+
+msgid "The folder picker couldn't be opened."
+msgstr "폴더 선택 창을 열지 못했습니다."
+
+msgid "Those are in OneDrive already"
+msgstr "이미 OneDrive에 있습니다"
+
+msgid "There are no photos or videos in that"
+msgstr "그 안에 사진이나 동영상이 없습니다"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "지금 사진을 추가하고 있습니다. 끝난 뒤에 더 추가하세요"
+
+msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
+msgstr "먼저 DriveDeck에서 OneDrive를 설정하거나 옵션에서 폴더를 추가하세요"
+
+msgid "That didn't work: {}"
+msgstr "잘되지 않았습니다: {}"
+
+msgid "Add {} ({})"
+msgstr "{} 추가({})"
+
+msgid "The drive with that folder isn't connected."
+msgstr "그 폴더가 있는 드라이브가 연결되어 있지 않습니다."
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "이 컴퓨터의 그 폴더로 복사되고, OneDrive가 거기서 업로드합니다."
+
+msgid "They're copied into that folder."
+msgstr "그 폴더로 복사됩니다."
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "“오프라인 유지”이(가) 켜져 있습니다. 옵션에서 끄거나 이 컴퓨터에 있는 폴더를 고르세요."
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "OneDrive에 바로 업로드됩니다. 그 폴더는 이 컴퓨터에 보관되지 않으므로 여기서 공간을 차지하지 않습니다."
+
+msgid "The files you're adding stay where they are, too."
+msgstr "추가하는 파일은 원래 자리에도 그대로 남습니다."
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "사진이나 동영상이 아니어서 제외됨: {}."
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "이미 OneDrive에 있어서 제외됨: {}."
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "그 폴더는 사진에서 제외되어 있어 여기에 표시되지 않습니다."
+
+msgid "Adding {}"
+msgstr "{} 추가 중"
+
+msgid "Adding {} · {} of {}"
+msgstr "{} 추가 중 · {} / {}"
+
+msgid "Added: {}"
+msgstr "추가됨: {}"
+
+msgid "Already there: {}"
+msgstr "이미 있음: {}"
+
+msgid "Stopped before the rest"
+msgstr "나머지 전에 중지됨"
+
+msgid "Not all of them: {}"
+msgstr "일부는 안 됨: {}"
+
 msgid "Put “{}” in another album"
 msgstr "“{}”을(를) 다른 앨범에 넣기"
 
@@ -1200,9 +1299,6 @@ msgstr "이 앨범의 사진은 그대로입니다. 다른 앨범에도 함께 �
 
 msgid "“{}” holds what's found here now"
 msgstr "“{}”에는 지금 여기서 찾은 것이 들어갑니다"
-
-msgid "That didn't work: {}"
-msgstr "잘되지 않았습니다: {}"
 
 msgid "Keep this as an album"
 msgstr "앨범으로 보관"
@@ -1665,9 +1761,6 @@ msgstr "{} 삭제됨"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "“{}”은(는) 사진 앱이 표시하는 폴더에 없습니다. 옵션에서 폴더를 추가하세요"
 
-msgid "The folder picker couldn't be opened."
-msgstr "폴더 선택 창을 열지 못했습니다."
-
 msgid "no photos yet"
 msgstr "아직 사진 없음"
 
@@ -1918,6 +2011,9 @@ msgstr "{} 옮김"
 msgid ". Not all of them: {}"
 msgstr ". 전부는 아닙니다: {}"
 
+msgid "Taken out again: {}"
+msgstr "다시 뺐습니다: {}"
+
 msgid "{} are back where they were"
 msgstr "원래 자리로 돌아옴: {}"
 
@@ -1964,9 +2060,6 @@ msgstr "이날의 추억"
 
 msgid "Photos"
 msgstr "사진"
-
-msgid "Photos and videos"
-msgstr "사진과 동영상"
 
 msgid "Photos only"
 msgstr "사진만"

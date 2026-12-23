@@ -26,6 +26,13 @@ if [ -n "${DDP_X11:-}" ]; then
   X="--xwayland" APP="/usr/bin/env -u WAYLAND_DISPLAY /app/drivedeck-photos"
   GPU="$GPU --tmpfs /tmp --perms 1777 --dir /tmp/.X11-unix --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json"
 fi
+# DDP_DRAG=drag|over|paste: files come from another window, by mouse or with Ctrl+V (tools/drag-test.py)
+if [ -n "${DDP_DRAG:-}" ]; then
+  case $DDP_DRAG in drag|over|paste) ;; *) echo "Not allowed: $DDP_DRAG" >&2; exit 2;; esac
+  printf '#!/bin/sh\npython3 /app/drag-test.py %s /ddp-test/camera/DCIM &\nexec %s\n' "$DDP_DRAG" "$APP" > $L/drag.sh
+  chmod +x $L/drag.sh; APP=$T/drag.sh
+  GPU="$GPU --ro-bind tools/drag-test.py /app/drag-test.py --setenv KWIN_WAYLAND_NO_PERMISSION_CHECKS 1"
+fi
 # DDP_PC=2: as another computer: its own settings and library, with the same OneDrive folder
 H=$T/home; C=$H/.config D=$H/.local/share K=$H/.cache
 if [ "${DDP_PC:-1}" = 2 ]; then C=$H/.pc2/config D=$H/.pc2/data K=$H/.pc2/cache; fi

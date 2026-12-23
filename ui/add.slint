@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Adding photos: what's being dropped, and how far it is.
+
+import { T, Icon } from "parts.slint";
+
+export global N {
+    in property <bool> over;          // files are held over the window
+    in property <bool> on; in property <string> words; in property <float> part; in property <bool> stopping;
+    callback choose(bool, int);       // a whole folder; into this one of the Folders page (-1: ask)
+    callback paste(); callback stop();
+}
+
+export component DropHere inherits Rectangle {
+    background: #0b0c0ecc;
+    Rectangle { x: 24px; y: 24px; width: parent.width - 48px; height: parent.height - 48px; border-radius: 24px; border-width: 2px; border-color: T.accent; background: #7ee0c314;
+        VerticalLayout { alignment: center; spacing: 14px;
+            HorizontalLayout { alignment: center; Icon { source: @image-url("icons/add.svg"); width: 46px; height: 46px; tone: T.accent; } }
+            Text { text: @tr("Drop photos, videos or folders to add them"); font-size: 22px; font-weight: 600; color: T.ink; horizontal-alignment: center; wrap: word-wrap; } } }
+}
+
+export component Adding inherits Rectangle {
+    height: 58px; border-radius: 14px; background: #1b1e23f5; border-width: 1px; border-color: #ffffff29;
+    drop-shadow-blur: 24px; drop-shadow-color: #00000099; drop-shadow-offset-y: 6px;
+    accessible-role: progress-indicator; accessible-label: N.words; accessible-value: round(N.part * 100) + "%";
+    TouchArea { }
+    Text { x: 18px; y: 11px; width: parent.width - 54px - stop-t.width; text: N.words; font-size: 14px; color: T.ink; overflow: elide; }
+    stop-t := Text { x: parent.width - self.width - 18px; y: 11px; text: N.stopping ? @tr("Stopping…") : @tr("Stop"); font-size: 14px; font-weight: 600; color: N.stopping ? T.dim : stop-ta.has-hover ? T.ink : T.accent;
+        accessible-role: button; accessible-label: self.text; accessible-action-default => { N.stop(); }
+        stop-ta := TouchArea { x: -14px; y: -11px; width: parent.width + 28px; height: 40px; mouse-cursor: pointer; clicked => { N.stop(); } } }
+    Rectangle { x: 18px; y: 40px; width: parent.width - 36px; height: 4px; border-radius: 2px; background: #ffffff1f;
+        Rectangle { x: 0px; width: parent.width * clamp(N.part, 0, 1); height: 100%; border-radius: 2px; background: T.accent; animate width { duration: T.calm ? 0ms : 250ms; } } }
+}

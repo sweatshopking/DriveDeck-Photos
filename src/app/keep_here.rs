@@ -14,15 +14,17 @@ use std::process::Command;
 
 /// What the question is about.
 pub(super) struct Plan {
-    account: String,
-    rules: Vec<String>,
-    folders: BTreeMap<String, Inside>,
+    pub account: String,
+    pub rules: Vec<String>,
+    pub folders: BTreeMap<String, Inside>,
     /// The folders the photos are in, and what they take.
-    from: Vec<String>,
-    bytes: u64,
-    what: String,
-    ids: Vec<i64>,
-    picked: Option<String>,
+    pub from: Vec<String>,
+    pub bytes: u64,
+    pub what: String,
+    pub ids: Vec<i64>,
+    pub picked: Option<String>,
+    /// Set: it's about adding these, not about keeping what's there.
+    pub add: Option<add_photos::Adding>,
 }
 
 pub(super) fn connect(ui: &PhotosWindow) {
@@ -101,6 +103,7 @@ fn ask_folder(s: &mut State, ui: &PhotosWindow, id: i64) {
                 what,
                 ids,
                 picked,
+                add: None,
             })
         };
         let plan = read();
@@ -113,6 +116,7 @@ fn ask_folder(s: &mut State, ui: &PhotosWindow, id: i64) {
                 s.keep = Some(plan);
                 let j = ui.global::<J>();
                 j.set_title(title.into());
+                j.set_adding(false);
                 j.set_busy(false);
                 offer(s, ui, "");
                 j.set_open(true);
@@ -122,12 +126,15 @@ fn ask_folder(s: &mut State, ui: &PhotosWindow, id: i64) {
 }
 
 /// Whether a folder is on this computer. None: rules of its own decide.
-fn here(plan: &Plan, folder: &str) -> Option<bool> {
+pub(super) fn here(plan: &Plan, folder: &str) -> Option<bool> {
+    if plan.add.as_ref().is_some_and(|a| a.local) {
+        return Some(true);
+    }
     folder_syncs(&plan.rules, &format!("/{folder}"))
 }
 
 /// The folders that fit what's typed: the photos' own first, then those that are here.
-fn offer(s: &mut State, ui: &PhotosWindow, typed: &str) {
+pub(super) fn offer(s: &mut State, ui: &PhotosWindow, typed: &str) {
     let Some(plan) = &mut s.keep else { return };
     let j = ui.global::<J>();
     let typed = typed.trim().trim_matches('/');
@@ -149,11 +156,32 @@ fn offer(s: &mut State, ui: &PhotosWindow, typed: &str) {
         .filter(|f| f.to_lowercase().contains(&low))
         .map(|f| KeepRow {
             path: f.into(),
+            name: f.into(),
             here: here(plan, f) == Some(true),
             from: plan.from.contains(f),
         })
         .collect();
-    rows.sort_by_key(|r| (!r.from, !r.here));
+    if let Some(a) = &plan.add {
+        // (what's picked already is where it can be seen; and an added folder itself is one, too)
+        let at = plan.picked.clone().unwrap_or_default();
+        rows.sort_by_key(|r| (r.path != at.as_str(), !r.here));
+        if a.local {
+            rows.iter_mut().for_each(|r| r.here = false);
+            let name = a.places.iter().find(|p| p.0 == plan.account);
+            let name = name.map(|p| p.1.as_str()).unwrap_or_default();
+            if name.to_lowercase().contains(&low) {
+                let top = KeepRow {
+                    path: "".into(),
+                    name: name.into(),
+                    here: false,
+                    from: false,
+                };
+                rows.insert(0, top);
+            }
+        }
+    } else {
+        rows.sort_by_key(|r| (!r.from, !r.here));
+    }
     rows.truncate(200);
     if !typed.is_empty() {
         plan.picked = exact.or_else(|| (!new.is_empty()).then(|| new.to_string()));
@@ -177,6 +205,9 @@ fn tell(s: &State, ui: &PhotosWindow) {
     j.set_chosen(plan.picked.is_some());
     let Some(picked) = &plan.picked else { return };
     j.set_picked(picked.into());
+    if let Some(a) = &plan.add {
+        return add_photos::tell(plan, a, picked, ui);
+    }
     let stays = plan.from == [picked.clone()];
     let mut about = Vec::new();
     if !stays {
@@ -230,6 +261,12 @@ fn keep(s: &mut State, ui: &PhotosWindow) {
         return;
     };
     if j.get_busy() || ui.get_busy() {
+        return;
+    }
+    if plan.add.is_some() {
+        if j.get_ready() {
+            add_photos::start(s, ui);
+        }
         return;
     }
     if !crate::settings::online() {
@@ -385,7 +422,7 @@ fn drivedeck(account: &str, folder: &str, check: Option<u64>) -> Result<(), Stri
 }
 
 /// Asks for a sync now, so that what was moved comes soon. (If not: it comes a little later.)
-fn sync_now(account: &str) {
+pub(super) fn sync_now(account: &str) {
     if let Some(p) = program() {
         let _ = Command::new(p)
             .args(["--sync-now", "--account", account])

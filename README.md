@@ -36,6 +36,8 @@ These are mockups, drawn by the same toolkit (Slint) the app is built with, so t
 - **Editing** without losing the original: crop, rotate, straighten, light, colour and drawing.
 - **Save a copy** as JPEG or PNG, smaller if you like, and without the location if you like.
 - **Slideshow** (F5), and **duplicates** found and shown side by side. Nothing is deleted until you say so.
+- **Add photos and videos** with the button, by dropping them on the window or with Ctrl+V: into any OneDrive folder, also
+  one that isn't on your computer. Big videos go on where they were when the internet drops out.
 - **Delete, move, rename:** every change syncs back to the cloud. Deleted photos go to the cloud's recycle bin and
   to the local trash, with Undo.
 - **Eleven languages** besides English.

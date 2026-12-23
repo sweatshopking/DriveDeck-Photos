@@ -16,8 +16,9 @@ import { M, MapPage, Pinned } from "map.slint";
 import { A } from "albums.slint";
 import { W, SaveCopies, Saving } from "save.slint";
 import { J, KeepHere, KeepRow } from "keep.slint";
+import { N, DropHere, Adding } from "add.slint";
 import { K, Stars, Tags, TagRow } from "marks.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, KeepRow }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -305,7 +306,7 @@ export component PhotosWindow inherits Window {
     property <float> coming: root.turn == 2 ? 0 : 1; animate coming { duration: root.turn == 3 ? 290ms : 0ms; easing: ease-out; }
     property <length> page-x: root.turn-way * (root.turn == 1 ? root.going * -60px : (1 - root.coming) * 80px);
     property <float> page-shows: root.turn == 1 ? 1 - root.going : max(0, min(1, (root.coming - 0.35) / 0.35));
-    property <length> right-w: root.width < 1260px ? 184px : 252px;
+    property <length> right-w: root.width < 1260px ? 184px : root.width < 1340px ? 252px : 320px;
     property <bool> tight: root.width < 1490px; property <bool> tighter: root.width < 1190px; 
     // (or where this language's words need more room than there is)
     property <bool> tightest: root.width < 1150px || root.tabs-x + tabs.preferred-width + 30px + scale-bar.width + 16px + 130px + root.right-w > root.width;
@@ -612,7 +613,13 @@ export component PhotosWindow inherits Window {
         Icon { source: root.full ? @image-url("icons/unfull.svg") : @image-url("icons/full.svg"); width: 19px; height: 19px; tone: root.full ? T.accent : T.dim; x: (parent.width - self.width) / 2; y: 6px; }
         Text { y: 28px; width: parent.width; horizontal-alignment: center; text: root.full ? @tr("Window") : @tr("Full"); font-size: 10px; color: T.dim; }
         fs-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-full(); } } }
-    glass-btn := Rectangle { x: root.width - 168px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
+    add-btn := Rectangle { x: root.width - 168px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
+        background: add-ta.has-hover || root.menu == 7 ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: #ffffff1a;
+        accessible-role: button; accessible-label: @tr("Add photos and videos"); accessible-action-default => { root.show-menu(7, self.x, self.y + 52px); }
+        Icon { source: @image-url("icons/add.svg"); width: 20px; height: 20px; tone: T.dim; x: (parent.width - self.width) / 2; y: 6px; }
+        Text { y: 28px; width: parent.width; horizontal-alignment: center; text: @tr("Add"); font-size: 10px; color: T.dim; }
+        add-ta := TouchArea { mouse-cursor: pointer; clicked => { root.show-menu(7, add-btn.x, add-btn.y + 52px); } } }
+    if root.right-w > 300px: glass-btn := Rectangle { x: root.width - 304px; y: 30px; width: 60px; height: 46px; border-radius: 12px;
         background: gb-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: root.ground != 2 ? #7ee0c380 : #ffffff1a;
         accessible-role: button; accessible-label: @tr("Background: {}", root.ground == 0 ? @tr("Glass") : root.ground == 1 ? @tr("Glow") : @tr("Dark")); accessible-action-default => { root.toggle-glass(); }
         Icon { source: @image-url("icons/backdrop.svg"); width: 19px; height: 19px; tone: root.ground != 2 ? T.accent : T.dim; x: (parent.width - self.width) / 2; y: 6px; }
@@ -944,6 +951,9 @@ export component PhotosWindow inherits Window {
                 close-ta := TouchArea { mouse-cursor: pointer; clicked => { root.close-note(); } } } }
     }
 
+    // photos being added, whatever else goes on
+    if N.on && !S.on: Adding { x: 28px; y: root.height - 86px; width: min(420px, root.width - 56px); }
+
     // ---------------- options ----------------
     if root.options: Arrive { from-y: 0px; time: 130ms; width: root.width; height: root.height; background: #000000a6;
         TouchArea { clicked => { root.end-options(); } scroll-event(e) => { return accept; } }
@@ -1064,6 +1074,7 @@ export component PhotosWindow inherits Window {
     public function copies-done() { W.open = false; keys.focus(); }
     if W.done >= 0: Saving { x: root.width - self.width - 40px; y: root.height - self.height - 84px; }
     public function keep-done() { J.open = false; keys.focus(); }
+    if N.over: DropHere { width: root.width; height: root.height; }
     if J.open: KeepHere { width: root.width; height: root.height; closed => { root.keep-done(); } }
     if W.open: SaveCopies { width: root.width; height: root.height; closed => { root.copies-done(); } }
     if H.asks != 0: PrivateAsk { width: root.width; height: root.height; closed => { root.private-done(); } }
@@ -1220,6 +1231,12 @@ export component PhotosWindow inherits Window {
             else if i == 4 { A.change(root.menu-folder); } else if i == 5 { A.ask-inside(root.menu-folder); }
             else { A.shift(root.menu-folder, i == 6 ? 0 : i == 7 ? -1 : 1); } }
     }
+    if root.menu == 7: GlassMenu {
+        at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
+        rows: [ { id: 1, icon: @image-url("icons/photo.svg"), text: @tr("Photos and videos…"), keys: "Ctrl I" }, { id: 2, icon: @image-url("icons/folder.svg"), text: @tr("A whole folder…") } ];
+        closed => { root.end-menu(); }
+        picked(i) => { root.end-menu(); N.choose(i == 2, -1); }
+    }
     if root.menu == 6: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
         rows: [ { id: 1, text: @tr("By name"), ticked: A.order == 0 }, { id: 2, text: @tr("Newest first"), ticked: A.order == 1 }, { id: 3, text: @tr("Your order"), ticked: A.order == 2 } ];
@@ -1232,6 +1249,7 @@ export component PhotosWindow inherits Window {
             { id: 1, icon: @image-url("icons/folder.svg"), text: @tr("Open"), away: root.menu-folders },
             { id: 2, icon: @image-url("icons/timeline.svg"), text: @tr("View as a timeline"), away: root.menu-folder-here || root.menu-folders },
             { id: 3, icon: @image-url("icons/external.svg"), text: @tr("Open in the file manager"), away: root.menu-folders },
+            { id: 6, icon: @image-url("icons/add.svg"), text: @tr("Add photos here…"), away: root.menu-folders },
             { id: 5, icon: @image-url("icons/link.svg"), text: @tr("Share a link…"), away: root.menu-folder-here || root.menu-folders },
             { line: true, away: root.menu-folders },
             { id: 4, icon: @image-url("icons/hide.svg"), text: @tr("Leave out of Photos") },
@@ -1239,7 +1257,7 @@ export component PhotosWindow inherits Window {
         closed => { root.end-menu(); }
         picked(i) => { root.end-menu();
             if i == 1 { root.folder-clicked(root.menu-folder); } else if i == 2 { root.folder-as-timeline(root.menu-folder); }
-            else if i == 3 { root.folder-in-files(root.menu-folder); } else if i == 5 { root.ask-share-folder(root.menu-folder); } else { root.folder-leave-out(root.menu-folders ? -1 : root.menu-folder); } }
+            else if i == 3 { root.folder-in-files(root.menu-folder); } else if i == 5 { root.ask-share-folder(root.menu-folder); } else if i == 6 { N.choose(false, root.menu-folder); } else { root.folder-leave-out(root.menu-folders ? -1 : root.menu-folder); } }
     }
     in property <[MenuRow]> filter-rows;
     if root.menu == 2: GlassMenu {
@@ -1263,6 +1281,8 @@ export component PhotosWindow inherits Window {
             }
             if e.text == Key.F5 && !C.on { if !e.repeat { S.start(root.viewing ? root.viewed-id : 0); } return accept; }
             if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
+            if e.modifiers.control && !e.modifiers.shift && (e.text == "i" || e.text == "I") { if !e.repeat { N.choose(false, -1); } return accept; }
+            if e.modifiers.control && !e.modifiers.shift && (e.text == "v" || e.text == "V") { if !e.repeat { N.paste(); } return accept; }
             if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || (root.selected > 0 && !C.on)) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "s" || e.text == "S") && (root.viewing || (root.selected > 0 && !C.on)) { if !e.repeat { W.ask(root.viewing ? root.viewed-id : -1); } return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }

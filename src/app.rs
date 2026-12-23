@@ -68,6 +68,27 @@ impl Drop for Working {
     }
 }
 
+/// Files over the window, one event for each: they're taken together once no more come.
+fn dropping(file: Option<PathBuf>, over: bool) {
+    thread_local! {
+        static GOT: RefCell<Vec<PathBuf>> = const { RefCell::new(Vec::new()) };
+    }
+    if let Some(f) = file {
+        let first = GOT.with_borrow_mut(|g| {
+            g.push(f);
+            g.len() == 1
+        });
+        if first {
+            slint::Timer::single_shot(std::time::Duration::from_millis(150), || {
+                add_photos::begin(GOT.take(), None);
+            });
+        }
+    }
+    let _ = slint::invoke_from_event_loop(move || {
+        with(|_, ui| ui.global::<N>().set_over(over));
+    });
+}
+
 /// Does something that may trip over a damaged file, and says so instead of never coming back.
 fn carefully<T>(f: impl FnOnce() -> T) -> Result<T, String> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(f))
@@ -123,6 +144,7 @@ enum Lies {
     Online(Far, Option<cloud::Inside>, Option<PathBuf>),
 }
 
+mod add_photos;
 mod albums;
 mod content_page;
 mod copies_page;
@@ -137,6 +159,8 @@ mod updates;
 
 struct State {
     keep: Option<keep_here::Plan>,
+    /// Where photos were added the last time.
+    added_to: Option<(String, String)>,
     /// What a question on screen is about, and the changes that can be taken back, latest last.
     asked_for: Vec<i64>,
     /// What a link is being made for, and the links once they're there.
@@ -534,6 +558,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             done: Vec::new(),
             copies: copies_page::Page::default(),
             keep: None,
+            added_to: None,
             lot: None,
             live: HashMap::new(),
             show: slideshow::Show::default(),
@@ -736,6 +761,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     marks::connect(&ui);
     albums::connect(&ui);
     keep_here::connect(&ui);
+    add_photos::connect(&ui);
     save_copies::connect(&ui);
     updates::connect(&ui);
     ui.global::<F>().set_on(crate::settings::load().content);
@@ -1699,6 +1725,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         ui.window().on_winit_window_event(move |_, e| {
             let event::WindowEvent::MouseInput { state, button, .. } = e else {
+                // (X11 only: on Wayland the clipboard hears of what's dropped)
+                match e {
+                    event::WindowEvent::HoveredFile(_) => dropping(None, true),
+                    event::WindowEvent::HoveredFileCancelled => dropping(None, false),
+                    event::WindowEvent::DroppedFile(p) => dropping(Some(p.clone()), false),
+                    _ => {}
+                }
                 return EventResult::Propagate;
             };
             let back = match button {
@@ -1863,6 +1896,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 }
                 if let Some(c) = &mut s.clipboard {
                     c.tend();
+                    let n = ui.global::<N>();
+                    if n.get_over() != c.over() {
+                        n.set_over(c.over());
+                    }
+                    if let Some(files) = c.came() {
+                        add_photos::begin(files, None);
+                    }
                 }
                 // (the desktop's blur can be switched on or off while Photos is open)
                 let can = s.blur.as_mut().is_some_and(|b| b.works());
@@ -2265,6 +2305,14 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                 if let Some(ui) = w.upgrade() {
                     travel(&ui, back);
                 }
+            });
+            continue;
+        }
+        // ("drop /a/file.jpg|/a/folder": as if dropped on the window)
+        if let Some(files) = click.trim().strip_prefix("drop ") {
+            let files: Vec<PathBuf> = files.split('|').map(PathBuf::from).collect();
+            slint::Timer::single_shot(Duration::from_millis(5250 + 700 * n as u64), move || {
+                add_photos::begin(files, None);
             });
             continue;
         }
@@ -5648,6 +5696,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
     ui.set_busy(true);
     CHANGES.fetch_add(1, Ordering::AcqRel);
     let placed = matches!(last, Change::Places(..));
+    let added = matches!(last, Change::Added(..));
     let edited = match &last {
         Change::Edited(t, ..) | Change::EditedOnline(t, ..) => Some(t.clone()),
         _ => None,
@@ -5676,6 +5725,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 ui.set_busy(false);
                 let back = if left.is_none() { things } else { back };
                 let text = match (&left, back) {
+                    (None, n) if added => tr!("Taken out again: {}", words::grouped(n)),
                     (None, 1) => tr!("It's back as it was"),
                     (None, n) => tr!("{} are back where they were", n),
                     (Some((l, why)), _) => tr!("{} couldn't be put back: {}", l.len(), why),

@@ -6,7 +6,7 @@
 //! service's own bin), and nothing is ever written over or removed for good.
 
 use drivedeck_core::tr;
-use std::io::{Error, ErrorKind, Result, Write};
+use std::io::{Error, ErrorKind, Read, Result, Write};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Component, Path, PathBuf};
 
@@ -474,6 +474,128 @@ pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
     done
 }
 
+/// A name OneDrive takes, as like this one as can be.
+pub fn good_name(name: &str) -> String {
+    let mut n: String = name
+        .chars()
+        .map(|c| match c {
+            '"' | '*' | ':' | '<' | '>' | '?' | '/' | '\\' | '|' => '-',
+            c if c.is_control() => '-',
+            c => c,
+        })
+        .collect();
+    n = n.trim().trim_matches('.').trim().to_string();
+    if n.len() > 250 {
+        let (stem, ext) = n.rsplit_once('.').unwrap_or((&n, ""));
+        let mut end = 240 - ext.len().min(100);
+        while !stem.is_char_boundary(end) {
+            end -= 1;
+        }
+        n = format!("{}.{ext}", &stem[..end]);
+    }
+    if bad_name(&n).is_some() {
+        n = format!("_{n}");
+    }
+    n
+}
+
+fn same_content(a: &Path, b: &Path) -> Result<bool> {
+    use std::io::{BufRead, BufReader};
+    let (a, b) = (std::fs::File::open(a)?, std::fs::File::open(b)?);
+    if a.metadata()?.len() != b.metadata()?.len() {
+        return Ok(false);
+    }
+    let (mut a, mut b) = (
+        BufReader::with_capacity(1 << 16, a),
+        BufReader::with_capacity(1 << 16, b),
+    );
+    loop {
+        let n = {
+            let (x, y) = (a.fill_buf()?, b.fill_buf()?);
+            let n = x.len().min(y.len());
+            if n == 0 {
+                return Ok(x.is_empty() && y.is_empty());
+            }
+            if x[..n] != y[..n] {
+                return Ok(false);
+            }
+            n
+        };
+        a.consume(n);
+        b.consume(n);
+    }
+}
+
+/// Copies a file from elsewhere into a folder of `root` ("" is the top one), made if it isn't
+/// there, with the date it has. A name that's taken there gets a number. Says its new path; None:
+/// the very same file is there already, or `go_on` said to stop.
+pub fn add(
+    root: &Path,
+    dir: &str,
+    source: &Path,
+    go_on: &mut dyn FnMut(u64) -> bool,
+) -> Result<Option<String>> {
+    let dir = dir.trim_matches('/');
+    let to = if dir.is_empty() {
+        root.to_path_buf()
+    } else {
+        if let Some(why) = dir.split('/').find_map(bad_name) {
+            return Err(Error::new(ErrorKind::InvalidInput, why));
+        }
+        real_case(root, inside(root, dir)?)
+    };
+    // (its drive isn't connected: nothing is written where it would be)
+    if !root.is_dir() {
+        return Err(ErrorKind::NotFound.into());
+    }
+    let mut from = std::fs::File::open(source)?;
+    let was = from.metadata()?;
+    if !was.is_file() {
+        return Err(Error::new(ErrorKind::InvalidInput, tr!("It isn't a file.")));
+    }
+    let name = good_name(&source.file_name().unwrap_or_default().to_string_lossy());
+    std::fs::create_dir_all(&to)?;
+    // (also the one that got a number the last time)
+    let mut there = to.join(&name);
+    let mut n = 1;
+    while there.is_file() {
+        if same_content(source, &there)? {
+            return Ok(None);
+        }
+        n += 1;
+        there = to.join(numbered(&name, n));
+    }
+    let tmp = written(&to, &[])?;
+    let done = (|| {
+        let mut copy = std::fs::File::options().write(true).open(&tmp)?;
+        let mut piece = vec![0; 1 << 20];
+        let mut far = 0;
+        loop {
+            let n = from.read(&mut piece)?;
+            if n == 0 {
+                break;
+            }
+            copy.write_all(&piece[..n])?;
+            far += n as u64;
+            if !go_on(far) {
+                return Ok(None);
+            }
+        }
+        copy.set_modified(was.modified()?)?;
+        copy.sync_all()?;
+        if far != std::fs::metadata(source)?.len() {
+            return Err(Error::other(tr!("The file changed meanwhile. Try again.")));
+        }
+        place(&tmp, &to, &name).map(Some)
+    })();
+    if !matches!(done, Ok(Some(_))) {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    let Some(at) = done? else { return Ok(None) };
+    let dir = to.strip_prefix(root).unwrap_or(&to).to_string_lossy();
+    Ok(Some(join(&dir, name_of(&at)?)))
+}
+
 /// Moves a file to another folder ("" is the top one), made if it isn't there. A name that's
 /// taken there gets a number. Says its new path.
 pub fn move_to(root: &Path, rel: &str, dir: &str) -> Result<String> {
@@ -568,6 +690,55 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn files_from_elsewhere_are_copied_in() {
+        let d = Dir::new("add");
+        let from = d.0.join("camera");
+        fs::create_dir(&from).unwrap();
+        let file = from.join("a.jpg");
+        fs::write(&file, "one").unwrap();
+        let when = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_500_000_000);
+        let dated = |p: &Path| {
+            let f = fs::File::options().append(true).open(p).unwrap();
+            f.set_modified(when).unwrap();
+        };
+        dated(&file);
+        let add = |dir: &str| add(&d.root(), dir, &file, &mut |_| true).unwrap();
+        assert_eq!(add("trips/New").as_deref(), Some("Trips/New/a.jpg"));
+        assert_eq!(d.read("Trips/New/a.jpg"), "one");
+        let there = d.root().join("Trips/New/a.jpg");
+        assert_eq!(fs::metadata(&there).unwrap().modified().unwrap(), when);
+        // the same one again: not twice; another with its name: beside it
+        assert_eq!(add("Trips/New"), None);
+        fs::write(&file, "two").unwrap();
+        assert_eq!(add("Trips/New").as_deref(), Some("Trips/New/a (2).jpg"));
+        assert_eq!(d.read("Trips/New/a.jpg"), "one");
+        assert_eq!(add("Trips/New"), None);
+        // stopped: nothing is left of it
+        let r = super::add(&d.root(), "", &file, &mut |_| false).unwrap();
+        assert_eq!((r, d.read("a.jpg").as_str()), (None, "nothing"));
+        assert!(super::add(&d.root(), "../out", &file, &mut |_| true).is_err());
+        assert!(super::add(&d.0.join("away"), "", &file, &mut |_| true).is_err());
+        assert!(!d.0.join("away").exists());
+        assert_eq!(fs::read_to_string(&file).unwrap(), "two");
+        let left = |p: PathBuf| fs::read_dir(p).unwrap().count();
+        assert_eq!((left(d.root()), left(d.root().join("Trips/New"))), (1, 2));
+    }
+
+    #[test]
+    fn a_name_onedrive_takes() {
+        for (is, good) in [
+            ("a.jpg", "a.jpg"),
+            ("12:30 trip?.jpg", "12-30 trip-.jpg"),
+            (".hidden.jpg", "hidden.jpg"),
+            ("con.jpg", "_con.jpg"),
+        ] {
+            assert_eq!(good_name(is), good);
+        }
+        let long = good_name(&format!("{}.jpg", "é".repeat(126)));
+        assert!(bad_name(&long).is_none() && long.ends_with("é.jpg"));
     }
 
     #[test]

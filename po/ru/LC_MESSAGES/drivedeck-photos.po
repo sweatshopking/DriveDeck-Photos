@@ -11,6 +11,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+msgid "Drop photos, videos or folders to add them"
+msgstr "Перетащите сюда фото, видео или папки, чтобы добавить их"
+
+msgid "Stopping…"
+msgstr "Останавливается…"
+
+msgid "Stop"
+msgstr "Остановить"
+
 msgid "Select"
 msgstr "Выбрать"
 
@@ -181,6 +190,12 @@ msgstr "Окно"
 
 msgid "Full"
 msgstr "Экран"
+
+msgid "Add photos and videos"
+msgstr "Добавить фото и видео"
+
+msgid "Add"
+msgstr "Добавить"
 
 msgid "Background: {}"
 msgstr "Фон: {}"
@@ -785,6 +800,15 @@ msgstr "Ближе к концу"
 msgid "Delete the album"
 msgstr "Удалить альбом"
 
+msgid "Photos and videos…"
+msgstr "Фото и видео…"
+
+msgid "A whole folder…"
+msgstr "Целую папку…"
+
+msgid "Add photos here…"
+msgstr "Добавить фото сюда…"
+
 msgid "Leave out of Photos"
 msgstr "Исключить из «Фото»"
 
@@ -1010,6 +1034,9 @@ msgstr "Продолжить правку"
 msgid "Throw away"
 msgstr "Отбросить"
 
+msgid "Pick the folder they go in, or type a new one."
+msgstr "Выберите папку для них или введите новую."
+
 msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
 msgstr "Выберите папку OneDrive, которую нужно хранить на этом компьютере, или введите новую."
 
@@ -1178,9 +1205,6 @@ msgstr "Выключено: в копии нет места съёмки. В в�
 msgid "Saving copies"
 msgstr "Сохранение копий"
 
-msgid "Stop"
-msgstr "Остановить"
-
 msgid "The one before"
 msgstr "Предыдущее"
 
@@ -1196,6 +1220,81 @@ msgstr "{} с"
 msgid "End the slideshow"
 msgstr "Закончить слайд-шоу"
 
+msgid "Add a folder of photos"
+msgstr "Добавить папку с фото"
+
+msgid "Photos and videos"
+msgstr "Фото и видео"
+
+msgid "All files"
+msgstr "Все файлы"
+
+msgid "The folder picker couldn't be opened."
+msgstr "Не удалось открыть окно выбора папки."
+
+msgid "Those are in OneDrive already"
+msgstr "Они уже в OneDrive"
+
+msgid "There are no photos or videos in that"
+msgstr "Там нет ни фото, ни видео"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "Сейчас уже добавляются фото. Добавьте ещё, когда это закончится"
+
+msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
+msgstr "Сначала настройте OneDrive в DriveDeck или добавьте папку в разделе «Параметры»"
+
+msgid "That didn't work: {}"
+msgstr "Не получилось: {}"
+
+msgid "Add {} ({})"
+msgstr "Добавить: {} ({})"
+
+msgid "The drive with that folder isn't connected."
+msgstr "Диск с этой папкой не подключён."
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "Они копируются в эту папку на этом компьютере, а OneDrive отправляет их оттуда."
+
+msgid "They're copied into that folder."
+msgstr "Они копируются в эту папку."
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "Включено «Не выходить в сеть». Выключите это в разделе «Параметры» или выберите папку, которая есть на этом компьютере."
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "Они отправляются прямо в OneDrive. Этой папки нет на этом компьютере, поэтому места здесь они не занимают."
+
+msgid "The files you're adding stay where they are, too."
+msgstr "Добавляемые файлы остаются и там, где они лежат."
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "Пропущено, потому что это не фото и не видео: {}."
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "Пропущено, потому что уже в OneDrive: {}."
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "Эта папка исключена из Фото, поэтому здесь их не будет видно."
+
+msgid "Adding {}"
+msgstr "Добавляется: {}"
+
+msgid "Adding {} · {} of {}"
+msgstr "Добавляется: {} · {} из {}"
+
+msgid "Added: {}"
+msgstr "Добавлено: {}"
+
+msgid "Already there: {}"
+msgstr "Уже там: {}"
+
+msgid "Stopped before the rest"
+msgstr "Остановлено до остальных"
+
+msgid "Not all of them: {}"
+msgstr "Не все: {}"
+
 msgid "Put “{}” in another album"
 msgstr "Поместить «{}» в другой альбом"
 
@@ -1204,9 +1303,6 @@ msgstr "Свои фото он сохранит. Другой альбом то�
 
 msgid "“{}” holds what's found here now"
 msgstr "В «{}» то, что сейчас найдено здесь"
-
-msgid "That didn't work: {}"
-msgstr "Не получилось: {}"
 
 msgid "Keep this as an album"
 msgstr "Оставить это как альбом"
@@ -1685,9 +1781,6 @@ msgstr "УДАЛЕНО {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "«{}» нет в папках, которые показывает «Фото». Добавьте эту папку в параметрах"
 
-msgid "The folder picker couldn't be opened."
-msgstr "Не удалось открыть окно выбора папки."
-
 msgid "no photos yet"
 msgstr "пока нет фото"
 
@@ -1952,6 +2045,9 @@ msgstr "Перемещено: {}"
 msgid ". Not all of them: {}"
 msgstr ". Но не всё: {}"
 
+msgid "Taken out again: {}"
+msgstr "Снова убрано: {}"
+
 msgid "{} are back where they were"
 msgstr "Снова на своих местах: {}"
 
@@ -2002,9 +2098,6 @@ msgstr "В этот день"
 
 msgid "Photos"
 msgstr "Фото"
-
-msgid "Photos and videos"
-msgstr "Фото и видео"
 
 msgid "Photos only"
 msgstr "Только фото"

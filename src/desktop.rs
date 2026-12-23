@@ -118,6 +118,15 @@ pub fn blur_on() -> bool {
 /// Asks for a folder with the desktop's own picker. None: closed without picking one. It waits for
 /// the answer: never on the window's thread.
 pub fn pick_folder(title: &str) -> zbus::Result<Option<PathBuf>> {
+    Ok(pick(title, None)?.into_iter().next())
+}
+
+/// Asks for photos and videos, as many as wanted. `names`: what the two choices of files are called.
+pub fn pick_photos(title: &str, photos: &str, all: &str) -> zbus::Result<Vec<PathBuf>> {
+    pick(title, Some([photos, all]))
+}
+
+fn pick(title: &str, files: Option<[&str; 2]>) -> zbus::Result<Vec<PathBuf>> {
     use std::collections::HashMap;
     use zbus::zvariant::{OwnedValue, Value};
     static ASKED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -137,11 +146,20 @@ pub fn pick_folder(title: &str) -> zbus::Result<Option<PathBuf>> {
         "org.freedesktop.portal.Request",
     )?;
     let mut answers = request.receive_signal("Response")?;
-    let options: HashMap<&str, Value> = HashMap::from([
+    let mut options: HashMap<&str, Value> = HashMap::from([
         ("handle_token", Value::from(token.as_str())),
-        ("directory", Value::from(true)),
+        ("directory", Value::from(files.is_none())),
         ("modal", Value::from(true)),
     ]);
+    if let Some([photos, all]) = files {
+        options.insert("multiple", Value::from(true));
+        // (0: by name, 1: by kind)
+        let filters: Vec<(&str, Vec<(u32, &str)>)> = vec![
+            (photos, vec![(1, "image/*"), (1, "video/*")]),
+            (all, vec![(0, "*")]),
+        ];
+        options.insert("filters", Value::from(filters));
+    }
     c.call_method(
         Some(PORTAL),
         "/org/freedesktop/portal/desktop",
@@ -150,20 +168,20 @@ pub fn pick_folder(title: &str) -> zbus::Result<Option<PathBuf>> {
         &("", title, options),
     )?;
     let Some(answer) = answers.next() else {
-        return Ok(None);
+        return Ok(Vec::new());
     };
     let (code, mut results): (u32, HashMap<String, OwnedValue>) = answer.body().deserialize()?;
     if code != 0 {
-        return Ok(None);
+        return Ok(Vec::new());
     }
     let uris: Vec<String> = match results.remove("uris") {
         Some(v) => v.try_into()?,
         None => Vec::new(),
     };
     Ok(uris
-        .first()
-        .and_then(|u| url::Url::parse(u).ok())
-        .and_then(|u| u.to_file_path().ok()))
+        .iter()
+        .filter_map(|u| url::Url::parse(u).ok()?.to_file_path().ok())
+        .collect())
 }
 
 #[cfg(test)]

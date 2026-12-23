@@ -11,6 +11,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Drop photos, videos or folders to add them"
+msgstr "Zet foto's, video's of mappen hier neer om ze toe te voegen"
+
+msgid "Stopping…"
+msgstr "Stoppen…"
+
+msgid "Stop"
+msgstr "Stoppen"
+
 msgid "Select"
 msgstr "Selecteren"
 
@@ -180,6 +189,12 @@ msgstr "Venster"
 
 msgid "Full"
 msgstr "Volledig"
+
+msgid "Add photos and videos"
+msgstr "Foto's en video's toevoegen"
+
+msgid "Add"
+msgstr "Toevoegen"
 
 msgid "Background: {}"
 msgstr "Achtergrond: {}"
@@ -784,6 +799,15 @@ msgstr "Naar achteren"
 msgid "Delete the album"
 msgstr "Album verwijderen"
 
+msgid "Photos and videos…"
+msgstr "Foto's en video's…"
+
+msgid "A whole folder…"
+msgstr "Een hele map…"
+
+msgid "Add photos here…"
+msgstr "Hier foto's toevoegen…"
+
 msgid "Leave out of Photos"
 msgstr "Weglaten uit Foto's"
 
@@ -1009,6 +1033,9 @@ msgstr "Verder bewerken"
 msgid "Throw away"
 msgstr "Weggooien"
 
+msgid "Pick the folder they go in, or type a new one."
+msgstr "Kies de map waar ze in komen, of typ een nieuwe."
+
 msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
 msgstr "Kies de OneDrive-map die op deze computer blijft, of typ een nieuwe."
 
@@ -1176,9 +1203,6 @@ msgstr "Uit: in de kopie staat geen locatie. Video's houden die van hen"
 msgid "Saving copies"
 msgstr "Kopieën worden opgeslagen"
 
-msgid "Stop"
-msgstr "Stoppen"
-
 msgid "The one before"
 msgstr "De vorige"
 
@@ -1194,6 +1218,81 @@ msgstr "{} s"
 msgid "End the slideshow"
 msgstr "Diavoorstelling beëindigen"
 
+msgid "Add a folder of photos"
+msgstr "Een map met foto's toevoegen"
+
+msgid "Photos and videos"
+msgstr "Foto's en video's"
+
+msgid "All files"
+msgstr "Alle bestanden"
+
+msgid "The folder picker couldn't be opened."
+msgstr "De mapkiezer kon niet worden geopend."
+
+msgid "Those are in OneDrive already"
+msgstr "Die staan al in OneDrive"
+
+msgid "There are no photos or videos in that"
+msgstr "Daar zitten geen foto's of video's in"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "Er worden nu foto's toegevoegd. Voeg meer toe als dat klaar is"
+
+msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
+msgstr "Stel eerst OneDrive in DriveDeck in, of voeg een map toe bij Opties"
+
+msgid "That didn't work: {}"
+msgstr "Dat lukte niet: {}"
+
+msgid "Add {} ({})"
+msgstr "{} toevoegen ({})"
+
+msgid "The drive with that folder isn't connected."
+msgstr "De schijf met die map is niet aangesloten."
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "Ze worden naar die map op deze computer gekopieerd, en OneDrive uploadt ze van daaruit."
+
+msgid "They're copied into that folder."
+msgstr "Ze worden naar die map gekopieerd."
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "“Offline blijven” staat aan. Zet het uit bij Opties, of kies een map die op deze computer staat."
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "Ze worden rechtstreeks naar OneDrive geüpload. Die map staat niet op deze computer, dus hier nemen ze geen ruimte in."
+
+msgid "The files you're adding stay where they are, too."
+msgstr "De bestanden die je toevoegt blijven ook staan waar ze staan."
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "Weggelaten, omdat het geen foto's of video's zijn: {}."
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "Weggelaten, omdat ze al in OneDrive staan: {}."
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "Die map is weggelaten uit Foto's, dus ze zijn hier niet te zien."
+
+msgid "Adding {}"
+msgstr "{} toevoegen"
+
+msgid "Adding {} · {} of {}"
+msgstr "{} toevoegen · {} van {}"
+
+msgid "Added: {}"
+msgstr "Toegevoegd: {}"
+
+msgid "Already there: {}"
+msgstr "Stond er al: {}"
+
+msgid "Stopped before the rest"
+msgstr "Gestopt voor de rest"
+
+msgid "Not all of them: {}"
+msgstr "Niet allemaal: {}"
+
 msgid "Put “{}” in another album"
 msgstr "“{}” in een ander album zetten"
 
@@ -1202,9 +1301,6 @@ msgstr "Het houdt zijn eigen foto's. Het andere album toont ze ook."
 
 msgid "“{}” holds what's found here now"
 msgstr "“{}” bevat wat hier nu wordt gevonden"
-
-msgid "That didn't work: {}"
-msgstr "Dat lukte niet: {}"
 
 msgid "Keep this as an album"
 msgstr "Dit als album bewaren"
@@ -1675,9 +1771,6 @@ msgstr "VERWIJDERD {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "“{}” staat niet in de mappen die Foto's toont. Voeg de map toe bij Opties"
 
-msgid "The folder picker couldn't be opened."
-msgstr "De mapkiezer kon niet worden geopend."
-
 msgid "no photos yet"
 msgstr "nog geen foto's"
 
@@ -1935,6 +2028,9 @@ msgstr "{} verplaatst"
 msgid ". Not all of them: {}"
 msgstr ". Niet allemaal: {}"
 
+msgid "Taken out again: {}"
+msgstr "Er weer uitgehaald: {}"
+
 msgid "{} are back where they were"
 msgstr "Weer waar ze waren: {}"
 
@@ -1983,9 +2079,6 @@ msgstr "Op deze dag"
 
 msgid "Photos"
 msgstr "Foto's"
-
-msgid "Photos and videos"
-msgstr "Foto's en video's"
 
 msgid "Photos only"
 msgstr "Alleen foto's"

@@ -11,6 +11,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "Drop photos, videos or folders to add them"
+msgstr "写真、動画、フォルダーをドロップして追加"
+
+msgid "Stopping…"
+msgstr "停止しています…"
+
+msgid "Stop"
+msgstr "停止"
+
 msgid "Select"
 msgstr "選択"
 
@@ -179,6 +188,12 @@ msgstr "ウィンドウ"
 
 msgid "Full"
 msgstr "全画面"
+
+msgid "Add photos and videos"
+msgstr "写真と動画を追加"
+
+msgid "Add"
+msgstr "追加"
 
 msgid "Background: {}"
 msgstr "背景: {}"
@@ -783,6 +798,15 @@ msgstr "後ろに移動"
 msgid "Delete the album"
 msgstr "アルバムを削除"
 
+msgid "Photos and videos…"
+msgstr "写真と動画…"
+
+msgid "A whole folder…"
+msgstr "フォルダー全体…"
+
+msgid "Add photos here…"
+msgstr "ここに写真を追加…"
+
 msgid "Leave out of Photos"
 msgstr "写真から除外"
 
@@ -1008,6 +1032,9 @@ msgstr "編集を続ける"
 msgid "Throw away"
 msgstr "破棄"
 
+msgid "Pick the folder they go in, or type a new one."
+msgstr "入れるフォルダーを選ぶか、新しい名前を入力してください。"
+
 msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
 msgstr "このコンピューターに保存しておくOneDriveフォルダーを選ぶか、新しい名前を入力してください。"
 
@@ -1174,9 +1201,6 @@ msgstr "オフ: コピーに位置情報は入りません。動画には残り�
 msgid "Saving copies"
 msgstr "コピーを保存しています"
 
-msgid "Stop"
-msgstr "停止"
-
 msgid "The one before"
 msgstr "前へ"
 
@@ -1192,6 +1216,81 @@ msgstr "{}秒"
 msgid "End the slideshow"
 msgstr "スライドショーを終了"
 
+msgid "Add a folder of photos"
+msgstr "写真のフォルダーを追加"
+
+msgid "Photos and videos"
+msgstr "写真と動画"
+
+msgid "All files"
+msgstr "すべてのファイル"
+
+msgid "The folder picker couldn't be opened."
+msgstr "フォルダーの選択画面を開けませんでした。"
+
+msgid "Those are in OneDrive already"
+msgstr "それらはすでにOneDriveにあります"
+
+msgid "There are no photos or videos in that"
+msgstr "その中に写真や動画はありません"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "今、写真を追加しています。終わってからもう一度追加してください"
+
+msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
+msgstr "まずDriveDeckでOneDriveを設定するか、オプションでフォルダーを追加してください"
+
+msgid "That didn't work: {}"
+msgstr "うまくいきませんでした: {}"
+
+msgid "Add {} ({})"
+msgstr "{}を追加（{}）"
+
+msgid "The drive with that folder isn't connected."
+msgstr "そのフォルダーがあるドライブが接続されていません。"
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "このコンピューターのそのフォルダーにコピーされ、そこからOneDriveがアップロードします。"
+
+msgid "They're copied into that folder."
+msgstr "そのフォルダーにコピーされます。"
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "「オフラインのままにする」がオンです。オプションでオフにするか、このコンピューターにあるフォルダーを選んでください。"
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "OneDriveに直接アップロードされます。そのフォルダーはこのコンピューターに保存されていないので、ここの容量は使いません。"
+
+msgid "The files you're adding stay where they are, too."
+msgstr "追加するファイルは元の場所にも残ります。"
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "写真や動画ではないため除いたもの: {}。"
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "すでにOneDriveにあるため除いたもの: {}。"
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "そのフォルダーは写真の対象外なので、ここには表示されません。"
+
+msgid "Adding {}"
+msgstr "{}を追加中"
+
+msgid "Adding {} · {} of {}"
+msgstr "{}を追加中 · {} / {}"
+
+msgid "Added: {}"
+msgstr "追加しました: {}"
+
+msgid "Already there: {}"
+msgstr "すでにあるもの: {}"
+
+msgid "Stopped before the rest"
+msgstr "残りの前に停止しました"
+
+msgid "Not all of them: {}"
+msgstr "一部は追加できませんでした: {}"
+
 msgid "Put “{}” in another album"
 msgstr "「{}」を別のアルバムに入れる"
 
@@ -1200,9 +1299,6 @@ msgstr "このアルバムの写真はそのままです。入れた先のアル
 
 msgid "“{}” holds what's found here now"
 msgstr "「{}」には今ここで見つかるものが入ります"
-
-msgid "That didn't work: {}"
-msgstr "うまくいきませんでした: {}"
 
 msgid "Keep this as an album"
 msgstr "アルバムとして残す"
@@ -1665,9 +1761,6 @@ msgstr "{}に削除"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "「{}」は、表示中のフォルダーにありません。オプションでフォルダーを追加してください"
 
-msgid "The folder picker couldn't be opened."
-msgstr "フォルダーの選択画面を開けませんでした。"
-
 msgid "no photos yet"
 msgstr "まだ写真がありません"
 
@@ -1918,6 +2011,9 @@ msgstr "{}を移動しました"
 msgid ". Not all of them: {}"
 msgstr "。すべてではありません: {}"
 
+msgid "Taken out again: {}"
+msgstr "追加を取り消しました: {}"
+
 msgid "{} are back where they were"
 msgstr "{}を元の場所に戻しました"
 
@@ -1964,9 +2060,6 @@ msgstr "この日の思い出"
 
 msgid "Photos"
 msgstr "写真"
-
-msgid "Photos and videos"
-msgstr "写真と動画"
 
 msgid "Photos only"
 msgstr "写真だけ"
