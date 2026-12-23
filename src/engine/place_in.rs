@@ -454,9 +454,9 @@ mod tests {
         let side = [&b[..2], &[0xff, 0xe1], &long.to_be_bytes(), &notes, &b[2..]].concat();
         let lies = crate::engine::metadata::lies;
         assert_eq!(lies(&side), (Some(6), None));
-        let placed = with_place(&side, Some((-16.9, 145.8))).unwrap();
+        let placed = with_place(&side, Some((47.6, -122.4))).unwrap();
         let (turn, at) = lies(&placed);
-        assert!(turn == Some(6) && at.is_some_and(|a| (a.0 + 16.9).abs() < 1e-4));
+        assert!(turn == Some(6) && at.is_some_and(|a| (a.0 - 47.6).abs() < 1e-4));
         assert_eq!(lies(&with_place(&placed, None).unwrap()), (Some(6), None));
     }
     use crate::engine::metadata;
@@ -484,7 +484,7 @@ mod tests {
             let pixels = |b: &[u8]| image::load_from_memory(b).unwrap().into_rgb8();
             let mut now = plain.clone();
             for at in [
-                (-16.918551, 145.778055),
+                (47.618551, -122.378055),
                 (51.5, -0.1275),
                 (0.0, 0.0001),
                 (89.99999, 180.0),
@@ -542,12 +542,12 @@ mod tests {
         png.extend(&plain[33..]);
         let has = |b: &[u8], what: &str| b.windows(what.len()).any(|w| w == what.as_bytes());
         for (file, ext) in [(jpg, "jpg"), (png, "png")] {
-            let new = with_place(&file, Some((-16.9, 145.7))).unwrap();
+            let new = with_place(&file, Some((47.6, -122.3))).unwrap();
             for gone in ["48,51.5N", "2,21.1E", "350/1", "GPSLatitude"] {
                 assert!(has(&file, gone) && !has(&new, gone), "{ext} {gone}");
             }
             assert!(has(&new, "exif:GPSTimeStamp=\"2020\" tiff:Make=\"Cam\""));
-            assert!((read(&new, ext).latitude.unwrap() + 16.9).abs() < 1e-6);
+            assert!((read(&new, ext).latitude.unwrap() - 47.6).abs() < 1e-6);
             image::load_from_memory(&new).unwrap();
             // (said in a way that isn't known: then the file is left alone)
             let odd = String::from_utf8_lossy(xmp).replace("exif:GPSLat", "geo2:GPSLat");

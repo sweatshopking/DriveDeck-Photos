@@ -19,16 +19,16 @@ const MAGIC: &[u8] = b"DDPLACE1";
 /// A town further than this isn't where the photo was taken; its region and country still are.
 const TOWN_KM: f64 = 30.0;
 const REGION_KM: f64 = 150.0;
-/// The big town a suburb or village belongs to, for search ("Cairns" finds Trinity Beach).
+/// The big town a suburb or village belongs to, for search ("Seattle" finds Medina).
 const CITY_KM: f64 = 25.0;
 const CITY_THOUSANDS: u32 = 20;
 
 /// What a spot is called.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Place {
-    /// "Trinity Beach, Queensland, Australia".
+    /// "Medina, Washington, United States".
     pub town: String,
-    /// "Trinity Beach, Smithfield Conservation Park": what's close by, nearest first.
+    /// "Medina, Medina Park": what's close by, nearest first.
     pub near: String,
     /// Every name it can be found by.
     pub words: String,
@@ -349,7 +349,7 @@ impl Places {
 /// A town found by its name.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Town {
-    /// "Cairns, Queensland, Australia".
+    /// "Seattle, Washington, United States".
     pub name: String,
     pub lat: f64,
     pub lon: f64,
@@ -448,7 +448,7 @@ pub fn find(typed: &str, most: usize) -> Vec<Town> {
     out
 }
 
-/// Coordinates, as a map site gives them: "-16.92, 145.77", with N, S, E and W too.
+/// Coordinates, as a map site gives them: "47.62, -122.37", with N, S, E and W too.
 pub fn typed_point(typed: &str) -> Option<(f64, f64)> {
     let t = typed.trim().replace(['°', '(', ')'], " ").to_uppercase();
     let parts: Vec<&str> = match t.split_once([',', ';']) {
@@ -495,7 +495,7 @@ mod tests {
                 .map(|t| t.name)
                 .unwrap_or_default()
         };
-        assert_eq!(one("cairns"), "Cairns, Queensland, Australia");
+        assert_eq!(one("seattle"), "Seattle, Washington, United States");
         assert_eq!(one("Paris"), "Paris, Île-de-France, France");
         assert_eq!(one("paris, texas"), "Paris, Texas, United States");
         assert!(one("malaga").starts_with("Málaga"));
@@ -506,11 +506,11 @@ mod tests {
 
     #[test]
     fn coordinates_can_be_typed() {
-        assert_eq!(typed_point("-16.92, 145.77"), Some((-16.92, 145.77)));
-        assert!(typed_point("16.92° S 145.77° E").is_none());
-        assert_eq!(typed_point("16.92° S, 145.77° E"), Some((-16.92, 145.77)));
+        assert_eq!(typed_point("47.62, -122.37"), Some((47.62, -122.37)));
+        assert!(typed_point("47.62° N 122.37° W").is_none());
+        assert_eq!(typed_point("47.62° N, 122.37° W"), Some((47.62, -122.37)));
         assert_eq!(typed_point("-43.5 172.6"), Some((-43.5, 172.6)));
-        for bad in ["", "cairns", "95, 10", "1, 2, 3", "nan, 1", "1984"] {
+        for bad in ["", "seattle", "95, 10", "1, 2, 3", "nan, 1", "1984"] {
             assert_eq!(typed_point(bad), None, "{bad}");
         }
     }
@@ -518,9 +518,9 @@ mod tests {
     #[test]
     fn names_towns_suburbs_and_their_city() {
         let mut p = Places::towns().unwrap();
-        let t = p.name(-16.789, 145.697).unwrap();
-        assert_eq!(t.town, "Trinity Beach, Queensland, Australia");
-        assert!(t.words.contains("Cairns"), "the city it's part of: {t:?}");
+        let t = p.name(47.6209, -122.2321).unwrap();
+        assert_eq!(t.town, "Medina, Washington, United States");
+        assert!(t.words.contains("Seattle"), "the city it's part of: {t:?}");
         let t = p.name(48.8583, 2.2945).unwrap();
         assert!(
             t.town.ends_with("France") && t.words.contains("Paris"),
@@ -552,7 +552,7 @@ mod tests {
 
     #[test]
     fn spots_group_what_is_close() {
-        assert_eq!(spot(-16.92012, 145.77014), spot(-16.92043, 145.76981));
-        assert_ne!(spot(-16.920, 145.770), spot(-16.922, 145.770));
+        assert_eq!(spot(47.62012, -122.37014), spot(47.62043, -122.36981));
+        assert_ne!(spot(47.620, -122.370), spot(47.622, -122.370));
     }
 }

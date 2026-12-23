@@ -620,8 +620,8 @@ msgstr "Найти или создать альбом"
 msgid "Find or make a folder"
 msgstr "Найти или создать папку"
 
-msgid "A town, like Cairns"
-msgstr "Город, например Кэрнс"
+msgid "A town, like Seattle"
+msgstr "Город, например Сиэтл"
 
 msgid "What went wrong?"
 msgstr "Что пошло не так?"

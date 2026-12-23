@@ -1322,7 +1322,7 @@ mod tests {
         pc.lib.set_stars(&ids, 4).unwrap();
         pc.lib.set_tag(&ids[..1], "sea", true).unwrap();
         pc.lib
-            .tell_places(&[(ids[0], Some((-16.9, 145.7)))])
+            .tell_places(&[(ids[0], Some((47.6, -122.3)))])
             .unwrap();
         let big = pc.lib.new_album("Trips").unwrap();
         let small = pc.lib.new_album("North").unwrap();
@@ -1335,7 +1335,7 @@ mod tests {
         assert_eq!(other.lib.marks().unwrap().stars.len(), 2);
         assert_eq!(
             other.lib.told_place(other.id("1.jpg")).unwrap(),
-            Some((-16.9, 145.7))
+            Some((47.6, -122.3))
         );
         assert!(other.lib.no_copies().unwrap().contains(&[7; 32]));
         let albums = other.lib.albums().unwrap();

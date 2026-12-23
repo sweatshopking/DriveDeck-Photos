@@ -619,8 +619,8 @@ msgstr "Albüm bul ya da oluştur"
 msgid "Find or make a folder"
 msgstr "Klasör bul ya da oluştur"
 
-msgid "A town, like Cairns"
-msgstr "Bir şehir, örneğin Cairns"
+msgid "A town, like Seattle"
+msgstr "Bir şehir, örneğin Seattle"
 
 msgid "What went wrong?"
 msgstr "Ne ters gitti?"

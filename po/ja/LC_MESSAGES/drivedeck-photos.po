@@ -618,8 +618,8 @@ msgstr "アルバムを探す、または作る"
 msgid "Find or make a folder"
 msgstr "フォルダーを探す、または作る"
 
-msgid "A town, like Cairns"
-msgstr "町の名前（例: ケアンズ）"
+msgid "A town, like Seattle"
+msgstr "町の名前（例: シアトル）"
 
 msgid "What went wrong?"
 msgstr "どんな問題が起きましたか？"

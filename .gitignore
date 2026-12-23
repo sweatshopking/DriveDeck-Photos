@@ -3,3 +3,4 @@ target/
 dist/
 .testlib-huge/
 .testlib-online
+__pycache__/

@@ -825,7 +825,7 @@ mod tests {
         );
         // (a place put in the photo makes it longer: the layer is still found)
         let mut placed = whole.clone();
-        for at in [Some((-16.9, 145.8)), Some((1.5, 2.5)), None] {
+        for at in [Some((47.6, -122.4)), Some((1.5, 2.5)), None] {
             placed = crate::engine::place_in::with_place(&placed, at).unwrap();
             assert_eq!(gain_map(&placed), Some(&gain[..]));
         }

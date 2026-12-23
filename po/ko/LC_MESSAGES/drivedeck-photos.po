@@ -618,8 +618,8 @@ msgstr "앨범 찾기 또는 만들기"
 msgid "Find or make a folder"
 msgstr "폴더 찾기 또는 만들기"
 
-msgid "A town, like Cairns"
-msgstr "도시 이름(예: 케언스)"
+msgid "A town, like Seattle"
+msgstr "도시 이름(예: 시애틀)"
 
 msgid "What went wrong?"
 msgstr "어떤 문제가 생겼나요?"

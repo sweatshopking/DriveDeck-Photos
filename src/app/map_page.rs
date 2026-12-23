@@ -438,10 +438,10 @@ mod tests {
     #[test]
     fn close_photos_are_one_and_every_photo_is_somewhere() {
         let at = [
-            (1, -16.92, 145.77),
-            (2, -16.93, 145.78),
-            (3, -36.85, 174.76),
-            (4, -16.92, 145.77),
+            (1, 47.62, -122.37),
+            (2, 47.63, -122.38),
+            (3, 39.74, -104.99),
+            (4, 47.62, -122.37),
         ];
         let group = |at: &[(i64, f64, f64)], apart| {
             let up: Vec<f64> = at.iter().map(|a| mercator(a.1)).collect();

@@ -111,6 +111,10 @@ CREATE TABLE yours.facts (
 ALTER TABLE yours.albums ADD COLUMN uid TEXT;
 ALTER TABLE yours.people ADD COLUMN uid TEXT;
 ",
+    "
+-- photos deleted in Photos: they weren't moved, so what's yours isn't handed to one just like it
+CREATE TABLE yours.deleted (file INTEGER PRIMARY KEY) WITHOUT ROWID;
+",
 ];
 
 /// What the timeline can be narrowed to, and what an album can hold by itself.
@@ -760,6 +764,16 @@ impl Library {
         Ok(())
     }
 
+    /// Deleted in Photos (so not moved): out of the library, and what's yours waits for its return.
+    pub fn deleted(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "INSERT OR IGNORE INTO yours.deleted (file)
+             SELECT id FROM yours.files WHERE account = ?1 AND path = ?2",
+            [account, path],
+        )?;
+        self.forget(account, path)
+    }
+
     /// After a scan: photos that were moved or renamed outside Photos are found again, when just
     /// one other file has the same size and time. Says how many.
     pub fn follow(&self, account: &str) -> rusqlite::Result<usize> {
@@ -772,12 +786,19 @@ impl Library {
                      AND (i.size != yours.files.size OR i.modified != yours.files.modified))",
                 [account],
             )?;
+            // (those that are back can be moved again)
+            self.db.execute(
+                "DELETE FROM yours.deleted WHERE file IN (SELECT f.id FROM yours.files f
+                     JOIN main.items i ON i.account = f.account AND i.path = f.path
+                     WHERE f.account = ?1)",
+                [account],
+            )?;
             let lost: Vec<(String, String, u64)> = self
                 .db
                 .prepare(
                     "SELECT f.path, MIN(i.path), COUNT(*) FROM yours.files f
                      JOIN main.items i ON i.account = f.account AND i.size = f.size AND i.modified = f.modified
-                     WHERE f.account = ?1
+                     WHERE f.account = ?1 AND f.id NOT IN (SELECT file FROM yours.deleted)
                        AND NOT EXISTS (SELECT 1 FROM main.items x WHERE x.account = f.account AND x.path = f.path)
                        AND NOT EXISTS (SELECT 1 FROM yours.files y WHERE y.account = i.account AND y.path = i.path)
                      GROUP BY f.id",
@@ -835,6 +856,35 @@ mod tests {
     }
 
     #[test]
+    fn a_deleted_photo_hands_nothing_to_another_one() {
+        let lib = Library::in_memory().unwrap();
+        let (one, copy) = (put(&lib, "1.jpg", 1), put(&lib, "x/copy.jpg", 1));
+        lib.set_private(&[one], true).unwrap();
+        lib.deleted("a", "1.jpg").unwrap();
+        assert_eq!(lib.follow("a").unwrap(), 0);
+        assert!(!lib.private().unwrap().contains(&copy));
+        let back = put(&lib, "1.jpg", 1);
+        assert_eq!(lib.private().unwrap(), HashSet::from([back]));
+        // (back, and moved by another app this time)
+        lib.follow("a").unwrap();
+        lib.forget("a", "1.jpg").unwrap();
+        lib.forget("a", "x/copy.jpg").unwrap();
+        let moved = put(&lib, "y/1.jpg", 1);
+        assert_eq!(lib.follow("a").unwrap(), 1);
+        assert_eq!(lib.private().unwrap(), HashSet::from([moved]));
+        // (another one takes the place of one that's gone: it's just itself)
+        lib.deleted("a", "y/1.jpg").unwrap();
+        put(&lib, "2.jpg", 2);
+        lib.moved("a", "2.jpg", "y/1.jpg").unwrap();
+        assert!(lib.private().unwrap().is_empty());
+        lib.moved("a", "2.jpg", "y/1.jpg").unwrap();
+        let hearted = lib.id_of("a", "y/1.jpg").unwrap().unwrap();
+        lib.set_hearts(&[hearted], true).unwrap();
+        lib.moved("a", "2.jpg", "y/1.jpg").unwrap();
+        assert_eq!(lib.hearts().unwrap().len(), 1, "said twice: still its own");
+    }
+
+    #[test]
     fn looking_at_a_photo_writes_nothing() {
         let lib = Library::in_memory().unwrap();
         let m = crate::engine::metadata::Metadata::default();
@@ -859,10 +909,10 @@ mod tests {
         };
         lib.put("a", "own.jpg", false, 2, 7, None, &says, 1)
             .unwrap();
-        let (c, d) = (Some((-16.9, 145.8)), Some((51.5, -0.1)));
+        let (c, d) = (Some((47.6, -122.4)), Some((51.5, -0.1)));
         let done = lib.tell_places(&[(one, c), (own, c), (99, c)]).unwrap();
         assert_eq!(done, [(one, None), (own, None)]);
-        assert_eq!(lib.coordinates().unwrap()[&own], (-16.9, 145.8));
+        assert_eq!(lib.coordinates().unwrap()[&own], (47.6, -122.4));
         // (read again, and the file still says the wrong one: yours counts)
         lib.put("a", "own.jpg", false, 2, 7, None, &says, 1)
             .unwrap();
@@ -882,7 +932,7 @@ mod tests {
         let one = put(&lib, "x/1.jpg", 1);
         assert!(!lib.coordinates().unwrap().contains_key(&one));
         lib.follow("a").unwrap();
-        assert_eq!(lib.coordinates().unwrap()[&one], (-16.9, 145.8));
+        assert_eq!(lib.coordinates().unwrap()[&one], (47.6, -122.4));
         // (changed, and back step by step)
         let was = lib.tell_places(&[(one, d)]).unwrap();
         assert_eq!(was, [(one, c)]);

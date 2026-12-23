@@ -142,7 +142,7 @@ mod tests {
 
     #[test]
     fn tags_go_in_rows() {
-        let t: Vec<String> = ["Beach", "Tom & Zoë", "Cairns", "Summer holidays", "x"]
+        let t: Vec<String> = ["Beach", "Tom & Zoë", "Seattle", "Summer holidays", "x"]
             .map(String::from)
             .to_vec();
         let rows = beside(&t);

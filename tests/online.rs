@@ -195,7 +195,7 @@ fn all_of_it() {
     assert!(lib.original(first).unwrap().is_none());
     // (a place written in it after the edit, and both taken back one after the other)
     let c = ok(changes::save_over(&lib, at(a), &new, &kept));
-    let one = vec![(at(a), Some((-16.9, 145.8)))];
+    let one = vec![(at(a), Some((47.6, -122.4)))];
     let (done, _, unsaved) = changes::tell_places(&lib, one, &kept).unwrap();
     assert!(done.len() == 1 && unsaved.these.is_empty());
     assert_ne!(std::fs::read(cloud.join(a)).unwrap(), new);

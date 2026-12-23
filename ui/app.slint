@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// DriveDeck Photos' window, as the approved mockups (docs/mockups) draw it.
+// DriveDeck Photos' window.
 import { Palette } from "std-widgets.slint";
 import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive, Around, MemoryCard } from "parts.slint";
 import { GlassMenu, MenuRow } from "menu.slint";
@@ -1054,7 +1054,7 @@ export component PhotosWindow inherits Window {
                             init => { self.focus(); self.select-all(); }
                             edited => { if root.ask == 3 || root.ask == 4 || root.ask == 6 || root.ask == 11 || root.ask >= 13 { root.folder-typed(self.text); } }
                             accepted => { if root.ask == 11 && root.ask-folders.length > 0 { root.do-place(root.ask-folders[0]); } if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 6 { root.do-person(self.text); } if root.ask == 8 { root.do-report(self.text); } if root.ask == 4 || root.ask >= 13 { if root.ask-new != "" { root.choose(root.ask-new); } else if root.ask-folders.length > 0 { root.choose(root.ask-folders[0]); } } } } }
-                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 11 ? @tr("A town, like Cairns") : root.ask == 8 ? @tr("What went wrong?") : root.ask == 6 ? @tr("Their name") : root.ask == 5 ? @tr("Its name") : root.ask == 13 ? @tr("Find a tag, or type a new one") : root.ask == 4 || root.ask == 14 ? @tr("Find an album, or type a new one") : @tr("Find a folder, or type a new one"); font-size: 15px; color: T.faint; } }
+                    if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 11 ? @tr("A town, like Seattle") : root.ask == 8 ? @tr("What went wrong?") : root.ask == 6 ? @tr("Their name") : root.ask == 5 ? @tr("Its name") : root.ask == 13 ? @tr("Find a tag, or type a new one") : root.ask == 4 || root.ask == 14 ? @tr("Find an album, or type a new one") : @tr("Find a folder, or type a new one"); font-size: 15px; color: T.faint; } }
                 if root.ask == 3 || root.ask == 4 || ((root.ask == 6 || root.ask == 11) && root.ask-folders.length > 0) || (root.ask >= 13 && (root.ask-new != "" || root.ask-folders.length > 0)): Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
                     folder-l := VerticalLayout { alignment: start;
                         if root.ask-new != "": Rectangle { height: 38px; border-radius: 8px; background: new-ta.has-hover ? #ffffff1a : transparent;

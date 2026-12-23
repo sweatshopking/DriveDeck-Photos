@@ -175,7 +175,7 @@ pub fn delete(lib: &Library, targets: Vec<Target>, trash: &std::path::Path) -> O
     }
     let _ = lib.batch(|l| {
         done.iter()
-            .try_for_each(|(t, _)| l.forget(&t.account, &t.path))
+            .try_for_each(|(t, _)| l.deleted(&t.account, &t.path))
     });
     (Change::Deleted(done), problem)
 }
@@ -217,7 +217,7 @@ pub fn delete_all(lib: &Library, targets: Vec<Target>, trash: &std::path::Path) 
     }
     for (t, f) in done.iter().chain(&away) {
         let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
-        let _ = lib.forget(&t.account, &t.path);
+        let _ = lib.deleted(&t.account, &t.path);
     }
     let (Change::Deleted(trashed), other) = delete(lib, here, trash) else {
         unreachable!("deleting is Deleted")
@@ -314,6 +314,11 @@ pub fn add(
     if here {
         let mut out = Vec::new();
         for n in new {
+            // (never in the empty folder a drive goes in: it'd be hidden once that's back)
+            if !is_connected(lib, at) {
+                problem = Some(tr!("The drive with that folder isn't connected."));
+                break;
+            }
             let (mut was, mut stopped) = (0, false);
             let done = files::add(&at.root, &into(n), &n.file, &mut |b| {
                 let on = step(&mut was, b);
@@ -979,7 +984,7 @@ fn tell_some(
 
 /// Is the drive with a photo's folder there? (An empty folder that had photos is most likely only the
 /// place its drive goes.)
-fn is_connected(lib: &Library, t: &Target) -> bool {
+pub fn is_connected(lib: &Library, t: &Target) -> bool {
     std::fs::read_dir(&t.root).is_ok_and(|mut d| d.next().is_some())
         || t.root.is_dir() && !lib.has_files(&t.account).unwrap_or(true)
 }
@@ -1086,13 +1091,13 @@ pub fn undo(
             for t in here {
                 match files::trash(&t.root.join(&t.path), &t.root, trash) {
                     Ok(_) => {
-                        let _ = lib.forget(&t.account, &t.path);
+                        let _ = lib.deleted(&t.account, &t.path);
                     }
                     Err(e) => {
                         first(&mut problem, e);
                         if gone(lib, &t, &t.root.join(&t.path)) {
                             never += 1;
-                            let _ = lib.forget(&t.account, &t.path);
+                            let _ = lib.deleted(&t.account, &t.path);
                         } else {
                             here_left.push(t);
                         }
@@ -1108,7 +1113,7 @@ pub fn undo(
                     }
                     _ => {
                         let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
-                        let _ = lib.forget(&t.account, &t.path);
+                        let _ = lib.deleted(&t.account, &t.path);
                     }
                 }
             }
@@ -1173,7 +1178,7 @@ pub fn undo(
             // (gone already: that's what was wanted)
             r if r.as_ref().err().is_none_or(|e| e.status == 404) => {
                 let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
-                let _ = lib.forget(&t.account, &t.path);
+                let _ = lib.deleted(&t.account, &t.path);
                 Change::Moved(Vec::new())
             }
             r => {
@@ -1290,7 +1295,7 @@ pub fn undo(
         },
         Change::Made(t) => match files::trash(&t.root.join(&t.path), &t.root, trash) {
             Ok(_) => {
-                let _ = lib.forget(&t.account, &t.path);
+                let _ = lib.deleted(&t.account, &t.path);
                 Change::Moved(Vec::new())
             }
             Err(e) => {
@@ -1390,7 +1395,7 @@ mod tests {
         fs::write(&file, &plain).unwrap();
         scan::add(&lib, "a", &file, "1.jpg").unwrap();
         let edit = |v| save_over(&lib, t("1.jpg"), &picture(v), &kept).0;
-        let one = Some((-16.9, 145.8));
+        let one = Some((47.6, -122.4));
         let first = edit(200);
         let (done, ..) = tell_places(&lib, vec![(t("1.jpg"), one)], &kept).unwrap();
         assert!(
@@ -1607,17 +1612,17 @@ mod tests {
             let m = crate::engine::metadata::from_path(&root.join("1.jpg")).unwrap();
             m.latitude.map(|l| (l * 1000.0).round() / 1000.0)
         };
-        let (one, two) = (Some((-16.918551, 145.778055)), Some((51.5, -0.1)));
+        let (one, two) = (Some((47.618551, -122.378055)), Some((51.5, -0.1)));
         let kept = d.path().join("kept");
         let (done, beside, _) =
             tell_places(&lib, vec![(t("1.jpg"), one), (t("2.mp4"), one)], &kept).unwrap();
-        assert_eq!((done.len(), beside, says()), (2, 1, Some(-16.919)));
+        assert_eq!((done.len(), beside, says()), (2, 1, Some(47.619)));
         assert_eq!(fs::read(root.join("2.mp4")).unwrap(), b"a video");
         assert!(lib.place_in_file(id).unwrap() && lib.told_place(id).unwrap() == one);
         let (again, ..) = tell_places(&lib, vec![(t("1.jpg"), two)], &kept).unwrap();
         assert_eq!(says(), Some(51.5));
         undo(&lib, Change::Places(again, kept.clone()), d.path());
-        assert_eq!((says(), lib.told_place(id).unwrap()), (Some(-16.919), one));
+        assert_eq!((says(), lib.told_place(id).unwrap()), (Some(47.619), one));
         undo(&lib, Change::Places(done, kept.clone()), d.path());
         assert_eq!((says(), lib.told_place(id).unwrap()), (None, None));
         let now = fs::read(root.join("1.jpg")).unwrap();
@@ -1645,7 +1650,7 @@ mod tests {
             (m.latitude.unwrap() * 1000.0).round() / 1000.0
         };
         let (done, ..) = tell_places(&lib, vec![(t("3.jpg"), one)], &kept).unwrap();
-        assert_eq!((says(), lib.told_place(id).unwrap()), (-16.919, one));
+        assert_eq!((says(), lib.told_place(id).unwrap()), (47.619, one));
         undo(&lib, Change::Places(done, kept.clone()), d.path());
         assert_eq!((says(), lib.told_place(id).unwrap()), (51.5, None));
 
@@ -1714,7 +1719,7 @@ mod tests {
         let has = |s: &str| fs::read_to_string(&f).unwrap() == s;
         let id = lib.id_of("a", "Trips/1.jpg").unwrap().unwrap();
 
-        let here = Some((-16.9, 145.8));
+        let here = Some((47.6, -122.4));
         lib.tell_places(&[(id, here)]).unwrap();
         let (c, p) = save_copy(&lib, t(), b"copy", "jpg");
         assert!(p.is_none() && has("first"));

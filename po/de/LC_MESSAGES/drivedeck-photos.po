@@ -613,8 +613,8 @@ msgstr "Album suchen oder anlegen"
 msgid "Find or make a folder"
 msgstr "Ordner suchen oder anlegen"
 
-msgid "A town, like Cairns"
-msgstr "Ein Ort, zum Beispiel Cairns"
+msgid "A town, like Seattle"
+msgstr "Ein Ort, zum Beispiel Seattle"
 
 msgid "What went wrong?"
 msgstr "Was ist schiefgelaufen?"

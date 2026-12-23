@@ -370,7 +370,7 @@ mod tests {
 
     #[test]
     fn the_big_map_puts_things_where_mercator_does() {
-        for lat in [-80.0, -16.9, 0.0, 51.5, 84.0] {
+        for lat in [-80.0, 47.6, 0.0, 51.5, 84.0] {
             assert!((unmercator(mercator(lat)) - lat).abs() < 1e-9);
         }
         let v = |lat, lon, across| View {
@@ -389,15 +389,15 @@ mod tests {
         assert!(is(m.get_pixel((x - 600.0) as u32, y as u32), AREAS[0]));
         assert!(is(m.get_pixel(450, 250), SEA), "off Africa");
         let mut p = Places::towns().unwrap();
-        let n = names(&mut p, v(-20.0, 140.0, 60.0), 1.0);
-        assert!(n.iter().any(|l| l.name == "Brisbane"), "{n:?}");
+        let n = names(&mut p, v(36.0, 138.0, 60.0), 1.0);
+        assert!(n.iter().any(|l| l.name == "Tokyo"), "{n:?}");
     }
 
     #[test]
     fn names_the_towns_around_without_overlap() {
         let mut p = Places::towns().unwrap();
-        let l = labels(&mut p, at(-16.75, 145.7, 120.0));
-        assert!(l.iter().any(|l| l.name == "Cairns"), "{l:?}");
+        let l = labels(&mut p, at(47.75, -122.3, 120.0));
+        assert!(l.iter().any(|l| l.name == "Seattle"), "{l:?}");
         assert!(l.len() <= 9);
         for (i, a) in l.iter().enumerate() {
             for b in &l[..i] {

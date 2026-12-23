@@ -618,8 +618,8 @@ msgstr "查找或新建相册"
 msgid "Find or make a folder"
 msgstr "查找或新建文件夹"
 
-msgid "A town, like Cairns"
-msgstr "城镇，例如凯恩斯"
+msgid "A town, like Seattle"
+msgstr "城镇，例如西雅图"
 
 msgid "What went wrong?"
 msgstr "出了什么问题？"

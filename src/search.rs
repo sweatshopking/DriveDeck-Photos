@@ -61,12 +61,12 @@ mod tests {
 
     #[test]
     fn finds_by_name_folder_date_camera_and_kind() {
-        let when = DateTime::parse_from_rfc3339("2026-11-24T22:20:00+13:00").unwrap();
+        let when = DateTime::parse_from_rfc3339("2026-11-24T22:20:00+02:00").unwrap();
         let t = text(
             "Trips/North/Müller-04.jpg",
             "Work",
             "Google Pixel 9",
-            "Trinity Beach\nQueensland\nAustralia",
+            "Medina\nWashington\nUnited States",
             &when,
             false,
             true,
@@ -83,8 +83,8 @@ mod tests {
             "tuesday",
             "2026-11",
             "pixel",
-            "trinity beach",
-            "australia 2026",
+            "medina",
+            "washington 2026",
             "hdr photos",
             "  trips   pixel ",
             "",

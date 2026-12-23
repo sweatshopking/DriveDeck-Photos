@@ -332,7 +332,12 @@ pub(super) fn tell(plan: &Plan, a: &Adding, picked: &str, ui: &PhotosWindow) {
     let j = ui.global::<J>();
     let mut about = Vec::new();
     if here(plan, picked) == Some(true) {
-        if !a.root.is_dir() {
+        let at = Target {
+            account: plan.account.clone(),
+            root: a.root.clone(),
+            path: String::new(),
+        };
+        if !Library::open(&library_file()).is_ok_and(|l| changes::is_connected(&l, &at)) {
             return j.set_error(tr!("The drive with that folder isn't connected.").into());
         }
         about.push(if a.synced {

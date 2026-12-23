@@ -1384,13 +1384,22 @@ pub fn upload(
         .to_string();
     let about = serde_json::json!({"@microsoft.graph.conflictBehavior": "rename",
         "fileSystemInfo": {"lastModifiedDateTime": when}});
+    let size = std::fs::metadata(file).map_err(unkept)?.len();
+    let mut tries = 0;
     patiently_in(account, &mut |t| {
+        tries += 1;
         let url = format!(
             "{}/items/{}:/{}:/createUploadSession",
             cloud::drive(t, drive_id(account).as_deref()),
             cloud::part(folder),
             cloud::part(&name)
         );
+        // (all of it may have come through the first time, and only the answer didn't)
+        if tries > 1
+            && let Some(v) = cloud::made_there(t, &url, &about, size)
+        {
+            return Ok(Some(v));
+        }
         cloud::upload(t, &url, about.clone(), file, far)
     })
 }

@@ -157,13 +157,24 @@ pub fn take(s: &mut Settings, name: &str, v: Option<Value>) {
     }
 }
 
+/// The last settings that could be read: they count while the file is broken (it's being edited).
+static GOOD: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
 pub fn load() -> Settings {
-    from_json(
-        std::fs::read_to_string(file())
-            .ok()
-            .as_deref()
-            .unwrap_or("{}"),
-    )
+    from_json(&good(std::fs::read_to_string(file()).ok(), &GOOD))
+}
+
+fn is_whole(text: &str) -> bool {
+    serde_json::from_str::<Value>(text).is_ok_and(|v| v.is_object())
+}
+
+fn good(text: Option<String>, last: &std::sync::Mutex<Option<String>>) -> String {
+    let mut last = last.lock().unwrap_or_else(|e| e.into_inner());
+    match text {
+        Some(t) if is_whole(&t) => last.insert(t).clone(),
+        Some(t) if !t.trim().is_empty() => last.clone().unwrap_or(t),
+        _ => "{}".into(),
+    }
 }
 
 /// For the start: settings that can't be read (a comma forgotten while editing them by hand) are
@@ -301,13 +312,13 @@ fn from_json(text: &str) -> Settings {
 /// Saves, keeping any keys a newer version wrote.
 pub fn save(s: &Settings) {
     let f = file();
-    let mut v: Value = std::fs::read_to_string(&f)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_else(|| json!({}));
-    if !v.is_object() {
-        v = json!({});
-    }
+    let v: Value =
+        serde_json::from_str(&good(std::fs::read_to_string(&f).ok(), &GOOD)).unwrap_or(json!({}));
+    // (broken by hand meanwhile: that one is kept beside, and it stays offline when that may have
+    // been wanted)
+    let mut s = s.clone();
+    s.offline |= keep_if_broken(&f).is_some_and(|(_, offline)| offline);
+    let s = &s;
     // (your other computers get to know)
     if portable(&from_json(&v.to_string())) != portable(s) {
         crate::results::due();
@@ -408,6 +419,18 @@ mod tests {
         assert_eq!(portable(&a), portable(&b));
         take(&mut a, "slide_seconds", None);
         assert_eq!(portable(&a).len(), 1);
+    }
+
+    #[test]
+    fn a_mistake_made_meanwhile_loses_nothing() {
+        let last = std::sync::Mutex::new(None);
+        let of = |t: &str| good(Some(t.into()), &last);
+        assert_eq!(of("{,"), "{,");
+        let fine = r#"{"offline": true, "folders": ["/x"]}"#;
+        assert_eq!(of(fine), fine);
+        assert_eq!(of(r#"{"offline": true,, "folders": []}"#), fine);
+        assert_eq!((of(""), good(None, &last)), ("{}".into(), "{}".into()));
+        assert_eq!(of("{}"), "{}");
     }
 
     #[test]

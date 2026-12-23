@@ -80,7 +80,7 @@ pub struct Photo<'a> {
     /// The day is when it was taken, not only when the file was last changed.
     pub dated: bool,
     pub at: Option<(f64, f64)>,
-    /// "Trinity Beach, Queensland, Australia", or "" when it isn't known.
+    /// "Medina, Washington, United States", or "" when it isn't known.
     pub place: &'a str,
     pub loved: bool,
 }
@@ -469,9 +469,9 @@ mod tests {
         (m.into_iter().map(years).collect(), exact)
     }
 
-    const HOME: (f64, f64) = (-16.92, 145.77);
+    const HOME: (f64, f64) = (47.62, -122.37);
     const PARIS: (f64, f64) = (48.86, 2.35);
-    const CAIRNS: &str = "Cairns, Queensland, Australia";
+    const SEATTLE: &str = "Seattle, Washington, United States";
 
     /// Photos of some days, from `from` on: how many a day, and where.
     fn taken(
@@ -510,7 +510,7 @@ mod tests {
     fn trips_are_days_in_a_row_away_from_home() {
         let mut v = Vec::new();
         for m in 1..=12 {
-            taken(&mut v, d(2024, m, 1), 3, 2, Some(HOME), CAIRNS);
+            taken(&mut v, d(2024, m, 1), 3, 2, Some(HOME), SEATTLE);
         }
         // a week in Paris, with a day without a place in it, and photos from a camera without any
         taken(
@@ -536,8 +536,8 @@ mod tests {
             d(2024, 9, 10),
             1,
             40,
-            Some((-19.26, 146.8)),
-            "Townsville, Queensland, Australia",
+            Some((45.52, -122.68)),
+            "Portland, Oregon, United States",
         );
         taken(
             &mut v,
@@ -577,7 +577,7 @@ mod tests {
         }
         for y in [2018, 2019, 2020, 2021] {
             for m in 1..=12 {
-                taken(&mut v, d(y, m, 3), 4, 3, Some(HOME), CAIRNS);
+                taken(&mut v, d(y, m, 3), 4, 3, Some(HOME), SEATTLE);
             }
         }
         // back for a visit
@@ -631,7 +631,7 @@ mod tests {
         let mut v = Vec::new();
         for y in 2020..=2025 {
             for m in 1..=12 {
-                taken(&mut v, d(y, m, 2), 4, 1, Some(HOME), CAIRNS);
+                taken(&mut v, d(y, m, 2), 4, 1, Some(HOME), SEATTLE);
             }
             taken(
                 &mut v,
@@ -642,7 +642,7 @@ mod tests {
                 "Paris, Ile-de-France, France",
             );
         }
-        taken(&mut v, d(2023, 3, 12), 1, 60, Some(HOME), CAIRNS);
+        taken(&mut v, d(2023, 3, 12), 1, 60, Some(HOME), SEATTLE);
         for p in v
             .iter_mut()
             .filter(|p| p.day.year() == 2022 && p.day.month() < 4)
@@ -661,7 +661,7 @@ mod tests {
         let has = |w: What| all.iter().any(|m| m.what == w);
         assert!(has(What::Person("Ann".into(), 2020, 2025)));
         assert!(has(What::Again("Paris".into(), 2020, 2025)));
-        assert!(has(What::BigDay(d(2023, 3, 12), "Cairns".into())));
+        assert!(has(What::BigDay(d(2023, 3, 12), "Seattle".into())));
         assert!(has(What::Month(4)) && has(What::Best(2022)));
         assert_eq!(all.len(), 5, "{all:?}");
         assert_eq!(
@@ -688,7 +688,7 @@ mod tests {
                     "Paris, Ile-de-France, France",
                 )
             } else {
-                (HOME, CAIRNS)
+                (HOME, SEATTLE)
             };
             taken(
                 &mut v,

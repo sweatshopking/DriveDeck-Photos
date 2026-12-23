@@ -610,7 +610,7 @@ msgstr ""
 msgid "Find or make a folder"
 msgstr ""
 
-msgid "A town, like Cairns"
+msgid "A town, like Seattle"
 msgstr ""
 
 msgid "What went wrong?"

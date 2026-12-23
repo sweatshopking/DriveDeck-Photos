@@ -1608,7 +1608,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 } else {
                     tr!("Shown in People again")
                 },
-                |l| l.hide_person(id, hide),
+                |l| l.hide_person(id, hide).map(|b| (b, None)),
             );
         });
     });
@@ -1642,18 +1642,11 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 return;
             };
             ui.invoke_end_ask();
-            let mut now = id;
             mark_people(s, ui, &tr!("This is {}", name), |l| {
+                // (their photos may be open: still, under the new number)
                 let (to, before) = l.name_person(id, &name)?;
-                now = to;
-                Ok(before)
+                Ok((before, Some((id, to))))
             });
-            // (their photos are open: still, under the new number)
-            if s.person == Some(id) {
-                s.person = Some(now);
-                apply_filter(s);
-                show(s, ui);
-            }
         });
     });
     ui.on_not_them(|id| {
@@ -1662,7 +1655,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let ids = about(s, ui, i64::from(id));
             let who = person_name(s, p);
             let text = tr!("Not {}: {} taken out", who, words::photos(ids.len()));
-            mark_people(s, ui, &text, |l| l.not_them(p, &ids));
+            mark_people(s, ui, &text, |l| l.not_them(p, &ids).map(|b| (b, None)));
             s.selected.clear();
             show(s, ui);
         });
@@ -2199,7 +2192,7 @@ fn placed(lib: &Library) -> HashMap<i64, Placed> {
     all.map(|(id, at)| (id, (at, name(at)))).collect()
 }
 
-/// The heading's small line about what's on screen: "CAIRNS, KURANDA · 12–15 DEC". `seen`: when
+/// The heading's small line about what's on screen: "SEATTLE, TACOMA · 12–15 DEC". `seen`: when
 /// each photo was taken, newest first, and its town.
 fn on_screen<'a>(seen: impl Iterator<Item = (i64, Option<&'a str>)>) -> String {
     let mut ends: Option<(i64, i64)> = None;
@@ -4311,6 +4304,9 @@ fn offer_places(s: &mut State, ui: &PhotosWindow, typed: &str) {
         v
     });
     ui.set_ask_error("".into());
+    // (Enter takes the first one: never one that was there before this was typed)
+    s.offered.clear();
+    ui.set_ask_folders(ModelRc::default());
     std::thread::spawn(move || {
         let found = if typed.is_empty() {
             places_around(&around)
@@ -4349,7 +4345,7 @@ fn offer_places(s: &mut State, ui: &PhotosWindow, typed: &str) {
     });
 }
 
-/// Where the photos nearest in time were taken, each place once: "Same as 12 minutes later: Cairns".
+/// Where the photos nearest in time were taken, each place once: "Same as 12 minutes later: Seattle".
 fn places_around(near: &[(i64, i64)]) -> Vec<crate::places::Town> {
     let Ok(lib) = Library::open(&library_file()) else {
         return Vec::new();
@@ -5432,13 +5428,14 @@ fn people_again(s: &mut State, ui: &PhotosWindow) {
     }
     memories_again(s, ui);
     forget_texts(s);
-    if s.person
-        .is_some_and(|p| !s.people.iter().any(|x| x.id == p))
-    {
+    let gone = s
+        .person
+        .is_some_and(|p| !s.people.iter().any(|x| x.id == p));
+    if gone {
         s.person = None;
         s.view = 3;
     }
-    if s.person.is_some() || !s.query.is_empty() {
+    if gone || s.person.is_some() || !s.query.is_empty() {
         apply_filter(s);
         if s.viewing.is_none() && ui.get_viewing() {
             ui.invoke_back();
@@ -5604,14 +5601,20 @@ fn offer_people(s: &State, ui: &PhotosWindow, typed: &str) {
 }
 
 /// Changes who is who, with a way back.
+/// How it was before, and which number someone has now who had another one.
+type Marked = (crate::library::people::Before, Option<(i64, i64)>);
+
 fn mark_people(
     s: &mut State,
     ui: &PhotosWindow,
     say: &str,
-    make: impl FnOnce(&Library) -> rusqlite::Result<crate::library::people::Before>,
+    make: impl FnOnce(&Library) -> rusqlite::Result<Marked>,
 ) {
     match Library::open(&library_file()).and_then(|l| make(&l)) {
-        Ok(before) => {
+        Ok((before, now)) => {
+            if let Some((_, to)) = now.filter(|n| s.person == Some(n.0)) {
+                s.person = Some(to);
+            }
             s.done.push(Change::People(before));
             ui.set_note(say.into());
             ui.set_note_undo(true);
@@ -7499,14 +7502,14 @@ mod tests {
                 .timestamp()
         };
         let of = |v: &[(i64, Option<&'static str>)]| on_screen(v.iter().copied());
-        let (c, k) = (Some("Cairns"), Some("Kuranda"));
+        let (c, k) = (Some("Seattle"), Some("Tacoma"));
         assert_eq!(
             of(&[
                 (at(2026, 12, 15), k),
                 (at(2026, 12, 13), c),
                 (at(2026, 12, 12), c)
             ]),
-            "CAIRNS, KURANDA · 12–15 DEC 2026"
+            "SEATTLE, TACOMA · 12–15 DEC 2026"
         );
         assert_eq!(of(&[(at(2026, 12, 15), None)]), "15 DEC 2026");
         assert_eq!(
@@ -7606,8 +7609,8 @@ mod tests {
         let _ = std::fs::remove_file(&f);
         let lib = Library::open(&f).unwrap();
         for (name, lat, lon) in [
-            ("a.jpg", -16.7890, 145.6970),
-            ("b.jpg", -16.7891, 145.6971),
+            ("a.jpg", 47.6209, -122.2321),
+            ("b.jpg", 47.6210, -122.2322),
             ("sea.jpg", -40.0, -120.0),
         ] {
             let m = crate::engine::metadata::Metadata {
@@ -7619,8 +7622,8 @@ mod tests {
         }
         assert_eq!(name_places_now(&f), Some(2), "two photos share a spot");
         assert_eq!(name_places_now(&f), Some(0), "nothing left, the sea too");
-        let n = lib.spot(crate::places::spot(-16.789, 145.697)).unwrap();
-        assert!(n.unwrap().words.contains("Cairns"));
+        let n = lib.spot(crate::places::spot(47.6209, -122.2321)).unwrap();
+        assert!(n.unwrap().words.contains("Seattle"));
         drop(lib);
         for end in ["", "-wal", "-shm"] {
             let _ = std::fs::remove_file(format!("{}{end}", f.display()));

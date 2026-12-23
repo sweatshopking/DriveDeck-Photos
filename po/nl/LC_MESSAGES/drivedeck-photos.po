@@ -619,8 +619,8 @@ msgstr "Album zoeken of maken"
 msgid "Find or make a folder"
 msgstr "Map zoeken of maken"
 
-msgid "A town, like Cairns"
-msgstr "Een plaats, zoals Cairns"
+msgid "A town, like Seattle"
+msgstr "Een plaats, zoals Seattle"
 
 msgid "What went wrong?"
 msgstr "Wat ging er mis?"

@@ -172,14 +172,14 @@ mod tests {
             }
             seen
         });
-        let e = ask(&url, (-16920, 145770), &|| true).unwrap();
+        let e = ask(&url, (47620, -122370), &|| true).unwrap();
         assert_eq!(e.name, "The Pier");
         assert_eq!(ask(&url, (1, 2), &|| true), None, "told to slow down");
         let began = Instant::now();
         assert_eq!(ask(&url, (3, 4), &|| true), None, "so it doesn't ask again");
         assert!(began.elapsed() < Duration::from_secs(3));
         let seen = asked.join().unwrap();
-        assert!(seen[0].contains("lat=-16.920&lon=145.770 "), "{}", seen[0]);
+        assert!(seen[0].contains("lat=47.620&lon=-122.370 "), "{}", seen[0]);
         assert!(
             seen[0]
                 .to_lowercase()

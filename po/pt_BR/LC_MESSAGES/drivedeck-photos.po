@@ -619,8 +619,8 @@ msgstr "Buscar ou criar um álbum"
 msgid "Find or make a folder"
 msgstr "Buscar ou criar uma pasta"
 
-msgid "A town, like Cairns"
-msgstr "Uma cidade, como Cairns"
+msgid "A town, like Seattle"
+msgstr "Uma cidade, como Seattle"
 
 msgid "What went wrong?"
 msgstr "O que deu errado?"
