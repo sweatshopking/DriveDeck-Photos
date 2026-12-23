@@ -1316,6 +1316,7 @@ fn new_folders(lib: &Library, account: &str, dir: &str) -> Vec<News> {
 
 /// A file that's in a folder there: its name, size and time.
 pub struct There {
+    pub id: String,
     pub name: String,
     pub size: u64,
     pub modified: i64,
@@ -1332,7 +1333,7 @@ pub fn files_of(account: &str, folder: &str) -> Result<Vec<There>, No> {
         let v = patiently_in(account, &mut |t| {
             let base = cloud::drive(t, drive_id(account).as_deref());
             let first = format!(
-                "{base}/items/{}/children?$top=1000&$select=name,size,file,fileSystemInfo",
+                "{base}/items/{}/children?$top=1000&$select=id,name,size,file,fileSystemInfo",
                 cloud::part(folder)
             );
             cloud::json(t, next.as_deref().unwrap_or(&first))
@@ -1347,6 +1348,7 @@ pub fn files_of(account: &str, folder: &str) -> Result<Vec<There>, No> {
                 f["file"].is_object(),
             ) {
                 out.push(There {
+                    id: f["id"].as_str().unwrap_or_default().to_string(),
                     name: name.to_string(),
                     size,
                     modified: when.timestamp(),
@@ -1363,10 +1365,16 @@ pub fn files_of(account: &str, folder: &str) -> Result<Vec<There>, No> {
     }
 }
 
-/// Is this file one of them? Also as "name 1.jpg" or "name (2).jpg", which it's called when the name was
+/// Which of them is this file? Also as "name 1.jpg" or "name (2).jpg", which it's called when the name was
 /// taken. Its content is compared; where OneDrive doesn't tell that, only one with the very same name
 /// and time is it: whoever hears it's there may delete their own.
-pub fn has(files: &[There], name: &str, file: &Path, size: u64, modified: i64) -> bool {
+pub fn already_there<'a>(
+    files: &'a [There],
+    name: &str,
+    file: &Path,
+    size: u64,
+    modified: i64,
+) -> Option<&'a There> {
     let split = |n: &str| {
         let n = n.to_lowercase();
         n.rsplit_once('.')
@@ -1374,7 +1382,7 @@ pub fn has(files: &[There], name: &str, file: &Path, size: u64, modified: i64) -
     };
     let (stem, ext) = split(name);
     let mut mine: Option<Option<String>> = None;
-    files.iter().filter(|f| f.size == size).any(|f| {
+    files.iter().filter(|f| f.size == size).find(|f| {
         let (other, e) = split(&f.name);
         let number = |r: &str| {
             let r = r.strip_prefix(' ').unwrap_or_default();
@@ -1442,12 +1450,13 @@ fn quick_xor(from: &mut dyn std::io::Read) -> std::io::Result<String> {
 }
 
 /// Uploads a file into a folder there, with the date it has. A name that's taken gets a number.
-/// None: `far` said to stop.
+/// `old`: the ids of what's in the folder already. None: `far` said to stop.
 pub fn upload(
     account: &str,
     folder: &str,
     file: &Path,
     name: &str,
+    old: &std::collections::HashSet<String>,
     far: &mut dyn FnMut(u64) -> bool,
 ) -> Result<Option<Value>, No> {
     let when = std::fs::metadata(file)
@@ -1470,11 +1479,11 @@ pub fn upload(
         );
         // (all of it may have come through the first time, and only the answer didn't)
         if tries > 1
-            && let Some(v) = cloud::made_there(t, &url, &about, size)?
+            && let Some(v) = cloud::made_there(t, &url, &about, size, old)?
         {
             return Ok(Some(v));
         }
-        cloud::upload(t, &url, about.clone(), file, far)
+        cloud::upload(t, &url, about.clone(), file, old, far)
     })
 }
 
@@ -1789,12 +1798,13 @@ mod tests {
         let f = d.path().join("Scan.tif");
         std::fs::write(&f, b"mine").unwrap();
         let there = |name: &str, hash: Option<&[u8]>| There {
+            id: "1".into(),
             name: name.into(),
             size: 4,
             modified: 100,
             hash: hash.map(|h| quick_xor(&mut &h[..]).unwrap()),
         };
-        let is = |t: There, when: i64| has(&[t], "Scan.tif", &f, 4, when);
+        let is = |t: There, when: i64| already_there(&[t], "Scan.tif", &f, 4, when).is_some();
         assert!(!is(there("Scan 1.tif", Some(b"else")), 100));
         assert!(!is(there("Scan.tif", Some(b"else")), 100));
         assert!(is(there("scan 1.tif", Some(b"mine")), 500));

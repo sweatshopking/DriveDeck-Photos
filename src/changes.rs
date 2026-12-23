@@ -253,8 +253,9 @@ fn moved(
 
 /// Other names for photos that go to a folder where theirs is taken: those that belong together by their
 /// name (a photo with its RAW, or a Live Photo's video) all get the same number, and no two get one name.
+/// `lib`: names it knows are taken too, also of what's only online.
 fn names_for<'a>(
-    lib: &Library,
+    lib: Option<&Library>,
     targets: impl Iterator<Item = &'a Target>,
     dir: &dyn Fn(&Target) -> String,
 ) -> std::collections::HashMap<(String, String), String> {
@@ -284,7 +285,7 @@ fn names_for<'a>(
                 d => format!("{d}/{name}"),
             };
             !used.contains(&name.to_lowercase())
-                && !matches!(lib.id_of(&first.account, &path), Ok(Some(_)))
+                && !lib.is_some_and(|l| matches!(l.id_of(&first.account, &path), Ok(Some(_))))
         });
         for (t, name) in set.iter().zip(names) {
             let name = if n > 1 {
@@ -324,7 +325,9 @@ pub fn move_to(lib: &Library, targets: Vec<Target>, dir: &str) -> Outcome {
         let up = t.path.rsplit_once('/').map_or("", |(d, _)| d);
         up.to_lowercase() != to.to_lowercase()
     };
-    let names = names_for(lib, targets.iter().filter(elsewhere), &|_| to.to_string());
+    let names = names_for(Some(lib), targets.iter().filter(elsewhere), &|_| {
+        to.to_string()
+    });
     let name = |t: &Target| names.get(&(t.account.clone(), t.path.clone()));
     let (here, far) = apart(lib, targets);
     let done = moved(lib, here, |t| {
@@ -469,21 +472,23 @@ pub fn add(
         .iter()
         .filter_map(|n| {
             let d = into(n);
-            let (files_there, id) = folders.get(&d)?;
-            let when = std::fs::metadata(&n.file).and_then(|m| m.modified()).ok();
-            let when = when.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+            let id = folders.get(&d)?.1.clone();
             let name = n.file.file_name().unwrap_or_default().to_string_lossy();
-            let modified = when.map_or(0, |d| d.as_secs() as i64);
-            let name = files::good_name(&name);
-            if crate::online::has(files_there, &name, &n.file, n.size, modified) {
-                same += 1;
-                step(&mut 0, n.size);
-                return None;
-            }
-            let id = id.clone();
-            Some((n, d, id, name))
+            Some((n, d, id, files::good_name(&name)))
         })
         .collect();
+    // (what the very same file is called there, if it's there already)
+    let there: Vec<Option<String>> = todo
+        .iter()
+        .map(|(n, d, _, name)| {
+            let when = std::fs::metadata(&n.file).and_then(|m| m.modified()).ok();
+            let when = when.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+            let when = when.map_or(0, |d| d.as_secs() as i64);
+            let f = crate::online::already_there(&folders.get(d)?.0, name, &n.file, n.size, when)?;
+            Some(f.name.to_lowercase())
+        })
+        .collect();
+    let mut skip = std::collections::HashSet::new();
     // (names that are taken, there or by another one that's added now)
     let mut used: std::collections::HashMap<String, std::collections::HashSet<String>> = folders
         .iter()
@@ -503,25 +508,47 @@ pub fn add(
             .push(i);
     }
     for set in together_now.into_values() {
+        if set.iter().all(|i| there[*i].is_some()) {
+            skip.extend(set);
+            continue;
+        }
         let names: Vec<String> = set.iter().map(|i| todo[*i].3.clone()).collect();
         let used = used.entry(todo[set[0]].1.clone()).or_default();
-        let n = files::number_for(&names, |_, name| !used.contains(&name.to_lowercase()));
+        // (the rest of a pair goes to the one that's there: that name is right for that one)
+        let is_it = |i: usize, name: &str| there[i].as_deref() == Some(&name.to_lowercase());
+        let n = files::number_for(&names, |at, name| {
+            !used.contains(&name.to_lowercase()) || is_it(set[at], name)
+        });
         for (i, name) in set.into_iter().zip(names) {
             let name = if n > 1 {
                 files::numbered(&name, n)
             } else {
                 name
             };
+            if is_it(i, &name) {
+                skip.insert(i);
+            }
             used.insert(name.to_lowercase());
             todo[i].3 = name;
         }
     }
+    for i in &skip {
+        same += 1;
+        step(&mut 0, todo[*i].0.size);
+    }
+    let mut each = 0..;
+    todo.retain(|_| each.next().is_some_and(|i| !skip.contains(&i)));
+    let old: std::collections::HashSet<String> = (folders.values())
+        .flat_map(|f| f.0.iter().map(|x| x.id.clone()))
+        .collect();
     let done = together(&todo, 3, |(n, _, id, name)| {
         if halt.load(Relaxed) {
             return Ok(None);
         }
         let mut was = 0;
-        let r = crate::online::upload(&at.account, id, &n.file, name, &mut |b| step(&mut was, b));
+        let r = crate::online::upload(&at.account, id, &n.file, name, &old, &mut |b| {
+            step(&mut was, b)
+        });
         // (no network, no room or no permission: the others would fail the same way)
         if matches!(&r, Err(e) if matches!(e.status, 0 | 401 | 403 | 507)) {
             halt.store(true, Relaxed);
@@ -1152,7 +1179,8 @@ pub fn undo(
                     .or_insert_with(|| is_connected(lib, t));
             }
             let up = |t: &Target| t.path.rsplit_once('/').map_or("", |(d, _)| d).to_string();
-            let names = names_for(lib, v.iter().map(|x| &x.0), &up);
+            // (what the library has at their own path may well be they themselves, online)
+            let names = names_for(None, v.iter().map(|x| &x.0), &up);
             let back = together(&v, 16, |(t, trashed)| {
                 if !roots[&t.root] {
                     return Err(std::io::Error::other(tr!(
@@ -1684,6 +1712,13 @@ mod tests {
         fs::write(root.join("B/3.jpg"), "new").unwrap();
         undo(&lib, c, &trash);
         assert!(root.join("B/3 (2).jpg").exists() && root.join("B/3 (2).mov").exists());
+        // (the library still knows it, as when it's online too: that's no other photo)
+        let (c, _) = delete(&lib, vec![t("A/3.jpg")], &trash);
+        fs::write(root.join("A/other"), "").unwrap();
+        let there = root.join("B/3.jpg");
+        scan::add(&lib, "a", &there, "A/3.jpg").unwrap();
+        undo(&lib, c, &trash);
+        assert!(root.join("A/3.jpg").exists() && !root.join("A/3 (2).jpg").exists());
 
         // added from a camera, twice
         let card = d.path().join("card");

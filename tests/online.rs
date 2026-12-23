@@ -337,6 +337,23 @@ fn all_of_it() {
     let (second, _) = add(std::slice::from_ref(&other));
     assert_eq!(add(&[other]).1, 1, "not a third time");
     assert!(there("New/Trip/far-10 (2).jpg") && id("New/Trip/far-10 (2).jpg").is_some());
+    // (only one of a pair came through the last time: the other goes with it, whatever number it has)
+    std::fs::write(mine.join("far-10.mp4"), b"its video").unwrap();
+    let pair = [
+        changes::New {
+            size,
+            ..new[1].clone()
+        },
+        changes::New {
+            file: mine.join("far-10.mp4"),
+            size: 9,
+            ..new[1].clone()
+        },
+    ];
+    std::fs::write(cloud.join("New/Trip/far-10.mp4"), b"another's").unwrap();
+    let (video, one) = add(&pair);
+    assert_eq!((video.len(), one), (1, 1));
+    assert!(there("New/Trip/far-10 (2).mp4"));
     // (deleted there a moment ago, which isn't known here yet: it isn't "there already")
     std::fs::rename(cloud.join("New/Trip/clip.mp4"), top.join("away.mp4")).unwrap();
     let (again, _) = add(&new[..1]);
