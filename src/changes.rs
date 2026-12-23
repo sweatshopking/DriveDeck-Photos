@@ -10,6 +10,7 @@ use std::path::PathBuf;
 
 use sha2::{Digest, Sha256};
 
+use crate::library::cloud::{Far, News};
 use crate::library::{Library, scan};
 use crate::storage::files::{self, Trashed};
 
@@ -25,8 +26,16 @@ pub struct Target {
 /// What was done, to take it back.
 pub enum Change {
     Deleted(Vec<(Target, Trashed)>),
+    /// Some or all of them were only online, and are in OneDrive's recycle bin now.
+    DeletedOnline(Vec<(Target, Trashed)>, Vec<(Target, Far)>),
     /// Each as it is now, and its path before.
     Moved(Vec<(Target, String)>),
+    /// Some or all of them only online: each as it is now, its path before, and its folder's id then.
+    MovedOnline(Vec<(Target, String)>, Vec<(Target, String, Far, String)>),
+    /// An edited copy of a photo that's only online was made there.
+    MadeOnline(Target, Far),
+    /// The content of a photo that's only online was changed: like `Edited`.
+    EditedOnline(Target, Far, PathBuf, Option<String>),
     /// An edited copy was made.
     Made(Target),
     /// A photo's content was changed: the file with what it was, and the file with the original of
@@ -56,11 +65,15 @@ impl Change {
     pub fn len(&self) -> usize {
         match self {
             Change::Deleted(v) => v.len(),
+            Change::DeletedOnline(v, far) => v.len() + far.len(),
             Change::Moved(v) => v.len(),
+            Change::MovedOnline(v, far) => v.len() + far.len(),
             Change::Hearts(v, _) | Change::Private(v, _) | Change::Album(_, v, _) => v.len(),
             Change::Places(v, _) => v.len(),
             Change::Marked(b) => b.stars.len() + b.tags.len(),
             Change::Made(_)
+            | Change::MadeOnline(..)
+            | Change::EditedOnline(..)
             | Change::Edited(..)
             | Change::AlbumGone(_)
             | Change::AlbumInside(..)
@@ -73,7 +86,15 @@ impl Change {
     pub fn things(&self) -> usize {
         let paths: Vec<&Target> = match self {
             Change::Deleted(v) => v.iter().map(|x| &x.0).collect(),
+            Change::DeletedOnline(v, far) => {
+                let far = far.iter().map(|x| &x.0);
+                v.iter().map(|x| &x.0).chain(far).collect()
+            }
             Change::Moved(v) => v.iter().map(|x| &x.0).collect(),
+            Change::MovedOnline(v, far) => {
+                let far = far.iter().map(|x| &x.0);
+                v.iter().map(|x| &x.0).chain(far).collect()
+            }
             _ => return self.len(),
         };
         let name = |t: &Target| {
@@ -152,6 +173,56 @@ pub fn delete(lib: &Library, targets: Vec<Target>, trash: &std::path::Path) -> O
     (Change::Deleted(done), problem)
 }
 
+/// Those that are here, and those that are only online. (As it is now: a folder may have been synced
+/// to this computer meanwhile.)
+fn apart(lib: &Library, targets: Vec<Target>) -> (Vec<Target>, Vec<(Target, Far)>) {
+    let (mut here, mut far) = (Vec::new(), Vec::new());
+    for t in targets {
+        match lib.far(&t.account, &t.path) {
+            Ok(Some(f)) if !t.root.join(&t.path).exists() => far.push((t, f)),
+            _ => here.push(t),
+        }
+    }
+    (here, far)
+}
+
+fn one(lib: &Library, t: &Target) -> (Option<Target>, Option<(Target, Far)>) {
+    let (mut here, mut far) = apart(lib, vec![t.clone()]);
+    (here.pop(), far.pop())
+}
+
+/// Deletes photos, those that are here and those that are only online.
+pub fn delete_all(lib: &Library, targets: Vec<Target>, trash: &std::path::Path) -> Outcome {
+    let (here, far) = apart(lib, targets);
+    let gone = together(&far, 4, |(_, f)| crate::online::delete(f));
+    let (mut done, mut away, mut problem) = (Vec::new(), Vec::new(), None);
+    for ((t, f), gone) in far.into_iter().zip(gone) {
+        match gone {
+            Ok(()) => done.push((t, f)),
+            Err(e) => {
+                // (deleted elsewhere before this: nothing to get back, and nothing to show)
+                if e.status == 404 {
+                    away.push((t, f));
+                }
+                problem.get_or_insert(e.words);
+            }
+        }
+    }
+    for (t, f) in done.iter().chain(&away) {
+        let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
+        let _ = lib.forget(&t.account, &t.path);
+    }
+    let (Change::Deleted(trashed), other) = delete(lib, here, trash) else {
+        unreachable!("deleting is Deleted")
+    };
+    let change = if done.is_empty() {
+        Change::Deleted(trashed)
+    } else {
+        Change::DeletedOnline(trashed, done)
+    };
+    (change, problem.or(other))
+}
+
 fn moved(
     lib: &Library,
     targets: Vec<Target>,
@@ -174,7 +245,76 @@ fn moved(
 }
 
 pub fn move_to(lib: &Library, targets: Vec<Target>, dir: &str) -> Outcome {
-    moved(lib, targets, |t| files::move_to(&t.root, &t.path, dir))
+    let (here, far) = apart(lib, targets);
+    let done = moved(lib, here, |t| files::move_to(&t.root, &t.path, dir));
+    if far.is_empty() {
+        return done;
+    }
+    if let Some(why) = dir
+        .split('/')
+        .filter(|p| !p.is_empty())
+        .find_map(files::bad_name)
+    {
+        return (done.0, Some(why));
+    }
+    let at = match crate::online::folder_id(&far[0].1.account, dir) {
+        Ok(id) => id,
+        Err(e) => return (done.0, done.1.or(Some(e.words))),
+    };
+    with_far(done, move_far(lib, far, dir, &at, None))
+}
+
+type Far1 = (Target, String, Far, String);
+
+/// A change of those that are here, together with one of those only online.
+fn with_far((here, problem): Outcome, (far, other): (Vec<Far1>, Option<String>)) -> Outcome {
+    let problem = problem.or(other);
+    match here {
+        Change::Moved(v) if !far.is_empty() => (Change::MovedOnline(v, far), problem),
+        c => (c, problem),
+    }
+}
+
+/// Moves what's only online into a folder there, or gives it another name.
+fn move_far(
+    lib: &Library,
+    far: Vec<(Target, Far)>,
+    dir: &str,
+    at: &str,
+    name: Option<&str>,
+) -> (Vec<Far1>, Option<String>) {
+    let mut from = Vec::new();
+    for (t, f) in far {
+        let parent = lib
+            .cloud_one(&f.account, &f.id)
+            .ok()
+            .flatten()
+            .map(|c| c.parent);
+        match parent {
+            // (it's there already)
+            Some(p) if p == at && name.is_none() => {}
+            Some(p) => from.push((t, f, p)),
+            None => {}
+        }
+    }
+    let done = together(&from, 4, |(_, f, _)| {
+        crate::online::rename(f, name.unwrap_or(&f.name), at, name.is_none())
+    });
+    let (mut out, mut problem) = (Vec::new(), None);
+    for ((mut t, mut f, parent), now) in from.into_iter().zip(done) {
+        match now {
+            Ok(now) => {
+                let to = crate::online::moved(lib, &f, &t.path, dir, &now);
+                f.name = to.rsplit('/').next().unwrap_or(&to).into();
+                let before = std::mem::replace(&mut t.path, to);
+                out.push((t, before, f, parent));
+            }
+            Err(e) => {
+                problem.get_or_insert(e.words);
+            }
+        }
+    }
+    (out, problem)
 }
 
 /// `stem`: the new name without its ending, which stays.
@@ -189,27 +329,59 @@ pub fn rename(lib: &Library, target: Target, stem: &str) -> Outcome {
         Some((_, ext)) if !stem.trim().is_empty() => format!("{}.{ext}", stem.trim()),
         _ => stem.trim().to_string(),
     };
-    moved(lib, vec![target], |t| {
-        files::rename(&t.root, &t.path, &name)
-    })
+    let (here, far) = apart(lib, vec![target]);
+    let Some((t, f)) = far.first() else {
+        return moved(lib, here, |t| files::rename(&t.root, &t.path, &name));
+    };
+    if let Some(why) = files::bad_name(&name) {
+        return nothing(why);
+    }
+    if f.name == name {
+        return (Change::Moved(Vec::new()), None);
+    }
+    if f.name.to_lowercase() == name.to_lowercase() {
+        return nothing(tr!(
+            "To OneDrive, capital and small letters are the same: change something else too."
+        ));
+    }
+    let Ok(Some(now)) = lib.cloud_one(&f.account, &f.id) else {
+        return nothing(tr!("The library doesn't have this photo yet."));
+    };
+    let dir = t.path.rsplit_once('/').map_or("", |p| p.0).to_string();
+    let done = move_far(lib, far, &dir, &now.parent, Some(&name));
+    with_far((Change::Moved(Vec::new()), None), done)
 }
 
 fn nothing(why: impl ToString) -> Outcome {
     (Change::Moved(Vec::new()), Some(why.to_string()))
 }
 
+/// The place you told goes along with a copy.
+fn place_along(lib: &Library, account: &str, from: &str, to: &str) {
+    let id = |p: &str| lib.id_of(account, p).ok().flatten();
+    if let (Some(from), Some(to)) = (id(from), id(to))
+        && let Ok(Some(at)) = lib.told_place(from)
+    {
+        let _ = lib.tell_places(&[(to, Some(at))]);
+    }
+}
+
 /// An edited photo as a new file beside the original.
 pub fn save_copy(lib: &Library, mut target: Target, bytes: &[u8], ext: &str) -> Outcome {
+    if let (_, Some((mut t, f))) = one(lib, &target) {
+        return match crate::online::write_beside(lib, &f, &t.path, bytes, ext) {
+            Ok((path, new)) => {
+                place_along(lib, &t.account, &t.path, &path);
+                t.path = path;
+                (Change::MadeOnline(t, new), None)
+            }
+            Err(e) => nothing(e.words),
+        };
+    }
     match files::write_beside(&target.root, &target.path, bytes, ext) {
         Ok(path) => {
             let _ = scan::add(lib, &target.account, &target.root.join(&path), &path);
-            // (the place you told goes along)
-            let id = |p: &str| lib.id_of(&target.account, p).ok().flatten();
-            if let (Some(from), Some(to)) = (id(&target.path), id(&path))
-                && let Ok(Some(at)) = lib.told_place(from)
-            {
-                let _ = lib.tell_places(&[(to, Some(at))]);
-            }
+            place_along(lib, &target.account, &target.path, &path);
             target.path = path;
             (Change::Made(target), None)
         }
@@ -258,9 +430,17 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
         Err(e) => return nothing(e),
     };
     let first_time = original.is_none();
+    let far = one(lib, &target).1.map(|x| x.1);
     let done = (|| {
         std::fs::create_dir_all(kept)?;
-        let now = std::fs::read(&file)?;
+        // (one that's only online was fetched to be edited)
+        let from = match &far {
+            Some(f) => crate::online::file(f, &mut |_| true)
+                .map_err(|e| std::io::Error::other(e.words))?
+                .unwrap_or_default(),
+            None => file.clone(),
+        };
+        let now = std::fs::read(&from)?;
         // (the end of a long name: with the numbers before it, it has to fit still)
         let name = target.path.rsplit('/').next().unwrap_or("photo");
         let long = name.chars().count().saturating_sub(60);
@@ -286,13 +466,21 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
             lib.set_original(id, was.to_str())
                 .map_err(std::io::Error::other)?;
         }
+        if let Some(f) = &far {
+            crate::online::write_over(lib, f, bytes, f.modified + 1)
+                .map_err(|e| std::io::Error::other(e.words))?;
+            return Ok(was);
+        }
         files::write_over(&file, bytes)?;
         let _ = scan::add(lib, &target.account, &file, &target.path);
         Ok(was)
     })();
     match done {
         Ok(was) => (
-            Change::Edited(target, was, original, Sha256::digest(bytes).into()),
+            match far {
+                Some(f) => Change::EditedOnline(target, f, was, original),
+                None => Change::Edited(target, was, original, Sha256::digest(bytes).into()),
+            },
             None,
         ),
         Err(e) => {
@@ -419,6 +607,16 @@ pub fn tell_places(
     Ok((changed, beside))
 }
 
+/// The same for one that's only online, whose version without it stays on OneDrive.
+fn write_place_online(lib: &Library, f: &Far, at: Option<(f64, f64)>) -> Result<(), String> {
+    let file = crate::online::file(f, &mut |_| true)
+        .map_err(|e| e.words)?
+        .unwrap_or_default();
+    let now = std::fs::read(file).map_err(|e| e.to_string())?;
+    let new = crate::engine::place_in::with_place(&now, at)?;
+    crate::online::write_over(lib, f, &new, f.modified + 1).map_err(|e| e.words)
+}
+
 fn tell_some(
     lib: &Library,
     of: Vec<(Target, Option<(f64, f64)>)>,
@@ -468,7 +666,13 @@ fn tell_some(
         o.write && write_place(&file, o.at.or(o.own), kept).is_ok()
     });
     let mut beside = 0;
-    for (o, written) in all.into_iter().zip(written) {
+    for (o, mut written) in all.into_iter().zip(written) {
+        if !written
+            && o.write
+            && let (_, Some((_, f))) = one(lib, &o.t)
+        {
+            written = write_place_online(lib, &f, o.at.or(o.own)).is_ok();
+        }
         let Told { t, id, at, .. } = o;
         if !written && o.was_in {
             // (the photo still says the old one: so does Photos)
@@ -483,7 +687,10 @@ fn tell_some(
             lib.tell_places(&[(id, None)])?;
         }
         if written {
-            let _ = scan::add(lib, &t.account, &t.root.join(&t.path), &t.path);
+            let file = t.root.join(&t.path);
+            if file.exists() {
+                let _ = scan::add(lib, &t.account, &file, &t.path);
+            }
         } else if at.is_some() {
             lib.set_place_in_file(id, false)?;
             beside += 1;
@@ -518,6 +725,28 @@ pub fn undo(
             }
             Change::Deleted(left)
         }
+        Change::DeletedOnline(here, far) => {
+            let (_, left) = undo(lib, Change::Deleted(here), trash);
+            let here = match left {
+                Some((Change::Deleted(v), why)) => {
+                    problem = Some(why);
+                    v
+                }
+                _ => Vec::new(),
+            };
+            let back = together(&far, 4, |(_, f)| crate::online::call_back(f));
+            let mut left = Vec::new();
+            for ((t, f), now) in far.into_iter().zip(back) {
+                match now {
+                    Ok(now) => crate::online::back(lib, &f, &t.path, &now),
+                    Err(e) => {
+                        problem.get_or_insert(e.words);
+                        left.push((t, f));
+                    }
+                }
+            }
+            Change::DeletedOnline(here, left)
+        }
         Change::Moved(v) => {
             let mut left = Vec::new();
             // (the last one first: names given one after the other come free again)
@@ -533,6 +762,60 @@ pub fn undo(
                 }
             }
             Change::Moved(left)
+        }
+        Change::MovedOnline(here, far) => {
+            let (_, left) = undo(lib, Change::Moved(here), trash);
+            let here = match left {
+                Some((Change::Moved(v), why)) => {
+                    problem = Some(why);
+                    v
+                }
+                _ => Vec::new(),
+            };
+            let mut left = Vec::new();
+            for (t, before, f, parent) in far.into_iter().rev() {
+                let (dir, name) = before.rsplit_once('/').unwrap_or(("", &before));
+                match crate::online::rename(&f, name, &parent, true) {
+                    Ok(now) => {
+                        crate::online::moved(lib, &f, &t.path, dir, &now);
+                    }
+                    Err(e) => {
+                        problem.get_or_insert(e.words);
+                        left.push((t, before, f, parent));
+                    }
+                }
+            }
+            Change::MovedOnline(here, left)
+        }
+        Change::MadeOnline(t, f) => match crate::online::delete(&f) {
+            Ok(()) => {
+                let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
+                let _ = lib.forget(&t.account, &t.path);
+                Change::Moved(Vec::new())
+            }
+            Err(e) => {
+                problem = Some(e.words);
+                Change::MadeOnline(t, f)
+            }
+        },
+        Change::EditedOnline(t, f, was, original) => {
+            let done = std::fs::read(&was)
+                .map_err(|e| e.to_string())
+                .and_then(|b| {
+                    crate::online::write_over(lib, &f, &b, f.modified).map_err(|e| e.words)
+                });
+            match done {
+                Ok(()) => {
+                    if let Ok(Some(id)) = lib.id_of(&t.account, &t.path) {
+                        let _ = lib.set_original(id, original.as_deref());
+                    }
+                    Change::Moved(Vec::new())
+                }
+                Err(e) => {
+                    problem = Some(e);
+                    Change::EditedOnline(t, f, was, original)
+                }
+            }
         }
         // (none of them is chosen, nor kept apart)
         Change::Apart(ids) => match lib.set_stacked(&ids, Some(-1)) {

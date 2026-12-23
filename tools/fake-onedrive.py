@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A pretend OneDrive for tools/shot.sh (DDP_ONLINE=1), in its sandbox: photos of the made-up
 library that are only online.  fake-onedrive.py make DIR | serve DIR PORT"""
-import http.server, io, json, os, re, subprocess, sys, threading, time, urllib.parse
+import calendar, http.server, io, json, os, re, subprocess, sys, threading, time, urllib.parse
 from pathlib import Path
 
 
@@ -47,12 +47,26 @@ def serve(top, port):
     cloud = top / "cloud"
     said = {"slow down": 0}
 
+    # (an id stays with a file wherever it goes, as in the real one)
+    ids, at = {cloud: "root!0"}, {"root!0": cloud}
+
     def ident(p):
-        r = str(p.relative_to(cloud))
-        return "root!0" if r == "." else "X!" + r.encode().hex()
+        if p not in ids:
+            i = "X!" + str(p.relative_to(cloud)).encode().hex()
+            while i in at:
+                i += "00"
+            ids[p], at[i] = i, p
+        return ids[p]
 
     def of(i):
-        return cloud if i == "root!0" else cloud / bytes.fromhex(i[2:]).decode()
+        # (one it told of before it was started again)
+        return at[i] if i in at else cloud / bytes.fromhex(i[2:]).decode()
+
+    def goes(p, to):
+        i = ident(p)
+        p.rename(to)
+        del ids[p]
+        ids[to], at[i] = i, to
 
     def about(p):
         st = p.stat()
@@ -85,8 +99,74 @@ def serve(top, port):
             self.wfile.write(body)
 
         def do_POST(self):
-            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            sent = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            if self.path == "/v1.0/$batch":
+                time.sleep(0.2)
+                return self.out(200, {"responses": [{"id": r["id"], "status": 200, "body": {"url":
+                    f"http://127.0.0.1:{port}/thumb/" + re.search(r"/items/([^/]+)/thumbnails/0/large$", r["url"])[1]}}
+                    for r in reversed(json.loads(sent)["requests"])]})
+            m = re.fullmatch(r"/v1.0/me/drive/items/([^/]+)/children", urllib.parse.unquote(self.path))
+            if m:
+                d = of(m[1]) / json.loads(sent)["name"]
+                d.mkdir()
+                return self.out(201, about(d))
+            m = re.fullmatch(r"/v1.0/me/drive/items/([^/]+)/restore", urllib.parse.unquote(self.path))
+            if m:
+                (top / "cloud-bin" / m[1]).rename(of(m[1]))
+                return self.out(200, about(of(m[1])))
             self.out(200, {"access_token": "pretend", "expires_in": 3600})
+
+        def allowed(self):
+            return self.headers.get("Authorization") == "Bearer pretend"
+
+        def do_PATCH(self):
+            v = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            p = of(urllib.parse.unquote(self.path).split("/items/")[1])
+            if not self.allowed():
+                return self.out(401, {})
+            to = (of(v["parentReference"]["id"]) if "parentReference" in v else p.parent) / v.get("name", p.name)
+            if to != p:
+                if to.name.lower() in [k.name.lower() for k in to.parent.iterdir() if k != p]:
+                    return self.out(409, {"error": {"code": "nameAlreadyExists"}})
+                goes(p, to)
+            if "fileSystemInfo" in v:
+                t = calendar.timegm(time.strptime(v["fileSystemInfo"]["lastModifiedDateTime"], "%Y-%m-%dT%H:%M:%SZ"))
+                os.utime(to, (t, t))
+            self.out(200, about(to))
+
+        def do_PUT(self):
+            b = self.rfile.read(int(self.headers["Content-Length"]))
+            u = urllib.parse.unquote(self.path).split("/items/")[1].split("?")[0]
+            if not self.allowed():
+                return self.out(401, {})
+            m = re.fullmatch(r"([^/:]+):/(.+):/content", u)
+            p = of(m[1]) / m[2] if m else of(u.removesuffix("/content"))
+            if m and p.exists():
+                return self.out(409, {"error": {"code": "nameAlreadyExists"}})
+            p.write_bytes(b)
+            v = about(p)
+            v.pop("photo", None)
+            self.out(201 if m else 200, v)
+
+        def do_DELETE(self):
+            m = re.fullmatch(r"/v1.0/me/drive/items/([^/]+)", urllib.parse.unquote(self.path))
+            if self.headers.get("Authorization") != "Bearer pretend" or not m or not of(m[1]).is_file():
+                return self.out(404, {})
+            (top / "cloud-bin").mkdir(exist_ok=True)
+            of(m[1]).rename(top / "cloud-bin" / m[1])
+            self.out(204, b"")
+
+        def preview(self, p):
+            from PIL import Image
+            time.sleep(0.05)
+            if p.suffix == ".mp4":
+                im = Image.new("RGB", (800, 450), (90, 90, 160))
+            else:
+                im = Image.open(p)
+                im.thumbnail((800, 800))
+            b = io.BytesIO()
+            im.save(b, "JPEG", quality=80)
+            self.out(200, b.getvalue(), "image/jpeg")
 
         def do_GET(self):
             u = urllib.parse.urlsplit(self.path)
@@ -103,22 +183,40 @@ def serve(top, port):
                     a, z = int(r[1]), min(int(r[2] or len(b) - 1), len(b) - 1)
                     return self.out(206, b[a:z + 1], "video/mp4", Content_Range=f"bytes {a}-{z}/{len(b)}", Accept_Ranges="bytes")
                 return self.out(200, b, "application/octet-stream", Accept_Ranges="bytes")
+            if path.startswith("/thumb/") and not self.headers.get("Authorization"):
+                return self.preview(of(path[7:]))
             if self.headers.get("Authorization") != "Bearer pretend":
                 return self.out(401, {})
             path = path.removeprefix("/v1.0/me/drive")
             if path == "/root/delta":
-                return self.out(200, {"value": [], "@odata.deltaLink": f"{base}/v1.0/me/drive/root/delta?token=later"})
+                if q.get("token") == "later":
+                    return self.out(200, {"value": [], "@odata.deltaLink": f"{base}/v1.0/me/drive/root/delta?token=later"})
+                if not said["slow down"]:
+                    said["slow down"] = 1
+                    return self.out(429, {}, Retry_After=1)
+                every, a = [cloud, *sorted(cloud.rglob("*"))], int(q.get("token", 0))
+                on = {"@odata.nextLink": f"{base}/v1.0/me/drive/root/delta?token={a + 25}"} if a + 25 < len(every) else {
+                    "@odata.deltaLink": f"{base}/v1.0/me/drive/root/delta?token=later"}
+                return self.out(200, {"value": [about(p) for p in every[a:a + 25]], **on})
+            if path == "/special/photos":
+                return self.out(200, about(cloud / "Pictures"))
             if path == "/root":
                 return self.out(200, about(cloud))
+            if path.startswith("/special/"):
+                return self.out(404, {})
+            m = re.fullmatch(r"/root:/(.+):", path)
+            if m:
+                return self.out(200, about(cloud / m[1])) if (cloud / m[1]).is_dir() else self.out(404, {})
             m = re.fullmatch(r"/items/([^/]+)(/.*)?", path)
             p, what = of(m[1]), m[2] or ""
             if what == "/children":
                 if p.name == "Personal Vault":
                     return self.out(423, {"error": {"code": "resourceLocked"}})
-                if p.name == "Island" and not said["slow down"]:
-                    said["slow down"] = 1
-                    return self.out(429, {}, Retry_After=1)
                 kids, a = sorted(p.iterdir()), int(q.get("$skiptoken", 0))
+                r = re.fullmatch(r"name ge '(.*)' and name le '(.*)'", q.get("$filter", ""))
+                if r:
+                    kids = [k for k in kids if r[1].replace("''", "'") <= k.name <= r[2].replace("''", "'")][:200]
+                    return self.out(200, {"value": [{"id": ident(k), "thumbnails": [{"large": {"url": f"{base}/thumb/{ident(k)}"}}]} for k in kids]})
                 v = {"value": [about(k) for k in kids[a:a + 15]]}
                 if a + 15 < len(kids):
                     v["@odata.nextLink"] = f"{base}{u.path}?$skiptoken={a + 15}"
@@ -126,16 +224,7 @@ def serve(top, port):
             if what == "/content":
                 return self.out(302, b"", Location=f"{base}/store/{m[1]}")
             if what.startswith("/thumbnails/"):
-                from PIL import Image
-                time.sleep(0.05)
-                if p.suffix == ".mp4":
-                    im = Image.new("RGB", (800, 450), (90, 90, 160))
-                else:
-                    im = Image.open(p)
-                    im.thumbnail((800, 800))
-                b = io.BytesIO()
-                im.save(b, "JPEG", quality=80)
-                return self.out(200, b.getvalue(), "image/jpeg")
+                return self.preview(p)
             return self.out(200, about(p) | {"@microsoft.graph.downloadUrl": f"{base}/store/{m[1]}"})
 
     http.server.ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()

@@ -98,7 +98,7 @@ pub(super) fn whole(s: &State, ids: Vec<i64>) -> Vec<i64> {
 pub(super) fn other_half(s: &State, id: i64) -> Option<Target> {
     let k = s.stacks.with(id).filter(|k| k.raw)?;
     let other = k.items.iter().copied().find(|i| *i != id)?;
-    let i = s.all.iter().find(|i| i.id == other && !i.online)?;
+    let i = s.all.iter().find(|i| i.id == other)?;
     Some(Target {
         account: i.account.clone(),
         root: s.roots.get(&i.account)?.clone(),

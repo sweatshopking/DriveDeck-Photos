@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Photos that are in OneDrive but not on this computer: finds out which there are, and fetches
-//! their previews, and the whole file of one that's opened. Nothing here changes anything online,
-//! and nothing goes online while "Stay offline" is on.
+//! their previews, and the whole file of one that's opened. What's deleted
+//! goes to OneDrive's recycle bin, and what's written over stays there as an earlier version. Nothing goes online while "Stay offline" is on.
 //!
 //! The rest of Photos keeps asking for a photo by the path it would have here; what isn't there is
 //! looked for with `far`.
@@ -27,11 +27,8 @@ use crate::library::cloud::{Cloud, Far, News, Photo};
 use crate::storage::sources::{self, Source};
 
 /// As much as is kept of previews and of whole files; what was looked at longest ago goes first.
-const PREVIEWS: u64 = 1 << 30;
+const PREVIEWS: u64 = 4 << 30;
 const FILES: u64 = 4 << 30;
-
-/// So many folders are listed at the same time.
-const AT_ONCE: usize = 6;
 
 /// How often what changed online is asked for, while Photos is open.
 const AGAIN: Duration = Duration::from_secs(5 * 60);
@@ -229,10 +226,23 @@ fn part(account: &str, url: &str, round: u64) -> Result<Value, No> {
             std::thread::sleep(left.min(Duration::from_millis(500)));
             left = quiet();
         }
+        // (previews that are looked at go first; but it does go on)
+        let from = Instant::now();
+        while previews_wait() && from.elapsed() < Duration::from_secs(8) && !stale(round) {
+            std::thread::sleep(Duration::from_millis(100));
+        }
         if stale(round) {
             return Err(stopped());
         }
         match ask(account, &mut |t| cloud::json(t, url)) {
+            // (the network went away: half a list isn't thrown away for that. For half an hour)
+            Err(e) if e.status == 0 && crate::settings::online() && tries < 180 => {
+                tries += 1;
+                let from = Instant::now();
+                while from.elapsed() < Duration::from_secs(10) && !stale(round) {
+                    std::thread::sleep(Duration::from_millis(500));
+                }
+            }
             Err(e) if (e.status == 429 || e.status >= 500) && tries < 6 => {
                 tries += 1;
                 std::thread::sleep(Duration::from_millis(500 << tries.min(4)));
@@ -242,100 +252,34 @@ fn part(account: &str, url: &str, round: u64) -> Result<Value, No> {
     }
 }
 
-/// Reads everything there is, a few folders at a time, Pictures first. `some` gets what was found.
-fn walk(
-    account: &str,
-    base: &str,
-    top: &str,
-    round: u64,
-    some: &(dyn Fn(Vec<News>) -> Result<(), String> + Sync),
-) -> Result<(), String> {
-    struct Todo {
-        urls: VecDeque<String>,
-        busy: usize,
-        problem: Option<String>,
-    }
-    let children = |id: &str| {
+/// The photos of the camera roll (else those right in Pictures), while the whole list is still being
+/// read: most people look at those first. With the folders they're in.
+fn first_ones(account: &str, base: &str, round: u64, found: &Mutex<Vec<News>>) {
+    let special = |name: &str| part(account, &format!("{base}/special/{name}"), round).ok();
+    let Some(pictures) = special("photos") else {
+        return;
+    };
+    let roll = special("cameraroll");
+    let id = roll.as_ref().unwrap_or(&pictures)["id"].as_str();
+    let mut url = id.map(|id| {
         format!(
             "{base}/items/{}/children?$top=1000&$select={FIELDS}",
             cloud::part(id)
         )
-    };
-    let todo = Mutex::new(Todo {
-        urls: VecDeque::from([children(top)]),
-        busy: 0,
-        problem: None,
     });
-    let more = Condvar::new();
-    std::thread::scope(|s| {
-        for _ in 0..AT_ONCE {
-            s.spawn(|| {
-                loop {
-                    let url = {
-                        let mut t = lock(&todo);
-                        loop {
-                            if t.problem.is_some() {
-                                return;
-                            }
-                            if let Some(u) = t.urls.pop_front() {
-                                t.busy += 1;
-                                break u;
-                            }
-                            if t.busy == 0 {
-                                return;
-                            }
-                            t = more.wait(t).unwrap_or_else(|e| e.into_inner());
-                        }
-                    };
-                    let read = part(account, &url, round);
-                    let (mut next, mut problem) = (Vec::new(), None);
-                    match read {
-                        Ok(v) => {
-                            if let Some(u) = v["@odata.nextLink"].as_str() {
-                                next.push((true, u.to_string()));
-                            }
-                            let mut found = Vec::new();
-                            for i in v["value"].as_array().into_iter().flatten() {
-                                let Some(n) = news(i) else { continue };
-                                if let News::Is(c) = &n
-                                    && c.photo.is_none()
-                                    && i["folder"]["childCount"].as_u64() != Some(0)
-                                    && !c.name.starts_with('.')
-                                {
-                                    let first = c.parent == top && c.name == "Pictures";
-                                    next.push((first, children(&c.id)));
-                                }
-                                if matches!(n, News::Is(_)) {
-                                    found.push(n);
-                                }
-                            }
-                            problem = some(found).err();
-                        }
-                        // (deleted meanwhile, or locked, like the Personal Vault: the rest goes on)
-                        Err(e) if matches!(e.status, 403 | 404 | 423) && url != children(top) => {}
-                        Err(e) => problem = Some(e.words),
-                    }
-                    let mut t = lock(&todo);
-                    t.busy -= 1;
-                    for (first, u) in next {
-                        if first {
-                            t.urls.push_front(u);
-                        } else {
-                            t.urls.push_back(u);
-                        }
-                    }
-                    if problem.is_some() {
-                        t.problem = problem;
-                    }
-                    more.notify_all();
-                }
-            });
-        }
-    });
-    match lock(&todo).problem.take() {
-        Some(p) => Err(p),
-        None => Ok(()),
+    lock(found).extend(news(&pictures));
+    lock(found).extend(roll.as_ref().and_then(news));
+    while let Some(u) = url {
+        let Ok(v) = part(account, &u, round) else {
+            return;
+        };
+        lock(found).extend(read_news(&v).filter(|n| matches!(n, News::Is(_))));
+        url = v["@odata.nextLink"].as_str().map(String::from);
     }
+}
+
+fn read_news(v: &Value) -> impl Iterator<Item = News> {
+    v["value"].as_array().into_iter().flatten().filter_map(news)
 }
 
 /// What's here for the first time, or since the last look, of one account.
@@ -362,78 +306,63 @@ fn look(lib: &Library, a: &Source, round: u64, changed: &(dyn Fn() + Sync)) -> R
         &token(&a.id, false).map_err(|e| e.words)?,
         drive_id(&a.id).as_deref(),
     );
-    if let Some((next, top)) = lib.cloud_from(&a.id).map_err(no)? {
-        let mut url = next;
-        loop {
-            match part(&a.id, &url, round) {
-                Ok(v) => {
-                    let found: Vec<News> = v["value"]
-                        .as_array()
-                        .into_iter()
-                        .flatten()
-                        .filter_map(news)
-                        .collect();
-                    lib.cloud_news(&a.id, &found).map_err(no)?;
-                    // (kept part by part: read twice does no harm, never read does)
-                    let on = v["@odata.nextLink"].as_str();
-                    if let Some(u) = on.or(v["@odata.deltaLink"].as_str()) {
-                        lib.set_cloud_from(&a.id, u, &top).map_err(no)?;
-                    }
-                    match on {
-                        Some(u) => url = u.to_string(),
-                        None => return join(lib, &top, true),
-                    }
-                }
-                // (too long ago: it's all read again)
-                Err(e) if matches!(e.status, 400 | 404 | 410) => break,
-                Err(e) => return Err(e.words),
+    // (at most once more from the start)
+    for again in [true, false] {
+        let from = lib.cloud_from(&a.id).map_err(no)?;
+        let (mut url, top) = match from {
+            Some(f) => f,
+            None => {
+                let v =
+                    part(&a.id, &format!("{base}/root?$select=id"), round).map_err(|e| e.words)?;
+                let top = v["id"].as_str().ok_or(tr!("OneDrive didn't answer."))?;
+                lib.forget_cloud(&a.id).map_err(no)?;
+                let url = format!("{base}/root/delta?$top=1000&$select={FIELDS}");
+                lib.set_cloud_from(&a.id, &url, top, false).map_err(no)?;
+                (url, top.to_string())
             }
-        }
-    }
-    // The place to go on from first: what changes while the list is read is told again later.
-    let start = part(
-        &a.id,
-        &format!("{base}/root/delta?token=latest&$select={FIELDS}"),
-        round,
-    )
-    .map_err(|e| e.words)?;
-    let top = part(&a.id, &format!("{base}/root?$select=id"), round).map_err(|e| e.words)?;
-    let (Some(start), Some(top)) = (start["@odata.deltaLink"].as_str(), top["id"].as_str()) else {
-        return Err(tr!("OneDrive didn't answer."));
-    };
-    lib.forget_cloud(&a.id).map_err(no)?;
-    let kept = Mutex::new((Vec::<News>::new(), Instant::now()));
-    std::thread::scope(|s| {
-        let walked = s.spawn(|| {
-            walk(&a.id, &base, top, round, &|found| {
-                lock(&kept).0.extend(found);
-                Ok(())
-            })
-        });
-        // (one hand writes; what's found shows meanwhile)
-        let mut wait = Duration::from_secs(2);
-        loop {
-            let done = walked.is_finished();
-            let found = std::mem::take(&mut lock(&kept).0);
-            if !found.is_empty() {
+        };
+        let done = lib.cloud_done(&a.id).map_err(no)?;
+        let early = Mutex::new(Vec::new());
+        let end = std::thread::scope(|s| {
+            if !done {
+                s.spawn(|| first_ones(&a.id, &base, round, &early));
+            }
+            let (mut shown, mut wait) = (Instant::now(), Duration::ZERO);
+            loop {
+                let v = match part(&a.id, &url, round) {
+                    Ok(v) => v,
+                    // (too long ago: it's all read again)
+                    Err(e) if matches!(e.status, 400 | 404 | 410) && again => return Ok(None),
+                    Err(e) => return Err(e.words),
+                };
+                let first = std::mem::take(&mut *lock(&early));
+                lib.cloud_news(&a.id, &first).map_err(no)?;
+                let found: Vec<News> = read_news(&v).collect();
                 lib.cloud_news(&a.id, &found).map_err(no)?;
+                // (kept part by part: stopped now, it goes on from here the next time)
+                let on = v["@odata.nextLink"].as_str();
+                let next = on.or(v["@odata.deltaLink"].as_str());
+                let next = next.ok_or(tr!("OneDrive didn't answer."))?;
+                lib.set_cloud_from(&a.id, next, &top, on.is_none())
+                    .map_err(no)?;
+                match on {
+                    Some(u) => url = u.to_string(),
+                    None => return join(lib, &top, true).map(Some),
+                }
+                // (what's found shows meanwhile, less often the longer it takes)
+                if shown.elapsed() >= wait {
+                    join(lib, &top, false)?;
+                    shown = Instant::now();
+                    wait = (wait + Duration::from_secs(4)).min(Duration::from_secs(20));
+                }
             }
-            if done {
-                break;
-            }
-            if lock(&kept).1.elapsed() > wait {
-                join(lib, top, false)?;
-                lock(&kept).1 = Instant::now();
-                wait = (wait * 2).min(Duration::from_secs(20));
-            }
-            std::thread::sleep(Duration::from_millis(200));
+        })?;
+        if end.is_some() {
+            return Ok(());
         }
-        walked
-            .join()
-            .unwrap_or_else(|_| Err("listing stopped".into()))
-    })?;
-    lib.set_cloud_from(&a.id, start, top).map_err(no)?;
-    join(lib, top, true)
+        lib.forget_cloud(&a.id).map_err(no)?;
+    }
+    Ok(())
 }
 
 /// What Photos looks at now, and where the library is.
@@ -481,7 +410,7 @@ pub fn watch(library: &Path, sources: &[Source], changed: impl Fn() + Send + Syn
             {
                 again = AGAIN;
                 for a in &accounts {
-                    let first = lib.cloud_from(&a.id).is_ok_and(|c| c.is_none());
+                    let first = !lib.cloud_done(&a.id).unwrap_or(true);
                     LISTING.fetch_add(u64::from(first), Ordering::AcqRel);
                     let done = look(&lib, a, round, &changed);
                     LISTING.fetch_sub(u64::from(first), Ordering::AcqRel);
@@ -506,11 +435,22 @@ pub fn watch(library: &Path, sources: &[Source], changed: impl Fn() + Send + Syn
 
 // ---- one photo ----
 
-/// The photo that would have this path here, when it's only online.
-pub fn far(path: &Path) -> Option<Far> {
+/// The library, for a quick look from any thread: opened once in each and kept.
+fn quick<T>(f: impl FnOnce(&Library) -> rusqlite::Result<T>) -> Option<T> {
     thread_local!(static LIB: std::cell::RefCell<Option<(PathBuf, Library)>> =
         const { std::cell::RefCell::new(None) });
-    let (account, rel, library) = {
+    let library = lock(&PLACES).1.clone()?;
+    LIB.with_borrow_mut(|l| {
+        if l.as_ref().is_none_or(|(p, _)| *p != library) {
+            *l = Library::open(&library).ok().map(|lib| (library, lib));
+        }
+        f(&l.as_ref()?.1).ok()
+    })
+}
+
+/// The photo that would have this path here, when it's only online.
+pub fn far(path: &Path) -> Option<Far> {
+    let (account, rel) = {
         let places = lock(&PLACES);
         // (an account inside another's folder: the inner one's)
         let (a, root) = places
@@ -519,14 +459,9 @@ pub fn far(path: &Path) -> Option<Far> {
             .filter(|(_, root)| path.starts_with(root))
             .max_by_key(|(_, root)| root.components().count())?;
         let rel = path.strip_prefix(root).ok()?.to_str()?.to_string();
-        (a.clone(), rel, places.1.clone()?)
+        (a.clone(), rel)
     };
-    LIB.with_borrow_mut(|l| {
-        if l.as_ref().is_none_or(|(p, _)| *p != library) {
-            *l = Library::open(&library).ok().map(|lib| (library, lib));
-        }
-        l.as_ref()?.1.far(&account, &rel).ok().flatten()
-    })
+    quick(|l| l.far(&account, &rel)).flatten()
 }
 
 fn cache() -> PathBuf {
@@ -572,11 +507,27 @@ fn used(p: &Path) {
     }
 }
 
+fn preview_file(f: &Far) -> Result<PathBuf, No> {
+    let dir = folder(f, "previews").map_err(unkept)?;
+    Ok(dir.join(format!("{}.jpg", mark(f))))
+}
+
+/// (Whole or not at all.)
+fn keep(file: &Path, got: &[u8]) -> Result<(), No> {
+    static NUMBER: AtomicU64 = AtomicU64::new(0);
+    let new = file.with_extension(format!("{}.new", NUMBER.fetch_add(1, Ordering::Relaxed)));
+    std::fs::write(&new, got)
+        .and_then(|()| std::fs::rename(&new, file))
+        .inspect_err(|_| drop(std::fs::remove_file(&new)))
+        .map_err(unkept)
+}
+
+/// As big as a preview is let be.
+const PREVIEW: u64 = 16 << 20;
+
 /// Its preview, 800 pixels at most: kept from before, or fetched now.
 pub fn preview(f: &Far) -> Result<PathBuf, No> {
-    let file = folder(f, "previews")
-        .map_err(unkept)?
-        .join(format!("{}.jpg", mark(f)));
+    let file = preview_file(f)?;
     if file.exists() {
         used(&file);
         return Ok(file);
@@ -591,16 +542,406 @@ pub fn preview(f: &Far) -> Result<PathBuf, No> {
     }
     let got = ask(&f.account, &mut |t| {
         let url = format!("{}/thumbnails/0/large/content", item(t, f));
-        cloud::bytes(t, &url, 16 << 20)
+        cloud::bytes(t, &url, PREVIEW)
     })?;
-    // (whole or not at all)
-    static NUMBER: AtomicU64 = AtomicU64::new(0);
-    let new = file.with_extension(format!("{}.new", NUMBER.fetch_add(1, Ordering::Relaxed)));
-    std::fs::write(&new, got)
-        .and_then(|()| std::fs::rename(&new, &file))
-        .inspect_err(|_| drop(std::fs::remove_file(&new)))
-        .map_err(unkept)?;
+    keep(&file, &got)?;
     Ok(file)
+}
+
+// ---- many previews ----
+// Microsoft takes a second or two for each, however small, and refuses everything for a while when
+// it's asked too much at once. So one question finds out where up to 200 neighbours in a folder
+// are; many are fetched at the same time, but only as many as it puts up with; and what's looked
+// at goes before everything else.
+
+/// What's wanted: a number for whoever asked, or None for one that's only likely to be, soon.
+type Wanted = (Option<i64>, Far);
+
+struct Previews {
+    now: Vec<(i64, Far)>,
+    soon: VecDeque<Far>,
+    /// Where they are.
+    found: Vec<(Wanted, String)>,
+    found_soon: VecDeque<(Wanted, String)>,
+    /// So many are being fetched, and may be; not before then.
+    busy: usize,
+    most: f32,
+    rest: Instant,
+}
+
+static WANTED: Mutex<Option<Previews>> = Mutex::new(None);
+static MORE: Condvar = Condvar::new();
+
+/// No more than this wait: what was scrolled past long ago is asked for again if it's back.
+const MOST: usize = 400;
+
+/// So many are fetched at the same time at best, and at worst.
+const FETCHERS: f32 = 24.0;
+const FEW: f32 = 3.0;
+
+fn wanted<T>(f: impl FnOnce(&mut Previews) -> T) -> T {
+    f(lock(&WANTED).get_or_insert_with(|| Previews {
+        now: Vec::new(),
+        soon: VecDeque::new(),
+        found: Vec::new(),
+        found_soon: VecDeque::new(),
+        busy: 0,
+        most: 12.0,
+        rest: Instant::now(),
+    }))
+}
+
+/// Are previews that are looked at still on their way?
+fn previews_wait() -> bool {
+    wanted(|w| !w.now.is_empty() || !w.found.is_empty())
+}
+
+/// Who hears of previews: that one is there, or that it isn't and may be tried again after a while.
+#[derive(Clone, Copy)]
+pub struct Told {
+    pub ready: fn(i64, &Path),
+    pub later: fn(i64, Duration),
+}
+
+static TOLD: std::sync::OnceLock<Told> = std::sync::OnceLock::new();
+
+/// Fetches the preview of one that's looked at now; the last asked for comes first.
+pub fn want(id: i64, f: Far) {
+    let dropped: Vec<(i64, Far)> = wanted(|w| {
+        w.now.push((id, f));
+        let over = w.now.len().saturating_sub(MOST);
+        w.now.drain(..over).collect()
+    });
+    MORE.notify_all();
+    if let Some(t) = TOLD.get() {
+        dropped
+            .iter()
+            .for_each(|d| (t.later)(d.0, Duration::from_millis(500)));
+    }
+}
+
+/// These are likely to be looked at next, in this order; others that waited so are forgotten.
+pub fn soon(these: Vec<Far>) {
+    wanted(|w| {
+        w.soon = these.into();
+        w.found_soon.clear();
+    });
+    MORE.notify_all();
+}
+
+/// Starts the threads that fetch previews. Once.
+pub fn fetch_previews(told: Told) {
+    if TOLD.set(told).is_err() {
+        return;
+    }
+    for _ in 0..2 {
+        std::thread::spawn(|| {
+            loop {
+                find();
+            }
+        });
+    }
+    for _ in 0..FETCHERS as usize {
+        std::thread::spawn(|| {
+            loop {
+                fetch();
+            }
+        });
+    }
+}
+
+/// Waits till there's something to take. (`then`: there is, but not just yet.)
+fn wait_for<T>(take: impl Fn(&mut Previews) -> Option<T>, then: impl Fn(&Previews) -> bool) -> T {
+    wanted(|_| ());
+    let mut w = lock(&WANTED);
+    loop {
+        let p = w.as_mut().expect("made above");
+        if let Some(t) = take(p) {
+            return t;
+        }
+        w = if then(p) {
+            let short = Duration::from_millis(100);
+            let r = MORE.wait_timeout(w, short);
+            r.unwrap_or_else(|e| e.into_inner()).0
+        } else {
+            MORE.wait(w).unwrap_or_else(|e| e.into_inner())
+        };
+    }
+}
+
+/// What's asked for in one go, all of one account.
+const TOGETHER: usize = 100;
+
+fn some_of(w: &mut Previews) -> Option<Vec<Wanted>> {
+    let mut out = Vec::new();
+    if let Some((_, f)) = w.now.last() {
+        let account = f.account.clone();
+        while out.len() < TOGETHER
+            && let Some((id, f)) = w.now.pop_if(|n| n.1.account == account)
+        {
+            out.push((Some(id), f));
+        }
+    } else if w.found.is_empty() && w.found_soon.len() < 20 {
+        let account = w.soon.front()?.account.clone();
+        while out.len() < TOGETHER
+            && w.soon.front().is_some_and(|f| f.account == account)
+            && let Some(f) = w.soon.pop_front()
+        {
+            out.push((None, f));
+        }
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+fn ready(id: Option<i64>, file: &Path) {
+    if let (Some(id), Some(t)) = (id, TOLD.get()) {
+        (t.ready)(id, file);
+    }
+}
+
+fn later(id: Option<i64>, e: &No) {
+    // (OneDrive has no preview of it: it stays a plain tile)
+    let never = matches!(e.status, 400 | 403 | 404 | 406);
+    if let (Some(id), Some(t), false) = (id, TOLD.get(), never) {
+        (t.later)(id, e.wait.unwrap_or(Duration::from_secs(15)));
+    }
+}
+
+/// Where previews are, as Microsoft said not long ago. (Such an address works for about an hour.)
+type Addresses = HashMap<(String, String), (String, Instant)>;
+static ADDRESSES: Mutex<Option<Addresses>> = Mutex::new(None);
+const GOOD: Duration = Duration::from_secs(20 * 60);
+
+fn address_of(f: &Far) -> Option<String> {
+    let all = lock(&ADDRESSES);
+    let (url, when) = all.as_ref()?.get(&(f.account.clone(), f.id.clone()))?;
+    (when.elapsed() < GOOD).then(|| url.clone())
+}
+
+fn learn(account: &str, them: impl Iterator<Item = (String, String)>) {
+    let mut all = lock(&ADDRESSES);
+    let all = all.get_or_insert_default();
+    if all.len() > 5000 {
+        all.retain(|_, a| a.1.elapsed() < GOOD);
+    }
+    let now = Instant::now();
+    all.extend(them.map(|(id, url)| ((account.to_string(), id), (url, now))));
+}
+
+/// Stretches of a folder's names, at most 200 long, that hold many of the wanted ones: from which
+/// name to which.
+fn stretches(names: &[String], wanted: &std::collections::HashSet<&str>) -> Vec<(String, String)> {
+    let at: Vec<usize> = (0..names.len())
+        .filter(|n| wanted.contains(names[*n].as_str()))
+        .collect();
+    let (mut out, mut k) = (Vec::new(), 0);
+    while k < at.len() {
+        let end = at.partition_point(|p| *p < at[k] + 200);
+        // (fewer are found quicker one by one)
+        if end - k >= 8 {
+            out.push((names[at[k]].clone(), names[at[end - 1]].clone()));
+            k = end;
+        } else {
+            k += 1;
+        }
+    }
+    out
+}
+
+/// Asks where all previews in a stretch of a folder are.
+fn ask_stretch(account: &str, parent: &str, from: &str, to: &str) -> Result<(), No> {
+    let name = |n: &str| cloud::part(&format!("'{}'", n.replace('\'', "''")));
+    let v = ask(account, &mut |t| {
+        let url = format!(
+            "{}/items/{}/children?$top=200&$select=id&$expand=thumbnails($select=large)&$filter=name%20ge%20{}%20and%20name%20le%20{}",
+            cloud::drive(t, drive_id(account).as_deref()),
+            cloud::part(parent),
+            name(from),
+            name(to)
+        );
+        cloud::json(t, &url)
+    })?;
+    let all = v["value"].as_array().into_iter().flatten();
+    learn(
+        account,
+        all.filter_map(|i| {
+            let url = i["thumbnails"][0]["large"]["url"].as_str()?;
+            Some((i["id"].as_str()?.to_string(), url.to_string()))
+        }),
+    );
+    Ok(())
+}
+
+/// Sends those whose address is known on to be fetched; the others are left.
+fn send(these: Vec<Wanted>) -> Vec<Wanted> {
+    let mut left = Vec::new();
+    wanted(|w| {
+        for one in these {
+            match address_of(&one.1) {
+                Some(url) if one.0.is_some() => w.found.push((one, url)),
+                Some(url) => w.found_soon.push_back((one, url)),
+                None => left.push(one),
+            }
+        }
+    });
+    MORE.notify_all();
+    left
+}
+
+/// Finds out where some previews are.
+fn find() {
+    // (they're asked for one after the other: a moment, so that they go together)
+    let calm = |w: &Previews| quiet().is_zero() && (!w.now.is_empty() || !w.soon.is_empty());
+    let asks = |w: &Previews| !w.now.is_empty() || !w.soon.is_empty();
+    wait_for(|w| calm(w).then_some(()), asks);
+    std::thread::sleep(Duration::from_millis(40));
+    let some = wait_for(|w| calm(w).then(|| some_of(w)).flatten(), asks);
+    let mut far = Vec::new();
+    // (the last asked for came first, and is to be fetched first: found's last)
+    for (id, f) in some.into_iter().rev() {
+        match preview_file(&f) {
+            Ok(file) if file.exists() => {
+                if id.is_some() {
+                    used(&file);
+                    ready(id, &file);
+                }
+            }
+            Ok(_) => far.push((id, f)),
+            Err(e) => later(id, &e),
+        }
+    }
+    let mut far = send(far);
+    let Some(account) = far.first().map(|f| f.1.account.clone()) else {
+        return;
+    };
+    // whole stretches of folders first
+    let mut folders: HashMap<String, Vec<String>> = HashMap::new();
+    for (_, f) in &far {
+        if let Some((parent, name)) = quick(|l| l.cloud_at(&account, &f.id)).flatten() {
+            folders.entry(parent).or_default().push(name);
+        }
+    }
+    let mut problem = None;
+    for (parent, names) in folders.iter().filter(|f| f.1.len() >= 8) {
+        let all = quick(|l| l.cloud_names(&account, parent)).unwrap_or_default();
+        let these = names.iter().map(String::as_str).collect();
+        for (from, to) in stretches(&all, &these) {
+            match ask_stretch(&account, parent, &from, &to) {
+                Ok(()) => far = send(far),
+                // (it can't be asked that way there: one by one, then)
+                Err(e) if matches!(e.status, 400 | 404 | 501) => {}
+                Err(e) => problem = Some(e),
+            }
+        }
+    }
+    // the others by themselves, 20 to a question
+    for some in far.chunks(20) {
+        if problem.is_some() || !quiet().is_zero() {
+            break;
+        }
+        let got = ask(&account, &mut |t| {
+            let url = |f: &Wanted| format!("{}/thumbnails/0/large", item(t, &f.1));
+            cloud::batch(t, &some.iter().map(url).collect::<Vec<_>>())
+        });
+        match got {
+            Ok(got) => {
+                for ((id, f), (status, v)) in some.iter().zip(got) {
+                    if let (200, Some(url)) = (status, v["url"].as_str()) {
+                        learn(&account, std::iter::once((f.id.clone(), url.to_string())));
+                    } else if status == 429 {
+                        *lock(&QUIET) = Some(Instant::now() + Duration::from_secs(5));
+                    } else {
+                        let e = No {
+                            status,
+                            wait: None,
+                            words: String::new(),
+                        };
+                        later(*id, &e);
+                        GONE.with_borrow_mut(|g| g.push(f.id.clone()));
+                    }
+                }
+            }
+            Err(e) => problem = Some(e),
+        }
+    }
+    let gone = GONE.take();
+    far.retain(|f| !gone.contains(&f.1.id));
+    let left = send(far);
+    match problem {
+        Some(e) if e.status != 429 && e.status != 503 => {
+            left.iter().for_each(|(id, _)| later(*id, &e));
+            // (not in a rush, should there be no network)
+            std::thread::sleep(Duration::from_secs(1));
+        }
+        // (asked to wait: they stay at the front)
+        _ => wanted(|w| {
+            let back = left.into_iter().filter_map(|(id, f)| Some((id?, f)));
+            w.now.extend(back);
+        }),
+    }
+}
+
+thread_local!(static GONE: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) });
+
+/// Fetches one from where it is.
+fn fetch() {
+    let (one, url) = wait_for(
+        |w| {
+            if w.busy >= w.most as usize || Instant::now() < w.rest {
+                return None;
+            }
+            // (what's only likely never takes all there is)
+            let likely = w.found.is_empty() && w.busy < w.most as usize / 2;
+            let next = w.found.pop();
+            let next = next.or_else(|| likely.then(|| w.found_soon.pop_front()).flatten())?;
+            w.busy += 1;
+            Some(next)
+        },
+        |w| (!w.found.is_empty() || !w.found_soon.is_empty()) && Instant::now() < w.rest,
+    );
+    let (id, f) = &one;
+    let done = if crate::settings::online() {
+        preview_file(f).and_then(|file| {
+            keep(&file, &cloud::open_bytes(&url, PREVIEW)?)?;
+            Ok(file)
+        })
+    } else {
+        Err(offline())
+    };
+    let status = done.as_ref().err().map(|e| e.status);
+    let slow = matches!(status, Some(429 | 503));
+    wanted(|w| {
+        w.busy -= 1;
+        if slow {
+            // (it's said to all that are on their way: that's one time, not one for each)
+            if Instant::now() >= w.rest {
+                w.most = (w.most / 2.0).max(FEW);
+                w.rest = Instant::now() + Duration::from_secs(2);
+            }
+            match one.0 {
+                Some(_) => w.found.push((one.clone(), url.clone())),
+                None => w.found_soon.clear(),
+            }
+        } else if status.is_none() {
+            w.most = (w.most + 1.0 / w.most).min(FETCHERS);
+        }
+    });
+    MORE.notify_all();
+    match done {
+        Ok(file) => ready(*id, &file),
+        Err(_) if slow => {}
+        Err(mut e) => {
+            // (an address that ran out: asked for again)
+            if matches!(e.status, 400..=499) {
+                if let Some(all) = lock(&ADDRESSES).as_mut() {
+                    all.remove(&(f.account.clone(), f.id.clone()));
+                }
+                e.status = 0;
+                e.wait = Some(Duration::from_secs(3));
+            }
+            later(*id, &e);
+        }
+    }
 }
 
 /// Where its whole file is kept once it was fetched.
@@ -669,6 +1010,271 @@ pub fn stream(f: &Far) -> Result<PathBuf, No> {
         });
     }
     Ok(url.into())
+}
+
+/// Asks for a change of one, as patiently as Microsoft wants.
+fn patiently<T>(f: &Far, how: &mut dyn FnMut(&Token) -> Result<T, No>) -> Result<T, No> {
+    let mut tries = 0;
+    loop {
+        std::thread::sleep(quiet().min(Duration::from_secs(60)));
+        match ask(&f.account, how) {
+            Err(e) if matches!(e.status, 429 | 502..=504) && tries < 5 => {
+                tries += 1;
+                std::thread::sleep(Duration::from_millis(500 << tries));
+            }
+            r => return r,
+        }
+    }
+}
+
+/// Puts it in OneDrive's own recycle bin, and leaves nothing of it in the cache.
+pub fn delete(f: &Far) -> Result<(), No> {
+    patiently(f, &mut |t| cloud::delete(t, &item(t, f)))?;
+    if let Ok(d) = folder(f, "previews") {
+        let _ = std::fs::remove_file(d.join(format!("{}.jpg", mark(f))));
+    }
+    if let Ok(d) = folder(f, "files") {
+        let _ = std::fs::remove_dir_all(d.join(mark(f)));
+    }
+    Ok(())
+}
+
+/// Can Photos get it back out of there? (Microsoft lets apps do that in personal accounts only.)
+pub fn can_restore(account: &str) -> bool {
+    crate::storage::onedrive::kind(account) == "personal" && drive_id(account).is_none()
+}
+
+/// Gets it back out of the recycle bin; says what it is now, for `back`.
+pub fn call_back(f: &Far) -> Result<Value, No> {
+    if !can_restore(&f.account) {
+        return Err(No {
+            status: 400,
+            wait: None,
+            words: tr!(
+                "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
+            ),
+        });
+    }
+    patiently(f, &mut |t| cloud::restore(t, &item(t, f)))
+}
+
+/// Something is as `now` says: into the library with it.
+fn note(lib: &Library, account: &str, now: Option<News>) {
+    if let Some(n @ News::Is(_)) = now {
+        let _ = lib.cloud_news(account, &[n]);
+    }
+    let from = lib.cloud_from(account).ok().flatten();
+    let source = sources::current().into_iter().find(|a| a.id == account);
+    if let (Some((_, top)), Some(a)) = (from, source) {
+        let _ = lib.join_cloud(&a.id, &top, &a.root, &a.skip, false);
+    }
+}
+
+/// It's out of the recycle bin: into the library with it.
+pub fn back(lib: &Library, f: &Far, path: &str, now: &Value) {
+    // (it's back, whatever comes of this: the next look at the account finds it too)
+    let _ = lib.let_back(&f.account, path);
+    note(lib, &f.account, news(now));
+}
+
+fn strange() -> No {
+    No {
+        status: 1,
+        wait: None,
+        words: tr!("OneDrive didn't answer."),
+    }
+}
+
+/// The folder "Trips/North" of an account, made when it isn't there; "" is the top one.
+pub fn folder_id(account: &str, dir: &str) -> Result<String, No> {
+    let base = |t: &Token| cloud::drive(t, drive_id(account).as_deref());
+    let parts: Vec<String> = dir
+        .split('/')
+        .filter(|p| !p.is_empty())
+        .map(cloud::part)
+        .collect();
+    let read = |n: usize| {
+        ask(account, &mut |t| {
+            let at = match n {
+                0 => format!("{}/root", base(t)),
+                n => format!("{}/root:/{}:", base(t), parts[..n].join("/")),
+            };
+            cloud::json(t, &format!("{at}?$select=id,folder"))
+        })
+    };
+    let id = |v: Value| {
+        let there = v["folder"].is_object();
+        v["id"]
+            .as_str()
+            .filter(|_| there)
+            .map(String::from)
+            .ok_or_else(strange)
+    };
+    // (from the deepest one that's there, down)
+    let mut n = parts.len();
+    let mut at = loop {
+        match read(n) {
+            Err(e) if e.status == 404 && n > 0 => n -= 1,
+            r => break id(r?)?,
+        }
+    };
+    for name in dir.split('/').filter(|p| !p.is_empty()).skip(n) {
+        n += 1;
+        let made = ask(account, &mut |t| {
+            let url = format!("{}/items/{}/children", base(t), cloud::part(&at));
+            let what = serde_json::json!({"name": name, "folder": {},
+                "@microsoft.graph.conflictBehavior": "fail"});
+            cloud::post(t, &url, what)
+        });
+        at = match made {
+            // (someone else made it just now)
+            Err(e) if e.status == 409 => id(read(n)?)?,
+            r => id(r?)?,
+        };
+    }
+    Ok(at)
+}
+
+/// Gives it another name, another folder, or both. `number`: a name that's taken there gets a
+/// number. Says what it is now, for `moved`.
+pub fn rename(f: &Far, name: &str, parent: &str, number: bool) -> Result<Value, No> {
+    for n in 1..100 {
+        let name = match n {
+            1 => name.to_string(),
+            n => crate::storage::files::numbered(name, n),
+        };
+        let done = patiently(f, &mut |t| {
+            let what = serde_json::json!({"name": name, "parentReference": {"id": parent}});
+            cloud::patch(t, &item(t, f), what)
+        });
+        match done {
+            Err(e) if e.status == 409 && number => {}
+            Err(e) if e.status == 409 => {
+                return Err(No {
+                    words: tr!("There's already a file with that name in this folder."),
+                    ..e
+                });
+            }
+            r => return r,
+        }
+    }
+    Err(strange())
+}
+
+/// It has another name or folder now: so it does in the library. Says its path.
+pub fn moved(lib: &Library, f: &Far, from: &str, dir: &str, now: &Value) -> String {
+    let name = now["name"].as_str().unwrap_or(&f.name);
+    let dir = dir.trim_matches('/');
+    let to = match dir {
+        "" => name.to_string(),
+        d => format!("{d}/{name}"),
+    };
+    let _ = lib.moved(&f.account, from, &to);
+    let _ = lib.let_back(&f.account, &to);
+    note(lib, &f.account, news(now));
+    to
+}
+
+/// What's known of an edited photo before OneDrive has looked at it: what was of the one it's made
+/// from.
+fn like(lib: &Library, f: &Far, bytes: &[u8], now: &Value) -> Option<News> {
+    let mut n = news(now)?;
+    let was = lib.cloud_one(&f.account, &f.id).ok().flatten();
+    if let (News::Is(c), Some(was)) = (&mut n, was.and_then(|c| c.photo))
+        && let Some(p) = &mut c.photo
+    {
+        let size = image::ImageReader::new(std::io::Cursor::new(bytes))
+            .with_guessed_format()
+            .ok()
+            .and_then(|r| r.into_dimensions().ok());
+        p.about = Metadata {
+            width: size.map(|s| s.0),
+            height: size.map(|s| s.1),
+            orientation: None,
+            ..was.about
+        };
+    }
+    Some(n)
+}
+
+fn dated(f: &Far, item: &str, when: i64) -> Result<Value, No> {
+    let when = chrono::DateTime::from_timestamp(when, 0).ok_or_else(strange)?;
+    let when = when.format("%Y-%m-%dT%H:%M:%SZ").to_string();
+    patiently(f, &mut |t| {
+        let what = serde_json::json!({"fileSystemInfo": {"lastModifiedDateTime": when}});
+        cloud::patch(t, item, what.clone())
+    })
+}
+
+fn address(f: &Far, id: &str) -> Result<String, No> {
+    Ok(format!(
+        "{}/items/{}",
+        cloud::drive(&token(&f.account, false)?, drive_id(&f.account).as_deref()),
+        cloud::part(id)
+    ))
+}
+
+/// Writes an edited photo beside the one it's made from; says its path, and which it is.
+pub fn write_beside(
+    lib: &Library,
+    f: &Far,
+    path: &str,
+    bytes: &[u8],
+    ext: &str,
+) -> Result<(String, Far), No> {
+    let was = lib.cloud_one(&f.account, &f.id).ok().flatten();
+    let parent = was.ok_or_else(strange)?.parent;
+    let stem = f.name.rsplit_once('.').map_or(f.name.as_str(), |n| n.0);
+    let first = match stem.contains(" (edited)") {
+        true => format!("{stem}.{ext}"),
+        false => format!("{stem} (edited).{ext}"),
+    };
+    let folder = address(f, &parent)?;
+    let mut n = 1;
+    let made = loop {
+        let name = match n {
+            1 => first.clone(),
+            n => crate::storage::files::numbered(&first, n),
+        };
+        let url = format!(
+            "{folder}:/{}:/content?@microsoft.graph.conflictBehavior=fail",
+            cloud::part(&name)
+        );
+        match patiently(f, &mut |t| cloud::put(t, &url, bytes)) {
+            Err(e) if e.status == 409 && n < 100 => n += 1,
+            r => break r?,
+        }
+    };
+    let id = made["id"].as_str().ok_or_else(strange)?.to_string();
+    // (a photo with no date of its own is shown by its file's)
+    let made = dated(f, &address(f, &id)?, f.modified).unwrap_or(made);
+    let name = made["name"].as_str().ok_or_else(strange)?.to_string();
+    let to = match path.rsplit_once('/') {
+        Some((d, _)) => format!("{d}/{name}"),
+        None => name.clone(),
+    };
+    note(lib, &f.account, like(lib, f, bytes, &made));
+    let new = Far {
+        id,
+        name,
+        size: bytes.len() as u64,
+        ..f.clone()
+    };
+    Ok((to, new))
+}
+
+/// Puts new content in its place (OneDrive keeps what it was as an earlier version).
+pub fn write_over(lib: &Library, f: &Far, bytes: &[u8], when: i64) -> Result<(), No> {
+    let at = address(f, &f.id)?;
+    let now = patiently(f, &mut |t| cloud::put(t, &format!("{at}/content"), bytes))?;
+    let now = dated(f, &at, when).unwrap_or(now);
+    note(lib, &f.account, like(lib, f, bytes, &now));
+    Ok(())
+}
+
+/// Its whole file, when it was fetched already.
+pub fn kept(f: &Far) -> Option<PathBuf> {
+    whole(f).ok().filter(|p| p.is_file())
 }
 
 /// A photo's file, wherever it is: here, or fetched now. For work in the background.
@@ -816,6 +1422,23 @@ mod tests {
                 format!("{ok}, {} ms", from.elapsed().as_millis())
             });
         }
+    }
+
+    #[test]
+    fn neighbours_in_a_folder_are_asked_for_together() {
+        let names: Vec<String> = (0..1000).map(|n| format!("IMG_{n:04}.jpg")).collect();
+        let of = |w: &[usize]| {
+            let w: Vec<&str> = w.iter().map(|n| names[*n].as_str()).collect();
+            stretches(&names, &w.into_iter().collect())
+        };
+        let near: Vec<usize> = (300..360).chain([5, 900]).collect();
+        assert_eq!(of(&near), [(names[300].clone(), names[359].clone())]);
+        // (never more than 200 names in one)
+        let wide: Vec<usize> = (0..400).step_by(10).collect();
+        let got = of(&wide);
+        assert_eq!(got[0], (names[0].clone(), names[190].clone()));
+        assert_eq!(got.len(), 2);
+        assert!(of(&[1, 200, 500]).is_empty());
     }
 
     #[test]

@@ -212,6 +212,10 @@ CREATE TABLE cloud_held (
     until INTEGER NOT NULL,
     PRIMARY KEY (account, path)
 ) WITHOUT ROWID;
+", "
+-- was an account's online list read to its end once? (Till then it's read on from where it got to.)
+ALTER TABLE clouds ADD COLUMN done INTEGER NOT NULL DEFAULT 1;
+CREATE INDEX cloud_folder ON cloud (account, parent, name COLLATE NOCASE);
 "];
 
 /// What a spot is called, as kept.

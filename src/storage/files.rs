@@ -64,7 +64,7 @@ fn escaped(p: &Path) -> String {
 }
 
 /// "a.jpg" -> "a (2).jpg".
-fn numbered(name: &str, n: usize) -> String {
+pub fn numbered(name: &str, n: usize) -> String {
     match name.rsplit_once('.') {
         Some((stem, ext)) if !stem.is_empty() => format!("{stem} ({n}).{ext}"),
         _ => format!("{name} ({n})"),

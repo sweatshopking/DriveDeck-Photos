@@ -1754,6 +1754,12 @@ msgstr "Они в разных учётных записях. Перемещай
 msgid "Move {} to…"
 msgstr "Переместить {} в…"
 
+msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
+msgstr "То, что есть только в OneDrive, попадает в корзину OneDrive и хранится там около месяца. Это можно отменить."
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
+msgstr "То, что есть только в OneDrive, попадает в корзину OneDrive. Чтобы вернуть, откройте корзину на сайте OneDrive."
+
 msgid "This PC keeps deleted files in its trash. You can undo this."
 msgstr "Этот ПК хранит удалённые файлы в корзине. Это можно отменить."
 
@@ -1765,15 +1771,6 @@ msgstr "Удалится со всех устройств: OneDrive хранит
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "Живой части этого фото больше нет"
-
-msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
-msgstr "Это есть только в OneDrive. «Фото» показывает его, но пока не может изменить отсюда"
-
-msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
-msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
-msgstr[0] "{far} из них есть только в OneDrive. «Фото» показывает его, но пока не может изменить отсюда"
-msgstr[1] "{far} из них есть только в OneDrive. «Фото» показывает их, но пока не может изменить отсюда"
-msgstr[2] "{far} из них есть только в OneDrive. «Фото» показывает их, но пока не может изменить отсюда"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "Сейчас сохранить не получится. Попробуйте чуть позже."
@@ -2006,14 +2003,17 @@ msgstr "Этот ПК не разрешает его менять."
 msgid "The drive is full."
 msgstr "Диск заполнен."
 
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "Для OneDrive заглавные и строчные буквы одинаковы: измените что-нибудь ещё."
+
+msgid "The library doesn't have this photo yet."
+msgstr "В библиотеке этого фото пока нет."
+
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "С тех пор фото снова изменилось, поэтому оно оставлено как есть."
 
 msgid "The library doesn't have it."
 msgstr "В библиотеке его нет."
-
-msgid "The library doesn't have this photo yet."
-msgstr "В библиотеке этого фото пока нет."
 
 msgid "The original couldn't be kept."
 msgstr "Оригинал сохранить не удалось."
@@ -2171,6 +2171,12 @@ msgstr "Это есть только в OneDrive, а «Не выходить в 
 msgid "It can't be kept on this computer: {}"
 msgstr "Не удаётся сохранить на этом компьютере: {}"
 
+msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
+msgstr "Microsoft не разрешает приложениям делать это в этой учётной записи. Файл находится в корзине на сайте OneDrive."
+
+msgid "There's already a file with that name in this folder."
+msgstr "В этой папке уже есть файл с таким именем."
+
 msgid "The moving part of this photo can't be played"
 msgstr "Живую часть этого фото нельзя воспроизвести"
 
@@ -2263,12 +2269,6 @@ msgstr "Это имя OneDrive оставляет для себя."
 
 msgid "That isn't in the synced folder."
 msgstr "Этого нет в синхронизируемой папке."
-
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Для OneDrive заглавные и строчные буквы одинаковы: измените что-нибудь ещё."
-
-msgid "There's already a file with that name in this folder."
-msgstr "В этой папке уже есть файл с таким именем."
 
 msgid "This service can't do that."
 msgstr "Эта служба так не умеет."

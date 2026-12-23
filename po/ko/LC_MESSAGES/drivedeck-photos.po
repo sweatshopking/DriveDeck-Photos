@@ -1726,6 +1726,12 @@ msgstr "서로 다른 계정에 있습니다. 계정마다 따로 옮기세요."
 msgid "Move {} to…"
 msgstr "{} 옮길 곳…"
 
+msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
+msgstr "OneDrive에만 있는 항목은 OneDrive 휴지통으로 이동하며 약 한 달 동안 보관됩니다. 실행 취소할 수 있습니다."
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
+msgstr "OneDrive에만 있는 항목은 OneDrive 휴지통으로 이동합니다. 되돌리려면 OneDrive 웹사이트에서 휴지통을 여세요."
+
 msgid "This PC keeps deleted files in its trash. You can undo this."
 msgstr "삭제한 파일은 이 PC의 휴지통에 남습니다. 되돌릴 수 있습니다."
 
@@ -1737,13 +1743,6 @@ msgstr "모든 기기에서 삭제됩니다. OneDrive는 삭제한 파일을 휴
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "이 사진의 움직이는 부분이 이제 없습니다"
-
-msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
-msgstr "이 항목은 OneDrive에만 있습니다. 볼 수는 있지만 아직 여기서 변경할 수는 없습니다"
-
-msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
-msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
-msgstr[0] "이 중 {far}개는 OneDrive에만 있습니다. 볼 수는 있지만 아직 여기서 변경할 수는 없습니다"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "지금은 저장할 수 없습니다. 잠시 뒤 다시 시도하세요."
@@ -1966,14 +1965,17 @@ msgstr "이 PC에서는 변경이 허용되지 않습니다."
 msgid "The drive is full."
 msgstr "드라이브가 가득 찼습니다."
 
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "OneDrive는 대문자와 소문자를 같게 봅니다. 다른 부분도 바꾸세요."
+
+msgid "The library doesn't have this photo yet."
+msgstr "이 사진은 아직 라이브러리에 없습니다."
+
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "그 뒤에 사진이 또 바뀌어 그대로 두었습니다."
 
 msgid "The library doesn't have it."
 msgstr "라이브러리에 없습니다."
-
-msgid "The library doesn't have this photo yet."
-msgstr "이 사진은 아직 라이브러리에 없습니다."
 
 msgid "The original couldn't be kept."
 msgstr "원본을 보관하지 못했습니다."
@@ -2129,6 +2131,12 @@ msgstr "이 항목은 OneDrive에만 있고 ‘오프라인 유지’이(가) �
 msgid "It can't be kept on this computer: {}"
 msgstr "이 컴퓨터에 보관할 수 없습니다: {}"
 
+msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
+msgstr "이 계정에서는 Microsoft가 앱의 이 작업을 허용하지 않습니다. OneDrive 웹사이트의 휴지통에 있습니다."
+
+msgid "There's already a file with that name in this folder."
+msgstr "이 폴더에 같은 이름의 파일이 이미 있습니다."
+
 msgid "The moving part of this photo can't be played"
 msgstr "이 사진의 움직이는 부분은 재생할 수 없습니다"
 
@@ -2219,12 +2227,6 @@ msgstr "그 이름은 OneDrive가 쓰고 있습니다."
 
 msgid "That isn't in the synced folder."
 msgstr "동기화된 폴더 안에 없습니다."
-
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "OneDrive는 대문자와 소문자를 같게 봅니다. 다른 부분도 바꾸세요."
-
-msgid "There's already a file with that name in this folder."
-msgstr "이 폴더에 같은 이름의 파일이 이미 있습니다."
 
 msgid "This service can't do that."
 msgstr "이 서비스에서는 할 수 없습니다."

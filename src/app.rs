@@ -985,12 +985,17 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let Some(it) = s.all.iter().find(|i| i.id == i64::from(id)) else {
                 return;
             };
-            if only_online(s, ui, &[it.id]) {
-                return;
-            }
             if let Some(root) = s.roots.get(&it.account) {
+                let mut path = root.join(&it.path);
+                if it.online {
+                    // (it was fetched to be looked at)
+                    match crate::online::far(&path).and_then(|f| crate::online::kept(&f)) {
+                        Some(f) => path = f,
+                        None => return,
+                    }
+                }
                 ui.set_editing(true);
-                crate::editor::open(ui, root.join(&it.path), ui.get_photo());
+                crate::editor::open(ui, path, ui.get_photo());
             }
         });
     });
@@ -1191,7 +1196,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let id = i64::from(id);
             s.asked_for = about(s, ui, id);
             let n = s.asked_for.len();
-            if n == 0 || only_online(s, ui, &s.asked_for) {
+            if n == 0 {
                 return;
             }
             ui.set_ask_title(match n {
@@ -1564,7 +1569,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             change(s, ui, move |lib| {
                 let held = check.map_or(0, |c| c.keep_safe(&mut targets));
                 live.add(&mut targets);
-                let (done, problem) = changes::delete(lib, targets, &files::home_trash());
+                let (done, problem) = changes::delete_all(lib, targets, &files::home_trash());
                 let why = || {
                     tr!("Some have changed since they were compared, so they stayed. Look again")
                 };
@@ -1585,6 +1590,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                     // (a Live Photo's video keeps the photo's name, and so does its RAW)
                     let now = match &done.0 {
                         Change::Moved(v) => v.first().map(|m| m.0.path.clone()),
+                        Change::MovedOnline(_, v) => v.first().map(|m| m.0.path.clone()),
                         _ => None,
                     };
                     let stem = now.and_then(|p| {
@@ -2666,6 +2672,15 @@ fn fetched(path: PathBuf, opened: u64) -> Option<PathBuf> {
     match got {
         Ok(file) => {
             tell(-1.0, None);
+            if file.as_deref().is_some_and(save::editable) {
+                let _ = slint::invoke_from_event_loop(move || {
+                    with(|s, ui| {
+                        if s.view_gen == opened && ui.get_v_problem().is_empty() {
+                            ui.set_v_can_edit(true);
+                        }
+                    });
+                });
+            }
             file
         }
         Err(e) => {
@@ -4369,9 +4384,6 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
         .filter_map(|id| s.all.iter().find(|i| i.id == *id))
         .collect();
     let Some(one) = about.first() else { return };
-    if matches!(what, 1..=3) && only_online(s, ui, &s.asked_for) {
-        return;
-    }
     let videos = about.iter().filter(|i| i.video).count();
     let what_kind = match (about.len(), videos) {
         (1, 0) => tr!("this photo"),
@@ -4433,6 +4445,25 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
 
 /// What deleting does, as the accounts' sync is set up.
 fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String {
+    let (online, here): (Vec<&Item>, Vec<&Item>) = items.iter().partition(|i| i.online);
+    if !online.is_empty() {
+        let back = online
+            .iter()
+            .all(|i| crate::online::can_restore(&i.account));
+        let mut text = if back {
+            tr!(
+                "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
+            )
+        } else {
+            tr!(
+                "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
+            )
+        };
+        if !here.is_empty() {
+            text = format!("{text} {}", where_deleted_go(&here, roots));
+        }
+        return text;
+    }
     let all = crate::storage::onedrive::accounts();
     // (a folder added by hand may still be in an account's synced folder)
     let synced: HashSet<String> = items
@@ -4546,8 +4577,7 @@ struct Live(HashMap<(String, String), Target>);
 fn live_of(s: &State) -> Live {
     let mut out = HashMap::new();
     for i in those(&s.all, &s.asked_for) {
-        let video = s.live.get(&i.id).filter(|v| !v.online);
-        if let (Some(v), Some(root)) = (video, s.roots.get(&i.account)) {
+        if let (Some(v), Some(root)) = (s.live.get(&i.id), s.roots.get(&i.account)) {
             let video = Target {
                 account: v.account.clone(),
                 root: root.clone(),
@@ -4577,6 +4607,16 @@ fn both(a: changes::Outcome, b: changes::Outcome) -> changes::Outcome {
         ((Change::Moved(mut x), p), (Change::Moved(y), q)) => {
             x.extend(y);
             (Change::Moved(x), p.or(q))
+        }
+        ((Change::MovedOnline(mut x, mut f), p), (Change::MovedOnline(y, g), q)) => {
+            x.extend(y);
+            f.extend(g);
+            (Change::MovedOnline(x, f), p.or(q))
+        }
+        ((Change::MovedOnline(mut x, f), p), (Change::Moved(y), q))
+        | ((Change::Moved(mut x), p), (Change::MovedOnline(y, f), q)) => {
+            x.extend(y);
+            (Change::MovedOnline(x, f), p.or(q))
         }
         (a, _) => a,
     }
@@ -4660,30 +4700,10 @@ fn play_motion(s: &State, ui: &PhotosWindow) {
     });
 }
 
-/// What can only be done to a file on this computer, asked of one that's only online: says so.
-fn only_online(s: &State, ui: &PhotosWindow, ids: &[i64]) -> bool {
-    let of = those(&s.all, ids);
-    let far = of.iter().filter(|i| i.online).count();
-    if far == 0 {
-        return false;
-    }
-    ui.set_note_undo(false);
-    ui.set_note(
-        match of.len() {
-            1 => tr!("This one is only on OneDrive. Photos shows it, but can't change it from here yet"),
-            _ => tr!("{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
-                | "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet" % far),
-        }
-        .into(),
-    );
-    true
-}
-
-/// (Never one that's only online: there's no file here to work on.)
+/// What a question is about, here or only online.
 fn targets(s: &State) -> Vec<Target> {
     those(&s.all, &s.asked_for)
         .into_iter()
-        .filter(|i| !i.online)
         .filter_map(|i| {
             Some(Target {
                 account: i.account.clone(),
@@ -4707,7 +4727,11 @@ fn originals() -> PathBuf {
 /// Saves what the editor did: the whole photo is made again from the original, at full size.
 fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: bool) {
     s.asked_for = s.viewing.map(|i| s.items[i].id).into_iter().collect();
-    let target = targets(s).pop().filter(|t| t.root.join(&t.path) == file);
+    let target = targets(s).pop().filter(|t| {
+        let at = t.root.join(&t.path);
+        at == file
+            || crate::online::far(&at).and_then(|f| crate::online::kept(&f)) == Some(file.clone())
+    });
     let Some(t) = target.filter(|_| !ui.get_busy()) else {
         crate::editor::failed(
             ui,
@@ -5367,7 +5391,14 @@ fn change(
                 });
                 return;
             }
-            let deleted = matches!(change, Change::Deleted(_));
+            let deleted = matches!(change, Change::Deleted(_) | Change::DeletedOnline(..));
+            // (what Microsoft doesn't let Photos get back isn't offered)
+            let undoable = match &change {
+                Change::DeletedOnline(here, far) => {
+                    !here.is_empty() || far.iter().any(|f| crate::online::can_restore(&f.1.account))
+                }
+                _ => true,
+            };
             let mut text = match (deleted, n) {
                 (true, 1) => tr!("Deleted"),
                 (true, n) => tr!("{} deleted", n),
@@ -5380,8 +5411,18 @@ fn change(
                             tr!("Moved")
                         }
                     }
-                    Change::Made(t) => tr!("Saved as {}", name_in(&t.path)),
-                    Change::Edited(..) => tr!("Saved"),
+                    Change::MovedOnline(v, f) => {
+                        let one = v.first().map(|m| (&m.0.path, &m.1));
+                        let one = one.or(f.first().map(|m| (&m.0.path, &m.1)));
+                        match one {
+                            Some((now, was)) if folder_of(now) != folder_of(was) => tr!("Moved"),
+                            _ => tr!("Renamed"),
+                        }
+                    }
+                    Change::Made(t) | Change::MadeOnline(t, _) => {
+                        tr!("Saved as {}", name_in(&t.path))
+                    }
+                    Change::Edited(..) | Change::EditedOnline(..) => tr!("Saved"),
                     _ => String::new(),
                 },
                 (false, n) => tr!("{} moved", n),
@@ -5394,8 +5435,8 @@ fn change(
                 text = format!("{text}. {said}");
             }
             let (made, edited) = match &change {
-                Change::Made(t) => (Some(t.clone()), None),
-                Change::Edited(t, ..) => (None, Some(t.clone())),
+                Change::Made(t) | Change::MadeOnline(t, _) => (Some(t.clone()), None),
+                Change::Edited(t, ..) | Change::EditedOnline(t, ..) => (None, Some(t.clone())),
                 _ => (None, None),
             };
             with(|s, ui| {
@@ -5414,7 +5455,7 @@ fn change(
                     s.picked_last = None;
                 }
                 ui.set_note(text.into());
-                ui.set_note_undo(true);
+                ui.set_note_undo(undoable);
                 ui.invoke_end_ask();
             });
             // (gone back to the photos, or on to another one, while it was being done: that stays)
@@ -5467,7 +5508,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
     CHANGES.fetch_add(1, Ordering::AcqRel);
     let placed = matches!(last, Change::Places(..));
     let edited = match &last {
-        Change::Edited(t, ..) => Some(t.clone()),
+        Change::Edited(t, ..) | Change::EditedOnline(t, ..) => Some(t.clone()),
         _ => None,
     };
     let working = Working::new();
@@ -6009,6 +6050,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     }));
     let view_h = ui.get_win_height() - ui.get_grid_top();
     let range = layout::visible(&s.layout, s.scroll - AHEAD, s.scroll + view_h + AHEAD);
+    likely_next(s, range.end);
     let mut tiles = Vec::with_capacity(range.len());
     let mut wanted = Vec::new();
     for t in &s.layout.tiles[range.clone()] {
@@ -6753,9 +6795,7 @@ fn start_workers(queue: &Queue) {
                     && let Some(far) = crate::online::far(&path)
                 {
                     // (fetched by others: slow ones don't keep what's here waiting)
-                    let (q, cv) = &*ONLINE;
-                    q.lock().unwrap_or_else(|e| e.into_inner()).push((id, far));
-                    cv.notify_one();
+                    crate::online::want(id, far);
                     continue;
                 } else {
                     thumbs::large(&th, &path)
@@ -6768,59 +6808,59 @@ fn start_workers(queue: &Queue) {
             }
         });
     }
-    for _ in 0..4 {
-        std::thread::spawn(fetch_previews);
-    }
+    crate::online::fetch_previews(crate::online::Told {
+        ready: preview_fetched,
+        later: preview_later,
+    });
 }
 
-type ToFetch = (i64, crate::library::cloud::Far);
-
-/// The previews that have to be fetched, the last asked for first.
-static ONLINE: std::sync::LazyLock<(Mutex<Vec<ToFetch>>, Condvar)> =
-    std::sync::LazyLock::new(Default::default);
-
-fn fetch_previews() {
-    loop {
-        let (id, far) = {
-            let (q, cv) = &*ONLINE;
-            let mut q = q.lock().unwrap_or_else(|e| e.into_inner());
-            loop {
-                if let Some(job) = q.pop() {
-                    break job;
-                }
-                q = cv.wait(q).unwrap_or_else(|e| e.into_inner());
-            }
-        };
-        match crate::online::preview(&far) {
-            Ok(file) => {
-                let Ok(img) = image::open(&file) else {
-                    let _ = std::fs::remove_file(&file);
-                    continue;
-                };
-                // (as big as those of the photos that are here)
-                let img = if img.width().max(img.height()) > 512 {
-                    img.thumbnail(512, 512)
-                } else {
-                    img
-                };
-                preview_ready(id, img.to_rgba8());
-            }
-            // (OneDrive has none of it: it stays a plain tile)
-            Err(e) if matches!(e.status, 400 | 403 | 404 | 406) => {}
-            // (no network just now, or asked to wait: tried again when it's looked at later)
-            Err(e) => {
-                let wait = e.wait.unwrap_or(std::time::Duration::from_secs(15));
-                let _ = slint::invoke_from_event_loop(move || {
-                    slint::Timer::single_shot(wait, move || {
-                        with(|s, ui| {
-                            s.asked.remove(&id);
-                            refresh_soon(s, ui);
-                        });
-                    });
-                });
-            }
-        }
+/// The next few screens' previews are fetched before they're scrolled to, when nothing else is.
+fn likely_next(s: &State, end: usize) {
+    thread_local!(static AT: RefCell<(usize, usize)> = const { RefCell::new((usize::MAX, 0)) });
+    let now = (end / 24, s.items.len());
+    if AT.replace(now) == now {
+        return;
     }
+    let next: Vec<PathBuf> = s
+        .layout
+        .tiles
+        .iter()
+        .skip(end)
+        .take(240)
+        .filter_map(|t| s.items.get(t.index))
+        .filter(|i| i.online && !s.images.contains_key(&i.id))
+        .filter_map(|i| Some(s.roots.get(&i.account)?.join(&i.path)))
+        .collect();
+    std::thread::spawn(move || {
+        crate::online::soon(next.iter().filter_map(|p| crate::online::far(p)).collect());
+    });
+}
+
+/// A preview that was fetched is there.
+fn preview_fetched(id: i64, file: &std::path::Path) {
+    let Ok(img) = image::open(file) else {
+        let _ = std::fs::remove_file(file);
+        return;
+    };
+    // (as big as those of the photos that are here)
+    let img = if img.width().max(img.height()) > 512 {
+        img.thumbnail(512, 512)
+    } else {
+        img
+    };
+    preview_ready(id, img.to_rgba8());
+}
+
+/// It isn't there yet: tried again when it's looked at after a while.
+fn preview_later(id: i64, wait: std::time::Duration) {
+    let _ = slint::invoke_from_event_loop(move || {
+        slint::Timer::single_shot(wait, move || {
+            with(|s, ui| {
+                s.asked.remove(&id);
+                refresh_soon(s, ui);
+            });
+        });
+    });
 }
 
 fn preview_ready(id: i64, img: RgbaImage) {

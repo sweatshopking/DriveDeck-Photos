@@ -1731,6 +1731,12 @@ msgstr ""
 msgid "Move {} to…"
 msgstr ""
 
+msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
+msgstr ""
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
+msgstr ""
+
 msgid "This PC keeps deleted files in its trash. You can undo this."
 msgstr ""
 
@@ -1742,14 +1748,6 @@ msgstr ""
 
 msgid "The moving part of this photo isn't there any more"
 msgstr ""
-
-msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
-msgstr ""
-
-msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
-msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr ""
@@ -1977,13 +1975,16 @@ msgstr ""
 msgid "The drive is full."
 msgstr ""
 
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr ""
+
+msgid "The library doesn't have this photo yet."
+msgstr ""
+
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr ""
 
 msgid "The library doesn't have it."
-msgstr ""
-
-msgid "The library doesn't have this photo yet."
 msgstr ""
 
 msgid "The original couldn't be kept."
@@ -2141,6 +2142,12 @@ msgstr ""
 msgid "It can't be kept on this computer: {}"
 msgstr ""
 
+msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
+msgstr ""
+
+msgid "There's already a file with that name in this folder."
+msgstr ""
+
 msgid "The moving part of this photo can't be played"
 msgstr ""
 
@@ -2231,12 +2238,6 @@ msgid "OneDrive keeps that name for itself."
 msgstr ""
 
 msgid "That isn't in the synced folder."
-msgstr ""
-
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr ""
-
-msgid "There's already a file with that name in this folder."
 msgstr ""
 
 msgid "This service can't do that."

@@ -60,7 +60,7 @@ fn now() -> i64 {
 }
 
 impl Library {
-    /// Where the next look at what changed starts, once a whole list was read; and the top folder.
+    /// Where the next look at the list goes on, and the top folder.
     pub fn cloud_from(&self, account: &str) -> rusqlite::Result<Option<(String, String)>> {
         self.db
             .query_row(
@@ -71,12 +71,50 @@ impl Library {
             .optional()
     }
 
-    /// The whole list was read, or what changed was.
-    pub fn set_cloud_from(&self, account: &str, next: &str, top: &str) -> rusqlite::Result<()> {
+    /// Was the whole list read once?
+    pub fn cloud_done(&self, account: &str) -> rusqlite::Result<bool> {
+        self.db
+            .query_row(
+                "SELECT done FROM clouds WHERE account = ?1",
+                [account],
+                |r| r.get(0),
+            )
+            .optional()
+            .map(|d| d.unwrap_or(false))
+    }
+
+    /// The names of the photos in a folder of the list, in order.
+    pub fn cloud_names(&self, account: &str, parent: &str) -> rusqlite::Result<Vec<String>> {
+        self.db
+            .prepare_cached(
+                "SELECT name FROM cloud WHERE account = ?1 AND parent = ?2 AND photo = 1
+                 ORDER BY name COLLATE NOCASE",
+            )?
+            .query_map([account, parent], |r| r.get(0))?
+            .collect()
+    }
+
+    /// The folder of one of the list, and its name.
+    pub fn cloud_at(&self, account: &str, id: &str) -> rusqlite::Result<Option<(String, String)>> {
+        self.db
+            .prepare_cached("SELECT parent, name FROM cloud WHERE account = ?1 AND id = ?2")?
+            .query_row([account, id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()
+    }
+
+    /// The list was read up to there. `done`: to its end.
+    pub fn set_cloud_from(
+        &self,
+        account: &str,
+        next: &str,
+        top: &str,
+        done: bool,
+    ) -> rusqlite::Result<()> {
         self.db.execute(
-            "INSERT INTO clouds (account, next, top) VALUES (?1, ?2, ?3)
-             ON CONFLICT (account) DO UPDATE SET next = excluded.next, top = excluded.top",
-            params![account, next, top],
+            "INSERT INTO clouds (account, next, top, done) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT (account) DO UPDATE SET next = excluded.next, top = excluded.top,
+                 done = MAX(done, excluded.done)",
+            params![account, next, top, done],
         )?;
         Ok(())
     }
@@ -349,12 +387,30 @@ impl Library {
         })
     }
 
+    /// One of the list, as it was read last.
+    pub fn cloud_one(&self, account: &str, id: &str) -> rusqlite::Result<Option<Cloud>> {
+        let Some((_, top)) = self.cloud_from(account)? else {
+            return Ok(None);
+        };
+        let all = self.cloud_photos(account, &top)?;
+        Ok(all.into_iter().map(|p| p.1).find(|c| c.id == id))
+    }
+
     /// An account's online photos aren't shown any more.
     pub fn drop_online(&self, account: &str) -> rusqlite::Result<bool> {
         Ok(self.db.execute(
             "DELETE FROM items WHERE account = ?1 AND online = 1",
             [account],
         )? > 0)
+    }
+
+    /// It's back online: shown again at the next join.
+    pub fn let_back(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "DELETE FROM cloud_held WHERE account = ?1 AND path = ?2",
+            [account, path],
+        )?;
+        Ok(())
     }
 
     /// It went from this computer: not back from the online list right away.
@@ -454,7 +510,7 @@ mod tests {
             ],
         )
         .unwrap();
-        l.set_cloud_from("a", "next", "top").unwrap();
+        l.set_cloud_from("a", "next", "top", true).unwrap();
         assert!(join(&l));
         assert_eq!(
             paths(&l),
@@ -530,7 +586,7 @@ mod tests {
         here(&l, "x.jpg", 7);
         let id = l.id_of("a", "x.jpg").unwrap().unwrap();
         l.set_private(&[id], true).unwrap();
-        l.set_cloud_from("a", "next", "top").unwrap();
+        l.set_cloud_from("a", "next", "top", true).unwrap();
         l.cloud_news("a", &[photo("1", "top", "x.jpg", 7)]).unwrap();
         l.forget_except("a", &HashSet::new(), &[]).unwrap();
         l.db.execute("UPDATE cloud_held SET until = 0", []).unwrap();

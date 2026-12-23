@@ -1740,6 +1740,12 @@ msgstr "Elas estão em contas diferentes. Mova as fotos de cada conta separadame
 msgid "Move {} to…"
 msgstr "Mover {} para…"
 
+msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
+msgstr "O que está só no OneDrive vai para a lixeira do OneDrive, que o guarda por cerca de um mês. Você pode desfazer."
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
+msgstr "O que está só no OneDrive vai para a lixeira do OneDrive. Para recuperar, abra a lixeira no site do OneDrive."
+
 msgid "This PC keeps deleted files in its trash. You can undo this."
 msgstr "Este PC guarda os arquivos excluídos na lixeira. Você pode desfazer."
 
@@ -1751,14 +1757,6 @@ msgstr "Isto exclui de todos os dispositivos: o OneDrive guarda os arquivos excl
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "A parte em movimento desta foto não está mais aqui"
-
-msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
-msgstr "Esta está só no OneDrive. O Fotos a mostra, mas ainda não pode alterá-la daqui"
-
-msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
-msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
-msgstr[0] "{far} destas está só no OneDrive. O Fotos a mostra, mas ainda não pode alterá-la daqui"
-msgstr[1] "{far} destas estão só no OneDrive. O Fotos as mostra, mas ainda não pode alterá-las daqui"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "Não dá para salvar agora. Tente de novo em instantes."
@@ -1986,14 +1984,17 @@ msgstr "Este PC não permite alterá-lo."
 msgid "The drive is full."
 msgstr "A unidade está cheia."
 
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "Para o OneDrive, maiúsculas e minúsculas são iguais: mude mais alguma coisa."
+
+msgid "The library doesn't have this photo yet."
+msgstr "A biblioteca ainda não tem esta foto."
+
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "A foto mudou de novo desde então, então foi deixada como está."
 
 msgid "The library doesn't have it."
 msgstr "A biblioteca não a tem."
-
-msgid "The library doesn't have this photo yet."
-msgstr "A biblioteca ainda não tem esta foto."
 
 msgid "The original couldn't be kept."
 msgstr "Não foi possível manter o original."
@@ -2150,6 +2151,12 @@ msgstr "Esta está só no OneDrive, e “Ficar offline” está ativado. Desativ
 msgid "It can't be kept on this computer: {}"
 msgstr "Não é possível guardá-la neste computador: {}"
 
+msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
+msgstr "A Microsoft não permite que aplicativos façam isso nesta conta. Está na lixeira no site do OneDrive."
+
+msgid "There's already a file with that name in this folder."
+msgstr "Já existe um arquivo com esse nome nesta pasta."
+
 msgid "The moving part of this photo can't be played"
 msgstr "A parte em movimento desta foto não pode ser reproduzida"
 
@@ -2241,12 +2248,6 @@ msgstr "O OneDrive guarda esse nome para si."
 
 msgid "That isn't in the synced folder."
 msgstr "Isso não está na pasta sincronizada."
-
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Para o OneDrive, maiúsculas e minúsculas são iguais: mude mais alguma coisa."
-
-msgid "There's already a file with that name in this folder."
-msgstr "Já existe um arquivo com esse nome nesta pasta."
 
 msgid "This service can't do that."
 msgstr "Este serviço não pode fazer isso."
