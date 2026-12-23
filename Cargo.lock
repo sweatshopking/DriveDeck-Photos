@@ -1164,6 +1164,7 @@ dependencies = [
  "libheif-rs",
  "libloading",
  "md5",
+ "moxcms",
  "png",
  "prost",
  "raw-window-handle",

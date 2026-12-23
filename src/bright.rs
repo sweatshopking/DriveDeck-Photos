@@ -5,6 +5,7 @@
 //! speak the shared colour standard), the viewed photo's light goes on a layer of its own right
 //! under the window, which leaves a hole there. The desktop shows it as bright as the screen can.
 //! The ordinary photo fades away on top, so nothing jumps; anywhere else it simply stays.
+//! Photos with colours outside sRGB go the same way on a screen that has them, however bright.
 
 use std::cell::RefCell;
 use std::fs::File;
@@ -44,6 +45,22 @@ use crate::engine::hdr::{Light, WHITE};
 /// Less room above white than this isn't worth it: nobody would see it.
 const WORTH: f32 = 1.08;
 
+/// How much more than sRGB's colours a screen has to have. (P3 has 1.36 times as many; an ordinary
+/// screen says it has a few more or less.)
+const WIDE: f32 = 1.15;
+
+/// Where red, green and blue are on the chart of all colours, in millionths, two numbers each.
+type Corners = [i32; 6];
+
+/// How many colours fit between them, in times sRGB's.
+fn colours(c: &Corners) -> f32 {
+    let area = |c: [f32; 6]| {
+        let [rx, ry, gx, gy, bx, by] = c;
+        (rx * (gy - by) + gx * (by - ry) + bx * (ry - gy)).abs()
+    };
+    area(c.map(|v| v as f32 / 1e6)) / area([0.64, 0.33, 0.3, 0.6, 0.15, 0.06])
+}
+
 /// What the desktop said.
 #[derive(Default)]
 struct Said {
@@ -53,10 +70,14 @@ struct Said {
     pq: bool,
     bt2020: bool,
     perceptual: bool,
+    relative: bool,
     /// What it would like has changed (another screen, its brightness...).
     changed: bool,
     white: f32,
     top: f32,
+    /// The colours it describes things with, and the ones the screen really has.
+    given: Option<Corners>,
+    shown: Option<Corners>,
     asked: Option<WpImageDescriptionV1>,
 }
 
@@ -146,6 +167,7 @@ struct Bright {
     at: Option<Place>,
     shown: bool,
     room: f32,
+    wide: bool,
 }
 
 thread_local!(static BRIGHT: RefCell<Option<Option<Bright>>> = const { RefCell::new(None) });
@@ -166,7 +188,12 @@ pub fn room(ui: &PhotosWindow) -> Option<f32> {
     with(ui, |b| b.room).filter(|r| *r >= WORTH)
 }
 
-/// The room has changed since the last time (another screen, or its brightness).
+/// The window's screen shows clearly more colours than sRGB has.
+pub fn wide(ui: &PhotosWindow) -> bool {
+    with(ui, |b| b.wide).unwrap_or(false)
+}
+
+/// The screen isn't what it was the last time (another one, or its brightness).
 pub fn changed(ui: &PhotosWindow) -> bool {
     // (never the reason to make it)
     if BRIGHT.with(|b| !matches!(*b.borrow(), Some(Some(_)))) {
@@ -238,6 +265,7 @@ impl Bright {
             at: None,
             shown: false,
             room: 1.0,
+            wide: false,
         };
         b.look();
         Some(b)
@@ -251,6 +279,7 @@ impl Bright {
             self.said.changed = false;
             let new = self.room != r;
             self.room = r;
+            self.wide = std::env::var_os("DDP_WIDE").is_some();
             return new;
         }
         let _ = self.queue.dispatch_pending(&mut self.said);
@@ -258,6 +287,7 @@ impl Bright {
             return false;
         }
         (self.said.white, self.said.top) = (0.0, 0.0);
+        (self.said.given, self.said.shown) = (None, None);
         self.said.asked = Some(self.feedback.get_preferred(&self.queue.handle(), ()));
         // (the answer, and then what's in it)
         for _ in 0..3 {
@@ -272,17 +302,26 @@ impl Bright {
             (w, t) if w > 0.0 && t > w => (t / w).min(WHITE / 4.0),
             _ => 1.0,
         };
+        // (without a word on how bright it goes, the desktop would make room for light it hasn't)
+        let wide = (self.said.relative || self.said.mastering)
+            && (self.said.shown.or(self.said.given)).is_some_and(|c| colours(&c) >= WIDE);
         let new = (room / self.room - 1.0).abs() > 0.05;
         if new {
             self.room = room;
         }
-        new
+        std::mem::replace(&mut self.wide, wide) != wide || new
     }
 
     fn put(&mut self, s: &Sheet) -> Option<()> {
         let qh = self.queue.handle();
         // (told in steps, so most photos share one)
-        let top = (((s.most.max(1.0) * WHITE / 100.0).ceil() * 100.0) as u32).clamp(300, 10_000);
+        let bright = s.most > 1.0;
+        let top = if bright {
+            (((s.most * WHITE / 100.0).ceil() * 100.0) as u32).clamp(300, 10_000)
+        } else {
+            // (up to white and no further: nothing in it has to be made darker to fit)
+            WHITE as u32
+        };
         if self.meant.as_ref().is_none_or(|(t, _)| *t != top) {
             let c = self.manager.create_parametric_creator(&qh, ());
             c.set_tf_named(manager::TransferFunction::St2084Pq);
@@ -300,8 +339,12 @@ impl Bright {
                 d.destroy();
                 return None;
             }
-            self.colours
-                .set_image_description(&d, manager::RenderIntent::Perceptual);
+            let how = if !bright && self.said.relative {
+                manager::RenderIntent::Relative
+            } else {
+                manager::RenderIntent::Perceptual
+            };
+            self.colours.set_image_description(&d, how);
             if let Some((_, old)) = self.meant.replace((top, d)) {
                 old.destroy();
             }
@@ -420,6 +463,24 @@ impl Dispatch<WpImageDescriptionInfoV1, ()> for Said {
         match event {
             info::Event::Luminances { reference_lum, .. } => s.white = reference_lum as f32,
             info::Event::TargetLuminance { max_lum, .. } => s.top = max_lum as f32,
+            info::Event::Primaries {
+                r_x,
+                r_y,
+                g_x,
+                g_y,
+                b_x,
+                b_y,
+                ..
+            } => s.given = Some([r_x, r_y, g_x, g_y, b_x, b_y]),
+            info::Event::TargetPrimaries {
+                r_x,
+                r_y,
+                g_x,
+                g_y,
+                b_x,
+                b_y,
+                ..
+            } => s.shown = Some([r_x, r_y, g_x, g_y, b_x, b_y]),
             info::Event::Done => {
                 if let Some(d) = s.asked.take() {
                     d.destroy();
@@ -472,6 +533,9 @@ impl Dispatch<WpColorManagerV1, ()> for Said {
             Event::SupportedIntent {
                 render_intent: WEnum::Value(RenderIntent::Perceptual),
             } => s.perceptual = true,
+            Event::SupportedIntent {
+                render_intent: WEnum::Value(RenderIntent::Relative),
+            } => s.relative = true,
             _ => {}
         }
     }
@@ -522,6 +586,18 @@ delegate_noop!(Said: ignore WpImageDescriptionCreatorParamsV1);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn knows_a_screen_with_more_colours() {
+        let srgb = [640_000, 330_000, 300_000, 600_000, 150_000, 60_000];
+        assert!((colours(&srgb) - 1.0).abs() < 1e-3);
+        let p3 = [680_000, 320_000, 265_000, 690_000, 150_000, 60_000];
+        assert!((1.3..1.4).contains(&colours(&p3)));
+        // (an ordinary one as it describes itself, and one that says nothing useful)
+        let office = [651_000, 338_000, 304_000, 618_000, 152_000, 58_000];
+        assert!(colours(&office) < WIDE);
+        assert!(colours(&[0; 6]) < WIDE);
+    }
 
     #[test]
     fn never_asks_for_more_than_there_is() {

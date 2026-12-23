@@ -20,7 +20,8 @@ pub struct Light {
     pub w: u32,
     pub h: u32,
     pub pixels: Vec<u32>,
-    /// Its brightest, in times the usual white.
+    /// Its brightest, in times the usual white. (1: nothing is brighter, only its colours are
+    /// more than usual.)
     pub most: f32,
 }
 
@@ -49,6 +50,35 @@ pub fn read(path: &Path, most: u32, room: f32) -> Option<Light> {
             Hdr::GainMapHeic => apple(path, most, room),
             Hdr::PqHlg => itself(path, most),
         }
+    })
+    .unwrap_or_default()
+}
+
+/// The light of a photo with colours outside sRGB, for a screen that shows more of them: white
+/// stays white, and nothing is brighter. `img` is in its own numbers, as its profile has them.
+/// None: every colour in it is one that any screen has.
+pub fn wide(img: DynamicImage, icc: &[u8], most: u32) -> Option<Light> {
+    std::panic::catch_unwind(|| {
+        let linear = super::colours::curves(icc)?;
+        let from = colorants(icc)?;
+        let (to, plain) = (between(&from), times(&inverse(&SRGB), &from));
+        let img = smaller(img, most).into_rgb8();
+        let pq = Pq::new();
+        let mut l = rows(img.width(), img.height(), |y, out| {
+            let mut outside = 0f32;
+            for (x, out) in out.iter_mut().enumerate() {
+                let p = img.get_pixel(x as u32, y).0;
+                let light = std::array::from_fn(|i| linear[i][usize::from(p[i])]);
+                for v in times_m(&plain, light) {
+                    outside = outside.max(-v).max(v - 1.0);
+                }
+                *out = pq.pack(times_m(&to, light));
+            }
+            outside
+        });
+        // (less than this is only rounding, and nobody would see it)
+        let outside = std::mem::replace(&mut l.most, 1.0);
+        (outside > 0.02).then_some(l)
     })
     .unwrap_or_default()
 }
@@ -525,8 +555,11 @@ fn inverse(m: &M3) -> M3 {
 
 /// From colours whose red, green and blue are these to BT.2020's.
 fn between(from: &M3) -> M3 {
-    let back = inverse(&BT2020);
-    std::array::from_fn(|r| std::array::from_fn(|c| (0..3).map(|k| back[r][k] * from[k][c]).sum()))
+    times(&inverse(&BT2020), from)
+}
+
+fn times(a: &M3, b: &M3) -> M3 {
+    std::array::from_fn(|r| std::array::from_fn(|c| (0..3).map(|k| a[r][k] * b[k][c]).sum()))
 }
 
 /// The same, from a photo's colour profile (sRGB where it has none, or one of another kind).
@@ -594,6 +627,42 @@ pub(crate) mod tests {
         assert!(near(nits(l.pixels[7]), WHITE * 2f32.powf(1.5), 0.02));
         let l = brighten(&img, &map, &plain(3.0), 1.0, between(&SRGB));
         assert!(near(nits(l.pixels[7]), WHITE, 0.02));
+    }
+
+    #[test]
+    fn colours_a_plain_screen_lacks_come_out_as_they_were_meant() {
+        let p3 = crate::engine::colours::p3().unwrap();
+        let of = |c: [u8; 3]| {
+            let mut i = RgbImage::from_pixel(6, 4, image::Rgb([255; 3]));
+            i.put_pixel(5, 3, image::Rgb(c));
+            wide(DynamicImage::ImageRgb8(i), &p3, 100)
+        };
+        let l = of([255, 0, 0]).unwrap();
+        assert_eq!((l.w, l.h, l.most), (6, 4, 1.0));
+        // white is the usual white, and the red is P3's own (in BT.2020, as the standards have it)
+        assert!(near(nits(l.pixels[0]), WHITE, 0.02));
+        let red = nits(l.pixels[23]).map(|v| v / WHITE);
+        for (a, b) in red.iter().zip([0.7538, 0.0457, 0.0]) {
+            assert!((a - b).abs() < 0.01, "{red:?}");
+        }
+        // nothing a plain screen lacks, or not known: the ordinary photo is right already
+        assert!(of([200, 100, 100]).is_none());
+        let srgb = moxcms::ColorProfile::new_srgb().encode().unwrap();
+        let i = DynamicImage::ImageRgb8(RgbImage::from_pixel(2, 2, image::Rgb([255, 0, 0])));
+        assert!(wide(i.clone(), &srgb, 100).is_none());
+        assert!(wide(i, b"what", 100).is_none());
+        // (another kind of curve: Adobe's, whose green is far outside)
+        let adobe = moxcms::ColorProfile::new_adobe_rgb().encode().unwrap();
+        let i = DynamicImage::ImageRgb8(RgbImage::from_fn(300, 200, |x, _| {
+            image::Rgb(if x < 150 { [0, 255, 0] } else { [128; 3] })
+        }));
+        let l = wide(i, &adobe, 100).unwrap();
+        assert_eq!((l.w, l.h), (100, 67));
+        assert!(near(
+            nits(l.pixels[99]),
+            WHITE * (128f32 / 255.0).powf(2.2),
+            0.03
+        ));
     }
 
     #[test]

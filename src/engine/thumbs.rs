@@ -17,9 +17,10 @@ pub fn cache_dir() -> PathBuf {
     drivedeck_core::core::cache_home().join("thumbnails")
 }
 
-/// Opens a picture the right way up.
+/// Opens a picture the right way up, in the colours the windows draw in.
 pub fn decode(path: &Path) -> Option<DynamicImage> {
-    decode_with_colours(path).map(|d| d.0)
+    let (img, colours) = decode_with_colours(path)?;
+    Some(super::colours::to_srgb(img, colours.as_deref()))
 }
 
 /// How much may be open at once: a photo is held whole while it's made smaller, 3 or 4 bytes a
@@ -116,7 +117,7 @@ pub fn why_not(path: &Path) -> String {
     }
 }
 
-/// A picture the right way up, and the colour profile it's in. (A damaged file can trip a reader
+/// A picture the right way up, in its own numbers, and the colour profile they're meant in. (A damaged file can trip a reader
 /// up: that's a photo that can't be read, never the end of the thread that tried.)
 pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     std::panic::catch_unwind(|| read(path)).unwrap_or_default()

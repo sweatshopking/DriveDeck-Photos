@@ -79,6 +79,8 @@ export component PhotosWindow inherits Window {
     out property <length> fit-h: root.fit-w * (root.ph-h / root.ph-w);
     // an HDR photo's light is on its layer under the window, which is left open there
     in-out property <bool> light: false;
+    // (and brighter than white, not only with more colours)
+    in property <bool> bright: false;
     out property <bool> hole: root.light && root.viewing && !root.flying && !root.editing;
     // where the whole photo is, and the part that's seen (whole dots: the two must meet)
     out property <length> photo-w: root.fit-w * root.zoom; out property <length> photo-h: root.fit-h * root.zoom;
@@ -867,7 +869,7 @@ export component PhotosWindow inherits Window {
                 if root.v-exposure == "" && root.v-camera == "": Mono { text: root.v-size; color: T.faint; font-size: 10px; }
                 if root.v-hdr != "": Rectangle { height: 64px; border-radius: 10px; background: #ffd27a14; border-width: 1px; border-color: #ffd27a40;
                     Mono { x: 14px; y: 12px; text: root.v-hdr; color: #ffd27a; font-size: 11px; }
-                    Text { x: 14px; y: 32px; width: 270px; wrap: word-wrap; text: (root.light ? @tr("At this screen's full brightness. Edits keep it.") : @tr("Shown toned for this screen. Edits keep the HDR.")); font-size: 12px; color: T.dim; } }
+                    Text { x: 14px; y: 32px; width: 270px; wrap: word-wrap; text: (root.light && root.bright ? @tr("At this screen's full brightness. Edits keep it.") : @tr("Shown toned for this screen. Edits keep the HDR.")); font-size: 12px; color: T.dim; } }
                 if root.v-no-place != "" && root.v-coords == "": VerticalLayout { spacing: 5px;
                     Text { text: @tr("Where it was taken"); font-size: 13px; color: T.dim; }
                     Text { text: @tr("No location saved"); font-size: 15px; font-weight: 600; color: T.ink; }

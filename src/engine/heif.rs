@@ -205,12 +205,35 @@ fn profile(l: &Lib, handle: &Held) -> Option<Vec<u8>> {
     }
 }
 
+/// Its colours and its brightness, as the video standards number them. None: it doesn't say.
+fn meant(l: &Lib, handle: &Held) -> Option<(c_int, c_int)> {
+    let m = l.more.as_ref()?;
+    // SAFETY: as in `open`; what's asked is copied before it's given back
+    unsafe {
+        let mut meant = std::ptr::null_mut();
+        // (most have none, which isn't worth a word)
+        if (m.meant)(handle.0, &mut meant).code != 0 || meant.is_null() {
+            return None;
+        }
+        let it = ((*meant).primaries, (*meant).transfer);
+        (m.free_meant)(meant);
+        Some(it)
+    }
+}
+
 /// The picture, the right way up (libheif turns it), and its colour profile.
 pub fn decode(path: &Path) -> Option<(RgbaImage, Option<Vec<u8>>)> {
     let l = lib()?;
     let o = open(l, path)?;
     let (w, h, out, _img) = pixels(l, &o.handle, RGBA, 4)?;
-    Some((RgbaImage::from_raw(w, h, out)?, profile(l, &o.handle)))
+    let colours = profile(l, &o.handle).or_else(|| {
+        // (12: P3, given as a number only; 16 and 18: HDR, which is another matter)
+        let (primaries, transfer) = meant(l, &o.handle)?;
+        (primaries == 12 && !matches!(transfer, 16 | 18))
+            .then(super::colours::p3)
+            .flatten()
+    });
+    Some((RgbaImage::from_raw(w, h, out)?, colours))
 }
 
 /// The same with Apple's picture of how much brighter each part goes, turned alike.
@@ -265,17 +288,7 @@ pub fn deep(path: &Path) -> Option<Deep> {
     let l = lib()?;
     let m = l.more.as_ref()?;
     let o = open(l, path)?;
-    // SAFETY: as in `open`; what's asked is copied before it's given back
-    let (primaries, transfer) = unsafe {
-        let mut meant = std::ptr::null_mut();
-        went("ask how it's meant", (m.meant)(o.handle.0, &mut meant))?;
-        if meant.is_null() {
-            return None;
-        }
-        let it = ((*meant).primaries, (*meant).transfer);
-        (m.free_meant)(meant);
-        it
-    };
+    let (primaries, transfer) = meant(l, &o.handle)?;
     if !matches!(transfer, 16 | 18) {
         return None;
     }

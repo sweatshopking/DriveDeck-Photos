@@ -4,6 +4,7 @@
 //! The parts taken from Fotema's engine (GPL-3.0-or-later, by David Bliss and others; each file
 //! names its authors), without anything tied to GTK.
 
+pub mod colours;
 pub mod content;
 pub mod edit;
 pub mod faces;

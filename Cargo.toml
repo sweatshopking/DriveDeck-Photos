@@ -18,6 +18,8 @@ tiny-skia = "0.12"
 # the place lists are packed (already in the build, through the picture formats)
 flate2 = "1"
 roxmltree = "0.21"
+# (reads colour profiles; already in the build, through the picture formats)
+moxcms = "0.8"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
 kamadak-exif = "0.6.1"
 libc = "0.2"

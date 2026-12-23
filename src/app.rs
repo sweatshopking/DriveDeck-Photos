@@ -2900,9 +2900,8 @@ fn hdr_words(it: &Item) -> String {
 }
 
 /// The whole file of a photo that's only online is here: whether it's HDR, or moves, is in the
-/// file, and the online list doesn't tell. Says how far above white it may go. Not on the window's
-/// thread.
-fn look_inside(far: &Far, file: &std::path::Path, opened: u64) -> Option<f32> {
+/// file, and the online list doesn't tell. Says how it may shine. Not on the window's thread.
+fn look_inside(far: &Far, file: &std::path::Path, opened: u64) -> Option<Shine> {
     let m = crate::library::scan::read(file, false).ok()?;
     let new = Library::open(&library_file())
         .and_then(|l| l.tell_whole(far, &m))
@@ -2935,9 +2934,7 @@ fn look_inside(far: &Far, file: &std::path::Path, opened: u64) -> Option<f32> {
         });
     });
     // (nothing comes when another one was opened)
-    room.recv_timeout(std::time::Duration::from_secs(5))
-        .ok()
-        .flatten()
+    room.recv_timeout(std::time::Duration::from_secs(5)).ok()
 }
 
 /// The photo being viewed at its own size, for zooming in.
@@ -3019,7 +3016,7 @@ fn say_needs(s: &State) {
 /// Reads a photo off the window's thread and shows it, no side longer than `most`, if it's still
 /// the one being viewed.
 /// `room`: how far above white its light may go, for an HDR photo on a screen that can.
-fn read_photo(path: PathBuf, opened: u64, most: u32, room: Option<f32>) {
+fn read_photo(path: PathBuf, opened: u64, most: u32, shine: Shine) {
     std::thread::spawn(move || {
         let far = (!path.exists())
             .then(|| crate::online::far(&path))
@@ -3027,7 +3024,10 @@ fn read_photo(path: PathBuf, opened: u64, most: u32, room: Option<f32>) {
         let Some(path) = fetched(path, opened) else {
             return;
         };
-        let room = room.or_else(|| look_inside(&far?, &path, opened));
+        let mut shine = shine;
+        if let (None, Some(far)) = (shine.room, far) {
+            shine = look_inside(&far, &path, opened).unwrap_or(shine);
+        }
         // (one at a time, and only what's still being looked at: with an arrow key held down, the
         // photos rushed past would fill the memory)
         static READING: Mutex<()> = Mutex::new(());
@@ -3035,7 +3035,7 @@ fn read_photo(path: PathBuf, opened: u64, most: u32, room: Option<f32>) {
         if CURRENT.load(Ordering::Relaxed) != opened {
             return;
         }
-        let Some(img) = thumbs::decode(&path) else {
+        let Some((img, colours)) = thumbs::decode_with_colours(&path) else {
             let why = thumbs::why_not(&path);
             let missing = missing(&path);
             let _ = slint::invoke_from_event_loop(move || {
@@ -3054,7 +3054,12 @@ fn read_photo(path: PathBuf, opened: u64, most: u32, room: Option<f32>) {
         } else {
             img
         };
-        let img = img.to_rgba8();
+        // (kept in its own colours where the screen may have more of them)
+        let own = colours
+            .clone()
+            .filter(|_| shine.wide)
+            .map(|c| (img.clone(), c));
+        let img = crate::engine::colours::to_srgb(img, colours.as_deref()).into_rgba8();
         let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
             img.as_raw(),
             img.width(),
@@ -3071,37 +3076,65 @@ fn read_photo(path: PathBuf, opened: u64, most: u32, room: Option<f32>) {
                 }
             });
         });
-        if let Some(room) = room {
-            read_light(&path, opened, most, room);
-        }
+        drop(img);
+        read_light(&path, opened, most, shine, || own);
     });
 }
 
-/// How far above white an HDR photo may shine on this screen. None: it isn't one, or it can't.
-fn shines(ui: &PhotosWindow, it: &Item) -> Option<f32> {
-    (it.hdr.is_some() && !it.video)
-        .then(|| crate::bright::room(ui))
-        .flatten()
+/// What this screen can show of a photo beyond the ordinary.
+#[derive(Clone, Copy)]
+struct Shine {
+    /// How far above white an HDR photo may go. None: it isn't one, or the screen can't.
+    room: Option<f32>,
+    /// More colours than sRGB has.
+    wide: bool,
+}
+
+fn shines(ui: &PhotosWindow, it: &Item) -> Shine {
+    Shine {
+        room: (it.hdr.is_some() && !it.video)
+            .then(|| crate::bright::room(ui))
+            .flatten(),
+        wide: !it.video && crate::bright::wide(ui),
+    }
 }
 
 /// The viewed photo's light, put under the window. Not on the window's thread.
-fn read_light(path: &std::path::Path, opened: u64, most: u32, room: f32) {
+/// `own`: the photo in its own colours, and what they are.
+fn read_light(
+    path: &std::path::Path,
+    opened: u64,
+    most: u32,
+    shine: Shine,
+    own: impl FnOnce() -> Option<(image::DynamicImage, Vec<u8>)>,
+) {
+    use crate::engine::hdr;
     if CURRENT.load(Ordering::Relaxed) != opened {
         return;
     }
     // (6144: 150 MB in the desktop's hands, sharper than any screen)
-    let light = crate::engine::hdr::read(path, most.min(6144), room);
-    // (one with nothing above white has nothing to add)
-    let Some(light) = light.filter(|l| l.most > 1.02) else {
-        return;
-    };
-    let Some(sheet) = crate::bright::Sheet::of(&light) else {
-        return;
-    };
+    let most = most.min(6144);
+    let light = shine
+        .room
+        .and_then(|room| hdr::read(path, most, room))
+        // (one with nothing above white has nothing to add)
+        .filter(|l| l.most > 1.02)
+        .or_else(|| {
+            let (img, colours) = shine.wide.then(own).flatten()?;
+            hdr::wide(img, &colours, most)
+        });
+    let bright = light.as_ref().is_some_and(|l| l.most > 1.0);
+    let sheet = light.and_then(|l| crate::bright::Sheet::of(&l));
     let _ = slint::invoke_from_event_loop(move || {
         with(|s, ui| {
-            if s.view_gen == opened && s.viewing.is_some() && crate::bright::put(ui, &sheet) {
-                ui.set_light(true);
+            if s.view_gen != opened || s.viewing.is_none() {
+                return;
+            }
+            // (none: what's there may be from the screen as it was before)
+            let lit = sheet.is_some_and(|l| crate::bright::put(ui, &l));
+            if lit || ui.get_light() {
+                ui.set_bright(bright);
+                ui.set_light(lit);
                 ui.window().request_redraw();
             }
         });
@@ -3113,7 +3146,9 @@ fn light_again(s: &State, ui: &PhotosWindow) {
     let Some(it) = s.viewing.and_then(|i| s.items.get(i)) else {
         return;
     };
-    let (Some(root), Some(room)) = (s.roots.get(&it.account), shines(ui, it)) else {
+    let shine = shines(ui, it);
+    let some = shine.room.is_some() || shine.wide;
+    let Some(root) = s.roots.get(&it.account).filter(|_| some) else {
         ui.set_light(false);
         return;
     };
@@ -3121,7 +3156,11 @@ fn light_again(s: &State, ui: &PhotosWindow) {
     let most = if ui.get_zoom() > 1.0 { 8192 } else { 2560 };
     std::thread::spawn(move || {
         let kept = crate::online::far(&path).and_then(|f| crate::online::kept(&f));
-        read_light(&kept.unwrap_or(path), opened, most, room);
+        let path = kept.unwrap_or(path);
+        read_light(&path, opened, most, shine, || {
+            let (img, colours) = thumbs::decode_with_colours(&path)?;
+            Some((img, colours?))
+        });
     });
 }
 
