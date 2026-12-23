@@ -1595,6 +1595,9 @@ msgstr "该文件出了问题。没有再做其他操作。"
 msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
 msgstr "无法读取你的设置，因此“照片”以全新状态启动。旧设置在 {}"
 
+msgid "Photos stays offline, in case you wanted that: you can change it in Options."
+msgstr "以防你原本希望保持离线，“照片”将保持离线：你可以在“选项”中更改。"
+
 msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
 msgstr "你的相册和收藏已损坏，因此恢复到约一天前的状态。你的照片没有问题。"
 

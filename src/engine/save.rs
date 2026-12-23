@@ -434,7 +434,11 @@ fn edited_layer(
     if let Some(t) = turn {
         img.apply_orientation(t);
     }
-    let img = DynamicImage::ImageRgba8(smaller(edit.shape(img.into_rgba8()), long));
+    let mut img = img.into_rgba8();
+    if !edit.marks.is_empty() {
+        edit.cover(&mut img, super::hdr::no_gain(layer)?);
+    }
+    let img = DynamicImage::ImageRgba8(smaller(edit.shape(img), long));
     let mut out = Vec::new();
     let to = JpegEncoder::new_with_quality(&mut out, QUALITY);
     let (w, h) = (img.width(), img.height());
@@ -912,6 +916,39 @@ mod tests {
             roxmltree::Document::parse(std::str::from_utf8(new).unwrap()).unwrap();
             std::fs::write(&p, &f.bytes).unwrap();
         }
+    }
+
+    #[test]
+    fn whats_painted_over_is_gone_from_the_layer_too() {
+        // (a bright sign on dark, in the layer as well)
+        let mut g = image::GrayImage::from_pixel(100, 60, image::Luma([0]));
+        for (x, y, p) in g.enumerate_pixels_mut() {
+            if (40..60).contains(&x) && (25..35).contains(&y) {
+                p[0] = 255;
+            }
+        }
+        let mut gain = Vec::new();
+        JpegEncoder::new_with_quality(&mut gain, 95)
+            .write_image(&g, 100, 60, image::ExtendedColorType::L8)
+            .unwrap();
+        let mut layer = vec![0xff, 0xd8];
+        let says = br#"<x hdrgm:GainMapMin="0" hdrgm:GainMapMax="2" hdrgm:Gamma="1" hdrgm:OffsetSDR="0" hdrgm:OffsetHDR="0" hdrgm:HDRCapacityMin="0" hdrgm:HDRCapacityMax="2" xmlns:hdrgm="http://ns.adobe.com/hdr-gain-map/1.0/"/>"#;
+        part(&mut layer, 0xe1, &[XMP, says].concat());
+        layer.extend(&gain[2..]);
+        let whole = put_together(jpeg(200, 120, &[]), vec![], Some(layer), None, &[]);
+        let (_d, p) = file("sign.jpg", &whole);
+        let e = Edit {
+            marks: vec![crate::engine::edit::Mark {
+                pen: crate::engine::edit::Pen::Pen,
+                colour: [0, 0, 0],
+                width: 0.25,
+                points: vec![(0.35, 0.5), (0.65, 0.5)],
+            }],
+            ..Edit::default()
+        };
+        let f = finish(&p, &e).unwrap();
+        let l = image::load_from_memory(gain_map(&f.bytes).unwrap()).unwrap();
+        assert!(l.into_luma8().pixels().all(|p| p[0] < 12));
     }
 
     #[test]

@@ -158,6 +158,19 @@ fn apple_numbers(n: &[u8]) -> Option<f32> {
 }
 
 /// What a gain map's own notes say: Adobe's (in XMP), else the ISO standard's.
+/// What in a brightness layer means "as bright as the photo itself": for what's painted over it.
+pub(super) fn no_gain(layer: &[u8]) -> Option<[u8; 3]> {
+    let g = gain_of(layer)?;
+    Some(std::array::from_fn(|c| {
+        let (min, max) = (g.min[c], g.max[c]);
+        if max <= min {
+            return 0;
+        }
+        let part = ((0.0 - min) / (max - min)).clamp(0.0, 1.0);
+        (part.powf(g.gamma[c]) * 255.0).round() as u8
+    }))
+}
+
 fn gain_of(layer: &[u8]) -> Option<Gain> {
     let (parts, _) = super::save::parts(layer);
     let xmp = parts

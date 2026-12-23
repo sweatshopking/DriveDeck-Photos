@@ -1051,7 +1051,12 @@ fn patiently_in<T>(account: &str, how: &mut dyn FnMut(&Token) -> Result<T, No>) 
     loop {
         std::thread::sleep(quiet().min(Duration::from_secs(60)));
         match ask(account, how) {
-            Err(e) if matches!(e.status, 429 | 502..=504) && tries < 5 => {
+            // (0: nothing was heard. It may have come through; more than a moment without a network
+            // isn't waited for)
+            Err(e)
+                if matches!(e.status, 429 | 502..=504) && tries < 5
+                    || e.status == 0 && tries < 2 && crate::settings::online() =>
+            {
                 tries += 1;
                 std::thread::sleep(Duration::from_millis(500 << tries));
             }
@@ -1134,6 +1139,16 @@ pub fn join(lib: &Library, account: &str) {
 
 /// It's out of the recycle bin: into the library with it.
 pub fn back(lib: &Library, f: &Far, path: &str, now: &Value) {
+    // (its name was taken: what's yours goes along to the new one, before anyone sees it)
+    if let Some(name) = now["name"].as_str() {
+        let to = match path.rsplit_once('/') {
+            Some((d, _)) => format!("{d}/{name}"),
+            None => name.to_string(),
+        };
+        if to.to_lowercase() != path.to_lowercase() {
+            let _ = lib.yours_follow(&f.account, path, &to);
+        }
+    }
     // (it's back, whatever comes of this: the next look at the account finds it too)
     let _ = lib.let_back(&f.account, path);
     note(lib, &f.account, news(now));
@@ -1490,13 +1505,20 @@ pub fn write_beside(
         }
     };
     let id = made["id"].as_str().ok_or_else(strange)?.to_string();
+    // (of a private one: before it's anywhere in the library)
+    let near = |name: &str| match path.rsplit_once('/') {
+        Some((d, _)) => format!("{d}/{name}"),
+        None => name.to_string(),
+    };
+    if let Some(name) = made["name"].as_str() {
+        let _ = lib.private_too(&f.account, path, &near(name));
+    }
     // (a photo with no date of its own is shown by its file's)
     let made = dated(f, &address(f, &id)?, f.modified).unwrap_or(made);
     let name = made["name"].as_str().ok_or_else(strange)?.to_string();
-    let to = match path.rsplit_once('/') {
-        Some((d, _)) => format!("{d}/{name}"),
-        None => name.clone(),
-    };
+    let to = near(&name);
+    // (one of that name may have been deleted here a moment ago)
+    let _ = lib.let_back(&f.account, &to);
     note(lib, &f.account, like(lib, f, bytes, &made));
     let new = Far {
         id,
@@ -1517,28 +1539,51 @@ pub fn write_over(lib: &Library, f: &Far, bytes: &[u8], when: i64) -> Result<Far
 }
 
 /// Is it still the one that's known here? (It may have been changed on a phone since the last look.)
-fn same_there(f: &Far) -> Result<(), No> {
+/// Gives which version it is, to write over that one only.
+fn same_there(f: &Far) -> Result<Option<String>, No> {
     let now = patiently(f, &mut |t| {
-        cloud::json(t, &format!("{}?$select={FIELDS}", item(t, f)))
+        cloud::json(t, &format!("{}?$select={FIELDS},eTag", item(t, f)))
     })?;
     let same = matches!(news(&now), Some(News::Is(Cloud { photo: Some(p), .. }))
         if p.size == f.size && (p.modified - f.modified).abs() <= 1);
     if same {
-        return Ok(());
+        return Ok(now["eTag"].as_str().map(String::from));
     }
+    Err(changed_there())
+}
+
+fn changed_there() -> No {
     look_again();
-    Err(No {
+    No {
         status: 412,
         wait: None,
         words: tr!("This photo was changed on OneDrive meanwhile, so it stays as it is there."),
-    })
+    }
 }
 
 /// The sending alone, which can be done for several at a time. `sent_over` is told afterwards.
 pub fn send_over(f: &Far, bytes: &[u8], when: i64) -> Result<Value, No> {
-    same_there(f)?;
+    let version = same_there(f)?;
     let at = address(f, &f.id)?;
-    let now = patiently(f, &mut |t| cloud::put(t, &format!("{at}/content"), bytes))?;
+    let mut tries = 0;
+    let done = patiently(f, &mut |t| {
+        tries += 1;
+        cloud::put_over(t, &format!("{at}/content"), bytes, version.as_deref())
+    });
+    let now = match done {
+        Err(e) if e.status == 412 => {
+            // (by this very change, if it came through the first time and only the answer didn't)
+            let there = (tries > 1).then(|| patiently(f, &mut |t| cloud::json(t, &at)).ok());
+            let ours = |v: &Value| v["size"].as_u64() == Some(bytes.len() as u64);
+            let same = version.as_deref();
+            (there
+                .flatten()
+                .filter(ours)
+                .filter(|v| v["eTag"].as_str() != same))
+            .ok_or_else(changed_there)?
+        }
+        r => r?,
+    };
     Ok(dated(f, &at, when).unwrap_or(now))
 }
 

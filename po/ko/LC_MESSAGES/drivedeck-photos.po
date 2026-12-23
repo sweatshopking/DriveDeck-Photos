@@ -1595,6 +1595,9 @@ msgstr "이 파일에 문제가 생겼습니다. 그 밖에는 아무것도 하�
 msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
 msgstr "설정을 읽을 수 없어 사진 앱이 처음 상태로 시작합니다. 이전 설정은 {}에 있습니다"
 
+msgid "Photos stays offline, in case you wanted that: you can change it in Options."
+msgstr "오프라인으로 두셨을 수 있어 사진은 오프라인 상태를 유지합니다. 옵션에서 변경할 수 있습니다."
+
 msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
 msgstr "앨범과 즐겨찾기가 손상되어 하루쯤 전 상태로 되돌렸습니다. 사진은 괜찮습니다."
 

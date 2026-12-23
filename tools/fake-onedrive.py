@@ -50,6 +50,16 @@ def make(top):
 def serve(top, port):
     cloud = top / "cloud"
     said = {"slow down": 0}
+
+    def lost(what):
+        # (asked for by a test: the next change of this kind is made, and its answer never comes)
+        f = top / f"lose-{what}"
+        there = f.exists()
+        f.unlink(missing_ok=True)
+        return there
+
+    def tag(p):
+        return f'"{p.stat().st_mtime_ns},{p.stat().st_size}"'
     happened = []       # deleted, or got back, by id: what the list tells of later
 
     # (an id stays with a file wherever it goes, as in the real one)
@@ -76,7 +86,7 @@ def serve(top, port):
     def about(p):
         st = p.stat()
         when = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(st.st_mtime))
-        v = {"id": ident(p), "name": p.name, "size": st.st_size, "fileSystemInfo": {"lastModifiedDateTime": when}}
+        v = {"id": ident(p), "name": p.name, "size": st.st_size, "eTag": tag(p), "fileSystemInfo": {"lastModifiedDateTime": when}}
         if p == cloud:
             return v | {"root": {}, "folder": {}}
         v["parentReference"] = {"id": ident(p.parent)}
@@ -192,7 +202,12 @@ def serve(top, port):
             p = of(m[1]) / m[2] if m else of(u.removesuffix("/content"))
             if m and p.exists():
                 return self.out(409, {"error": {"code": "nameAlreadyExists"}})
+            if not m and self.headers.get("If-Match") not in (None, tag(p)):
+                return self.out(412, {"error": {"code": "preconditionFailed"}})
             p.write_bytes(b)
+            if lost("put"):
+                self.close_connection = True
+                return self.connection.close()
             v = about(p)
             v.pop("photo", None)
             self.out(201 if m else 200, v)
@@ -206,6 +221,9 @@ def serve(top, port):
             (top / "cloud-bin").mkdir(exist_ok=True)
             of(m[1]).rename(top / "cloud-bin" / m[1])
             happened.append(m[1])
+            if lost("delete"):
+                self.close_connection = True
+                return self.connection.close()
             self.out(204, b"")
 
         def preview(self, p):
@@ -264,6 +282,10 @@ def serve(top, port):
             m = re.fullmatch(r"/root:/(.+):", path)
             if m:
                 return self.out(200, about(cloud / m[1])) if (cloud / m[1]).is_dir() else self.out(404, {})
+            m = re.fullmatch(r"/items/([^/:]+):/(.+?):?", path)
+            if m:
+                p = of(m[1]) / m[2]
+                return self.out(200, about(p)) if p.exists() else self.out(404, {})
             m = re.fullmatch(r"/items/([^/]+)(/.*)?", path)
             p, what = of(m[1]), m[2] or ""
             if what == "/children":

@@ -378,6 +378,16 @@ impl Edit {
     }
 
     fn draw(&self, img: &mut RgbaImage) {
+        self.draw_as(img, None);
+    }
+
+    /// Paints everything drawn in one colour on a photo's HDR layer, a little wider: else what's
+    /// under it could still be made out there.
+    pub fn cover(&self, layer: &mut RgbaImage, colour: [u8; 3]) {
+        self.draw_as(layer, Some(colour));
+    }
+
+    fn draw_as(&self, img: &mut RgbaImage, all: Option<[u8; 3]>) {
         use tiny_skia::*;
         if self.marks.is_empty() {
             return;
@@ -394,14 +404,15 @@ impl Edit {
                 let Some(path) = m.path(w as f32, h as f32) else {
                     continue;
                 };
-                let [r, g, b] = m.colour;
+                let [r, g, b] = all.unwrap_or(m.colour);
+                let through = m.pen == Pen::Marker && all.is_none();
                 let mut paint = Paint {
                     anti_alias: true,
                     ..Paint::default()
                 };
-                paint.set_color_rgba8(r, g, b, if m.pen == Pen::Marker { 110 } else { 255 });
+                paint.set_color_rgba8(r, g, b, if through { 110 } else { 255 });
                 let stroke = Stroke {
-                    width: (m.width * short).max(1.0),
+                    width: (m.width * short).max(1.0) + if all.is_some() { 4.0 } else { 0.0 },
                     line_cap: LineCap::Round,
                     line_join: LineJoin::Round,
                     ..Stroke::default()

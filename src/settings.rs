@@ -167,12 +167,13 @@ pub fn load() -> Settings {
 }
 
 /// For the start: settings that can't be read (a comma forgotten while editing them by hand) are
-/// kept beside the new ones. Says where.
-pub fn keep_broken() -> Option<PathBuf> {
+/// kept beside the new ones. Says where, and whether Photos stays offline: it does unless the old
+/// ones clearly say it needn't.
+pub fn keep_broken() -> Option<(PathBuf, bool)> {
     keep_if_broken(&file())
 }
 
-fn keep_if_broken(f: &std::path::Path) -> Option<PathBuf> {
+fn keep_if_broken(f: &std::path::Path) -> Option<(PathBuf, bool)> {
     let text = std::fs::read(f).ok()?;
     if text.trim_ascii().is_empty()
         || serde_json::from_slice::<Value>(&text).is_ok_and(|v| v.is_object())
@@ -180,8 +181,25 @@ fn keep_if_broken(f: &std::path::Path) -> Option<PathBuf> {
         return None;
     }
     let kept = f.with_file_name("settings-broken.json");
-    std::fs::rename(f, &kept).ok()?;
-    Some(kept)
+    let words = String::from_utf8_lossy(&text);
+    let clear = words.split("\"offline\"").skip(1).all(|r| {
+        let r = r.trim_start().trim_start_matches(':');
+        r.trim_start().starts_with("false")
+    }) && words.contains("\"offline\"");
+    // (the new ones first go beside: there's no moment without any)
+    let new = f.with_file_name("settings-new.json");
+    if !clear {
+        let text = json!({ "offline": true }).to_string();
+        drivedeck_core::core::atomic_write(&new, text.as_bytes()).ok()?;
+    }
+    // (a copy, then the new ones in its place)
+    std::fs::copy(f, &kept).ok()?;
+    if clear {
+        std::fs::remove_file(f).ok()?;
+    } else {
+        std::fs::rename(&new, f).ok()?;
+    }
+    Some((kept, !clear))
 }
 
 fn from_json(text: &str) -> Settings {
@@ -396,10 +414,17 @@ mod tests {
     fn broken_settings_are_kept() {
         let d = tempfile::tempdir().unwrap();
         let f = d.path().join("settings.json");
-        std::fs::write(&f, r#"{"maps": true "row": 3}"#).unwrap();
-        let kept = keep_if_broken(&f).unwrap();
-        assert!(std::fs::read_to_string(kept).unwrap().contains("maps"));
+        std::fs::write(&f, r#"{"maps": true "row": 3, "offline": false}"#).unwrap();
+        let (kept, offline) = keep_if_broken(&f).unwrap();
+        assert!(!offline && std::fs::read_to_string(kept).unwrap().contains("maps"));
         assert!(!f.exists() && keep_if_broken(&f).is_none());
+        // (it said to stay offline, or was cut off before that)
+        for t in [r#"{"offline" : true "maps": 1}"#, r#"{"maps": tr"#] {
+            std::fs::write(&f, t).unwrap();
+            assert!(keep_if_broken(&f).unwrap().1);
+            assert!(!may_go_online(std::fs::read_to_string(&f)), "{t}");
+            assert!(keep_if_broken(&f).is_none());
+        }
         std::fs::write(&f, r#"{"maps": true}"#).unwrap();
         assert!(keep_if_broken(&f).is_none() && f.exists());
     }

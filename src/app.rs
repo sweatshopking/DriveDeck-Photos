@@ -540,11 +540,17 @@ const APP_ID: &str = "drivedeck-photos";
 
 /// Opens the window; `asked`: a photo or a folder to show at once.
 pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
-    let broken = crate::settings::keep_broken().map(|f| {
-        tr!(
+    let broken = crate::settings::keep_broken().map(|(f, offline)| {
+        let said = tr!(
             "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}",
             f.display()
-        )
+        );
+        if !offline {
+            return said;
+        }
+        let stays =
+            tr!("Photos stays offline, in case you wanted that: you can change it in Options.");
+        format!("{said}. {stays}")
     });
     let yours_renewed = yours::check(&library_file());
     let (_, renewed) = Library::open_or_renew(&library_file());

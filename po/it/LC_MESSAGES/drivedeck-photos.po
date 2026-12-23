@@ -1601,6 +1601,9 @@ msgstr "Qualcosa è andato storto con quel file. Non è stato fatto altro."
 msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
 msgstr "Le tue impostazioni non si potevano leggere, quindi Foto riparte da capo. Le vecchie sono in {}"
 
+msgid "Photos stays offline, in case you wanted that: you can change it in Options."
+msgstr "Foto resta offline, nel caso lo volessi così: puoi cambiarlo in Opzioni."
+
 msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
 msgstr "I tuoi album e preferiti erano danneggiati, quindi sono com'erano circa un giorno fa. Le tue foto stanno bene."
 

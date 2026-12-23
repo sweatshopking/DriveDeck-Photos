@@ -540,6 +540,8 @@ pub fn save_copy(lib: &Library, mut target: Target, bytes: &[u8], ext: &str) -> 
     }
     match files::write_beside(&target.root, &target.path, bytes, ext) {
         Ok(path) => {
+            // (of a private one: before it's in the library)
+            let _ = lib.private_too(&target.account, &target.path, &path);
             let _ = scan::add(lib, &target.account, &target.root.join(&path), &path);
             place_along(lib, &target.account, &target.path, &path);
             target.path = path;
@@ -1018,7 +1020,11 @@ pub fn undo(
                 match back {
                     Ok((facts, at)) => {
                         if let (Ok(rel), Ok(f)) = (at.strip_prefix(&t.root), facts) {
-                            let _ = scan::put(lib, &t.account, &rel.to_string_lossy(), &f);
+                            let rel = rel.to_string_lossy();
+                            if rel != t.path {
+                                let _ = lib.yours_follow(&t.account, &t.path, &rel);
+                            }
+                            let _ = scan::put(lib, &t.account, &rel, &f);
                         }
                     }
                     Err(e) => {
@@ -1181,7 +1187,14 @@ pub fn undo(
                 .and_then(|b| {
                     // (not over what someone made of it since)
                     let (before, now) = &*both;
-                    crate::online::write_over(lib, &since_online(now), &b, before.modified)
+                    let write = |f: &Far| crate::online::write_over(lib, f, &b, before.modified);
+                    // (as it was sent; else as it is after a place was written in it)
+                    let since = since_online(now);
+                    write(now)
+                        .or_else(|e| match e.status {
+                            412 if since != *now => write(&since),
+                            _ => Err(e),
+                        })
                         .map_err(|e| (e.words, [404, 412].contains(&e.status)))
                 });
             match done {
@@ -1410,6 +1423,46 @@ mod tests {
         let (back, left) = undo(&lib, c, &d.path().join("Trash"));
         assert_eq!((back, left.unwrap().0.len()), (1, 0));
         assert!(!root.join("2.jpg").exists());
+    }
+
+    #[test]
+    fn what_comes_of_a_private_photo_is_private() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, trash) = (d.path().join("root"), d.path().join("Trash"));
+        fs::create_dir_all(&root).unwrap();
+        let lib = Library::in_memory().unwrap();
+        let t = || Target {
+            account: "a".into(),
+            root: root.clone(),
+            path: "1.jpg".into(),
+        };
+        let add = |p: &str, what: &str| {
+            fs::write(root.join(p), what).unwrap();
+            scan::add(&lib, "a", &root.join(p), p).unwrap();
+            lib.id_of("a", p).unwrap().unwrap()
+        };
+        let hidden = |p: &str| {
+            let id = lib.id_of("a", p).unwrap().expect(p);
+            lib.private().unwrap().contains(&id)
+        };
+        let id = add("1.jpg", "secret");
+        add("2.jpg", "open");
+        lib.set_private(&[id], true).unwrap();
+        assert!(save_copy(&lib, t(), b"copy", "jpg").1.is_none());
+        assert!(hidden("1 (edited).jpg") && !hidden("2.jpg"));
+        // (deleted, and another one of that name came: both are what they were)
+        let (c, _) = delete(&lib, vec![t()], &trash);
+        add("1.jpg", "someone else's");
+        assert_eq!(undo(&lib, c, &trash).0, 1);
+        assert_eq!(fs::read(root.join("1 (2).jpg")).unwrap(), b"secret");
+        assert!(hidden("1 (2).jpg") && !hidden("1.jpg"));
+        // (a copy of an open one stays open)
+        let t2 = Target {
+            path: "2.jpg".into(),
+            ..t()
+        };
+        save_copy(&lib, t2, b"copy", "jpg");
+        assert!(!hidden("2 (edited).jpg"));
     }
 
     #[test]

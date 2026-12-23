@@ -208,6 +208,26 @@ fn all_of_it() {
     assert!(!on_map(a), "off the map again");
     undo(c);
     assert_eq!(std::fs::read(cloud.join(a)).unwrap(), was);
+    // (each came through, but the answer was lost on the way: done once, and known)
+    let lose = |what: &str| std::fs::write(top.join(format!("lose-{what}")), "").unwrap();
+    lose("put");
+    let c = ok(changes::save_copy(&lib, at(a), &new, "jpg"));
+    assert!(there(copy) && !there("Pictures/Far/far-10 (edited) (2).jpg"));
+    lose("delete");
+    undo(c);
+    assert!(!there(copy) && !top.join("lose-delete").exists());
+    lose("put");
+    let c = ok(changes::save_over(&lib, at(a), &new, &kept));
+    assert_eq!(std::fs::read(cloud.join(a)).unwrap(), new);
+    undo(c);
+    assert_eq!(std::fs::read(cloud.join(a)).unwrap(), was);
+    assert!(!top.join("lose-put").exists());
+    // (a copy of a private one is private from the start)
+    lib.set_private(&[id(a).unwrap()], true).unwrap();
+    let c = ok(changes::save_copy(&lib, at(a), &new, "jpg"));
+    assert!(lib.private().unwrap().contains(&id(copy).unwrap()));
+    undo(c);
+    lib.set_private(&[id(a).unwrap()], false).unwrap();
     // (edited, and later back to the original)
     ok(changes::save_over(&lib, at(a), &new, &kept));
     ok(changes::to_original(&lib, at(a), &kept));

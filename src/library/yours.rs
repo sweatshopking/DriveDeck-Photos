@@ -365,6 +365,31 @@ impl Library {
         Ok(())
     }
 
+    /// A copy of a private photo is private too. Said by its path, before it's in the library.
+    pub fn private_too(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
+        self.batch(|l| {
+            l.db.execute(
+                "INSERT INTO yours.files (account, path, size, modified)
+                 SELECT f.account, ?3, 0, 0 FROM yours.files f JOIN yours.private p ON p.file = f.id
+                 WHERE f.account = ?1 AND f.path = ?2 ON CONFLICT (account, path) DO NOTHING",
+                [account, from, to],
+            )?;
+            l.db.execute(
+                "INSERT OR IGNORE INTO yours.private (file) SELECT n.id FROM yours.files n
+                 WHERE n.account = ?1 AND n.path = ?3 AND EXISTS (SELECT 1 FROM yours.files f
+                     JOIN yours.private p ON p.file = f.id WHERE f.account = ?1 AND f.path = ?2)",
+                [account, from, to],
+            )?;
+            Ok(())
+        })
+    }
+
+    /// A deleted photo came back under another name, as there's a new one in its place: what's yours
+    /// goes with it.
+    pub fn yours_follow(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
+        self.batch(|l| l.yours_moved(account, from, to))
+    }
+
     pub fn password(&self) -> rusqlite::Result<Option<crate::private::Kept>> {
         self.db
             .query_row("SELECT salt, rounds, sum FROM yours.password", [], |r| {

@@ -1592,6 +1592,9 @@ msgstr ""
 msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
 msgstr ""
 
+msgid "Photos stays offline, in case you wanted that: you can change it in Options."
+msgstr ""
+
 msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
 msgstr ""
 

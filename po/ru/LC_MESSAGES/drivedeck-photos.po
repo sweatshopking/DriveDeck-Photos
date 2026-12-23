@@ -1607,6 +1607,9 @@ msgstr "С этим файлом что-то пошло не так. Больш�
 msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
 msgstr "Не удалось прочитать ваши параметры, поэтому «Фото» начинает заново. Прежние лежат в {}"
 
+msgid "Photos stays offline, in case you wanted that: you can change it in Options."
+msgstr "«Фото» остаётся без сети на случай, если вы так хотели: это можно изменить в разделе «Параметры»."
+
 msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
 msgstr "Альбомы и избранное были повреждены, поэтому они такие, как примерно день назад. С вашими фото всё в порядке."
 
