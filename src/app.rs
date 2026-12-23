@@ -6831,9 +6831,7 @@ fn likely_next(s: &State, end: usize) {
         .filter(|i| i.online && !s.images.contains_key(&i.id))
         .filter_map(|i| Some(s.roots.get(&i.account)?.join(&i.path)))
         .collect();
-    std::thread::spawn(move || {
-        crate::online::soon(next.iter().filter_map(|p| crate::online::far(p)).collect());
-    });
+    crate::online::soon(next);
 }
 
 /// A preview that was fetched is there.

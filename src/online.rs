@@ -621,12 +621,28 @@ pub fn want(id: i64, f: Far) {
 }
 
 /// These are likely to be looked at next, in this order; others that waited so are forgotten.
-pub fn soon(these: Vec<Far>) {
-    wanted(|w| {
-        w.soon = these.into();
-        w.found_soon.clear();
+pub fn soon(these: Vec<PathBuf>) {
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    let me = LAST.fetch_add(1, Ordering::AcqRel) + 1;
+    let last = move || LAST.load(Ordering::Acquire) == me;
+    std::thread::spawn(move || {
+        // (just opened: where the accounts are isn't known yet)
+        let from = Instant::now();
+        while lock(&PLACES).1.is_none() {
+            if !last() || from.elapsed() > Duration::from_secs(60) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        let these: VecDeque<Far> = these.iter().filter_map(|p| far(p)).collect();
+        wanted(|w| {
+            if last() {
+                w.soon = these;
+                w.found_soon.clear();
+            }
+        });
+        MORE.notify_all();
     });
-    MORE.notify_all();
 }
 
 /// Starts the threads that fetch previews. Once.
