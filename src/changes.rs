@@ -1084,7 +1084,12 @@ pub fn undo(
                     }
                     Err(e) => {
                         first(&mut problem, e);
-                        here_left.push(t);
+                        if gone(lib, &t, &t.root.join(&t.path)) {
+                            never += 1;
+                            let _ = lib.forget(&t.account, &t.path);
+                        } else {
+                            here_left.push(t);
+                        }
                     }
                 }
             }
@@ -1400,6 +1405,11 @@ mod tests {
         fs::write(root.join("2.jpg"), &plain).unwrap();
         let c = Change::Moved(vec![(t("3.jpg"), "4.jpg".into())]);
         assert_eq!(undo(&lib, c, d.path()).1.unwrap().0.len(), 0);
+        // (added, and one of them was deleted by another app)
+        let c = Change::Added(vec![t("3.jpg"), t("2.jpg")], Vec::new());
+        let (back, left) = undo(&lib, c, &d.path().join("Trash"));
+        assert_eq!((back, left.unwrap().0.len()), (1, 0));
+        assert!(!root.join("2.jpg").exists());
     }
 
     #[test]

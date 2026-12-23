@@ -438,6 +438,27 @@ fn check(b: &[u8]) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_place_leaves_how_the_photo_lies() {
+        let mut b = std::io::Cursor::new(Vec::new());
+        image::RgbImage::new(20, 10)
+            .write_to(&mut b, image::ImageFormat::Jpeg)
+            .unwrap();
+        let b = b.into_inner();
+        // (one note: on its side)
+        let mut notes =
+            b"MM\0\x2a\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0".to_vec();
+        notes.splice(0..0, EXIF.iter().copied());
+        let long = (notes.len() + 2) as u16;
+        let side = [&b[..2], &[0xff, 0xe1], &long.to_be_bytes(), &notes, &b[2..]].concat();
+        let lies = crate::engine::metadata::lies;
+        assert_eq!(lies(&side), (Some(6), None));
+        let placed = with_place(&side, Some((-16.9, 145.8))).unwrap();
+        let (turn, at) = lies(&placed);
+        assert!(turn == Some(6) && at.is_some_and(|a| (a.0 + 16.9).abs() < 1e-4));
+        assert_eq!(lies(&with_place(&placed, None).unwrap()), (Some(6), None));
+    }
     use crate::engine::metadata;
 
     fn picture(ext: &str) -> Vec<u8> {

@@ -67,8 +67,9 @@ pub struct Far {
     pub video: bool,
 }
 
-/// Only online, its id there, size and time.
-type Had = (bool, Option<String>, u64, i64);
+/// Only online, its id there, size and time, and which of its details aren't known: when, where,
+/// how wide, how it lies, the camera, how long.
+type Had = (bool, Option<String>, u64, i64, [bool; 6]);
 
 fn now() -> i64 {
     chrono::Utc::now().timestamp()
@@ -537,7 +538,8 @@ impl Library {
             let mut changed = false;
             let before = |l: &Library| -> rusqlite::Result<HashMap<String, Had>> {
                 l.db.prepare(
-                    "SELECT path, online, remote_id, size, modified FROM items WHERE account = ?1",
+                    "SELECT path, online, remote_id, size, modified, taken IS NULL, latitude IS NULL, width IS NULL,
+                         orientation IS NULL, make IS NULL, seconds IS NULL FROM items WHERE account = ?1",
                 )?
                 .query_map([account], |r| {
                     Ok((
@@ -547,6 +549,14 @@ impl Library {
                             r.get(2)?,
                             r.get::<_, i64>(3)?.max(0) as u64,
                             r.get(4)?,
+                            [
+                                r.get(5)?,
+                                r.get(6)?,
+                                r.get(7)?,
+                                r.get(8)?,
+                                r.get(9)?,
+                                r.get(10)?,
+                            ],
                         ),
                     ))
                 })?
@@ -589,11 +599,25 @@ impl Library {
                 match known.get(path) {
                     // (on this computer: the file says more than the list does)
                     Some((false, ..)) => continue,
-                    Some((true, id, size, modified))
+                    Some((true, id, size, modified, lacks))
                         if id.as_deref() == Some(&c.id)
                             && (*size, *modified) == (p.size, p.modified) =>
                     {
                         there.insert(path.as_str());
+                        // (listed before OneDrive had looked at it: what it found since)
+                        let m = &p.about;
+                        let told = [
+                            m.taken_local.is_some(),
+                            m.latitude.is_some(),
+                            m.width.is_some(),
+                            m.orientation.is_some(),
+                            m.make.is_some(),
+                            m.seconds.is_some(),
+                        ];
+                        if lacks.iter().zip(told).any(|(l, t)| *l && t) {
+                            l.fill_in(account, path, m)?;
+                            changed = true;
+                        }
                         continue;
                     }
                     // (one that just came is the next scan's to read)
@@ -641,6 +665,40 @@ impl Library {
             }
             Ok(changed)
         })
+    }
+
+    /// What wasn't known of an online photo yet. What is stays: it may be what you told.
+    fn fill_in(&self, account: &str, path: &str, m: &Metadata) -> rusqlite::Result<()> {
+        self.db
+            .prepare_cached(
+                "UPDATE items SET taken = COALESCE(taken, ?3), taken_text = COALESCE(taken_text, ?4),
+                     longitude = CASE WHEN latitude IS NULL THEN ?6 ELSE longitude END, latitude = COALESCE(latitude, ?5),
+                     height = CASE WHEN width IS NULL THEN ?8 ELSE height END, width = COALESCE(width, ?7),
+                     orientation = COALESCE(orientation, ?9), make = COALESCE(make, ?10), model = COALESCE(model, ?11),
+                     f_number = COALESCE(f_number, ?12), exposure = COALESCE(exposure, ?13), iso = COALESCE(iso, ?14),
+                     focal_length = COALESCE(focal_length, ?15), seconds = COALESCE(seconds, ?16)
+                 WHERE account = ?1 AND path = ?2 AND online = 1",
+            )?
+            .execute(params![
+                account,
+                path,
+                m.taken_local.map(|t| t.and_utc().timestamp()),
+                m.taken_local
+                    .map(|t| t.format("%Y-%m-%dT%H:%M:%S").to_string()),
+                m.latitude,
+                m.longitude,
+                m.width,
+                m.height,
+                m.orientation,
+                m.make,
+                m.model,
+                m.f_number,
+                m.exposure,
+                m.iso,
+                m.focal_length,
+                m.seconds,
+            ])?;
+        Ok(())
     }
 
     /// One of the list, as it was read last.
@@ -770,6 +828,57 @@ mod tests {
     fn join(l: &Library) -> bool {
         let nowhere = Path::new("/nonexistent-ddp");
         l.join_cloud("a", "top", nowhere, &[], true).unwrap()
+    }
+
+    #[test]
+    fn what_onedrive_finds_out_later_is_filled_in() {
+        let l = Library::in_memory().unwrap();
+        l.set_cloud_from("a", "next", "top", true).unwrap();
+        let one = |about: Metadata| {
+            let News::Is(mut c) = photo("1", "top", "1.jpg", 10) else {
+                unreachable!()
+            };
+            c.photo.as_mut().unwrap().about = about;
+            l.cloud_news("a", &[News::Is(c)]).unwrap();
+            join(&l)
+        };
+        assert!(one(Metadata::default()));
+        assert!(!one(Metadata::default()));
+        let day = chrono::DateTime::from_timestamp(1_000_000, 0).unwrap();
+        let full = Metadata {
+            taken_local: Some(day.naive_utc()),
+            latitude: Some(1.5),
+            longitude: Some(2.5),
+            width: Some(40),
+            height: Some(30),
+            orientation: Some(6),
+            ..Metadata::default()
+        };
+        assert!(one(full.clone()));
+        let is = || {
+            l.db.query_row(
+                "SELECT taken, latitude, longitude, width, height, orientation FROM items",
+                [],
+                |r| {
+                    Ok((
+                        r.get(0)?,
+                        r.get(1)?,
+                        r.get(2)?,
+                        r.get(3)?,
+                        r.get(4)?,
+                        r.get(5)?,
+                    ))
+                },
+            )
+            .unwrap()
+        };
+        assert_eq!(is(), (1_000_000, 1.5, 2.5, 40, 30, 6));
+        assert!(!one(full.clone()), "once");
+        // (what you told isn't written over by it)
+        let id = l.id_of("a", "1.jpg").unwrap().unwrap();
+        l.tell_places(&[(id, Some((50.0, 6.0)))]).unwrap();
+        one(full);
+        assert_eq!(l.told_place(id).unwrap(), Some((50.0, 6.0)));
     }
 
     #[test]

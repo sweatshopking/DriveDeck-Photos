@@ -76,7 +76,8 @@ impl Watch {
             .follow_links(false)
             .into_iter()
             .filter_entry(|e| {
-                e.file_type().is_dir()
+                // (the folder itself may be a link to one on another drive)
+                (e.file_type().is_dir() || e.path() == s.root)
                     && (e.path() == s.root || !e.file_name().as_bytes().starts_with(b"."))
                     && !e.path().strip_prefix(&s.root).is_ok_and(|r| {
                         !r.as_os_str().is_empty()
@@ -199,6 +200,16 @@ impl Watch {
 mod tests {
     use super::*;
     use std::sync::mpsc::channel;
+
+    #[test]
+    fn a_folder_that_is_a_link_is_watched_too() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join("drive/Trips/Deep")).unwrap();
+        let root = d.path().join("OneDrive");
+        std::os::unix::fs::symlink(d.path().join("drive"), &root).unwrap();
+        let w = Watch::new(vec![Source::added(&root.to_string_lossy())]).unwrap();
+        assert_eq!(w.folders.len(), 3);
+    }
 
     #[test]
     fn says_when_photos_come_and_go() {

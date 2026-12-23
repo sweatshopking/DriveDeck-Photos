@@ -146,13 +146,13 @@ pub(super) fn ask(s: &mut State, query: &str, typed: bool) {
     }
     s.content.asked.insert(query.clone());
     let words = crate::search::words(&query);
-    let (text, rest) = apart(&words, |w| {
+    // (a number says nothing about a picture; neither does a letter or two, but 犬 does)
+    let whole = says(&query);
+    let (text, rest) = apart(&words, whole, |w| {
         s.texts
             .values()
             .any(|t| crate::search::matches(t, std::slice::from_ref(w)))
     });
-    // (a number says nothing about a picture; neither does a letter or two, but 犬 does)
-    let whole = says(&query);
     let rest = (!text.is_empty() && !rest.is_empty())
         .then(|| {
             // (as typed, with its accents)
@@ -215,9 +215,19 @@ fn says(phrase: &str) -> bool {
             .any(|c| c.is_alphabetic() && c as u32 > 0x2e80)
 }
 
-/// The words that are found as text somewhere, and the others.
-fn apart(words: &[String], there: impl Fn(&String) -> bool) -> (Vec<String>, Vec<String>) {
-    words.iter().cloned().partition(there)
+/// The words that are found as text somewhere, and the others. `whole`: all of them together are
+/// looked for as well. If not, and all are found ("cat" is in "vacation" too), only those that say
+/// nothing of a picture count as text.
+fn apart(
+    words: &[String],
+    whole: bool,
+    there: impl Fn(&String) -> bool,
+) -> (Vec<String>, Vec<String>) {
+    let (text, rest): (Vec<String>, Vec<String>) = words.iter().cloned().partition(there);
+    if whole || !rest.is_empty() {
+        return (text, rest);
+    }
+    text.into_iter().partition(|w| !says(w))
 }
 
 #[cfg(test)]
@@ -235,7 +245,10 @@ mod tests {
                 && !says("two dogs 2024")
         );
         let w: Vec<String> = ["dog", "2024"].map(String::from).to_vec();
-        let (text, rest) = apart(&w, |w| w == "2024");
+        let (text, rest) = apart(&w, false, |w| w == "2024");
+        assert_eq!((text, rest), (vec!["2024".into()], vec!["dog".into()]));
+        // ("dog" is in a folder's name, "dogma")
+        let (text, rest) = apart(&w, false, |_| true);
         assert_eq!((text, rest), (vec!["2024".into()], vec!["dog".into()]));
     }
 }

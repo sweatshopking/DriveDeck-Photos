@@ -1069,7 +1069,16 @@ pub fn picture_in_bin(f: &Far, path: &Path) -> Option<PathBuf> {
 
 /// Puts it in OneDrive's own recycle bin. Its preview stays, for the Recycle bin page.
 pub fn delete(f: &Far) -> Result<(), No> {
-    patiently(f, &mut |t| cloud::delete(t, &item(t, f)))?;
+    let mut tries = 0;
+    let done = patiently(f, &mut |t| {
+        tries += 1;
+        cloud::delete(t, &item(t, f))
+    });
+    match done {
+        // (it went the first time, only the answer didn't come)
+        Err(e) if e.status == 404 && tries > 1 => {}
+        r => r?,
+    }
     if let Ok(d) = folder(f, "files") {
         let _ = std::fs::remove_dir_all(d.join(mark(f)));
     }
@@ -1092,7 +1101,18 @@ pub fn call_back(f: &Far) -> Result<Value, No> {
             ),
         });
     }
-    patiently(f, &mut |t| cloud::restore(t, &item(t, f)))
+    let mut tries = 0;
+    let done = patiently(f, &mut |t| {
+        tries += 1;
+        cloud::restore(t, &item(t, f))
+    });
+    match done {
+        // (back since the first time, only the answer didn't come)
+        Err(e) if tries > 1 && !matches!(e.status, 0 | 401) => {
+            patiently(f, &mut |t| cloud::json(t, &item(t, f))).map_err(|_| e)
+        }
+        r => r,
+    }
 }
 
 /// Something is as `now` says: into the library with it.
@@ -1219,8 +1239,8 @@ pub fn moved(lib: &Library, f: &Far, from: &str, dir: &str, now: &Value) -> Stri
     to
 }
 
-/// What's known of an edited photo before OneDrive has looked at it: what was of the one it's made
-/// from.
+/// What's known of a photo that was changed here before OneDrive has looked at it: what the file
+/// says of its picture and its place, and the rest from the one it's made from.
 fn like(lib: &Library, f: &Far, bytes: &[u8], now: &Value) -> Option<News> {
     let mut n = news(now)?;
     let was = lib.cloud_one(&f.account, &f.id).ok().flatten();
@@ -1231,10 +1251,13 @@ fn like(lib: &Library, f: &Far, bytes: &[u8], now: &Value) -> Option<News> {
             .with_guessed_format()
             .ok()
             .and_then(|r| r.into_dimensions().ok());
+        let (orientation, place) = crate::engine::metadata::lies(bytes);
         p.about = Metadata {
             width: size.map(|s| s.0),
             height: size.map(|s| s.1),
-            orientation: None,
+            orientation,
+            latitude: place.map(|p| p.0),
+            longitude: place.map(|p| p.1),
             ..was.about
         };
     }
@@ -1446,8 +1469,23 @@ pub fn write_beside(
             "{folder}:/{}:/content?@microsoft.graph.conflictBehavior=fail",
             cloud::part(&name)
         );
-        match patiently(f, &mut |t| cloud::put(t, &url, bytes)) {
-            Err(e) if e.status == 409 && n < 100 => n += 1,
+        let mut tries = 0;
+        let done = patiently(f, &mut |t| {
+            tries += 1;
+            cloud::put(t, &url, bytes)
+        });
+        match done {
+            Err(e) if e.status == 409 && n < 100 => {
+                // (it came through the first time, only the answer didn't: it's this one then)
+                let there = (tries > 1).then(|| {
+                    let at = format!("{folder}:/{}", cloud::part(&name));
+                    patiently(f, &mut |t| cloud::json(t, &at)).ok()
+                });
+                match there.flatten() {
+                    Some(v) if v["size"].as_u64() == Some(bytes.len() as u64) => break v,
+                    _ => n += 1,
+                }
+            }
             r => break r?,
         }
     };

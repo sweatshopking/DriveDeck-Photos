@@ -173,6 +173,15 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     Ok(m)
 }
 
+/// What a JPEG or PNG that's only in memory says of how it lies and where it was taken.
+pub fn lies(bytes: &[u8]) -> (Option<u32>, Option<(f64, f64)>) {
+    let m = read_exif(&mut std::io::Cursor::new(bytes))
+        .as_ref()
+        .map(from_exif)
+        .unwrap_or_default();
+    (m.orientation, m.latitude.zip(m.longitude))
+}
+
 fn text(e: &Exif, tag: Tag) -> Option<String> {
     let f = e.get_field(tag, In::PRIMARY)?;
     let s = match &f.value {

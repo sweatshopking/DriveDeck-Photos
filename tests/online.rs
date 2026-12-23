@@ -199,7 +199,13 @@ fn all_of_it() {
     let (done, _, unsaved) = changes::tell_places(&lib, one, &kept).unwrap();
     assert!(done.len() == 1 && unsaved.these.is_empty());
     assert_ne!(std::fs::read(cloud.join(a)).unwrap(), new);
+    let on_map = |p: &str| {
+        let i = id(p).expect("shown");
+        lib.coordinates().unwrap().into_iter().any(|x| x.0 == i)
+    };
+    assert!(on_map(a));
     undo(Change::Places(done, kept.clone()));
+    assert!(!on_map(a), "off the map again");
     undo(c);
     assert_eq!(std::fs::read(cloud.join(a)).unwrap(), was);
     // (edited, and later back to the original)
