@@ -227,7 +227,7 @@ export component PhotosWindow inherits Window {
         root.steps-taken += 1;
     }
     // the viewer
-    in property <bool> viewing: false; in property <string> v-problem;
+    in property <bool> viewing: false; in property <string> v-problem; in property <float> v-fetched: -1;
     in property <image> moving; in property <bool> v-moves; callback play-motion();
     in property <int> v-stack; in property <string> v-stack-text; in property <bool> v-unfolded; callback unfold(); callback stack-does(int, int);     // a burst, or RAW and JPEG
     in property <bool> stacks-on; callback toggle-stacks();     // a photo that moves, and its picture while it does
@@ -367,7 +367,9 @@ export component PhotosWindow inherits Window {
             }
             // sync mark: hollow = only on OneDrive, filled = on this PC too, arrows = syncing
             Rectangle { x: 7px; y: parent.height - 21px; width: 14px; height: 14px; border-radius: 7px;
-                background: t.sync == 1 ? #ffffffd9 : #00000000; border-width: t.sync == 0 ? 1.5px : 0px; border-color: #ffffffd9;
+                background: t.sync == 1 ? #ffffffd9 : #00000000; 
+                // (only online)
+                if t.sync == 0: Icon { source: @image-url("icons/cloud.svg"); width: 16px; height: 16px; tone: #ffffffe6; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
                 if t.sync == 2: Icon { source: @image-url("icons/sync.svg"); width: 12px; height: 12px; tone: #ffffffe6; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; } }
             if t.hdr: Rectangle { x: parent.width - 38px; y: 7px; width: 31px; height: 16px; border-radius: 3px; background: #0b0c0e99;
                 Text { text: "HDR"; font-family: T.mono; font-size: 9px; font-weight: 600; color: #ffd27a; width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; } }
@@ -814,6 +816,11 @@ export component PhotosWindow inherits Window {
             Rectangle { x: parent.width - 230px; y: 14px; width: 1px; height: 28px; background: #ffffff1f; }
             Rectangle { x: parent.width - 214px; y: 21px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             Text { x: parent.width - 194px; y: 18px; text: root.v-where-kept; font-size: 12px; color: T.dim; } }
+        // a photo that's only online comes in
+        if root.v-fetched >= 0 && root.v-problem == "": Rectangle { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h - 52px; width: fetch-t.preferred-width + 32px; height: 36px; border-radius: 18px; background: #000000a6;
+            accessible-role: progress-indicator; accessible-label: fetch-t.text; accessible-value-minimum: 0; accessible-value-maximum: 100; accessible-value: round(root.v-fetched * 100);
+            fetch-t := Text { x: 16px; y: 8px; text: @tr("Getting it from OneDrive…"); font-size: 13px; color: T.ink; }
+            Rectangle { x: 16px; y: 29px; height: 2px; width: (parent.width - 32px) * root.v-fetched; background: T.accent; border-radius: 1px; } }
         if root.v-problem != "": VerticalLayout { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h / 2 - 70px; width: min(480px, root.box-w - 40px); spacing: 14px; alignment: start;
             HorizontalLayout { alignment: center; Icon { width: 44px; height: 44px; source: @image-url("icons/photo.svg"); tone: #ffffff59; } }
             Text { text: root.v-problem; font-size: 15px; color: T.ink; wrap: word-wrap; horizontal-alignment: center; }

@@ -345,13 +345,21 @@ pub fn cover(key: i64, photo: &Path) -> Option<RgbaImage> {
     let mut h = DefaultHasher::new();
     photo.hash(&mut h);
     at.map(f32::to_bits).hash(&mut h);
-    let changed = std::fs::metadata(photo).ok()?.modified().ok();
+    let changed = std::fs::metadata(photo).and_then(|m| m.modified()).ok();
     changed.hash(&mut h);
+    // (only online: cut from its preview)
+    let far = match changed {
+        Some(_) => None,
+        None => Some(crate::online::far(photo)?),
+    };
     let file = covers().join(format!("{:016x}.png", h.finish()));
     if let Ok(i) = image::open(&file) {
         return Some(i.to_rgba8());
     }
-    let img = thumbs::decode(photo)?;
+    let img = match &far {
+        Some(f) => image::open(crate::online::preview(f).ok()?).ok()?,
+        None => thumbs::decode(photo)?,
+    };
     let (x, y, side) = square(at, img.width(), img.height());
     let cut = img
         .crop_imm(x, y, side, side)

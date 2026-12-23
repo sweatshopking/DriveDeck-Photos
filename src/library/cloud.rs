@@ -34,6 +34,8 @@ pub struct Photo {
     pub about: Metadata,
 }
 
+// (made by the page of a list, and gone again)
+#[allow(clippy::large_enum_variant)]
 pub enum News {
     Is(Cloud),
     Gone(String),
@@ -49,6 +51,9 @@ pub struct Far {
     pub modified: i64,
     pub video: bool,
 }
+
+/// Only online, its id there, size and time.
+type Had = (bool, Option<String>, u64, i64);
 
 fn now() -> i64 {
     chrono::Utc::now().timestamp()
@@ -236,9 +241,7 @@ impl Library {
         let photos = self.cloud_photos(account, top)?;
         self.batch(|l| {
             let mut changed = false;
-            let before = |l: &Library| -> rusqlite::Result<
-                HashMap<String, (bool, Option<String>, u64, i64)>,
-            > {
+            let before = |l: &Library| -> rusqlite::Result<HashMap<String, Had>> {
                 l.db.prepare(
                     "SELECT path, online, remote_id, size, modified FROM items WHERE account = ?1",
                 )?

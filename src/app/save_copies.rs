@@ -119,7 +119,10 @@ fn save(s: &mut State, ui: &PhotosWindow) {
             if !on() {
                 break;
             }
-            match carefully(|| one(f, &to, &how)).flatten() {
+            // (one that's only online is fetched first; a new list, or a stop, waits for it)
+            let saved = crate::online::here(f)
+                .and_then(|from| carefully(|| one(&from, &to, &how)).flatten());
+            match saved {
                 Ok(()) => made += 1,
                 Err(e) => problem = Some(format!("{}: {e}", name_of(f))),
             }

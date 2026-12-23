@@ -57,7 +57,7 @@ x11rb = "0.13"
 
 [features]
 # pictures of the window for checks (tools/shot.sh only; never in a release)
-shots = []
+shots = ["drivedeck-core/test-driver"]
 
 [dev-dependencies]
 # makes the HEIC photos the tests read

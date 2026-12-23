@@ -252,6 +252,9 @@ msgstr "動く写真を再生"
 msgid "Live"
 msgstr "Live"
 
+msgid "Getting it from OneDrive…"
+msgstr "OneDriveから取得しています…"
+
 msgid "Details"
 msgstr "詳細"
 
@@ -1388,6 +1391,9 @@ msgstr "このPCの結果をOneDriveから取り除きました"
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "このPCの結果の一部に今はアクセスできません。アクセスできるようになりしだい、OneDriveから取り除きます"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "これはOneDriveにしかないため、ここにファイルはありません"
+
 msgid "Where was this taken?"
 msgstr "どこで撮影しましたか？"
 
@@ -1515,6 +1521,9 @@ msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
 msgstr "HDR · PQ / HLG"
+
+msgid "Only on OneDrive"
+msgstr "OneDriveのみ"
 
 msgid "On OneDrive and this PC"
 msgstr "OneDriveとこのPCにあります"
@@ -1677,6 +1686,9 @@ msgstr[0] "リンク{n}件の準備ができました"
 msgid "Copying doesn't work on this desktop yet"
 msgstr "このデスクトップではまだコピーできません"
 
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "これらはOneDriveにしかありません。「コピーを保存」で取得できます"
+
 msgid "File copied. Paste it in a folder"
 msgstr "ファイルをコピーしました。フォルダーに貼り付けてください"
 
@@ -1725,6 +1737,13 @@ msgstr "すべてのデバイスから削除されます。OneDriveのごみ箱�
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "この写真の動く部分はもうありません"
+
+msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgstr "これはOneDriveにしかありません。表示はできますが、ここからの変更はまだできません"
+
+msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
+msgstr[0] "このうち{far}件はOneDriveにしかありません。表示はできますが、ここからの変更はまだできません"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "今は保存できません。少し待ってからもう一度お試しください。"
@@ -2103,6 +2122,12 @@ msgstr "この行をコピーして端末に貼り付け、Enterを押してく�
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "この行をコピーして端末に貼り付け、Enterを押してください。パスワードを求められます。そのあと「写真」を閉じて開き直してください。"
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "これはOneDriveにしかなく、「オフラインのままにする」がオンになっています。表示するにはオプションでオフにしてください。"
+
+msgid "It can't be kept on this computer: {}"
+msgstr "このコンピューターに保存できません: {}"
 
 msgid "The moving part of this photo can't be played"
 msgstr "この写真の動く部分は再生できません"

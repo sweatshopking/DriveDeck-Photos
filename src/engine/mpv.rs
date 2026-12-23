@@ -159,6 +159,10 @@ impl Drop for Mpv {
     }
 }
 
+fn is_address(file: &str) -> bool {
+    file.starts_with("https://") || cfg!(feature = "shots") && file.starts_with("http://127.0.0.1")
+}
+
 impl Mpv {
     pub fn new(options: &[(&str, &str)]) -> Option<Arc<Mpv>> {
         let lib = lib()?;
@@ -210,6 +214,13 @@ impl Mpv {
 
     pub fn play(&self, file: &Path) {
         use std::os::unix::ffi::OsStrExt;
+        // (an address of a video that's only online: only ever from `online::stream`)
+        if let Some(url) = file.to_str().filter(|f| is_address(f)) {
+            if let (Ok(load), Ok(url)) = (CString::new("loadfile"), CString::new(url)) {
+                self.run(&[load, url]);
+            }
+            return;
+        }
         // (a whole path, from its "/": it's never taken for an address or an option)
         let path = std::path::absolute(file).unwrap_or_else(|_| file.to_path_buf());
         let path = CString::new(path.as_os_str().as_bytes());

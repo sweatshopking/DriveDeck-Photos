@@ -244,6 +244,9 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
+msgid "Getting it from OneDrive…"
+msgstr ""
+
 msgid "Details"
 msgstr ""
 
@@ -1385,6 +1388,9 @@ msgstr ""
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr ""
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr ""
+
 msgid "Where was this taken?"
 msgstr ""
 
@@ -1513,6 +1519,9 @@ msgid "HDR · APPLE GAIN MAP"
 msgstr ""
 
 msgid "HDR · PQ / HLG"
+msgstr ""
+
+msgid "Only on OneDrive"
 msgstr ""
 
 msgid "On OneDrive and this PC"
@@ -1681,6 +1690,9 @@ msgstr[1] ""
 msgid "Copying doesn't work on this desktop yet"
 msgstr ""
 
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr ""
+
 msgid "File copied. Paste it in a folder"
 msgstr ""
 
@@ -1730,6 +1742,14 @@ msgstr ""
 
 msgid "The moving part of this photo isn't there any more"
 msgstr ""
+
+msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgstr ""
+
+msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr ""
@@ -2113,6 +2133,12 @@ msgid "Copy this line, paste it in a terminal and press Enter. Then restart the 
 msgstr ""
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
+msgstr ""
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr ""
+
+msgid "It can't be kept on this computer: {}"
 msgstr ""
 
 msgid "The moving part of this photo can't be played"

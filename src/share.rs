@@ -28,7 +28,12 @@ pub struct Spot {
 /// Where these are on OneDrive. An error, in plain words, if one of them isn't there.
 pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String> {
     use drivedeck_core::core::ClientConfig;
-    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    // (one that's only online isn't on the disk: as much of its path as there is)
+    let real = |p: &Path| {
+        p.ancestors()
+            .find_map(|up| Some(up.canonicalize().ok()?.join(p.strip_prefix(up).ok()?)))
+            .map_or_else(|| p.to_path_buf(), |f| f.components().collect())
+    };
     files
         .iter()
         .map(|f| {

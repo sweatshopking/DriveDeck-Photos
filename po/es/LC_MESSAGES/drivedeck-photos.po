@@ -253,6 +253,9 @@ msgstr "Reproducir la foto en movimiento"
 msgid "Live"
 msgstr "Live"
 
+msgid "Getting it from OneDrive…"
+msgstr "Trayéndola de OneDrive…"
+
 msgid "Details"
 msgstr "Detalles"
 
@@ -1394,6 +1397,9 @@ msgstr "Los resultados de este PC ya no están en OneDrive"
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "Algunos resultados de este PC no están accesibles ahora mismo. Se quitarán de OneDrive en cuanto sea posible"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Esta solo está en OneDrive, así que aquí no hay ningún archivo"
+
 msgid "Where was this taken?"
 msgstr "¿Dónde se hizo?"
 
@@ -1523,6 +1529,9 @@ msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
 msgstr "HDR · PQ / HLG"
+
+msgid "Only on OneDrive"
+msgstr "Solo en OneDrive"
 
 msgid "On OneDrive and this PC"
 msgstr "En OneDrive y en este PC"
@@ -1690,6 +1699,9 @@ msgstr[1] "Tus {n} enlaces están listos"
 msgid "Copying doesn't work on this desktop yet"
 msgstr "Copiar aún no funciona en este escritorio"
 
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "Estas solo están en OneDrive. Usa «Guardar una copia» para traerlas"
+
 msgid "File copied. Paste it in a folder"
 msgstr "Archivo copiado. Pégalo en una carpeta"
 
@@ -1739,6 +1751,14 @@ msgstr "Esto elimina en todos los dispositivos: OneDrive guarda los archivos eli
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "La parte en movimiento de esta foto ya no está"
+
+msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgstr "Esta solo está en OneDrive. Fotos la muestra, pero aún no puede cambiarla desde aquí"
+
+msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
+msgstr[0] "{far} de estas solo está en OneDrive. Fotos la muestra, pero aún no puede cambiarla desde aquí"
+msgstr[1] "{far} de estas solo están en OneDrive. Fotos las muestra, pero aún no puede cambiarlas desde aquí"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "No se puede guardar en este momento. Inténtalo de nuevo en un rato."
@@ -2123,6 +2143,12 @@ msgstr "Copia esta línea, pégala en un terminal y pulsa Intro. Después reinic
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "Copia esta línea, pégala en un terminal y pulsa Intro. Te pedirá la contraseña. Después cierra Fotos y vuelve a abrirlo."
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "Esta solo está en OneDrive y «Permanecer sin conexión» está activado. Desactívalo en Opciones para verla."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "No se puede guardar en este ordenador: {}"
 
 msgid "The moving part of this photo can't be played"
 msgstr "No se puede reproducir la parte en movimiento de esta foto"

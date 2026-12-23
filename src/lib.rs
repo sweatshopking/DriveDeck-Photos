@@ -22,6 +22,7 @@ pub mod lookup;
 pub mod map;
 pub mod memories;
 pub mod need;
+pub mod online;
 pub mod people;
 pub mod places;
 pub mod player;

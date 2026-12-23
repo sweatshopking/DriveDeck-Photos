@@ -253,6 +253,9 @@ msgstr "Hareketli fotoğrafı oynat"
 msgid "Live"
 msgstr "Live"
 
+msgid "Getting it from OneDrive…"
+msgstr "OneDrive'dan alınıyor…"
+
 msgid "Details"
 msgstr "Ayrıntılar"
 
@@ -1394,6 +1397,9 @@ msgstr "Bu bilgisayarın sonuçları OneDrive'dan kaldırıldı"
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "Bu bilgisayarın bazı sonuçlarına şu anda ulaşılamıyor. Ulaşılabilir olduklarında OneDrive'dan çıkarılacaklar"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Bu yalnızca OneDrive'da, bu yüzden burada dosyası yok"
+
 msgid "Where was this taken?"
 msgstr "Bu nerede çekildi?"
 
@@ -1523,6 +1529,9 @@ msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
 msgstr "HDR · PQ / HLG"
+
+msgid "Only on OneDrive"
+msgstr "Yalnızca OneDrive'da"
 
 msgid "On OneDrive and this PC"
 msgstr "OneDrive’da ve bu bilgisayarda"
@@ -1690,6 +1699,9 @@ msgstr[1] "{n} bağlantınız hazır"
 msgid "Copying doesn't work on this desktop yet"
 msgstr "Bu masaüstünde kopyalama henüz çalışmıyor"
 
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "Bunlar yalnızca OneDrive'da. Almak için “Kopyasını kaydet” seçeneğini kullan"
+
 msgid "File copied. Paste it in a folder"
 msgstr "Dosya kopyalandı. Bir klasöre yapıştırın"
 
@@ -1739,6 +1751,14 @@ msgstr "Bu, her cihazdan siler: OneDrive silinen dosyaları geri dönüşüm kut
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "Bu fotoğrafın hareketli kısmı artık yok"
+
+msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgstr "Bu yalnızca OneDrive'da. Fotoğraflar onu gösterir ama buradan henüz değiştiremez"
+
+msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
+msgstr[0] "Bunlardan {far} tanesi yalnızca OneDrive'da. Fotoğraflar onu gösterir ama buradan henüz değiştiremez"
+msgstr[1] "Bunlardan {far} tanesi yalnızca OneDrive'da. Fotoğraflar onları gösterir ama buradan henüz değiştiremez"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "Şu anda kaydedilemiyor. Biraz sonra yeniden deneyin."
@@ -2123,6 +2143,12 @@ msgstr "Bu satırı kopyalayın, bir uçbirime yapıştırıp Enter’a basın. 
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "Bu satırı kopyalayın, bir uçbirime yapıştırıp Enter’a basın. Parolanız istenir. Sonra Fotoğraflar’ı kapatıp yeniden açın."
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "Bu yalnızca OneDrive'da ve “Çevrimdışı kal” açık. Görmek için Seçenekler'den kapat."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "Bu bilgisayarda saklanamıyor: {}"
 
 msgid "The moving part of this photo can't be played"
 msgstr "Bu fotoğrafın hareketli kısmı oynatılamıyor"

@@ -501,6 +501,7 @@ impl Library {
 
     /// A file has another path now: what's known of it stays.
     pub fn moved(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
+        self.hold_back(account, from)?;
         self.db.execute(
             "UPDATE OR REPLACE items SET path = ?3 WHERE account = ?1 AND path = ?2",
             params![account, from, to],

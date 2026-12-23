@@ -964,10 +964,17 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     ui.on_item_in_files(|id| {
-        with(|s, _| {
+        with(|s, ui| {
             if let Some(it) = s.all.iter().find(|it| it.id == i64::from(id))
                 && let Some(root) = s.roots.get(&it.account)
             {
+                if it.online {
+                    ui.set_note_undo(false);
+                    ui.set_note(
+                        tr!("This one is only on OneDrive, so there's no file of it here").into(),
+                    );
+                    return;
+                }
                 let path = root.join(&it.path);
                 std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
             }
@@ -978,6 +985,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let Some(it) = s.all.iter().find(|i| i.id == i64::from(id)) else {
                 return;
             };
+            if only_online(s, ui, &[it.id]) {
+                return;
+            }
             if let Some(root) = s.roots.get(&it.account) {
                 ui.set_editing(true);
                 crate::editor::open(ui, root.join(&it.path), ui.get_photo());
@@ -1181,7 +1191,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let id = i64::from(id);
             s.asked_for = about(s, ui, id);
             let n = s.asked_for.len();
-            if n == 0 {
+            if n == 0 || only_online(s, ui, &s.asked_for) {
                 return;
             }
             ui.set_ask_title(match n {
@@ -2423,6 +2433,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .into(),
     );
     ui.set_v_problem("".into());
+    ui.set_v_fetched(-1.0);
     ui.set_v_need(0);
     ui.set_v_can_edit(false);
     stacked::tell(s, ui, it.id);
@@ -2512,6 +2523,16 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     }
     std::thread::spawn(move || {
         let there = path.exists();
+        let far = (!there).then(|| crate::online::far(&path)).flatten();
+        let online = far.is_some();
+        // (a video plays while it's still being fetched)
+        let plays = match far.filter(|_| video) {
+            Some(f) if CURRENT.load(Ordering::Relaxed) == opened => {
+                Some(crate::online::stream(&f).map_err(|e| e.words))
+            }
+            Some(_) => return,
+            None => (video && there).then_some(Ok(path.clone())),
+        };
         let edited = original.is_some_and(|f| std::path::Path::new(&f).exists());
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
@@ -2520,6 +2541,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
                 }
                 ui.set_v_where_kept(
                     match (synced, there) {
+                        _ if online => tr!("Only on OneDrive"),
                         (true, true) => tr!("On OneDrive and this PC"),
                         (true, false) => tr!("On OneDrive"),
                         (false, true) => tr!("Only on this PC"),
@@ -2532,8 +2554,10 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
                     !video && there && save::editable(&path) && ui.get_v_problem().is_empty(),
                 );
                 ui.set_v_edited(edited);
-                if video && there {
-                    crate::player::open(ui, path);
+                match plays {
+                    Some(Ok(file)) => crate::player::open(ui, file),
+                    Some(Err(why)) => ui.set_v_problem(why.into()),
+                    None => {}
                 }
             });
         });
@@ -2600,6 +2624,54 @@ fn come_back_to(s: &mut State, ui: &PhotosWindow, i: usize) {
     }
     if ui.get_zoom() <= 1.0 {
         fly(s, ui, i, false);
+    }
+}
+
+/// The file of the opened photo: here, or fetched from OneDrive now, saying how far it is. None:
+/// it can't be had (that's said), or another photo was opened meanwhile.
+fn fetched(path: PathBuf, opened: u64) -> Option<PathBuf> {
+    if path.exists() {
+        return Some(path);
+    }
+    let Some(far) = crate::online::far(&path) else {
+        return Some(path);
+    };
+    let still = || CURRENT.load(Ordering::Relaxed) == opened;
+    let tell = move |far: f32, problem: Option<String>| {
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if s.view_gen == opened {
+                    ui.set_v_fetched(far);
+                    if let Some(p) = problem {
+                        ui.set_v_problem(p.into());
+                    }
+                }
+            });
+        });
+    };
+    // (rushing past with an arrow key held down fetches nothing)
+    std::thread::sleep(std::time::Duration::from_millis(150));
+    if !still() {
+        return None;
+    }
+    tell(0.0, None);
+    let mut said = 0.0;
+    let got = crate::online::file(&far, &mut |n| {
+        if n - said >= 0.01 {
+            said = n;
+            tell(n, None);
+        }
+        still()
+    });
+    match got {
+        Ok(file) => {
+            tell(-1.0, None);
+            file
+        }
+        Err(e) => {
+            tell(-1.0, Some(e.words));
+            None
+        }
     }
 }
 
@@ -2684,6 +2756,9 @@ fn say_needs(s: &State) {
 /// `room`: how far above white its light may go, for an HDR photo on a screen that can.
 fn read_photo(path: PathBuf, opened: u64, most: u32, room: Option<f32>) {
     std::thread::spawn(move || {
+        let Some(path) = fetched(path, opened) else {
+            return;
+        };
         // (one at a time, and only what's still being looked at: with an arrow key held down, the
         // photos rushed past would fill the memory)
         static READING: Mutex<()> = Mutex::new(());
@@ -3722,6 +3797,9 @@ fn use_sources(sources: Vec<Source>) {
         s.scanning = !sources.is_empty();
     });
     load();
+    crate::online::watch(&library_file(), &sources, || {
+        let _ = slint::invoke_from_event_loop(load);
+    });
     // (also when nothing is left: a running scan then stops looking at what was turned off)
     scan_in_background(sources);
 }
@@ -4239,6 +4317,10 @@ fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
     };
     if files || video || found.len() > 1 {
         let n = found.len();
+        if those(&s.all, &ids).iter().any(|i| i.online) {
+            ui.set_note(tr!("These are only on OneDrive. Use “Save a copy” to get them").into());
+            return;
+        }
         clipboard.copy(Content::Files(found.into_iter().map(|f| f.0).collect()));
         ui.set_note(match n {
             1 => tr!("File copied. Paste it in a folder").into(),
@@ -4253,7 +4335,9 @@ fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
     clipboard.copy(Content::Picture(picture.clone()));
     ui.set_note(tr!("Copying…").into());
     std::thread::spawn(move || {
-        let made = thumbs::full_png(&first);
+        let made = crate::online::here(&first)
+            .ok()
+            .and_then(|f| thumbs::full_png(&f));
         let note = match &made {
             Some((_, w, h)) => tr!("Copied at full size, {} × {}", w, h),
             None => tr!("This photo can't be read, so it wasn't copied"),
@@ -4285,6 +4369,9 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
         .filter_map(|id| s.all.iter().find(|i| i.id == *id))
         .collect();
     let Some(one) = about.first() else { return };
+    if matches!(what, 1..=3) && only_online(s, ui, &s.asked_for) {
+        return;
+    }
     let videos = about.iter().filter(|i| i.video).count();
     let what_kind = match (about.len(), videos) {
         (1, 0) => tr!("this photo"),
@@ -4459,7 +4546,8 @@ struct Live(HashMap<(String, String), Target>);
 fn live_of(s: &State) -> Live {
     let mut out = HashMap::new();
     for i in those(&s.all, &s.asked_for) {
-        if let (Some(v), Some(root)) = (s.live.get(&i.id), s.roots.get(&i.account)) {
+        let video = s.live.get(&i.id).filter(|v| !v.online);
+        if let (Some(v), Some(root)) = (video, s.roots.get(&i.account)) {
             let video = Target {
                 account: v.account.clone(),
                 root: root.clone(),
@@ -4499,6 +4587,36 @@ pub(crate) fn moved_through() {
     slideshow::video_ended();
 }
 
+/// Plays a video over the picture from where it is, here or online, if it's still `wanted` by then.
+fn motion_from(file: PathBuf, wanted: impl Fn(&State) -> bool + Send + 'static) {
+    std::thread::spawn(move || {
+        let from = if file.exists() {
+            Ok(file)
+        } else {
+            match crate::online::far(&file) {
+                Some(f) => crate::online::stream(&f).map_err(|e| e.words),
+                None => Ok(file),
+            }
+        };
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                if !wanted(s) {
+                    return;
+                }
+                match from {
+                    Ok(f) => crate::player::open_motion(ui, f, None),
+                    Err(why) => {
+                        ui.set_note(why.into());
+                        ui.set_note_undo(false);
+                        // (the slideshow goes on)
+                        moved_through();
+                    }
+                }
+            });
+        });
+    });
+}
+
 /// Plays the opened photo's few seconds of video; pressed again, stops.
 fn play_motion(s: &State, ui: &PhotosWindow) {
     if ui.global::<V>().get_motion() {
@@ -4510,12 +4628,15 @@ fn play_motion(s: &State, ui: &PhotosWindow) {
     let Some(root) = s.roots.get(&it.account) else {
         return;
     };
-    if let Some(v) = s.live.get(&it.id) {
-        return crate::player::open_motion(ui, root.join(&v.path), None);
+    let (live, opened) = (s.live.get(&it.id), s.view_gen);
+    if let Some(v) = live {
+        return motion_from(root.join(&v.path), move |s| s.view_gen == opened);
     }
-    let (file, opened) = (root.join(&it.path), s.view_gen);
+    let file = root.join(&it.path);
     std::thread::spawn(move || {
-        let video = crate::engine::motion::video(&file);
+        let video = crate::online::here(&file)
+            .ok()
+            .and_then(|f| crate::engine::motion::video(&f));
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 if s.view_gen != opened {
@@ -4539,9 +4660,30 @@ fn play_motion(s: &State, ui: &PhotosWindow) {
     });
 }
 
+/// What can only be done to a file on this computer, asked of one that's only online: says so.
+fn only_online(s: &State, ui: &PhotosWindow, ids: &[i64]) -> bool {
+    let of = those(&s.all, ids);
+    let far = of.iter().filter(|i| i.online).count();
+    if far == 0 {
+        return false;
+    }
+    ui.set_note_undo(false);
+    ui.set_note(
+        match of.len() {
+            1 => tr!("This one is only on OneDrive. Photos shows it, but can't change it from here yet"),
+            _ => tr!("{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
+                | "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet" % far),
+        }
+        .into(),
+    );
+    true
+}
+
+/// (Never one that's only online: there's no file here to work on.)
 fn targets(s: &State) -> Vec<Target> {
     those(&s.all, &s.asked_for)
         .into_iter()
+        .filter(|i| !i.online)
         .filter_map(|i| {
             Some(Target {
                 account: i.account.clone(),
@@ -5887,7 +6029,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             loaded: img.is_some(),
             img: img.unwrap_or_default(),
             sel: s.selected.contains(&it.id),
-            sync: 1,
+            sync: i32::from(!it.online),
             hdr: it.hdr.is_some(),
             video: it.video,
             long: it.seconds.map(clock).unwrap_or_default().into(),
@@ -6011,7 +6153,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     } else if !s.loaded {
         // (it's there in a moment: no words that come and go)
         (String::new(), String::new())
-    } else if s.items.is_empty() && s.scanning {
+    } else if s.items.is_empty() && (s.scanning || crate::online::listing()) {
         (
             tr!("Looking for your photos…"),
             tr!("They appear here as they're found."),
@@ -6607,28 +6749,90 @@ fn start_workers(queue: &Queue) {
                 };
                 let img = if id < people::FACES {
                     people::cover(id, &path)
+                } else if !path.exists()
+                    && let Some(far) = crate::online::far(&path)
+                {
+                    // (fetched by others: slow ones don't keep what's here waiting)
+                    let (q, cv) = &*ONLINE;
+                    q.lock().unwrap_or_else(|e| e.into_inner()).push((id, far));
+                    cv.notify_one();
+                    continue;
                 } else {
                     thumbs::large(&th, &path)
                         .and_then(|p| image::open(p).ok())
                         .map(|i| i.to_rgba8())
                 };
-                let Some(img) = img else { continue };
-                let small = imageops::thumbnail(&img, SMALL, SMALL);
-                let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
-                    img.as_raw(),
-                    img.width(),
-                    img.height(),
-                );
-                let _ = slint::invoke_from_event_loop(move || {
-                    with(|s, ui| {
-                        s.images.insert(id, Image::from_rgba8(buf));
-                        s.small.insert(id, Arc::new(small));
-                        refresh_soon(s, ui);
-                    });
-                });
+                if let Some(img) = img {
+                    preview_ready(id, img);
+                }
             }
         });
     }
+    for _ in 0..4 {
+        std::thread::spawn(fetch_previews);
+    }
+}
+
+type ToFetch = (i64, crate::library::cloud::Far);
+
+/// The previews that have to be fetched, the last asked for first.
+static ONLINE: std::sync::LazyLock<(Mutex<Vec<ToFetch>>, Condvar)> =
+    std::sync::LazyLock::new(Default::default);
+
+fn fetch_previews() {
+    loop {
+        let (id, far) = {
+            let (q, cv) = &*ONLINE;
+            let mut q = q.lock().unwrap_or_else(|e| e.into_inner());
+            loop {
+                if let Some(job) = q.pop() {
+                    break job;
+                }
+                q = cv.wait(q).unwrap_or_else(|e| e.into_inner());
+            }
+        };
+        match crate::online::preview(&far) {
+            Ok(file) => {
+                let Ok(img) = image::open(&file) else {
+                    let _ = std::fs::remove_file(&file);
+                    continue;
+                };
+                // (as big as those of the photos that are here)
+                let img = if img.width().max(img.height()) > 512 {
+                    img.thumbnail(512, 512)
+                } else {
+                    img
+                };
+                preview_ready(id, img.to_rgba8());
+            }
+            // (OneDrive has none of it: it stays a plain tile)
+            Err(e) if matches!(e.status, 400 | 403 | 404 | 406) => {}
+            // (no network just now, or asked to wait: tried again when it's looked at later)
+            Err(e) => {
+                let wait = e.wait.unwrap_or(std::time::Duration::from_secs(15));
+                let _ = slint::invoke_from_event_loop(move || {
+                    slint::Timer::single_shot(wait, move || {
+                        with(|s, ui| {
+                            s.asked.remove(&id);
+                            refresh_soon(s, ui);
+                        });
+                    });
+                });
+            }
+        }
+    }
+}
+
+fn preview_ready(id: i64, img: RgbaImage) {
+    let small = imageops::thumbnail(&img, SMALL, SMALL);
+    let buf = pixels(&img);
+    let _ = slint::invoke_from_event_loop(move || {
+        with(|s, ui| {
+            s.images.insert(id, Image::from_rgba8(buf));
+            s.small.insert(id, Arc::new(small));
+            refresh_soon(s, ui);
+        });
+    });
 }
 
 /// The film strip under the opened photo: the four either side of it.

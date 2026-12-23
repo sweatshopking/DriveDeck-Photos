@@ -252,6 +252,9 @@ msgstr "播放动态照片"
 msgid "Live"
 msgstr "实况"
 
+msgid "Getting it from OneDrive…"
+msgstr "正在从 OneDrive 获取…"
+
 msgid "Details"
 msgstr "详细信息"
 
@@ -1388,6 +1391,9 @@ msgstr "这台电脑的结果已从 OneDrive 中移除"
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "这台电脑的部分结果目前无法访问。一旦可以访问，就会从 OneDrive 中移除"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "此项仅在 OneDrive 上，因此这里没有它的文件"
+
 msgid "Where was this taken?"
 msgstr "这是在哪里拍的？"
 
@@ -1515,6 +1521,9 @@ msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
 msgstr "HDR · PQ / HLG"
+
+msgid "Only on OneDrive"
+msgstr "仅在 OneDrive 上"
 
 msgid "On OneDrive and this PC"
 msgstr "在 OneDrive 和这台电脑上"
@@ -1677,6 +1686,9 @@ msgstr[0] "你的 {n} 个链接已准备好"
 msgid "Copying doesn't work on this desktop yet"
 msgstr "在此桌面上暂时无法复制"
 
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "这些仅在 OneDrive 上。请使用“保存副本”获取"
+
 msgid "File copied. Paste it in a folder"
 msgstr "文件已复制，可粘贴到文件夹中"
 
@@ -1725,6 +1737,13 @@ msgstr "这会从所有设备上删除：OneDrive 会把删除的文件在回收
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "这张照片的动态部分已不存在"
+
+msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgstr "此项仅在 OneDrive 上。“照片”可以显示它，但暂时无法从这里更改"
+
+msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
+msgstr[0] "其中 {far} 项仅在 OneDrive 上。“照片”可以显示，但暂时无法从这里更改"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "现在无法保存。请稍后再试。"
@@ -2103,6 +2122,12 @@ msgstr "复制这一行，粘贴到终端中并按回车键，然后重新启动
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "复制这一行，粘贴到终端中并按回车键。需要输入密码。然后关闭“照片”并重新打开。"
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "此项仅在 OneDrive 上，而“保持离线”已开启。请在选项中关闭后查看。"
+
+msgid "It can't be kept on this computer: {}"
+msgstr "无法保存在此电脑上：{}"
 
 msgid "The moving part of this photo can't be played"
 msgstr "无法播放这张照片的动态部分"

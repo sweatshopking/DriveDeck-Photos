@@ -254,6 +254,9 @@ msgstr "Воспроизвести живое фото"
 msgid "Live"
 msgstr "Live"
 
+msgid "Getting it from OneDrive…"
+msgstr "Загрузка из OneDrive…"
+
 msgid "Details"
 msgstr "Сведения"
 
@@ -1400,6 +1403,9 @@ msgstr "Результаты этого компьютера убраны из O
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "Некоторые результаты этого ПК сейчас недоступны. Они будут убраны из OneDrive, как только это станет возможно"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Это есть только в OneDrive, поэтому файла здесь нет"
+
 msgid "Where was this taken?"
 msgstr "Где это снято?"
 
@@ -1531,6 +1537,9 @@ msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
 msgstr "HDR · PQ / HLG"
+
+msgid "Only on OneDrive"
+msgstr "Только в OneDrive"
 
 msgid "On OneDrive and this PC"
 msgstr "В OneDrive и на этом ПК"
@@ -1703,6 +1712,9 @@ msgstr[2] "Готово {n} ссылок"
 msgid "Copying doesn't work on this desktop yet"
 msgstr "Копирование на этом рабочем столе пока не работает"
 
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "Они есть только в OneDrive. Чтобы получить их, используйте «Сохранить копию»"
+
 msgid "File copied. Paste it in a folder"
 msgstr "Файл скопирован. Вставьте его в папку"
 
@@ -1753,6 +1765,15 @@ msgstr "Удалится со всех устройств: OneDrive хранит
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "Живой части этого фото больше нет"
+
+msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgstr "Это есть только в OneDrive. «Фото» показывает его, но пока не может изменить отсюда"
+
+msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
+msgstr[0] "{far} из них есть только в OneDrive. «Фото» показывает его, но пока не может изменить отсюда"
+msgstr[1] "{far} из них есть только в OneDrive. «Фото» показывает их, но пока не может изменить отсюда"
+msgstr[2] "{far} из них есть только в OneDrive. «Фото» показывает их, но пока не может изменить отсюда"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "Сейчас сохранить не получится. Попробуйте чуть позже."
@@ -2143,6 +2164,12 @@ msgstr "Скопируйте эту строку, вставьте в терми
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "Скопируйте эту строку, вставьте в терминал и нажмите Enter. Понадобится ваш пароль. Затем закройте «Фото» и откройте снова."
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "Это есть только в OneDrive, а «Не выходить в сеть» включено. Выключите в параметрах, чтобы увидеть."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "Не удаётся сохранить на этом компьютере: {}"
 
 msgid "The moving part of this photo can't be played"
 msgstr "Живую часть этого фото нельзя воспроизвести"

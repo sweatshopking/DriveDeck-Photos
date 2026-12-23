@@ -141,10 +141,23 @@ fn file(s: &State, id: i64) -> Option<(PathBuf, bool)> {
 
 /// As big as the screen, no bigger.
 fn read(file: &std::path::Path, video: bool, most: u32) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
-    let img = if video {
+    // (one that's only online: a photo is fetched; a video shows its preview till it plays)
+    let far = if file.exists() {
+        None
+    } else {
+        crate::online::far(file)
+    };
+    let img = if let (Some(far), true) = (&far, video) {
+        image::open(crate::online::preview(far).ok()?)
+            .ok()?
+            .into_rgba8()
+    } else if video {
         crate::engine::mpv::still(file, most)?
     } else {
-        let img = thumbs::decode(file)?;
+        let img = match &far {
+            Some(_) => thumbs::decode(&crate::online::here(file).ok()?)?,
+            None => thumbs::decode(file)?,
+        };
         if img.width().max(img.height()) > most {
             img.resize(most, most, imageops::FilterType::Triangle)
         } else {
@@ -224,7 +237,7 @@ fn bring_in(s: &mut State, ui: &PhotosWindow, buf: Option<SharedPixelBuffer<Rgba
     g.set_second(second);
     if video {
         s.show.plays = true;
-        crate::player::open_motion(ui, file_now, None);
+        super::motion_from(file_now, move |s| s.show.turn == turn);
     } else {
         wait(s, ui);
     }

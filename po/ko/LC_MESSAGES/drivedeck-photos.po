@@ -252,6 +252,9 @@ msgstr "움직이는 사진 재생"
 msgid "Live"
 msgstr "Live"
 
+msgid "Getting it from OneDrive…"
+msgstr "OneDrive에서 가져오는 중…"
+
 msgid "Details"
 msgstr "세부 정보"
 
@@ -1388,6 +1391,9 @@ msgstr "이 PC의 결과를 OneDrive에서 다시 지웠습니다"
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "이 PC의 결과 일부에 지금은 접근할 수 없습니다. 접근할 수 있게 되면 OneDrive에서 제거합니다"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "이 항목은 OneDrive에만 있어서 여기에는 파일이 없습니다"
+
 msgid "Where was this taken?"
 msgstr "어디서 찍었나요?"
 
@@ -1515,6 +1521,9 @@ msgstr "HDR · APPLE GAIN MAP"
 
 msgid "HDR · PQ / HLG"
 msgstr "HDR · PQ / HLG"
+
+msgid "Only on OneDrive"
+msgstr "OneDrive에만 있음"
 
 msgid "On OneDrive and this PC"
 msgstr "OneDrive와 이 PC에 있음"
@@ -1677,6 +1686,9 @@ msgstr[0] "링크 {n}개가 준비되었습니다"
 msgid "Copying doesn't work on this desktop yet"
 msgstr "이 데스크톱에서는 아직 복사가 되지 않습니다"
 
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "이 항목들은 OneDrive에만 있습니다. ‘사본 저장’을(를) 사용해 가져오세요"
+
 msgid "File copied. Paste it in a folder"
 msgstr "파일을 복사했습니다. 폴더에 붙여 넣으세요"
 
@@ -1725,6 +1737,13 @@ msgstr "모든 기기에서 삭제됩니다. OneDrive는 삭제한 파일을 휴
 
 msgid "The moving part of this photo isn't there any more"
 msgstr "이 사진의 움직이는 부분이 이제 없습니다"
+
+msgid "This one is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgstr "이 항목은 OneDrive에만 있습니다. 볼 수는 있지만 아직 여기서 변경할 수는 없습니다"
+
+msgid "{far} of these is only on OneDrive. Photos shows it, but can't change it from here yet"
+msgid_plural "{far} of these are only on OneDrive. Photos shows them, but can't change them from here yet"
+msgstr[0] "이 중 {far}개는 OneDrive에만 있습니다. 볼 수는 있지만 아직 여기서 변경할 수는 없습니다"
 
 msgid "That can't be saved just now. Try again in a moment."
 msgstr "지금은 저장할 수 없습니다. 잠시 뒤 다시 시도하세요."
@@ -2103,6 +2122,12 @@ msgstr "이 줄을 복사해 터미널에 붙여 넣고 Enter를 누르세요. �
 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "이 줄을 복사해 터미널에 붙여 넣고 Enter를 누르세요. 암호를 묻습니다. 그런 다음 사진 앱을 닫고 다시 여세요."
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "이 항목은 OneDrive에만 있고 ‘오프라인 유지’이(가) 켜져 있습니다. 보려면 옵션에서 끄세요."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "이 컴퓨터에 보관할 수 없습니다: {}"
 
 msgid "The moving part of this photo can't be played"
 msgstr "이 사진의 움직이는 부분은 재생할 수 없습니다"
