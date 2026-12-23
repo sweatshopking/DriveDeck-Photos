@@ -81,6 +81,9 @@ pub struct Settings {
     pub no_stacks: bool,
     /// The albums: 0 by name, 1 the newest first, 2 your own order.
     pub album_order: u64,
+    /// After how many minutes the private place closes by itself when nothing is touched (None: as it
+    /// comes, 0: never).
+    pub private_minutes: Option<u32>,
     /// Find photos by what's in them. Off until asked for.
     pub content: bool,
     /// Find the people in the photos. Off until asked for.
@@ -283,6 +286,10 @@ fn from_json(text: &str) -> Settings {
             .and_then(Value::as_u64)
             .unwrap_or(0)
             .min(2),
+        private_minutes: v
+            .get("private_minutes")
+            .and_then(Value::as_u64)
+            .map(|n| n.min(24 * 60) as u32),
         no_stacks: v.get("no_stacks").and_then(Value::as_bool).unwrap_or(false),
         no_updates: v
             .get("no_updates")
@@ -354,6 +361,7 @@ fn with(mut v: Value, s: &Settings) -> Value {
     v["copy_folder"] = json!(s.copy_folder);
     v["album_order"] = json!(s.album_order);
     v["no_stacks"] = json!(s.no_stacks);
+    v["private_minutes"] = json!(s.private_minutes);
     v["memories_seen"] = json!(s.memories_seen);
     v["no_updates"] = json!(s.no_updates);
     v["offline"] = json!(s.offline);

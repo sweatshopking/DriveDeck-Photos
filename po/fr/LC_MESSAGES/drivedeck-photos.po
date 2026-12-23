@@ -550,6 +550,27 @@ msgstr "Une rafale, ou un RAW et son JPEG, ne fait qu'une photo dans la chronolo
 msgid "Background"
 msgstr "Arrière-plan"
 
+msgid "The private place closed by itself"
+msgstr "L'espace privé s'est fermé tout seul"
+
+msgid "Closes by itself"
+msgstr "Se ferme tout seul"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Quand rien n'est touché pendant ce temps. Une vidéo en cours n'est pas coupée"
+
+msgid "After a minute"
+msgstr "Après une minute"
+
+msgid "After {} minutes"
+msgstr "Après {} minutes"
+
+msgid "After an hour"
+msgstr "Après une heure"
+
+msgid "Never"
+msgstr "Jamais"
+
 msgid "Glass, Glow or Dark"
 msgstr "Verre, Lueur ou Sombre"
 

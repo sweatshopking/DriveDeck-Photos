@@ -550,6 +550,27 @@ msgstr "Uma sequência, ou um RAW e seu JPEG, é uma só foto na linha do tempo"
 msgid "Background"
 msgstr "Fundo"
 
+msgid "The private place closed by itself"
+msgstr "O espaço privado fechou sozinho"
+
+msgid "Closes by itself"
+msgstr "Fecha sozinho"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Quando nada é tocado por esse tempo. Um vídeo em reprodução não é interrompido"
+
+msgid "After a minute"
+msgstr "Depois de um minuto"
+
+msgid "After {} minutes"
+msgstr "Depois de {} minutos"
+
+msgid "After an hour"
+msgstr "Depois de uma hora"
+
+msgid "Never"
+msgstr "Nunca"
+
 msgid "Glass, Glow or Dark"
 msgstr "Vidro, Brilho ou Escuro"
 

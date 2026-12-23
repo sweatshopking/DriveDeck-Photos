@@ -550,6 +550,27 @@ msgstr "Una ráfaga, o un RAW y su JPEG, es una sola foto en la cronología"
 msgid "Background"
 msgstr "Fondo"
 
+msgid "The private place closed by itself"
+msgstr "El espacio privado se ha cerrado solo"
+
+msgid "Closes by itself"
+msgstr "Se cierra solo"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Cuando no se toca nada durante ese tiempo. Un vídeo en reproducción no se corta"
+
+msgid "After a minute"
+msgstr "Después de un minuto"
+
+msgid "After {} minutes"
+msgstr "Después de {} minutos"
+
+msgid "After an hour"
+msgstr "Después de una hora"
+
+msgid "Never"
+msgstr "Nunca"
+
 msgid "Glass, Glow or Dark"
 msgstr "Cristal, Brillo u Oscuro"
 

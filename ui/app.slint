@@ -55,6 +55,8 @@ export component PhotosWindow inherits Window {
     in property <string> note; in property <bool> note-undo;
     in-out property <bool> busy;            // a change is being made
     public function end-ask() { root.ask = 0; keys.focus(); }
+    // (whatever is open on top of the page)
+    public function put-away() { root.menu = 0; root.ask = 0; root.options = false; W.open = false; J.open = false; H.asks = 0; keys.focus(); }
     public function private-done() { H.asks = 0; keys.focus(); }
     // zoom: the timeline's by a factor (0 = back to the usual size) around a height in it
     callback zoom-timeline(float, length);
@@ -997,6 +999,7 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: @tr("Stay offline"); detail: @tr("Photos never connects to anything, whatever else is turned on"); on: root.offline; used => { root.toggle-offline(); } }
                     OptionLine { name: @tr("Private place"); detail: @tr("Photos that are nowhere else in Photos, behind a password"); action: H.there ? @tr("Open…") : @tr("Set up…"); used => { root.end-options(); H.enter(); } }
                     if H.open: OptionLine { name: @tr("Its password"); action: @tr("Change…"); used => { root.end-options(); H.change(); } }
+                    if H.open: OptionLine { name: @tr("Closes by itself"); detail: @tr("When nothing is touched for that long. A video that plays isn't cut off"); action: H.minutes == 0 ? @tr("Never") : H.minutes == 1 ? @tr("After a minute") : H.minutes == 60 ? @tr("After an hour") : @tr("After {} minutes", H.minutes); used => { H.other-minutes(); } }
                     OptionHead { title: @tr("Maps and places"); about: root.offline ? @tr("The built-in map and town names work offline. These two wait until Photos may go online.") : @tr("The built-in map and town names never go online. These two do."); }
                     OptionLine { name: @tr("Show streets on the map"); detail: @tr("OpenStreetMap then sees roughly where each photo you open was taken"); on: root.maps; used => { root.toggle-maps(); } }
                     OptionLine { name: @tr("Find the exact place"); detail: @tr("Asks OpenStreetMap about each photo you open"); on: root.exact-on; used => { root.toggle-exact(); } }

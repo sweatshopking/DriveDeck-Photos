@@ -9,6 +9,7 @@ export global H {
     in-out property <int> asks;             // 0 nothing, 1 the password, 2 a new one
     in property <bool> open; in property <bool> there;      // it's open; there's a password
     in property <bool> busy; in property <string> error;
+    in property <int> minutes; callback other-minutes();     // without a touch, then it closes by itself; 0: never
     callback enter(); callback change(); callback does(int); callback typed(string, string);
 }
 

@@ -550,6 +550,27 @@ msgstr "Een reeks, of een RAW met zijn JPEG, is één foto in de tijdlijn"
 msgid "Background"
 msgstr "Achtergrond"
 
+msgid "The private place closed by itself"
+msgstr "De privéplek is vanzelf gesloten"
+
+msgid "Closes by itself"
+msgstr "Sluit vanzelf"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Als er zo lang niets wordt aangeraakt. Een video die speelt, wordt niet afgebroken"
+
+msgid "After a minute"
+msgstr "Na een minuut"
+
+msgid "After {} minutes"
+msgstr "Na {} minuten"
+
+msgid "After an hour"
+msgstr "Na een uur"
+
+msgid "Never"
+msgstr "Nooit"
+
 msgid "Glass, Glow or Dark"
 msgstr "Glas, Gloed of Donker"
 

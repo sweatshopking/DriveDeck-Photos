@@ -3,7 +3,11 @@
 
 //! The private place: photos that are nowhere in Photos but there, behind a password. While it's
 //! open, those photos are all there is (`State::all`), and the others are put aside; so nothing
-//! has to know about it, and nothing can mix them. Any other page closes it.
+//! has to know about it, and nothing can mix them. Any other page closes it, and so does a while
+//! without anyone at the mouse or the keys.
+
+use std::cell::Cell;
+use std::time::{Duration, Instant, SystemTime};
 
 use super::*;
 use crate::private::{Kept, LEAST};
@@ -22,6 +26,116 @@ pub(super) struct Private {
     waiting: Vec<i64>,
     /// Made in there (an edited copy): they belong there too.
     made: Vec<Target>,
+    /// Looks now and then whether it's to close by itself.
+    timer: slint::Timer,
+}
+
+/// What it can be set to: so many minutes, or never.
+const MINUTES: [u32; 5] = [1, 5, 15, 60, 0];
+const USUAL: u32 = 5;
+
+/// When something was last touched, and after how long without that it closes. None: it isn't open,
+/// or never closes by itself.
+#[derive(Clone, Copy)]
+struct Quiet {
+    /// Two clocks: the first stands still while the computer sleeps, the other can be set back.
+    since: (Instant, SystemTime),
+    most: Duration,
+}
+
+impl Quiet {
+    fn new(most: Duration) -> Self {
+        Quiet {
+            since: (Instant::now(), SystemTime::now()),
+            most,
+        }
+    }
+
+    fn is_over(&self) -> bool {
+        let asleep_too = self.since.1.elapsed().unwrap_or_default();
+        self.since.0.elapsed().max(asleep_too) >= self.most
+    }
+}
+
+thread_local!(static QUIET: Cell<Option<Quiet>> = const { Cell::new(None) });
+
+/// The mouse or a key was used. (The first touch after too long doesn't count any more: whoever wakes the
+/// computer finds it closed.)
+pub(super) fn touched() {
+    let Some(q) = QUIET.get() else { return };
+    if q.is_over() {
+        // (once this touch is dealt with)
+        slint::Timer::single_shot(Duration::ZERO, look);
+    } else {
+        QUIET.set(Some(Quiet::new(q.most)));
+    }
+}
+
+fn look() {
+    let Some(q) = QUIET.get() else { return };
+    with(|s, ui| {
+        if in_use(s, ui) {
+            QUIET.set(Some(Quiet::new(q.most)));
+        } else if q.is_over() {
+            close_by_itself(s, ui);
+        }
+    });
+}
+
+fn minutes() -> u32 {
+    crate::settings::load().private_minutes.unwrap_or(USUAL)
+}
+
+/// The next of the choices.
+fn after(minutes: u32) -> u32 {
+    let at = MINUTES.iter().position(|m| *m == minutes);
+    MINUTES[at.map_or(0, |i| i + 1) % MINUTES.len()]
+}
+
+/// From now on it closes after so long.
+fn watch(s: &mut State) {
+    let minutes = minutes();
+    let most = Duration::from_secs(u64::from(minutes) * 60);
+    QUIET.set((s.private.open && minutes > 0).then(|| Quiet::new(most)));
+    if QUIET.get().is_none() {
+        return s.private.timer.stop();
+    }
+    let every = Duration::from_secs(2);
+    s.private
+        .timer
+        .start(slint::TimerMode::Repeated, every, look);
+}
+
+/// Is something going on in there that isn't to be cut off? A video that plays (in a slideshow the
+/// first time round: it would go on for ever), an edit that isn't saved, a change being made.
+fn in_use(s: &State, ui: &PhotosWindow) -> bool {
+    let v = ui.global::<V>();
+    let plays = v.get_playing() && !v.get_motion();
+    let round = ui.global::<S>().get_on() && slideshow::went_round(s);
+    plays && !round
+        || crate::editor::unsaved(ui)
+        || ui.get_busy()
+        || ui.global::<W>().get_done() >= 0.0
+        || ui.global::<J>().get_busy()
+}
+
+fn close_by_itself(s: &mut State, ui: &PhotosWindow) {
+    if !s.private.open {
+        return watch(s);
+    }
+    slideshow::stop(s, ui);
+    if ui.get_editing() {
+        crate::editor::close(ui);
+    }
+    // (a question may name one of them)
+    ui.invoke_put_away();
+    s.private.waiting.clear();
+    s.album = None;
+    s.person = None;
+    s.filter = None;
+    from_the_top(s, ui);
+    ui.set_note(tr!("The private place closed by itself").into());
+    ui.set_note_undo(false);
 }
 
 pub(super) fn connect(ui: &PhotosWindow) {
@@ -37,6 +151,17 @@ pub(super) fn connect(ui: &PhotosWindow) {
             s.private.waiting.clear();
             ui.global::<H>().set_error("".into());
             ui.global::<H>().set_asks(2);
+        });
+    });
+    g.set_minutes(minutes() as i32);
+    g.on_other_minutes(|| {
+        with(|s, ui| {
+            let mut st = crate::settings::load();
+            let new = after(st.private_minutes.unwrap_or(USUAL));
+            st.private_minutes = Some(new);
+            crate::settings::save(&st);
+            ui.global::<H>().set_minutes(new as i32);
+            watch(s);
         });
     });
     g.on_does(|id| {
@@ -170,6 +295,7 @@ pub(super) fn sift(s: &mut State, ids: HashSet<i64>, items: Vec<Item>) -> Vec<It
     s.private.ids = ids;
     if std::mem::take(&mut s.private.opening) {
         s.private.open = true;
+        watch(s);
         s.view = 0;
         s.album = Some(ON_PRIVATE);
         s.person = None;
@@ -212,6 +338,7 @@ pub(super) fn close(s: &mut State) -> bool {
         return false;
     }
     s.private.open = false;
+    watch(s);
     s.all = std::mem::take(&mut s.private.aside);
     for id in &s.private.ids {
         s.images.remove(id);
@@ -219,4 +346,56 @@ pub(super) fn close(s: &mut State) -> bool {
         s.asked.remove(id);
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closes_after_a_while_also_when_the_computer_slept() {
+        let minute = Duration::from_secs(60);
+        let mut q = Quiet::new(5 * minute);
+        assert!(!q.is_over());
+        let ago = |m: u32| Instant::now().checked_sub(m * minute);
+        if let Some(long) = ago(6) {
+            q.since.0 = long;
+            assert!(q.is_over());
+        }
+        // (asleep: only the clock on the wall went on)
+        q.since = (Instant::now(), SystemTime::now() - 6 * minute);
+        assert!(q.is_over());
+        // (that one was set back)
+        q.since = (Instant::now(), SystemTime::now() + 60 * minute);
+        assert!(!q.is_over());
+    }
+
+    #[test]
+    fn the_first_touch_after_too_long_comes_too_late() {
+        let old = (Instant::now(), SystemTime::now() - Duration::from_secs(61));
+        let most = Duration::from_secs(60);
+        QUIET.set(Some(Quiet { since: old, most }));
+        touched();
+        assert!(QUIET.get().unwrap().is_over());
+        let most = Duration::from_secs(120);
+        QUIET.set(Some(Quiet { since: old, most }));
+        touched();
+        assert!(QUIET.get().unwrap().since.1 > old.1);
+        QUIET.set(None);
+        touched();
+        assert!(QUIET.get().is_none(), "it isn't open");
+    }
+
+    #[test]
+    fn every_choice_comes_round() {
+        let mut all = vec![USUAL];
+        while all.len() < MINUTES.len() {
+            all.push(after(all[all.len() - 1]));
+        }
+        assert_eq!(after(all[all.len() - 1]), USUAL);
+        all.sort_unstable();
+        assert_eq!(all, [0, 1, 5, 15, 60]);
+        // (one that was set by hand)
+        assert_eq!(after(7), 1);
+    }
 }

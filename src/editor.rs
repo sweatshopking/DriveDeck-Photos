@@ -311,6 +311,12 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
     });
 }
 
+/// Is there something to lose, or being saved?
+pub fn unsaved(ui: &PhotosWindow) -> bool {
+    ui.global::<E>().get_saving()
+        || NOW.with(|n| n.borrow().as_ref().is_some_and(|e| !e.edit.is_nothing()))
+}
+
 /// Ends it, whatever was changed.
 pub fn close(ui: &PhotosWindow) {
     OPENED.store(0, Ordering::Relaxed);
@@ -485,11 +491,10 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
     on!(on_tool_changed, |ui| with(ui, |_| {}));
     on!(on_compare, |ui, _on| with(ui, |_| {}));
     on!(on_leave, |ui| {
-        let changed = NOW.with(|n| n.borrow().as_ref().is_some_and(|e| !e.edit.is_nothing()));
         if ui.global::<E>().get_saving() {
             return;
         }
-        if changed {
+        if unsaved(ui) {
             ui.global::<E>().set_leaving(true);
         } else {
             close(ui);

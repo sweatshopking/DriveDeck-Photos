@@ -1842,7 +1842,22 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     {
         use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event};
         let w = ui.as_weak();
+        // (where the pointer is: a window that opens under it isn't a touch)
+        let at = std::cell::Cell::new((0.0, 0.0));
         ui.window().on_winit_window_event(move |_, e| {
+            match e {
+                event::WindowEvent::CursorMoved { position: p, .. } => {
+                    if at.replace((p.x, p.y)) != (p.x, p.y) {
+                        private_place::touched();
+                    }
+                }
+                event::WindowEvent::MouseInput { .. }
+                | event::WindowEvent::MouseWheel { .. }
+                | event::WindowEvent::KeyboardInput { .. }
+                | event::WindowEvent::Touch(_)
+                | event::WindowEvent::PinchGesture { .. } => private_place::touched(),
+                _ => {}
+            }
             let event::WindowEvent::MouseInput { state, button, .. } = e else {
                 // (X11 only: on Wayland the clipboard hears of what's dropped)
                 match e {

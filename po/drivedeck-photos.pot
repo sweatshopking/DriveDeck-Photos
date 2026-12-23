@@ -541,6 +541,27 @@ msgstr ""
 msgid "Background"
 msgstr ""
 
+msgid "The private place closed by itself"
+msgstr ""
+
+msgid "Closes by itself"
+msgstr ""
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr ""
+
+msgid "After a minute"
+msgstr ""
+
+msgid "After {} minutes"
+msgstr ""
+
+msgid "After an hour"
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
 msgid "Glass, Glow or Dark"
 msgstr ""
 

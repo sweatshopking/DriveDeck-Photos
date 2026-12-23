@@ -544,6 +544,27 @@ msgstr "Eine Serie oder ein RAW mit seinem JPEG ist in der Zeitleiste ein Foto"
 msgid "Background"
 msgstr "Hintergrund"
 
+msgid "The private place closed by itself"
+msgstr "Der private Bereich hat sich von selbst geschlossen"
+
+msgid "Closes by itself"
+msgstr "Schließt sich von selbst"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Wenn so lange nichts berührt wird. Ein laufendes Video wird nicht abgebrochen"
+
+msgid "After a minute"
+msgstr "Nach einer Minute"
+
+msgid "After {} minutes"
+msgstr "Nach {} Minuten"
+
+msgid "After an hour"
+msgstr "Nach einer Stunde"
+
+msgid "Never"
+msgstr "Nie"
+
 msgid "Glass, Glow or Dark"
 msgstr "Glas, Glanz oder Dunkel"
 

@@ -19,6 +19,8 @@ pub(super) struct Show {
     next: Option<(i64, SharedPixelBuffer<Rgba8Pixel>)>,
     /// A video is playing: it goes on when that ends.
     plays: bool,
+    /// All of them were shown once.
+    round: bool,
     /// The window was full already.
     was_full: bool,
 }
@@ -84,6 +86,7 @@ fn start(s: &mut State, ui: &PhotosWindow, id: i64) {
     };
     s.show.at = s.show.ids.iter().position(|i| *i == id).unwrap_or(0);
     s.show.next = None;
+    s.show.round = false;
     s.show.was_full = ui.window().is_fullscreen();
     crate::player::close(ui);
     let g = ui.global::<S>();
@@ -125,11 +128,17 @@ pub(super) fn stop(s: &mut State, ui: &PhotosWindow) {
     }
 }
 
+/// It starts over after the last one: was everything shown once?
+pub(super) fn went_round(s: &State) -> bool {
+    s.show.round
+}
+
 fn step(s: &mut State, ui: &PhotosWindow, by: isize) {
     if !ui.global::<S>().get_on() || s.show.ids.is_empty() {
         return;
     }
     let n = s.show.ids.len() as isize;
+    s.show.round |= s.show.at as isize + by >= n;
     s.show.at = (s.show.at as isize + by).rem_euclid(n) as usize;
     show_now(s, ui);
 }
@@ -287,6 +296,7 @@ pub(super) fn video_ended() {
             if s.show.ids.len() > 1 {
                 step(s, ui, 1);
             } else {
+                s.show.round = true;
                 show_now(s, ui);
             }
         }

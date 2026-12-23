@@ -550,6 +550,27 @@ msgstr "Seri çekim ya da bir RAW ile JPEG’i zaman çizelgesinde tek fotoğraf
 msgid "Background"
 msgstr "Arka plan"
 
+msgid "The private place closed by itself"
+msgstr "Özel alan kendiliğinden kapandı"
+
+msgid "Closes by itself"
+msgstr "Kendiliğinden kapanır"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "O kadar süre hiçbir şeye dokunulmazsa. Oynayan video yarıda kesilmez"
+
+msgid "After a minute"
+msgstr "Bir dakika sonra"
+
+msgid "After {} minutes"
+msgstr "{} dakika sonra"
+
+msgid "After an hour"
+msgstr "Bir saat sonra"
+
+msgid "Never"
+msgstr "Hiçbir zaman"
+
 msgid "Glass, Glow or Dark"
 msgstr "Cam, Işıltı ya da Koyu"
 

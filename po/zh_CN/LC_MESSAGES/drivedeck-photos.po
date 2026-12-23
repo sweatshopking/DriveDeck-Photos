@@ -549,6 +549,27 @@ msgstr "连拍的照片，或 RAW 及其 JPEG，在时间线中显示为一张"
 msgid "Background"
 msgstr "背景"
 
+msgid "The private place closed by itself"
+msgstr "私密空间已自动关闭"
+
+msgid "Closes by itself"
+msgstr "自动关闭"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "在这段时间内没有任何操作时。正在播放的视频不会中断"
+
+msgid "After a minute"
+msgstr "1 分钟后"
+
+msgid "After {} minutes"
+msgstr "{} 分钟后"
+
+msgid "After an hour"
+msgstr "1 小时后"
+
+msgid "Never"
+msgstr "从不"
+
 msgid "Glass, Glow or Dark"
 msgstr "玻璃、柔光或深色"
 

@@ -549,6 +549,27 @@ msgstr "연속 촬영이나 RAW와 JPEG를 타임라인에서 사진 한 장으�
 msgid "Background"
 msgstr "배경"
 
+msgid "The private place closed by itself"
+msgstr "비공개 공간이 저절로 닫혔습니다"
+
+msgid "Closes by itself"
+msgstr "저절로 닫힘"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "그 시간 동안 아무것도 건드리지 않으면 닫힙니다. 재생 중인 동영상은 끊기지 않습니다"
+
+msgid "After a minute"
+msgstr "1분 후"
+
+msgid "After {} minutes"
+msgstr "{}분 후"
+
+msgid "After an hour"
+msgstr "1시간 후"
+
+msgid "Never"
+msgstr "안 함"
+
 msgid "Glass, Glow or Dark"
 msgstr "유리, 은은한 빛 또는 어둡게"
 

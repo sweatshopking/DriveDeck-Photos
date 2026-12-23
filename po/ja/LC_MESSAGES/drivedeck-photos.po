@@ -549,6 +549,27 @@ msgstr "連写や、RAWとそのJPEGを、タイムラインで1枚として表�
 msgid "Background"
 msgstr "背景"
 
+msgid "The private place closed by itself"
+msgstr "プライベートスペースは自動で閉じました"
+
+msgid "Closes by itself"
+msgstr "自動で閉じる"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "その間、何も操作しなかったとき。再生中のビデオは途中で切れません"
+
+msgid "After a minute"
+msgstr "1分後"
+
+msgid "After {} minutes"
+msgstr "{}分後"
+
+msgid "After an hour"
+msgstr "1時間後"
+
+msgid "Never"
+msgstr "しない"
+
 msgid "Glass, Glow or Dark"
 msgstr "ガラス、グロー、ダーク"
 

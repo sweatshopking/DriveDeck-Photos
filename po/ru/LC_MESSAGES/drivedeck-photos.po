@@ -551,6 +551,27 @@ msgstr "Серия снимков или RAW с его JPEG показывают
 msgid "Background"
 msgstr "Фон"
 
+msgid "The private place closed by itself"
+msgstr "Личное место закрылось само"
+
+msgid "Closes by itself"
+msgstr "Закрывается само"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Если столько времени ничего не трогать. Идущее видео не прерывается"
+
+msgid "After a minute"
+msgstr "Через минуту"
+
+msgid "After {} minutes"
+msgstr "Через {} минут"
+
+msgid "After an hour"
+msgstr "Через час"
+
+msgid "Never"
+msgstr "Никогда"
+
 msgid "Glass, Glow or Dark"
 msgstr "Стекло, сияние или тёмный"
 
