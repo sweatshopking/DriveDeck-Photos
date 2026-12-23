@@ -590,6 +590,9 @@ impl Library {
             let mut rows = q.query([])?;
             while let Some(r) = rows.next()? {
                 let path: String = r.get(1)?;
+                if super::yours::is_aside(&path) {
+                    continue;
+                }
                 let (k, v) = say(r, &path)?;
                 all.insert((r.get(0)?, k), v);
             }

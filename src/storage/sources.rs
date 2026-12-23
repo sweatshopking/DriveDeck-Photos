@@ -86,6 +86,19 @@ fn as_prefix(p: &Path) -> String {
     }
 }
 
+/// The accounts whose folder is inside this one's.
+fn inside(a: &Source, accounts: &[Source]) -> Vec<String> {
+    let top = real(&a.root);
+    accounts
+        .iter()
+        .filter_map(|acc| {
+            let real = real(&acc.root);
+            let inside = real.strip_prefix(&top).ok()?;
+            (!inside.as_os_str().is_empty()).then(|| as_prefix(inside))
+        })
+        .collect()
+}
+
 /// What the settings say to look at. `accounts`: all of DriveDeck's. No photo comes up twice: a
 /// folder inside another source is left to that one, and an added folder never brings in an
 /// account that's in it (that has its own switch).
@@ -104,6 +117,7 @@ pub fn chosen(settings: &Settings, accounts: &[Source]) -> Vec<Source> {
         .cloned()
         .map(|mut a| {
             a.skip = left_out(&a.id);
+            a.skip.extend(inside(&a, accounts));
             a
         })
         .collect();
@@ -115,14 +129,7 @@ pub fn chosen(settings: &Settings, accounts: &[Source]) -> Vec<Source> {
             continue;
         }
         a.skip = left_out(&a.id);
-        let top = real(&a.root);
-        for acc in accounts {
-            if let Ok(inside) = real(&acc.root).strip_prefix(&top)
-                && !inside.as_os_str().is_empty()
-            {
-                a.skip.push(as_prefix(inside));
-            }
-        }
+        a.skip.extend(inside(&a, accounts));
         out.push(a);
     }
     out

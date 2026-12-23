@@ -211,8 +211,20 @@ fn zoom(s: &mut State, ui: &PhotosWindow, by: f64, (x, y): (f64, f64)) {
     moved(s, ui);
 }
 
+/// What it knew of the photos may not be shown any more: nothing, till it has looked again.
+pub(super) fn look_afresh(s: &mut State) {
+    s.atlas.at.clear();
+    s.atlas.up.clear();
+    s.atlas.put = None;
+    s.atlas.grouped_at = 0.0;
+    look(s);
+}
+
 /// The page was opened, or the library changed: where the photos are, off the window's thread.
 pub(super) fn look(s: &State) {
+    // (looked again meanwhile: only the last one counts)
+    static LOOKS: AtomicU64 = AtomicU64::new(0);
+    let look = LOOKS.fetch_add(1, Ordering::AcqRel) + 1;
     let all: Vec<i64> = s.all.iter().map(|i| i.id).collect();
     std::thread::spawn(move || {
         let Ok(lib) = Library::open(&library_file()) else {
@@ -226,6 +238,9 @@ pub(super) fn look(s: &State) {
             .collect();
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
+                if LOOKS.load(Ordering::Acquire) != look {
+                    return;
+                }
                 ui.global::<M>().set_empty(at.is_empty());
                 if s.atlas.at != at {
                     s.atlas.up = at.iter().map(|a| mercator(a.1)).collect();

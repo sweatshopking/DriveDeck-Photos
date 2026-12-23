@@ -184,6 +184,7 @@ pub fn put(lib: &Library, account: &str, path: &str, f: &Facts) -> Result<(), St
     lib.put(
         account, path, f.video, f.size, f.modified, None, &f.about, f.version,
     )
+    .and_then(|()| lib.back_or_new(account))
     .and_then(|()| lib.places_again(account))
     .map_err(|e| e.to_string())
 }

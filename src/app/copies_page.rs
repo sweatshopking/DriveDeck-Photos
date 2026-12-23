@@ -269,6 +269,10 @@ fn compare(
 /// What you gave each photo: a heart, albums, stars and tags, as numbers that can be compared.
 fn marks_of(s: &State) -> impl Fn(i64) -> HashSet<i64> + '_ {
     let tag_no = RefCell::new(HashMap::<String, i64>::new());
+    // (only Photos knows these: the files are the same)
+    let told = Library::open(&library_file())
+        .and_then(|l| l.told_here())
+        .unwrap_or_default();
     move |id: i64| -> HashSet<i64> {
         let heart = s.hearts.contains(&id).then_some(0);
         let in_albums = s
@@ -284,9 +288,14 @@ fn marks_of(s: &State) -> impl Fn(i64) -> HashSet<i64> + '_ {
         let stars = s.marks.stars.get(&id).map(|n| -i64::from(*n));
         // (a Live Photo's video is only beside that one: the pictures are the same without it)
         let moves = s.live.contains_key(&id).then_some(i64::MIN);
+        // (the same place is the same number)
+        let place = told
+            .get(&id)
+            .map(|(lat, lon)| i64::MIN / 2 + (lat * 1e4) as i64 * 10_000_000 + (lon * 1e4) as i64);
         heart
             .into_iter()
             .chain(moves)
+            .chain(place)
             .chain(in_albums.map(|a| a.id))
             .chain(tagged)
             .chain(stars)

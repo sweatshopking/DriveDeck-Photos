@@ -1028,6 +1028,8 @@ pub fn undo(
                             let rel = rel.to_string_lossy();
                             if rel != t.path {
                                 let _ = lib.yours_follow(&t.account, &t.path, &rel);
+                            } else {
+                                let _ = lib.returned(&t.account, &rel);
                             }
                             let _ = scan::put(lib, &t.account, &rel, &f);
                         }

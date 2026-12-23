@@ -164,7 +164,7 @@ fn gather(paths: &[PathBuf], known: &[PathBuf]) -> Found {
     use crate::engine::file_types::{is_supported_picture, is_supported_video};
     let mut f = Found::default();
     let mut take = |file: &Path, dir: String| {
-        let video = is_supported_video(file);
+        let video = is_supported_video(file) && !crate::engine::file_types::is_code(file);
         if !video && !is_supported_picture(file) {
             f.others += 1;
             return;

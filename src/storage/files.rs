@@ -170,6 +170,7 @@ fn carry(from: &Path, to: &Path) -> Result<()> {
         let n = std::io::copy(&mut source, &mut copy)?;
         copy.set_modified(before.modified()?)?;
         copy.set_permissions(before.permissions())?;
+        same_notes(&source, &copy);
         copy.sync_all()?;
         let now = std::fs::metadata(from)?;
         if n != before.len() || now.len() != before.len() || now.modified()? != before.modified()? {
@@ -447,6 +448,31 @@ pub fn write_beside(root: &Path, rel: &str, bytes: &[u8], ext: &str) -> Result<S
     ))
 }
 
+/// The stars, tags and comments file managers keep beside a file's content go along to another one.
+/// (As far as its drive can keep them.)
+fn same_notes(from: &std::fs::File, to: &std::fs::File) {
+    use std::os::fd::AsRawFd;
+    let (from, to) = (from.as_raw_fd(), to.as_raw_fd());
+    let mut names = vec![0u8; 64 << 10];
+    // SAFETY: (all of these) the buffer is ours and as long as said, and both files are open
+    let n = unsafe { libc::flistxattr(from, names.as_mut_ptr().cast(), names.len()) };
+    names.truncate(usize::try_from(n).unwrap_or(0));
+    for name in names.split_inclusive(|b| *b == 0) {
+        let Ok(name) = std::ffi::CStr::from_bytes_with_nul(name) else {
+            continue;
+        };
+        if !name.to_bytes().starts_with(b"user.") {
+            continue;
+        }
+        let mut value = vec![0u8; 64 << 10];
+        let n =
+            unsafe { libc::fgetxattr(from, name.as_ptr(), value.as_mut_ptr().cast(), value.len()) };
+        if let Ok(n) = usize::try_from(n) {
+            unsafe { libc::fsetxattr(to, name.as_ptr(), value.as_ptr().cast(), n, 0) };
+        }
+    }
+}
+
 /// Puts new content in a file's place, all at once: it's never half written.
 pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
     let old = std::fs::symlink_metadata(file)?;
@@ -454,6 +480,9 @@ pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
         return Err(Error::new(ErrorKind::InvalidInput, tr!("It isn't a file.")));
     }
     let tmp = written(file.parent().ok_or(ErrorKind::InvalidInput)?, bytes)?;
+    if let (Ok(a), Ok(b)) = (std::fs::File::open(file), std::fs::File::open(&tmp)) {
+        same_notes(&a, &b);
+    }
     let done = std::fs::set_permissions(&tmp, old.permissions()).and_then(|()| {
         // (a photo with no date of its own is shown by its file's: that stays, but for the
         // second that tells the sync client there's something new)
@@ -690,6 +719,27 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn what_file_managers_note_stays_with_the_file() {
+        use std::os::unix::ffi::OsStrExt;
+        let d = tempfile::tempdir_in(".").unwrap();
+        let f = d.path().join("1.jpg");
+        std::fs::write(&f, b"old").unwrap();
+        let path = std::ffi::CString::new(f.as_os_str().as_bytes()).unwrap();
+        let (name, stars) = (c"user.baloo.rating", b"8");
+        // SAFETY: everything handed over outlives the call, and is as long as said
+        let set =
+            unsafe { libc::setxattr(path.as_ptr(), name.as_ptr(), stars.as_ptr().cast(), 1, 0) };
+        if set != 0 {
+            return; // (this drive can't keep them)
+        }
+        write_over(&f, b"new").unwrap();
+        assert_eq!(std::fs::read(&f).unwrap(), b"new");
+        let mut got = [0u8; 8];
+        let n = unsafe { libc::getxattr(path.as_ptr(), name.as_ptr(), got.as_mut_ptr().cast(), 8) };
+        assert_eq!((n, got[0]), (1, b'8'));
     }
 
     #[test]

@@ -255,6 +255,8 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: 
         g.set_problem(mpv::missing().into());
         g.set_motion(false);
         ui.set_v_need(3);
+        // (a slideshow doesn't wait for it)
+        crate::app::moved_through();
         return;
     };
     g.set_playing(true);

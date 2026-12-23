@@ -1147,6 +1147,8 @@ pub fn back(lib: &Library, f: &Far, path: &str, now: &Value) {
         };
         if to.to_lowercase() != path.to_lowercase() {
             let _ = lib.yours_follow(&f.account, path, &to);
+        } else {
+            let _ = lib.returned(&f.account, path);
         }
     }
     // (it's back, whatever comes of this: the next look at the account finds it too)

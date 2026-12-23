@@ -268,7 +268,12 @@ fn part(out: &mut Vec<u8>, kind: u8, inside: &[u8]) {
 /// Title, rating, keywords: kept, unless something in there would no longer be true, or shows
 /// the photo as it was: then only what people write.
 fn words(original: &[u8]) -> Option<Vec<u8>> {
-    let gone: [&[u8]; 9] = [
+    let gone: [&[u8]; 14] = [
+        b"Orientation",
+        b"PixelXDimension",
+        b"PixelYDimension",
+        b"ImageWidth",
+        b"camera-raw-settings",
         b"Thumbnails",
         b"GDepth",
         b"GImage",

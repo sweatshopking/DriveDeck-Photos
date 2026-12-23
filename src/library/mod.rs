@@ -230,6 +230,13 @@ CREATE TABLE cloud_bin (
     gone INTEGER NOT NULL,
     PRIMARY KEY (account, id)
 ) WITHOUT ROWID;
+", "
+-- of one that was moved or deleted in Photos: how it was, and how the online list has it since. It's
+-- held for as long as the list still has it so
+ALTER TABLE cloud_held ADD COLUMN size INTEGER;
+ALTER TABLE cloud_held ADD COLUMN modified INTEGER;
+ALTER TABLE cloud_held ADD COLUMN seen_size INTEGER;
+ALTER TABLE cloud_held ADD COLUMN seen_modified INTEGER;
 "];
 
 /// What a spot is called, as kept.
@@ -537,19 +544,16 @@ impl Library {
 
     /// A file has another path now: what's known of it stays.
     pub fn moved(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
-        self.hold_back(account, from)?;
-        let n = self.db.execute(
+        self.hold_until_gone(account, from)?;
+        if from != to && self.id_of(account, from)?.is_some() {
+            // (what was known of a photo that used to be there isn't true of this one, also when
+            // nothing is known of this one)
+            self.make_way(account, to)?;
+        }
+        self.db.execute(
             "UPDATE OR REPLACE items SET path = ?3 WHERE account = ?1 AND path = ?2",
             params![account, from, to],
         )?;
-        // (what was known of a photo that used to be there isn't true of this one, also when
-        // nothing is known of this one)
-        if n > 0 && from != to {
-            self.db.execute(
-                "DELETE FROM yours.files WHERE account = ?1 AND path = ?2",
-                [account, to],
-            )?;
-        }
         self.yours_moved(account, from, to)
     }
 

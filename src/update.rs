@@ -328,16 +328,15 @@ fn install(way: &Way, release: &Release) -> Result<bool, String> {
             Ok(true)
         }
         Way::Package(_, how) => {
-            // (nobody else can change it between the check and the installing)
             let dir = cache_home().join("drivedeck-photos/update");
             let no = |e: std::io::Error| tr!("It couldn't be saved: {}", e);
             std::fs::create_dir_all(&dir).map_err(no)?;
             std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).map_err(no)?;
             let file = dir.join(&name);
             keep(body(())?, &file, &sum, 0o644)?;
-            let done = Command::new(how[0])
-                .args(&how[1..])
-                .arg(&file)
+            let all = drivedeck_core::package::as_root(how, &file, &sum);
+            let done = Command::new(&all[0])
+                .args(&all[1..])
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())

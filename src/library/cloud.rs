@@ -579,16 +579,14 @@ impl Library {
                 .collect();
             for (from, to) in &moved {
                 l.moved(account, from, to)?;
+                // (it's the list itself that says so: what it has there now is another one)
+                l.let_back(account, from)?;
                 changed = true;
             }
             if changed {
                 known = before(l)?;
             }
-            let held: HashSet<String> =
-                l.db.prepare("SELECT path FROM cloud_held WHERE account = ?1 AND until > ?2")?
-                    .query_map(params![account, now()], |r| r.get(0))?
-                    .collect::<rusqlite::Result<_>>()?;
-            l.db.execute("DELETE FROM cloud_held WHERE until <= ?1", [now()])?;
+            let held = l.held(account, &photos, whole)?;
             let told = l.told_private(account)?;
             let mut there = HashSet::with_capacity(photos.len());
             for (path, c) in &photos {
@@ -661,6 +659,7 @@ impl Library {
                 }
             }
             if changed {
+                l.back_or_new(account)?;
                 l.places_again(account)?;
             }
             Ok(changed)
@@ -724,6 +723,75 @@ impl Library {
         self.db.execute(
             "DELETE FROM cloud_held WHERE account = ?1 AND path = ?2",
             [account, path],
+        )?;
+        Ok(())
+    }
+
+    /// What the online list still has, but isn't shown: gone from this computer a moment ago, or moved
+    /// or deleted in Photos and OneDrive hasn't heard of it yet.
+    fn held(
+        &self,
+        account: &str,
+        photos: &[(String, Cloud)],
+        whole: bool,
+    ) -> rusqlite::Result<HashSet<String>> {
+        type Row = (String, i64, Option<(i64, i64)>, Option<(i64, i64)>);
+        self.db.execute(
+            "DELETE FROM cloud_held WHERE until <= ?1 AND size IS NULL",
+            [now()],
+        )?;
+        let rows: Vec<Row> = self
+            .db
+            .prepare(
+                "SELECT path, until, size, modified, seen_size, seen_modified FROM cloud_held
+                 WHERE account = ?1",
+            )?
+            .query_map([account], |r| {
+                let two = |a, b| -> rusqlite::Result<Option<(i64, i64)>> {
+                    Ok(r.get::<_, Option<i64>>(a)?.zip(r.get(b)?))
+                };
+                Ok((r.get(0)?, r.get(1)?, two(2, 3)?, two(4, 5)?))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        let photos: HashMap<&str, &Cloud> = photos.iter().map(|(p, c)| (p.as_str(), c)).collect();
+        let mut held = HashSet::new();
+        for (path, until, was, seen) in rows {
+            if was.is_some() {
+                let is = photos.get(path.as_str()).and_then(|c| c.photo.as_ref());
+                let is = is.map(|p| (p.size as i64, p.modified));
+                match is {
+                    // (it has heard; or it never had it, or not yet)
+                    None if whole && until <= now() => {
+                        self.let_back(account, &path)?;
+                        continue;
+                    }
+                    Some(is) if seen.is_none() => {
+                        self.db.execute(
+                            "UPDATE cloud_held SET seen_size = ?3, seen_modified = ?4
+                             WHERE account = ?1 AND path = ?2",
+                            params![account, path, is.0, is.1],
+                        )?;
+                    }
+                    // (another one, from somewhere else)
+                    Some(is) if was != Some(is) && seen != Some(is) => {
+                        self.let_back(account, &path)?;
+                        continue;
+                    }
+                    _ => {}
+                }
+            }
+            held.insert(path);
+        }
+        Ok(held)
+    }
+
+    /// It was moved or deleted in Photos: not back from the online list for as long as that hasn't heard.
+    pub(super) fn hold_until_gone(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "INSERT OR REPLACE INTO cloud_held (account, path, until, size, modified)
+             SELECT account, path, ?3, size, modified FROM items WHERE account = ?1 AND path = ?2
+                 AND EXISTS (SELECT 1 FROM clouds WHERE account = ?1)",
+            params![account, path, now() + HOLD],
         )?;
         Ok(())
     }
@@ -1070,6 +1138,38 @@ mod tests {
                 .unwrap()
         );
         assert!(paths(&l).is_empty());
+    }
+
+    #[test]
+    fn what_was_moved_here_is_not_back_in_its_old_place() {
+        let l = Library::in_memory().unwrap();
+        here(&l, "x.jpg", 7);
+        let id = l.id_of("a", "x.jpg").unwrap().unwrap();
+        l.set_private(&[id], true).unwrap();
+        l.set_cloud_from("a", "next", "top", true).unwrap();
+        l.cloud_news("a", &[photo("1", "top", "x.jpg", 7)]).unwrap();
+        l.moved("a", "x.jpg", "sub/x.jpg").unwrap();
+        // (long after, and OneDrive still has it in the old place)
+        l.db.execute("UPDATE cloud_held SET until = 0", []).unwrap();
+        join(&l);
+        join(&l);
+        assert_eq!(paths(&l), [("sub/x.jpg".into(), false)]);
+        // (it has heard; and later there's another one of that name)
+        l.cloud_news("a", &[News::Gone("1".into())]).unwrap();
+        join(&l);
+        l.cloud_news("a", &[photo("2", "top", "x.jpg", 9)]).unwrap();
+        assert!(join(&l));
+        assert_eq!(paths(&l).len(), 2);
+        // (deleted, and another one comes before the list was looked at in between)
+        l.deleted("a", "sub/x.jpg").unwrap();
+        l.deleted("a", "x.jpg").unwrap();
+        l.db.execute("UPDATE cloud_held SET until = 0", []).unwrap();
+        join(&l);
+        assert!(paths(&l).is_empty());
+        l.cloud_news("a", &[photo("3", "top", "x.jpg", 11)])
+            .unwrap();
+        assert!(join(&l));
+        assert_eq!(paths(&l), [("x.jpg".into(), true)]);
     }
 
     #[test]

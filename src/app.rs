@@ -3800,14 +3800,17 @@ fn look_in_bin(s: &State) {
     roots.sort_by_key(|r| std::cmp::Reverse(r.1.as_os_str().len()));
     std::thread::spawn(move || {
         let places: Vec<PathBuf> = roots.iter().map(|r| r.1.clone()).collect();
-        let Ok(private) = Library::open(&library_file()).and_then(|l| l.private_paths()) else {
+        let Ok(private) = Library::open(&library_file()).and_then(|l| l.private_in_bin()) else {
             return;
         };
         let mut all: Vec<Binned> = files::trashed(&places, &files::home_trash())
             .into_iter()
             .filter(|(t, _)| {
                 use crate::engine::file_types::{is_supported_picture, is_supported_video};
-                is_supported_picture(&t.original) || is_supported_video(&t.original)
+                // (what's in the bin is under another name, with the same end)
+                is_supported_picture(&t.original)
+                    || is_supported_video(&t.original)
+                        && !crate::engine::file_types::is_code(&t.file)
             })
             .filter_map(|(trashed, when)| {
                 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -4482,7 +4485,8 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 && let Some(mut p) = crate::places::Places::open()
             {
                 let named = p.name(lat, lon).unwrap_or_default();
-                l.put_spot(crate::places::spot(lat, lon), p.version(), &named)?;
+                // (the photos are changed already: its name can be looked up again)
+                let _ = l.put_spot(crate::places::spot(lat, lon), p.version(), &named);
             }
             let failed = asked - changed.len() + missing;
             let left = (kept_own, failed, again);
@@ -6416,6 +6420,10 @@ fn relayout(s: &mut State) {
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
 fn show(s: &mut State, ui: &PhotosWindow) {
     if private_place::close(s) {
+        // (the map may have been told of the private ones only)
+        if s.view == 5 {
+            map_page::look_afresh(s);
+        }
         // (it comes back here)
         return settle(s, ui);
     }
