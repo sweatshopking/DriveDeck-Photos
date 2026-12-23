@@ -144,6 +144,10 @@ pub fn wanted(library: &Path, places: &[Place]) -> bool {
         stop(library);
         return false;
     }
+    // (one that's still busy, as the first one can be for long: the next look is soon enough)
+    if matches!(ONE.try_lock(), Err(std::sync::TryLockError::WouldBlock)) {
+        return false;
+    }
     let again = *FAILED.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(at) = again {
         return at.elapsed() > Duration::from_secs(60);

@@ -2439,6 +2439,9 @@ msgstr "Quien tenga el enlace, o solo las personas de tu organización si la cue
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "Quien tenga el enlace, o solo las personas de tu organización si la cuenta es de trabajo o de estudios, puede ver {}, sin cambiar nada."
 
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "También contiene fotos del espacio privado, que se compartirían igualmente."
+
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "Las fotos pueden llevar el lugar donde se hicieron. Eso también se comparte."
 

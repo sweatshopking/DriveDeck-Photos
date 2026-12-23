@@ -2430,6 +2430,9 @@ msgstr ""
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr ""
 
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr ""
+
 msgid "Photos can hold where they were taken. That goes along."
 msgstr ""
 

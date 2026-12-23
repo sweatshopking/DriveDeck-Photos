@@ -2459,6 +2459,9 @@ msgstr "Любой, у кого есть ссылка (для рабочей и�
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "Любой, у кого есть ссылка (для рабочей или учебной учётной записи только пользователи вашей организации), увидит {}. Изменить ничего нельзя."
 
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "В ней есть и фото из личного места, ими вы тоже поделитесь."
+
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "В фотографиях может быть записано место съёмки. Оно передаётся вместе с ними."
 

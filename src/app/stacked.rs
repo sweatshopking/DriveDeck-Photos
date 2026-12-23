@@ -150,7 +150,6 @@ pub(super) fn open_hidden(s: &mut State, ui: &PhotosWindow, id: i64) -> bool {
     false
 }
 
-/// The timeline, once the stacks changed.
 /// On or off, as on another computer.
 pub(super) fn take(s: &mut State, ui: &PhotosWindow, st: &crate::settings::Settings) {
     s.stacks.on = !st.no_stacks;
@@ -158,6 +157,7 @@ pub(super) fn take(s: &mut State, ui: &PhotosWindow, st: &crate::settings::Setti
     again(s, ui);
 }
 
+/// The timeline, once the stacks changed.
 fn again(s: &mut State, ui: &PhotosWindow) {
     restack(s);
     apply_filter(s);

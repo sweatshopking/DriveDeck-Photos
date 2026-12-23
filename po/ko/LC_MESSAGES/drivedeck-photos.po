@@ -2419,6 +2419,9 @@ msgstr "링크가 있는 사람(회사나 학교 계정은 조직 내 사용자�
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "링크가 있는 사람(회사나 학교 계정은 조직 내 사용자만)은 볼 수 있습니다: {}. 바꿀 수는 없습니다."
 
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "비공개 공간의 사진도 들어 있어서 함께 공유됩니다."
+
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "사진에는 찍은 곳이 들어 있을 수 있습니다. 그것도 함께 공유됩니다."
 

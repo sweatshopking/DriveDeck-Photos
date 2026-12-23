@@ -1393,7 +1393,19 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             };
             let at = root.join(&f.prefix);
             let name = format!("“{}”", f.name);
+            let (account, prefix) = (f.account.clone(), f.prefix.clone());
             ready_to_share(s, ui, &[at], &name, true, 0);
+            // (they aren't seen in it here, but whoever has the link sees them)
+            let hidden = quick(|l| l.private_paths()).is_some_and(|all| {
+                let mut all = all.iter();
+                all.any(|(a, p)| *a == account && p.starts_with(&prefix))
+            });
+            if hidden && ui.get_ask() == 9 {
+                let more = tr!(
+                    "Photos from the private place are in it too, and would be shared as well."
+                );
+                ui.set_ask_text(format!("{}\n\n{more}", ui.get_ask_text()).into());
+            }
         });
     });
     ui.on_do_share(|| {
@@ -2279,6 +2291,8 @@ fn name_places() {
                     }
                     show(s, ui);
                 });
+                // (more may have come while these were named)
+                name_places();
             });
         }
     });

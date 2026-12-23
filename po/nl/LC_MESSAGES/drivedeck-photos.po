@@ -2439,6 +2439,9 @@ msgstr "Iedereen met de koppeling, of bij een werk- of schoolaccount alleen pers
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "Iedereen met de koppeling, of bij een werk- of schoolaccount alleen personen in je organisatie, kan {} zien. Wijzigen kan niet."
 
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "Er zitten ook foto's van de privéplek in, die dan mee worden gedeeld."
+
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "In foto's kan staan waar ze zijn gemaakt. Dat gaat mee."
 
