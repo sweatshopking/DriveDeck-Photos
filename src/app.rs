@@ -4007,12 +4007,13 @@ fn put_back(s: &mut State, ui: &PhotosWindow, i: i32) {
     if here.is_empty() && far.is_empty() {
         return;
     }
-    s.done.push(if far.is_empty() {
+    let change = if far.is_empty() {
         Change::Deleted(here)
     } else {
         Change::DeletedOnline(here, far)
-    });
-    undo(s, ui);
+    };
+    // (what can't stays on this page: nothing to keep for Ctrl+Z)
+    take_back(ui, change, false);
 }
 
 /// Counts the changes made here: a scan that was listing files meanwhile saw them as they were.
@@ -5169,9 +5170,23 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
         } else {
             changes::save_over(lib, t, &made.bytes, &originals())
         };
-        if made.hdr_lost && !done.0.is_empty() {
-            let mut note = SAID.lock().unwrap_or_else(|e| e.into_inner());
-            *note = tr!("The copy isn't HDR any more; the original still is.");
+        let mut lost = Vec::new();
+        if made.hdr_lost {
+            lost.push(if copy {
+                tr!("The copy isn't HDR any more; the original still is.")
+            } else {
+                tr!("It isn't HDR any more; “Back to the original” brings that back.")
+            });
+        }
+        if made.video_lost {
+            lost.push(if copy {
+                tr!("The copy has no short video in it; the original still does.")
+            } else {
+                tr!("Its short video isn't in it any more; “Back to the original” brings it back.")
+            });
+        }
+        if !done.0.is_empty() {
+            *SAID.lock().unwrap_or_else(|e| e.into_inner()) = lost.join(" ");
         }
         done
     });
@@ -5879,7 +5894,14 @@ fn change(
                 if let Some(t) = &made {
                     private_place::made(s, t);
                 }
-                s.done.push(change);
+                // (what can't be taken back would be in the way of what was done before it)
+                let mut change = change;
+                if let Change::DeletedOnline(_, far) = &mut change {
+                    far.retain(|f| crate::online::can_restore(&f.1.account));
+                }
+                if !change.is_empty() {
+                    s.done.push(change);
+                }
                 if deleted {
                     s.selected.clear();
                     s.picked_last = None;
@@ -5933,7 +5955,13 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
     if still_busy(ui) {
         return;
     }
-    let Some(last) = s.done.pop() else { return };
+    if let Some(last) = s.done.pop() {
+        take_back(ui, last, true);
+    }
+}
+
+/// `again`: what couldn't be taken back this time stays the last change.
+fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
     ui.set_busy(true);
     CHANGES.fetch_add(1, Ordering::AcqRel);
     let placed = matches!(last, Change::Places(..));
@@ -5951,7 +5979,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
             Err(e) => {
                 let _ = slint::invoke_from_event_loop(move || {
                     with(|s, ui| {
-                        s.done.push(last);
+                        s.done.extend(again.then_some(last));
                         ui.set_busy(false);
                         ui.set_note(e.to_string().into());
                     });
@@ -5959,7 +5987,7 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 return;
             }
         };
-        let things = last.things();
+        let (things, all) = (last.things(), last.len());
         let done = carefully(|| changes::undo(&lib, last, &files::home_trash()));
         drop(turn);
         CHANGES.fetch_add(1, Ordering::AcqRel);
@@ -5976,10 +6004,12 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                     (None, n) if added => tr!("Taken out again: {}", words::grouped(n)),
                     (None, 1) => tr!("It's back as it was"),
                     (None, n) => tr!("{} are back where they were", n),
-                    (Some((l, why)), _) => tr!("{} couldn't be put back: {}", l.len(), why),
+                    (Some((_, why)), n) => {
+                        tr!("{} couldn't be put back: {}", all.saturating_sub(n), why)
+                    }
                 };
-                // (what couldn't can be tried again)
-                s.done.extend(left.map(|l| l.0));
+                let left = left.map(|l| l.0).filter(|l| again && !l.is_empty());
+                s.done.extend(left);
                 ui.set_note(text.into());
             });
             with(|s, _| {

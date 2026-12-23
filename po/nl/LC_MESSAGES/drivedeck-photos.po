@@ -1986,6 +1986,15 @@ msgstr "Dat kan nu even niet worden opgeslagen. Probeer het zo nog eens."
 msgid "The copy isn't HDR any more; the original still is."
 msgstr "De kopie is geen HDR meer; het origineel nog wel."
 
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "Hij is geen HDR meer; met ‘Terug naar het origineel’ krijg je dat terug."
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "In de kopie zit het korte filmpje niet; in het origineel nog wel."
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "Het korte filmpje zit er niet meer in; met ‘Terug naar het origineel’ krijg je het terug."
+
 msgid "Private"
 msgstr "Privé"
 
@@ -2203,11 +2212,11 @@ msgstr "Deze pc staat niet toe dat het wordt gewijzigd."
 msgid "The drive is full."
 msgstr "De schijf is vol."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Voor OneDrive zijn hoofdletters en kleine letters gelijk: wijzig ook iets anders."
-
 msgid "The library doesn't have this photo yet."
 msgstr "De bibliotheek heeft deze foto nog niet."
+
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "Voor OneDrive zijn hoofdletters en kleine letters gelijk: wijzig ook iets anders."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "De foto is sindsdien weer gewijzigd en is dus gelaten zoals hij is."

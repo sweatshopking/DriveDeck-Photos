@@ -1972,6 +1972,15 @@ msgstr "现在无法保存。请稍后再试。"
 msgid "The copy isn't HDR any more; the original still is."
 msgstr "副本不再是 HDR，原图仍然是。"
 
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "它不再是 HDR；使用“恢复原图”可以找回。"
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "副本中没有短视频，原图中仍然有。"
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "其中不再包含短视频；使用“恢复原图”可以找回。"
+
 msgid "Private"
 msgstr "私密"
 
@@ -2184,11 +2193,11 @@ msgstr "这台电脑不允许更改它。"
 msgid "The drive is full."
 msgstr "磁盘已满。"
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "对 OneDrive 来说，大小写字母是一样的：请再改动其他地方。"
-
 msgid "The library doesn't have this photo yet."
 msgstr "图库中还没有这张照片。"
+
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "对 OneDrive 来说，大小写字母是一样的：请再改动其他地方。"
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "此后照片又发生了变化，因此保持原样。"

@@ -103,7 +103,8 @@ fn on_page(s: &State, i: i32) -> Option<(i64, String)> {
 
 /// What the timeline shows now, as something an album can hold. None: everything, or an album.
 fn now(s: &State) -> Option<Rule> {
-    if s.album.is_some() {
+    // (someone without a name yet is only a number that changes: a name first)
+    if s.album.is_some() || s.person.is_some_and(|p| p < 0) {
         return None;
     }
     let r = Rule {

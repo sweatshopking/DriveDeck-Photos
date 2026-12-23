@@ -257,7 +257,9 @@ fn look_at((faces, pets): &(faces::Finder, pets::Finder), file: &Path) -> Option
     let _place = ROOM.for_photo(file);
     // (a damaged photo that trips the decoder counts as one that can't be read)
     let img = thumbs::decode(file);
-    if img.is_none() && !file.exists() {
+    // (nor can it be opened before what it needs is installed)
+    let later = || crate::need::kind(file).is_some_and(|k| !crate::need::works(k));
+    if img.is_none() && (!file.exists() || later()) {
         return None;
     }
     let small = |i: image::DynamicImage| {

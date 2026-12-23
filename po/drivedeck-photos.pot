@@ -1977,6 +1977,15 @@ msgstr ""
 msgid "The copy isn't HDR any more; the original still is."
 msgstr ""
 
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr ""
+
+msgid "The copy has no short video in it; the original still does."
+msgstr ""
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr ""
+
 msgid "Private"
 msgstr ""
 
@@ -2194,10 +2203,10 @@ msgstr ""
 msgid "The drive is full."
 msgstr ""
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgid "The library doesn't have this photo yet."
 msgstr ""
 
-msgid "The library doesn't have this photo yet."
+msgid "To OneDrive, capital and small letters are the same: change something else too."
 msgstr ""
 
 msgid "The photo was changed again since then, so it was left as it is."

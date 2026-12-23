@@ -1986,6 +1986,15 @@ msgstr "Şu anda kaydedilemiyor. Biraz sonra yeniden deneyin."
 msgid "The copy isn't HDR any more; the original still is."
 msgstr "Kopya artık HDR değil; özgün hali hâlâ öyle."
 
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "Artık HDR değil; “Özgün haline dön” bunu geri getirir."
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "Kopyada kısa video yok; özgün halinde hâlâ var."
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "Kısa videosu artık içinde değil; “Özgün haline dön” onu geri getirir."
+
 msgid "Private"
 msgstr "Özel"
 
@@ -2203,11 +2212,11 @@ msgstr "Bu bilgisayar onu değiştirmeye izin vermiyor."
 msgid "The drive is full."
 msgstr "Sürücü dolu."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "OneDrive için büyük ve küçük harfler aynıdır: başka bir şeyi de değiştirin."
-
 msgid "The library doesn't have this photo yet."
 msgstr "Bu fotoğraf henüz kitaplıkta yok."
+
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "OneDrive için büyük ve küçük harfler aynıdır: başka bir şeyi de değiştirin."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "Fotoğraf o zamandan sonra yine değişti, bu yüzden olduğu gibi bırakıldı."

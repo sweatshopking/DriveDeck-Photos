@@ -2000,6 +2000,15 @@ msgstr "Сейчас сохранить не получится. Попробу�
 msgid "The copy isn't HDR any more; the original still is."
 msgstr "Копия уже не HDR, а оригинал по-прежнему HDR."
 
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "Оно больше не HDR; «Назад к оригиналу» это вернёт."
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "В копии нет короткого видео, а в оригинале оно осталось."
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "Короткого видео в нём больше нет; «Назад к оригиналу» его вернёт."
+
 msgid "Private"
 msgstr "Личное"
 
@@ -2222,11 +2231,11 @@ msgstr "Этот ПК не разрешает его менять."
 msgid "The drive is full."
 msgstr "Диск заполнен."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Для OneDrive заглавные и строчные буквы одинаковы: измените что-нибудь ещё."
-
 msgid "The library doesn't have this photo yet."
 msgstr "В библиотеке этого фото пока нет."
+
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "Для OneDrive заглавные и строчные буквы одинаковы: измените что-нибудь ещё."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "С тех пор фото снова изменилось, поэтому оно оставлено как есть."

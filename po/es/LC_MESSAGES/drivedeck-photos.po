@@ -1986,6 +1986,15 @@ msgstr "No se puede guardar en este momento. Inténtalo de nuevo en un rato."
 msgid "The copy isn't HDR any more; the original still is."
 msgstr "La copia ya no es HDR; el original sigue siéndolo."
 
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "Ya no es HDR; «Volver al original» lo recupera."
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "La copia no lleva el vídeo corto; el original sí."
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "Ya no lleva su vídeo corto; «Volver al original» lo recupera."
+
 msgid "Private"
 msgstr "Privado"
 
@@ -2203,11 +2212,11 @@ msgstr "Este PC no permite cambiarlo."
 msgid "The drive is full."
 msgstr "La unidad está llena."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Para OneDrive, mayúsculas y minúsculas son lo mismo: cambia algo más."
-
 msgid "The library doesn't have this photo yet."
 msgstr "La biblioteca aún no tiene esta foto."
+
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "Para OneDrive, mayúsculas y minúsculas son lo mismo: cambia algo más."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "La foto ha vuelto a cambiar desde entonces, así que se ha dejado como está."

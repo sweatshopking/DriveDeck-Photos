@@ -1972,6 +1972,15 @@ msgstr "今は保存できません。少し待ってからもう一度お試し
 msgid "The copy isn't HDR any more; the original still is."
 msgstr "コピーはHDRではなくなりました。オリジナルはHDRのままです。"
 
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "HDRではなくなりました。「オリジナルに戻す」で元に戻せます。"
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "コピーには短い動画が含まれていません。オリジナルには残っています。"
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "短い動画は含まれなくなりました。「オリジナルに戻す」で元に戻せます。"
+
 msgid "Private"
 msgstr "プライベート"
 
@@ -2184,11 +2193,11 @@ msgstr "このPCでは変更が許可されていません。"
 msgid "The drive is full."
 msgstr "ドライブがいっぱいです。"
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "OneDriveは大文字と小文字を区別しません。ほかの部分も変えてください。"
-
 msgid "The library doesn't have this photo yet."
 msgstr "この写真はまだライブラリにありません。"
+
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "OneDriveは大文字と小文字を区別しません。ほかの部分も変えてください。"
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "その後に写真がまた変わったため、そのままにしました。"

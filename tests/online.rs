@@ -172,16 +172,17 @@ fn all_of_it() {
     assert_eq!(std::fs::read(cloud.join(a)).unwrap(), new);
     assert_eq!(id(a), Some(first));
     assert!(hearted(a) && lib.original(first).unwrap().is_some());
-    // (someone changed it there since: that isn't written over, and it can still be taken back later)
+    // (someone changed it there since: that isn't written over, nor tried again)
     let theirs = [&was[..], b"theirs"].concat();
     let time = std::fs::metadata(cloud.join(a))
         .unwrap()
         .modified()
         .unwrap();
+    let newer = [&new[..], b"newer"].concat();
+    let again = ok(changes::save_over(&lib, at(a), &newer, &kept));
     std::fs::write(cloud.join(a), &theirs).unwrap();
-    let (back, left) = changes::undo(&lib, c, &trash);
-    let c = left.expect("not taken back").0;
-    assert_eq!(back, 0);
+    let (back, left) = changes::undo(&lib, again, &trash);
+    assert!(back == 0 && left.expect("not taken back").0.is_empty());
     assert_eq!(std::fs::read(cloud.join(a)).unwrap(), theirs);
     std::fs::write(cloud.join(a), &new).unwrap();
     let f = std::fs::File::options()
@@ -192,6 +193,15 @@ fn all_of_it() {
     undo(c);
     assert_eq!(std::fs::read(cloud.join(a)).unwrap(), was);
     assert!(lib.original(first).unwrap().is_none());
+    // (a place written in it after the edit, and both taken back one after the other)
+    let c = ok(changes::save_over(&lib, at(a), &new, &kept));
+    let one = vec![(at(a), Some((-16.9, 145.8)))];
+    let (done, _, unsaved) = changes::tell_places(&lib, one, &kept).unwrap();
+    assert!(done.len() == 1 && unsaved.these.is_empty());
+    assert_ne!(std::fs::read(cloud.join(a)).unwrap(), new);
+    undo(Change::Places(done, kept.clone()));
+    undo(c);
+    assert_eq!(std::fs::read(cloud.join(a)).unwrap(), was);
     // (edited, and later back to the original)
     ok(changes::save_over(&lib, at(a), &new, &kept));
     ok(changes::to_original(&lib, at(a), &kept));

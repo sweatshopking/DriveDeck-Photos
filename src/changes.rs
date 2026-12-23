@@ -6,7 +6,9 @@
 //! told, the next scan sees it.
 
 use drivedeck_core::tr;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::Mutex;
 
 use sha2::{Digest, Sha256};
 
@@ -435,7 +437,7 @@ fn move_far(
     at: &str,
     name: Option<&str>,
 ) -> (Vec<Far1>, Option<String>) {
-    let mut from = Vec::new();
+    let (mut from, mut problem) = (Vec::new(), None);
     for (t, f) in far {
         let parent = lib
             .cloud_one(&f.account, &f.id)
@@ -446,13 +448,15 @@ fn move_far(
             // (it's there already)
             Some(p) if p == at && name.is_none() => {}
             Some(p) => from.push((t, f, p)),
-            None => {}
+            None => {
+                problem.get_or_insert(tr!("The library doesn't have this photo yet."));
+            }
         }
     }
     let done = together(&from, 4, |(_, f, _)| {
         crate::online::rename(f, name.unwrap_or(&f.name), at, name.is_none())
     });
-    let (mut out, mut problem) = (Vec::new(), None);
+    let mut out = Vec::new();
     let account = from.first().map(|x| x.1.account.clone());
     for ((mut t, mut f, parent), now) in from.into_iter().zip(done) {
         match now {
@@ -549,16 +553,66 @@ pub fn save_copy(lib: &Library, mut target: Target, bytes: &[u8], ext: &str) -> 
     }
 }
 
+/// What Photos made of files itself by writing a place in them, by what they were: an edit from
+/// before that can still be taken back.
+static SINCE: Mutex<BTreeMap<[u8; 32], [u8; 32]>> = Mutex::new(BTreeMap::new());
+
+/// The same for what's only online: the account and number, its size and date, and those after.
+type OnlineSince = BTreeMap<(String, String), Vec<((u64, i64), (u64, i64))>>;
+static SINCE_ONLINE: Mutex<OnlineSince> = Mutex::new(BTreeMap::new());
+
+fn placed(was: &[u8], new: &[u8]) {
+    let mut all = SINCE.lock().unwrap_or_else(|e| e.into_inner());
+    all.insert(Sha256::digest(was).into(), Sha256::digest(new).into());
+}
+
+/// Did only Photos' own writing of places make one of the other?
+fn only_placed(from: &[u8; 32], to: &[u8; 32]) -> bool {
+    let all = SINCE.lock().unwrap_or_else(|e| e.into_inner());
+    let mut at = from;
+    // (put in and taken out again can go round in a circle)
+    for _ in 0..=all.len() {
+        if at == to {
+            return true;
+        }
+        let Some(next) = all.get(at) else { break };
+        at = next;
+    }
+    false
+}
+
+fn placed_online(was: &Far, now: &Far) {
+    let mut all = SINCE_ONLINE.lock().unwrap_or_else(|e| e.into_inner());
+    all.entry((was.account.clone(), was.id.clone()))
+        .or_default()
+        .push(((was.size, was.modified), (now.size, now.modified)));
+}
+
+/// What was sent once, as it is after the places Photos wrote in it since.
+fn since_online(sent: &Far) -> Far {
+    let all = SINCE_ONLINE.lock().unwrap_or_else(|e| e.into_inner());
+    let mut now = sent.clone();
+    let steps = all.get(&(sent.account.clone(), sent.id.clone()));
+    // (in the order they were made)
+    for (was, then) in steps.into_iter().flatten() {
+        if was.0 == now.size && (was.1 - now.modified).abs() <= 1 {
+            (now.size, now.modified) = *then;
+        }
+    }
+    now
+}
+
 /// A photo changed since by something else (another app, another PC) is never written over: that
-/// newer version would be lost.
+/// newer version would be lost. An error of the kind `InvalidData`: it was.
 fn same(t: &Target, wrote: &[u8; 32]) -> std::io::Result<()> {
     let now: [u8; 32] = Sha256::digest(std::fs::read(t.root.join(&t.path))?).into();
-    if now == *wrote {
+    if only_placed(wrote, &now) {
         return Ok(());
     }
-    Err(std::io::Error::other(tr!(
-        "The photo was changed again since then, so it was left as it is."
-    )))
+    Err(std::io::Error::new(
+        std::io::ErrorKind::InvalidData,
+        tr!("The photo was changed again since then, so it was left as it is."),
+    ))
 }
 
 /// Puts a kept file's content in a photo's place, and reads it into the library. Its number there.
@@ -733,6 +787,7 @@ fn write_place(
         files::write_over(file, &was)?;
         return Err(Error::other(tr!("The original couldn't be kept.")));
     }
+    placed(&was, &new);
     Ok(())
 }
 
@@ -874,7 +929,7 @@ fn tell_some(
     for (((o, mut written), f), sent) in all.into_iter().zip(written).zip(far).zip(sent) {
         if let (Some(f), Some(sent)) = (f, sent) {
             written = sent.map(|(bytes, sent)| {
-                crate::online::sent_over(lib, &f, &bytes, &sent);
+                placed_online(&f, &crate::online::sent_over(lib, &f, &bytes, &sent));
                 accounts.insert(f.account);
             });
         }
@@ -927,13 +982,20 @@ fn is_connected(lib: &Library, t: &Target) -> bool {
         || t.root.is_dir() && !lib.has_files(&t.account).unwrap_or(true)
 }
 
-/// Takes a change back. Says how many came back, and what's left when some couldn't.
+/// What an error says about trying again: not when the file is gone though its drive is there.
+fn gone(lib: &Library, t: &Target, file: &std::path::Path) -> bool {
+    is_connected(lib, t) && file.symlink_metadata().is_err()
+}
+
+/// Takes a change back. Says how many came back, and when some couldn't, why, and what can be tried
+/// again: what never will work isn't in there, or it would be in the way of all that was done before.
 pub fn undo(
     lib: &Library,
     change: Change,
     trash: &std::path::Path,
 ) -> (usize, Option<(Change, String)>) {
     let (total, mut problem) = (change.len(), None);
+    let mut never = 0;
     let left = match change {
         Change::Deleted(v) => {
             let mut left = Vec::new();
@@ -961,14 +1023,19 @@ pub fn undo(
                     }
                     Err(e) => {
                         first(&mut problem, e);
-                        left.push((t, trashed));
+                        if gone(lib, &t, &trashed.file) {
+                            never += 1;
+                        } else {
+                            left.push((t, trashed));
+                        }
                     }
                 }
             }
             Change::Deleted(left)
         }
         Change::DeletedOnline(here, far) => {
-            let (_, left) = undo(lib, Change::Deleted(here), trash);
+            let all = here.len();
+            let (back, left) = undo(lib, Change::Deleted(here), trash);
             let here = match left {
                 Some((Change::Deleted(v), why)) => {
                     problem = Some(why);
@@ -976,6 +1043,7 @@ pub fn undo(
                 }
                 _ => Vec::new(),
             };
+            never += all - back - here.len();
             let back = together(&far, 4, |(_, f)| crate::online::call_back(f));
             let mut left = Vec::new();
             for ((t, f), now) in far.into_iter().zip(back) {
@@ -997,7 +1065,11 @@ pub fn undo(
                         } else {
                             e.words
                         });
-                        left.push((t, f));
+                        if lost || !crate::online::can_restore(&f.account) {
+                            never += 1;
+                        } else {
+                            left.push((t, f));
+                        }
                     }
                 }
             }
@@ -1041,14 +1113,19 @@ pub fn undo(
                     }
                     Err(e) => {
                         first(&mut problem, e);
-                        left.push((t, before));
+                        if gone(lib, &t, &t.root.join(&t.path)) {
+                            never += 1;
+                        } else {
+                            left.push((t, before));
+                        }
                     }
                 }
             }
             Change::Moved(left)
         }
         Change::MovedOnline(here, far) => {
-            let (_, left) = undo(lib, Change::Moved(here), trash);
+            let all = here.len();
+            let (back, left) = undo(lib, Change::Moved(here), trash);
             let here = match left {
                 Some((Change::Moved(v), why)) => {
                     problem = Some(why);
@@ -1056,6 +1133,7 @@ pub fn undo(
                 }
                 _ => Vec::new(),
             };
+            never += all - back - here.len();
             let mut left = Vec::new();
             let accounts: std::collections::BTreeSet<String> =
                 far.iter().map(|x| x.2.account.clone()).collect();
@@ -1067,7 +1145,11 @@ pub fn undo(
                     }
                     Err(e) => {
                         problem.get_or_insert(e.words);
-                        left.push((t, before, f, parent));
+                        if e.status == 404 {
+                            never += 1;
+                        } else {
+                            left.push((t, before, f, parent));
+                        }
                     }
                 }
             }
@@ -1077,23 +1159,25 @@ pub fn undo(
             Change::MovedOnline(here, left)
         }
         Change::MadeOnline(t, f) => match crate::online::delete(&f) {
-            Ok(()) => {
+            // (gone already: that's what was wanted)
+            r if r.as_ref().err().is_none_or(|e| e.status == 404) => {
                 let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
                 let _ = lib.forget(&t.account, &t.path);
                 Change::Moved(Vec::new())
             }
-            Err(e) => {
-                problem = Some(e.words);
+            r => {
+                problem = r.err().map(|e| e.words);
                 Change::MadeOnline(t, f)
             }
         },
         Change::EditedOnline(t, both, was, original) => {
             let done = std::fs::read(&was)
-                .map_err(|e| e.to_string())
+                .map_err(|e| (e.to_string(), true))
                 .and_then(|b| {
                     // (not over what someone made of it since)
                     let (before, now) = &*both;
-                    crate::online::write_over(lib, now, &b, before.modified).map_err(|e| e.words)
+                    crate::online::write_over(lib, &since_online(now), &b, before.modified)
+                        .map_err(|e| (e.words, [404, 412].contains(&e.status)))
                 });
             match done {
                 Ok(_) => {
@@ -1102,9 +1186,14 @@ pub fn undo(
                     }
                     Change::Moved(Vec::new())
                 }
-                Err(e) => {
+                Err((e, for_good)) => {
                     problem = Some(e);
-                    Change::EditedOnline(t, both, was, original)
+                    if for_good {
+                        never += 1;
+                        Change::Moved(Vec::new())
+                    } else {
+                        Change::EditedOnline(t, both, was, original)
+                    }
                 }
             }
         }
@@ -1160,7 +1249,10 @@ pub fn undo(
         },
         Change::Places(before, kept) => match tell_places(lib, before.clone(), &kept) {
             Ok((.., left)) if left.these.is_empty() => Change::Moved(Vec::new()),
-            Ok((.., left)) => {
+            Ok((.., mut left)) => {
+                let all = left.these.len();
+                (left.these).retain(|(t, _)| !matches!(lib.id_of(&t.account, &t.path), Ok(None)));
+                never += all - left.these.len();
                 problem = Some(left.why.unwrap_or_else(|| {
                     tr!("The photo couldn't be changed, so its location stays")
                 }));
@@ -1185,7 +1277,12 @@ pub fn undo(
             }
             Err(e) => {
                 first(&mut problem, e);
-                Change::Made(t)
+                if gone(lib, &t, &t.root.join(&t.path)) {
+                    never += 1;
+                    Change::Moved(Vec::new())
+                } else {
+                    Change::Made(t)
+                }
             }
         },
         Change::Edited(t, was, original, wrote) => {
@@ -1195,13 +1292,21 @@ pub fn undo(
                     Change::Moved(Vec::new())
                 }
                 Err(e) => {
+                    let for_good = e.kind() == std::io::ErrorKind::InvalidData
+                        || !was.exists()
+                        || gone(lib, &t, &t.root.join(&t.path));
                     first(&mut problem, e);
-                    Change::Edited(t, was, original, wrote)
+                    if for_good {
+                        never += 1;
+                        Change::Moved(Vec::new())
+                    } else {
+                        Change::Edited(t, was, original, wrote)
+                    }
                 }
             }
         }
     };
-    let back = total - left.len();
+    let back = total - left.len() - never;
     (back, problem.map(|p| (left, p)))
 }
 
@@ -1243,6 +1348,77 @@ mod tests {
         fs::rename(&away, &root).unwrap();
         let (back, left) = undo(&lib, c, &trash);
         assert!(back == 1 && left.is_none() && root.join("Trips/1.jpg").exists());
+    }
+
+    #[test]
+    fn an_edit_comes_back_after_a_place_was_written_and_what_never_can_is_let_go() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, kept) = (d.path().join("root"), d.path().join("kept"));
+        fs::create_dir_all(&root).unwrap();
+        let lib = Library::in_memory().unwrap();
+        let t = |p: &str| Target {
+            account: "a".into(),
+            root: root.clone(),
+            path: p.into(),
+        };
+        let picture = |v: u8| {
+            let mut b = std::io::Cursor::new(Vec::new());
+            image::RgbImage::from_pixel(20, 10, image::Rgb([v; 3]))
+                .write_to(&mut b, image::ImageFormat::Jpeg)
+                .unwrap();
+            b.into_inner()
+        };
+        let (file, plain) = (root.join("1.jpg"), picture(20));
+        fs::write(&file, &plain).unwrap();
+        scan::add(&lib, "a", &file, "1.jpg").unwrap();
+        let edit = |v| save_over(&lib, t("1.jpg"), &picture(v), &kept).0;
+        let one = Some((-16.9, 145.8));
+        let first = edit(200);
+        let (done, ..) = tell_places(&lib, vec![(t("1.jpg"), one)], &kept).unwrap();
+        assert!(
+            undo(&lib, Change::Places(done, kept.clone()), d.path())
+                .1
+                .is_none()
+        );
+        assert_eq!(undo(&lib, first, d.path()).0, 1);
+        assert_eq!(fs::read(&file).unwrap(), plain);
+
+        // (changed by another app: left as it is, and not tried again)
+        let c = edit(200);
+        fs::write(&file, picture(90)).unwrap();
+        let (back, left) = undo(&lib, c, d.path());
+        assert_eq!((back, left.unwrap().0.len()), (0, 0));
+        assert_eq!(fs::read(&file).unwrap(), picture(90));
+
+        // (its place in the bin is empty; what's moved is gone)
+        let (c, _) = delete(&lib, vec![t("1.jpg")], &d.path().join("Trash"));
+        if let Change::Deleted(v) = &c {
+            fs::remove_file(&v[0].1.file).unwrap();
+        }
+        let (back, left) = undo(&lib, c, d.path());
+        assert_eq!((back, left.unwrap().0.len()), (0, 0));
+        fs::write(root.join("2.jpg"), &plain).unwrap();
+        let c = Change::Moved(vec![(t("3.jpg"), "4.jpg".into())]);
+        assert_eq!(undo(&lib, c, d.path()).1.unwrap().0.len(), 0);
+    }
+
+    #[test]
+    fn an_edit_online_is_known_after_places_were_written() {
+        let far = |size, modified| Far {
+            account: "since".into(),
+            id: "1".into(),
+            size,
+            modified,
+            name: "a.jpg".into(),
+            video: false,
+        };
+        assert_eq!(since_online(&far(10, 100)).size, 10);
+        placed_online(&far(10, 100), &far(12, 101));
+        placed_online(&far(12, 101), &far(11, 102));
+        let now = since_online(&far(10, 100));
+        assert_eq!((now.size, now.modified), (11, 102));
+        // (another version isn't)
+        assert_eq!(since_online(&far(9, 100)).size, 9);
     }
 
     #[test]
@@ -1302,11 +1478,11 @@ mod tests {
         assert!(c.is_empty() && problem.is_some());
         assert_eq!(paths(), start);
 
-        // a trash emptied in between: said, and what's left can be tried again
+        // a trash emptied in between: said, and not in the way of what was done before
         let (c, _) = delete(&lib, vec![t("3.jpg")], &trash);
         fs::remove_file(trash.join("files/3.jpg")).unwrap();
         let (back, left) = undo(&lib, c, &trash);
-        assert!(back == 0 && left.is_some_and(|l| l.0.len() == 1));
+        assert!(back == 0 && left.is_some_and(|l| l.0.is_empty()));
         fs::remove_dir_all(&d).unwrap();
     }
 
@@ -1499,11 +1675,11 @@ mod tests {
             "the same photo"
         );
         // changed elsewhere since: never written over
+        let (c, _) = save_over(&lib, t(), b"fourth", &kept);
         fs::write(&f, "newer").unwrap();
-        let (left, why) = undo(&lib, two, &trash).1.unwrap();
-        assert!(has("newer") && left.len() == 1 && why.contains("changed again"));
+        let (left, why) = undo(&lib, c, &trash).1.unwrap();
+        assert!(has("newer") && left.is_empty() && why.contains("changed again"));
         fs::write(&f, "third").unwrap();
-        let two = left;
         let (back, _) = to_original(&lib, t(), &kept);
         assert!(has("first") && lib.original(id).unwrap().is_none());
         undo(&lib, back, &trash);

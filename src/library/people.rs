@@ -51,6 +51,8 @@ pub struct Before {
     person: Option<(i64, String, i64)>,
     made: Option<i64>,
     looks: Vec<i64>,
+    /// Albums that fill themselves with them, and who that was.
+    albums: Vec<(i64, i64)>,
 }
 
 /// A photo to look for faces in.
@@ -487,6 +489,28 @@ impl Library {
             .collect()
     }
 
+    /// Albums that fill themselves with someone go along when that's someone else now.
+    fn albums_follow(&self, from: i64, to: i64) -> rusqlite::Result<Vec<(i64, i64)>> {
+        let all: Vec<i64> = self
+            .db
+            .prepare("SELECT id FROM yours.albums WHERE json_extract(rule, '$.person') = ?1")?
+            .query_map([from], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        for a in &all {
+            self.album_of(*a, to)?;
+        }
+        Ok(all.into_iter().map(|a| (a, from)).collect())
+    }
+
+    fn album_of(&self, album: i64, person: i64) -> rusqlite::Result<()> {
+        self.db
+            .execute(
+                "UPDATE yours.albums SET rule = json_set(rule, '$.person', ?2) WHERE id = ?1",
+                [album, person],
+            )
+            .map(|_| ())
+    }
+
     fn person(&self, id: i64) -> rusqlite::Result<Option<(i64, String, i64)>> {
         self.db
             .query_row(
@@ -574,6 +598,7 @@ impl Library {
             before.looks = self.remember(to, group)?;
             self.db
                 .execute("UPDATE main.faces SET grp = ?2 WHERE grp = ?1", [group, to])?;
+            before.albums = self.albums_follow(group, to)?;
             // (2: they're someone else now)
             self.db
                 .execute("UPDATE yours.people SET hidden = 2 WHERE id = ?1", [group])?;
@@ -603,6 +628,7 @@ impl Library {
             before.looks = self.remember(to, group)?;
             self.db
                 .execute("UPDATE main.faces SET grp = ?2 WHERE grp = ?1", [group, to])?;
+            before.albums = self.albums_follow(group, to)?;
             Ok(before)
         })
     }
@@ -644,6 +670,9 @@ impl Library {
                     "UPDATE main.faces SET grp = ?2 WHERE id = ?1",
                     [face, group],
                 )?;
+            }
+            for (album, person) in &b.albums {
+                self.album_of(*album, *person)?;
             }
             if let Some(made) = b.made {
                 // (found since then: they're sorted again)
@@ -731,6 +760,35 @@ mod tests {
         let t = lib.to_look(1).unwrap().remove(0);
         let found: Vec<Face> = who.iter().map(|w| face(*w, n)).collect();
         lib.put_faces(&t, &found).unwrap();
+    }
+
+    #[test]
+    fn albums_of_someone_follow_them() {
+        let lib = library(&[&[0], &[0], &[1], &[1]]);
+        let all = lib.people().unwrap();
+        let (a, b) = (all[0].id, all[1].id);
+        let album = lib.new_album("Them").unwrap();
+        let rule = |p| crate::library::yours::Rule {
+            person: Some(p),
+            ..Default::default()
+        };
+        let who = || lib.albums().unwrap()[0].rule.as_ref().unwrap().person;
+        lib.set_rule(album, &rule(a)).unwrap();
+        // (named, the same as someone else, and both taken back)
+        let (ann, first) = lib.name_person(a, "Ann").unwrap();
+        assert!(ann != a && who() == Some(ann));
+        let (other, _) = lib.name_person(b, "Bea").unwrap();
+        let (now, merged) = lib.name_person(ann, "bea").unwrap();
+        assert!(now == other && who() == Some(other));
+        lib.people_back(&merged).unwrap();
+        assert_eq!(who(), Some(ann));
+        lib.people_back(&first).unwrap();
+        assert_eq!(who(), Some(a));
+        // (left out without a name)
+        let left = lib.hide_person(a, true).unwrap();
+        assert!(who() != Some(a));
+        lib.people_back(&left).unwrap();
+        assert_eq!(who(), Some(a));
     }
 
     fn sizes(lib: &Library) -> Vec<(String, usize)> {

@@ -1167,6 +1167,7 @@ dependencies = [
  "png",
  "prost",
  "raw-window-handle",
+ "roxmltree",
  "rusqlite",
  "serde_json",
  "sha2",

@@ -214,6 +214,13 @@ pub fn has(file: &Path, said: &Said, old_samsung: bool) -> bool {
             .is_some_and(|(_, n)| n > 1000 && n < MOST)
 }
 
+/// The same for a file nothing is known of yet.
+pub fn inside(file: &Path) -> bool {
+    let mut head = Vec::new();
+    File::open(file).is_ok_and(|f| f.take(256 * 1024).read_to_end(&mut head).is_ok())
+        && has(file, &said(&head), true)
+}
+
 /// The video inside a photo, as a file of its own that's only in memory: gone once it's closed.
 pub fn video(file: &Path) -> Option<File> {
     use std::os::fd::FromRawFd;

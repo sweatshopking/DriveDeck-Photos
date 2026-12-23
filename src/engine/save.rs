@@ -29,6 +29,9 @@ pub struct Finished {
     pub ext: &'static str,
     /// It had an HDR layer that couldn't be kept.
     pub hdr_lost: bool,
+    /// It had a few seconds of video inside. They'd still show what was cropped out or painted
+    /// over, so they're left out.
+    pub video_lost: bool,
 }
 
 fn ext_of(path: &Path) -> String {
@@ -96,6 +99,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
                 bytes: std::fs::read(path).map_err(|e| e.to_string())?,
                 ext: "jpg",
                 hdr_lost: false,
+                video_lost: false,
             });
         }
     }
@@ -104,6 +108,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
     let clear = img.color().has_alpha();
     let img = smaller(edit.apply(img.into_rgba8()), how.long);
     let size = img.dimensions();
+    let video_lost = super::motion::inside(path);
     let clear = clear && img.pixels().any(|p| p[3] != 255);
     let mut exif = camera_notes(path, size);
     if !how.place {
@@ -130,6 +135,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
             bytes: out,
             ext: "png",
             hdr_lost: false,
+            video_lost,
         });
     }
 
@@ -150,7 +156,10 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         Vec::new()
     };
     let was_hdr = super::metadata::hdr_kind(path).is_some();
-    let layer = gain_map(&original).and_then(|g| edited_layer(g, edit, how.long));
+    let turn = image::codecs::jpeg::JpegDecoder::new(std::io::Cursor::new(&original))
+        .and_then(|mut d| image::ImageDecoder::orientation(&mut d))
+        .ok();
+    let layer = gain_map(&original).and_then(|g| edited_layer(g, turn, edit, how.long));
     let rgb = DynamicImage::ImageRgba8(img).into_rgb8();
     let mut main = Vec::new();
     let mut to = JpegEncoder::new_with_quality(&mut main, QUALITY);
@@ -164,14 +173,20 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
     if let Some(e) = exif {
         before.push([EXIF, &e].concat());
     }
-    if layer.is_none() && how.place {
-        before.extend(words(&original));
+    let mut told = None;
+    if how.place {
+        if layer.is_some() {
+            told = carried(&original);
+        } else {
+            before.extend(words(&original));
+        }
     }
     let hdr_lost = was_hdr && layer.is_none();
     Ok(Finished {
-        bytes: put_together(main, before, layer, &original),
+        bytes: put_together(main, before, layer, told.as_deref(), &original),
         ext: "jpg",
         hdr_lost,
+        video_lost,
     })
 }
 
@@ -251,7 +266,7 @@ fn part(out: &mut Vec<u8>, kind: u8, inside: &[u8]) {
 }
 
 /// Title, rating, keywords: kept, unless something in there would no longer be true, or shows
-/// the photo as it was.
+/// the photo as it was: then only what people write.
 fn words(original: &[u8]) -> Option<Vec<u8>> {
     let gone: [&[u8]; 9] = [
         b"Thumbnails",
@@ -264,12 +279,100 @@ fn words(original: &[u8]) -> Option<Vec<u8>> {
         b"HasExtendedXMP",
         b"mwg-rs",
     ];
-    parts(original)
-        .0
-        .into_iter()
-        .find(|(k, d)| *k == 0xe1 && d.starts_with(XMP))
-        .filter(|(_, d)| !gone.iter().any(|g| holds(d, g)))
-        .map(|(_, d)| d.to_vec())
+    let all = xmp(original)?;
+    if !gone.iter().any(|g| holds(all, g)) {
+        return Some([XMP, all].concat());
+    }
+    let only = carried(original)?;
+    Some([XMP, START.as_bytes(), only.as_bytes(), END.as_bytes()].concat())
+}
+
+const START: &str = r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">"#;
+const END: &str = "</rdf:RDF></x:xmpmeta>";
+
+fn xmp(jpeg: &[u8]) -> Option<&[u8]> {
+    let all = parts(jpeg).0.into_iter();
+    all.filter(|(k, _)| *k == 0xe1)
+        .find_map(|(_, d)| d.strip_prefix(XMP))
+}
+
+/// What people write in a photo with other apps (stars, tags, title, description, whose it is), as
+/// a block of its own for new notes. Nothing else of the old ones: that was about the old picture.
+fn carried(original: &[u8]) -> Option<String> {
+    const RDF: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+    const XML: &str = "http://www.w3.org/XML/1998/namespace";
+    const BASIC: &str = "http://ns.adobe.com/xap/1.0/";
+    const PEOPLE: [&str; 8] = [
+        "http://purl.org/dc/elements/1.1/",
+        "http://ns.adobe.com/xap/1.0/rights/",
+        "http://ns.adobe.com/lightroom/1.0/",
+        "http://ns.adobe.com/photoshop/1.0/",
+        "http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/",
+        "http://ns.microsoft.com/photo/1.0/",
+        "http://ns.microsoft.com/photo/1.0",
+        "http://www.digikam.org/ns/1.0/",
+    ];
+    let text = std::str::from_utf8(xmp(original)?).ok()?;
+    let text = text.trim_matches(|c: char| c == '\0' || c == '\u{feff}' || c.is_whitespace());
+    let doc = roxmltree::Document::parse(text).ok()?;
+    let ours = |space: Option<&str>, name: &str| match space {
+        Some(BASIC) => ["Rating", "Label"].contains(&name),
+        Some(s) => PEOPLE.contains(&s) && name != "DocumentAncestors" && name != "History",
+        None => false,
+    };
+    let known = |space: Option<&str>| {
+        space.is_none_or(|s| s == RDF || s == XML || s == BASIC || PEOPLE.contains(&s))
+    };
+    let (mut names, mut says, mut lists) = (Vec::new(), String::new(), String::new());
+    let mut spaces = |n: roxmltree::Node| {
+        for s in n.namespaces() {
+            // (what isn't used here isn't named either)
+            if let Some(p) = s.name().filter(|_| known(Some(s.uri())) && s.uri() != XML) {
+                let one = (p.to_string(), s.uri().to_string());
+                if !names.contains(&one) {
+                    names.push(one);
+                }
+            }
+        }
+    };
+    let is = |n: &roxmltree::Node| n.has_tag_name((RDF, "Description"));
+    for d in doc.descendants().filter(is) {
+        // (one inside something else is part of that)
+        if !d.parent().is_some_and(|p| p.has_tag_name((RDF, "RDF"))) {
+            continue;
+        }
+        spaces(d);
+        for a in d.attributes().filter(|a| ours(a.namespace(), a.name())) {
+            says.push(' ');
+            says.push_str(&text[a.range()]);
+        }
+        for e in d.children().filter(|e| e.is_element()) {
+            let all = |n: roxmltree::Node| {
+                known(n.tag_name().namespace()) && n.attributes().all(|a| known(a.namespace()))
+            };
+            let name = e.tag_name();
+            if ours(name.namespace(), name.name()) && e.descendants().all(all) {
+                e.descendants().for_each(&mut spaces);
+                lists.push_str(&text[e.range()]);
+            }
+        }
+    }
+    if says.is_empty() && lists.is_empty() {
+        return None;
+    }
+    // (one short name for two things: can't be told apart when they're put together)
+    let twice = |(n, (p, _)): (usize, &(String, String))| names[..n].iter().any(|x| x.0 == *p);
+    if names.iter().enumerate().any(twice) || names.iter().any(|(p, u)| p == "rdf" && u != RDF) {
+        return None;
+    }
+    let names: String = names
+        .iter()
+        .filter(|(p, _)| p != "rdf")
+        .map(|(p, u)| format!(r#" xmlns:{p}="{u}""#))
+        .collect();
+    Some(format!(
+        r#"<rdf:Description rdf:about=""{names}{says}>{lists}</rdf:Description>"#
+    ))
 }
 
 fn holds(hay: &[u8], needle: &[u8]) -> bool {
@@ -318,11 +421,19 @@ fn pictures(jpeg: &[u8], index: usize) -> Vec<&[u8]> {
         .collect()
 }
 
-/// The layer, turned and cropped like the photo.
-fn edited_layer(layer: &[u8], edit: &Edit, long: u32) -> Option<Vec<u8>> {
-    let img = image::load_from_memory_with_format(layer, image::ImageFormat::Jpeg).ok()?;
+/// The layer, turned and cropped like the photo. `turn`: how the photo lies in its file; the layer
+/// lies the same way, whatever it says itself.
+fn edited_layer(
+    layer: &[u8],
+    turn: Option<image::metadata::Orientation>,
+    edit: &Edit,
+    long: u32,
+) -> Option<Vec<u8>> {
+    let mut img = image::load_from_memory_with_format(layer, image::ImageFormat::Jpeg).ok()?;
     let grey = !img.color().has_color();
-    // (its own turn is the photo's, which was already turned upright)
+    if let Some(t) = turn {
+        img.apply_orientation(t);
+    }
     let img = DynamicImage::ImageRgba8(smaller(edit.shape(img.into_rgba8()), long));
     let mut out = Vec::new();
     let to = JpegEncoder::new_with_quality(&mut out, QUALITY);
@@ -348,6 +459,7 @@ fn put_together(
     main: Vec<u8>,
     before: Vec<Vec<u8>>,
     layer: Option<Vec<u8>>,
+    told: Option<&str>,
     original: &[u8],
 ) -> Vec<u8> {
     let mut out = vec![0xff, 0xd8];
@@ -358,19 +470,21 @@ fn put_together(
         out.extend(&main[2..]);
         return out;
     };
-    let words = format!(
+    let hdr = format!(
         concat!(
-            r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">"#,
             r#"<rdf:Description rdf:about="" xmlns:Container="http://ns.google.com/photos/1.0/container/" "#,
             r#"xmlns:Item="http://ns.google.com/photos/1.0/container/item/" "#,
             r#"xmlns:hdrgm="http://ns.adobe.com/hdr-gain-map/1.0/" hdrgm:Version="1.0">"#,
             r#"<Container:Directory><rdf:Seq>"#,
             r#"<rdf:li rdf:parseType="Resource"><Container:Item Item:Semantic="Primary" Item:Mime="image/jpeg"/></rdf:li>"#,
             r#"<rdf:li rdf:parseType="Resource"><Container:Item Item:Semantic="GainMap" Item:Mime="image/jpeg" Item:Length="{}"/></rdf:li>"#,
-            r#"</rdf:Seq></Container:Directory></rdf:Description></rdf:RDF></x:xmpmeta>"#
+            r#"</rdf:Seq></Container:Directory></rdf:Description>"#
         ),
         layer.len()
     );
+    // (more than there's room for: the picture's own is what counts)
+    let told = told.filter(|t| t.len() < 60_000).unwrap_or_default();
+    let words = [START, &hdr, told, END].concat();
     part(&mut out, 0xe1, &[XMP, words.as_bytes()].concat());
     for (kind, inside) in parts(original).0 {
         if kind == 0xe2 && inside.starts_with(ISO_HDR) {
@@ -699,7 +813,7 @@ mod tests {
             )],
         );
         let main = jpeg(100, 60, &[]);
-        let whole = put_together(main, vec![], Some(gain.clone()), &[]);
+        let whole = put_together(main, vec![], Some(gain.clone()), None, &[]);
         assert_eq!(
             gain_map(&whole),
             Some(&gain[..]),
@@ -727,6 +841,100 @@ mod tests {
         std::fs::write(&p, &f.bytes).unwrap();
         assert_eq!(image::image_dimensions(&p).unwrap(), (50, 60));
         assert_eq!(metadata::hdr_kind(&p), Some(metadata::Hdr::GainMapJpeg));
+    }
+
+    #[test]
+    fn a_photo_on_its_side_keeps_its_layer_and_what_people_wrote() {
+        // (the camera's notes here say it's on its side; the layer is bright at one end only)
+        let mut g = image::GrayImage::new(50, 30);
+        for (x, _, p) in g.enumerate_pixels_mut() {
+            p[0] = if x < 25 { 250 } else { 5 };
+        }
+        let mut gain = Vec::new();
+        JpegEncoder::new_with_quality(&mut gain, 95)
+            .write_image(&g, 50, 30, image::ExtendedColorType::L8)
+            .unwrap();
+        let mut layer = vec![0xff, 0xd8];
+        part(
+            &mut layer,
+            0xe1,
+            &[
+                XMP,
+                br#"xmlns:hdrgm="http://ns.adobe.com/hdr-gain-map/1.0/""#,
+            ]
+            .concat(),
+        );
+        layer.extend(&gain[2..]);
+        let told = concat!(
+            r#"<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" "#,
+            r#"xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:c="http://example.com/c/" "#,
+            r#"xmp:Rating="4" xmp:CreatorTool="old" c:Crop="secret">"#,
+            r#"<dc:subject><rdf:Bag><rdf:li>Beach &amp; sea</rdf:li></rdf:Bag></dc:subject>"#,
+            r#"<c:Where>secret</c:Where></rdf:Description>"#
+        );
+        let notes = [EXIF, &notes()].concat();
+        let main = jpeg(100, 60, &[]);
+        let whole = put_together(main, vec![notes], Some(layer), Some(told), &[]);
+        let (_d, p) = file("side.jpg", &whole);
+        let img = thumbs::decode(&p).unwrap();
+        assert_eq!((img.width(), img.height()), (60, 100), "it's on its side");
+        let (map, turn) = (image::load_from_memory(gain_map(&whole).unwrap()), {
+            let mut d =
+                image::codecs::jpeg::JpegDecoder::new(std::io::Cursor::new(&whole)).unwrap();
+            image::ImageDecoder::orientation(&mut d).unwrap()
+        });
+        let mut right = map.unwrap();
+        right.apply_orientation(turn);
+        let light = Edit {
+            light: Light {
+                warmth: 0.4,
+                ..Light::default()
+            },
+            ..Edit::default()
+        };
+        // (twice: what was saved can be edited again)
+        for _ in 0..2 {
+            let f = finish(&p, &light).unwrap();
+            assert!(!f.hdr_lost && !f.video_lost);
+            let l = image::load_from_memory(gain_map(&f.bytes).unwrap()).unwrap();
+            assert_eq!((l.width(), l.height()), (30, 50));
+            let (l, right) = (l.into_luma8(), right.to_luma8());
+            for (x, y) in [(15, 5), (15, 45)] {
+                assert!(l.get_pixel(x, y)[0].abs_diff(right.get_pixel(x, y)[0]) < 20);
+            }
+            let said = crate::engine::motion::said(&f.bytes);
+            assert_eq!(
+                (said.stars, said.tags),
+                (Some(4), vec!["Beach & sea".into()])
+            );
+            let new = xmp(&f.bytes).unwrap();
+            assert!(!holds(new, b"secret") && !holds(new, b"old"));
+            roxmltree::Document::parse(std::str::from_utf8(new).unwrap()).unwrap();
+            std::fs::write(&p, &f.bytes).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_video_inside_is_left_out_and_that_is_said() {
+        let video = [&[0, 0, 0, 24][..], b"ftypmp42", &[7; 4000]].concat();
+        let notes = format!(
+            concat!(
+                r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">"#,
+                r#"<rdf:Description rdf:about="" xmlns:GCamera="http://ns.google.com/photos/1.0/camera/" "#,
+                r#"xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:Rating="3" GCamera:MicroVideo="1" "#,
+                r#"GCamera:MicroVideoOffset="{}"/></rdf:RDF></x:xmpmeta>"#
+            ),
+            video.len()
+        );
+        let still = jpeg(100, 60, &[(0xe1, [XMP, notes.as_bytes()].concat())]);
+        let (_d, p) = file("moves.jpg", &[still, video].concat());
+        let f = finish(&p, &half()).unwrap();
+        assert!(f.video_lost);
+        assert!(!holds(&f.bytes, b"ftyp") && !holds(&f.bytes, b"MicroVideo"));
+        // (but its stars stay)
+        assert_eq!(crate::engine::motion::said(&f.bytes).stars, Some(3));
+        let (_d, p) = file("plain.jpg", &jpeg(100, 60, &[]));
+        assert!(!finish(&p, &half()).unwrap().video_lost);
     }
 
     #[test]
