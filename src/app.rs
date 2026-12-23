@@ -28,6 +28,7 @@ use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
 use crate::history::Spot;
 use crate::layout::{self, Layout};
+use crate::library::cloud::{self, Far};
 use crate::library::people::Person;
 use crate::library::yours::{self, Album, Rule};
 use crate::library::{Item, Library};
@@ -107,8 +108,19 @@ struct Binned {
     id: i64,
     account: String,
     root: PathBuf,
-    trashed: Trashed,
+    /// Where it was, in its account's folder.
+    path: String,
+    lies: Lies,
     when: Option<chrono::NaiveDateTime>,
+}
+
+/// Where a deleted one is now.
+#[derive(Clone)]
+enum Lies {
+    /// In this PC's trash.
+    Here(Trashed),
+    /// In OneDrive's recycle bin; a folder says what's in it. And the picture there is of it.
+    Online(Far, Option<cloud::Inside>, Option<PathBuf>),
 }
 
 mod albums;
@@ -2464,15 +2476,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         size = format!("{} · {size}", clock(t));
     }
     ui.set_v_size(size.into());
-    ui.set_v_hdr(
-        match it.hdr {
-            Some(crate::engine::metadata::Hdr::GainMapJpeg) => tr!("HDR · ULTRA HDR (GAIN MAP)"),
-            Some(crate::engine::metadata::Hdr::GainMapHeic) => tr!("HDR · APPLE GAIN MAP"),
-            Some(crate::engine::metadata::Hdr::PqHlg) => tr!("HDR · PQ / HLG"),
-            None => String::new(),
-        }
-        .into(),
-    );
+    ui.set_v_hdr(hdr_words(&it).into());
     ui.set_v_has_map(false);
     ui.set_v_map(Image::default());
     ui.set_v_towns(ModelRc::default());
@@ -2695,6 +2699,54 @@ fn fetched(path: PathBuf, opened: u64) -> Option<PathBuf> {
     }
 }
 
+/// Which kind of HDR a photo is; nothing for the others.
+fn hdr_words(it: &Item) -> String {
+    use crate::engine::metadata::Hdr;
+    match it.hdr {
+        Some(Hdr::GainMapJpeg) => tr!("HDR · ULTRA HDR (GAIN MAP)"),
+        Some(Hdr::GainMapHeic) => tr!("HDR · APPLE GAIN MAP"),
+        Some(Hdr::PqHlg) => tr!("HDR · PQ / HLG"),
+        None => String::new(),
+    }
+}
+
+/// The whole file of a photo that's only online is here: whether it's HDR, or moves, is in the
+/// file, and the online list doesn't tell. Says how far above white it may go. Not on the window's
+/// thread.
+fn look_inside(far: &Far, file: &std::path::Path, opened: u64) -> Option<f32> {
+    let m = crate::library::scan::read(file, false).ok()?;
+    let new = Library::open(&library_file())
+        .and_then(|l| l.tell_whole(far, &m))
+        .ok()
+        .flatten();
+    let (hdr, moves) = (m.hdr, m.moves);
+    let (say, room) = std::sync::mpsc::channel();
+    let _ = slint::invoke_from_event_loop(move || {
+        with(|s, ui| {
+            if let Some(id) = new {
+                for i in s.items.iter_mut().chain(&mut s.all) {
+                    if i.id == id {
+                        (i.hdr, i.moves) = (hdr, moves);
+                    }
+                }
+                refresh_soon(s, ui);
+            }
+            let it = s.viewing.and_then(|i| s.items.get(i));
+            if s.view_gen == opened
+                && let Some(it) = it
+            {
+                ui.set_v_hdr(hdr_words(it).into());
+                ui.set_v_moves(it.moves || s.live.contains_key(&it.id));
+                let _ = say.send(shines(ui, it));
+            }
+        });
+    });
+    // (nothing comes when another one was opened)
+    room.recv_timeout(std::time::Duration::from_secs(5))
+        .ok()
+        .flatten()
+}
+
 /// The photo being viewed at its own size, for zooming in.
 fn full_size(s: &State, ui: &PhotosWindow, i: usize) {
     let it = &s.items[i];
@@ -2776,9 +2828,13 @@ fn say_needs(s: &State) {
 /// `room`: how far above white its light may go, for an HDR photo on a screen that can.
 fn read_photo(path: PathBuf, opened: u64, most: u32, room: Option<f32>) {
     std::thread::spawn(move || {
+        let far = (!path.exists())
+            .then(|| crate::online::far(&path))
+            .flatten();
         let Some(path) = fetched(path, opened) else {
             return;
         };
+        let room = room.or_else(|| look_inside(&far?, &path, opened));
         // (one at a time, and only what's still being looked at: with an arrow key held down, the
         // photos rushed past would fill the memory)
         static READING: Mutex<()> = Mutex::new(());
@@ -2870,7 +2926,10 @@ fn light_again(s: &State, ui: &PhotosWindow) {
     };
     let (path, opened) = (root.join(&it.path), s.view_gen);
     let most = if ui.get_zoom() > 1.0 { 8192 } else { 2560 };
-    std::thread::spawn(move || read_light(&path, opened, most, room));
+    std::thread::spawn(move || {
+        let kept = crate::online::far(&path).and_then(|f| crate::online::kept(&f));
+        read_light(&kept.unwrap_or(path), opened, most, room);
+    });
 }
 
 /// The items from one to another, whichever comes first, both included.
@@ -3613,7 +3672,7 @@ fn look_in_bin(s: &State) {
         let Ok(private) = Library::open(&library_file()).and_then(|l| l.private_paths()) else {
             return;
         };
-        let all: Vec<Binned> = files::trashed(&places, &files::home_trash())
+        let mut all: Vec<Binned> = files::trashed(&places, &files::home_trash())
             .into_iter()
             .filter(|(t, _)| {
                 use crate::engine::file_types::{is_supported_picture, is_supported_video};
@@ -3626,7 +3685,8 @@ fn look_in_bin(s: &State) {
                     .find(|r| trashed.original.starts_with(&r.1))?
                     .clone();
                 let path = trashed.original.strip_prefix(&root).ok()?;
-                if private.contains(&(account.clone(), path.to_string_lossy().into_owned())) {
+                let path = path.to_string_lossy().into_owned();
+                if private.contains(&(account.clone(), path.clone())) {
                     return None;
                 }
                 let mut h = DefaultHasher::new();
@@ -3636,11 +3696,23 @@ fn look_in_bin(s: &State) {
                     id: -1 - (h.finish() >> 2) as i64,
                     account,
                     root,
-                    trashed,
+                    path,
+                    lies: Lies::Here(trashed),
                     when,
                 })
             })
             .collect();
+        // (deleted here, it's in both: the one here needs no asking)
+        let here: HashSet<(String, String)> = all
+            .iter()
+            .map(|b| (b.account.clone(), b.path.clone()))
+            .collect();
+        all.extend(
+            bin_online(&roots)
+                .into_iter()
+                .filter(|b| !here.contains(&(b.account.clone(), b.path.clone()))),
+        );
+        all.sort_by_key(|b| std::cmp::Reverse(b.when));
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 s.bin_more = all.len().saturating_sub(BIN);
@@ -3654,6 +3726,43 @@ fn look_in_bin(s: &State) {
     });
 }
 
+/// What OneDrive's recycle bins have, where apps can get it back out.
+fn bin_online(roots: &[(String, PathBuf)]) -> Vec<Binned> {
+    let Ok(lib) = Library::open(&library_file()) else {
+        return Vec::new();
+    };
+    if !crate::settings::online() {
+        return Vec::new();
+    }
+    roots
+        .iter()
+        .filter(|(a, _)| sources::added_folder(a).is_none() && crate::online::can_restore(a))
+        .flat_map(|(a, root)| {
+            let found = lib.in_cloud_bin(a).unwrap_or_default();
+            found.into_iter().map(|b| (root.clone(), b))
+        })
+        .map(|(root, b)| {
+            use std::hash::{DefaultHasher, Hash, Hasher};
+            let mut h = DefaultHasher::new();
+            (&b.far.account, &b.far.id, b.gone).hash(&mut h);
+            let picture = b
+                .folder
+                .is_none()
+                .then(|| crate::online::picture_in_bin(&b.far, &root.join(&b.path)))
+                .flatten();
+            Binned {
+                id: -1 - (h.finish() >> 2) as i64,
+                account: b.far.account.clone(),
+                root,
+                path: b.path,
+                lies: Lies::Online(b.far, b.folder, picture),
+                when: chrono::DateTime::from_timestamp(b.gone, 0)
+                    .map(|t| t.with_timezone(&Local).naive_local()),
+            }
+        })
+        .collect()
+}
+
 /// "TODAY", "YESTERDAY", "12 DAYS AGO".
 fn ago(when: chrono::NaiveDateTime, now: chrono::NaiveDateTime) -> String {
     match (now.date() - when.date()).num_days() {
@@ -3665,29 +3774,54 @@ fn ago(when: chrono::NaiveDateTime, now: chrono::NaiveDateTime) -> String {
 
 fn show_bin(s: &mut State, ui: &PhotosWindow) {
     let now = Local::now().naive_local();
-    let mut wanted = Vec::new();
+    let (mut wanted, mut kept) = (Vec::new(), Vec::new());
     let list: Vec<Folder> = s
         .bin
         .iter()
         .map(|b| {
             let img = s.images.get(&b.id).cloned();
             if img.is_none() && s.asked.insert(b.id) {
-                wanted.push((b.id, b.trashed.file.clone()));
+                match &b.lies {
+                    Lies::Here(t) => wanted.push((b.id, t.file.clone())),
+                    Lies::Online(_, _, Some(p)) => kept.push((b.id, p.clone())),
+                    Lies::Online(..) => {}
+                }
+            }
+            let mut says: Vec<String> = Vec::new();
+            says.extend(b.when.map(|w| tr!("DELETED {}", ago(w, now))));
+            if let Lies::Online(_, folder, _) = &b.lies {
+                says.extend(folder.map(|f| words::counted(f.photos as u64, f.videos as u64)));
+                says.push("ONEDRIVE".into());
             }
             Folder {
-                name: name_in(&b.trashed.original.to_string_lossy()).into(),
-                count: b
-                    .when
-                    .map(|w| tr!("DELETED {}", ago(w, now)))
-                    .unwrap_or_default()
-                    .into(),
+                name: name_in(&b.path).into(),
+                count: says.join(" · ").into(),
                 a: img.unwrap_or_default(),
-                n: 1,
+                here: matches!(b.lies, Lies::Online(..)),
+                n: match b.lies {
+                    Lies::Online(_, Some(_), _) => 3,
+                    _ => 1,
+                },
                 ..Folder::default()
             }
         })
         .collect();
     ui.set_bin_more(s.bin_more as i32);
+    ui.set_bin_online(
+        s.bin
+            .iter()
+            .filter(|b| matches!(b.lies, Lies::Online(..)))
+            .count() as i32,
+    );
+    if !kept.is_empty() {
+        std::thread::spawn(move || {
+            for (id, file) in kept {
+                if let Ok(img) = image::open(&file) {
+                    preview_ready(id, img.thumbnail(512, 512).to_rgba8());
+                }
+            }
+        });
+    }
     ui.set_folders(ModelRc::new(VecModel::from(list)));
     let (q, cv) = &*s.queue;
     q.lock().unwrap().extend(wanted.into_iter().rev());
@@ -3699,27 +3833,29 @@ fn put_back(s: &mut State, ui: &PhotosWindow, i: i32) {
     if ui.get_busy() {
         return;
     }
-    let these: Vec<(Target, Trashed)> = s
-        .bin
-        .iter()
-        .enumerate()
-        .filter(|(k, _)| i < 0 || *k == i as usize)
-        .map(|(_, b)| {
-            let rel = b.trashed.original.strip_prefix(&b.root).ok();
-            let target = Target {
-                account: b.account.clone(),
-                root: b.root.clone(),
-                path: rel
-                    .map(|p| p.to_string_lossy().into_owned())
-                    .unwrap_or_default(),
-            };
-            (target, b.trashed.clone())
-        })
-        .collect();
-    if these.is_empty() {
+    let (mut here, mut far) = (Vec::new(), Vec::new());
+    for (k, b) in s.bin.iter().enumerate() {
+        if i >= 0 && k != i as usize {
+            continue;
+        }
+        let target = Target {
+            account: b.account.clone(),
+            root: b.root.clone(),
+            path: b.path.clone(),
+        };
+        match &b.lies {
+            Lies::Here(t) => here.push((target, t.clone())),
+            Lies::Online(f, ..) => far.push((target, f.clone())),
+        }
+    }
+    if here.is_empty() && far.is_empty() {
         return;
     }
-    s.done.push(Change::Deleted(these));
+    s.done.push(if far.is_empty() {
+        Change::Deleted(here)
+    } else {
+        Change::DeletedOnline(here, far)
+    });
     undo(s, ui);
 }
 

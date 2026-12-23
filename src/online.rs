@@ -10,7 +10,7 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -138,7 +138,7 @@ fn news(v: &Value) -> Option<News> {
     let video = file_types::is_supported_video(path) && (!is_ts || v["video"].is_object());
     if !v["file"].is_object() || !video && !file_types::is_supported_picture(path) {
         // (it may have been a photo before it was renamed)
-        return Some(News::Gone(id));
+        return Some(News::Other(id));
     }
     let time = |t: &Value| chrono::DateTime::parse_from_rfc3339(t.as_str()?).ok();
     let (p, l) = (&v["photo"], &v["location"]);
@@ -372,6 +372,14 @@ static PLACES: Mutex<Places> = Mutex::new((Vec::new(), None));
 /// A first look goes on.
 static LISTING: AtomicU64 = AtomicU64::new(0);
 
+/// The next look is due now.
+static SOONER: AtomicBool = AtomicBool::new(false);
+
+/// Looks again right away: much may have changed there.
+pub fn look_again() {
+    SOONER.store(true, Ordering::Release);
+}
+
 /// Is an account being read for the first time?
 pub fn listing() -> bool {
     LISTING.load(Ordering::Acquire) > 0
@@ -426,7 +434,7 @@ pub fn watch(library: &Path, sources: &[Source], changed: impl Fn() + Send + Syn
                 }
             }
             let from = Instant::now();
-            while from.elapsed() < again && !stale(round) {
+            while from.elapsed() < again && !stale(round) && !SOONER.swap(false, Ordering::AcqRel) {
                 std::thread::sleep(Duration::from_millis(500));
             }
         }
@@ -1043,12 +1051,16 @@ fn patiently<T>(f: &Far, how: &mut dyn FnMut(&Token) -> Result<T, No>) -> Result
     }
 }
 
-/// Puts it in OneDrive's own recycle bin, and leaves nothing of it in the cache.
+/// The picture there is of something in the recycle bin: its preview, or the thumbnail of the file
+/// that was at `path` on this computer. (There's no asking OneDrive for one any more.)
+pub fn picture_in_bin(f: &Far, path: &Path) -> Option<PathBuf> {
+    let file = preview_file(f).ok().filter(|p| p.exists());
+    file.or_else(|| crate::engine::thumbs::left_of(path, f.modified))
+}
+
+/// Puts it in OneDrive's own recycle bin. Its preview stays, for the Recycle bin page.
 pub fn delete(f: &Far) -> Result<(), No> {
     patiently(f, &mut |t| cloud::delete(t, &item(t, f)))?;
-    if let Ok(d) = folder(f, "previews") {
-        let _ = std::fs::remove_file(d.join(format!("{}.jpg", mark(f))));
-    }
     if let Ok(d) = folder(f, "files") {
         let _ = std::fs::remove_dir_all(d.join(mark(f)));
     }
@@ -1377,7 +1389,7 @@ mod tests {
             "2019-07-01 12:00:00"
         );
 
-        let gone = |v: Value| matches!(news(&v), Some(News::Gone(_)));
+        let gone = |v: Value| matches!(news(&v), Some(News::Gone(_) | News::Other(_)));
         let at = json!({"id": "0"});
         assert!(gone(json!({"id": "1", "deleted": {}})));
         assert!(gone(

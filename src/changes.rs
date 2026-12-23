@@ -738,9 +738,23 @@ pub fn undo(
             let mut left = Vec::new();
             for ((t, f), now) in far.into_iter().zip(back) {
                 match now {
-                    Ok(now) => crate::online::back(lib, &f, &t.path, &now),
+                    Ok(now) => {
+                        crate::online::back(lib, &f, &t.path, &now);
+                        // (a folder: what's in it comes with the next look)
+                        if now["folder"].is_object() {
+                            crate::online::look_again();
+                        }
+                    }
                     Err(e) => {
-                        problem.get_or_insert(e.words);
+                        let lost = e.status == 404;
+                        if lost {
+                            let _ = lib.not_in_cloud_bin(&t.account, &f.id);
+                        }
+                        problem.get_or_insert(if lost {
+                            tr!("OneDrive's recycle bin doesn't have it any more.")
+                        } else {
+                            e.words
+                        });
                         left.push((t, f));
                     }
                 }

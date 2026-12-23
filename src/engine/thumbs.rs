@@ -187,6 +187,16 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
     }
 }
 
+/// The thumbnail made of a file that isn't there any more, as it was at `modified`.
+pub fn left_of(path: &Path, modified: i64) -> Option<PathBuf> {
+    let t = Thumbnailer::build(&cache_dir()).get_thumbnail_path(path, ThumbnailSize::XLarge);
+    let made = png::Decoder::new(std::io::BufReader::new(std::fs::File::open(&t).ok()?));
+    let of = made.read_info().ok()?;
+    let of = of.info().uncompressed_latin1_text.iter();
+    let when = of.clone().find(|c| c.keyword == "Thumb::MTime")?;
+    (when.text.parse() == Ok(modified)).then_some(t)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

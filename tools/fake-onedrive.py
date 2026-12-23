@@ -27,6 +27,10 @@ def make(top):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=1280x720:d=6", "-pix_fmt", "yuv420p",
                         "-movflags", "+faststart", cloud / "Pictures/Far/clip.mp4"], check=True)
         os.utime(cloud / "Pictures/Far/clip.mp4", (1_700_500_000,) * 2)
+        # an HDR photo: only the file itself says that it is one
+        import hdr_sample
+        hdr_sample.make(cloud / "Pictures/Far/sun.jpg", "2023:11:27 18:00:00")
+        os.utime(cloud / "Pictures/Far/sun.jpg", (1_701_000_000,) * 2)
         (cloud / "Personal Vault").mkdir()
     pc = top / "home/.pc3"
     here = pc / "OneDrive/Pictures/Here"
@@ -46,6 +50,7 @@ def make(top):
 def serve(top, port):
     cloud = top / "cloud"
     said = {"slow down": 0}
+    happened = []       # deleted, or got back, by id: what the list tells of later
 
     # (an id stays with a file wherever it goes, as in the real one)
     ids, at = {cloud: "root!0"}, {"root!0": cloud}
@@ -112,7 +117,10 @@ def serve(top, port):
                 return self.out(201, about(d))
             m = re.fullmatch(r"/v1.0/me/drive/items/([^/]+)/restore", urllib.parse.unquote(self.path))
             if m:
+                if not (top / "cloud-bin" / m[1]).exists():
+                    return self.out(404, {"error": {"code": "itemNotFound"}})
                 (top / "cloud-bin" / m[1]).rename(of(m[1]))
+                happened.append(m[1])
                 return self.out(200, about(of(m[1])))
             self.out(200, {"access_token": "pretend", "expires_in": 3600})
 
@@ -150,10 +158,11 @@ def serve(top, port):
 
         def do_DELETE(self):
             m = re.fullmatch(r"/v1.0/me/drive/items/([^/]+)", urllib.parse.unquote(self.path))
-            if self.headers.get("Authorization") != "Bearer pretend" or not m or not of(m[1]).is_file():
+            if self.headers.get("Authorization") != "Bearer pretend" or not m or not of(m[1]).exists():
                 return self.out(404, {})
             (top / "cloud-bin").mkdir(exist_ok=True)
             of(m[1]).rename(top / "cloud-bin" / m[1])
+            happened.append(m[1])
             self.out(204, b"")
 
         def preview(self, p):
@@ -189,14 +198,16 @@ def serve(top, port):
                 return self.out(401, {})
             path = path.removeprefix("/v1.0/me/drive")
             if path == "/root/delta":
-                if q.get("token") == "later":
-                    return self.out(200, {"value": [], "@odata.deltaLink": f"{base}/v1.0/me/drive/root/delta?token=later"})
+                if q.get("token", "").startswith("later"):
+                    # (of a folder that's deleted, only that it is)
+                    new = [about(of(i)) if of(i).exists() else {"id": i, "deleted": {}} for i in happened[int(q["token"][5:]):]]
+                    return self.out(200, {"value": new, "@odata.deltaLink": f"{base}/v1.0/me/drive/root/delta?token=later{len(happened)}"})
                 if not said["slow down"]:
                     said["slow down"] = 1
                     return self.out(429, {}, Retry_After=1)
                 every, a = [cloud, *sorted(cloud.rglob("*"))], int(q.get("token", 0))
                 on = {"@odata.nextLink": f"{base}/v1.0/me/drive/root/delta?token={a + 25}"} if a + 25 < len(every) else {
-                    "@odata.deltaLink": f"{base}/v1.0/me/drive/root/delta?token=later"}
+                    "@odata.deltaLink": f"{base}/v1.0/me/drive/root/delta?token=later{len(happened)}"}
                 return self.out(200, {"value": [about(p) for p in every[a:a + 25]], **on})
             if path == "/special/photos":
                 return self.out(200, about(cloud / "Pictures"))

@@ -62,6 +62,12 @@ msgstr "Сохранить в «{}»"
 msgid "Keep as an album"
 msgstr "Оставить как альбом"
 
+msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
+msgstr "Удалено с этого ПК или из OneDrive. Последние: {}, ещё: {}"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "Удалено с этого ПК или из OneDrive"
+
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
 msgstr "Удалено из ваших папок на этом ПК. Последнее: {}, ещё {} в корзине ПК"
 
@@ -77,11 +83,17 @@ msgstr "Корзина OneDrive в Интернете"
 msgid "This PC's trash"
 msgstr "Корзина этого ПК"
 
+msgid "On all your devices too? Press again"
+msgstr "И на всех ваших устройствах? Нажмите ещё раз"
+
 msgid "Put all {} back"
 msgstr "Вернуть все {}"
 
 msgid "Nothing here"
 msgstr "Здесь пусто"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "Удалённые фото и видео ждут здесь, пока ПК не очистит корзину. OneDrive хранит их около месяца. Их можно вернуть на место."
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
 msgstr "Удалённые фото и видео ждут здесь, пока ПК не очистит корзину. Их можно вернуть."
@@ -1610,15 +1622,6 @@ msgstr "{} · {} ИЗ {}"
 msgid "On OneDrive"
 msgstr "В OneDrive"
 
-msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr "HDR · ULTRA HDR (GAIN MAP)"
-
-msgid "HDR · APPLE GAIN MAP"
-msgstr "HDR · APPLE GAIN MAP"
-
-msgid "HDR · PQ / HLG"
-msgstr "HDR · PQ / HLG"
-
 msgid "Only on OneDrive"
 msgstr "Только в OneDrive"
 
@@ -1630,6 +1633,15 @@ msgstr "Только на этом ПК"
 
 msgid "Not here just now"
 msgstr "Сейчас не здесь"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
 
 msgid "HEIC photos"
 msgstr "Фото HEIC"
@@ -2098,6 +2110,9 @@ msgstr "У «Фото» нет оригинала этого снимка."
 
 msgid "The file changed meanwhile. Try again."
 msgstr "Файл тем временем изменился. Попробуйте снова."
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "В корзине OneDrive этого больше нет."
 
 msgid "not there yet"
 msgstr "пока нет"

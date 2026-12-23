@@ -11,6 +11,18 @@ use drivedeck_photos::{online, storage::sources};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+/// Asks the pretend OneDrive itself, as another device would.
+fn deleted_elsewhere(path: &str) {
+    use std::io::{Read, Write};
+    let at = std::env::var("LODG_TEST_MICROSOFT").unwrap();
+    let mut c = std::net::TcpStream::connect(at.strip_prefix("http://").unwrap()).unwrap();
+    let id: String = path.bytes().map(|b| format!("{b:02x}")).collect();
+    write!(c, "DELETE /v1.0/me/drive/items/X!{id} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer pretend\r\nConnection: close\r\n\r\n").unwrap();
+    let mut said = String::new();
+    c.read_to_string(&mut said).unwrap();
+    assert!(said.contains(" 204 "), "{said}");
+}
+
 #[test]
 #[ignore]
 fn all_of_it() {
@@ -39,6 +51,20 @@ fn all_of_it() {
     let id = |p: &str| lib.id_of(&source.id, p).unwrap();
     let there = |p: &str| cloud.join(p).is_file();
     let trash = top.join("trash");
+    // what the Recycle bin page has: paths, and how many photos a folder went with
+    let bin = || -> Vec<(String, usize)> {
+        let found = lib.in_cloud_bin(&source.id).unwrap().into_iter();
+        found
+            .map(|b| (b.path, b.folder.map_or(0, |f| f.photos)))
+            .collect()
+    };
+    let until = |what: &str, done: &dyn Fn() -> bool| {
+        let from = Instant::now();
+        while !done() {
+            assert!(from.elapsed() < Duration::from_secs(20), "{what}");
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    };
     let ok = |o: changes::Outcome| {
         assert_eq!(o.1, None);
         o.0
@@ -56,8 +82,55 @@ fn all_of_it() {
     let c = ok(changes::delete_all(&lib, vec![at(a), at(b)], &trash));
     assert_eq!(c.things(), 2);
     assert!(!there(a) && !there(b) && id(a).is_none() && id(b).is_none());
+    assert_eq!(bin(), [(a.to_string(), 0), (b.to_string(), 0)]);
     undo(c);
     assert!(there(a) && there(b) && hearted(a));
+    assert!(bin().is_empty(), "out of the bin");
+
+    // a folder deleted on another device, and got back from the Recycle bin page
+    let trips = |lib: &Library| {
+        let all = lib.timeline().unwrap();
+        all.iter().filter(|i| i.path.starts_with("Trips/")).count()
+    };
+    let (all, folder) = (trips(&lib), cloud.join("Trips"));
+    assert!(all > 0);
+    deleted_elsewhere("Trips");
+    online::look_again();
+    until("the folder never went", &|| {
+        !bin().is_empty() && trips(&lib) == 0
+    });
+    assert!(!folder.exists());
+    assert_eq!(bin(), [("Trips".to_string(), all)]);
+    let gone = lib.in_cloud_bin(&source.id).unwrap().remove(0);
+    let c = Change::DeletedOnline(Vec::new(), vec![(at("Trips"), gone.far.clone())]);
+    undo(c);
+    assert!(folder.is_dir() && bin().is_empty());
+    until("its photos never came back", &|| trips(&lib) == all);
+    // (emptied on the website meanwhile)
+    let c = Change::DeletedOnline(Vec::new(), vec![(at("Trips"), gone.far)]);
+    assert!(changes::undo(&lib, c, &trash).1.is_some());
+
+    // HDR: known once the whole file was here, and still when the list is looked at again
+    let sun = "Pictures/Far/sun.jpg";
+    let hdr = |lib: &Library| {
+        let all = lib.timeline().unwrap();
+        all.iter().find(|i| i.path == sun).expect("listed").hdr
+    };
+    assert_eq!(hdr(&lib), None);
+    let far = online::far(&source.root.join(sun)).expect("only online");
+    let file = online::file(&far, &mut |_| true).unwrap().unwrap();
+    let m = drivedeck_photos::library::scan::read(&file, false).unwrap();
+    assert_eq!(lib.tell_whole(&far, &m).unwrap(), id(sun));
+    assert_eq!(lib.tell_whole(&far, &m).unwrap(), None, "said once");
+    lib.join_cloud(
+        &source.id,
+        &lib.cloud_from(&source.id).unwrap().unwrap().1,
+        &source.root,
+        &[],
+        true,
+    )
+    .unwrap();
+    assert!(hdr(&lib).is_some());
 
     // renamed; a name that's taken; and back
     let c = ok(changes::rename(&lib, at(a), "Hills"));

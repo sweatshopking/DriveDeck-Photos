@@ -190,7 +190,7 @@ export component PhotosWindow inherits Window {
     callback crumb-clicked(int);
     callback folder-timeline();
     callback clear-filter();
-    in property <int> bin-more; in property <[string]> bin-accounts; callback put-back(int); callback bin-link(int);
+    in property <int> bin-more; in property <int> bin-online; property <bool> bin-sure; in property <[string]> bin-accounts; callback put-back(int); callback bin-link(int);
     // albums: which is open (-1 none, 0 the favourites)
     in property <int> in-album: -1; in property <bool> v-heart;
     callback heart(int); callback out-of-album(int); callback ask-album(int); callback do-album(string);
@@ -461,7 +461,7 @@ export component PhotosWindow inherits Window {
             if root.view != 1 && root.view != 4: Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
             fta := TouchArea { mouse-cursor: pointer;
                 property <bool> picking;
-                clicked => { if self.picking { self.picking = false; } else if root.view == 2 && root.folders-picked > 0 { root.folder-pick(i, false); } else if root.view == 4 { root.menu-folder = i; root.show-menu(3, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } else { root.folder-clicked(i); } }
+                clicked => { if self.picking { self.picking = false; } else if root.view == 2 && root.folders-picked > 0 { root.folder-pick(i, false); } else if root.view == 4 { root.menu-folder = i; root.menu-folder-here = f.here; root.show-menu(3, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } else { root.folder-clicked(i); } }
                 scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; }
                 pointer-event(e) => {
                     // (Ctrl or Shift picks, as with photos)
@@ -520,16 +520,18 @@ export component PhotosWindow inherits Window {
             keep-ta := TouchArea { mouse-cursor: pointer; clicked => { A.keep(); } } }
     }
     if root.view == 4: HorizontalLayout { x: 42px; y: 76px; height: 24px; spacing: 18px; alignment: start;
-        Text { text: root.bin-more > 0 ? @tr("Deleted from your folders on this PC. The latest {}, {} more in the PC's trash", root.folders.length, root.bin-more) : @tr("Deleted from your folders on this PC"); font-size: 13px; color: T.dim; vertical-alignment: center; }
+        Text { text: root.bin-online > 0 ? (root.bin-more > 0 ? @tr("Deleted from this PC or from OneDrive. The latest {}, there are {} more", root.folders.length, root.bin-more) : @tr("Deleted from this PC or from OneDrive")) : root.bin-more > 0 ? @tr("Deleted from your folders on this PC. The latest {}, {} more in the PC's trash", root.folders.length, root.bin-more) : @tr("Deleted from your folders on this PC"); font-size: 13px; color: T.dim; vertical-alignment: center; }
         for l[i] in root.bin-accounts: Link { text: root.bin-accounts.length > 1 ? @tr("{} on the web", l) : @tr("OneDrive's bin on the web"); clicked => { root.bin-link(i); } }
         Link { text: @tr("This PC's trash"); clicked => { root.bin-link(-1); } } }
     if root.view == 4 && root.folders.length > 1: Rectangle { x: root.width - root.right-w - root.search-w - 24px - self.width; y: 30px; width: all-t.preferred-width + 36px; height: 46px; border-radius: 12px; background: all-ta.has-hover ? #7ee0c333 : #7ee0c31f;
-        accessible-role: button; accessible-label: all-t.text; accessible-action-default => { root.put-back(-1); }
-        all-t := Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: @tr("Put all {} back", root.folders.length); font-size: 14px; color: T.accent; }
-        all-ta := TouchArea { mouse-cursor: pointer; clicked => { root.put-back(-1); } } }
+        accessible-role: button; accessible-label: all-t.text; accessible-action-default => { all-ta.clicked(); }
+        // (what's put back online comes back on every device: asked once more)
+        Timer { interval: 6s; running: root.bin-sure; triggered => { root.bin-sure = false; } }
+        all-t := Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.bin-sure ? @tr("On all your devices too? Press again") : @tr("Put all {} back", root.folders.length); font-size: 14px; color: T.accent; }
+        all-ta := TouchArea { mouse-cursor: pointer; clicked => { if root.bin-online > 0 && !root.bin-sure { root.bin-sure = true; } else { root.bin-sure = false; root.put-back(-1); } } } }
     if root.view == 4 && root.folders.length == 0: VerticalLayout { opacity: root.page-shows; x: root.page-x; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
         Text { text: @tr("Nothing here"); font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
-        Text { text: @tr("Photos and videos you delete wait here until your PC empties its trash. You can put them back."); font-size: 14px; color: T.dim; horizontal-alignment: center; } }
+        Text { text: root.bin-accounts.length > 0 ? @tr("Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back.") : @tr("Photos and videos you delete wait here until your PC empties its trash. You can put them back."); font-size: 14px; color: T.dim; horizontal-alignment: center; } }
     if root.view == 3 && P.on: HorizontalLayout { x: 42px; y: 76px; height: 24px; spacing: 18px; alignment: start;
         VerticalLayout { alignment: center; Mono { text: P.line != "" ? P.line : P.count; } }
         if P.hidden > 0: Link { text: P.show-hidden ? @tr("Don't show the {} left out", P.hidden) : @tr("Show the {} left out", P.hidden); clicked => { P.show-them(!P.show-hidden); } }
@@ -1183,7 +1185,7 @@ export component PhotosWindow inherits Window {
     }
     if root.menu == 3 && root.view == 4: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
-        rows: [ { id: 1, icon: @image-url("icons/restore.svg"), text: @tr("Put it back") }, { id: 2, icon: @image-url("icons/external.svg"), text: @tr("Open this PC's trash") } ];
+        rows: [ { id: 1, icon: @image-url("icons/restore.svg"), text: @tr("Put it back") }, { id: 2, icon: @image-url("icons/external.svg"), text: @tr("Open this PC's trash"), away: root.menu-folder-here } ];
         closed => { root.end-menu(); }
         picked(i) => { root.end-menu(); if i == 1 { root.put-back(root.menu-folder); } else { root.bin-link(-1); } }
     }

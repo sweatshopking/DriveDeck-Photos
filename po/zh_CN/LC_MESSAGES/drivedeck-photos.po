@@ -62,6 +62,12 @@ msgstr "保存到“{}”"
 msgid "Keep as an album"
 msgstr "保留为相册"
 
+msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
+msgstr "已从此电脑或 OneDrive 删除。最近 {} 项，还有 {} 项"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "已从此电脑或 OneDrive 删除"
+
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
 msgstr "已从这台电脑的文件夹中删除。最近一项：{}，电脑回收站中还有 {} 项"
 
@@ -77,11 +83,17 @@ msgstr "网页上的 OneDrive 回收站"
 msgid "This PC's trash"
 msgstr "这台电脑的回收站"
 
+msgid "On all your devices too? Press again"
+msgstr "也在你的所有设备上放回？请再按一次"
+
 msgid "Put all {} back"
 msgstr "将 {} 项全部放回"
 
 msgid "Nothing here"
 msgstr "这里什么都没有"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "你删除的照片和视频会保留在这里，直到电脑清空回收站。OneDrive 会保留大约一个月。你可以将它们放回。"
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
 msgstr "删除的照片和视频会留在这里，直到电脑清空回收站。你可以把它们放回去。"
@@ -1594,15 +1606,6 @@ msgstr "{} · {} / {}"
 msgid "On OneDrive"
 msgstr "在 OneDrive 上"
 
-msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr "HDR · ULTRA HDR (GAIN MAP)"
-
-msgid "HDR · APPLE GAIN MAP"
-msgstr "HDR · APPLE GAIN MAP"
-
-msgid "HDR · PQ / HLG"
-msgstr "HDR · PQ / HLG"
-
 msgid "Only on OneDrive"
 msgstr "仅在 OneDrive 上"
 
@@ -1614,6 +1617,15 @@ msgstr "仅在这台电脑上"
 
 msgid "Not here just now"
 msgstr "目前不在这里"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
 
 msgid "HEIC photos"
 msgstr "HEIC 照片"
@@ -2060,6 +2072,9 @@ msgstr "“照片”没有这张照片的原图。"
 
 msgid "The file changed meanwhile. Try again."
 msgstr "文件在此期间发生了变化。请重试。"
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "OneDrive 的回收站里已经没有它了。"
 
 msgid "not there yet"
 msgstr "还没有"

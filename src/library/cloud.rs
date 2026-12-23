@@ -38,7 +38,22 @@ pub struct Photo {
 #[allow(clippy::large_enum_variant)]
 pub enum News {
     Is(Cloud),
+    /// Deleted: it's in OneDrive's recycle bin.
     Gone(String),
+    /// It's there, but isn't anything Photos shows.
+    Other(String),
+}
+
+/// How long OneDrive keeps what's deleted.
+const KEPT: i64 = 30 * 24 * 3600;
+
+/// Something in OneDrive's recycle bin: a photo, or a folder that was deleted with photos in it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InBin {
+    pub far: Far,
+    pub path: String,
+    pub gone: i64,
+    pub folder: Option<Inside>,
 }
 
 /// A photo that's only online.
@@ -138,6 +153,15 @@ impl Library {
 
     pub fn cloud_news(&self, account: &str, news: &[News]) -> rusqlite::Result<()> {
         self.batch(|l| {
+            l.db.prepare_cached("DELETE FROM cloud_bin WHERE gone < ?1")?
+                .execute([now() - KEPT])?;
+            let mut bin = l.db.prepare_cached(
+                "INSERT OR REPLACE INTO cloud_bin (account, id, parent, name, photo, video, size, modified, gone)
+                 SELECT account, id, parent, name, photo, video, size, modified, ?3 FROM cloud WHERE account = ?1 AND id = ?2",
+            )?;
+            let mut back = l
+                .db
+                .prepare_cached("DELETE FROM cloud_bin WHERE account = ?1 AND id = ?2")?;
             let mut put = l.db.prepare_cached(
                 "INSERT INTO cloud (account, id, parent, name, photo, video, size, modified, taken, latitude, longitude,
                      make, model, f_number, exposure, iso, focal_length, width, height, orientation, seconds)
@@ -155,11 +179,17 @@ impl Library {
             for n in news {
                 match n {
                     News::Gone(id) => {
+                        bin.execute(params![account, id, now()])?;
                         gone.execute([account, id])?;
+                    }
+                    News::Other(id) => {
+                        gone.execute([account, id])?;
+                        back.execute([account, id])?;
                     }
                     News::Is(c) => {
                         let p = c.photo.clone().unwrap_or_default();
                         let m = &p.about;
+                        back.execute([account, &c.id])?;
                         put.execute(params![
                             account,
                             c.id,
@@ -252,6 +282,152 @@ impl Library {
             }
         }
         Ok(out)
+    }
+
+    /// What OneDrive's recycle bin has of an account, as far as Photos saw it go: each photo by
+    /// itself, and those that went with their folder as that folder. Not what's back at its place
+    /// (written over, or put there again), and nothing private.
+    pub fn in_cloud_bin(&self, account: &str) -> rusqlite::Result<Vec<InBin>> {
+        let Some((_, top)) = self.cloud_from(account)? else {
+            return Ok(Vec::new());
+        };
+        struct Row {
+            parent: String,
+            name: String,
+            photo: bool,
+            video: bool,
+            size: u64,
+            modified: i64,
+            gone: Option<i64>,
+        }
+        let row = |r: &rusqlite::Row| {
+            Ok((
+                r.get::<_, String>(0)?,
+                Row {
+                    parent: r.get(1)?,
+                    name: r.get(2)?,
+                    photo: r.get(3)?,
+                    video: r.get(4)?,
+                    size: r.get::<_, i64>(5)?.max(0) as u64,
+                    modified: r.get(6)?,
+                    gone: r.get(7)?,
+                },
+            ))
+        };
+        let gone: HashMap<String, Row> = self
+            .db
+            .prepare(
+                "SELECT id, parent, name, photo, video, size, modified, gone FROM cloud_bin
+                 WHERE account = ?1 AND gone >= ?2",
+            )?
+            .query_map(params![account, now() - KEPT], row)?
+            .collect::<Result<_, _>>()?;
+        if gone.is_empty() {
+            return Ok(Vec::new());
+        }
+        let folders: HashMap<String, Row> = self
+            .db
+            .prepare(
+                "SELECT id, parent, name, photo, video, size, modified, NULL FROM cloud
+                 WHERE account = ?1 AND photo = 0",
+            )?
+            .query_map([account], row)?
+            .collect::<Result<_, _>>()?;
+        // (its path, and the topmost folder above it that's gone too)
+        let place = |r: &Row| -> Option<(String, Option<String>)> {
+            let (mut path, mut at, mut with) = (r.name.clone(), r.parent.clone(), None);
+            for _ in 0..200 {
+                if at == top {
+                    return (!path.starts_with('.') && !path.contains("/."))
+                        .then_some((path, with));
+                }
+                let up = match gone.get(&at) {
+                    Some(up) => {
+                        with = Some(at);
+                        up
+                    }
+                    None => folders.get(&at)?,
+                };
+                path = format!("{}/{path}", up.name);
+                at = up.parent.clone();
+            }
+            None
+        };
+        let private = self.private_paths()?;
+        let mut taken = self
+            .db
+            .prepare_cached("SELECT 1 FROM items WHERE account = ?1 AND path = ?2")?;
+        let mut held: HashMap<String, Inside> = HashMap::new();
+        let mut count = |folder: String, r: &Row| {
+            let i = held.entry(folder).or_default();
+            i.photos += usize::from(!r.video);
+            i.videos += usize::from(r.video);
+            i.bytes += r.size;
+        };
+        let mut all = Vec::new();
+        let item = |id: &str, r: &Row, path: String| InBin {
+            far: Far {
+                account: account.into(),
+                id: id.into(),
+                name: r.name.clone(),
+                size: r.size,
+                modified: r.modified,
+                video: r.video,
+            },
+            path,
+            gone: r.gone.unwrap_or_default(),
+            folder: (!r.photo).then(Inside::default),
+        };
+        for (id, r) in &gone {
+            let Some((path, with)) = place(r) else {
+                continue;
+            };
+            if r.photo {
+                if private.contains(&(account.to_string(), path.clone())) {
+                    continue;
+                }
+                if let Some(folder) = with {
+                    count(folder, r);
+                } else if !taken.exists(params![account, path])? {
+                    all.push(item(id, r, path));
+                }
+            } else if with.is_none() {
+                all.push(item(id, r, path));
+            }
+        }
+        // (OneDrive may tell of the folder only: what was in it is still in the list then)
+        if gone.values().any(|r| !r.photo) {
+            let mut q = self.db.prepare(
+                "SELECT id, parent, name, photo, video, size, modified, NULL FROM cloud
+                 WHERE account = ?1 AND photo = 1",
+            )?;
+            for r in q.query_map([account], row)? {
+                let (_, r) = r?;
+                if let Some((path, Some(folder))) = place(&r)
+                    && !private.contains(&(account.to_string(), path))
+                {
+                    count(folder, &r);
+                }
+            }
+        }
+        for i in &mut all {
+            if i.folder.is_some() {
+                i.folder = Some(held.get(&i.far.id).copied().unwrap_or_default());
+            }
+        }
+        // (a folder of other things is none of Photos')
+        all.retain(|i| i.folder.is_none_or(|f| f.photos + f.videos > 0));
+        all.sort_by(|a, b| b.gone.cmp(&a.gone).then_with(|| a.path.cmp(&b.path)));
+        Ok(all)
+    }
+
+    /// OneDrive's recycle bin doesn't have it any more.
+    pub fn not_in_cloud_bin(&self, account: &str, id: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "DELETE FROM cloud_bin WHERE account = ?1 AND id = ?2",
+            [account, id],
+        )?;
+        Ok(())
     }
 
     fn cloud_photos(&self, account: &str, top: &str) -> rusqlite::Result<Vec<(String, Cloud)>> {
@@ -493,6 +669,29 @@ impl Library {
         Ok(())
     }
 
+    /// The whole file of a photo that's only online was here: what the online list doesn't tell of it.
+    pub fn tell_whole(&self, f: &Far, m: &Metadata) -> rusqlite::Result<Option<i64>> {
+        self.db
+            .prepare_cached(
+                "UPDATE items SET hdr = ?1, moves = ?2, lens = COALESCE(?3, lens)
+                 WHERE account = ?4 AND remote_id = ?5 AND size = ?6 AND modified = ?7 AND online = 1
+                   AND (hdr IS NOT ?1 OR moves IS NOT ?2) RETURNING id",
+            )?
+            .query_row(
+                params![
+                    m.hdr.map(crate::engine::metadata::Hdr::as_str),
+                    m.moves,
+                    m.lens,
+                    f.account,
+                    f.id,
+                    f.size as i64,
+                    f.modified
+                ],
+                |r| r.get(0),
+            )
+            .optional()
+    }
+
     /// The photo with this path, when it's only online.
     pub fn far(&self, account: &str, path: &str) -> rusqlite::Result<Option<Far>> {
         self.db
@@ -560,6 +759,84 @@ mod tests {
     fn join(l: &Library) -> bool {
         let nowhere = Path::new("/nonexistent-ddp");
         l.join_cloud("a", "top", nowhere, &[], true).unwrap()
+    }
+
+    #[test]
+    fn whats_deleted_online_is_in_the_bin_till_its_back() {
+        let l = Library::in_memory().unwrap();
+        l.set_cloud_from("a", "next", "top", true).unwrap();
+        let all = || {
+            [
+                folder("p", "top", "Pictures"),
+                folder("t", "p", "Trip"),
+                folder("d", "t", "Day 1"),
+                folder("w", "top", "Work"),
+                photo("1", "t", "1.jpg", 10),
+                photo("2", "p", "2.jpg", 5),
+                photo("3", "d", "3.jpg", 5),
+                photo("4", "p", "4.jpg", 5),
+            ]
+        };
+        l.cloud_news("a", &all()).unwrap();
+        join(&l);
+        let gone = |ids: &[&str]| {
+            let n: Vec<News> = ids.iter().map(|i| News::Gone(i.to_string())).collect();
+            l.cloud_news("a", &n).unwrap();
+            join(&l);
+        };
+        let bin = || -> Vec<(String, usize)> {
+            let mut v: Vec<_> = l
+                .in_cloud_bin("a")
+                .unwrap()
+                .into_iter()
+                .map(|i| (i.path, i.folder.map_or(0, |f| f.photos)))
+                .collect();
+            v.sort();
+            v
+        };
+        let is = |want: &[(&str, usize)]| {
+            assert_eq!(
+                bin(),
+                want.iter()
+                    .map(|w| (w.0.to_string(), w.1))
+                    .collect::<Vec<_>>()
+            );
+        };
+        is(&[]);
+        // (one never heard of, and a folder without photos, say nothing)
+        gone(&["2", "what", "w"]);
+        is(&[("Pictures/2.jpg", 0)]);
+        // a folder, told of alone, or with what's in it
+        gone(&["t"]);
+        is(&[("Pictures/2.jpg", 0), ("Pictures/Trip", 2)]);
+        gone(&["1", "d", "3"]);
+        is(&[("Pictures/2.jpg", 0), ("Pictures/Trip", 2)]);
+        // back, as the list tells
+        l.cloud_news("a", &all()[1..7]).unwrap();
+        join(&l);
+        is(&[]);
+        // something new at its place; renamed to what isn't a photo; not there any more
+        gone(&["2", "4", "1"]);
+        l.cloud_news("a", &[photo("5", "p", "2.jpg", 9), News::Other("4".into())])
+            .unwrap();
+        join(&l);
+        is(&[("Pictures/Trip/1.jpg", 0)]);
+        l.not_in_cloud_bin("a", "1").unwrap();
+        is(&[]);
+        // private, and for as long as OneDrive keeps it
+        let id = l.id_of("a", "Pictures/Trip/Day 1/3.jpg").unwrap().unwrap();
+        l.set_private(&[id], true).unwrap();
+        gone(&["3", "5"]);
+        // (two that were there one after the other)
+        is(&[("Pictures/2.jpg", 0), ("Pictures/2.jpg", 0)]);
+        l.db.execute("UPDATE cloud_bin SET gone = gone - ?1", [KEPT + 60])
+            .unwrap();
+        is(&[]);
+        l.cloud_news("a", &[]).unwrap();
+        let left: i64 =
+            l.db.query_row("SELECT COUNT(*) FROM cloud_bin", [], |r| r.get(0))
+                .unwrap();
+        assert_eq!(left, 0);
     }
 
     #[test]

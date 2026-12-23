@@ -216,6 +216,20 @@ CREATE TABLE cloud_held (
 -- was an account's online list read to its end once? (Till then it's read on from where it got to.)
 ALTER TABLE clouds ADD COLUMN done INTEGER NOT NULL DEFAULT 1;
 CREATE INDEX cloud_folder ON cloud (account, parent, name COLLATE NOCASE);
+", "
+-- what was deleted online: OneDrive's recycle bin has it for a while, and can't be asked what it has
+CREATE TABLE cloud_bin (
+    account TEXT NOT NULL,
+    id TEXT NOT NULL,
+    parent TEXT NOT NULL,
+    name TEXT NOT NULL,
+    photo INTEGER NOT NULL,
+    video INTEGER NOT NULL,
+    size INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    gone INTEGER NOT NULL,
+    PRIMARY KEY (account, id)
+) WITHOUT ROWID;
 "];
 
 /// What a spot is called, as kept.

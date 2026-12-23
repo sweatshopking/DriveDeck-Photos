@@ -62,6 +62,12 @@ msgstr "「{}」に保存"
 msgid "Keep as an album"
 msgstr "アルバムとして残す"
 
+msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
+msgstr "このPCまたはOneDriveから削除したもの。最新の{}件、ほかに{}件"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "このPCまたはOneDriveから削除したもの"
+
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
 msgstr "このPCのフォルダーから削除されました。最新は{}、ほかに{}件がPCのごみ箱にあります"
 
@@ -77,11 +83,17 @@ msgstr "ウェブ上のOneDriveのごみ箱"
 msgid "This PC's trash"
 msgstr "このPCのごみ箱"
 
+msgid "On all your devices too? Press again"
+msgstr "すべてのデバイスでも戻しますか？もう一度押してください"
+
 msgid "Put all {} back"
 msgstr "{}件すべてを元に戻す"
 
 msgid "Nothing here"
 msgstr "何もありません"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "削除した写真と動画は、PCのゴミ箱が空になるまでここに残ります。OneDriveでは約1か月保管されます。元に戻すことができます。"
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
 msgstr "削除した写真と動画は、PCのごみ箱が空になるまでここに残ります。元に戻すことができます。"
@@ -1594,15 +1606,6 @@ msgstr "{} · {} / {}"
 msgid "On OneDrive"
 msgstr "OneDriveにあります"
 
-msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr "HDR · ULTRA HDR (GAIN MAP)"
-
-msgid "HDR · APPLE GAIN MAP"
-msgstr "HDR · APPLE GAIN MAP"
-
-msgid "HDR · PQ / HLG"
-msgstr "HDR · PQ / HLG"
-
 msgid "Only on OneDrive"
 msgstr "OneDriveのみ"
 
@@ -1614,6 +1617,15 @@ msgstr "このPCだけにあります"
 
 msgid "Not here just now"
 msgstr "今はここにありません"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
 
 msgid "HEIC photos"
 msgstr "HEIC写真"
@@ -2060,6 +2072,9 @@ msgstr "この写真のオリジナルがありません。"
 
 msgid "The file changed meanwhile. Try again."
 msgstr "その間にファイルが変わりました。もう一度お試しください。"
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "OneDriveのごみ箱にはもうありません。"
 
 msgid "not there yet"
 msgstr "まだありません"

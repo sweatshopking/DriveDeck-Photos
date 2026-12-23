@@ -62,6 +62,12 @@ msgstr "Salva in «{}»"
 msgid "Keep as an album"
 msgstr "Tieni come album"
 
+msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
+msgstr "Eliminati da questo PC o da OneDrive. Gli ultimi {}, ce ne sono altri {}"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "Eliminati da questo PC o da OneDrive"
+
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
 msgstr "Eliminati dalle tue cartelle su questo PC. Il più recente: {}, altri {} nel cestino del PC"
 
@@ -77,11 +83,17 @@ msgstr "Cestino di OneDrive sul web"
 msgid "This PC's trash"
 msgstr "Cestino di questo PC"
 
+msgid "On all your devices too? Press again"
+msgstr "Anche su tutti i tuoi dispositivi? Premi ancora"
+
 msgid "Put all {} back"
 msgstr "Rimetti a posto tutti i {}"
 
 msgid "Nothing here"
 msgstr "Qui non c'è niente"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "Le foto e i video che elimini aspettano qui finché il PC non svuota il cestino. OneDrive li conserva per circa un mese. Puoi rimetterli a posto."
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
 msgstr "Le foto e i video che elimini aspettano qui finché il PC non svuota il cestino. Puoi rimetterli a posto."
@@ -1602,15 +1614,6 @@ msgstr "{} · {} DI {}"
 msgid "On OneDrive"
 msgstr "Su OneDrive"
 
-msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr "HDR · ULTRA HDR (GAIN MAP)"
-
-msgid "HDR · APPLE GAIN MAP"
-msgstr "HDR · APPLE GAIN MAP"
-
-msgid "HDR · PQ / HLG"
-msgstr "HDR · PQ / HLG"
-
 msgid "Only on OneDrive"
 msgstr "Solo su OneDrive"
 
@@ -1622,6 +1625,15 @@ msgstr "Solo su questo PC"
 
 msgid "Not here just now"
 msgstr "Non qui al momento"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
 
 msgid "HEIC photos"
 msgstr "Foto HEIC"
@@ -2079,6 +2091,9 @@ msgstr "Foto non ha l'originale di questa foto."
 
 msgid "The file changed meanwhile. Try again."
 msgstr "Nel frattempo il file è cambiato. Riprova."
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "Il cestino di OneDrive non ce l'ha più."
 
 msgid "not there yet"
 msgstr "non ancora qui"

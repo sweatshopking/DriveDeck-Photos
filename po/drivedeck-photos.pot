@@ -53,6 +53,12 @@ msgstr ""
 msgid "Keep as an album"
 msgstr ""
 
+msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
+msgstr ""
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr ""
+
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
 msgstr ""
 
@@ -68,10 +74,16 @@ msgstr ""
 msgid "This PC's trash"
 msgstr ""
 
+msgid "On all your devices too? Press again"
+msgstr ""
+
 msgid "Put all {} back"
 msgstr ""
 
 msgid "Nothing here"
+msgstr ""
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
 msgstr ""
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
@@ -1593,15 +1605,6 @@ msgstr ""
 msgid "On OneDrive"
 msgstr ""
 
-msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr ""
-
-msgid "HDR · APPLE GAIN MAP"
-msgstr ""
-
-msgid "HDR · PQ / HLG"
-msgstr ""
-
 msgid "Only on OneDrive"
 msgstr ""
 
@@ -1612,6 +1615,15 @@ msgid "Only on this PC"
 msgstr ""
 
 msgid "Not here just now"
+msgstr ""
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr ""
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr ""
+
+msgid "HDR · PQ / HLG"
 msgstr ""
 
 msgid "HEIC photos"
@@ -2069,6 +2081,9 @@ msgid "Photos doesn't have the original of this photo."
 msgstr ""
 
 msgid "The file changed meanwhile. Try again."
+msgstr ""
+
+msgid "OneDrive's recycle bin doesn't have it any more."
 msgstr ""
 
 msgid "not there yet"

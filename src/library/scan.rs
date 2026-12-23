@@ -136,7 +136,7 @@ fn keep_private(
 }
 
 /// What a file says of itself. (One so damaged that it trips the reader up doesn't end the scan.)
-fn read(file: &std::path::Path, video: bool) -> std::io::Result<Metadata> {
+pub fn read(file: &std::path::Path, video: bool) -> std::io::Result<Metadata> {
     let how = if video {
         movie::from_path
     } else {

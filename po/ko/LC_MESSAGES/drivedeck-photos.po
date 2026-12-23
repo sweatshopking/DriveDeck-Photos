@@ -62,6 +62,12 @@ msgstr "“{}”에 저장"
 msgid "Keep as an album"
 msgstr "앨범으로 보관"
 
+msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
+msgstr "이 PC 또는 OneDrive에서 삭제됨. 최근 {}개, {}개 더 있음"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "이 PC 또는 OneDrive에서 삭제됨"
+
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
 msgstr "이 PC의 폴더에서 삭제됨. 최근 항목: {}, PC 휴지통에 {}개 더 있음"
 
@@ -77,11 +83,17 @@ msgstr "웹의 OneDrive 휴지통"
 msgid "This PC's trash"
 msgstr "이 PC의 휴지통"
 
+msgid "On all your devices too? Press again"
+msgstr "모든 기기에서도 되돌릴까요? 다시 누르세요"
+
 msgid "Put all {} back"
 msgstr "{}개 모두 되돌리기"
 
 msgid "Nothing here"
 msgstr "아무것도 없습니다"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "삭제한 사진과 동영상은 PC가 휴지통을 비울 때까지 여기에 있습니다. OneDrive는 약 한 달 동안 보관합니다. 되돌려 놓을 수 있습니다."
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
 msgstr "삭제한 사진과 동영상은 PC가 휴지통을 비울 때까지 여기에 남아 있습니다. 다시 되돌릴 수 있습니다."
@@ -1594,15 +1606,6 @@ msgstr "{} · {} / {}"
 msgid "On OneDrive"
 msgstr "OneDrive에 있음"
 
-msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr "HDR · ULTRA HDR (GAIN MAP)"
-
-msgid "HDR · APPLE GAIN MAP"
-msgstr "HDR · APPLE GAIN MAP"
-
-msgid "HDR · PQ / HLG"
-msgstr "HDR · PQ / HLG"
-
 msgid "Only on OneDrive"
 msgstr "OneDrive에만 있음"
 
@@ -1614,6 +1617,15 @@ msgstr "이 PC에만 있음"
 
 msgid "Not here just now"
 msgstr "지금은 여기에 없음"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
 
 msgid "HEIC photos"
 msgstr "HEIC 사진"
@@ -2060,6 +2072,9 @@ msgstr "이 사진의 원본이 없습니다."
 
 msgid "The file changed meanwhile. Try again."
 msgstr "그사이 파일이 바뀌었습니다. 다시 시도하세요."
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "OneDrive 휴지통에 더 이상 없습니다."
 
 msgid "not there yet"
 msgstr "아직 없음"

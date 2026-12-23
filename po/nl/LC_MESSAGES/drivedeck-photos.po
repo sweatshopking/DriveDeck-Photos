@@ -62,6 +62,12 @@ msgstr "Opslaan in “{}”"
 msgid "Keep as an album"
 msgstr "Als album bewaren"
 
+msgid "Deleted from this PC or from OneDrive. The latest {}, there are {} more"
+msgstr "Verwijderd van deze pc of uit OneDrive. De nieuwste {}, er zijn er nog {}"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "Verwijderd van deze pc of uit OneDrive"
+
 msgid "Deleted from your folders on this PC. The latest {}, {} more in the PC's trash"
 msgstr "Verwijderd uit je mappen op deze pc. Het laatst: {}, nog {} in de prullenbak van de pc"
 
@@ -77,11 +83,17 @@ msgstr "Prullenbak van OneDrive op het web"
 msgid "This PC's trash"
 msgstr "Prullenbak van deze pc"
 
+msgid "On all your devices too? Press again"
+msgstr "Ook op al je apparaten? Druk nog eens"
+
 msgid "Put all {} back"
 msgstr "Alle {} terugzetten"
 
 msgid "Nothing here"
 msgstr "Hier is niets"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "Foto's en video's die je verwijdert wachten hier tot je pc de prullenbak leegt. OneDrive bewaart ze ongeveer een maand. Je kunt ze terugzetten."
 
 msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
 msgstr "Foto's en video's die je verwijdert wachten hier tot je pc zijn prullenbak leegmaakt. Je kunt ze terugzetten."
@@ -1602,15 +1614,6 @@ msgstr "{} · {} VAN {}"
 msgid "On OneDrive"
 msgstr "Op OneDrive"
 
-msgid "HDR · ULTRA HDR (GAIN MAP)"
-msgstr "HDR · ULTRA HDR (GAIN MAP)"
-
-msgid "HDR · APPLE GAIN MAP"
-msgstr "HDR · APPLE GAIN MAP"
-
-msgid "HDR · PQ / HLG"
-msgstr "HDR · PQ / HLG"
-
 msgid "Only on OneDrive"
 msgstr "Alleen op OneDrive"
 
@@ -1622,6 +1625,15 @@ msgstr "Alleen op deze pc"
 
 msgid "Not here just now"
 msgstr "Nu even niet hier"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
 
 msgid "HEIC photos"
 msgstr "HEIC-foto's"
@@ -2079,6 +2091,9 @@ msgstr "Foto's heeft het origineel van deze foto niet."
 
 msgid "The file changed meanwhile. Try again."
 msgstr "Het bestand is intussen gewijzigd. Probeer het opnieuw."
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "De prullenbak van OneDrive heeft het niet meer."
 
 msgid "not there yet"
 msgstr "nog niet hier"
