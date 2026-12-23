@@ -16,7 +16,7 @@ impl Library {
         self.db
             .prepare(
                 "SELECT id, account, path, video, size, modified, width, height, orientation
-                 FROM items ORDER BY COALESCE(taken, modified) DESC, id",
+                 FROM items WHERE online = 0 ORDER BY COALESCE(taken, modified) DESC, id",
             )?
             .query_map([], |r| {
                 let (w, h) = (r.get::<_, Option<u32>>(6)?, r.get::<_, Option<u32>>(7)?);

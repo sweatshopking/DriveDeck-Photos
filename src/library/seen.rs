@@ -20,7 +20,7 @@ impl Library {
             .prepare(
                 "SELECT i.id, i.account, i.path, i.modified FROM main.items i
                  LEFT JOIN seen s ON s.item = i.id
-                 WHERE s.item IS NULL OR s.version <> ?1 OR s.modified <> i.modified
+                 WHERE i.online = 0 AND (s.item IS NULL OR s.version <> ?1 OR s.modified <> i.modified)
                  ORDER BY COALESCE(i.taken, i.modified) DESC",
             )?
             .query_map([VERSION], |r| {

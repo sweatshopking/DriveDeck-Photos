@@ -141,7 +141,7 @@ impl Library {
             .prepare_cached(
                 "SELECT i.id, i.account, i.path, i.modified FROM main.items i
                  LEFT JOIN main.faced f ON f.item = i.id
-                 WHERE i.video = 0 AND (f.item IS NULL OR f.version <> ?1 OR f.modified <> i.modified)
+                 WHERE i.video = 0 AND i.online = 0 AND (f.item IS NULL OR f.version <> ?1 OR f.modified <> i.modified)
                  ORDER BY COALESCE(i.taken, i.modified) DESC LIMIT ?2",
             )?
             .query_map(params![faces::VERSION, most as i64], |r| {

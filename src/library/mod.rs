@@ -6,6 +6,7 @@
 //! it loses nothing, the next scan builds it again.
 
 pub mod choices;
+pub mod cloud;
 pub mod compared;
 pub mod marks;
 pub mod people;
@@ -176,6 +177,41 @@ CREATE TABLE parts (
     here TEXT NOT NULL,
     PRIMARY KEY (account, name)
 ) WITHOUT ROWID;
+", "
+-- photos that are only online (library/cloud.rs): each account's own list, where the next look at
+-- what changed starts, and what just went from this computer
+ALTER TABLE items ADD COLUMN online INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE cloud (
+    account TEXT NOT NULL,
+    id TEXT NOT NULL,
+    parent TEXT NOT NULL,
+    name TEXT NOT NULL,
+    photo INTEGER NOT NULL,
+    video INTEGER NOT NULL,
+    size INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    taken INTEGER,
+    latitude REAL,
+    longitude REAL,
+    make TEXT,
+    model TEXT,
+    f_number REAL,
+    exposure REAL,
+    iso INTEGER,
+    focal_length REAL,
+    width INTEGER,
+    height INTEGER,
+    orientation INTEGER,
+    seconds REAL,
+    PRIMARY KEY (account, id)
+) WITHOUT ROWID;
+CREATE TABLE clouds (account TEXT PRIMARY KEY, next TEXT NOT NULL, top TEXT NOT NULL) WITHOUT ROWID;
+CREATE TABLE cloud_held (
+    account TEXT NOT NULL,
+    path TEXT NOT NULL,
+    until INTEGER NOT NULL,
+    PRIMARY KEY (account, path)
+) WITHOUT ROWID;
 "];
 
 /// What a spot is called, as kept.
@@ -217,6 +253,8 @@ pub struct Item {
     pub model: Option<String>,
     /// `when` is when it was taken, not only when the file was last changed.
     pub dated: bool,
+    /// Not on this computer: only online.
+    pub online: bool,
 }
 
 /// What the viewer's Details panel shows.
@@ -429,7 +467,7 @@ impl Library {
                  exposure = excluded.exposure, iso = excluded.iso, focal_length = excluded.focal_length,
                  width = excluded.width, height = excluded.height, orientation = excluded.orientation,
                  hdr = excluded.hdr, meta_version = excluded.meta_version, seconds = excluded.seconds,
-                 moves = excluded.moves, burst = excluded.burst, pair = excluded.pair, stars = excluded.stars, tags = excluded.tags",
+                 moves = excluded.moves, burst = excluded.burst, pair = excluded.pair, stars = excluded.stars, tags = excluded.tags, online = 0",
             params![
                 account, path, video, size, modified, remote_id, taken, taken_text, m.latitude, m.longitude,
                 m.make, m.model, m.lens, m.f_number, m.exposure, m.iso, m.focal_length, m.width, m.height,
@@ -443,6 +481,7 @@ impl Library {
 
     /// Forgets one file.
     pub fn forget(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+        self.hold_back(account, path)?;
         self.db.execute(
             "DELETE FROM items WHERE account = ?1 AND path = ?2",
             params![account, path],
@@ -481,7 +520,7 @@ impl Library {
         {
             let mut q = self
                 .db
-                .prepare("SELECT path FROM items WHERE account = ?1")?;
+                .prepare("SELECT path FROM items WHERE account = ?1 AND online = 0")?;
             for p in q.query_map([account], |r| r.get::<_, String>(0))? {
                 let p = p?;
                 if !seen.contains(&p) && !crate::storage::sources::is_out(skipped, &p) {
@@ -491,6 +530,7 @@ impl Library {
         }
         // (no transaction of its own: a scan calls this inside its batch)
         for p in &gone {
+            self.hold_back(account, p)?;
             self.db.execute(
                 "DELETE FROM items WHERE account = ?1 AND path = ?2",
                 params![account, p],
@@ -503,7 +543,7 @@ impl Library {
     pub fn timeline(&self) -> rusqlite::Result<Vec<Item>> {
         let mut q = self.db.prepare(
             "SELECT id, account, path, video, size, taken, width, height, hdr, orientation, modified, seconds,
-                 moves, burst, pair, model FROM items",
+                 moves, burst, pair, model, online FROM items",
         )?;
         let mut all = q
             .query_map([], |r| {
@@ -530,6 +570,7 @@ impl Library {
                     pair: r.get(14)?,
                     model: r.get(15)?,
                     dated: r.get::<_, Option<i64>>(5)?.is_some(),
+                    online: r.get(16)?,
                 })
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
