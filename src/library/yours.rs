@@ -272,7 +272,9 @@ impl Library {
             q.query_map([account], |r| r.get(0))?.collect()
         };
         self.db
-            .prepare("SELECT path FROM main.items WHERE account = ?1 ORDER BY id DESC LIMIT 50")
+            .prepare(
+                "SELECT path FROM main.items WHERE account = ?1 AND online = 0 ORDER BY id DESC LIMIT 50",
+            )
             .and_then(|mut q| some(&mut q))
             .is_ok_and(|v| v.iter().any(|p| root.join(p).is_file()))
     }

@@ -530,8 +530,8 @@ pub fn drag_crop(from: Crop, sides: u8, dx: f32, dy: f32, ratio: Option<f32>) ->
     const LEAST: f32 = 0.05;
     if sides == 0 {
         return Crop {
-            x: (from.x + dx).clamp(0.0, 1.0 - from.w),
-            y: (from.y + dy).clamp(0.0, 1.0 - from.h),
+            x: (from.x + dx).clamp(0.0, (1.0 - from.w).max(0.0)),
+            y: (from.y + dy).clamp(0.0, (1.0 - from.h).max(0.0)),
             ..from
         };
     }
@@ -543,17 +543,18 @@ pub fn drag_crop(from: Crop, sides: u8, dx: f32, dy: f32, ratio: Option<f32>) ->
     );
     let (mut x0, mut x1) = (from.x, from.x + from.w);
     let (mut y0, mut y1) = (from.y, from.y + from.h);
+    // (one that keeps its shape can be smaller than that already, close to a side)
     if left {
-        x0 = (x0 + dx).clamp(0.0, x1 - LEAST);
+        x0 = (x0 + dx).clamp(0.0, (x1 - LEAST).max(0.0));
     }
     if right {
-        x1 = (x1 + dx).clamp(x0 + LEAST, 1.0);
+        x1 = (x1 + dx).clamp((x0 + LEAST).min(1.0), 1.0);
     }
     if top {
-        y0 = (y0 + dy).clamp(0.0, y1 - LEAST);
+        y0 = (y0 + dy).clamp(0.0, (y1 - LEAST).max(0.0));
     }
     if bottom {
-        y1 = (y1 + dy).clamp(y0 + LEAST, 1.0);
+        y1 = (y1 + dy).clamp((y0 + LEAST).min(1.0), 1.0);
     }
     let Some(r) = ratio else {
         return Crop {
@@ -864,6 +865,29 @@ fn between(img: &RgbaImage, x: f32, y: f32) -> [u8; 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tiny_crop_can_be_dragged_by_every_side() {
+        // (kept to a shape, close to a corner: smaller than it can be made by hand)
+        for (x, y) in [(0.0, 0.0), (0.99, 0.99), (0.0, 0.99), (0.5, 0.5)] {
+            for sides in 0..16u8 {
+                for d in [-0.5, -0.001, 0.0, 0.001, 0.5] {
+                    for ratio in [None, Some(0.1), Some(9.0)] {
+                        let from = Crop {
+                            x,
+                            y,
+                            w: 0.01,
+                            h: 0.01,
+                        };
+                        let c = drag_crop(from, sides, d, d, ratio);
+                        assert!(c.w > 0.0 && c.h > 0.0, "{sides} {d} {ratio:?}");
+                        assert!(c.x >= -1e-4 && c.x + c.w <= 1.0001, "{sides} {d} {ratio:?}");
+                        assert!(c.y >= -1e-4 && c.y + c.h <= 1.0001, "{sides} {d} {ratio:?}");
+                    }
+                }
+            }
+        }
+    }
 
     /// Every pixel different: its place says what it is.
     fn sample(w: u32, h: u32) -> RgbaImage {

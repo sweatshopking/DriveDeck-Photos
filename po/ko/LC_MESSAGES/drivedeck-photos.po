@@ -1862,6 +1862,9 @@ msgstr "위치 추가됨: {}. {}장에는 원래 위치가 있었습니다"
 msgid ". {} couldn't be saved: try those again"
 msgstr ". {}개는 저장하지 못했습니다. 다시 시도하세요"
 
+msgid ". For {} only Photos knows it for now, as the file couldn't be changed: add it once more later"
+msgstr ". {}은(는) 파일을 변경할 수 없어 지금은 사진 앱만 위치를 알고 있습니다. 나중에 다시 추가하세요"
+
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". 파일에 저장할 수 없어 사진 앱만 알고 있습니다"
 
@@ -1926,6 +1929,9 @@ msgstr "앨범에 추가: {}"
 
 msgid "Tag {}"
 msgstr "태그 붙이기: {}"
+
+msgid "That's a lot at once. Pick fewer than 900 to delete: a Live Photo counts as two."
+msgstr "한 번에 삭제하기에는 너무 많습니다. 900개보다 적게 선택하세요. Live Photo는 두 개로 셉니다."
 
 msgid "That's a lot at once. Pick fewer than 900 to delete."
 msgstr "한 번에 너무 많습니다. 삭제하려면 900개보다 적게 고르세요."
@@ -2352,6 +2358,9 @@ msgstr "이 계정에서는 Microsoft가 앱의 이 작업을 허용하지 않�
 
 msgid "There's already a file with that name in this folder."
 msgstr "이 폴더에 같은 이름의 파일이 이미 있습니다."
+
+msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
+msgstr "그사이 이 사진이 OneDrive에서 변경되어 그곳에 있는 그대로 두었습니다."
 
 msgid "The moving part of this photo can't be played"
 msgstr "이 사진의 움직이는 부분은 재생할 수 없습니다"

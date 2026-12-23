@@ -92,7 +92,8 @@ pub(super) fn offer(s: &State, ui: &PhotosWindow, typed: &str) {
     let new = !t.is_empty() && !all.iter().any(|a| a.0.to_lowercase() == t);
     all.retain(|a| a.0.to_lowercase().contains(&t));
     all.sort_by_key(|a| std::cmp::Reverse(a.1));
-    let names: Vec<slint::SharedString> = all.iter().map(|a| a.0.as_str().into()).collect();
+    let mut names: Vec<slint::SharedString> = all.iter().map(|a| a.0.as_str().into()).collect();
+    very_one_first(&mut names, typed);
     ui.set_ask_new(if new { typed.trim() } else { "" }.into());
     ui.set_ask_folders(ModelRc::new(VecModel::from(names)));
 }

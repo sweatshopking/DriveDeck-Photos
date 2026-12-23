@@ -406,7 +406,8 @@ fn together(looks: &[Option<Look>], stop: &AtomicBool) -> Option<Vec<Vec<usize>>
 
 /// The ones to tick at first in a lot that's the same byte for byte: all but the best of each
 /// account (one in another account may well be a backup), and never one that's a favourite, in an
-/// album, or with stars or a tag, where the one that stays isn't. `marks`: a number for each of those.
+/// album, with stars or a tag, or a Live Photo, where the one that stays isn't. `marks`: a number for
+/// each of those.
 pub fn extra(g: &Group, marks: &dyn Fn(i64) -> HashSet<i64>) -> HashSet<i64> {
     if g.alike {
         return HashSet::new();

@@ -48,6 +48,13 @@ pub(super) fn connect(ui: &PhotosWindow) {
     });
 }
 
+/// The photos, and the videos of the Live Photos among them, those that are only online.
+fn with_videos<'a>(s: &'a State, photos: &[&'a Item]) -> impl Iterator<Item = &'a Item> {
+    let videos = photos.iter().filter_map(|i| s.live.get(&i.id));
+    let all: Vec<&Item> = photos.iter().copied().chain(videos).collect();
+    all.into_iter().filter(|i| i.online)
+}
+
 fn ask_folder(s: &mut State, ui: &PhotosWindow, id: i64) {
     let ids = about(s, ui, id);
     let ids = stacked::whole(s, ids);
@@ -80,7 +87,7 @@ fn ask_folder(s: &mut State, ui: &PhotosWindow, id: i64) {
     from.sort();
     from.dedup();
     let ids: Vec<i64> = far.iter().map(|i| i.id).collect();
-    let paths: Vec<String> = far.iter().map(|i| i.path.clone()).collect();
+    let paths: Vec<String> = with_videos(s, &far).map(|i| i.path.clone()).collect();
     let title = tr!("Keep {} on this computer", what);
     std::thread::spawn(move || {
         let read = || -> Result<Plan, String> {
@@ -284,8 +291,7 @@ fn keep(s: &mut State, ui: &PhotosWindow) {
         path: String::new(),
     };
     let (account, bytes) = (plan.account.clone(), if stays { 0 } else { plan.bytes });
-    let targets: Vec<Target> = those(&s.all, &plan.ids)
-        .into_iter()
+    let targets: Vec<Target> = with_videos(s, &those(&s.all, &plan.ids))
         .map(|i| Target {
             path: i.path.clone(),
             ..of.clone()

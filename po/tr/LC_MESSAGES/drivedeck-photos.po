@@ -1874,6 +1874,9 @@ msgstr "Konum eklendi: {}. {} tanesinin kendi konumu vardı"
 msgid ". {} couldn't be saved: try those again"
 msgstr ". {} tanesi kaydedilemedi: onları yeniden dene"
 
+msgid ". For {} only Photos knows it for now, as the file couldn't be changed: add it once more later"
+msgstr ". {} için dosya değiştirilemediğinden konumu şimdilik yalnızca Fotoğraflar biliyor: daha sonra yeniden ekle"
+
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". Yalnızca Fotoğraflar biliyor: dosya bunu tutamıyor"
 
@@ -1940,6 +1943,9 @@ msgstr "Albüme ekle: {}"
 
 msgid "Tag {}"
 msgstr "Etiketle: {}"
+
+msgid "That's a lot at once. Pick fewer than 900 to delete: a Live Photo counts as two."
+msgstr "Bir seferde bu kadarı çok fazla. Silmek için 900'den az seç: bir Live Photo iki sayılır."
 
 msgid "That's a lot at once. Pick fewer than 900 to delete."
 msgstr "Bu bir seferde çok fazla. Silmek için 900’den az seçin."
@@ -2372,6 +2378,9 @@ msgstr "Microsoft bu hesapta uygulamaların bunu yapmasına izin vermiyor. OneDr
 
 msgid "There's already a file with that name in this folder."
 msgstr "Bu klasörde aynı adda bir dosya zaten var."
+
+msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
+msgstr "Bu fotoğraf bu arada OneDrive'da değiştirildi, bu yüzden orada olduğu gibi kalıyor."
 
 msgid "The moving part of this photo can't be played"
 msgstr "Bu fotoğrafın hareketli kısmı oynatılamıyor"

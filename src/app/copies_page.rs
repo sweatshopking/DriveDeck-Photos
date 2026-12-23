@@ -57,6 +57,29 @@ pub(super) fn to_check(s: &State) -> Option<Check> {
     })
 }
 
+/// What's asked about, and where the videos would be of those that stay: a Live Photo's video goes
+/// only when one that stays has one too.
+pub(super) fn videos_that_stay(s: &State) -> HashMap<(String, String), Vec<PathBuf>> {
+    let going: HashSet<i64> = s.asked_for.iter().copied().collect();
+    let video = |o: &One| {
+        let v = s.live.get(&o.id)?;
+        Some(s.roots.get(&v.account)?.join(&v.path))
+    };
+    let mut out = HashMap::new();
+    // (one can be in a lot of the other list too)
+    for g in s.copies.groups.iter().filter(|g| g.alike == s.copies.alike) {
+        let (go, stay): (Vec<&One>, Vec<&One>) =
+            g.items.iter().partition(|o| going.contains(&o.id));
+        let videos: Vec<PathBuf> = stay.into_iter().filter_map(video).collect();
+        for i in go.iter().filter_map(|o| s.live.get(&o.id).map(|_| o.id)) {
+            for p in those(&s.all, &[i]) {
+                out.insert((p.account.clone(), p.path.clone()), videos.clone());
+            }
+        }
+    }
+    out
+}
+
 pub(super) fn connect(ui: &PhotosWindow) {
     let c = ui.global::<C>();
     c.on_open(|| {
@@ -259,8 +282,11 @@ fn marks_of(s: &State) -> impl Fn(i64) -> HashSet<i64> + '_ {
             -100 - *tags.entry(t.to_lowercase()).or_insert(n)
         });
         let stars = s.marks.stars.get(&id).map(|n| -i64::from(*n));
+        // (a Live Photo's video is only beside that one: the pictures are the same without it)
+        let moves = s.live.contains_key(&id).then_some(i64::MIN);
         heart
             .into_iter()
+            .chain(moves)
             .chain(in_albums.map(|a| a.id))
             .chain(tagged)
             .chain(stars)
@@ -473,11 +499,14 @@ fn all_ticked(s: &State) -> impl Iterator<Item = Vec<&One>> {
 
 /// What of it goes at a time: whole lots.
 fn ticked(s: &State) -> Vec<&One> {
-    let mut out = Vec::new();
+    let (mut out, mut files) = (Vec::new(), 0);
     for lot in all_ticked(s) {
-        if !out.is_empty() && out.len() + lot.len() > FILES {
+        // (a Live Photo is two)
+        let more = lot.len() + lot.iter().filter(|o| s.live.contains_key(&o.id)).count();
+        if !out.is_empty() && files + more > FILES {
             break;
         }
+        files += more;
         out.extend(lot);
     }
     out

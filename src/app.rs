@@ -1674,8 +1674,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             let mut targets = targets(s);
             let check = copies_page::to_check(s);
-            let live = live_of(s);
+            let mut live = live_of(s);
+            let stay = check.is_some().then(|| copies_page::videos_that_stay(s));
             change(s, ui, move |lib| {
+                if let Some(stay) = stay {
+                    live.0
+                        .retain(|k, _| stay.get(k).is_some_and(|v| v.iter().any(|f| f.is_file())));
+                }
                 let held = check.map_or(0, |c| c.keep_safe(&mut targets));
                 live.add(&mut targets);
                 let (done, problem) = changes::delete_all(lib, targets, &files::home_trash());
@@ -4411,6 +4416,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
         let save = |l: Library| -> rusqlite::Result<_> {
             // (where they are now: what went before may have moved them)
             let mut of = Vec::new();
+            let mut missing = 0;
             for id in &ids {
                 if let Some((account, path)) = l.place_of(*id)?
                     && let Some(root) = roots.get(&account).cloned()
@@ -4421,6 +4427,8 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                         path,
                     };
                     of.push((t, at));
+                } else {
+                    missing += 1;
                 }
             }
             // (some have a place and some don't: it's for those that don't. All have one: it's wrong)
@@ -4444,7 +4452,14 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 Some(near((d.latitude?, d.longitude?), at?))
             };
             let kept_own = known.len() - of.len();
-            of.retain(|o| !there(&o.0).unwrap_or(false));
+            // (only Photos knows it, though the file could hold it: it's tried again)
+            let unwritten = |t: &Target| {
+                let id = l.id_of(&t.account, &t.path).ok().flatten()?;
+                let told = l.told_place(id).ok().flatten().is_some();
+                let can = crate::engine::place_in::can(std::path::Path::new(&t.path));
+                Some(told && can && !l.place_in_file(id).ok()?)
+            };
+            of.retain(|o| !there(&o.0).unwrap_or(false) || unwritten(&o.0).unwrap_or(false));
             let asked = of.len();
             let own = of.iter().any(|(t, _)| {
                 let id = l.id_of(&t.account, &t.path).ok().flatten();
@@ -4452,7 +4467,13 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
             });
             let told = changes::tell_places(&l, of, &before_places());
             CHANGES.fetch_add(1, Ordering::AcqRel);
-            let (changed, beside) = told?;
+            let (changed, beside, unsaved) = told?;
+            let again = unsaved
+                .these
+                .iter()
+                .filter(|u| changed.iter().any(|c| c.0 == u.0))
+                .count();
+            let beside = beside.saturating_sub(again);
             // (its names too, right away: search and the headings go by them)
             if let Some((lat, lon)) = at
                 && let Some(mut p) = crate::places::Places::open()
@@ -4460,8 +4481,8 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 let named = p.name(lat, lon).unwrap_or_default();
                 l.put_spot(crate::places::spot(lat, lon), p.version(), &named)?;
             }
-            let failed = asked - changed.len();
-            let left = (kept_own, failed);
+            let failed = asked - changed.len() + missing;
+            let left = (kept_own, failed, again);
             Ok((changed, beside, (towns(&l), placed(&l)), wrong, own, left))
         };
         let done = carefully(|| {
@@ -4475,7 +4496,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
             with(|s, ui| {
                 ui.set_busy(PLACING.fetch_sub(1, Ordering::AcqRel) > 1);
                 ui.set_note_undo(false);
-                let (changed, beside, towns, wrong, own, (left, failed)) = match done {
+                let (changed, beside, towns, wrong, own, (left, failed, again)) = match done {
                     Ok(d) => d,
                     Err(e) => return ui.set_note(tr!("That didn't work: {}", e).into()),
                 };
@@ -4503,6 +4524,12 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 };
                 if failed > 0 && !changed.is_empty() {
                     text.push_str(&tr!(". {} couldn't be saved: try those again", failed));
+                }
+                if again > 0 {
+                    text.push_str(&tr!(
+                        ". For {} only Photos knows it for now, as the file couldn't be changed: add it once more later",
+                        words::photos(again)
+                    ));
                 }
                 if beside > 0 {
                     text.push_str(&match (beside, changed.len()) {
@@ -4714,7 +4741,7 @@ fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
         picture.set(made.map(|m| m.0));
         let _ = slint::invoke_from_event_loop(move || {
             with(|_, ui| {
-                if ui.get_note() == "Copying…" {
+                if ui.get_note() == tr!("Copying…").as_str() {
                     ui.set_note(note.into());
                 }
             });
@@ -4767,6 +4794,15 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
     };
     match what {
         1 => {
+            let videos = about.iter().filter(|i| s.live.contains_key(&i.id)).count();
+            if about.len() <= MOST && about.len() + videos > MOST {
+                return refuse(
+                    ui,
+                    &tr!(
+                        "That's a lot at once. Pick fewer than 900 to delete: a Live Photo counts as two."
+                    ),
+                );
+            }
             if about.len() > MOST {
                 return refuse(
                     ui,
@@ -4872,12 +4908,13 @@ fn offer_folders(s: &State, ui: &PhotosWindow, typed: &str) {
     let typed = typed.trim().trim_matches('/');
     let low = typed.to_lowercase();
     let there = folders.iter().any(|f| f.to_lowercase() == low);
-    let found: Vec<slint::SharedString> = folders
+    let mut found: Vec<slint::SharedString> = folders
         .iter()
         .filter(|f| f.to_lowercase().contains(&low))
-        .take(200)
         .map(Into::into)
         .collect();
+    very_one_first(&mut found, typed);
+    found.truncate(200);
     let bad = typed
         .split('/')
         .find_map(crate::storage::files::bad_name)
@@ -4893,6 +4930,12 @@ fn offer_folders(s: &State, ui: &PhotosWindow, typed: &str) {
     let new = if there || bad.is_some() { "" } else { typed };
     ui.set_ask_new(new.into());
     ui.set_ask_folders(ModelRc::new(VecModel::from(found)));
+}
+
+/// The one that's called just what was typed is on top: that's the one Enter takes.
+fn very_one_first(names: &mut [slint::SharedString], typed: &str) {
+    let low = typed.trim().to_lowercase();
+    names.sort_by_key(|n| (*n != typed.trim(), n.to_lowercase() != low));
 }
 
 /// Every folder in some paths, the ones above them and the top one (""), in order.
@@ -5534,6 +5577,7 @@ fn offer_people(s: &State, ui: &PhotosWindow, typed: &str) {
         .map(|p| p.name.as_str().into())
         .collect();
     names.sort();
+    very_one_first(&mut names, typed);
     ui.set_ask_new("".into());
     ui.set_ask_folders(ModelRc::new(VecModel::from(names)));
 }
@@ -5678,13 +5722,14 @@ fn heart(s: &mut State, ui: &PhotosWindow, id: i32) {
 /// The albums with what's typed in their name, and that as a new one if there's none called so.
 fn offer_albums(s: &State, ui: &PhotosWindow, typed: &str) {
     let t = typed.trim().to_lowercase();
-    let names: Vec<slint::SharedString> = s
+    let mut names: Vec<slint::SharedString> = s
         .albums
         .iter()
         // (one a search fills takes none by hand)
         .filter(|a| a.rule.is_none() && a.name.to_lowercase().contains(&t))
         .map(|a| a.name.as_str().into())
         .collect();
+    very_one_first(&mut names, typed);
     let new = !t.is_empty() && !s.albums.iter().any(|a| a.name.to_lowercase() == t);
     ui.set_ask_new(if new { typed.trim() } else { "" }.into());
     ui.set_ask_folders(ModelRc::new(VecModel::from(names)));
@@ -5760,6 +5805,7 @@ fn change(
             let n = change.things();
             if n == 0 {
                 // (nothing changed: the question stays, with the reason; there already: it goes)
+                let failed = problem.is_some();
                 with(|_, ui| match problem {
                     Some(p) if ui.get_editing() => crate::editor::failed(ui, &p),
                     Some(p) if ui.get_ask() == 0 => {
@@ -5769,6 +5815,10 @@ fn change(
                     Some(p) => ui.set_ask_error(p.into()),
                     None => ui.invoke_end_ask(),
                 });
+                // (it may be gone from OneDrive already: then it isn't shown any more either)
+                if failed {
+                    load_then(|_, _| {});
+                }
                 return;
             }
             let deleted = matches!(change, Change::Deleted(_) | Change::DeletedOnline(..));
@@ -5910,12 +5960,17 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
             }
         };
         let things = last.things();
-        let (back, left) = changes::undo(&lib, last, &files::home_trash());
+        let done = carefully(|| changes::undo(&lib, last, &files::home_trash()));
         drop(turn);
         CHANGES.fetch_add(1, Ordering::AcqRel);
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 ui.set_busy(PLACING.load(Ordering::Acquire) > 0);
+                ui.set_note_undo(false);
+                let (back, left) = match done {
+                    Ok(d) => d,
+                    Err(e) => return ui.set_note(e.into()),
+                };
                 let back = if left.is_none() { things } else { back };
                 let text = match (&left, back) {
                     (None, n) if added => tr!("Taken out again: {}", words::grouped(n)),
@@ -5926,7 +5981,6 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
                 // (what couldn't can be tried again)
                 s.done.extend(left.map(|l| l.0));
                 ui.set_note(text.into());
-                ui.set_note_undo(false);
             });
             with(|s, _| {
                 if let Some(t) = &edited {
@@ -7310,6 +7364,15 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn enter_takes_the_one_that_was_typed() {
+        let mut v: Vec<slint::SharedString> = ["Old Trips", "trips", "Trips", "Trips 2"]
+            .map(Into::into)
+            .into();
+        very_one_first(&mut v, " Trips ");
+        assert_eq!(v, ["Trips", "trips", "Old Trips", "Trips 2"]);
+    }
 
     #[test]
     fn the_wheel_goes_further_the_faster_it_is_spun() {

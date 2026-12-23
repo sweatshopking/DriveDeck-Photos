@@ -82,6 +82,48 @@ pub struct Inside {
     pub bytes: u64,
 }
 
+const PHOTOS: &str = "SELECT id, parent, name, photo, video, size, modified, taken, latitude, longitude, make, model, f_number,
+     exposure, iso, focal_length, width, height, orientation, seconds FROM cloud WHERE account = ?1";
+
+/// A photo of the list, from a row of `PHOTOS`.
+fn photo_of(
+    r: &rusqlite::Row,
+    id: String,
+    parent: String,
+    name: String,
+) -> rusqlite::Result<Cloud> {
+    let about = Metadata {
+        taken_local: r
+            .get::<_, Option<i64>>(7)?
+            .and_then(|t| chrono::DateTime::from_timestamp(t, 0))
+            .map(|t| t.naive_utc()),
+        latitude: r.get(8)?,
+        longitude: r.get(9)?,
+        make: r.get(10)?,
+        model: r.get(11)?,
+        f_number: r.get(12)?,
+        exposure: r.get(13)?,
+        iso: r.get(14)?,
+        focal_length: r.get(15)?,
+        width: r.get(16)?,
+        height: r.get(17)?,
+        orientation: r.get(18)?,
+        seconds: r.get(19)?,
+        ..Metadata::default()
+    };
+    Ok(Cloud {
+        id,
+        parent,
+        name,
+        photo: Some(Photo {
+            video: r.get(4)?,
+            size: r.get::<_, i64>(5)?.max(0) as u64,
+            modified: r.get(6)?,
+            about,
+        }),
+    })
+}
+
 impl Library {
     /// Where the next look at the list goes on, and the top folder.
     pub fn cloud_from(&self, account: &str) -> rusqlite::Result<Option<(String, String)>> {
@@ -433,10 +475,7 @@ impl Library {
     fn cloud_photos(&self, account: &str, top: &str) -> rusqlite::Result<Vec<(String, Cloud)>> {
         let mut folders: HashMap<String, (String, String)> = HashMap::new();
         let mut photos = Vec::new();
-        let mut q = self.db.prepare(
-            "SELECT id, parent, name, photo, video, size, modified, taken, latitude, longitude, make, model, f_number,
-                 exposure, iso, focal_length, width, height, orientation, seconds FROM cloud WHERE account = ?1",
-        )?;
+        let mut q = self.db.prepare(PHOTOS)?;
         let mut rows = q.query([account])?;
         while let Some(r) = rows.next()? {
             let (id, parent, name): (String, String, String) = (r.get(0)?, r.get(1)?, r.get(2)?);
@@ -444,36 +483,7 @@ impl Library {
                 folders.insert(id, (parent, name));
                 continue;
             }
-            let about = Metadata {
-                taken_local: r
-                    .get::<_, Option<i64>>(7)?
-                    .and_then(|t| chrono::DateTime::from_timestamp(t, 0))
-                    .map(|t| t.naive_utc()),
-                latitude: r.get(8)?,
-                longitude: r.get(9)?,
-                make: r.get(10)?,
-                model: r.get(11)?,
-                f_number: r.get(12)?,
-                exposure: r.get(13)?,
-                iso: r.get(14)?,
-                focal_length: r.get(15)?,
-                width: r.get(16)?,
-                height: r.get(17)?,
-                orientation: r.get(18)?,
-                seconds: r.get(19)?,
-                ..Metadata::default()
-            };
-            photos.push(Cloud {
-                id,
-                parent,
-                name,
-                photo: Some(Photo {
-                    video: r.get(4)?,
-                    size: r.get::<_, i64>(5)?.max(0) as u64,
-                    modified: r.get(6)?,
-                    about,
-                }),
-            });
+            photos.push(photo_of(r, id, parent, name)?);
         }
         // (each folder's path once: most hold many photos)
         let mut paths: HashMap<String, Option<String>> =
@@ -635,11 +645,12 @@ impl Library {
 
     /// One of the list, as it was read last.
     pub fn cloud_one(&self, account: &str, id: &str) -> rusqlite::Result<Option<Cloud>> {
-        let Some((_, top)) = self.cloud_from(account)? else {
-            return Ok(None);
-        };
-        let all = self.cloud_photos(account, &top)?;
-        Ok(all.into_iter().map(|p| p.1).find(|c| c.id == id))
+        self.db
+            .prepare_cached(&format!("{PHOTOS} AND id = ?2 AND photo = 1"))?
+            .query_row([account, id], |r| {
+                photo_of(r, r.get(0)?, r.get(1)?, r.get(2)?)
+            })
+            .optional()
     }
 
     /// An account's online photos aren't shown any more.

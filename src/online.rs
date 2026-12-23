@@ -409,8 +409,13 @@ pub fn watch(library: &Path, sources: &[Source], changed: impl Fn() + Send + Syn
         // (one look at a time: the one before may still be putting its things away)
         static ONE: Mutex<()> = Mutex::new(());
         let _one = lock(&ONE);
+        let mut tidied: Option<Instant> = None;
         while !stale(round) {
-            tidy();
+            // (it looks at everything that's kept: not each time round)
+            if tidied.is_none_or(|t| t.elapsed() >= AGAIN) {
+                tidy();
+                tidied = Some(Instant::now());
+            }
             // (looked again soon, should it be let online)
             let mut again = Duration::from_secs(5);
             if crate::settings::online()
@@ -1038,10 +1043,14 @@ pub fn stream(f: &Far) -> Result<PathBuf, No> {
 
 /// Asks for a change of one, as patiently as Microsoft wants.
 fn patiently<T>(f: &Far, how: &mut dyn FnMut(&Token) -> Result<T, No>) -> Result<T, No> {
+    patiently_in(&f.account, how)
+}
+
+fn patiently_in<T>(account: &str, how: &mut dyn FnMut(&Token) -> Result<T, No>) -> Result<T, No> {
     let mut tries = 0;
     loop {
         std::thread::sleep(quiet().min(Duration::from_secs(60)));
-        match ask(&f.account, how) {
+        match ask(account, how) {
             Err(e) if matches!(e.status, 429 | 502..=504) && tries < 5 => {
                 tries += 1;
                 std::thread::sleep(Duration::from_millis(500 << tries));
@@ -1091,6 +1100,11 @@ fn note(lib: &Library, account: &str, now: Option<News>) {
     if let Some(n @ News::Is(_)) = now {
         let _ = lib.cloud_news(account, &[n]);
     }
+    join(lib, account);
+}
+
+/// What the list of an account says now is shown. It goes through all of it: once for many changes.
+pub fn join(lib: &Library, account: &str) {
     let from = lib.cloud_from(account).ok().flatten();
     let source = sources::current().into_iter().find(|a| a.id == account);
     if let (Some((_, top)), Some(a)) = (from, source) {
@@ -1122,7 +1136,7 @@ pub fn folder_id(account: &str, dir: &str) -> Result<String, No> {
         .map(cloud::part)
         .collect();
     let read = |n: usize| {
-        ask(account, &mut |t| {
+        patiently_in(account, &mut |t| {
             let at = match n {
                 0 => format!("{}/root", base(t)),
                 n => format!("{}/root:/{}:", base(t), parts[..n].join("/")),
@@ -1148,7 +1162,7 @@ pub fn folder_id(account: &str, dir: &str) -> Result<String, No> {
     };
     for name in dir.split('/').filter(|p| !p.is_empty()).skip(n) {
         n += 1;
-        let made = ask(account, &mut |t| {
+        let made = patiently_in(account, &mut |t| {
             let url = format!("{}/items/{}/children", base(t), cloud::part(&at));
             let what = serde_json::json!({"name": name, "folder": {},
                 "@microsoft.graph.conflictBehavior": "fail"});
@@ -1189,7 +1203,7 @@ pub fn rename(f: &Far, name: &str, parent: &str, number: bool) -> Result<Value, 
     Err(strange())
 }
 
-/// It has another name or folder now: so it does in the library. Says its path.
+/// It has another name or folder now: so it does in the library. Says its path. (`join` afterwards.)
 pub fn moved(lib: &Library, f: &Far, from: &str, dir: &str, now: &Value) -> String {
     let name = now["name"].as_str().unwrap_or(&f.name);
     let dir = dir.trim_matches('/');
@@ -1199,7 +1213,9 @@ pub fn moved(lib: &Library, f: &Far, from: &str, dir: &str, now: &Value) -> Stri
     };
     let _ = lib.moved(&f.account, from, &to);
     let _ = lib.let_back(&f.account, &to);
-    note(lib, &f.account, news(now));
+    if let Some(n @ News::Is(_)) = news(now) {
+        let _ = lib.cloud_news(&f.account, &[n]);
+    }
     to
 }
 
@@ -1261,7 +1277,7 @@ pub fn files_of(account: &str, folder: &str) -> Result<Vec<There>, No> {
     let mut out = Vec::new();
     let mut next: Option<String> = None;
     loop {
-        let v = ask(account, &mut |t| {
+        let v = patiently_in(account, &mut |t| {
             let base = cloud::drive(t, drive_id(account).as_deref());
             let first = format!(
                 "{base}/items/{}/children?$top=1000&$select=name,size,file,fileSystemInfo",
@@ -1330,7 +1346,7 @@ pub fn upload(
         .to_string();
     let about = serde_json::json!({"@microsoft.graph.conflictBehavior": "rename",
         "fileSystemInfo": {"lastModifiedDateTime": when}});
-    ask(account, &mut |t| {
+    patiently_in(account, &mut |t| {
         let url = format!(
             "{}/items/{}:/{}:/createUploadSession",
             cloud::drive(t, drive_id(account).as_deref()),
@@ -1454,22 +1470,53 @@ pub fn write_beside(
 }
 
 /// Puts new content in its place (OneDrive keeps what it was as an earlier version).
-pub fn write_over(lib: &Library, f: &Far, bytes: &[u8], when: i64) -> Result<(), No> {
+/// Not when it's another one there than `f` says. Gives it as it is now.
+pub fn write_over(lib: &Library, f: &Far, bytes: &[u8], when: i64) -> Result<Far, No> {
     let sent = send_over(f, bytes, when)?;
-    sent_over(lib, f, bytes, &sent);
-    Ok(())
+    let now = sent_over(lib, f, bytes, &sent);
+    join(lib, &f.account);
+    Ok(now)
+}
+
+/// Is it still the one that's known here? (It may have been changed on a phone since the last look.)
+fn same_there(f: &Far) -> Result<(), No> {
+    let now = patiently(f, &mut |t| {
+        cloud::json(t, &format!("{}?$select={FIELDS}", item(t, f)))
+    })?;
+    let same = matches!(news(&now), Some(News::Is(Cloud { photo: Some(p), .. }))
+        if p.size == f.size && (p.modified - f.modified).abs() <= 1);
+    if same {
+        return Ok(());
+    }
+    look_again();
+    Err(No {
+        status: 412,
+        wait: None,
+        words: tr!("This photo was changed on OneDrive meanwhile, so it stays as it is there."),
+    })
 }
 
 /// The sending alone, which can be done for several at a time. `sent_over` is told afterwards.
 pub fn send_over(f: &Far, bytes: &[u8], when: i64) -> Result<Value, No> {
+    same_there(f)?;
     let at = address(f, &f.id)?;
     let now = patiently(f, &mut |t| cloud::put(t, &format!("{at}/content"), bytes))?;
     Ok(dated(f, &at, when).unwrap_or(now))
 }
 
-/// The library knows it too.
-pub fn sent_over(lib: &Library, f: &Far, bytes: &[u8], sent: &Value) {
-    note(lib, &f.account, like(lib, f, bytes, sent));
+/// The library knows it too (`join` afterwards). Gives it as it is now.
+pub fn sent_over(lib: &Library, f: &Far, bytes: &[u8], sent: &Value) -> Far {
+    let mut now = Far {
+        size: bytes.len() as u64,
+        ..f.clone()
+    };
+    if let Some(n) = like(lib, f, bytes, sent) {
+        if let News::Is(Cloud { photo: Some(p), .. }) = &n {
+            (now.size, now.modified) = (p.size, p.modified);
+        }
+        let _ = lib.cloud_news(&f.account, &[n]);
+    }
+    now
 }
 
 /// Its whole file, when it was fetched already.

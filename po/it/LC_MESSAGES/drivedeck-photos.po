@@ -1874,6 +1874,9 @@ msgstr "Posizione aggiunta: {}. {} avevano già la loro"
 msgid ". {} couldn't be saved: try those again"
 msgstr ". {} non sono state salvate: riprova con quelle"
 
+msgid ". For {} only Photos knows it for now, as the file couldn't be changed: add it once more later"
+msgstr ". Per {} per ora la conosce solo Foto, perché non è stato possibile modificare il file: aggiungila di nuovo più tardi"
+
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". La conosce solo Foto: il file non può contenerla"
 
@@ -1940,6 +1943,9 @@ msgstr "Aggiungi {} a un album"
 
 msgid "Tag {}"
 msgstr "Etichetta per {}"
+
+msgid "That's a lot at once. Pick fewer than 900 to delete: a Live Photo counts as two."
+msgstr "Sono molte in una volta. Scegline meno di 900 da eliminare: una Live Photo vale per due."
 
 msgid "That's a lot at once. Pick fewer than 900 to delete."
 msgstr "Sono tante in una volta. Scegline meno di 900 da eliminare."
@@ -2372,6 +2378,9 @@ msgstr "Microsoft non permette alle app di farlo in questo account. Si trova nel
 
 msgid "There's already a file with that name in this folder."
 msgstr "In questa cartella c'è già un file con quel nome."
+
+msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
+msgstr "Nel frattempo questa foto è stata modificata su OneDrive, quindi lì resta com'è."
 
 msgid "The moving part of this photo can't be played"
 msgstr "La parte in movimento di questa foto non si può riprodurre"

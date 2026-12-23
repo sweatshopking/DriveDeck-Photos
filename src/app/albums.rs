@@ -259,6 +259,7 @@ pub(super) fn offer(s: &State, ui: &PhotosWindow, typed: &str) {
             .filter(|a| a.name.to_lowercase().contains(&t))
             .map(|a| slint::SharedString::from(a.name.as_str())),
     );
+    very_one_first(&mut names, typed);
     let new = !t.is_empty() && !s.albums.iter().any(|a| a.name.to_lowercase() == t);
     ui.set_ask_new(if new { typed.trim() } else { "" }.into());
     ui.set_ask_folders(ModelRc::new(VecModel::from(names)));

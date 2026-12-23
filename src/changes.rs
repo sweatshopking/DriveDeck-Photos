@@ -36,8 +36,9 @@ pub enum Change {
     MovedOnline(Vec<(Target, String)>, Vec<(Target, String, Far, String)>),
     /// An edited copy of a photo that's only online was made there.
     MadeOnline(Target, Far),
-    /// The content of a photo that's only online was changed: like `Edited`.
-    EditedOnline(Target, Far, PathBuf, Option<String>),
+    /// The content of a photo that's only online was changed: like `Edited`. As it was, and as it is
+    /// since, to know it again.
+    EditedOnline(Target, Box<(Far, Far)>, PathBuf, Option<String>),
     /// An edited copy was made.
     Made(Target),
     /// A photo's content was changed: the file with what it was, and the file with the original of
@@ -452,6 +453,7 @@ fn move_far(
         crate::online::rename(f, name.unwrap_or(&f.name), at, name.is_none())
     });
     let (mut out, mut problem) = (Vec::new(), None);
+    let account = from.first().map(|x| x.1.account.clone());
     for ((mut t, mut f, parent), now) in from.into_iter().zip(done) {
         match now {
             Ok(now) => {
@@ -464,6 +466,9 @@ fn move_far(
                 problem.get_or_insert(e.words);
             }
         }
+    }
+    if let Some(a) = account {
+        crate::online::join(lib, &a);
     }
     (out, problem)
 }
@@ -618,18 +623,18 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
                 .map_err(std::io::Error::other)?;
         }
         if let Some(f) = &far {
-            crate::online::write_over(lib, f, bytes, f.modified + 1)
+            let now = crate::online::write_over(lib, f, bytes, f.modified + 1)
                 .map_err(|e| std::io::Error::other(e.words))?;
-            return Ok(was);
+            return Ok((was, Some(now)));
         }
         files::write_over(&file, bytes)?;
         let _ = scan::add(lib, &target.account, &file, &target.path);
-        Ok(was)
+        Ok((was, None))
     })();
     match done {
-        Ok(was) => (
-            match far {
-                Some(f) => Change::EditedOnline(target, f, was, original),
+        Ok((was, now)) => (
+            match far.zip(now) {
+                Some(both) => Change::EditedOnline(target, Box::new(both), was, original),
                 None => Change::Edited(target, was, original, Sha256::digest(bytes).into()),
             },
             None,
@@ -685,7 +690,8 @@ fn clear_kept(kept: &std::path::Path) {
 }
 
 /// Writes a place into the photo: a copy of it is kept and checked first, and what's on the drive
-/// afterwards is read again. If that isn't what it should be, the photo is put back.
+/// afterwards is read again. If that isn't what it should be, the photo is put back. An error of the
+/// kind `InvalidData`: this file can't hold one.
 fn write_place(
     file: &std::path::Path,
     at: Option<(f64, f64)>,
@@ -693,7 +699,8 @@ fn write_place(
 ) -> std::io::Result<()> {
     use std::io::{Error, Write};
     let was = std::fs::read(file)?;
-    let new = crate::engine::place_in::with_place(&was, at).map_err(Error::other)?;
+    let new = crate::engine::place_in::with_place(&was, at)
+        .map_err(|e| Error::new(std::io::ErrorKind::InvalidData, e))?;
     if new == was {
         return Ok(());
     }
@@ -729,17 +736,27 @@ fn write_place(
     Ok(())
 }
 
+/// A photo, and where it was taken.
+pub type Placed = (Target, Option<(f64, f64)>);
+
+/// Those whose file could hold it but doesn't, as it couldn't be written just now: to be tried again.
+/// And why, of the first.
+#[derive(Debug, Default)]
+pub struct Unsaved {
+    pub these: Vec<Placed>,
+    pub why: Option<String>,
+}
+
 /// Notes where photos were taken (None: what the photo said itself, if it did): in the photo itself
 /// where that's possible, else beside it. The changed ones, with what was noted before, and for how
 /// many it's only kept beside. `kept`: where photos stay as they were for a month.
-#[allow(clippy::type_complexity)]
 pub fn tell_places(
     lib: &Library,
-    of: Vec<(Target, Option<(f64, f64)>)>,
+    of: Vec<Placed>,
     kept: &std::path::Path,
-) -> rusqlite::Result<(Vec<(Target, Option<(f64, f64)>)>, usize)> {
+) -> rusqlite::Result<(Vec<Placed>, usize, Unsaved)> {
     clear_kept(kept);
-    let (mut changed, mut beside) = (Vec::new(), 0);
+    let (mut changed, mut beside, mut unsaved) = (Vec::new(), 0, Unsaved::default());
     // (a few at a time, each finished before the next: if the computer stops halfway, what Photos
     // knows and what the files say still belong together)
     let mut of = of.into_iter();
@@ -748,36 +765,48 @@ pub fn tell_places(
         if some.is_empty() {
             break;
         }
-        match tell_some(lib, some, kept, &mut changed) {
+        let before = changed.len();
+        match tell_some(lib, some.clone(), kept, &mut changed, &mut unsaved) {
             Ok(n) => beside += n,
             // (what's done is done, and can be undone)
             Err(e) if changed.is_empty() => return Err(e),
-            Err(_) => break,
+            Err(e) => {
+                let done = |t: &Target| changed[before..].iter().any(|c| c.0 == *t);
+                let rest = some.into_iter().filter(|x| !done(&x.0));
+                unsaved.these.extend(rest.chain(of));
+                unsaved.why.get_or_insert(e.to_string());
+                break;
+            }
         }
     }
-    Ok((changed, beside))
+    Ok((changed, beside, unsaved))
 }
 
 /// The same for one that's only online, whose version without it stays on OneDrive.
 /// Gives what was sent, and OneDrive's answer.
+/// An error of the kind `InvalidData`: this file can't hold one.
 fn write_place_online(
     f: &Far,
     at: Option<(f64, f64)>,
-) -> Result<(Vec<u8>, serde_json::Value), String> {
+) -> std::io::Result<(Vec<u8>, serde_json::Value)> {
+    use std::io::{Error, ErrorKind};
     let file = crate::online::file(f, &mut |_| true)
-        .map_err(|e| e.words)?
+        .map_err(|e| Error::other(e.words))?
         .unwrap_or_default();
-    let now = std::fs::read(file).map_err(|e| e.to_string())?;
-    let new = crate::engine::place_in::with_place(&now, at)?;
-    let sent = crate::online::send_over(f, &new, f.modified + 1).map_err(|e| e.words)?;
+    let now = std::fs::read(file)?;
+    let new = crate::engine::place_in::with_place(&now, at)
+        .map_err(|e| Error::new(ErrorKind::InvalidData, e))?;
+    let sent =
+        crate::online::send_over(f, &new, f.modified + 1).map_err(|e| Error::other(e.words))?;
     Ok((new, sent))
 }
 
 fn tell_some(
     lib: &Library,
-    of: Vec<(Target, Option<(f64, f64)>)>,
+    of: Vec<Placed>,
     kept: &std::path::Path,
-    changed: &mut Vec<(Target, Option<(f64, f64)>)>,
+    changed: &mut Vec<Placed>,
+    unsaved: &mut Unsaved,
 ) -> rusqlite::Result<usize> {
     struct Told {
         t: Target,
@@ -791,6 +820,7 @@ fn tell_some(
     let mut all = Vec::new();
     for (t, at) in of {
         let Some(id) = lib.id_of(&t.account, &t.path)? else {
+            unsaved.these.push((t, at));
             continue;
         };
         let was_in = lib.place_in_file(id)?;
@@ -799,7 +829,9 @@ fn tell_some(
         // (taken away: only from a photo it was put in)
         let write = crate::engine::place_in::can(&t.root.join(&t.path)) && (at.is_some() || was_in);
         if at.is_some() {
-            if lib.tell_places(&[(id, at)])?.is_empty() {
+            // (known already, but the photo doesn't say it yet: it couldn't be written the last time)
+            let again = write && !was_in && before.is_some();
+            if lib.tell_places(&[(id, at)])?.is_empty() && !again {
                 continue;
             }
             // (said before it's written: stopped in between, it can still be taken out again)
@@ -819,31 +851,47 @@ fn tell_some(
     }
     let written = together(&all, 8, |o| {
         let file = o.t.root.join(&o.t.path);
-        o.write && write_place(&file, o.at.or(o.own), kept).is_ok()
+        match o.write {
+            true => write_place(&file, o.at.or(o.own), kept),
+            false => Err(std::io::ErrorKind::InvalidData.into()),
+        }
     });
     // (those that are only online: a few at a time, or many would take minutes)
     let far: Vec<Option<Far>> = all
         .iter()
         .zip(&written)
         .map(|(o, done)| {
-            (o.write && !done)
+            (o.write && done.is_err())
                 .then(|| one(lib, &o.t).1.map(|f| f.1))
                 .flatten()
         })
         .collect();
     let jobs: Vec<_> = all.iter().zip(&far).collect();
     let sent = together(&jobs, 4, |(o, f)| {
-        f.as_ref()
-            .and_then(|f| write_place_online(f, o.at.or(o.own)).ok())
+        f.as_ref().map(|f| write_place_online(f, o.at.or(o.own)))
     });
-    let mut beside = 0;
+    let (mut beside, mut accounts) = (0, std::collections::BTreeSet::new());
     for (((o, mut written), f), sent) in all.into_iter().zip(written).zip(far).zip(sent) {
-        if let (Some(f), Some((bytes, sent))) = (f, sent) {
-            crate::online::sent_over(lib, &f, &bytes, &sent);
-            written = true;
+        if let (Some(f), Some(sent)) = (f, sent) {
+            written = sent.map(|(bytes, sent)| {
+                crate::online::sent_over(lib, &f, &bytes, &sent);
+                accounts.insert(f.account);
+            });
         }
+        // (one that can't hold it is only told; one that couldn't be written is to be tried again)
+        let why = written
+            .as_ref()
+            .err()
+            .filter(|e| o.write && e.kind() != std::io::ErrorKind::InvalidData)
+            .map(|e| e.to_string());
+        let written = written.is_ok();
         let Told { t, id, at, .. } = o;
-        if !written && o.was_in {
+        let stays = !written && o.was_in;
+        if why.is_some() || stays {
+            unsaved.these.push((t.clone(), at));
+        }
+        unsaved.why = unsaved.why.take().or(why);
+        if stays {
             // (the photo still says the old one: so does Photos)
             if at.is_some() {
                 lib.tell_places(&[(id, o.before)])?;
@@ -866,7 +914,17 @@ fn tell_some(
         }
         changed.push((t, o.before));
     }
+    for a in accounts {
+        crate::online::join(lib, &a);
+    }
     Ok(beside)
+}
+
+/// Is the drive with a photo's folder there? (An empty folder that had photos is most likely only the
+/// place its drive goes.)
+fn is_connected(lib: &Library, t: &Target) -> bool {
+    std::fs::read_dir(&t.root).is_ok_and(|mut d| d.next().is_some())
+        || t.root.is_dir() && !lib.has_files(&t.account).unwrap_or(true)
 }
 
 /// Takes a change back. Says how many came back, and what's left when some couldn't.
@@ -879,7 +937,19 @@ pub fn undo(
     let left = match change {
         Change::Deleted(v) => {
             let mut left = Vec::new();
-            let back = together(&v, 16, |(_, trashed)| {
+            // (in the empty place of a drive that isn't there they'd be lost from sight)
+            let mut roots = std::collections::HashMap::new();
+            for (t, _) in &v {
+                roots
+                    .entry(t.root.clone())
+                    .or_insert_with(|| is_connected(lib, t));
+            }
+            let back = together(&v, 16, |(t, trashed)| {
+                if !roots[&t.root] {
+                    return Err(std::io::Error::other(tr!(
+                        "The drive with that folder isn't connected."
+                    )));
+                }
                 files::restore(trashed).map(|at| (scan::facts(&at), at))
             });
             for ((t, trashed), back) in v.into_iter().zip(back) {
@@ -987,6 +1057,8 @@ pub fn undo(
                 _ => Vec::new(),
             };
             let mut left = Vec::new();
+            let accounts: std::collections::BTreeSet<String> =
+                far.iter().map(|x| x.2.account.clone()).collect();
             for (t, before, f, parent) in far.into_iter().rev() {
                 let (dir, name) = before.rsplit_once('/').unwrap_or(("", &before));
                 match crate::online::rename(&f, name, &parent, true) {
@@ -998,6 +1070,9 @@ pub fn undo(
                         left.push((t, before, f, parent));
                     }
                 }
+            }
+            for a in accounts {
+                crate::online::join(lib, &a);
             }
             Change::MovedOnline(here, left)
         }
@@ -1012,14 +1087,16 @@ pub fn undo(
                 Change::MadeOnline(t, f)
             }
         },
-        Change::EditedOnline(t, f, was, original) => {
+        Change::EditedOnline(t, both, was, original) => {
             let done = std::fs::read(&was)
                 .map_err(|e| e.to_string())
                 .and_then(|b| {
-                    crate::online::write_over(lib, &f, &b, f.modified).map_err(|e| e.words)
+                    // (not over what someone made of it since)
+                    let (before, now) = &*both;
+                    crate::online::write_over(lib, now, &b, before.modified).map_err(|e| e.words)
                 });
             match done {
-                Ok(()) => {
+                Ok(_) => {
                     if let Ok(Some(id)) = lib.id_of(&t.account, &t.path) {
                         let _ = lib.set_original(id, original.as_deref());
                     }
@@ -1027,7 +1104,7 @@ pub fn undo(
                 }
                 Err(e) => {
                     problem = Some(e);
-                    Change::EditedOnline(t, f, was, original)
+                    Change::EditedOnline(t, both, was, original)
                 }
             }
         }
@@ -1082,7 +1159,13 @@ pub fn undo(
             }
         },
         Change::Places(before, kept) => match tell_places(lib, before.clone(), &kept) {
-            Ok(_) => Change::Moved(Vec::new()),
+            Ok((.., left)) if left.these.is_empty() => Change::Moved(Vec::new()),
+            Ok((.., left)) => {
+                problem = Some(left.why.unwrap_or_else(|| {
+                    tr!("The photo couldn't be changed, so its location stays")
+                }));
+                Change::Places(left.these, kept)
+            }
             Err(e) => {
                 problem = Some(e.to_string());
                 Change::Places(before, kept)
@@ -1126,6 +1209,41 @@ pub fn undo(
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn nothing_comes_back_where_a_drive_is_missing() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, trash) = (d.path().join("drive"), d.path().join("Trash"));
+        fs::create_dir_all(root.join("Trips")).unwrap();
+        let lib = Library::in_memory().unwrap();
+        for p in ["Trips/1.jpg", "2.jpg"] {
+            fs::write(root.join(p), p).unwrap();
+            scan::add(&lib, "a", &root.join(p), p).unwrap();
+        }
+        let t = Target {
+            account: "a".into(),
+            root: root.clone(),
+            path: "Trips/1.jpg".into(),
+        };
+        let (mut c, _) = delete(&lib, vec![t], &trash);
+        // (unplugged: its place is gone, or an empty folder)
+        let away = d.path().join("away");
+        fs::rename(&root, &away).unwrap();
+        for empty in [false, true] {
+            if empty {
+                fs::create_dir(&root).unwrap();
+            }
+            let (back, left) = undo(&lib, c, &trash);
+            assert_eq!(back, 0);
+            c = left.expect("kept for later").0;
+            assert!(!root.join("Trips").exists());
+        }
+        // (and there again)
+        fs::remove_dir(&root).unwrap();
+        fs::rename(&away, &root).unwrap();
+        let (back, left) = undo(&lib, c, &trash);
+        assert!(back == 1 && left.is_none() && root.join("Trips/1.jpg").exists());
+    }
 
     #[test]
     fn files_and_library_go_together_and_come_back() {
@@ -1252,12 +1370,12 @@ mod tests {
         };
         let (one, two) = (Some((-16.918551, 145.778055)), Some((51.5, -0.1)));
         let kept = d.path().join("kept");
-        let (done, beside) =
+        let (done, beside, _) =
             tell_places(&lib, vec![(t("1.jpg"), one), (t("2.mp4"), one)], &kept).unwrap();
         assert_eq!((done.len(), beside, says()), (2, 1, Some(-16.919)));
         assert_eq!(fs::read(root.join("2.mp4")).unwrap(), b"a video");
         assert!(lib.place_in_file(id).unwrap() && lib.told_place(id).unwrap() == one);
-        let (again, _) = tell_places(&lib, vec![(t("1.jpg"), two)], &kept).unwrap();
+        let (again, ..) = tell_places(&lib, vec![(t("1.jpg"), two)], &kept).unwrap();
         assert_eq!(says(), Some(51.5));
         undo(&lib, Change::Places(again, kept.clone()), d.path());
         assert_eq!((says(), lib.told_place(id).unwrap()), (Some(-16.919), one));
@@ -1287,7 +1405,7 @@ mod tests {
             let m = crate::engine::metadata::from_path(&root.join("3.jpg")).unwrap();
             (m.latitude.unwrap() * 1000.0).round() / 1000.0
         };
-        let (done, _) = tell_places(&lib, vec![(t("3.jpg"), one)], &kept).unwrap();
+        let (done, ..) = tell_places(&lib, vec![(t("3.jpg"), one)], &kept).unwrap();
         assert_eq!((says(), lib.told_place(id).unwrap()), (-16.919, one));
         undo(&lib, Change::Places(done, kept.clone()), d.path());
         assert_eq!((says(), lib.told_place(id).unwrap()), (51.5, None));
@@ -1300,7 +1418,7 @@ mod tests {
         assert_eq!((says(), lib.told_place(id).unwrap()), (51.5, None));
 
         // an edited copy that has the place in it already isn't told it again
-        let (told, _) = tell_places(&lib, vec![(t("1.jpg"), one)], &kept).unwrap();
+        let (told, ..) = tell_places(&lib, vec![(t("1.jpg"), one)], &kept).unwrap();
         assert_eq!(told.len(), 1);
         let bytes = fs::read(root.join("1.jpg")).unwrap();
         let (Change::Made(copy), None) = save_copy(&lib, t("1.jpg"), &bytes, "jpg") else {
@@ -1311,10 +1429,19 @@ mod tests {
 
         // no copy can be kept: the photo isn't touched, and only Photos knows
         let before = fs::read(root.join("3.jpg")).unwrap();
-        let (done, beside) =
+        let (done, beside, left) =
             tell_places(&lib, vec![(t("3.jpg"), one)], &root.join("3.jpg")).unwrap();
         assert_eq!((done.len(), beside), (1, 1));
         assert_eq!(fs::read(root.join("3.jpg")).unwrap(), before);
+        // (which is said, and it can be tried again: then it's in the photo)
+        assert!(left.these == [(t("3.jpg"), one)] && left.why.is_some());
+        let (done, beside, left) = tell_places(&lib, vec![(t("3.jpg"), one)], &kept).unwrap();
+        assert_eq!((done.len(), beside, left.these.len()), (1, 0, 0));
+        assert_ne!(fs::read(root.join("3.jpg")).unwrap(), before);
+        // one that can't be put back isn't said to be
+        let c = Change::Places(vec![(t("3.jpg"), None)], root.join("3.jpg"));
+        let (back, left) = undo(&lib, c, d.path());
+        assert!(back == 0 && matches!(left, Some((Change::Places(v, _), _)) if v.len() == 1));
 
         // the copies go after a month, and nothing else does
         let old = std::time::SystemTime::now() - KEPT - std::time::Duration::from_secs(9);

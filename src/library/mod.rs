@@ -519,6 +519,13 @@ impl Library {
             .optional()
     }
 
+    /// Has this account photos on this computer?
+    pub fn has_files(&self, account: &str) -> rusqlite::Result<bool> {
+        self.db
+            .prepare("SELECT 1 FROM items WHERE account = ?1 AND online = 0 LIMIT 1")?
+            .exists([account])
+    }
+
     /// Where it is now: its account and path.
     pub fn place_of(&self, id: i64) -> rusqlite::Result<Option<(String, String)>> {
         self.db

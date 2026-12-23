@@ -172,6 +172,23 @@ fn all_of_it() {
     assert_eq!(std::fs::read(cloud.join(a)).unwrap(), new);
     assert_eq!(id(a), Some(first));
     assert!(hearted(a) && lib.original(first).unwrap().is_some());
+    // (someone changed it there since: that isn't written over, and it can still be taken back later)
+    let theirs = [&was[..], b"theirs"].concat();
+    let time = std::fs::metadata(cloud.join(a))
+        .unwrap()
+        .modified()
+        .unwrap();
+    std::fs::write(cloud.join(a), &theirs).unwrap();
+    let (back, left) = changes::undo(&lib, c, &trash);
+    let c = left.expect("not taken back").0;
+    assert_eq!(back, 0);
+    assert_eq!(std::fs::read(cloud.join(a)).unwrap(), theirs);
+    std::fs::write(cloud.join(a), &new).unwrap();
+    let f = std::fs::File::options()
+        .write(true)
+        .open(cloud.join(a))
+        .unwrap();
+    f.set_modified(time).unwrap();
     undo(c);
     assert_eq!(std::fs::read(cloud.join(a)).unwrap(), was);
     assert!(lib.original(first).unwrap().is_none());
@@ -191,9 +208,9 @@ fn all_of_it() {
         m.latitude.zip(m.longitude)
     };
     let lat = |p: &str| lib.details(id(p).unwrap()).unwrap().unwrap().latitude;
-    let (told, beside) =
+    let (told, beside, left) =
         changes::tell_places(&lib, vec![(at(a), Some((-41.0, 174.5)))], &kept).unwrap();
-    assert_eq!((told.len(), beside), (1, 0));
+    assert_eq!((told.len(), beside, left.these.len()), (1, 0, 0));
     let got = place(&std::fs::read(cloud.join(a)).unwrap()).expect("in the file");
     assert!((got.0 + 41.0).abs() < 1e-4 && (got.1 - 174.5).abs() < 1e-4);
     assert!(lat(a).is_some() && hearted(a));
