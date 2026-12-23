@@ -667,6 +667,9 @@ msgstr "Salvar cópias…"
 msgid "Save a copy…"
 msgstr "Salvar uma cópia…"
 
+msgid "Keep on this computer…"
+msgstr "Manter neste computador…"
+
 msgid "Share links…"
 msgstr "Compartilhar links…"
 
@@ -994,6 +997,24 @@ msgstr "Continuar editando"
 msgid "Throw away"
 msgstr "Descartar"
 
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "Escolha a pasta do OneDrive para manter neste computador, ou digite uma nova."
+
+msgid "It's in here · on this computer"
+msgstr "Está aqui · neste computador"
+
+msgid "It's in here"
+msgstr "Está aqui"
+
+msgid "On this computer"
+msgstr "Neste computador"
+
+msgid "One moment…"
+msgstr "Um momento…"
+
+msgid "Keep here"
+msgstr "Manter aqui"
+
 msgid "1 photo"
 msgstr "1 foto"
 
@@ -1097,9 +1118,6 @@ msgstr "Nova senha"
 
 msgid "Once more"
 msgstr "Mais uma vez"
-
-msgid "One moment…"
-msgstr "Um momento…"
 
 msgid "Size"
 msgstr "Tamanho"
@@ -1272,6 +1290,69 @@ msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
 msgstr[0] "Excluir {n} duplicada?"
 msgstr[1] "Excluir estas {n} duplicadas?"
+
+msgid "That's on this computer already"
+msgstr "Isso já está neste computador"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "Estão em contas diferentes. Mantenha as fotos de cada conta separadamente."
+
+msgid "this photo"
+msgstr "esta foto"
+
+msgid "this video"
+msgstr "este vídeo"
+
+msgid "Keep {} on this computer"
+msgstr "Manter {} neste computador"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "Isso move {} para essa pasta, no OneDrive e em todos os seus dispositivos."
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "Essa pasta já está neste computador, então chega sozinho na próxima sincronização do OneDrive."
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "Fica dentro de uma pasta que já está neste computador, então o OneDrive não precisa verificar nada de novo."
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "Essa pasta já está neste computador, então o OneDrive não precisa verificar nada de novo."
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "A pasta inteira vem para este computador e fica: {} ({}), e tudo o mais que há nela."
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "A pasta inteira vem para este computador e fica, com tudo o que há nela."
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "Isso pode demorar um pouco. Quando uma pasta é adicionada, o OneDrive verifica tudo de novo, e com muitos arquivos é lento. Você pode continuar usando o computador. É mais rápido escolher uma pasta que já está neste computador, ou criar uma nova dentro dela."
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "Esta conta tem regras próprias de pastas. Adicione a pasta no DriveDeck, em Pastas."
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "“Ficar offline” está ativado. Desative em Opções para manter fotos aqui."
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "Chega a este computador na próxima sincronização do OneDrive"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "O OneDrive está verificando tudo agora. Depois disso, a pasta chega a este computador"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "Isso precisa de um DriveDeck mais novo. Atualize o DriveDeck e tente de novo, ou escolha uma pasta que já está neste computador."
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "O OneDrive está ocupado ou desatualizado. Tente de novo quando o DriveDeck disser que está atualizado."
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "Nessa pasta, neste computador, há arquivos que não estão no OneDrive. Adicione a pasta no DriveDeck, em Pastas: ele mostra primeiro o que acontece com eles."
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "Não há espaço suficiente neste computador para essa pasta."
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "A unidade com sua pasta do OneDrive não está conectada."
 
 msgid "Stars taken away"
 msgstr "Estrelas tiradas"
@@ -1660,12 +1741,6 @@ msgstr ". Só o Fotos conhece: os arquivos não podem guardá-lo"
 
 msgid ". For {} of them only Photos knows it"
 msgstr ". Em {} delas só o Fotos conhece"
-
-msgid "this photo"
-msgstr "esta foto"
-
-msgid "this video"
-msgstr "este vídeo"
 
 msgid "these {}"
 msgstr "estes {}"

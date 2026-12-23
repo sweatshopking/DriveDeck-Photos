@@ -666,6 +666,9 @@ msgstr "コピーを保存…"
 msgid "Save a copy…"
 msgstr "コピーを保存…"
 
+msgid "Keep on this computer…"
+msgstr "このコンピューターに保存…"
+
 msgid "Share links…"
 msgstr "リンクを共有…"
 
@@ -993,6 +996,24 @@ msgstr "編集を続ける"
 msgid "Throw away"
 msgstr "破棄"
 
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "このコンピューターに保存しておくOneDriveフォルダーを選ぶか、新しい名前を入力してください。"
+
+msgid "It's in here · on this computer"
+msgstr "この中にあります・このコンピューターにあります"
+
+msgid "It's in here"
+msgstr "この中にあります"
+
+msgid "On this computer"
+msgstr "このコンピューターにあります"
+
+msgid "One moment…"
+msgstr "お待ちください…"
+
+msgid "Keep here"
+msgstr "ここに保存"
+
 msgid "1 photo"
 msgstr "写真1枚"
 
@@ -1095,9 +1116,6 @@ msgstr "新しいパスワード"
 
 msgid "Once more"
 msgstr "もう一度"
-
-msgid "One moment…"
-msgstr "お待ちください…"
 
 msgid "Size"
 msgstr "サイズ"
@@ -1268,6 +1286,69 @@ msgstr "この重複を削除しますか？"
 msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
 msgstr[0] "重複{n}件を削除しますか？"
+
+msgid "That's on this computer already"
+msgstr "すでにこのコンピューターにあります"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "別々のアカウントにあります。アカウントごとに保存してください。"
+
+msgid "this photo"
+msgstr "この写真"
+
+msgid "this video"
+msgstr "この動画"
+
+msgid "Keep {} on this computer"
+msgstr "{}をこのコンピューターに保存"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "{}をそのフォルダーに移動します。OneDriveとすべてのデバイスで移動します。"
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "そのフォルダーはすでにこのコンピューターにあるので、OneDriveの次の同期で自動的に届きます。"
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "すでにこのコンピューターにあるフォルダーの中なので、OneDriveが確認し直す必要はありません。"
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "そのフォルダーはすでにこのコンピューターにあるので、OneDriveが確認し直す必要はありません。"
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "フォルダー全体がこのコンピューターに保存されます：{}（{}）と、その中のほかのすべて。"
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "フォルダー全体が、中身もすべてこのコンピューターに保存されます。"
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "時間がかかることがあります。フォルダーを追加するとOneDriveがすべてを確認し直すため、ファイルが多いと遅くなります。その間もコンピューターは使えます。すでにこのコンピューターにあるフォルダーを選ぶか、その中に新しいフォルダーを作ると速くなります。"
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "このアカウントには独自のフォルダールールがあります。DriveDeckの「フォルダー」で追加してください。"
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "「オフラインのままにする」がオンです。ここに写真を保存するには、オプションでオフにしてください。"
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "OneDriveの次の同期でこのコンピューターに届きます"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDriveがすべてを確認しています。そのあとフォルダーがこのコンピューターに届きます"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "新しいDriveDeckが必要です。DriveDeckを更新してもう一度試すか、すでにこのコンピューターにあるフォルダーを選んでください。"
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDriveが処理中か、最新の状態ではありません。DriveDeckに最新と表示されたら、もう一度試してください。"
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "このコンピューターのそのフォルダーに、OneDriveにないファイルがあります。DriveDeckの「フォルダー」で追加してください。ファイルがどうなるかが先に表示されます。"
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "このコンピューターには、そのフォルダーを保存する空き容量がありません。"
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "OneDriveフォルダーのあるドライブが接続されていません。"
 
 msgid "Stars taken away"
 msgstr "星を外しました"
@@ -1648,12 +1729,6 @@ msgstr "。ファイルには保存できないため、「写真」だけが覚
 
 msgid ". For {} of them only Photos knows it"
 msgstr "。そのうち{}件は「写真」だけが覚えています"
-
-msgid "this photo"
-msgstr "この写真"
-
-msgid "this video"
-msgstr "この動画"
 
 msgid "these {}"
 msgstr "{}"

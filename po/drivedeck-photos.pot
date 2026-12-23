@@ -658,6 +658,9 @@ msgstr ""
 msgid "Save a copy…"
 msgstr ""
 
+msgid "Keep on this computer…"
+msgstr ""
+
 msgid "Share links…"
 msgstr ""
 
@@ -985,6 +988,24 @@ msgstr ""
 msgid "Throw away"
 msgstr ""
 
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr ""
+
+msgid "It's in here · on this computer"
+msgstr ""
+
+msgid "It's in here"
+msgstr ""
+
+msgid "On this computer"
+msgstr ""
+
+msgid "One moment…"
+msgstr ""
+
+msgid "Keep here"
+msgstr ""
+
 msgid "1 photo"
 msgstr ""
 
@@ -1087,9 +1108,6 @@ msgid "New password"
 msgstr ""
 
 msgid "Once more"
-msgstr ""
-
-msgid "One moment…"
 msgstr ""
 
 msgid "Size"
@@ -1263,6 +1281,69 @@ msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "That's on this computer already"
+msgstr ""
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr ""
+
+msgid "this photo"
+msgstr ""
+
+msgid "this video"
+msgstr ""
+
+msgid "Keep {} on this computer"
+msgstr ""
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr ""
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr ""
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr ""
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr ""
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr ""
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr ""
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr ""
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr ""
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr ""
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr ""
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr ""
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr ""
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr ""
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr ""
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr ""
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr ""
 
 msgid "Stars taken away"
 msgstr ""
@@ -1650,12 +1731,6 @@ msgid ". Only Photos knows it: the files can't hold it"
 msgstr ""
 
 msgid ". For {} of them only Photos knows it"
-msgstr ""
-
-msgid "this photo"
-msgstr ""
-
-msgid "this video"
 msgstr ""
 
 msgid "these {}"

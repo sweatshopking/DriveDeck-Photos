@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// "Keep on this device": which OneDrive folder, and what that means.
+
+import { T, PushButton } from "parts.slint";
+
+export struct KeepRow { path: string, here: bool, from: bool }
+
+export global J {
+    in-out property <bool> open; in property <string> title;
+    in property <[KeepRow]> rows; in property <string> new;     // a folder that could be made
+    in property <string> picked; in property <bool> chosen;
+    in property <string> about; in property <string> warning; in property <string> error;
+    in property <bool> ready; in property <bool> busy;
+    callback ask(int); callback typed(string); callback pick(string); callback keep();
+}
+
+component Row inherits Rectangle {
+    in property <string> name; in property <string> note; in property <bool> new; in property <bool> at; callback used;
+    height: 38px; border-radius: 8px; background: root.at ? #7ee0c338 : r-ta.has-hover ? #ffffff1a : transparent;
+    accessible-role: radio-button; accessible-label: root.note == "" ? root.name : root.name + ", " + root.note; accessible-checked: root.at; accessible-action-default => { root.used(); }
+    Text { x: 12px; width: parent.width - 36px - n.width; height: 100%; vertical-alignment: center; text: root.name; font-size: 14px; color: root.at || root.new ? T.accent : T.ink; overflow: elide; }
+    n := Text { x: parent.width - self.width - 12px; height: 100%; vertical-alignment: center; text: root.note; font-size: 12px; color: T.dim; }
+    r-ta := TouchArea { mouse-cursor: pointer; clicked => { root.used(); } }
+}
+
+export component KeepHere inherits Rectangle {
+    callback closed();
+    background: #000000a6;
+    TouchArea { clicked => { if !J.busy { root.closed(); } } scroll-event(e) => { return accept; } }
+    Rectangle { width: min(560px, parent.width - 40px); height: l.preferred-height; x: (parent.width - self.width) / 2; y: max(10px, (parent.height - self.height) / 2);
+        border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+        TouchArea { }
+        l := VerticalLayout { padding: 26px; spacing: 14px;
+            Text { text: J.title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+            Text { text: @tr("Pick the OneDrive folder to keep on this computer, or type a new one."); font-size: 14px; color: T.dim; wrap: word-wrap; }
+            Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: in-t.has-focus ? 2px : 1px; border-color: in-t.has-focus ? T.accent : #ffffff29;
+                FocusScope { x: 14px; width: parent.width - 28px;
+                    key-pressed(e) => { if e.text == Key.Escape { if !J.busy { root.closed(); } return accept; } return reject; }
+                    in-t := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
+                        accessible-label: @tr("Find or make a folder");
+                        init => { self.focus(); }
+                        edited => { J.typed(self.text); }
+                        accepted => { if J.ready && !J.busy { J.keep(); } } } }
+                if in-t.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: @tr("Find a folder, or type a new one"); font-size: 15px; color: T.faint; } }
+            Flickable { height: min(228px, max(1, J.rows.length + (J.new != "" ? 1 : 0)) * 38px); content-height: rows-l.preferred-height;
+                rows-l := VerticalLayout { alignment: start;
+                    if J.new != "": Row { name: "+  " + @tr("Make “{}”", J.new); new: true; at: J.chosen && J.picked == J.new; used => { J.pick(J.new); } }
+                    for f in J.rows: Row { name: f.path; at: J.chosen && J.picked == f.path;
+                        note: f.from && f.here ? @tr("It's in here · on this computer") : f.from ? @tr("It's in here") : f.here ? @tr("On this computer") : ""; used => { J.pick(f.path); } } } }
+            if J.about != "": Text { text: J.about; font-size: 14px; color: T.ink; wrap: word-wrap; }
+            if J.warning != "": Rectangle { border-radius: 10px; background: #ffc46b1f; border-width: 1px; border-color: #ffc46b66;
+                VerticalLayout { padding: 12px; Text { text: J.warning; font-size: 13px; color: #ffd596; wrap: word-wrap; } } }
+            if J.error != "": Text { text: J.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
+            HorizontalLayout { alignment: end; spacing: 10px;
+                PushButton { text: @tr("Cancel"); enabled: !J.busy; clicked => { root.closed(); } }
+                PushButton { text: J.busy ? @tr("One moment…") : @tr("Keep here"); main: true; enabled: J.ready && !J.busy; clicked => { J.keep(); } } } } }
+}

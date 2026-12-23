@@ -667,6 +667,9 @@ msgstr "Kopyaları kaydet…"
 msgid "Save a copy…"
 msgstr "Kopyasını kaydet…"
 
+msgid "Keep on this computer…"
+msgstr "Bu bilgisayarda tut…"
+
 msgid "Share links…"
 msgstr "Bağlantıları paylaş…"
 
@@ -994,6 +997,24 @@ msgstr "Düzenlemeye devam et"
 msgid "Throw away"
 msgstr "At"
 
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "Bu bilgisayarda tutulacak OneDrive klasörünü seç veya yeni bir ad yaz."
+
+msgid "It's in here · on this computer"
+msgstr "Burada · bu bilgisayarda"
+
+msgid "It's in here"
+msgstr "Burada"
+
+msgid "On this computer"
+msgstr "Bu bilgisayarda"
+
+msgid "One moment…"
+msgstr "Bir dakika…"
+
+msgid "Keep here"
+msgstr "Burada tut"
+
 msgid "1 photo"
 msgstr "1 fotoğraf"
 
@@ -1097,9 +1118,6 @@ msgstr "Yeni parola"
 
 msgid "Once more"
 msgstr "Bir kez daha"
-
-msgid "One moment…"
-msgstr "Bir dakika…"
 
 msgid "Size"
 msgstr "Boyut"
@@ -1272,6 +1290,69 @@ msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
 msgstr[0] "Bu {n} kopya silinsin mi?"
 msgstr[1] "Bu {n} kopya silinsin mi?"
+
+msgid "That's on this computer already"
+msgstr "Bu zaten bu bilgisayarda"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "Bunlar farklı hesaplarda. Her hesabın fotoğraflarını ayrı ayrı tut."
+
+msgid "this photo"
+msgstr "bu fotoğraf"
+
+msgid "this video"
+msgstr "bu video"
+
+msgid "Keep {} on this computer"
+msgstr "Bu bilgisayarda tut: {}"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "Bu işlem şunu o klasöre taşır: {}. OneDrive'da ve tüm cihazlarında taşınır."
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "O klasör zaten bu bilgisayarda, bu yüzden OneDrive bir sonraki eşitlemede kendiliğinden getirir."
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "Zaten bu bilgisayarda olan bir klasörün içinde, bu yüzden OneDrive'ın yeniden denetleyeceği bir şey yok."
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "O klasör zaten bu bilgisayarda, bu yüzden OneDrive'ın yeniden denetleyeceği bir şey yok."
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "Klasörün tamamı bu bilgisayara gelir ve kalır: {} ({}) ve içindeki diğer her şey."
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "Klasörün tamamı, içindeki her şeyle bu bilgisayara gelir ve kalır."
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "Bu biraz zaman alabilir. Bir klasör eklendiğinde OneDrive her şeyi yeniden denetler ve çok dosya varsa bu yavaştır. Bilgisayarını kullanmaya devam edebilirsin. Zaten bu bilgisayarda olan bir klasörü seçmek veya onun içinde yeni bir klasör oluşturmak daha hızlıdır."
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "Bu hesabın kendi klasör kuralları var. Klasörü DriveDeck'te, Klasörler bölümünde ekle."
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "“Çevrimdışı kal” açık. Fotoğrafları burada tutmak için Seçenekler'de kapat."
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "OneDrive'ın bir sonraki eşitlemesinde bu bilgisayara gelir"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDrive şimdi her şeyi denetliyor. Klasör bundan sonra bu bilgisayara gelir"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "Bunun için daha yeni bir DriveDeck gerekiyor. DriveDeck'i güncelleyip yeniden dene veya zaten bu bilgisayarda olan bir klasör seç."
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDrive meşgul veya güncel değil. DriveDeck güncel olduğunu söylediğinde yeniden dene."
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "Bu bilgisayardaki o klasörde OneDrive'da olmayan dosyalar var. Klasörü DriveDeck'te, Klasörler bölümünde ekle: önce onlara ne olacağını gösterir."
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "Bu bilgisayarda o klasör için yeterli yer yok."
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "OneDrive klasörünün bulunduğu sürücü bağlı değil."
 
 msgid "Stars taken away"
 msgstr "Yıldızlar kaldırıldı"
@@ -1660,12 +1741,6 @@ msgstr ". Yalnızca Fotoğraflar biliyor: dosyalar bunu tutamıyor"
 
 msgid ". For {} of them only Photos knows it"
 msgstr ". {} tanesini yalnızca Fotoğraflar biliyor"
-
-msgid "this photo"
-msgstr "bu fotoğraf"
-
-msgid "this video"
-msgstr "bu video"
 
 msgid "these {}"
 msgstr "bu {}"

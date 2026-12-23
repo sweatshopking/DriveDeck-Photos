@@ -666,6 +666,9 @@ msgstr "保存副本…"
 msgid "Save a copy…"
 msgstr "保存副本…"
 
+msgid "Keep on this computer…"
+msgstr "保留在此电脑上…"
+
 msgid "Share links…"
 msgstr "分享链接…"
 
@@ -993,6 +996,24 @@ msgstr "继续编辑"
 msgid "Throw away"
 msgstr "放弃"
 
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "选择要保留在此电脑上的 OneDrive 文件夹，或输入新的文件夹。"
+
+msgid "It's in here · on this computer"
+msgstr "在这里 · 在此电脑上"
+
+msgid "It's in here"
+msgstr "在这里"
+
+msgid "On this computer"
+msgstr "在此电脑上"
+
+msgid "One moment…"
+msgstr "请稍候…"
+
+msgid "Keep here"
+msgstr "保留在这里"
+
 msgid "1 photo"
 msgstr "1 张照片"
 
@@ -1095,9 +1116,6 @@ msgstr "新密码"
 
 msgid "Once more"
 msgstr "再输入一次"
-
-msgid "One moment…"
-msgstr "请稍候…"
 
 msgid "Size"
 msgstr "尺寸"
@@ -1268,6 +1286,69 @@ msgstr "要删除此重复项吗？"
 msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
 msgstr[0] "要删除这 {n} 个重复项吗？"
+
+msgid "That's on this computer already"
+msgstr "它已在此电脑上"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "它们在不同的帐户中。请分别保留每个帐户的照片。"
+
+msgid "this photo"
+msgstr "这张照片"
+
+msgid "this video"
+msgstr "这个视频"
+
+msgid "Keep {} on this computer"
+msgstr "将{}保留在此电脑上"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "这会将{}移到该文件夹，在 OneDrive 和你的所有设备上都会移动。"
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "该文件夹已在此电脑上，OneDrive 下次同步时会自动下载。"
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "它位于已在此电脑上的文件夹中，OneDrive 无需重新检查。"
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "该文件夹已在此电脑上，OneDrive 无需重新检查。"
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "整个文件夹会下载并保留在此电脑上：{}（{}），以及其中的其他所有内容。"
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "整个文件夹及其中的所有内容会下载并保留在此电脑上。"
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "这可能需要一些时间。添加文件夹时，OneDrive 会重新检查所有内容，文件很多时会很慢。你可以继续使用电脑。选择已在此电脑上的文件夹，或在其中新建文件夹会更快。"
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "此帐户有自己的文件夹规则。请在 DriveDeck 的“文件夹”中添加。"
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "“保持离线”已开启。请在选项中关闭它，才能在这里保留照片。"
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "OneDrive 下次同步时会下载到此电脑"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDrive 正在检查所有内容，之后该文件夹会下载到此电脑"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "这需要较新的 DriveDeck。请更新 DriveDeck 后重试，或选择已在此电脑上的文件夹。"
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDrive 正忙或不是最新状态。请在 DriveDeck 显示已是最新时重试。"
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "此电脑上的该文件夹中有不在 OneDrive 上的文件。请在 DriveDeck 的“文件夹”中添加：它会先显示这些文件将如何处理。"
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "此电脑上没有足够的空间存放该文件夹。"
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "OneDrive 文件夹所在的驱动器未连接。"
 
 msgid "Stars taken away"
 msgstr "已去掉星级"
@@ -1648,12 +1729,6 @@ msgstr "。只有“照片”知道：这些文件无法保存位置"
 
 msgid ". For {} of them only Photos knows it"
 msgstr "。其中 {} 个只有“照片”知道"
-
-msgid "this photo"
-msgstr "这张照片"
-
-msgid "this video"
-msgstr "这个视频"
 
 msgid "these {}"
 msgstr "这 {}"

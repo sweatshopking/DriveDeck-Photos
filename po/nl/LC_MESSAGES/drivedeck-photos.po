@@ -667,6 +667,9 @@ msgstr "Kopieën opslaan…"
 msgid "Save a copy…"
 msgstr "Kopie opslaan…"
 
+msgid "Keep on this computer…"
+msgstr "Op deze computer bewaren…"
+
 msgid "Share links…"
 msgstr "Koppelingen delen…"
 
@@ -994,6 +997,24 @@ msgstr "Verder bewerken"
 msgid "Throw away"
 msgstr "Weggooien"
 
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "Kies de OneDrive-map die op deze computer blijft, of typ een nieuwe."
+
+msgid "It's in here · on this computer"
+msgstr "Zit hierin · op deze computer"
+
+msgid "It's in here"
+msgstr "Zit hierin"
+
+msgid "On this computer"
+msgstr "Op deze computer"
+
+msgid "One moment…"
+msgstr "Een ogenblik…"
+
+msgid "Keep here"
+msgstr "Hier bewaren"
+
 msgid "1 photo"
 msgstr "1 foto"
 
@@ -1097,9 +1118,6 @@ msgstr "Nieuw wachtwoord"
 
 msgid "Once more"
 msgstr "Nog een keer"
-
-msgid "One moment…"
-msgstr "Een ogenblik…"
 
 msgid "Size"
 msgstr "Grootte"
@@ -1272,6 +1290,69 @@ msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
 msgstr[0] "{n} dubbele verwijderen?"
 msgstr[1] "Deze {n} dubbele verwijderen?"
+
+msgid "That's on this computer already"
+msgstr "Dat staat al op deze computer"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "Die staan in verschillende accounts. Bewaar de foto's van elk account apart."
+
+msgid "this photo"
+msgstr "deze foto"
+
+msgid "this video"
+msgstr "deze video"
+
+msgid "Keep {} on this computer"
+msgstr "{} op deze computer bewaren"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "Dit verplaatst {} naar die map, op OneDrive en op al je apparaten."
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "Die map staat al op deze computer, dus het komt vanzelf als OneDrive weer synchroniseert."
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "Die zit in een map die al op deze computer staat, dus OneDrive hoeft niets opnieuw te controleren."
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "Die map staat al op deze computer, dus OneDrive hoeft niets opnieuw te controleren."
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "De hele map komt op deze computer en blijft: {} ({}), en al het andere erin."
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "De hele map komt op deze computer en blijft, met alles erin."
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "Dit kan even duren. Als er een map bij komt, controleert OneDrive alles opnieuw, en dat is traag bij veel bestanden. Je kunt je computer blijven gebruiken. Het gaat sneller met een map die al op deze computer staat, of met een nieuwe map daarin."
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "Dit account heeft eigen mapregels. Voeg de map toe in DriveDeck, onder Mappen."
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "‘Offline blijven’ staat aan. Zet het uit in Opties om hier foto's te bewaren."
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "Het komt op deze computer als OneDrive weer synchroniseert"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDrive controleert nu alles. Daarna komt de map op deze computer"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "Hiervoor is een nieuwere DriveDeck nodig. Werk DriveDeck bij en probeer het opnieuw, of kies een map die al op deze computer staat."
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDrive is bezig of niet bijgewerkt. Probeer het opnieuw als DriveDeck zegt dat alles bijgewerkt is."
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "In die map op deze computer staan bestanden die niet op OneDrive staan. Voeg de map toe in DriveDeck, onder Mappen: daar zie je eerst wat ermee gebeurt."
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "Er is niet genoeg ruimte op deze computer voor die map."
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "Het station met je OneDrive-map is niet aangesloten."
 
 msgid "Stars taken away"
 msgstr "Sterren weggehaald"
@@ -1660,12 +1741,6 @@ msgstr ". Alleen Foto's kent hem: de bestanden kunnen hem niet bevatten"
 
 msgid ". For {} of them only Photos knows it"
 msgstr ". Van {} ervan kent alleen Foto's hem"
-
-msgid "this photo"
-msgstr "deze foto"
-
-msgid "this video"
-msgstr "deze video"
 
 msgid "these {}"
 msgstr "deze {}"

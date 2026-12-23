@@ -15,8 +15,9 @@ import { H, F, PrivateAsk } from "private.slint";
 import { M, MapPage, Pinned } from "map.slint";
 import { A } from "albums.slint";
 import { W, SaveCopies, Saving } from "save.slint";
+import { J, KeepHere, KeepRow } from "keep.slint";
 import { K, Stars, Tags, TagRow } from "marks.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, KeepRow }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -174,6 +175,7 @@ export component PhotosWindow inherits Window {
         if S.on { if close { S.stop(); } return true; }
         if root.menu != 0 { if close { root.end-menu(); } return true; }
         if W.open { if close { root.copies-done(); } return true; }
+        if J.open { if close && !J.busy { root.keep-done(); } return true; }
         if H.asks != 0 { if close { root.private-done(); } return true; }
         if root.ask != 0 { if close { root.end-ask(); } return true; }
         if root.options { if close { root.end-options(); } return true; }
@@ -194,7 +196,7 @@ export component PhotosWindow inherits Window {
     callback heart(int); callback out-of-album(int); callback ask-album(int); callback do-album(string);
     callback ask-album-name(int); callback do-album-name(string); callback delete-album(int);
     // right-click menus: which photo or folder it's about, then what was chosen
-    property <int> menu-id;
+    property <int> menu-id; property <bool> menu-far; in property <bool> v-far;     // (only online)
     property <int> menu-stack;
     property <bool> menu-picked;
     property <int> menu-folder;
@@ -344,7 +346,7 @@ export component PhotosWindow inherits Window {
                         root.tile-clicked(t.id, e.modifiers.control || e.modifiers.meta, e.modifiers.shift);
                     }
                     if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
-                        root.menu-id = t.id; root.menu-picked = t.sel; root.menu-stack = t.n;
+                        root.menu-id = t.id; root.menu-far = t.sync == 0; root.menu-picked = t.sel; root.menu-stack = t.n;
                         root.show-menu(1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
                     }
                 }
@@ -1059,6 +1061,8 @@ export component PhotosWindow inherits Window {
 
     public function copies-done() { W.open = false; keys.focus(); }
     if W.done >= 0: Saving { x: root.width - self.width - 40px; y: root.height - self.height - 84px; }
+    public function keep-done() { J.open = false; keys.focus(); }
+    if J.open: KeepHere { width: root.width; height: root.height; closed => { root.keep-done(); } }
     if W.open: SaveCopies { width: root.width; height: root.height; closed => { root.copies-done(); } }
     if H.asks != 0: PrivateAsk { width: root.width; height: root.height; closed => { root.private-done(); } }
 
@@ -1085,6 +1089,7 @@ export component PhotosWindow inherits Window {
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C", away: root.menu-many },
             { id: 4, icon: @image-url("icons/file.svg"), text: root.menu-many ? @tr("Copy files") : @tr("Copy file") },
             { id: 25, icon: @image-url("icons/save.svg"), text: root.menu-many ? @tr("Save copies…") : @tr("Save a copy…"), keys: "Ctrl S" },
+            { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.menu-many && !root.menu-far },
             { id: 16, icon: @image-url("icons/link.svg"), text: root.menu-many ? @tr("Share links…") : @tr("Share a link…") },
             { line: true },
             { id: 12, icon: @image-url("icons/heart.svg"), text: @tr("Favourite"), keys: "F" },
@@ -1120,6 +1125,7 @@ export component PhotosWindow inherits Window {
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C" },
             { id: 4, icon: @image-url("icons/file.svg"), text: @tr("Copy file") },
             { id: 25, icon: @image-url("icons/save.svg"), text: @tr("Save a copy…"), keys: "Ctrl S" },
+            { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.v-far },
             { id: 16, icon: @image-url("icons/link.svg"), text: @tr("Share a link…") },
             { line: true },
             { id: 12, icon: @image-url("icons/heart.svg"), text: @tr("Favourite"), keys: "F" },
@@ -1163,6 +1169,7 @@ export component PhotosWindow inherits Window {
         else if what == 21 { S.start(id); }
         else if what == 22 { H.does(id); }
         else if what == 25 { W.ask(id); }
+        else if what == 26 { J.ask(id); }
         else if what == 23 { root.stars-of = id; root.show-menu(5, root.menu-x, root.menu-y); }
         else if what == 24 { K.ask-tag(id); }
         else if what >= 18 { root.stack-does(what, id); }

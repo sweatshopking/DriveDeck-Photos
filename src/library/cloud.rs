@@ -6,7 +6,7 @@
 //! an album stays with a photo when its folder is synced to this computer, or isn't any more.
 
 use rusqlite::{OptionalExtension, params};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 
 use super::{Library, choices};
@@ -57,6 +57,14 @@ type Had = (bool, Option<String>, u64, i64);
 
 fn now() -> i64 {
     chrono::Utc::now().timestamp()
+}
+
+/// What a folder of the online list holds: photos, videos and their bytes.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Inside {
+    pub photos: usize,
+    pub videos: usize,
+    pub bytes: u64,
 }
 
 impl Library {
@@ -184,6 +192,68 @@ impl Library {
 
     /// The photos of the list, each with its path in the account. (One whose folder isn't known, or
     /// that's in a hidden one, isn't among them.)
+    /// Every folder of the online list by its path, with what's in it and in the folders in it.
+    pub fn cloud_folders(&self, account: &str) -> rusqlite::Result<BTreeMap<String, Inside>> {
+        let Some((_, top)) = self.cloud_from(account)? else {
+            return Ok(BTreeMap::new());
+        };
+        let mut folders: HashMap<String, (String, String)> = HashMap::new();
+        for r in self
+            .db
+            .prepare("SELECT id, parent, name FROM cloud WHERE account = ?1 AND photo = 0")?
+            .query_map([account], |r| Ok((r.get(0)?, (r.get(1)?, r.get(2)?))))?
+        {
+            let (id, at) = r?;
+            folders.insert(id, at);
+        }
+        let mut held: HashMap<String, Inside> = HashMap::new();
+        for r in self
+            .db
+            .prepare(
+                "SELECT parent, SUM(video = 0), SUM(video = 1), SUM(size) FROM cloud
+                 WHERE account = ?1 AND photo = 1 GROUP BY parent",
+            )?
+            .query_map([account], |r| {
+                let n = |i| r.get::<_, i64>(i).map(|n| n.max(0));
+                Ok((
+                    r.get(0)?,
+                    Inside {
+                        photos: n(1)? as usize,
+                        videos: n(2)? as usize,
+                        bytes: n(3)? as u64,
+                    },
+                ))
+            })?
+        {
+            let (id, inside) = r?;
+            held.insert(id, inside);
+        }
+        let mut out: BTreeMap<String, Inside> = BTreeMap::new();
+        for id in folders.keys() {
+            // (up to the top; one that never gets there isn't told)
+            let (mut names, mut at) = (Vec::new(), id);
+            while *at != top && names.len() < 100 {
+                let Some((up, name)) = folders.get(at) else {
+                    break;
+                };
+                names.push(name.as_str());
+                at = up;
+            }
+            if *at != top || names.is_empty() {
+                continue;
+            }
+            names.reverse();
+            let here = held.get(id).copied().unwrap_or_default();
+            for n in 1..=names.len() {
+                let all = out.entry(names[..n].join("/")).or_default();
+                all.photos += here.photos;
+                all.videos += here.videos;
+                all.bytes += here.bytes;
+            }
+        }
+        Ok(out)
+    }
+
     fn cloud_photos(&self, account: &str, top: &str) -> rusqlite::Result<Vec<(String, Cloud)>> {
         let mut folders: HashMap<String, (String, String)> = HashMap::new();
         let mut photos = Vec::new();
@@ -490,6 +560,31 @@ mod tests {
     fn join(l: &Library) -> bool {
         let nowhere = Path::new("/nonexistent-ddp");
         l.join_cloud("a", "top", nowhere, &[], true).unwrap()
+    }
+
+    #[test]
+    fn folders_tell_what_is_in_them_and_below() {
+        let l = Library::in_memory().unwrap();
+        l.set_cloud_from("a", "next", "top", true).unwrap();
+        l.cloud_news(
+            "a",
+            &[
+                folder("p", "top", "Pictures"),
+                folder("t", "p", "Trip"),
+                folder("e", "top", "Empty"),
+                folder("lost", "nowhere", "Lost"),
+                photo("1", "t", "1.jpg", 10),
+                photo("2", "p", "2.jpg", 5),
+                photo("3", "lost", "3.jpg", 5),
+            ],
+        )
+        .unwrap();
+        let f = l.cloud_folders("a").unwrap();
+        let of = |p: &str| f.get(p).map(|i| (i.photos, i.bytes));
+        assert_eq!(of("Pictures"), Some((2, 15)));
+        assert_eq!(of("Pictures/Trip"), Some((1, 10)));
+        assert_eq!(of("Empty"), Some((0, 0)));
+        assert_eq!(f.len(), 3);
     }
 
     #[test]

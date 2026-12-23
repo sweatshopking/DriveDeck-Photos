@@ -666,6 +666,9 @@ msgstr "사본 저장…"
 msgid "Save a copy…"
 msgstr "사본 저장…"
 
+msgid "Keep on this computer…"
+msgstr "이 컴퓨터에 보관…"
+
 msgid "Share links…"
 msgstr "링크 공유…"
 
@@ -993,6 +996,24 @@ msgstr "계속 편집"
 msgid "Throw away"
 msgstr "버리기"
 
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "이 컴퓨터에 보관할 OneDrive 폴더를 고르거나 새 이름을 입력하세요."
+
+msgid "It's in here · on this computer"
+msgstr "여기에 있음 · 이 컴퓨터에 있음"
+
+msgid "It's in here"
+msgstr "여기에 있음"
+
+msgid "On this computer"
+msgstr "이 컴퓨터에 있음"
+
+msgid "One moment…"
+msgstr "잠시만요…"
+
+msgid "Keep here"
+msgstr "여기에 보관"
+
 msgid "1 photo"
 msgstr "사진 1장"
 
@@ -1095,9 +1116,6 @@ msgstr "새 암호"
 
 msgid "Once more"
 msgstr "한 번 더"
-
-msgid "One moment…"
-msgstr "잠시만요…"
 
 msgid "Size"
 msgstr "크기"
@@ -1268,6 +1286,69 @@ msgstr "이 중복을 삭제할까요?"
 msgid "Delete this {n} duplicate?"
 msgid_plural "Delete these {n} duplicates?"
 msgstr[0] "중복 {n}개를 삭제할까요?"
+
+msgid "That's on this computer already"
+msgstr "이미 이 컴퓨터에 있습니다"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "서로 다른 계정에 있습니다. 계정별로 따로 보관하세요."
+
+msgid "this photo"
+msgstr "이 사진"
+
+msgid "this video"
+msgstr "이 동영상"
+
+msgid "Keep {} on this computer"
+msgstr "{} 이 컴퓨터에 보관"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "{}을(를) 그 폴더로 옮깁니다. OneDrive와 모든 기기에서 옮겨집니다."
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "그 폴더는 이미 이 컴퓨터에 있으므로 다음에 OneDrive가 동기화할 때 저절로 들어옵니다."
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "이미 이 컴퓨터에 있는 폴더 안이므로 OneDrive가 다시 확인할 것이 없습니다."
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "그 폴더는 이미 이 컴퓨터에 있으므로 OneDrive가 다시 확인할 것이 없습니다."
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "폴더 전체가 이 컴퓨터에 들어와 보관됩니다: {}({}) 및 그 안의 다른 모든 항목."
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "폴더 전체가 안의 모든 항목과 함께 이 컴퓨터에 들어와 보관됩니다."
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "시간이 걸릴 수 있습니다. 폴더를 추가하면 OneDrive가 모든 것을 다시 확인하며, 파일이 많으면 느립니다. 그동안 컴퓨터를 계속 사용할 수 있습니다. 이미 이 컴퓨터에 있는 폴더를 고르거나 그 안에 새 폴더를 만들면 더 빠릅니다."
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "이 계정에는 자체 폴더 규칙이 있습니다. DriveDeck의 폴더에서 추가하세요."
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "“오프라인 유지”이(가) 켜져 있습니다. 여기에 사진을 보관하려면 옵션에서 끄세요."
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "다음에 OneDrive가 동기화할 때 이 컴퓨터에 들어옵니다"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDrive가 지금 모든 것을 확인하고 있습니다. 그 후 폴더가 이 컴퓨터에 들어옵니다"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "더 최신 DriveDeck이 필요합니다. DriveDeck을 업데이트하고 다시 시도하거나 이미 이 컴퓨터에 있는 폴더를 고르세요."
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDrive가 사용 중이거나 최신 상태가 아닙니다. DriveDeck에 최신 상태라고 나오면 다시 시도하세요."
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "이 컴퓨터의 그 폴더에 OneDrive에 없는 파일이 있습니다. DriveDeck의 폴더에서 추가하세요. 파일이 어떻게 되는지 먼저 보여 줍니다."
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "이 컴퓨터에 그 폴더를 넣을 공간이 부족합니다."
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "OneDrive 폴더가 있는 드라이브가 연결되어 있지 않습니다."
 
 msgid "Stars taken away"
 msgstr "별점을 지웠습니다"
@@ -1648,12 +1729,6 @@ msgstr ". 파일에 저장할 수 없어 사진 앱만 알고 있습니다"
 
 msgid ". For {} of them only Photos knows it"
 msgstr ". 그중 {}개는 사진 앱만 알고 있습니다"
-
-msgid "this photo"
-msgstr "이 사진"
-
-msgid "this video"
-msgstr "이 동영상"
 
 msgid "these {}"
 msgstr "{}"

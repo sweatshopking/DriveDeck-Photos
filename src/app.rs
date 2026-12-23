@@ -114,6 +114,7 @@ struct Binned {
 mod albums;
 mod content_page;
 mod copies_page;
+mod keep_here;
 mod map_page;
 mod marks;
 mod private_place;
@@ -123,6 +124,7 @@ mod stacked;
 mod updates;
 
 struct State {
+    keep: Option<keep_here::Plan>,
     /// What a question on screen is about, and the changes that can be taken back, latest last.
     asked_for: Vec<i64>,
     /// What a link is being made for, and the links once they're there.
@@ -519,6 +521,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             offered: Vec::new(),
             done: Vec::new(),
             copies: copies_page::Page::default(),
+            keep: None,
             lot: None,
             live: HashMap::new(),
             show: slideshow::Show::default(),
@@ -720,6 +723,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     content_page::connect(&ui);
     marks::connect(&ui);
     albums::connect(&ui);
+    keep_here::connect(&ui);
     save_copies::connect(&ui);
     updates::connect(&ui);
     ui.global::<F>().set_on(crate::settings::load().content);
@@ -2429,6 +2433,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         )
         .into(),
     );
+    ui.set_v_far(it.online);
     // (what has to be asked of the drive comes a moment later: one that sleeps takes seconds)
     ui.set_v_where_kept(
         if s.synced.contains(&it.account) {

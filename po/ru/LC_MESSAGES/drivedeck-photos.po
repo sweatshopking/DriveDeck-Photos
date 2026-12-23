@@ -668,6 +668,9 @@ msgstr "Сохранить копии…"
 msgid "Save a copy…"
 msgstr "Сохранить копию…"
 
+msgid "Keep on this computer…"
+msgstr "Хранить на этом компьютере…"
+
 msgid "Share links…"
 msgstr "Поделиться ссылками…"
 
@@ -995,6 +998,24 @@ msgstr "Продолжить правку"
 msgid "Throw away"
 msgstr "Отбросить"
 
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "Выберите папку OneDrive, которую нужно хранить на этом компьютере, или введите новую."
+
+msgid "It's in here · on this computer"
+msgstr "Находится здесь · на этом компьютере"
+
+msgid "It's in here"
+msgstr "Находится здесь"
+
+msgid "On this computer"
+msgstr "На этом компьютере"
+
+msgid "One moment…"
+msgstr "Минутку…"
+
+msgid "Keep here"
+msgstr "Хранить здесь"
+
 msgid "1 photo"
 msgstr "1 фото"
 
@@ -1099,9 +1120,6 @@ msgstr "Новый пароль"
 
 msgid "Once more"
 msgstr "Ещё раз"
-
-msgid "One moment…"
-msgstr "Минутку…"
 
 msgid "Size"
 msgstr "Размер"
@@ -1276,6 +1294,69 @@ msgid_plural "Delete these {n} duplicates?"
 msgstr[0] "Удалить {n} дубликат?"
 msgstr[1] "Удалить эти {n} дубликата?"
 msgstr[2] "Удалить эти {n} дубликатов?"
+
+msgid "That's on this computer already"
+msgstr "Это уже на этом компьютере"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "Они в разных учётных записях. Сохраняйте фото каждой учётной записи отдельно."
+
+msgid "this photo"
+msgstr "это фото"
+
+msgid "this video"
+msgstr "это видео"
+
+msgid "Keep {} on this computer"
+msgstr "Хранить на этом компьютере: {}"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "В эту папку будет перемещено: {}. Это произойдёт в OneDrive и на всех ваших устройствах."
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "Эта папка уже на этом компьютере, поэтому всё появится само при следующей синхронизации OneDrive."
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "Она внутри папки, которая уже есть на этом компьютере, поэтому OneDrive не нужно ничего перепроверять."
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "Эта папка уже на этом компьютере, поэтому OneDrive не нужно ничего перепроверять."
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "Вся папка появится на этом компьютере и останется: {} ({}) и всё остальное в ней."
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "Вся папка со всем содержимым появится на этом компьютере и останется."
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "Это может занять некоторое время. Когда добавляется папка, OneDrive проверяет всё заново, и при большом числе файлов это медленно. Компьютером можно пользоваться. Быстрее выбрать папку, которая уже есть на этом компьютере, или создать новую внутри неё."
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "У этой учётной записи свои правила папок. Добавьте папку в DriveDeck, в разделе «Папки»."
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "Включено «Не выходить в сеть». Выключите это в параметрах, чтобы хранить фото здесь."
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "Появится на этом компьютере при следующей синхронизации OneDrive"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDrive сейчас всё проверяет. После этого папка появится на этом компьютере"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "Нужна более новая версия DriveDeck. Обновите DriveDeck и попробуйте снова или выберите папку, которая уже есть на этом компьютере."
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDrive занят или не обновлён. Попробуйте снова, когда DriveDeck сообщит, что всё обновлено."
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "В этой папке на этом компьютере есть файлы, которых нет в OneDrive. Добавьте папку в DriveDeck, в разделе «Папки»: сначала он покажет, что с ними будет."
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "На этом компьютере не хватает места для этой папки."
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "Диск с вашей папкой OneDrive не подключён."
 
 msgid "Stars taken away"
 msgstr "Звёзды убраны"
@@ -1672,12 +1753,6 @@ msgstr ". Известно только «Фото»: файлы не могут
 
 msgid ". For {} of them only Photos knows it"
 msgstr ". Для {} из них известно только «Фото»"
-
-msgid "this photo"
-msgstr "это фото"
-
-msgid "this video"
-msgstr "это видео"
 
 msgid "these {}"
 msgstr "эти {}"
