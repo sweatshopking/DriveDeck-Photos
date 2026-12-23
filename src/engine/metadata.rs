@@ -14,10 +14,10 @@ use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, NaiveTime, TimeZone};
 use exif::{Exif, In, Tag};
 
 use super::gps::GPSLocation;
-use super::motion;
+use super::{iptc, motion};
 
 /// Bump when what is read changes: items scanned with an older version are read again.
-pub const VERSION: u32 = 4;
+pub const VERSION: u32 = 5;
 
 /// The kind of HDR a picture carries. Every kind is kept when editing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -102,7 +102,7 @@ fn open_for_head(path: &Path) -> std::io::Result<fs::File> {
 }
 
 /// What can be read of the camera's notes: one damaged entry doesn't lose the others.
-fn read_exif<R: std::io::BufRead + std::io::Seek>(from: &mut R) -> Option<Exif> {
+pub(super) fn read_exif<R: std::io::BufRead + std::io::Seek>(from: &mut R) -> Option<Exif> {
     exif::Reader::new()
         .continue_on_error(true)
         .read_from_container(from)
@@ -159,6 +159,10 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     m.burst = m.burst.or(said.burst);
     m.stars = m.stars.or(said.stars);
     m.tags = said.tags;
+    // (many write both: then the newer way counts, where words aren't cut short)
+    if m.tags.is_empty() {
+        m.tags = iptc::tags(&head, exif.as_ref());
+    }
     if m.taken.is_none() && m.taken_local.is_none() {
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
         m.taken_local = super::movie::in_name(name, None);

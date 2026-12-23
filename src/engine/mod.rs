@@ -15,6 +15,7 @@ pub mod heif;
 pub mod flatpak_path;
 pub mod gps;
 pub mod hdr;
+pub mod iptc;
 pub mod metadata;
 pub mod motion;
 pub mod movie;

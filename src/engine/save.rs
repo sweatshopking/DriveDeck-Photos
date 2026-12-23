@@ -323,6 +323,11 @@ fn words(original: &[u8]) -> Option<Vec<u8>> {
     if let Some(all) = xmp(original)
         && !gone.iter().any(|g| holds(all, g))
     {
+        let end = b"</rdf:RDF>";
+        let at = all.windows(end.len()).rposition(|w| w == end);
+        if let Some((at, more)) = at.zip(older_words(original)) {
+            return Some([XMP, &all[..at], more.as_bytes(), &all[at..]].concat());
+        }
         return Some([XMP, all].concat());
     }
     let only = carried(original)?;
@@ -382,7 +387,32 @@ fn png_words(png: &mut Vec<u8>, xmp: &[u8]) {
 /// a block of its own for new notes. Nothing else of the old ones: that was about the old picture.
 fn carried(original: &[u8]) -> Option<String> {
     let mut all = packets(original).into_iter().filter_map(carried_in);
-    all.find(|s| !s.is_empty())
+    let told = all.find(|s| !s.is_empty());
+    match older_words(original) {
+        Some(more) => Some(told.unwrap_or_default() + &more),
+        None => told,
+    }
+}
+
+/// Words that are only there the older way go along the newer one, as a block for the notes.
+fn older_words(original: &[u8]) -> Option<String> {
+    if !super::motion::said(original).tags.is_empty() {
+        return None;
+    }
+    let notes = super::metadata::read_exif(&mut std::io::Cursor::new(original));
+    let all = super::iptc::tags(original, notes.as_ref());
+    let words: String = all
+        .iter()
+        .map(|t| {
+            let t = t.replace('&', "&amp;").replace('<', "&lt;");
+            format!("<rdf:li>{}</rdf:li>", t.replace('>', "&gt;"))
+        })
+        .collect();
+    (!words.is_empty()).then(|| {
+        format!(
+            r#"<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:subject><rdf:Bag>{words}</rdf:Bag></dc:subject></rdf:Description>"#
+        )
+    })
 }
 
 fn carried_in(xmp: &[u8]) -> Option<String> {
@@ -902,6 +932,30 @@ mod tests {
                 crate::engine::metadata::from_path(&to).unwrap().stars,
                 Some(4)
             );
+        }
+    }
+
+    #[test]
+    fn older_words_stay_with_an_edited_photo_too() {
+        use crate::engine::iptc::tests::{note, part as photoshop};
+        let words = [note(2, 25, b"Tom & Zo\xeb"), note(2, 25, b"<3")].concat();
+        let stars = concat!(
+            r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">"#,
+            r#"<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:Rating="4"/></rdf:RDF></x:xmpmeta>"#
+        );
+        let said = (0xe1, [XMP, stars.as_bytes()].concat());
+        for (more, had) in [(vec![], None), (vec![said], Some(4))] {
+            let all = [vec![(0xed, photoshop(&words))], more].concat();
+            let (_d, p) = file("old.jpg", &jpeg(100, 60, &all));
+            // (twice: what was saved can be edited again)
+            for _ in 0..2 {
+                std::fs::write(&p, finish(&p, &half()).unwrap().bytes).unwrap();
+                let m = crate::engine::metadata::from_path(&p).unwrap();
+                assert_eq!(
+                    (m.stars, m.tags),
+                    (had, vec!["Tom & Zoë".into(), "<3".into()])
+                );
+            }
         }
     }
 
