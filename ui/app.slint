@@ -123,7 +123,8 @@ export component PhotosWindow inherits Window {
     // the grid's left edge and width: the Rust layout fills it
     out property <length> grid-x: 40px;
     out property <length> grid-w: root.width - 150px;     // (the ribbon's years start just after)
-    out property <length> grid-top: 104px;
+    // (lower where the timeline's buttons have a row of their own)
+    out property <length> grid-top: root.view == 0 && root.tightest ? 150px : 104px;
     out property <length> win-width: root.width;
     out property <length> win-height: root.height;
     callback scrolled(length);
@@ -675,32 +676,27 @@ export component PhotosWindow inherits Window {
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.lens; color: T.ink; font-size: 13px; font-weight: 600; } }
 
     // how much at once, and the filter
-    // (at the top beside the search box; at the bottom where the window is too narrow for that)
+    // (beside the search box; in a row of their own under the heading where the window is too narrow
+    // for that. Never at the bottom: that's for the photos)
     scale-bar := Rectangle {
         property <length> beside: root.width - root.right-w - root.search-w - 16px - self.width;
         property <bool> up: !root.tightest;
-        visible: root.view == 0 && (self.up || root.selected == 0);
-        x: self.up ? self.beside : 40px; y: self.up ? 30px : root.height - 56px;
+        visible: root.view == 0;
+        x: self.up ? self.beside : 40px; y: self.up ? 30px : 104px;
         width: sc-l.preferred-width; height: self.up ? 46px : 38px;
-        if scale-bar.up: Flat { }
-        if !scale-bar.up: Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; }
+        Flat { }
         sc-l := HorizontalLayout { padding: 4px; spacing: 2px;
             Pick { text: @tr("Years"); on: root.scale == 2; clicked => { root.scale-clicked(2); } }
             Pick { text: @tr("Months"); on: root.scale == 1; clicked => { root.scale-clicked(1); } }
-            Pick { text: @tr("All"); on: root.scale == 0; clicked => { root.scale-clicked(0); } }
+            Pick { text: @tr("Days"); on: root.scale == 0; clicked => { root.scale-clicked(0); } }
             Rectangle { width: 13px; Rectangle { width: 1px; background: #ffffff26; } }
-            fb := Pick { drops: true; text: root.only-name == "" ? @tr("Filter") : root.only-name; on: root.only-name != "";
-                clicked => { root.show-menu(2, fb.absolute-position.x, scale-bar.up ? scale-bar.absolute-position.y + scale-bar.height + 6px : fb.absolute-position.y); } }
-            if root.only-name != "": Pick { text: @tr("No filter"); closes: true; clicked => { root.filter-off(); } } } }
-
-    // photos, videos or both: always in sight
-    if root.view == 0 && root.scale == 0 && root.selected == 0 && !root.nothing-on: Frost {
-        x: scale-bar.up ? 40px : scale-bar.x + scale-bar.width + 8px; y: root.height - 56px; width: kd-l.preferred-width; height: 38px;
-        backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y;
-        kd-l := HorizontalLayout { padding: 4px; spacing: 2px;
             Pick { text: @tr("All"); on: root.only-kind == 0; clicked => { root.filter-kind(0); } }
             Pick { text: @tr("Photos"); on: root.only-kind == 1; clicked => { root.filter-kind(1); } }
-            Pick { text: @tr("Videos"); on: root.only-kind == 2; clicked => { root.filter-kind(2); } } } }
+            Pick { text: @tr("Videos"); on: root.only-kind == 2; clicked => { root.filter-kind(2); } }
+            Rectangle { width: 13px; Rectangle { width: 1px; background: #ffffff26; } }
+            fb := Pick { drops: true; text: root.only-name == "" ? @tr("Filter") : root.only-name; on: root.only-name != "";
+                clicked => { root.show-menu(2, fb.absolute-position.x, scale-bar.absolute-position.y + scale-bar.height + 6px); } }
+            if root.only-name != "": Pick { text: @tr("No filter"); closes: true; clicked => { root.filter-off(); } } } }
 
     if !root.stacks && root.empty-title == "": ZoomBar { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 116px - self.width; y: root.height - 56px;
         amount: root.row-zoom + "%";

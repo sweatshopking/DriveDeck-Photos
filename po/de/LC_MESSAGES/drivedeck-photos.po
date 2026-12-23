@@ -214,20 +214,23 @@ msgstr "Jahre"
 msgid "Months"
 msgstr "Monate"
 
+msgid "Days"
+msgstr "Tage"
+
 msgid "All"
 msgstr "Alle"
-
-msgid "Filter"
-msgstr "Filter"
-
-msgid "No filter"
-msgstr "Kein Filter"
 
 msgid "Photos"
 msgstr "Fotos"
 
 msgid "Videos"
 msgstr "Videos"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "No filter"
+msgstr "Kein Filter"
 
 msgid "selected"
 msgstr "ausgewählt"
@@ -1583,6 +1586,9 @@ msgstr "Es konnte nicht entfernt werden: {}"
 msgid "the list of places"
 msgstr "die Liste der Orte"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "Die letzte Änderung wird noch gespeichert. Versuche es gleich noch einmal."
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "Mit dieser Datei ist etwas schiefgelaufen. Sonst wurde nichts getan."
 
@@ -1832,6 +1838,9 @@ msgstr "Ort wird gespeichert …"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "Das Foto ließ sich nicht ändern, deshalb bleibt sein Ort"
 
+msgid "That's their location already"
+msgstr "Das ist schon ihr Standort"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Nichts geändert: Das Foto hat schon einen eigenen Ort oder ließ sich nicht ändern"
 
@@ -1855,6 +1864,9 @@ msgstr "Ort hinzugefügt: {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "Ort hinzugefügt: {}. {} hatten schon einen eigenen"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". {} konnten nicht gespeichert werden: versuche es mit ihnen noch einmal"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". Nur Fotos kennt ihn: Die Datei kann ihn nicht aufnehmen"
@@ -2128,8 +2140,8 @@ msgstr "Keine Videos hier"
 msgid "No photos here"
 msgstr "Keine Fotos hier"
 
-msgid "Click “All” below to see everything again."
-msgstr "Klicke unten auf „Alle“, um wieder alles zu sehen."
+msgid "Click “All” to see everything again."
+msgstr "Klicke auf „Alle“, um wieder alles zu sehen."
 
 msgid "Nothing found for “{}”"
 msgstr "Nichts gefunden für „{}“"

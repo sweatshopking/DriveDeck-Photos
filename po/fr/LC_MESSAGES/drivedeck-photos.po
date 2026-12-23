@@ -220,20 +220,23 @@ msgstr "Années"
 msgid "Months"
 msgstr "Mois"
 
+msgid "Days"
+msgstr "Jours"
+
 msgid "All"
 msgstr "Tout"
-
-msgid "Filter"
-msgstr "Filtre"
-
-msgid "No filter"
-msgstr "Aucun filtre"
 
 msgid "Photos"
 msgstr "Photos"
 
 msgid "Videos"
 msgstr "Vidéos"
+
+msgid "Filter"
+msgstr "Filtre"
+
+msgid "No filter"
+msgstr "Aucun filtre"
 
 msgid "selected"
 msgstr "sélectionnés"
@@ -1589,6 +1592,9 @@ msgstr "Impossible de le retirer : {}"
 msgid "the list of places"
 msgstr "la liste des lieux"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "La dernière modification est encore en cours d'enregistrement. Réessayez dans un instant."
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "Quelque chose s'est mal passé avec ce fichier. Rien d'autre n'a été fait."
 
@@ -1838,6 +1844,9 @@ msgstr "Enregistrement du lieu…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "La photo n'a pas pu être modifiée, son lieu reste donc"
 
+msgid "That's their location already"
+msgstr "C'est déjà leur lieu"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Rien n'a changé : la photo a déjà son propre lieu, ou n'a pas pu être modifiée"
 
@@ -1861,6 +1870,9 @@ msgstr "Lieu ajouté : {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "Lieu ajouté : {}. {} avaient déjà le leur"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". {} n'ont pas pu être enregistrées : réessayez avec celles-ci"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". Seul Photos le connaît : le fichier ne peut pas le contenir"
@@ -2134,8 +2146,8 @@ msgstr "Aucune vidéo ici"
 msgid "No photos here"
 msgstr "Aucune photo ici"
 
-msgid "Click “All” below to see everything again."
-msgstr "Cliquez sur « Tout » en bas pour tout revoir."
+msgid "Click “All” to see everything again."
+msgstr "Cliquez sur « Tout » pour tout revoir."
 
 msgid "Nothing found for “{}”"
 msgstr "Rien trouvé pour « {} »"

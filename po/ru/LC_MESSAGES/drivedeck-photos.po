@@ -221,20 +221,23 @@ msgstr "Годы"
 msgid "Months"
 msgstr "Месяцы"
 
+msgid "Days"
+msgstr "Дни"
+
 msgid "All"
 msgstr "Все"
-
-msgid "Filter"
-msgstr "Фильтр"
-
-msgid "No filter"
-msgstr "Без фильтра"
 
 msgid "Photos"
 msgstr "Фото"
 
 msgid "Videos"
 msgstr "Видео"
+
+msgid "Filter"
+msgstr "Фильтр"
+
+msgid "No filter"
+msgstr "Без фильтра"
 
 msgid "selected"
 msgstr "выбрано"
@@ -1595,6 +1598,9 @@ msgstr "Убрать не удалось: {}"
 msgid "the list of places"
 msgstr "список мест"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "Последнее изменение ещё сохраняется. Повторите попытку чуть позже."
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "С этим файлом что-то пошло не так. Больше ничего не сделано."
 
@@ -1850,6 +1856,9 @@ msgstr "Сохранение места…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "Фото не удалось изменить, поэтому место остаётся"
 
+msgid "That's their location already"
+msgstr "Это место у них уже указано"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Ничего не изменилось: у фото есть своё место или его не удалось изменить"
 
@@ -1873,6 +1882,9 @@ msgstr "Место добавлено: {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "Место добавлено: {}. Своё место уже было у {}"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". Не удалось сохранить: {}. Попробуйте с ними ещё раз"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". Известно только «Фото»: файл не может его хранить"
@@ -2153,8 +2165,8 @@ msgstr "Здесь нет видео"
 msgid "No photos here"
 msgstr "Здесь нет фото"
 
-msgid "Click “All” below to see everything again."
-msgstr "Нажмите «Все» внизу, чтобы снова увидеть всё."
+msgid "Click “All” to see everything again."
+msgstr "Нажмите «Все», чтобы снова увидеть всё."
 
 msgid "Nothing found for “{}”"
 msgstr "По запросу «{}» ничего не найдено"

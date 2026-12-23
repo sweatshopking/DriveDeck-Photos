@@ -220,20 +220,23 @@ msgstr "Anni"
 msgid "Months"
 msgstr "Mesi"
 
+msgid "Days"
+msgstr "Giorni"
+
 msgid "All"
 msgstr "Tutto"
-
-msgid "Filter"
-msgstr "Filtro"
-
-msgid "No filter"
-msgstr "Nessun filtro"
 
 msgid "Photos"
 msgstr "Foto"
 
 msgid "Videos"
 msgstr "Video"
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "No filter"
+msgstr "Nessun filtro"
 
 msgid "selected"
 msgstr "selezionati"
@@ -1589,6 +1592,9 @@ msgstr "Non è stato possibile rimuoverlo: {}"
 msgid "the list of places"
 msgstr "l'elenco dei luoghi"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "L'ultima modifica è ancora in corso di salvataggio. Riprova tra un momento."
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "Qualcosa è andato storto con quel file. Non è stato fatto altro."
 
@@ -1838,6 +1844,9 @@ msgstr "Salvataggio della posizione…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "La foto non si è potuta modificare, quindi la sua posizione resta"
 
+msgid "That's their location already"
+msgstr "Quella è già la loro posizione"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Niente è cambiato: la foto ha già una sua posizione, o non si è potuta modificare"
 
@@ -1861,6 +1870,9 @@ msgstr "Posizione aggiunta: {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "Posizione aggiunta: {}. {} avevano già la loro"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". {} non sono state salvate: riprova con quelle"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". La conosce solo Foto: il file non può contenerla"
@@ -2134,8 +2146,8 @@ msgstr "Nessun video qui"
 msgid "No photos here"
 msgstr "Nessuna foto qui"
 
-msgid "Click “All” below to see everything again."
-msgstr "Fai clic su “Tutto” in basso per rivedere tutto."
+msgid "Click “All” to see everything again."
+msgstr "Fai clic su “Tutto” per rivedere tutto."
 
 msgid "Nothing found for “{}”"
 msgstr "Niente trovato per «{}»"

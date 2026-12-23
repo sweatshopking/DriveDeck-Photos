@@ -474,6 +474,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_big_one_comes_first() {
+        for (typed, first) in [
+            ("Perth", "Perth, Western Australia, Australia"),
+            ("Hobart", "Hobart, Tasmania, Australia"),
+            ("paris", "Paris, Île-de-France, France"),
+        ] {
+            let all: Vec<String> = find(typed, 8).into_iter().map(|t| t.name).collect();
+            assert_eq!(all[0], first, "{all:?}");
+        }
+    }
+
+    #[test]
     fn towns_are_found_by_name_the_biggest_first() {
         let t = std::time::Instant::now();
         let one = |q: &str| {

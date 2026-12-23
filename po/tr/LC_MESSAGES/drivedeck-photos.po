@@ -220,20 +220,23 @@ msgstr "Yıllar"
 msgid "Months"
 msgstr "Aylar"
 
+msgid "Days"
+msgstr "Günler"
+
 msgid "All"
 msgstr "Tümü"
-
-msgid "Filter"
-msgstr "Filtre"
-
-msgid "No filter"
-msgstr "Filtre yok"
 
 msgid "Photos"
 msgstr "Fotoğraflar"
 
 msgid "Videos"
 msgstr "Videolar"
+
+msgid "Filter"
+msgstr "Filtre"
+
+msgid "No filter"
+msgstr "Filtre yok"
 
 msgid "selected"
 msgstr "seçildi"
@@ -1589,6 +1592,9 @@ msgstr "Kaldırılamadı: {}"
 msgid "the list of places"
 msgstr "yerlerin listesi"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "Son değişiklik hâlâ kaydediliyor. Birazdan yeniden dene."
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "Bu dosyada bir şeyler ters gitti. Başka bir şey yapılmadı."
 
@@ -1838,6 +1844,9 @@ msgstr "Konum kaydediliyor…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "Fotoğraf değiştirilemedi, bu yüzden konumu kalıyor"
 
+msgid "That's their location already"
+msgstr "Konumları zaten bu"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Hiçbir şey değişmedi: fotoğrafın kendi konumu var ya da değiştirilemedi"
 
@@ -1861,6 +1870,9 @@ msgstr "Konum eklendi: {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "Konum eklendi: {}. {} tanesinin kendi konumu vardı"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". {} tanesi kaydedilemedi: onları yeniden dene"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". Yalnızca Fotoğraflar biliyor: dosya bunu tutamıyor"
@@ -2134,8 +2146,8 @@ msgstr "Burada video yok"
 msgid "No photos here"
 msgstr "Burada fotoğraf yok"
 
-msgid "Click “All” below to see everything again."
-msgstr "Her şeyi yeniden görmek için aşağıda “Tümü” düğmesine tıkla."
+msgid "Click “All” to see everything again."
+msgstr "Her şeyi yeniden görmek için “Tümü” düğmesine tıkla."
 
 msgid "Nothing found for “{}”"
 msgstr "“{}” için bir şey bulunamadı"

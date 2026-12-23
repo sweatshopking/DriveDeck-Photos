@@ -219,20 +219,23 @@ msgstr "年"
 msgid "Months"
 msgstr "月"
 
+msgid "Days"
+msgstr "日"
+
 msgid "All"
 msgstr "全部"
-
-msgid "Filter"
-msgstr "筛选"
-
-msgid "No filter"
-msgstr "不筛选"
 
 msgid "Photos"
 msgstr "照片"
 
 msgid "Videos"
 msgstr "视频"
+
+msgid "Filter"
+msgstr "筛选"
+
+msgid "No filter"
+msgstr "不筛选"
 
 msgid "selected"
 msgstr "项已选"
@@ -1583,6 +1586,9 @@ msgstr "未能移除：{}"
 msgid "the list of places"
 msgstr "地点列表"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "上一项更改仍在保存中。请稍后再试。"
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "该文件出了问题。没有再做其他操作。"
 
@@ -1826,6 +1832,9 @@ msgstr "正在保存位置…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "无法更改照片，因此其位置保持不变"
 
+msgid "That's their location already"
+msgstr "它们的位置已经是那里了"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "没有更改：照片有自己的位置，或者无法更改"
 
@@ -1849,6 +1858,9 @@ msgstr "已添加位置：{}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "已添加位置：{}。其中 {} 张原本就有"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr "。有 {} 张无法保存：请重试这些照片"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr "。只有“照片”知道：文件无法保存位置"
@@ -2115,8 +2127,8 @@ msgstr "这里没有视频"
 msgid "No photos here"
 msgstr "这里没有照片"
 
-msgid "Click “All” below to see everything again."
-msgstr "点击下方的“全部”可重新查看全部内容。"
+msgid "Click “All” to see everything again."
+msgstr "点击“全部”可重新查看全部内容。"
 
 msgid "Nothing found for “{}”"
 msgstr "没有找到“{}”"

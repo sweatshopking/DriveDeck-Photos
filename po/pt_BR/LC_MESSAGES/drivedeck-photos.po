@@ -220,20 +220,23 @@ msgstr "Anos"
 msgid "Months"
 msgstr "Meses"
 
+msgid "Days"
+msgstr "Dias"
+
 msgid "All"
 msgstr "Tudo"
-
-msgid "Filter"
-msgstr "Filtro"
-
-msgid "No filter"
-msgstr "Sem filtro"
 
 msgid "Photos"
 msgstr "Fotos"
 
 msgid "Videos"
 msgstr "Vídeos"
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "No filter"
+msgstr "Sem filtro"
 
 msgid "selected"
 msgstr "selecionados"
@@ -1589,6 +1592,9 @@ msgstr "Não foi possível remover: {}"
 msgid "the list of places"
 msgstr "a lista de lugares"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "A última alteração ainda está sendo salva. Tente de novo em instantes."
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "Algo deu errado com esse arquivo. Nada mais foi feito."
 
@@ -1838,6 +1844,9 @@ msgstr "Salvando o local…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "Não foi possível alterar a foto, então o local dela fica"
 
+msgid "That's their location already"
+msgstr "Esse já é o local delas"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Nada mudou: a foto já tem um local próprio, ou não pôde ser alterada"
 
@@ -1861,6 +1870,9 @@ msgstr "Local adicionado: {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "Local adicionado: {}. {} já tinham o seu"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". {} não puderam ser salvas: tente de novo com elas"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". Só o Fotos conhece: o arquivo não pode guardá-lo"
@@ -2134,8 +2146,8 @@ msgstr "Nenhum vídeo aqui"
 msgid "No photos here"
 msgstr "Nenhuma foto aqui"
 
-msgid "Click “All” below to see everything again."
-msgstr "Clique em “Tudo” abaixo para ver tudo de novo."
+msgid "Click “All” to see everything again."
+msgstr "Clique em “Tudo” para ver tudo de novo."
 
 msgid "Nothing found for “{}”"
 msgstr "Nada encontrado para “{}”"

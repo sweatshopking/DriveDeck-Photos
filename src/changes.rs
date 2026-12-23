@@ -759,13 +759,18 @@ pub fn tell_places(
 }
 
 /// The same for one that's only online, whose version without it stays on OneDrive.
-fn write_place_online(lib: &Library, f: &Far, at: Option<(f64, f64)>) -> Result<(), String> {
+/// Gives what was sent, and OneDrive's answer.
+fn write_place_online(
+    f: &Far,
+    at: Option<(f64, f64)>,
+) -> Result<(Vec<u8>, serde_json::Value), String> {
     let file = crate::online::file(f, &mut |_| true)
         .map_err(|e| e.words)?
         .unwrap_or_default();
     let now = std::fs::read(file).map_err(|e| e.to_string())?;
     let new = crate::engine::place_in::with_place(&now, at)?;
-    crate::online::write_over(lib, f, &new, f.modified + 1).map_err(|e| e.words)
+    let sent = crate::online::send_over(f, &new, f.modified + 1).map_err(|e| e.words)?;
+    Ok((new, sent))
 }
 
 fn tell_some(
@@ -816,13 +821,26 @@ fn tell_some(
         let file = o.t.root.join(&o.t.path);
         o.write && write_place(&file, o.at.or(o.own), kept).is_ok()
     });
+    // (those that are only online: a few at a time, or many would take minutes)
+    let far: Vec<Option<Far>> = all
+        .iter()
+        .zip(&written)
+        .map(|(o, done)| {
+            (o.write && !done)
+                .then(|| one(lib, &o.t).1.map(|f| f.1))
+                .flatten()
+        })
+        .collect();
+    let jobs: Vec<_> = all.iter().zip(&far).collect();
+    let sent = together(&jobs, 4, |(o, f)| {
+        f.as_ref()
+            .and_then(|f| write_place_online(f, o.at.or(o.own)).ok())
+    });
     let mut beside = 0;
-    for (o, mut written) in all.into_iter().zip(written) {
-        if !written
-            && o.write
-            && let (_, Some((_, f))) = one(lib, &o.t)
-        {
-            written = write_place_online(lib, &f, o.at.or(o.own)).is_ok();
+    for (((o, mut written), f), sent) in all.into_iter().zip(written).zip(far).zip(sent) {
+        if let (Some(f), Some((bytes, sent))) = (f, sent) {
+            crate::online::sent_over(lib, &f, &bytes, &sent);
+            written = true;
         }
         let Told { t, id, at, .. } = o;
         if !written && o.was_in {

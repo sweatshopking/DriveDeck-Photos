@@ -416,6 +416,8 @@ impl Library {
     }
 
     fn setup(db: Connection) -> rusqlite::Result<Self> {
+        // (a long scan or a big save elsewhere is waited for, rather than given up on)
+        db.busy_timeout(std::time::Duration::from_secs(30))?;
         db.pragma_update(None, "journal_mode", "WAL")?;
         db.pragma_update(None, "synchronous", "NORMAL")?;
         let done: usize = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
@@ -514,6 +516,15 @@ impl Library {
                 params![account, path],
                 |r| r.get(0),
             )
+            .optional()
+    }
+
+    /// Where it is now: its account and path.
+    pub fn place_of(&self, id: i64) -> rusqlite::Result<Option<(String, String)>> {
+        self.db
+            .query_row("SELECT account, path FROM items WHERE id = ?1", [id], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
             .optional()
     }
 

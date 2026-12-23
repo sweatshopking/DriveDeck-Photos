@@ -211,19 +211,22 @@ msgstr ""
 msgid "Months"
 msgstr ""
 
+msgid "Days"
+msgstr ""
+
 msgid "All"
-msgstr ""
-
-msgid "Filter"
-msgstr ""
-
-msgid "No filter"
 msgstr ""
 
 msgid "Photos"
 msgstr ""
 
 msgid "Videos"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "No filter"
 msgstr ""
 
 msgid "selected"
@@ -1580,6 +1583,9 @@ msgstr ""
 msgid "the list of places"
 msgstr ""
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr ""
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr ""
 
@@ -1829,6 +1835,9 @@ msgstr ""
 msgid "The photo couldn't be changed, so its location stays"
 msgstr ""
 
+msgid "That's their location already"
+msgstr ""
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr ""
 
@@ -1851,6 +1860,9 @@ msgid "Location added to {}"
 msgstr ""
 
 msgid "Location added to {}. {} had one of their own"
+msgstr ""
+
+msgid ". {} couldn't be saved: try those again"
 msgstr ""
 
 msgid ". Only Photos knows it: the file can't hold it"
@@ -2125,7 +2137,7 @@ msgstr ""
 msgid "No photos here"
 msgstr ""
 
-msgid "Click “All” below to see everything again."
+msgid "Click “All” to see everything again."
 msgstr ""
 
 msgid "Nothing found for “{}”"

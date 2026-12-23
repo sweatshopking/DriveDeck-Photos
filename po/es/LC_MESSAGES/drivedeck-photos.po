@@ -220,20 +220,23 @@ msgstr "Años"
 msgid "Months"
 msgstr "Meses"
 
+msgid "Days"
+msgstr "Días"
+
 msgid "All"
 msgstr "Todo"
-
-msgid "Filter"
-msgstr "Filtro"
-
-msgid "No filter"
-msgstr "Sin filtro"
 
 msgid "Photos"
 msgstr "Fotos"
 
 msgid "Videos"
 msgstr "Vídeos"
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "No filter"
+msgstr "Sin filtro"
 
 msgid "selected"
 msgstr "seleccionados"
@@ -1589,6 +1592,9 @@ msgstr "No se ha podido quitar: {}"
 msgid "the list of places"
 msgstr "la lista de lugares"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "El último cambio aún se está guardando. Vuelve a intentarlo en un momento."
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "Algo ha ido mal con ese archivo. No se ha hecho nada más."
 
@@ -1838,6 +1844,9 @@ msgstr "Guardando la ubicación…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "No se ha podido cambiar la foto, así que su ubicación sigue"
 
+msgid "That's their location already"
+msgstr "Esa ya es su ubicación"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "No ha cambiado nada: la foto ya tiene su ubicación, o no se ha podido cambiar"
 
@@ -1861,6 +1870,9 @@ msgstr "Ubicación añadida: {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "Ubicación añadida: {}. {} ya tenían la suya"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". {} no se pudieron guardar: inténtalo de nuevo con esas"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". Solo la conoce Fotos: el archivo no puede llevarla"
@@ -2134,8 +2146,8 @@ msgstr "Aquí no hay vídeos"
 msgid "No photos here"
 msgstr "No hay fotos aquí"
 
-msgid "Click “All” below to see everything again."
-msgstr "Haz clic abajo en «Todo» para volver a verlo todo."
+msgid "Click “All” to see everything again."
+msgstr "Haz clic en «Todo» para volver a verlo todo."
 
 msgid "Nothing found for “{}”"
 msgstr "No se ha encontrado nada para «{}»"

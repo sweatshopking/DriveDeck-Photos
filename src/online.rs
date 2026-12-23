@@ -1455,11 +1455,21 @@ pub fn write_beside(
 
 /// Puts new content in its place (OneDrive keeps what it was as an earlier version).
 pub fn write_over(lib: &Library, f: &Far, bytes: &[u8], when: i64) -> Result<(), No> {
+    let sent = send_over(f, bytes, when)?;
+    sent_over(lib, f, bytes, &sent);
+    Ok(())
+}
+
+/// The sending alone, which can be done for several at a time. `sent_over` is told afterwards.
+pub fn send_over(f: &Far, bytes: &[u8], when: i64) -> Result<Value, No> {
     let at = address(f, &f.id)?;
     let now = patiently(f, &mut |t| cloud::put(t, &format!("{at}/content"), bytes))?;
-    let now = dated(f, &at, when).unwrap_or(now);
-    note(lib, &f.account, like(lib, f, bytes, &now));
-    Ok(())
+    Ok(dated(f, &at, when).unwrap_or(now))
+}
+
+/// The library knows it too.
+pub fn sent_over(lib: &Library, f: &Far, bytes: &[u8], sent: &Value) {
+    note(lib, &f.account, like(lib, f, bytes, sent));
 }
 
 /// Its whole file, when it was fetched already.

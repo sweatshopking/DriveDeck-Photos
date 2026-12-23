@@ -90,6 +90,55 @@ fn dropping(file: Option<PathBuf>, over: bool) {
     });
 }
 
+/// Locations being saved, or waiting for it.
+static PLACING: AtomicU64 = AtomicU64::new(0);
+
+/// Changes to files one after the other, in the order they were asked for.
+struct Turns(Mutex<(u64, u64)>, Condvar);
+static TURNS: Turns = Turns(Mutex::new((0, 0)), Condvar::new());
+
+/// A place in that line. The next one comes when it's dropped.
+struct Turn(u64);
+
+impl Turn {
+    fn take() -> Self {
+        let mut t = TURNS.0.lock().unwrap_or_else(|e| e.into_inner());
+        t.0 += 1;
+        Turn(t.0 - 1)
+    }
+
+    fn wait(&self) {
+        let mut t = TURNS.0.lock().unwrap_or_else(|e| e.into_inner());
+        while t.1 != self.0 {
+            t = TURNS.1.wait(t).unwrap_or_else(|e| e.into_inner());
+        }
+    }
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        // (given up before it came: the ones before it go first all the same)
+        self.wait();
+        TURNS.0.lock().unwrap_or_else(|e| e.into_inner()).1 += 1;
+        TURNS.1.notify_all();
+    }
+}
+
+/// A change is being made already: says that this one has to wait, instead of doing nothing.
+fn still_busy(ui: &PhotosWindow) -> bool {
+    if !ui.get_busy() {
+        return false;
+    }
+    let text = tr!("The last change is still being saved. Try again in a moment.");
+    if ui.get_ask() == 0 {
+        ui.set_note(text.into());
+        ui.set_note_undo(false);
+    } else {
+        ui.set_ask_error(text.into());
+    }
+    true
+}
+
 /// Does something that may trip over a damaged file, and says so instead of never coming back.
 fn carefully<T>(f: impl FnOnce() -> T) -> Result<T, String> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(f))
@@ -1313,7 +1362,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_do_share(|| {
         with(|s, ui| {
-            if ui.get_busy() {
+            if still_busy(ui) {
                 return;
             }
             ui.set_busy(true);
@@ -3067,7 +3116,15 @@ fn load_then(after: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
                 return load_then(after);
             }
             match read {
-                Some(read) => loaded(read),
+                Some(read) => {
+                    loaded(read);
+                    // (new places too, on a map that's open)
+                    with(|s, _| {
+                        if s.view == 5 {
+                            map_page::look(s);
+                        }
+                    });
+                }
                 // (what's shown stays)
                 None => {
                     with(|s, _| s.loaded = true);
@@ -3924,7 +3981,7 @@ fn bin_pictures(s: &mut State) {
 
 /// Puts deleted photos back where they were: one by its place on the page, or -1 for all shown.
 fn put_back(s: &mut State, ui: &PhotosWindow, i: i32) {
-    if ui.get_busy() {
+    if still_busy(ui) {
         return;
     }
     let (mut here, mut far) = (Vec::new(), Vec::new());
@@ -3959,7 +4016,9 @@ static CHANGES: AtomicU64 = AtomicU64::new(0);
 /// The scan: whether one is running, and what it should look at next instead.
 static SCAN: Mutex<(bool, Option<Vec<Source>>)> = Mutex::new((false, None));
 
-fn scan_in_background(mut sources: Vec<Source>) {
+/// `noticed`: something changed in the folders (`crate::watch`), so there's nothing to show unless
+/// something is found.
+fn scan_in_background(mut sources: Vec<Source>, mut noticed: bool) {
     let mut scan = SCAN.lock().unwrap_or_else(|e| e.into_inner());
     if scan.0 {
         // (one at a time: the running one goes on with these)
@@ -3978,6 +4037,7 @@ fn scan_in_background(mut sources: Vec<Source>) {
                 let _ = slint::invoke_from_event_loop(load);
             }
         };
+        let mut found = 0;
         loop {
             let before = CHANGES.load(Ordering::Acquire);
             if let Ok(lib) = &lib {
@@ -3985,18 +4045,22 @@ fn scan_in_background(mut sources: Vec<Source>) {
                     if SCAN.lock().is_ok_and(|s| s.1.is_some()) {
                         break;
                     }
-                    if let Err(e) = crate::library::scan::scan(lib, a, &mut saved) {
-                        eprintln!("{}: {e}", a.name);
+                    match crate::library::scan::scan(lib, a, &mut saved) {
+                        Ok(n) => found += n.read + n.forgotten,
+                        Err(e) => eprintln!("{}: {e}", a.name),
                     }
                 }
             }
             let mut scan = SCAN.lock().unwrap_or_else(|e| e.into_inner());
             if let Some(next) = scan.1.take() {
-                sources = next;
+                (sources, noticed) = (next, false);
             } else if CHANGES.load(Ordering::Acquire) == before || lib.is_err() {
                 scan.0 = false;
                 break;
             }
+        }
+        if noticed && found == 0 {
+            return;
         }
         let _ = slint::invoke_from_event_loop(|| {
             // (a newer one may have started meanwhile: that one says when it's done)
@@ -4050,8 +4114,17 @@ fn use_sources(sources: Vec<Source>) {
     crate::online::watch(&library_file(), &sources, || {
         let _ = slint::invoke_from_event_loop(load);
     });
+    let all = sources.clone();
+    crate::watch::start(&sources, move || {
+        // (after the one that's running, which would end early for this one)
+        if SCAN.lock().is_ok_and(|s| s.0) {
+            return false;
+        }
+        scan_in_background(all.clone(), true);
+        true
+    });
     // (also when nothing is left: a running scan then stops looking at what was turned off)
-    scan_in_background(sources);
+    scan_in_background(sources, false);
 }
 
 /// What the lists in Options stand for: accounts, added folders, folders left out.
@@ -4312,25 +4385,44 @@ fn apart(off: i64) -> String {
     }
 }
 
-/// Notes where photos were taken (None: not known after all), and shows it.
+/// Notes where photos were taken (None: not known after all), and shows it. While others are being
+/// saved it waits for its turn.
 fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, f64)>) {
-    if ui.get_busy() {
-        return;
-    }
+    let waits = ui.get_busy();
     ui.set_busy(true);
-    let shown = s.viewing.map(|i| s.items[i].id);
-    s.asked_for = ids.clone();
-    let mut of: Vec<_> = targets(s).into_iter().map(|t| (t, at)).collect();
-    if ids.len() > 20 {
+    PLACING.fetch_add(1, Ordering::AcqRel);
+    let shown = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id);
+    let roots = s.roots.clone();
+    // (now, not when it's done: others may be picked by then)
+    for id in &ids {
+        s.selected.remove(id);
+    }
+    show(s, ui);
+    if waits || ids.len() > 20 {
         ui.set_note(tr!("Saving the location…").into());
         ui.set_note_undo(false);
     }
     // (before and after: a scan that ends in between must look again too)
     CHANGES.fetch_add(1, Ordering::AcqRel);
-    let working = Working::new();
+    let (working, turn) = (Working::new(), Turn::take());
     std::thread::spawn(move || {
         let _working = working;
-        let done = Library::open(&library_file()).and_then(|l| {
+        turn.wait();
+        let save = |l: Library| -> rusqlite::Result<_> {
+            // (where they are now: what went before may have moved them)
+            let mut of = Vec::new();
+            for id in &ids {
+                if let Some((account, path)) = l.place_of(*id)?
+                    && let Some(root) = roots.get(&account).cloned()
+                {
+                    let t = Target {
+                        account,
+                        root,
+                        path,
+                    };
+                    of.push((t, at));
+                }
+            }
             // (some have a place and some don't: it's for those that don't. All have one: it's wrong)
             let has = |t: &Target| {
                 let id = l.id_of(&t.account, &t.path).ok().flatten()?;
@@ -4343,6 +4435,17 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 let mut k = known.iter();
                 of.retain(|_| k.next().is_some_and(|k| !k.0 || k.1));
             }
+            // (those that say so already)
+            let near =
+                |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 1e-5 && (a.1 - b.1).abs() < 1e-5;
+            let there = |t: &Target| {
+                let id = l.id_of(&t.account, &t.path).ok().flatten()?;
+                let d = l.details(id).ok().flatten()?;
+                Some(near((d.latitude?, d.longitude?), at?))
+            };
+            let kept_own = known.len() - of.len();
+            of.retain(|o| !there(&o.0).unwrap_or(false));
+            let asked = of.len();
             let own = of.iter().any(|(t, _)| {
                 let id = l.id_of(&t.account, &t.path).ok().flatten();
                 id.is_some_and(|id| l.own_place(id).is_ok_and(|o| o.is_some()))
@@ -4357,19 +4460,30 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 let named = p.name(lat, lon).unwrap_or_default();
                 l.put_spot(crate::places::spot(lat, lon), p.version(), &named)?;
             }
-            Ok((changed, beside, (towns(&l), placed(&l)), wrong, own))
-        });
+            let failed = asked - changed.len();
+            let left = (kept_own, failed);
+            Ok((changed, beside, (towns(&l), placed(&l)), wrong, own, left))
+        };
+        let done = carefully(|| {
+            Library::open(&library_file())
+                .and_then(save)
+                .map_err(|e| e.to_string())
+        })
+        .and_then(|d| d);
+        drop(turn);
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
-                ui.set_busy(false);
+                ui.set_busy(PLACING.fetch_sub(1, Ordering::AcqRel) > 1);
                 ui.set_note_undo(false);
-                let (changed, beside, towns, wrong, own) = match done {
+                let (changed, beside, towns, wrong, own, (left, failed)) = match done {
                     Ok(d) => d,
                     Err(e) => return ui.set_note(tr!("That didn't work: {}", e).into()),
                 };
-                let left = ids.len() - changed.len();
                 let mut text = match (at, changed.len(), left) {
                     (None, 0, _) => tr!("The photo couldn't be changed, so its location stays"),
+                    (_, 0, _) if failed == 0 && left == 0 => {
+                        tr!("That's their location already")
+                    }
                     (_, 0, _) => tr!(
                         "Nothing changed: the photo has a location of its own, or couldn't be changed"
                     ),
@@ -4387,6 +4501,9 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                         )
                     }
                 };
+                if failed > 0 && !changed.is_empty() {
+                    text.push_str(&tr!(". {} couldn't be saved: try those again", failed));
+                }
                 if beside > 0 {
                     text.push_str(&match (beside, changed.len()) {
                         (1, 1) => tr!(". Only Photos knows it: the file can't hold it"),
@@ -4405,7 +4522,9 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 (s.towns, s.placed) = towns;
                 memories_again(s, ui);
                 forget_texts(s);
-                s.selected.clear();
+                if s.view == 5 {
+                    map_page::look(s);
+                }
                 if !s.query.is_empty() {
                     apply_filter(s);
                 }
@@ -5615,7 +5734,7 @@ fn change(
     ui: &PhotosWindow,
     make: impl FnOnce(&Library) -> changes::Outcome + Send + 'static,
 ) {
-    if ui.get_busy() {
+    if still_busy(ui) {
         return;
     }
     ui.set_busy(true);
@@ -5623,15 +5742,17 @@ fn change(
     let lot = s.lot.clone();
     // (before and after: a scan that ends in between must look again too)
     CHANGES.fetch_add(1, Ordering::AcqRel);
-    let working = Working::new();
+    let (working, turn) = (Working::new(), Turn::take());
     std::thread::spawn(move || {
+        turn.wait();
         let done = Library::open(&library_file())
             .map_err(|e| e.to_string())
             .and_then(|lib| carefully(|| make(&lib)));
+        drop(turn);
         drop(working);
         CHANGES.fetch_add(1, Ordering::AcqRel);
         let _ = slint::invoke_from_event_loop(move || {
-            with(|_, ui| ui.set_busy(false));
+            with(|_, ui| ui.set_busy(PLACING.load(Ordering::Acquire) > 0));
             let (change, problem) = match done {
                 Ok(d) => d,
                 Err(e) => (Change::Moved(Vec::new()), Some(e)),
@@ -5759,7 +5880,7 @@ fn change(
 
 /// Takes the last change back.
 fn undo(s: &mut State, ui: &PhotosWindow) {
-    if ui.get_busy() {
+    if still_busy(ui) {
         return;
     }
     let Some(last) = s.done.pop() else { return };
@@ -5771,9 +5892,10 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
         Change::Edited(t, ..) | Change::EditedOnline(t, ..) => Some(t.clone()),
         _ => None,
     };
-    let working = Working::new();
+    let (working, turn) = (Working::new(), Turn::take());
     std::thread::spawn(move || {
         let _working = working;
+        turn.wait();
         let lib = match Library::open(&library_file()) {
             Ok(l) => l,
             Err(e) => {
@@ -5789,10 +5911,11 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
         };
         let things = last.things();
         let (back, left) = changes::undo(&lib, last, &files::home_trash());
+        drop(turn);
         CHANGES.fetch_add(1, Ordering::AcqRel);
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
-                ui.set_busy(false);
+                ui.set_busy(PLACING.load(Ordering::Acquire) > 0);
                 let back = if left.is_none() { things } else { back };
                 let text = match (&left, back) {
                     (None, n) if added => tr!("Taken out again: {}", words::grouped(n)),
@@ -5813,9 +5936,6 @@ fn undo(s: &mut State, ui: &PhotosWindow) {
             load_then(move |s, ui| {
                 if s.view == 4 {
                     look_in_bin(s);
-                }
-                if s.view == 5 {
-                    map_page::look(s);
                 }
                 copies_page::again(s, ui);
                 if (edited.is_some() || placed)
@@ -6452,7 +6572,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             } else {
                 tr!("No photos here")
             },
-            tr!("Click “All” below to see everything again."),
+            tr!("Click “All” to see everything again."),
         )
     } else if s.items.is_empty() && !s.query.is_empty() {
         (
@@ -7316,6 +7436,27 @@ mod tests {
         assert!(made.is_err());
         assert_eq!(WORKING.load(Ordering::Acquire), before);
         assert_eq!(carefully(|| 5), Ok(5));
+    }
+
+    #[test]
+    fn changes_wait_for_their_turn() {
+        let (say, said) = std::sync::mpsc::channel();
+        let turns: Vec<Turn> = (0..5).map(|_| Turn::take()).collect();
+        // (the last ones are ready first)
+        for (n, t) in turns.into_iter().enumerate().rev() {
+            let say = say.clone();
+            std::thread::spawn(move || {
+                if n == 2 {
+                    // (one that goes wrong doesn't hold the others up)
+                    return drop(t);
+                }
+                t.wait();
+                say.send(n).unwrap();
+            });
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        drop(say);
+        assert_eq!(said.iter().collect::<Vec<_>>(), [0, 1, 3, 4]);
     }
 
     #[test]

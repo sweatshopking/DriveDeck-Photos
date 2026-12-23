@@ -220,20 +220,23 @@ msgstr "Jaren"
 msgid "Months"
 msgstr "Maanden"
 
+msgid "Days"
+msgstr "Dagen"
+
 msgid "All"
 msgstr "Alles"
-
-msgid "Filter"
-msgstr "Filter"
-
-msgid "No filter"
-msgstr "Geen filter"
 
 msgid "Photos"
 msgstr "Foto's"
 
 msgid "Videos"
 msgstr "Video's"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "No filter"
+msgstr "Geen filter"
 
 msgid "selected"
 msgstr "geselecteerd"
@@ -1589,6 +1592,9 @@ msgstr "Het kon niet worden verwijderd: {}"
 msgid "the list of places"
 msgstr "de lijst met plaatsen"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "De laatste wijziging wordt nog opgeslagen. Probeer het zo nog eens."
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "Er ging iets mis met dat bestand. Er is verder niets gedaan."
 
@@ -1838,6 +1844,9 @@ msgstr "Locatie wordt opgeslagen…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "De foto kon niet worden gewijzigd, dus de locatie blijft"
 
+msgid "That's their location already"
+msgstr "Dat is al hun locatie"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "Er is niets gewijzigd: de foto heeft een eigen locatie, of kon niet worden gewijzigd"
 
@@ -1861,6 +1870,9 @@ msgstr "Locatie toegevoegd: {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "Locatie toegevoegd: {}. {} hadden er zelf al een"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". {} konden niet worden opgeslagen: probeer die opnieuw"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr ". Alleen Foto's kent hem: het bestand kan hem niet bevatten"
@@ -2134,8 +2146,8 @@ msgstr "Geen video's hier"
 msgid "No photos here"
 msgstr "Geen foto's hier"
 
-msgid "Click “All” below to see everything again."
-msgstr "Klik onderaan op “Alles” om alles weer te zien."
+msgid "Click “All” to see everything again."
+msgstr "Klik op “Alles” om alles weer te zien."
 
 msgid "Nothing found for “{}”"
 msgstr "Niets gevonden voor “{}”"

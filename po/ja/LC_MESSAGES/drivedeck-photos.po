@@ -219,20 +219,23 @@ msgstr "年"
 msgid "Months"
 msgstr "月"
 
+msgid "Days"
+msgstr "日"
+
 msgid "All"
 msgstr "すべて"
-
-msgid "Filter"
-msgstr "フィルター"
-
-msgid "No filter"
-msgstr "フィルターなし"
 
 msgid "Photos"
 msgstr "写真"
 
 msgid "Videos"
 msgstr "動画"
+
+msgid "Filter"
+msgstr "フィルター"
+
+msgid "No filter"
+msgstr "フィルターなし"
 
 msgid "selected"
 msgstr "件を選択中"
@@ -1583,6 +1586,9 @@ msgstr "削除できませんでした: {}"
 msgid "the list of places"
 msgstr "場所のリスト"
 
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "前の変更をまだ保存しています。少し待ってからもう一度お試しください。"
+
 msgid "Something went wrong with that file. Nothing more was done."
 msgstr "このファイルで問題が発生しました。ほかには何もしていません。"
 
@@ -1826,6 +1832,9 @@ msgstr "位置情報を保存しています…"
 msgid "The photo couldn't be changed, so its location stays"
 msgstr "写真を変更できなかったため、位置情報はそのままです"
 
+msgid "That's their location already"
+msgstr "すでにその場所になっています"
+
 msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
 msgstr "変更はありません。写真に元からの位置情報があるか、変更できませんでした"
 
@@ -1849,6 +1858,9 @@ msgstr "位置情報を追加しました: {}"
 
 msgid "Location added to {}. {} had one of their own"
 msgstr "位置情報を追加しました: {}。{}枚には元からありました"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr "。{}件は保存できませんでした。もう一度お試しください"
 
 msgid ". Only Photos knows it: the file can't hold it"
 msgstr "。ファイルには保存できないため、「写真」だけが覚えています"
@@ -2115,8 +2127,8 @@ msgstr "ここに動画はありません"
 msgid "No photos here"
 msgstr "ここには写真がありません"
 
-msgid "Click “All” below to see everything again."
-msgstr "下の「すべて」をクリックすると、すべてに戻ります。"
+msgid "Click “All” to see everything again."
+msgstr "「すべて」をクリックすると、すべてに戻ります。"
 
 msgid "Nothing found for “{}”"
 msgstr "「{}」は見つかりませんでした"

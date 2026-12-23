@@ -37,5 +37,6 @@ pub mod shot;
 pub mod storage;
 pub mod together;
 pub mod update;
+pub mod watch;
 pub mod words;
 pub mod world;
