@@ -775,6 +775,45 @@ mod tests {
         assert_eq!((p.about.seconds, p.about.width), (Some(2.5), Some(1920)));
     }
 
+    /// Your own OneDrive against a COPY of your library: only counts are printed, nothing's changed.
+    /// DDP_COPY=/path/to/copy/library.db cargo test --release -- --ignored --nocapture your_own
+    #[test]
+    #[ignore]
+    fn your_own_onedrive() {
+        let copy = std::env::var("DDP_COPY").expect("DDP_COPY: a copy of the library");
+        assert!(!copy.contains("/.local/share/"), "a copy, not the library");
+        let lib = Library::open(Path::new(&copy)).unwrap();
+        for (n, a) in sources::current().iter().enumerate() {
+            if sources::added_folder(&a.id).is_some() {
+                continue;
+            }
+            let from = Instant::now();
+            let done = look(&lib, a, 0, &|| {});
+            let all: Vec<_> = lib.timeline().unwrap();
+            let mine = || all.iter().filter(|i| i.account == a.id);
+            println!(
+                "account {n}: {} s, ok {}, here {}, only online {} ({} videos, {} without a date)",
+                from.elapsed().as_secs(),
+                done.is_ok(),
+                mine().filter(|i| !i.online).count(),
+                mine().filter(|i| i.online).count(),
+                mine().filter(|i| i.online && i.video).count(),
+                mine().filter(|i| i.online && !i.dated).count(),
+            );
+            let low: std::collections::HashSet<String> = mine()
+                .filter(|i| !i.online)
+                .map(|i| i.path.to_lowercase())
+                .collect();
+            let twice = mine().filter(|i| i.online && low.contains(&i.path.to_lowercase()));
+            println!("  the same but for capitals: {}", twice.count());
+            println!("  asked again: {}", {
+                let from = Instant::now();
+                let ok = look(&lib, a, 0, &|| {}).is_ok();
+                format!("{ok}, {} ms", from.elapsed().as_millis())
+            });
+        }
+    }
+
     #[test]
     fn what_was_looked_at_longest_ago_goes_first() {
         let d = tempfile::tempdir().unwrap();
