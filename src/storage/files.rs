@@ -105,11 +105,13 @@ fn put_in(file: &Path, trash: &Path, noted: &Path) -> Result<Trashed> {
         escaped(noted),
         chrono::Local::now().format("%Y-%m-%dT%H:%M:%S")
     );
+    // (with its number and ".trashinfo" it still has to be a name a drive takes; the note has all of it)
+    let short = shorter(name, 230);
     for n in 1..10_000 {
         let name = if n == 1 {
-            name.to_string()
+            short.clone()
         } else {
-            numbered(name, n)
+            numbered(&short, n)
         };
         let info = infos.join(format!("{name}.trashinfo"));
         // (making the note claims the name, as the rules say)
@@ -503,6 +505,22 @@ pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
     done
 }
 
+/// A name of so many bytes at most, with the same end.
+fn shorter(name: &str, most: usize) -> String {
+    if name.len() <= most {
+        return name.to_string();
+    }
+    let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+    let mut end = (most - ext.len().min(100) - 1).min(stem.len());
+    while !stem.is_char_boundary(end) {
+        end -= 1;
+    }
+    match ext.is_empty() {
+        true => stem[..end].to_string(),
+        false => format!("{}.{ext}", &stem[..end]),
+    }
+}
+
 /// A name OneDrive takes, as like this one as can be.
 pub fn good_name(name: &str) -> String {
     let mut n: String = name
@@ -719,6 +737,24 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn a_very_long_name_can_be_deleted_and_comes_back() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        let name = format!("{}.jpg", "照".repeat(82));
+        let f = root.join(&name);
+        for _ in 0..2 {
+            std::fs::write(&f, b"x").unwrap();
+            let t = trash(&f, &root, &d.path().join("Trash")).unwrap();
+            assert!(!f.exists() && t.file.extension().is_some_and(|e| e == "jpg"));
+            if t.file.to_string_lossy().contains("(2)") {
+                assert_eq!(restore(&t).unwrap(), f);
+            }
+        }
+        assert!(f.exists());
     }
 
     #[test]

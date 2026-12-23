@@ -504,6 +504,22 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     }
 }
 
+/// Back from the photo to the page it was opened from. (Never through the window from inside `with`:
+/// that would ask for the state a second time.)
+fn leave_photo(s: &mut State, ui: &PhotosWindow) {
+    if s.lot.is_some() {
+        copies_page::looked(s, ui);
+    } else if let Some(i) = s.viewing {
+        come_back_to(s, ui, i);
+    }
+    s.viewing = None;
+    s.view_gen += 1;
+    CURRENT.store(s.view_gen, Ordering::Relaxed);
+    ui.set_viewing(false);
+    ui.set_light(false);
+    crate::player::close(ui);
+}
+
 fn library_file() -> PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/library.db")
 }
@@ -1818,19 +1834,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     }
     ui.on_back(|| {
-        with(|s, ui| {
-            if s.lot.is_some() {
-                copies_page::looked(s, ui);
-            } else if let Some(i) = s.viewing {
-                come_back_to(s, ui, i);
-            }
-            s.viewing = None;
-            s.view_gen += 1;
-            CURRENT.store(s.view_gen, Ordering::Relaxed);
-            ui.set_viewing(false);
-            ui.set_light(false);
-            crate::player::close(ui);
-        });
+        with(leave_photo);
     });
     ui.on_step(|d| {
         with(|s, ui| {
@@ -5028,7 +5032,8 @@ fn both(a: changes::Outcome, b: changes::Outcome) -> changes::Outcome {
 
 /// A photo's moving part came to its end.
 pub(crate) fn moved_through() {
-    slideshow::video_ended();
+    // (a moment later: whoever says so may have the state in use)
+    let _ = slint::invoke_from_event_loop(slideshow::video_ended);
 }
 
 /// Plays a video over the picture from where it is, here or online, if it's still `wanted` by then.
@@ -5442,7 +5447,7 @@ fn people_again(s: &mut State, ui: &PhotosWindow) {
     if gone || s.person.is_some() || !s.query.is_empty() {
         apply_filter(s);
         if s.viewing.is_none() && ui.get_viewing() {
-            ui.invoke_back();
+            leave_photo(s, ui);
         }
     }
     if let Some(i) = s.viewing {
@@ -5720,7 +5725,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
         apply_filter(s);
         // (the photo being viewed was taken out: back to the album)
         if s.viewing.is_none() && ui.get_viewing() {
-            ui.invoke_back();
+            leave_photo(s, ui);
         }
     }
     if let Some(i) = s.viewing {

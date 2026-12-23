@@ -52,7 +52,8 @@ fn token(account: &str, fresh: bool) -> Result<Token, No> {
         return Ok(t.clone());
     }
     let t = graph::token(Path::new(account)).map_err(|words| No {
-        status: 0,
+        // (0 is only no network, which is waited for: signing in again isn't)
+        status: u16::from(words != graph::not_reached()),
         wait: None,
         words,
     })?;

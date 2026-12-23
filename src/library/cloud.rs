@@ -15,6 +15,8 @@ use crate::engine::metadata::Metadata;
 /// How long a photo that just went from this computer isn't brought back from the online list:
 /// deleted here, it's gone there too once OneDrive has synced.
 const HOLD: i64 = 20 * 60;
+/// The list was seen without it. (No file is this big.)
+const NOT_THERE: (i64, i64) = (-1, -1);
 
 /// One thing of the online list.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -396,7 +398,7 @@ impl Library {
             }
             None
         };
-        let private = self.private_paths()?;
+        let private = self.private_in_bin()?;
         let mut taken = self
             .db
             .prepare_cached("SELECT 1 FROM items WHERE account = ?1 AND path = ?2")?;
@@ -569,18 +571,27 @@ impl Library {
                 .filter(|(_, k)| k.0)
                 .filter_map(|(p, k)| Some((k.1.as_deref()?, p.as_str())))
                 .collect();
+            // (also when two changed names, or one took the name another had. A new one in the place
+            // of one that's gone is taken for it: other apps save a photo that way, and a private
+            // one must stay private)
             let moved: Vec<(String, String)> = photos
                 .iter()
-                .filter(|(path, _)| !known.contains_key(path))
+                .filter(|(path, _)| known.get(path).is_none_or(|k| k.0))
                 .filter_map(|(path, p)| {
                     let from = was.get(p.id.as_str())?;
                     (from != path).then(|| (from.to_string(), path.clone()))
                 })
                 .collect();
-            for (from, to) in &moved {
-                l.moved(account, from, to)?;
+            // (all of them out of the way first)
+            let way = |n: usize| format!("\u{1}moving {n}");
+            for (n, (from, _)) in moved.iter().enumerate() {
+                l.moved(account, from, &way(n))?;
                 // (it's the list itself that says so: what it has there now is another one)
                 l.let_back(account, from)?;
+            }
+            for (n, (_, to)) in moved.iter().enumerate() {
+                l.moved(account, &way(n), to)?;
+                l.let_back(account, &way(n))?;
                 changed = true;
             }
             if changed {
@@ -759,18 +770,33 @@ impl Library {
             if was.is_some() {
                 let is = photos.get(path.as_str()).and_then(|c| c.photo.as_ref());
                 let is = is.map(|p| (p.size as i64, p.modified));
+                let over = until <= now();
+                let saw = |s: (i64, i64)| {
+                    self.db.execute(
+                        "UPDATE cloud_held SET seen_size = ?3, seen_modified = ?4
+                         WHERE account = ?1 AND path = ?2",
+                        params![account, path, s.0, s.1],
+                    )
+                };
                 match is {
                     // (it has heard; or it never had it, or not yet)
-                    None if whole && until <= now() => {
+                    None if whole && over => {
                         self.let_back(account, &path)?;
                         continue;
                     }
+                    None if whole => {
+                        saw(NOT_THERE)?;
+                    }
+                    // (it was gone from the list, and is back or another one: only what was on its way
+                    // while it was deleted is waited for)
+                    Some(_) if seen == Some(NOT_THERE) => {
+                        if over {
+                            self.let_back(account, &path)?;
+                            continue;
+                        }
+                    }
                     Some(is) if seen.is_none() => {
-                        self.db.execute(
-                            "UPDATE cloud_held SET seen_size = ?3, seen_modified = ?4
-                             WHERE account = ?1 AND path = ?2",
-                            params![account, path, is.0, is.1],
-                        )?;
+                        saw(is)?;
                     }
                     // (another one, from somewhere else)
                     Some(is) if was != Some(is) && seen != Some(is) => {
@@ -1170,6 +1196,44 @@ mod tests {
             .unwrap();
         assert!(join(&l));
         assert_eq!(paths(&l), [("x.jpg".into(), true)]);
+    }
+
+    #[test]
+    fn whats_yours_goes_with_the_photo_when_names_are_swapped_online() {
+        let l = Library::in_memory().unwrap();
+        l.set_cloud_from("a", "next", "top", true).unwrap();
+        let (a, b) = (photo("1", "top", "a.jpg", 7), photo("2", "top", "b.jpg", 9));
+        l.cloud_news("a", &[a, b]).unwrap();
+        assert!(join(&l));
+        let id = l.id_of("a", "a.jpg").unwrap().unwrap();
+        l.set_private(&[id], true).unwrap();
+        let (a, b) = (photo("1", "top", "b.jpg", 7), photo("2", "top", "a.jpg", 9));
+        l.cloud_news("a", &[a, b]).unwrap();
+        assert!(join(&l));
+        assert_eq!(l.id_of("a", "b.jpg").unwrap(), Some(id));
+        assert_eq!(l.private().unwrap(), HashSet::from([id]));
+        assert_eq!(paths(&l).len(), 2);
+        assert!(!join(&l), "that was all");
+        // (a chain: one goes, the next takes its name)
+        l.cloud_news(
+            "a",
+            &[News::Gone("2".into()), photo("1", "top", "a.jpg", 7)],
+        )
+        .unwrap();
+        assert!(join(&l));
+        assert_eq!(l.id_of("a", "a.jpg").unwrap(), Some(id));
+        assert_eq!(l.private().unwrap(), HashSet::from([id]));
+        assert_eq!(paths(&l).len(), 1);
+        // deleted, and brought back on the website before the list was looked at again
+        l.cloud_news("a", &[News::Gone("1".into())]).unwrap();
+        l.deleted("a", "a.jpg").unwrap();
+        join(&l);
+        l.cloud_news("a", &[photo("1", "top", "a.jpg", 7)]).unwrap();
+        join(&l);
+        assert!(paths(&l).is_empty(), "what was still on its way isn't");
+        l.db.execute("UPDATE cloud_held SET until = 0", []).unwrap();
+        assert!(join(&l));
+        assert_eq!(l.private().unwrap().len(), 1);
     }
 
     #[test]

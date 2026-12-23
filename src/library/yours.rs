@@ -401,6 +401,8 @@ impl Library {
     /// A copy of a private photo is private too. Said by its path, before it's in the library.
     pub fn private_too(&self, account: &str, from: &str, to: &str) -> rusqlite::Result<()> {
         self.batch(|l| {
+            // (an earlier copy of that name was undone: this is another one)
+            l.make_way(account, to)?;
             l.db.execute(
                 "INSERT INTO yours.files (account, path, size, modified)
                  SELECT f.account, ?3, 0, 0 FROM yours.files f JOIN yours.private p ON p.file = f.id
@@ -993,6 +995,20 @@ mod tests {
         assert!(lib.private_paths().unwrap().contains(&there));
         assert!(lib.forget_password().unwrap() && !lib.forget_password().unwrap());
         assert!(lib.private_paths().unwrap().contains(&there));
+    }
+
+    #[test]
+    fn the_second_copy_of_a_private_photo_is_private_too() {
+        let lib = Library::in_memory().unwrap();
+        let one = put(&lib, "1.jpg", 1);
+        lib.set_private(&[one], true).unwrap();
+        for size in [5, 6] {
+            lib.private_too("a", "1.jpg", "1 (edited).jpg").unwrap();
+            let copy = put(&lib, "1 (edited).jpg", size);
+            lib.follow("a").unwrap();
+            assert!(lib.private().unwrap().contains(&copy));
+            lib.deleted("a", "1 (edited).jpg").unwrap();
+        }
     }
 
     #[test]
