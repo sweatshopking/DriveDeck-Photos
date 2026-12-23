@@ -1698,6 +1698,9 @@ msgstr "{} 아님: {} 뺌"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "비교한 뒤에 바뀐 것이 있어 그대로 두었습니다. 다시 확인하세요"
 
+msgid "There's already a file with that name in this folder."
+msgstr "이 폴더에 같은 이름의 파일이 이미 있습니다."
+
 msgid "It's back as it was"
 msgstr "원래대로 돌아왔습니다"
 
@@ -2373,9 +2376,6 @@ msgstr "이 컴퓨터에 보관할 수 없습니다: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "이 계정에서는 Microsoft가 앱의 이 작업을 허용하지 않습니다. OneDrive 웹사이트의 휴지통에 있습니다."
-
-msgid "There's already a file with that name in this folder."
-msgstr "이 폴더에 같은 이름의 파일이 이미 있습니다."
 
 msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
 msgstr "그사이 이 사진이 OneDrive에서 변경되어 그곳에 있는 그대로 두었습니다."

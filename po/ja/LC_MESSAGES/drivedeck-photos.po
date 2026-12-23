@@ -1698,6 +1698,9 @@ msgstr "{}ではありません: {}を外しました"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "比べたあとに変わったものがあるため、残しました。もう一度確かめてください"
 
+msgid "There's already a file with that name in this folder."
+msgstr "このフォルダーには同じ名前のファイルがすでにあります。"
+
 msgid "It's back as it was"
 msgstr "元の状態に戻りました"
 
@@ -2373,9 +2376,6 @@ msgstr "このコンピューターに保存できません: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "このアカウントでは、Microsoftはアプリによるこの操作を許可していません。OneDriveのWebサイトのごみ箱にあります。"
-
-msgid "There's already a file with that name in this folder."
-msgstr "このフォルダーには同じ名前のファイルがすでにあります。"
 
 msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
 msgstr "この写真はその間に OneDrive で変更されたため、OneDrive にあるままにしました。"

@@ -1705,6 +1705,9 @@ msgstr "Não é {}: {} a menos"
 msgid "Some have changed since they were compared, so they stayed. Look again"
 msgstr "Algumas mudaram desde a comparação, então ficaram. Olhe de novo"
 
+msgid "There's already a file with that name in this folder."
+msgstr "Já existe um arquivo com esse nome nesta pasta."
+
 msgid "It's back as it was"
 msgstr "Está de novo como era"
 
@@ -2393,9 +2396,6 @@ msgstr "Não é possível guardá-la neste computador: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "A Microsoft não permite que aplicativos façam isso nesta conta. Está na lixeira no site do OneDrive."
-
-msgid "There's already a file with that name in this folder."
-msgstr "Já existe um arquivo com esse nome nesta pasta."
 
 msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
 msgstr "Esta foto foi alterada no OneDrive nesse meio-tempo, então fica lá como está."

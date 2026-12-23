@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A pretend OneDrive for tools/shot.sh (DDP_ONLINE=1), in its sandbox: photos of the made-up
 library that are only online.  fake-onedrive.py make DIR | serve DIR PORT"""
-import calendar, itertools, http.server, io, json, os, re, subprocess, sys, threading, time, urllib.parse
+import base64, calendar, functools, http.server, io, itertools, json, operator, os, re, subprocess, sys, threading, time, urllib.parse
 from pathlib import Path
 
 
@@ -83,6 +83,15 @@ def serve(top, port):
         del ids[p]
         ids[to], at[i] = i, to
 
+    def quick_xor(b):
+        """OneDrive's own sum of a file: every byte 11 bits further round 160, then its length."""
+        n = 0
+        for at in range(160):
+            x = functools.reduce(operator.xor, b[at::160], 0)
+            n ^= x << (at * 11 % 160)
+        n = (n & (1 << 160) - 1) ^ (n >> 160) ^ (len(b) << 96)
+        return base64.b64encode(n.to_bytes(20, "little")).decode()
+
     def about(p):
         st = p.stat()
         when = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(st.st_mtime))
@@ -92,7 +101,7 @@ def serve(top, port):
         v["parentReference"] = {"id": ident(p.parent)}
         if p.is_dir():
             return v | {"folder": {"childCount": 1}}
-        v["file"] = {}
+        v["file"] = {"hashes": {"quickXorHash": quick_xor(p.read_bytes())}}
         if p.suffix == ".mp4":
             return v | {"video": {"duration": 6000, "width": 1280, "height": 720}}
         n = int(re.sub(r"\D", "", p.stem) or 0)

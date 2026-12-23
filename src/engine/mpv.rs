@@ -519,7 +519,8 @@ pub fn still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
 }
 
 fn one_still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
-    let seconds = super::movie::from_path(file).map_err(|_| NoStill::Broken)?;
+    // (it only fails when the file can't be got at)
+    let seconds = super::movie::from_path(file).map_err(|_| NoStill::NotNow)?;
     let seconds = seconds.seconds;
     let start = seconds.map_or(1.0, |s| (s / 10.0).min(1.5));
     let mpv = Mpv::new(&[

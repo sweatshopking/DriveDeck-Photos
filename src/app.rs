@@ -1715,6 +1715,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                     .first()
                     .and_then(|id| stacked::other_half(s, *id));
                 change(s, ui, move |lib| {
+                    let video = live.of(&t);
+                    let others: Vec<&Target> = [&video, &raw].into_iter().flatten().collect();
+                    if !changes::may_be_called(lib, &others, &name) {
+                        let why = tr!("There's already a file with that name in this folder.");
+                        return (Change::Moved(Vec::new()), Some(why));
+                    }
                     let done = changes::rename(lib, t.clone(), &name);
                     // (a Live Photo's video keeps the photo's name, and so does its RAW)
                     let now = match &done.0 {
@@ -1727,7 +1733,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                         Some(name.rsplit_once('.').map_or(name.clone(), |n| n.0.into()))
                     });
                     let Some(stem) = stem else { return done };
-                    [live.of(&t), raw]
+                    [video, raw]
                         .into_iter()
                         .flatten()
                         .fold(done, |done, t| both(done, changes::rename(lib, t, &stem)))

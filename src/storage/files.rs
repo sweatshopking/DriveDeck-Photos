@@ -192,10 +192,11 @@ fn carry(from: &Path, to: &Path) -> Result<()> {
 
 /// Brings a file back from the trash. If something else has its place by now, that stays, and
 /// the file comes back beside it as "name (2)". Says where it is.
-pub fn restore(t: &Trashed) -> Result<PathBuf> {
+/// `name`: what it's called there now. None: as it was.
+pub fn restore(t: &Trashed, name: Option<&str>) -> Result<PathBuf> {
     let dir = t.original.parent().ok_or(ErrorKind::InvalidInput)?;
     std::fs::create_dir_all(dir)?;
-    let to = place(&t.file, dir, name_of(&t.original)?)?;
+    let to = place(&t.file, dir, name.unwrap_or(name_of(&t.original)?))?;
     let _ = std::fs::remove_file(&t.info);
     Ok(to)
 }
@@ -412,7 +413,7 @@ fn written(dir: &Path, bytes: &[u8]) -> Result<PathBuf> {
 }
 
 /// The same, from anything that can be read.
-pub fn written_from(dir: &Path, from: &mut dyn std::io::Read) -> Result<PathBuf> {
+pub fn written_from(dir: &Path, from: &mut dyn Read) -> Result<PathBuf> {
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let tmp = dir.join(format!(".~photos-{}-{n}.tmp", std::process::id()));
@@ -592,12 +593,13 @@ fn same_content(a: &Path, b: &Path) -> Result<bool> {
 }
 
 /// Copies a file from elsewhere into a folder of `root` ("" is the top one), made if it isn't
-/// there, with the date it has. A name that's taken there gets a number. Says its new path; None:
+/// there, with the date it has. A name that's taken there gets a number, or the one it's to have. Says its new path; None:
 /// the very same file is there already, or `go_on` said to stop.
 pub fn add(
     root: &Path,
     dir: &str,
     source: &Path,
+    number: Option<usize>,
     go_on: &mut dyn FnMut(u64) -> bool,
 ) -> Result<Option<String>> {
     let dir = dir.trim_matches('/');
@@ -621,6 +623,10 @@ pub fn add(
     let name = good_name(&source.file_name().unwrap_or_default().to_string_lossy());
     std::fs::create_dir_all(&to)?;
     // (also the one that got a number the last time)
+    let name = match number {
+        Some(n) if n > 1 => numbered(&name, n),
+        _ => name,
+    };
     let mut there = to.join(&name);
     let mut n = 1;
     while there.is_file() {
@@ -690,19 +696,44 @@ pub fn move_to(root: &Path, rel: &str, dir: &str, name: Option<&str>) -> Result<
     Ok(join(dir, name_of(&at)?))
 }
 
-/// Files that belong together by their name (a photo with its RAW, or a Live Photo's video) keep one
-/// name in a folder: the number they all need there. `there`: is it known to be there?
-pub fn number_for(root: &Path, dir: &str, names: &[&str], there: impl Fn(&str) -> bool) -> usize {
+/// What's in a folder, in small letters: to OneDrive capitals are the same. (None of it if it isn't there.)
+pub fn names_in(root: &Path, dir: &str) -> std::collections::HashSet<String> {
     let at = inside(root, dir.trim_matches('/')).map(|d| real_case(root, d));
-    let used = |name: &str| {
-        there(name) || (at.as_ref()).is_ok_and(|d| taken(d, name, None).unwrap_or(false))
+    let at = if dir.trim_matches('/').is_empty() {
+        Ok(root.to_path_buf())
+    } else {
+        at
     };
-    (1..1000)
-        .find(|n| match n {
-            1 => !names.iter().any(|name| used(name)),
-            n => !names.iter().any(|name| used(&numbered(name, *n))),
+    let all = at.and_then(std::fs::read_dir).into_iter().flatten();
+    all.flatten()
+        .map(|e| e.file_name().to_string_lossy().to_lowercase())
+        .collect()
+}
+
+/// Files that belong together by their name (a photo with its RAW, or a Live Photo's video) keep one
+/// name in a folder: the number they can all have there. `free`: may this one be called that?
+pub fn number_for(names: &[String], free: impl Fn(usize, &str) -> bool) -> usize {
+    let all = |n: usize| {
+        names.iter().enumerate().all(|(i, name)| match n {
+            1 => free(i, name),
+            n => free(i, &numbered(name, n)),
         })
-        .unwrap_or(1)
+    };
+    (1..1000).find(|n| all(*n)).unwrap_or(1)
+}
+
+/// The number to add these with: where a name is taken, it's by the very same file.
+pub fn number_to_add(root: &Path, dir: &str, sources: &[&Path]) -> usize {
+    let there = names_in(root, dir);
+    let at = root.join(dir.trim_matches('/'));
+    let names: Vec<String> = sources
+        .iter()
+        .map(|s| good_name(&s.file_name().unwrap_or_default().to_string_lossy()))
+        .collect();
+    number_for(&names, |i, name| {
+        !there.contains(&name.to_lowercase())
+            || same_content(sources[i], &at.join(name)).unwrap_or(false)
+    })
 }
 
 /// A folder as it's written on the disk: "trips" is the "Trips" that's there, not a second one
@@ -798,7 +829,7 @@ mod tests {
             let t = trash(&f, &root, &d.path().join("Trash")).unwrap();
             assert!(!f.exists() && t.file.extension().is_some_and(|e| e == "jpg"));
             if t.file.to_string_lossy().contains("(2)") {
-                assert_eq!(restore(&t).unwrap(), f);
+                assert_eq!(restore(&t, None).unwrap(), f);
             }
         }
         assert!(f.exists());
@@ -838,7 +869,7 @@ mod tests {
             f.set_modified(when).unwrap();
         };
         dated(&file);
-        let add = |dir: &str| add(&d.root(), dir, &file, &mut |_| true).unwrap();
+        let add = |dir: &str| add(&d.root(), dir, &file, None, &mut |_| true).unwrap();
         assert_eq!(add("trips/New").as_deref(), Some("Trips/New/a.jpg"));
         assert_eq!(d.read("Trips/New/a.jpg"), "one");
         let there = d.root().join("Trips/New/a.jpg");
@@ -850,10 +881,10 @@ mod tests {
         assert_eq!(d.read("Trips/New/a.jpg"), "one");
         assert_eq!(add("Trips/New"), None);
         // stopped: nothing is left of it
-        let r = super::add(&d.root(), "", &file, &mut |_| false).unwrap();
+        let r = super::add(&d.root(), "", &file, None, &mut |_| false).unwrap();
         assert_eq!((r, d.read("a.jpg").as_str()), (None, "nothing"));
-        assert!(super::add(&d.root(), "../out", &file, &mut |_| true).is_err());
-        assert!(super::add(&d.0.join("away"), "", &file, &mut |_| true).is_err());
+        assert!(super::add(&d.root(), "../out", &file, None, &mut |_| true).is_err());
+        assert!(super::add(&d.0.join("away"), "", &file, None, &mut |_| true).is_err());
         assert!(!d.0.join("away").exists());
         assert_eq!(fs::read_to_string(&file).unwrap(), "two");
         let left = |p: PathBuf| fs::read_dir(p).unwrap().count();
@@ -887,15 +918,15 @@ mod tests {
         let b = d.put("Trips/Zoë 100%.jpg", "two");
         let u = trash(&b, &d.root(), &d.trash()).unwrap();
         assert_ne!(t.file, u.file);
-        assert_eq!(restore(&t).unwrap(), a);
+        assert_eq!(restore(&t, None).unwrap(), a);
         assert_eq!(d.read("Trips/Zoë 100%.jpg"), "one");
         assert_eq!(fs::metadata(&a).unwrap().modified().unwrap(), changed);
         // its place is taken now: it comes back beside
-        let at = restore(&u).unwrap();
+        let at = restore(&u, None).unwrap();
         assert!(at.ends_with("Zoë 100% (2).jpg"));
         assert_eq!(d.read("Trips/Zoë 100%.jpg"), "one", "not written over");
         assert_eq!(fs::read_dir(d.trash().join("info")).unwrap().count(), 0);
-        assert!(restore(&t).is_err(), "only once");
+        assert!(restore(&t, None).is_err(), "only once");
         assert!(trash(&d.root().join("Trips"), &d.root(), &d.trash()).is_err());
         assert!(trash(&d.root().join("gone.jpg"), &d.root(), &d.trash()).is_err());
     }
@@ -905,7 +936,7 @@ mod tests {
         let d = Dir::new("folder");
         let t = trash(&d.put("Trips/a.jpg", "a"), &d.root(), &d.trash()).unwrap();
         fs::remove_dir(d.root().join("Trips")).unwrap();
-        restore(&t).unwrap();
+        restore(&t, None).unwrap();
         assert_eq!(d.read("Trips/a.jpg"), "a");
     }
 
@@ -991,7 +1022,7 @@ mod tests {
         fs::write(&f, "again").unwrap();
         let t = trash(&f, Path::new("/dev/shm"), &d.trash()).unwrap();
         assert!(t.file.starts_with(d.trash()) && !Path::new("/dev/shm/.Trash-test").exists());
-        restore(&t).unwrap();
+        restore(&t, None).unwrap();
         assert_eq!(fs::read_to_string(&f).unwrap(), "again");
         fs::remove_dir_all(&shm).unwrap();
     }
@@ -1011,7 +1042,7 @@ mod tests {
         assert_eq!(all.len(), 1, "only what was in Photos' folders");
         assert_eq!(all[0].0.original, f);
         assert!(all[0].1.is_some());
-        assert_eq!(restore(&all[0].0).unwrap(), f);
+        assert_eq!(restore(&all[0].0, None).unwrap(), f);
         assert!(f.exists() && trashed(&[root], &home).is_empty());
     }
 }

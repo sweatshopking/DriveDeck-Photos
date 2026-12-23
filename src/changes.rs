@@ -251,50 +251,80 @@ fn moved(
     (Change::Moved(done), problem)
 }
 
-/// Other names for those that belong together by their name, where one of them is taken in `dir`: they
-/// all get the same number.
-fn names_for(
+/// Other names for photos that go to a folder where theirs is taken: those that belong together by their
+/// name (a photo with its RAW, or a Live Photo's video) all get the same number, and no two get one name.
+fn names_for<'a>(
     lib: &Library,
-    targets: &[Target],
-    dir: &str,
+    targets: impl Iterator<Item = &'a Target>,
+    dir: &dyn Fn(&Target) -> String,
 ) -> std::collections::HashMap<(String, String), String> {
-    let dir = dir.trim_matches('/');
-    let mut sets: std::collections::BTreeMap<(&str, &str), Vec<&Target>> = Default::default();
+    use std::collections::{BTreeMap, HashMap, HashSet};
+    let mut sets: BTreeMap<(&str, &str), Vec<&Target>> = BTreeMap::new();
     for t in targets {
-        let (up, name) = t.path.rsplit_once('/').unwrap_or(("", &t.path));
-        // (those that are there already stay as they are)
-        if up.to_lowercase() != dir.to_lowercase()
-            && let Some((stem, _)) = name.rsplit_once('.')
-        {
-            let of = t.path.len() - name.len() + stem.len();
-            sets.entry((&t.account, &t.path[..of])).or_default().push(t);
-        }
+        let name = t.path.rsplit('/').next().unwrap_or_default();
+        let ext = name.rsplit_once('.').map_or(0, |(_, e)| e.len() + 1);
+        let stem = &t.path[..t.path.len() - ext];
+        sets.entry((&t.account, stem)).or_default().push(t);
     }
-    let mut out = std::collections::HashMap::new();
-    for set in sets.into_values().filter(|s| s.len() > 1) {
-        let of = |t: &Target| t.path.rsplit('/').next().unwrap_or_default().to_string();
-        let names: Vec<String> = set.iter().map(|t| of(t)).collect();
-        let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        let known = |name: &str| {
-            let path = match dir {
+    let mut used: HashMap<(&str, String), HashSet<String>> = HashMap::new();
+    let mut out = HashMap::new();
+    for set in sets.into_values() {
+        let first = set[0];
+        let dir = dir(first);
+        let used = used
+            .entry((&first.account, dir.to_lowercase()))
+            .or_insert_with(|| files::names_in(&first.root, &dir));
+        let names: Vec<String> = set
+            .iter()
+            .map(|t| t.path.rsplit('/').next().unwrap_or_default().to_string())
+            .collect();
+        let n = files::number_for(&names, |_, name| {
+            let path = match dir.as_str() {
                 "" => name.to_string(),
                 d => format!("{d}/{name}"),
             };
-            lib.id_of(&set[0].account, &path).ok().flatten().is_some()
-        };
-        let n = files::number_for(&set[0].root, dir, &names, known);
-        if n > 1 {
-            for t in &set {
-                let name = files::numbered(&of(t), n);
-                out.insert((t.account.clone(), t.path.clone()), name);
-            }
+            !used.contains(&name.to_lowercase())
+                && !matches!(lib.id_of(&first.account, &path), Ok(Some(_)))
+        });
+        for (t, name) in set.iter().zip(names) {
+            let name = if n > 1 {
+                files::numbered(&name, n)
+            } else {
+                name
+            };
+            used.insert(name.to_lowercase());
+            out.insert((t.account.clone(), t.path.clone()), name);
         }
     }
     out
 }
 
+/// Can all of these be called so, with the endings they have? (Before the first of them is.)
+pub fn may_be_called(lib: &Library, targets: &[&Target], stem: &str) -> bool {
+    targets.iter().all(|t| {
+        let (dir, was) = t.path.rsplit_once('/').unwrap_or(("", &t.path));
+        let name = match was.rsplit_once('.') {
+            Some((_, ext)) => format!("{}.{ext}", stem.trim()),
+            None => stem.trim().to_string(),
+        };
+        let path = match dir {
+            "" => name.clone(),
+            d => format!("{d}/{name}"),
+        };
+        name.to_lowercase() == was.to_lowercase()
+            || !files::names_in(&t.root, dir).contains(&name.to_lowercase())
+                && !matches!(lib.id_of(&t.account, &path), Ok(Some(_)))
+    })
+}
+
 pub fn move_to(lib: &Library, targets: Vec<Target>, dir: &str) -> Outcome {
-    let names = names_for(lib, &targets, dir);
+    // (those that are there already stay as they are)
+    let to = dir.trim_matches('/');
+    let elsewhere = |t: &&Target| {
+        let up = t.path.rsplit_once('/').map_or("", |(d, _)| d);
+        up.to_lowercase() != to.to_lowercase()
+    };
+    let names = names_for(lib, targets.iter().filter(elsewhere), &|_| to.to_string());
     let name = |t: &Target| names.get(&(t.account.clone(), t.path.clone()));
     let (here, far) = apart(lib, targets);
     let done = moved(lib, here, |t| {
@@ -350,6 +380,15 @@ pub fn add(
         let all = format!("{}/{}", dir.trim_matches('/'), n.dir);
         all.trim_matches('/').to_string()
     };
+    // (a photo with its RAW, or a Live Photo's video: by the name they share where they are now)
+    let mut sets: std::collections::HashMap<std::path::PathBuf, Vec<&std::path::Path>> =
+        std::collections::HashMap::new();
+    for n in new {
+        sets.entry(n.file.with_extension(""))
+            .or_default()
+            .push(&n.file);
+    }
+    let mut numbers = std::collections::HashMap::new();
     let (sent, halt) = (AtomicU64::new(0), AtomicBool::new(false));
     // (one file's progress, as part of all of it)
     let step = |was: &mut u64, now: u64| {
@@ -367,7 +406,14 @@ pub fn add(
                 break;
             }
             let (mut was, mut stopped) = (0, false);
-            let done = files::add(&at.root, &into(n), &n.file, &mut |b| {
+            let stem = n.file.with_extension("");
+            let set = sets.get(&stem).filter(|s| s.len() > 1);
+            let number = set.map(|s| {
+                *numbers
+                    .entry(stem)
+                    .or_insert_with(|| files::number_to_add(&at.root, &into(n), s))
+            });
+            let done = files::add(&at.root, &into(n), &n.file, number, &mut |b| {
                 let on = step(&mut was, b);
                 stopped |= !on;
                 on
@@ -419,7 +465,7 @@ pub fn add(
             }
         };
     }
-    let todo: Vec<(&New, String, String)> = new
+    let mut todo: Vec<(&New, String, String, String)> = new
         .iter()
         .filter_map(|n| {
             let d = into(n);
@@ -428,21 +474,54 @@ pub fn add(
             let when = when.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
             let name = n.file.file_name().unwrap_or_default().to_string_lossy();
             let modified = when.map_or(0, |d| d.as_secs() as i64);
-            if crate::online::has(files_there, &files::good_name(&name), n.size, modified) {
+            let name = files::good_name(&name);
+            if crate::online::has(files_there, &name, &n.file, n.size, modified) {
                 same += 1;
                 step(&mut 0, n.size);
                 return None;
             }
             let id = id.clone();
-            Some((n, d, id))
+            Some((n, d, id, name))
         })
         .collect();
-    let done = together(&todo, 3, |(n, _, id)| {
+    // (names that are taken, there or by another one that's added now)
+    let mut used: std::collections::HashMap<String, std::collections::HashSet<String>> = folders
+        .iter()
+        .map(|(d, f)| {
+            (
+                d.clone(),
+                f.0.iter().map(|x| x.name.to_lowercase()).collect(),
+            )
+        })
+        .collect();
+    let mut together_now: std::collections::BTreeMap<std::path::PathBuf, Vec<usize>> =
+        std::collections::BTreeMap::new();
+    for (i, t) in todo.iter().enumerate() {
+        together_now
+            .entry(t.0.file.with_extension(""))
+            .or_default()
+            .push(i);
+    }
+    for set in together_now.into_values() {
+        let names: Vec<String> = set.iter().map(|i| todo[*i].3.clone()).collect();
+        let used = used.entry(todo[set[0]].1.clone()).or_default();
+        let n = files::number_for(&names, |_, name| !used.contains(&name.to_lowercase()));
+        for (i, name) in set.into_iter().zip(names) {
+            let name = if n > 1 {
+                files::numbered(&name, n)
+            } else {
+                name
+            };
+            used.insert(name.to_lowercase());
+            todo[i].3 = name;
+        }
+    }
+    let done = together(&todo, 3, |(n, _, id, name)| {
         if halt.load(Relaxed) {
             return Ok(None);
         }
         let mut was = 0;
-        let r = crate::online::upload(&at.account, id, &n.file, &mut |b| step(&mut was, b));
+        let r = crate::online::upload(&at.account, id, &n.file, name, &mut |b| step(&mut was, b));
         // (no network, no room or no permission: the others would fail the same way)
         if matches!(&r, Err(e) if matches!(e.status, 0 | 401 | 403 | 507)) {
             halt.store(true, Relaxed);
@@ -450,7 +529,7 @@ pub fn add(
         r
     });
     let mut up = Vec::new();
-    for ((n, d, _), r) in todo.into_iter().zip(done) {
+    for ((n, d, ..), r) in todo.into_iter().zip(done) {
         match r {
             Ok(Some(now)) => up.push((now, d, n.file.clone())),
             Ok(None) => {}
@@ -1072,13 +1151,16 @@ pub fn undo(
                     .entry(t.root.clone())
                     .or_insert_with(|| is_connected(lib, t));
             }
+            let up = |t: &Target| t.path.rsplit_once('/').map_or("", |(d, _)| d).to_string();
+            let names = names_for(lib, v.iter().map(|x| &x.0), &up);
             let back = together(&v, 16, |(t, trashed)| {
                 if !roots[&t.root] {
                     return Err(std::io::Error::other(tr!(
                         "The drive with that folder isn't connected."
                     )));
                 }
-                files::restore(trashed).map(|at| (scan::facts(&at), at))
+                let name = names.get(&(t.account.clone(), t.path.clone()));
+                files::restore(trashed, name.map(String::as_str)).map(|at| (scan::facts(&at), at))
             });
             for ((t, trashed), back) in v.into_iter().zip(back) {
                 match back {
@@ -1578,6 +1660,54 @@ mod tests {
         }
         undo(&lib, c, &trash);
         assert!(four.iter().all(|p| root.join(p).exists()));
+
+        // from two folders at once, with the same names: each pair stays one
+        fs::create_dir_all(root.join("A")).unwrap();
+        fs::create_dir_all(root.join("B")).unwrap();
+        for p in ["A/3.jpg", "B/3.jpg", "B/3.mov"] {
+            fs::write(root.join(p), p).unwrap();
+            scan::add(&lib, "a", &root.join(p), p).unwrap();
+        }
+        let three = ["A/3.jpg", "B/3.jpg", "B/3.mov"];
+        let (c, _) = move_to(&lib, three.map(t).to_vec(), "New");
+        for (p, was) in [
+            ("3.jpg", "A/3.jpg"),
+            ("3 (2).jpg", "B/3.jpg"),
+            ("3 (2).mov", "B/3.mov"),
+        ] {
+            assert_eq!(fs::read_to_string(root.join("New").join(p)).unwrap(), was);
+        }
+        undo(&lib, c, &trash);
+
+        // deleted, and one of the names is taken when they come back
+        let (c, _) = delete(&lib, vec![t("B/3.jpg"), t("B/3.mov")], &trash);
+        fs::write(root.join("B/3.jpg"), "new").unwrap();
+        undo(&lib, c, &trash);
+        assert!(root.join("B/3 (2).jpg").exists() && root.join("B/3 (2).mov").exists());
+
+        // added from a camera, twice
+        let card = d.path().join("card");
+        fs::create_dir_all(&card).unwrap();
+        let new = ["1.jpg", "1.cr2"].map(|n| {
+            fs::write(card.join(n), format!("card {n}")).unwrap();
+            New {
+                file: card.join(n),
+                dir: String::new(),
+                size: 9,
+            }
+        });
+        let a = add(&lib, &t(""), "Trips", &new, true, &|_| true);
+        assert!(a.change.len() == 2 && a.same == 0);
+        assert!(root.join("Trips/1 (2).jpg").exists() && root.join("Trips/1 (2).cr2").exists());
+        let a = add(&lib, &t(""), "Trips", &new, true, &|_| true);
+        assert!(a.change.is_empty() && a.same == 2);
+
+        // renamed: only when all of them can be
+        let (one, two) = (t("2.jpg"), t("2.mov"));
+        assert!(may_be_called(&lib, &[&one, &two], "Beach"));
+        fs::write(root.join("beach.MOV"), "x").unwrap();
+        assert!(!may_be_called(&lib, &[&one, &two], "Beach"));
+        assert!(may_be_called(&lib, &[&one, &two], "2"));
     }
 
     #[test]

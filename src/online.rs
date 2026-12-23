@@ -1315,7 +1315,13 @@ fn new_folders(lib: &Library, account: &str, dir: &str) -> Vec<News> {
 }
 
 /// A file that's in a folder there: its name, size and time.
-pub type There = (String, u64, i64);
+pub struct There {
+    pub name: String,
+    pub size: u64,
+    pub modified: i64,
+    /// What OneDrive makes of its content (`quick_xor`).
+    pub hash: Option<String>,
+}
 
 /// The files of a folder, as OneDrive has them now. (What's remembered here may be old, and whoever
 /// is told that a photo is there already may delete their own.)
@@ -1340,7 +1346,14 @@ pub fn files_of(account: &str, folder: &str) -> Result<Vec<There>, No> {
                 when,
                 f["file"].is_object(),
             ) {
-                out.push((name.to_string(), size, when.timestamp()));
+                out.push(There {
+                    name: name.to_string(),
+                    size,
+                    modified: when.timestamp(),
+                    hash: f["file"]["hashes"]["quickXorHash"]
+                        .as_str()
+                        .map(String::from),
+                });
             }
         }
         next = v["@odata.nextLink"].as_str().map(String::from);
@@ -1350,28 +1363,82 @@ pub fn files_of(account: &str, folder: &str) -> Result<Vec<There>, No> {
     }
 }
 
-/// Is a file with this name, size and time one of them? Also as "name 1.jpg", which is what
-/// OneDrive calls it when the name was taken.
-pub fn has(files: &[There], name: &str, size: u64, modified: i64) -> bool {
+/// Is this file one of them? Also as "name 1.jpg" or "name (2).jpg", which it's called when the name was
+/// taken. Its content is compared; where OneDrive doesn't tell that, only one with the very same name
+/// and time is it: whoever hears it's there may delete their own.
+pub fn has(files: &[There], name: &str, file: &Path, size: u64, modified: i64) -> bool {
     let split = |n: &str| {
         let n = n.to_lowercase();
         n.rsplit_once('.')
             .map_or((n.clone(), String::new()), |(a, b)| (a.into(), b.into()))
     };
     let (stem, ext) = split(name);
-    files.iter().any(|(n, s, m)| {
-        let (other, e) = split(n);
+    let mut mine: Option<Option<String>> = None;
+    files.iter().filter(|f| f.size == size).any(|f| {
+        let (other, e) = split(&f.name);
         let number = |r: &str| {
-            r.strip_prefix(' ')
-                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+            let r = r.strip_prefix(' ').unwrap_or_default();
+            let r = r
+                .strip_prefix('(')
+                .and_then(|r| r.strip_suffix(')'))
+                .unwrap_or(r);
+            !r.is_empty() && r.bytes().all(|b| b.is_ascii_digit())
         };
-        *s == size
-            && (m - modified).abs() <= 2
-            && e == ext
-            && other
-                .strip_prefix(&stem)
-                .is_some_and(|r| r.is_empty() || number(r))
+        let Some(rest) = other.strip_prefix(&stem).filter(|_| e == ext) else {
+            return false;
+        };
+        if !(rest.is_empty() || number(rest)) {
+            return false;
+        }
+        match &f.hash {
+            Some(h) => {
+                let mine = mine.get_or_insert_with(|| {
+                    let f = std::fs::File::open(file);
+                    f.and_then(|mut f| quick_xor(&mut f)).ok()
+                });
+                mine.as_ref() == Some(h)
+            }
+            None => rest.is_empty() && (f.modified - modified).abs() <= 2,
+        }
     })
+}
+
+/// OneDrive's own sum of a file's content (quickXorHash): each byte is put in 11 bits further on, round
+/// and round in 160 bits, and then how long it is.
+fn quick_xor(from: &mut dyn std::io::Read) -> std::io::Result<String> {
+    let (mut sums, mut long, mut piece) = ([0u8; 160], 0u64, vec![0; 160 << 10]);
+    loop {
+        let n = from.read(&mut piece)?;
+        if n == 0 {
+            break;
+        }
+        for (i, b) in piece[..n].iter().enumerate() {
+            sums[((long + i as u64) % 160) as usize] ^= b;
+        }
+        long += n as u64;
+    }
+    let mut out = [0u8; 20];
+    for (i, b) in sums.into_iter().enumerate() {
+        let bit = i * 11 % 160;
+        let two = u16::from(b) << (bit % 8);
+        out[bit / 8] ^= two as u8;
+        out[(bit / 8 + 1) % 20] ^= (two >> 8) as u8;
+    }
+    for (o, l) in out[12..].iter_mut().zip(long.to_le_bytes()) {
+        *o ^= l;
+    }
+    const LETTERS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut text = String::new();
+    for three in out.chunks(3) {
+        let n = three.iter().fold(0u32, |n, b| n << 8 | u32::from(*b)) << (8 * (3 - three.len()));
+        for i in 0..4 {
+            text.push(match i <= three.len() {
+                true => LETTERS[(n >> (18 - 6 * i) & 63) as usize] as char,
+                false => '=',
+            });
+        }
+    }
+    Ok(text)
 }
 
 /// Uploads a file into a folder there, with the date it has. A name that's taken gets a number.
@@ -1380,10 +1447,9 @@ pub fn upload(
     account: &str,
     folder: &str,
     file: &Path,
+    name: &str,
     far: &mut dyn FnMut(u64) -> bool,
 ) -> Result<Option<Value>, No> {
-    let name = file.file_name().unwrap_or_default().to_string_lossy();
-    let name = crate::storage::files::good_name(&name);
     let when = std::fs::metadata(file)
         .and_then(|m| m.modified())
         .map_err(unkept)?;
@@ -1400,7 +1466,7 @@ pub fn upload(
             "{}/items/{}:/{}:/createUploadSession",
             cloud::drive(t, drive_id(account).as_deref()),
             cloud::part(folder),
-            cloud::part(&name)
+            cloud::part(name)
         );
         // (all of it may have come through the first time, and only the answer didn't)
         if tries > 1
@@ -1686,6 +1752,58 @@ fn trim(dir: &Path, most: u64) {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn the_sum_is_the_one_onedrive_makes() {
+        let sum = |b: &[u8]| quick_xor(&mut &b[..]).unwrap();
+        assert_eq!(sum(b""), "AAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+        assert_eq!(sum(&[0x4a]), "SgAAAAAAAAAAAAAAAQAAAAAAAAA=");
+        assert_eq!(sum(&[0xb5, 0xb4]), "taAFAAAAAAAAAAAAAgAAAAAAAAA=");
+        let long: Vec<u8> = (0..400_000u32).map(|i| (i * 7 % 251) as u8).collect();
+        // (bit by bit, as it's described)
+        let mut slow = [0u8; 20];
+        for (i, b) in long.iter().enumerate() {
+            for bit in (0..8).filter(|bit| b >> bit & 1 == 1) {
+                let at = (i * 11 + bit) % 160;
+                slow[at / 8] ^= 1 << (at % 8);
+            }
+        }
+        for (o, l) in slow[12..].iter_mut().zip((long.len() as u64).to_le_bytes()) {
+            *o ^= l;
+        }
+        let mut again = slow.to_vec();
+        again.push(0);
+        assert_eq!(sum(&long).len(), 28);
+        // (the first three bytes are the first four letters)
+        let n = u32::from_be_bytes([0, again[0], again[1], again[2]]);
+        let letters = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let first: String = (0..4)
+            .map(|i| letters[(n >> (18 - 6 * i) & 63) as usize] as char)
+            .collect();
+        assert_eq!(&sum(&long)[..4], first);
+    }
+
+    #[test]
+    fn only_the_same_content_is_there_already() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("Scan.tif");
+        std::fs::write(&f, b"mine").unwrap();
+        let there = |name: &str, hash: Option<&[u8]>| There {
+            name: name.into(),
+            size: 4,
+            modified: 100,
+            hash: hash.map(|h| quick_xor(&mut &h[..]).unwrap()),
+        };
+        let is = |t: There, when: i64| has(&[t], "Scan.tif", &f, 4, when);
+        assert!(!is(there("Scan 1.tif", Some(b"else")), 100));
+        assert!(!is(there("Scan.tif", Some(b"else")), 100));
+        assert!(is(there("scan 1.tif", Some(b"mine")), 500));
+        assert!(is(there("Scan (2).tif", Some(b"mine")), 100));
+        assert!(!is(there("Scans.tif", Some(b"mine")), 100));
+        // (not told what's in it)
+        assert!(is(there("Scan.tif", None), 101) && !is(there("Scan 1.tif", None), 100));
+        assert!(!is(there("Scan.tif", None), 200));
+    }
 
     #[test]
     fn reads_what_onedrive_says_of_a_photo() {

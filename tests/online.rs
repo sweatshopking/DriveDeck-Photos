@@ -336,7 +336,7 @@ fn all_of_it() {
     };
     let (second, _) = add(std::slice::from_ref(&other));
     assert_eq!(add(&[other]).1, 1, "not a third time");
-    assert!(there("New/Trip/far-10 1.jpg") && id("New/Trip/far-10 1.jpg").is_some());
+    assert!(there("New/Trip/far-10 (2).jpg") && id("New/Trip/far-10 (2).jpg").is_some());
     // (deleted there a moment ago, which isn't known here yet: it isn't "there already")
     std::fs::rename(cloud.join("New/Trip/clip.mp4"), top.join("away.mp4")).unwrap();
     let (again, _) = add(&new[..1]);

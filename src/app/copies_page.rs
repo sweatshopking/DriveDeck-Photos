@@ -52,7 +52,11 @@ impl Check {
 
 pub(super) fn to_check(s: &State) -> Option<Check> {
     s.copies.asking.then(|| Check {
-        groups: s.copies.groups.clone(),
+        // (only the list that's shown: in the other one, one that's merely like it may stay)
+        groups: (s.copies.groups.iter())
+            .filter(|g| g.alike == s.copies.alike)
+            .cloned()
+            .collect(),
         ticked: s.asked_for.iter().copied().collect(),
     })
 }

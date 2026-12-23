@@ -267,11 +267,17 @@ fn write(file: &Path, said: &[Said]) -> Result<(), Any> {
     Ok(done?)
 }
 
+/// One of this computer's own that couldn't be read once: "me-old", "me-old1"…
+fn is_old(f: &Path, me: &str) -> bool {
+    let name = f.file_stem().unwrap_or_default().to_string_lossy();
+    let rest = name.strip_prefix(me).and_then(|r| r.strip_prefix("-old"));
+    rest.is_some_and(|r| r.bytes().all(|b| b.is_ascii_digit()))
+}
+
 impl Library {
     /// What came is told also when this computer's own file couldn't be written.
     pub fn share_choices(&self, c: &Choices, came: &mut Came) -> Result<(), Any> {
         let mine = format!("{}.{ENDING}", c.me);
-        let old = format!("{}-old.{ENDING}", c.me);
         let mut theirs: Vec<(&Own, Said)> = Vec::new();
         // (its own too: this computer may have lost what it said there)
         let mut own: Vec<(&Own, Said)> = Vec::new();
@@ -287,16 +293,24 @@ impl Library {
             files.sort();
             for f in files {
                 let said = read(&f);
-                if f.ends_with(&mine) || f.ends_with(&old) {
+                let is_old = is_old(&f, c.me);
+                if f.ends_with(&mine) || is_old {
                     match said {
                         Ok(said) => {
                             own.extend(said.into_iter().map(|s| (o, s)));
-                            if f.ends_with(&old) {
+                            if is_old {
                                 done_with.push(f);
                             }
                         }
                         // (it can't be read just now: never written over)
-                        Err(_) if f.ends_with(&mine) => std::fs::rename(&f, o.folder.join(&old))?,
+                        Err(_) if f.ends_with(&mine) => {
+                            let free = (0..).map(|n| match n {
+                                0 => o.folder.join(format!("{}-old.{ENDING}", c.me)),
+                                n => o.folder.join(format!("{}-old{n}.{ENDING}", c.me)),
+                            });
+                            let free = free.into_iter().find(|p| !p.exists());
+                            std::fs::rename(&f, free.unwrap_or_default())?;
+                        }
                         Err(_) => {}
                     }
                     continue;
@@ -353,8 +367,12 @@ impl Library {
     /// This computer's file goes. What it says stays known here.
     pub fn unshare_choices(&self, own: &[Own], me: &str) -> std::io::Result<()> {
         for o in own {
-            for f in [format!("{me}.{ENDING}"), format!("{me}-old.{ENDING}")] {
-                match std::fs::remove_file(o.folder.join(f)) {
+            let all = std::fs::read_dir(&o.folder).into_iter().flatten().flatten();
+            let mine = all
+                .map(|e| e.path())
+                .filter(|f| f.ends_with(format!("{me}.{ENDING}")) || is_old(f, me));
+            for f in mine {
+                match std::fs::remove_file(f) {
                     Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
                     _ => {}
                 }
@@ -1312,6 +1330,13 @@ mod tests {
             let all = self.lib.people().unwrap().into_iter();
             all.map(|p| (p.name, p.items.len())).collect()
         }
+    }
+
+    #[test]
+    fn its_own_old_files_are_known() {
+        let is = |n: &str| is_old(&Path::new("/x").join(n), "pc");
+        assert!(is("pc-old.ddpchoices") && is("pc-old2.ddpchoices"));
+        assert!(!is("pc.ddpchoices") && !is("pc-older.ddpchoices") && !is("pc2-old.ddpchoices"));
     }
 
     #[test]

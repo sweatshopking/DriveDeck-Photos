@@ -122,8 +122,14 @@ fn save(s: &mut State, ui: &PhotosWindow) {
                 break;
             }
             // (one that's only online is fetched first; a new list, or a stop, waits for it)
+            let when = match crate::online::far(f) {
+                Some(far) if !f.exists() => u64::try_from(far.modified)
+                    .ok()
+                    .map(|s| std::time::UNIX_EPOCH + std::time::Duration::from_secs(s)),
+                _ => std::fs::metadata(f).and_then(|m| m.modified()).ok(),
+            };
             let saved = crate::online::here(f)
-                .and_then(|from| carefully(|| one(&from, &to, &how)).flatten());
+                .and_then(|from| carefully(|| one(&from, when, &to, &how)).flatten());
             match saved {
                 Ok(lost) => {
                     made += 1;
@@ -164,7 +170,12 @@ fn save(s: &mut State, ui: &PhotosWindow) {
 }
 
 /// Says whether its HDR was lost. (A video goes as it is.) It has its name once all of it is there.
-fn one(from: &std::path::Path, to: &std::path::Path, how: &How) -> Result<bool, String> {
+fn one(
+    from: &std::path::Path,
+    when: Option<std::time::SystemTime>,
+    to: &std::path::Path,
+    how: &How,
+) -> Result<bool, String> {
     use crate::storage::files;
     let no = |e: std::io::Error| e.to_string();
     let stem = from.file_stem().unwrap_or_default().to_string_lossy();
@@ -178,6 +189,13 @@ fn one(from: &std::path::Path, to: &std::path::Path, how: &How) -> Result<bool, 
         (new, done.ext.into(), done.hdr_lost)
     };
     let new = new.map_err(no)?;
+    // (dated like the photo, as every other app sorts by that)
+    if let Some(when) = when {
+        let _ = std::fs::File::options()
+            .write(true)
+            .open(&new)
+            .and_then(|f| f.set_modified(when));
+    }
     let placed = files::place(&new, to, &format!("{stem}.{ext}"));
     if placed.is_err() {
         let _ = std::fs::remove_file(&new);
@@ -200,8 +218,8 @@ mod tests {
             long: 100,
             place: false,
         };
-        one(&from, &to, &how).unwrap();
-        one(&from, &to, &how).unwrap();
+        one(&from, None, &to, &how).unwrap();
+        one(&from, None, &to, &how).unwrap();
         for n in ["a.jpg", "a (2).jpg"] {
             assert_eq!(image::image_dimensions(to.join(n)).unwrap(), (100, 50));
         }
@@ -211,15 +229,15 @@ mod tests {
             png: Some(true),
             ..how
         };
-        one(&from, &to, &big).unwrap();
+        one(&from, None, &to, &big).unwrap();
         assert_eq!(
             image::image_dimensions(to.join("a.png")).unwrap(),
             (400, 200)
         );
         std::fs::write(d.path().join("v.mp4"), b"film").unwrap();
-        one(&d.path().join("v.mp4"), &to, &how).unwrap();
+        one(&d.path().join("v.mp4"), None, &to, &how).unwrap();
         assert_eq!(std::fs::read(to.join("v.mp4")).unwrap(), b"film");
-        assert!(one(&d.path().join("gone.jpg"), &to, &how).is_err());
+        assert!(one(&d.path().join("gone.jpg"), None, &to, &how).is_err());
         assert_eq!(std::fs::read_dir(&to).unwrap().count(), 4);
     }
 }
