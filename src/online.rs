@@ -174,7 +174,11 @@ fn news(v: &Value) -> Option<News> {
             about: Metadata {
                 // (the camera's own clock, whatever the Z behind it says)
                 taken_local: time(&p["takenDateTime"])
-                    .map(|t| t.naive_utc())
+                    .map(|t| match video {
+                        // (a video's is in UTC: as the clock here had it, like those of files)
+                        true => t.with_timezone(&chrono::Local).naive_local(),
+                        false => t.naive_utc(),
+                    })
                     .filter(|t| t.and_utc().timestamp() > 0),
                 latitude: place.map(|p| p.0),
                 longitude: place.map(|p| p.1),
