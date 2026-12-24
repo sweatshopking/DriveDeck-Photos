@@ -19,7 +19,7 @@ case "$kind" in
     deb)
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
-        apt-get install -y -qq "$DIST"/drivedeck-photos_*.deb >/dev/null
+        apt-get install -y -qq "$DIST"/drivedeck-photos_*_"$(dpkg --print-architecture)".deb >/dev/null
         apt-get install -y -qq --no-install-recommends xvfb imagemagick >/dev/null
         app=(drivedeck-photos)
         ;;
@@ -38,6 +38,7 @@ case "$kind" in
             libasound2* libdrm2 libgbm1 libharfbuzz0b libfribidi0 libfreetype6 \
             xvfb imagemagick >/dev/null
         image=("$DIST"/DriveDeck-Photos-*-"$ARCH".AppImage)
+        chmod +x "${image[0]}" # (lost on the way from the build)
         export APPIMAGE_EXTRACT_AND_RUN=1
         app=("${image[0]}")
         ;;
