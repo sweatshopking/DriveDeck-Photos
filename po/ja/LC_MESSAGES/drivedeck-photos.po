@@ -543,6 +543,24 @@ msgstr "オン。オフにすると755 MB空きます"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "一度だけ755 MBを取得し、その後はオンラインに接続しません"
 
+msgid "Find photos by the words in them"
+msgstr "写真の中の文字で探す"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "オン。オフにすると52 MB空きます"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "看板、レシート、スクリーンショットを読みます。一度だけ52 MBを取得し、その後はオンラインに接続しません"
+
+msgid "Search photos that are only online too"
+msgstr "オンラインだけにある写真も探す"
+
+msgid "Waits while Photos stays offline"
+msgstr "Photosがオフラインの間は待ちます"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "新機能。OneDriveからそれぞれの小さな画像を一度だけ取得します。従量制の接続では取得しません"
+
 msgid "Take things out of photos"
 msgstr "写真から物を消す"
 
@@ -791,6 +809,9 @@ msgstr "写真に戻る"
 
 msgid "Back to the original"
 msgstr "オリジナルに戻す"
+
+msgid "Copy the text in it"
+msgstr "中の文字をコピー"
 
 msgid "Change the location…"
 msgstr "場所を変更…"
@@ -1884,6 +1905,15 @@ msgstr "パスワードが違います"
 msgid "The password is changed"
 msgstr "パスワードを変更しました"
 
+msgid "Text copied"
+msgstr "文字をコピーしました"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "必要なものを取得中、52 MBの{} %"
+
+msgid "Reading your photos, {} to go"
+msgstr "写真を読んでいます。残り{}枚"
+
 msgid "Save a copy of {}"
 msgstr "{}のコピーを保存"
 
@@ -2320,6 +2350,9 @@ msgstr "別々のアカウントに入っています。アカウントごとに
 msgid "Move {} to…"
 msgstr "{}の移動先…"
 
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr ""
+
 msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
 msgstr ""
 
@@ -2364,6 +2397,9 @@ msgstr "短い動画は含まれなくなりました。「オリジナルに戻
 
 msgid "Private"
 msgstr "プライベート"
+
+msgid "Receipts"
+msgstr "レシート"
 
 msgid "On the map"
 msgstr "地図上"
@@ -3052,36 +3088,3 @@ msgstr[0] "写真{}枚"
 msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "動画{}本"
-
-msgid "Find photos by the words in them"
-msgstr "写真の中の文字で探す"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "オン。オフにすると52 MB空きます"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "看板、レシート、スクリーンショットを読みます。一度だけ52 MBを取得し、その後はオンラインに接続しません"
-
-msgid "Search photos that are only online too"
-msgstr "オンラインだけにある写真も探す"
-
-msgid "Waits while Photos stays offline"
-msgstr "Photosがオフラインの間は待ちます"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "新機能。OneDriveからそれぞれの小さな画像を一度だけ取得します。従量制の接続では取得しません"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "必要なものを取得中、52 MBの{} %"
-
-msgid "Reading your photos, {} to go"
-msgstr "写真を読んでいます。残り{}枚"
-
-msgid "Receipts"
-msgstr "レシート"
-
-msgid "Copy the text in it"
-msgstr "中の文字をコピー"
-
-msgid "Text copied"
-msgstr "文字をコピーしました"

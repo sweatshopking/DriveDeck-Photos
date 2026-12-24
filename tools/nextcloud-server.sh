@@ -38,6 +38,6 @@ ffmpeg -v error -y -f lavfi -i testsrc=s=1280x720:d=4 -pix_fmt yuv420p -movflags
 export NO_PROXY='*' no_proxy='*' XDG_CONFIG_HOME="$T/config" DDP_DATED="$T/dated.jpg" DDP_CLIP="$T/clip.mp4" \
   DDP_OTHER=kate:made-up-kate-1 DDP_OCC="$D exec -u www-data $NAME php occ"
 # (each looks at a library of its own: one after the other, in processes of their own)
-for t in all_of_it others_and_trouble what_it_cant_draw how_long; do
+for t in all_of_it in_two_places others_and_trouble what_it_cant_draw how_long; do
   XDG_DATA_HOME="$T/$t/data" XDG_CACHE_HOME="$T/$t/cache" cargo test -q --test nextcloud -- --ignored --nocapture $t
 done

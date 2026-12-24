@@ -2755,10 +2755,14 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_far(it.online);
     ui.set_v_service(i32::from(drivedeck_core::nextcloud::is_id(&it.account)));
     ui.set_v_text(reading_page::says(s, it.id));
+    let accounts: Vec<String> = everywhere(s, &it).map(|i| i.account.clone()).collect();
+    let synced = accounts.iter().any(|a| s.synced.contains(a));
+    let said =
+        move |text: String| crate::storage::said_of_all(accounts.iter().map(String::as_str), text);
     // (what has to be asked of the drive comes a moment later: one that sleeps takes seconds)
     ui.set_v_where_kept(
-        if s.synced.contains(&it.account) {
-            crate::storage::said_of(&it.account, tr!("On OneDrive"))
+        if synced {
+            said(tr!("On OneDrive"))
         } else {
             String::new()
         }
@@ -2819,8 +2823,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     if ui.get_v_moves() {
         moves_by_itself(ui, opened);
     }
-    let (video, synced) = (it.video, s.synced.contains(&it.account));
-    let account = it.account.clone();
+    let video = it.video;
     let original = quick(|l| l.original(it.id)).flatten();
     if !video {
         read_photo(path.clone(), opened, 2560, shines(ui, &it));
@@ -2844,16 +2847,13 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
                     return;
                 }
                 ui.set_v_where_kept(
-                    crate::storage::said_of(
-                        &account,
-                        match (synced, there) {
-                            _ if online => tr!("Only on OneDrive"),
-                            (true, true) => tr!("On OneDrive and this PC"),
-                            (true, false) => tr!("On OneDrive"),
-                            (false, true) => tr!("Only on this PC"),
-                            (false, false) => tr!("Not here just now"),
-                        },
-                    )
+                    said(match (synced, there) {
+                        _ if online => tr!("Only on OneDrive"),
+                        (true, true) => tr!("On OneDrive and this PC"),
+                        (true, false) => tr!("On OneDrive"),
+                        (false, true) => tr!("Only on this PC"),
+                        (false, false) => tr!("Not here just now"),
+                    })
                     .into(),
                 );
                 // (it may have turned out meanwhile that it can't be read)

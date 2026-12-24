@@ -44,6 +44,10 @@ they all know what one of them found and what you chose, and it's your backup to
   your server's own page. Hearts are your favourites there, both ways, and deleted photos go to its recycle bin. Photos in
   end-to-end encrypted folders can't be shown.
 
+A photo that's on OneDrive and on your Nextcloud shows once: when both have the same name, size, and date. Its heart is the
+same in both, a private one is private in both, and deleting it deletes both. **Filter** shows one account at a time, and a
+switch in Options hides an account without signing out.
+
 ### Forgot the password of the private place?
 
 Run `drivedeck-photos --forget-password`. The next time you open it, you choose a new one. (It keeps photos out of sight

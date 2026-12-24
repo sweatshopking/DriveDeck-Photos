@@ -544,6 +544,24 @@ msgstr "Ativado. Desativar libera 755 MB"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Baixa 755 MB uma vez e depois nunca fica online"
 
+msgid "Find photos by the words in them"
+msgstr "Encontrar fotos pelas palavras nelas"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Ativado. Desativar libera 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Lê placas, recibos e capturas de tela. Baixa 52 MB uma vez e depois nunca fica online"
+
+msgid "Search photos that are only online too"
+msgstr "Buscar também nas fotos que estão só online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Espera enquanto o Photos fica offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Novo. Baixa uma vez uma imagem pequena de cada uma do OneDrive. Não em uma conexão limitada"
+
 msgid "Take things out of photos"
 msgstr "Tirar coisas das fotos"
 
@@ -792,6 +810,9 @@ msgstr "Voltar às fotos"
 
 msgid "Back to the original"
 msgstr "Voltar ao original"
+
+msgid "Copy the text in it"
+msgstr "Copiar o texto dela"
 
 msgid "Change the location…"
 msgstr "Alterar a localização…"
@@ -1888,6 +1909,15 @@ msgstr "Não é essa"
 msgid "The password is changed"
 msgstr "A senha foi alterada"
 
+msgid "Text copied"
+msgstr "Texto copiado"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Baixando o necessário: {} % de 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Lendo suas fotos, faltam {}"
+
 msgid "Save a copy of {}"
 msgstr "Salvar uma cópia: {}"
 
@@ -2334,6 +2364,9 @@ msgstr "Elas estão em contas diferentes. Mova as fotos de cada conta separadame
 msgid "Move {} to…"
 msgstr "Mover {} para…"
 
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr ""
+
 msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
 msgstr ""
 
@@ -2378,6 +2411,9 @@ msgstr "O vídeo curto não está mais nela; “Voltar ao original” o traz de 
 
 msgid "Private"
 msgstr "Privado"
+
+msgid "Receipts"
+msgstr "Recibos"
 
 msgid "On the map"
 msgstr "No mapa"
@@ -3076,36 +3112,3 @@ msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "{} vídeo"
 msgstr[1] "{} vídeos"
-
-msgid "Find photos by the words in them"
-msgstr "Encontrar fotos pelas palavras nelas"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Ativado. Desativar libera 52 MB"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Lê placas, recibos e capturas de tela. Baixa 52 MB uma vez e depois nunca fica online"
-
-msgid "Search photos that are only online too"
-msgstr "Buscar também nas fotos que estão só online"
-
-msgid "Waits while Photos stays offline"
-msgstr "Espera enquanto o Photos fica offline"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Novo. Baixa uma vez uma imagem pequena de cada uma do OneDrive. Não em uma conexão limitada"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Baixando o necessário: {} % de 52 MB"
-
-msgid "Reading your photos, {} to go"
-msgstr "Lendo suas fotos, faltam {}"
-
-msgid "Receipts"
-msgstr "Recibos"
-
-msgid "Copy the text in it"
-msgstr "Copiar o texto dela"
-
-msgid "Text copied"
-msgstr "Texto copiado"

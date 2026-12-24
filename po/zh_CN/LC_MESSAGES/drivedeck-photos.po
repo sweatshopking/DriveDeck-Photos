@@ -543,6 +543,24 @@ msgstr "已开启。关闭可释放 755 MB"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "只下载一次 755 MB，之后不再联网"
 
+msgid "Find photos by the words in them"
+msgstr "按照片中的文字查找"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "已开启。关闭可释放 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "读取招牌、小票和截图。只下载一次 52 MB，之后不再联网"
+
+msgid "Search photos that are only online too"
+msgstr "也搜索仅在线的照片"
+
+msgid "Waits while Photos stays offline"
+msgstr "Photos 保持离线时会等待"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "新功能。从 OneDrive 为每张照片下载一次小图。不使用按流量计费的网络"
+
 msgid "Take things out of photos"
 msgstr "去除照片中的物体"
 
@@ -791,6 +809,9 @@ msgstr "返回照片"
 
 msgid "Back to the original"
 msgstr "恢复原图"
+
+msgid "Copy the text in it"
+msgstr "复制其中的文字"
 
 msgid "Change the location…"
 msgstr "更改位置…"
@@ -1884,6 +1905,15 @@ msgstr "密码不对"
 msgid "The password is changed"
 msgstr "密码已更改"
 
+msgid "Text copied"
+msgstr "文字已复制"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "正在下载所需文件，52 MB 的 {} %"
+
+msgid "Reading your photos, {} to go"
+msgstr "正在读取你的照片，还剩 {} 张"
+
 msgid "Save a copy of {}"
 msgstr "保存副本：{}"
 
@@ -2320,6 +2350,9 @@ msgstr "它们在不同的帐户中。请分别移动每个帐户的照片。"
 msgid "Move {} to…"
 msgstr "将{}移动到…"
 
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr ""
+
 msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
 msgstr ""
 
@@ -2364,6 +2397,9 @@ msgstr "其中不再包含短视频；使用“恢复原图”可以找回。"
 
 msgid "Private"
 msgstr "私密"
+
+msgid "Receipts"
+msgstr "小票"
 
 msgid "On the map"
 msgstr "地图上"
@@ -3052,36 +3088,3 @@ msgstr[0] "{} 张照片"
 msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "{} 个视频"
-
-msgid "Find photos by the words in them"
-msgstr "按照片中的文字查找"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "已开启。关闭可释放 52 MB"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "读取招牌、小票和截图。只下载一次 52 MB，之后不再联网"
-
-msgid "Search photos that are only online too"
-msgstr "也搜索仅在线的照片"
-
-msgid "Waits while Photos stays offline"
-msgstr "Photos 保持离线时会等待"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "新功能。从 OneDrive 为每张照片下载一次小图。不使用按流量计费的网络"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "正在下载所需文件，52 MB 的 {} %"
-
-msgid "Reading your photos, {} to go"
-msgstr "正在读取你的照片，还剩 {} 张"
-
-msgid "Receipts"
-msgstr "小票"
-
-msgid "Copy the text in it"
-msgstr "复制其中的文字"
-
-msgid "Text copied"
-msgstr "文字已复制"

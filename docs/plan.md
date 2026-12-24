@@ -11,7 +11,8 @@ DriveDeck. This says what's there, and what may come later.
   from Photos alone (`src/app/connect.rs`); the same drive in both apps is one account.
 - **Nextcloud** (`src/online/nextcloud.rs`, and `nextcloud.rs` in the core) is told to the library in the same words as
   OneDrive, so lists, changes and undo are the same code. A look reads only folders whose ETag changed. Hearts are merged
-  three ways with the favourites there. `tools/nextcloud-server.sh` runs it all against a real server.
+  three ways with the favourites there. The same photo in two services is found by `library/twins.rs`: the window leaves
+  one of them out (`State::doubles`), and what's yours is kept the same for both. `tools/nextcloud-server.sh` runs it all against a real server.
 - **The library** (`src/library/`) is one SQLite file that a scan can always build again. What you choose yourself
   (favourites, albums, names, places, the private place) is in `yours.sqlite` beside it, with a copy of the day before.
 - **Nothing is removed for good** by Photos itself, and nothing goes online that isn't needed or wasn't turned on.
