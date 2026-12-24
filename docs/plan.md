@@ -18,7 +18,7 @@ colours outside sRGB as they were meant, video, folders, albums (also ones that 
 keywords too), favourites, people and pets, search by what's in the photos, memories, duplicates, stacks, photos that
 move, slideshow, a file from anywhere just looked at (`src/app/loose.rs`: nothing about it is kept), a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
 (it closes by itself), the recycle bin, sharing links, copies in other sizes, photos that are only online, sync of all
-this between your computers, updates by itself, 12 languages. DriveDeck offers to install Photos once there's a release,
+this between your computers, updates by itself, 16 languages. DriveDeck offers to install Photos once there's a release,
 and shows once, in pictures, what it does.
 
 ## Later, not started
@@ -60,7 +60,8 @@ known colours come out within a few percent, turned, zoomed, paused, and in full
 ## The first release, in this order
 1. **DriveDeck 1.8.0.** Its main has everything. On the day: the date in its metainfo file, merge
    `claude/release-1.8.0`, and tag `v1.8.0`. It says nothing about Photos until Photos is out.
-2. **The world's list of places**, published as the release `places-1` (`places-world.ddp`). Its sum has to be the one in
+2. **The world's list of places**, published as the release `places-1` (`places-world.ddp`), and as a *pre-release*: an
+   ordinary one could be taken for the newest version of Photos, by GitHub and so by both apps. Its sum has to be the one in
    `src/app/updates.rs`. A newly made one (`tools/make-places.py --world FILE`) has another sum: that goes in there.
 3. **Tried on real computers:** two that share their results, GNOME, and X11.
 4. **Photos 0.1.0.** On the day: the date in the metainfo file, merge `claude/release-0.1.0`, and tag `v0.1.0`. GitHub
