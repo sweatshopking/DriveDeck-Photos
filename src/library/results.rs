@@ -720,7 +720,7 @@ mod tests {
             self.lib.id_of(self.me, path).unwrap().unwrap()
         }
         fn look(&self, path: &str) {
-            let t = self.lib.to_look(99).unwrap();
+            let t = self.lib.to_look(false).unwrap();
             let t: Vec<ToLook> = t.into_iter().filter(|t| t.path == path).collect();
             let face = Face {
                 kind: Kind::Person,
@@ -762,7 +762,7 @@ mod tests {
         fn to_look(&self) -> Vec<String> {
             let mut v: Vec<String> = self
                 .lib
-                .to_look(99)
+                .to_look(false)
                 .unwrap()
                 .into_iter()
                 .map(|t| t.path)

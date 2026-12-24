@@ -62,6 +62,15 @@ pub struct ToLook {
     pub account: String,
     pub path: String,
     pub modified: i64,
+    /// It isn\'t on this computer.
+    pub online: bool,
+}
+
+/// Which of them a search looks at besides the photos on this computer.
+#[derive(Clone, Copy)]
+pub(super) struct Of {
+    pub videos: bool,
+    pub online: bool,
 }
 
 fn bytes(v: &[f32]) -> Vec<u8> {
@@ -138,23 +147,50 @@ impl Person {
 
 impl Library {
     /// Photos not looked at yet, or changed since: the newest first.
-    pub fn to_look(&self, most: usize) -> rusqlite::Result<Vec<ToLook>> {
-        self.db
-            .prepare_cached(
-                "SELECT i.id, i.account, i.path, i.modified FROM main.items i
-                 LEFT JOIN main.faced f ON f.item = i.id
-                 WHERE i.video = 0 AND i.online = 0 AND (f.item IS NULL OR f.version <> ?1 OR f.modified <> i.modified)
-                 ORDER BY COALESCE(i.taken, i.modified) DESC LIMIT ?2",
-            )?
-            .query_map(params![faces::VERSION, most as i64], |r| {
+    /// `online`: those that are only online as well.
+    pub fn to_look(&self, online: bool) -> rusqlite::Result<Vec<ToLook>> {
+        self.not_done(
+            "faced",
+            faces::VERSION,
+            Of {
+                videos: false,
+                online,
+            },
+        )
+    }
+
+    /// Those that a table of what was found has nothing of, or something old: the newest first, and
+    /// what's here before what has to be fetched. One that's private is never fetched for this.
+    pub(super) fn not_done(
+        &self,
+        table: &str,
+        version: u32,
+        of: Of,
+    ) -> rusqlite::Result<Vec<ToLook>> {
+        let mut all: Vec<ToLook> = self
+            .db
+            .prepare_cached(&format!(
+                "SELECT i.id, i.account, i.path, i.modified, i.online FROM main.items i
+                 LEFT JOIN main.{table} t ON t.item = i.id
+                 WHERE (i.video = 0 OR ?1) AND (i.online = 0 OR ?2)
+                     AND (t.item IS NULL OR t.version <> ?3 OR t.modified <> i.modified)
+                 ORDER BY i.online, COALESCE(i.taken, i.modified) DESC"
+            ))?
+            .query_map(params![of.videos, of.online, version], |r| {
                 Ok(ToLook {
                     item: r.get(0)?,
                     account: r.get(1)?,
                     path: r.get(2)?,
                     modified: r.get(3)?,
+                    online: r.get(4)?,
                 })
             })?
-            .collect()
+            .collect::<rusqlite::Result<_>>()?;
+        if of.online {
+            let private = self.private()?;
+            all.retain(|t| !(t.online && private.contains(&t.item)));
+        }
+        Ok(all)
     }
 
     /// How many photos were looked at.
@@ -757,7 +793,7 @@ mod tests {
                 params![format!("{n}.jpg"), n as i64],
             )
             .unwrap();
-        let t = lib.to_look(1).unwrap().remove(0);
+        let t = lib.to_look(false).unwrap().remove(0);
         let found: Vec<Face> = who.iter().map(|w| face(*w, n)).collect();
         lib.put_faces(&t, &found).unwrap();
     }
@@ -824,7 +860,7 @@ mod tests {
             .unwrap();
         assert_eq!(sizes(&lib)[..], [(String::new(), 3), ("Ann".into(), 2)]);
         assert_eq!(
-            lib.to_look(9).unwrap().len(),
+            lib.to_look(false).unwrap().len(),
             2,
             "back in Photos: looked at again"
         );
@@ -847,7 +883,7 @@ mod tests {
         lib.batch(|l| {
             for n in 0..20_000usize {
                 let like = who[n % 3000].iter().map(|v| v + rnd() * 0.5).collect();
-                let t = ToLook { item: n as i64, account: "a".into(), path: format!("{n}"), modified: 1 };
+                let t = ToLook { item: n as i64, account: "a".into(), path: format!("{n}"), modified: 1, online: false };
                 l.db.execute("INSERT INTO items (id, account, path, video, size, modified, meta_version) VALUES (?1,'a',?2,0,1,1,1)", params![n as i64, t.path])?;
                 l.put_faces(&t, &[Face { kind: Kind::Person, x: 0.1, y: 0.1, w: 0.2, h: 0.2, sure: 0.9, like: faces::one_long(like) }])?;
             }
@@ -883,7 +919,7 @@ mod tests {
             for (n, line) in read.lines().enumerate() {
                 let mut v = line.split(' ').map(|v| v.parse::<f32>().unwrap());
                 let kind = if v.next() == Some(1.0) { Kind::Dog } else { Kind::Person };
-                let t = ToLook { item: n as i64, account: "a".into(), path: format!("{n}"), modified: 1 };
+                let t = ToLook { item: n as i64, account: "a".into(), path: format!("{n}"), modified: 1, online: false };
                 l.db.execute("INSERT INTO items (id, account, path, video, size, modified, meta_version) VALUES (?1,'a',?2,0,1,1,1)", params![n as i64, t.path])?;
                 l.put_faces(&t, &[Face { kind, x: 0.1, y: 0.1, w: 0.2, h: 0.2, sure: 0.9, like: v.collect() }])?;
             }
@@ -906,7 +942,7 @@ mod tests {
     #[test]
     fn people_are_grouped_named_joined_and_come_back() {
         let lib = library(&[&[1, 2], &[1], &[1, 3], &[2], &[1, 2]]);
-        assert!(lib.to_look(9).unwrap().is_empty(), "all looked at");
+        assert!(lib.to_look(false).unwrap().is_empty(), "all looked at");
         let none = String::new();
         let start = vec![(none.clone(), 4), (none.clone(), 3), (none.clone(), 1)];
         assert_eq!(sizes(&lib), start);
@@ -959,7 +995,7 @@ mod tests {
                     [format!("dog{n}.jpg")],
                 )
                 .unwrap();
-            let t = lib.to_look(1).unwrap().remove(0);
+            let t = lib.to_look(false).unwrap().remove(0);
             // (both in the same photo: a face and a dog)
             lib.put_faces(&t, &[face(1, 20 + n), pet(n)]).unwrap();
         }
@@ -1019,7 +1055,7 @@ mod tests {
         assert_eq!(sizes(&lib), [("Ann".into(), 1)]);
         lib.forget_people().unwrap();
         assert!(lib.people().unwrap().is_empty());
-        assert_eq!(lib.to_look(9).unwrap().len(), 1);
+        assert_eq!(lib.to_look(false).unwrap().len(), 1);
     }
 
     #[test]
