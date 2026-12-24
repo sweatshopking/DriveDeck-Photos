@@ -566,26 +566,37 @@ fn named_as_copy(name: &str) -> bool {
 }
 
 /// Right before deleting: each lot still has one that stays, and it and the ticked ones are as they
-/// were when they were compared. Gives the files that may go.
-pub fn may_go(groups: &[Group], ticked: &HashSet<i64>) -> HashSet<PathBuf> {
-    let as_it_was = |o: &One| {
+/// were when they were compared. Gives the files that may go. `far`: is one that's only online still
+/// there, as it was? `stays`: it's the one that stays, so that has to be certain.
+pub fn may_go(
+    groups: &[Group],
+    ticked: &HashSet<i64>,
+    far: &dyn Fn(&One, bool) -> bool,
+) -> HashSet<PathBuf> {
+    let here = |o: &One| {
         std::fs::metadata(&o.file).is_ok_and(|m| {
             let at = m.modified().ok();
             let at = at.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
             m.len() == o.size && at.map_or(0, |d| d.as_secs() as i64) == o.modified
         })
     };
+    let as_it_was = |o: &One, stays: bool| match o.online {
+        Some(_) => far(o, stays),
+        None => here(o),
+    };
     let mut out = HashSet::new();
     for g in groups {
-        let (go, stay): (Vec<&One>, Vec<&One>) =
+        let (go, mut stay): (Vec<&One>, Vec<&One>) =
             g.items.iter().partition(|o| ticked.contains(&o.id));
+        // (one that's here is quicker to look at than one that has to be asked for)
+        stay.sort_by_key(|o| o.online.is_some());
         // (only the lots something goes from: looking at all of them takes minutes on a hard drive)
-        if go.is_empty() || !stay.into_iter().any(as_it_was) {
+        if go.is_empty() || !stay.into_iter().any(|o| as_it_was(o, true)) {
             continue;
         }
         out.extend(
             go.into_iter()
-                .filter(|o| as_it_was(o))
+                .filter(|o| as_it_was(o, false))
                 .map(|o| o.file.clone()),
         );
     }
@@ -710,15 +721,15 @@ mod tests {
         let ticked = extra(&g[0], &|_| HashSet::new());
         assert_eq!(ticked, HashSet::from([2]));
         assert_eq!(
-            may_go(&g, &ticked),
+            may_go(&g, &ticked, &|_, _| false),
             HashSet::from([d.path().join("b (1).mp4")])
         );
         // never all of them, and never when the one that stays has changed or gone
-        assert!(may_go(&g, &HashSet::from([1, 2])).is_empty());
+        assert!(may_go(&g, &HashSet::from([1, 2]), &|_, _| false).is_empty());
         std::fs::write(d.path().join("a.mp4"), b"something else").unwrap();
-        assert!(may_go(&g, &ticked).is_empty());
+        assert!(may_go(&g, &ticked, &|_, _| false).is_empty());
         std::fs::remove_file(d.path().join("a.mp4")).unwrap();
-        assert!(may_go(&g, &ticked).is_empty());
+        assert!(may_go(&g, &ticked, &|_, _| false).is_empty());
     }
 
     #[test]
@@ -862,6 +873,25 @@ mod tests {
         assert!(
             go(&[found[0].key].into()).is_empty(),
             "you said it's no copy"
+        );
+        // the one online may go, as long as both are what they were
+        let mut one = found[0].clone();
+        one.items[0].modified = std::fs::metadata(&one.items[0].file)
+            .and_then(|m| m.modified())
+            .unwrap()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64;
+        let there = [one.items[1].file.clone()].into();
+        let may = |g: &Group, ticked: i64, far: bool| {
+            may_go(std::slice::from_ref(g), &[ticked].into(), &|_, _| far)
+        };
+        assert_eq!(may(&one, 3, true), there);
+        assert!(may(&one, 3, false).is_empty());
+        assert_eq!(may(&one, 1, true), [one.items[0].file.clone()].into());
+        assert!(
+            may(&one, 1, false).is_empty(),
+            "the one that stays isn't there"
         );
     }
 }
