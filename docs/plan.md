@@ -27,9 +27,13 @@ and shows once, in pictures, what it does.
   so these can be more kinds of steps.
 - **Nextcloud** as a second service: files over WebDAV, its own trash and versions. Low priority.
 
-## Before the first release
-- Every release carries `SHA256SUMS.txt`: updates are checked against it.
-- The world's list of places is published as the release `places-1`.
-- `drivedeck-core` comes from a released tag.
-- DriveDeck's next version comes out after it: that's what tells people about Photos.
-- Tried on real computers: two that share their results, GNOME, and X11.
+## The first release, in this order
+1. **DriveDeck 1.8.0.** Its main has everything. On the day: the date in its metainfo file, merge
+   `claude/release-1.8.0`, and tag `v1.8.0`. It says nothing about Photos until Photos is out.
+2. **The world's list of places**, published as the release `places-1` (`places-world.ddp`). Its sum has to be the one in
+   `src/app/updates.rs`. A newly made one (`tools/make-places.py --world FILE`) has another sum: that goes in there.
+3. **Tried on real computers:** two that share their results, GNOME, and X11.
+4. **Photos 0.1.0.** On the day: the date in the metainfo file, merge `claude/release-0.1.0`, and tag `v0.1.0`. GitHub
+   builds the packages, opens each on a fresh system, and publishes them with `SHA256SUMS.txt`, which updates are
+   checked against. (A run without a tag builds and tests the same, and publishes nothing.)
+5. DriveDeck then tells people about Photos by itself, within a day.
