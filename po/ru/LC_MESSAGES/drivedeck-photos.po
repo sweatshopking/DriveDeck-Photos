@@ -470,6 +470,24 @@ msgstr "Его пароль"
 msgid "Change…"
 msgstr "Изменить…"
 
+msgid "Closes by itself"
+msgstr "Закрывается само"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Если столько времени ничего не трогать. Идущее видео не прерывается"
+
+msgid "Never"
+msgstr "Никогда"
+
+msgid "After a minute"
+msgstr "Через минуту"
+
+msgid "After an hour"
+msgstr "Через час"
+
+msgid "After {} minutes"
+msgstr "Через {} минут"
+
 msgid "Maps and places"
 msgstr "Карты и места"
 
@@ -481,12 +499,6 @@ msgstr "Встроенная карта и названия городов ни�
 
 msgid "Show streets on the map"
 msgstr "Показывать улицы на карте"
-
-msgid "© OpenStreetMap contributors"
-msgstr "© участники OpenStreetMap"
-
-msgid "For streets, turn on “Show streets on the map” in Options"
-msgstr "Чтобы видеть улицы, включите «Показывать улицы на карте» в параметрах"
 
 msgid "OpenStreetMap then sees roughly which places you look at"
 msgstr "В OpenStreetMap тогда примерно видно, какие места вы смотрите"
@@ -530,6 +542,15 @@ msgstr "Включено. Выключение освободит 755 МБ"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Один раз загружает 755 МБ и больше не выходит в сеть"
 
+msgid "Take things out of photos"
+msgstr "Убирать лишнее с фото"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "Включено, в редакторе. Выключение освободит 206 МБ"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "Один раз загрузит 206 МБ, потом никогда не выходит в сеть"
+
 msgid "Tidy up"
 msgstr "Порядок"
 
@@ -559,27 +580,6 @@ msgstr "Серия снимков или RAW с его JPEG показывают
 
 msgid "Background"
 msgstr "Фон"
-
-msgid "The private place closed by itself"
-msgstr "Личное место закрылось само"
-
-msgid "Closes by itself"
-msgstr "Закрывается само"
-
-msgid "When nothing is touched for that long. A video that plays isn't cut off"
-msgstr "Если столько времени ничего не трогать. Идущее видео не прерывается"
-
-msgid "After a minute"
-msgstr "Через минуту"
-
-msgid "After {} minutes"
-msgstr "Через {} минут"
-
-msgid "After an hour"
-msgstr "Через час"
-
-msgid "Never"
-msgstr "Никогда"
 
 msgid "Glass, Glow or Dark"
 msgstr "Стекло, сияние или тёмный"
@@ -962,6 +962,12 @@ msgstr "Обрезка"
 msgid "Draw"
 msgstr "Рисование"
 
+msgid "Erase"
+msgstr "Стереть"
+
+msgid "Sky"
+msgstr "Небо"
+
 msgid "Improve it for me"
 msgstr "Улучшить за меня"
 
@@ -1000,6 +1006,27 @@ msgstr "Виньетка"
 
 msgid "How much"
 msgstr "Сила"
+
+msgid "Suggestions"
+msgstr "Предложения"
+
+msgid "Crop like this: {}"
+msgstr "Обрезать так: {}"
+
+msgid "Make it level ({}°)"
+msgstr "Выровнять ({}°)"
+
+msgid "Looking at the photo…"
+msgstr "Смотрю на фото…"
+
+msgid "No crop would make this one better."
+msgstr "Обрезка не сделает это фото лучше."
+
+msgid "Suggest crops"
+msgstr "Предложить обрезку"
+
+msgid "Fetches 20 MB once, then never goes online"
+msgstr "Один раз загрузит 20 МБ, потом никогда не выходит в сеть"
 
 msgid "Shape"
 msgstr "Форма"
@@ -1064,6 +1091,60 @@ msgstr "Убрать все рисунки"
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
 msgstr "Рисунки обрезаются и поворачиваются вместе с фото. «Отменить» убирает последний."
 
+msgid "Take something out"
+msgstr "Убрать что-нибудь"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "Закрасьте или обведите линией. Захватите и тень, иначе она останется."
+
+msgid "Get it ready"
+msgstr "Подготовить"
+
+msgid "Brush"
+msgstr "Кисть"
+
+msgid "Filling it in…"
+msgstr "Заполняется…"
+
+msgid "Take it out"
+msgstr "Убрать"
+
+msgid "This takes a few seconds."
+msgstr "Это займёт несколько секунд."
+
+msgid "Small things disappear best. Where something big was, it can look soft."
+msgstr "Лучше всего исчезает мелкое. На месте крупного может быть размыто."
+
+msgid "Another sky"
+msgstr "Другое небо"
+
+msgid "There's no clear sky in this photo."
+msgstr "На этом фото не видно чёткого неба."
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "Выберите своё фото с небом, которое вам нравится. Это небо сохранится здесь для этого и других фото."
+
+msgid "Pick a sky:"
+msgstr "Выберите небо:"
+
+msgid "As it was"
+msgstr "Как было"
+
+msgid "Sky {}"
+msgstr "Небо {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "Взять из своего фото…"
+
+msgid "Match its light"
+msgstr "Подстроить свет"
+
+msgid "Mirror the sky"
+msgstr "Отразить небо"
+
+msgid "Water keeps the old sky in it."
+msgstr "В воде останется прежнее небо."
+
 msgid "Throw away your changes?"
 msgstr "Отбросить изменения?"
 
@@ -1114,6 +1195,9 @@ msgstr "Дальше"
 
 msgid "All the photos"
 msgstr "Все фото"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© участники OpenStreetMap"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
 msgstr "КАРТА: NATURAL EARTH · GEONAMES"
@@ -1526,6 +1610,9 @@ msgstr "На этом компьютере не хватает места для
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "Диск с вашей папкой OneDrive не подключён."
 
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Чтобы видеть улицы, включите «Показывать улицы на карте» в параметрах"
+
 msgid "Stars taken away"
 msgstr "Звёзды убраны"
 
@@ -1540,6 +1627,9 @@ msgstr "{}, добавлена метка «{}»"
 
 msgid "“{}” taken away from {}"
 msgstr "Метка «{}» убрана: {}"
+
+msgid "The private place closed by itself"
+msgstr "Личное место закрылось само"
 
 msgid "That didn't work: a photo that's new has to be read first"
 msgstr "Не получилось: новое фото сначала нужно прочитать"
@@ -1690,6 +1780,9 @@ msgstr "Оно заменит нынешнее место."
 
 msgid "Pick a place from the list."
 msgstr "Выберите место из списка."
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "В ней есть и фото из личного места, ими вы тоже поделитесь."
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
 msgstr "Копирование на этом рабочем столе пока не работает. Выделите строку и нажмите Ctrl C."
@@ -2291,11 +2384,11 @@ msgstr "В библиотеке его нет."
 msgid "The original couldn't be kept."
 msgstr "Оригинал сохранить не удалось."
 
-msgid "Photos doesn't have the original of this photo."
-msgstr "У «Фото» нет оригинала этого снимка."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Файл тем временем изменился. Попробуйте снова."
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "У «Фото» нет оригинала этого снимка."
 
 msgid "OneDrive's recycle bin doesn't have it any more."
 msgstr "В корзине OneDrive этого больше нет."
@@ -2308,6 +2401,24 @@ msgstr "нет"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Это фото не читается, поэтому его нельзя править."
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "Не получилось. Попробуйте часть поменьше."
+
+msgid "This photo can't be read."
+msgstr "Это фото не читается."
+
+msgid "Photos with a sky you like"
+msgstr "Фото с небом, которое вам нравится"
+
+msgid "This photo is fine as it is. There's nothing to improve."
+msgstr "Это фото и так хорошее. Улучшать нечего."
+
+msgid "the eraser"
+msgstr "ластику"
+
+msgid "suggesting crops"
+msgstr "предложению обрезки"
 
 msgid "the search"
 msgstr "поиск"
@@ -2341,6 +2452,15 @@ msgstr "Нуар"
 
 msgid "Sepia"
 msgstr "Сепия"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "Убран {n} предмет"
+msgstr[1] "Убрано {n} предмета"
+msgstr[2] "Убрано {n} предметов"
+
+msgid "New sky"
+msgstr "Новое небо"
 
 msgid "{} filter"
 msgstr "Фильтр «{}»"
@@ -2393,8 +2513,8 @@ msgstr "Файлы для кошек и собак нельзя использо
 msgid "This photo's notes can't be changed safely."
 msgstr "Сведения в этом фото нельзя изменить безопасно."
 
-msgid "This photo can't be read."
-msgstr "Это фото не читается."
+msgid "There's too little clear sky in that photo."
+msgstr "На том фото слишком мало открытого неба."
 
 msgid "The file isn't there. The drive it's on may not be connected."
 msgstr "Файла нет на месте. Возможно, его диск не подключён."
@@ -2488,9 +2608,6 @@ msgstr "Любой, у кого есть ссылка (для рабочей и�
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "Любой, у кого есть ссылка (для рабочей или учебной учётной записи только пользователи вашей организации), увидит {}. Изменить ничего нельзя."
-
-msgid "Photos from the private place are in it too, and would be shared as well."
-msgstr "В ней есть и фото из личного места, ими вы тоже поделитесь."
 
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "В фотографиях может быть записано место съёмки. Оно передаётся вместе с ними."

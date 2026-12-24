@@ -468,6 +468,24 @@ msgstr "암호"
 msgid "Change…"
 msgstr "변경…"
 
+msgid "Closes by itself"
+msgstr "저절로 닫힘"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "그 시간 동안 아무것도 건드리지 않으면 닫힙니다. 재생 중인 동영상은 끊기지 않습니다"
+
+msgid "Never"
+msgstr "안 함"
+
+msgid "After a minute"
+msgstr "1분 후"
+
+msgid "After an hour"
+msgstr "1시간 후"
+
+msgid "After {} minutes"
+msgstr "{}분 후"
+
 msgid "Maps and places"
 msgstr "지도와 장소"
 
@@ -479,12 +497,6 @@ msgstr "내장 지도와 도시 이름은 온라인에 연결하지 않습니다
 
 msgid "Show streets on the map"
 msgstr "지도에 거리 표시"
-
-msgid "© OpenStreetMap contributors"
-msgstr "© OpenStreetMap 기여자"
-
-msgid "For streets, turn on “Show streets on the map” in Options"
-msgstr "거리를 보려면 옵션에서 “지도에 거리 표시”를 켜세요"
 
 msgid "OpenStreetMap then sees roughly which places you look at"
 msgstr "어떤 장소를 보는지 OpenStreetMap이 대략 알 수 있습니다"
@@ -528,6 +540,15 @@ msgstr "켜짐. 끄면 755MB가 비워집니다"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "755MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
 
+msgid "Take things out of photos"
+msgstr "사진에서 물체 지우기"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "켜짐(편집기에서). 끄면 206MB가 확보됩니다"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "206MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
+
 msgid "Tidy up"
 msgstr "정리"
 
@@ -557,27 +578,6 @@ msgstr "연속 촬영이나 RAW와 JPEG를 타임라인에서 사진 한 장으�
 
 msgid "Background"
 msgstr "배경"
-
-msgid "The private place closed by itself"
-msgstr "비공개 공간이 저절로 닫혔습니다"
-
-msgid "Closes by itself"
-msgstr "저절로 닫힘"
-
-msgid "When nothing is touched for that long. A video that plays isn't cut off"
-msgstr "그 시간 동안 아무것도 건드리지 않으면 닫힙니다. 재생 중인 동영상은 끊기지 않습니다"
-
-msgid "After a minute"
-msgstr "1분 후"
-
-msgid "After {} minutes"
-msgstr "{}분 후"
-
-msgid "After an hour"
-msgstr "1시간 후"
-
-msgid "Never"
-msgstr "안 함"
 
 msgid "Glass, Glow or Dark"
 msgstr "유리, 은은한 빛 또는 어둡게"
@@ -960,6 +960,12 @@ msgstr "자르기"
 msgid "Draw"
 msgstr "그리기"
 
+msgid "Erase"
+msgstr "지우기"
+
+msgid "Sky"
+msgstr "하늘"
+
 msgid "Improve it for me"
 msgstr "자동으로 보정"
 
@@ -998,6 +1004,27 @@ msgstr "비네트"
 
 msgid "How much"
 msgstr "세기"
+
+msgid "Suggestions"
+msgstr "추천"
+
+msgid "Crop like this: {}"
+msgstr "이렇게 자르기: {}"
+
+msgid "Make it level ({}°)"
+msgstr "수평 맞추기({}°)"
+
+msgid "Looking at the photo…"
+msgstr "사진을 살펴보는 중…"
+
+msgid "No crop would make this one better."
+msgstr "이 사진은 자르지 않는 편이 좋습니다."
+
+msgid "Suggest crops"
+msgstr "자르기 추천"
+
+msgid "Fetches 20 MB once, then never goes online"
+msgstr "20MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
 
 msgid "Shape"
 msgstr "모양"
@@ -1062,6 +1089,60 @@ msgstr "그림 모두 지우기"
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
 msgstr "그림은 사진과 함께 잘리고 회전합니다. 실행 취소를 누르면 마지막 것이 지워집니다."
 
+msgid "Take something out"
+msgstr "무언가 지우기"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "그 위를 칠하거나 둘레에 선을 그리세요. 그림자도 함께 칠하지 않으면 남습니다."
+
+msgid "Get it ready"
+msgstr "준비하기"
+
+msgid "Brush"
+msgstr "브러시"
+
+msgid "Filling it in…"
+msgstr "채우는 중…"
+
+msgid "Take it out"
+msgstr "지우기"
+
+msgid "This takes a few seconds."
+msgstr "몇 초 걸립니다."
+
+msgid "Small things disappear best. Where something big was, it can look soft."
+msgstr "작은 것이 가장 잘 지워집니다. 큰 것이 있던 자리는 흐릿해 보일 수 있습니다."
+
+msgid "Another sky"
+msgstr "다른 하늘"
+
+msgid "There's no clear sky in this photo."
+msgstr "이 사진에는 뚜렷한 하늘이 없습니다."
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "마음에 드는 하늘이 있는 사진을 고르세요. 그 하늘은 여기에 보관되어 이 사진과 다른 사진에 쓸 수 있습니다."
+
+msgid "Pick a sky:"
+msgstr "하늘을 고르세요:"
+
+msgid "As it was"
+msgstr "원래대로"
+
+msgid "Sky {}"
+msgstr "하늘 {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "내 사진에서 가져오기…"
+
+msgid "Match its light"
+msgstr "빛 맞추기"
+
+msgid "Mirror the sky"
+msgstr "하늘 좌우 뒤집기"
+
+msgid "Water keeps the old sky in it."
+msgstr "물에는 원래 하늘이 그대로 비칩니다."
+
 msgid "Throw away your changes?"
 msgstr "변경 내용을 버릴까요?"
 
@@ -1112,6 +1193,9 @@ msgstr "멀리"
 
 msgid "All the photos"
 msgstr "모든 사진"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap 기여자"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
 msgstr "지도: NATURAL EARTH · GEONAMES"
@@ -1518,6 +1602,9 @@ msgstr "이 컴퓨터에 그 폴더를 넣을 공간이 부족합니다."
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDrive 폴더가 있는 드라이브가 연결되어 있지 않습니다."
 
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "거리를 보려면 옵션에서 “지도에 거리 표시”를 켜세요"
+
 msgid "Stars taken away"
 msgstr "별점을 지웠습니다"
 
@@ -1532,6 +1619,9 @@ msgstr "{}에 “{}” 태그를 붙였습니다"
 
 msgid "“{}” taken away from {}"
 msgstr "“{}” 제거됨: {}"
+
+msgid "The private place closed by itself"
+msgstr "비공개 공간이 저절로 닫혔습니다"
 
 msgid "That didn't work: a photo that's new has to be read first"
 msgstr "잘되지 않았습니다. 새 사진은 먼저 읽어야 합니다"
@@ -1678,6 +1768,9 @@ msgstr "지금 있는 위치를 대신합니다."
 
 msgid "Pick a place from the list."
 msgstr "목록에서 장소를 고르세요."
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "비공개 공간의 사진도 들어 있어서 함께 공유됩니다."
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
 msgstr "이 데스크톱에서는 아직 복사가 되지 않습니다. 줄을 선택하고 Ctrl C를 누르세요."
@@ -2253,11 +2346,11 @@ msgstr "라이브러리에 없습니다."
 msgid "The original couldn't be kept."
 msgstr "원본을 보관하지 못했습니다."
 
-msgid "Photos doesn't have the original of this photo."
-msgstr "이 사진의 원본이 없습니다."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "그사이 파일이 바뀌었습니다. 다시 시도하세요."
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "이 사진의 원본이 없습니다."
 
 msgid "OneDrive's recycle bin doesn't have it any more."
 msgstr "OneDrive 휴지통에 더 이상 없습니다."
@@ -2270,6 +2363,24 @@ msgstr "없음"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "이 사진은 읽을 수 없어 편집할 수 없습니다."
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "잘되지 않았습니다. 더 작은 부분으로 해 보세요."
+
+msgid "This photo can't be read."
+msgstr "이 사진은 읽을 수 없습니다."
+
+msgid "Photos with a sky you like"
+msgstr "마음에 드는 하늘이 있는 사진"
+
+msgid "This photo is fine as it is. There's nothing to improve."
+msgstr "이 사진은 지금 그대로 좋습니다. 고칠 것이 없습니다."
+
+msgid "the eraser"
+msgstr "지우개"
+
+msgid "suggesting crops"
+msgstr "자르기 추천"
 
 msgid "the search"
 msgstr "검색"
@@ -2303,6 +2414,13 @@ msgstr "누아르"
 
 msgid "Sepia"
 msgstr "세피아"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "{n}개 지움"
+
+msgid "New sky"
+msgstr "새 하늘"
 
 msgid "{} filter"
 msgstr "{} 필터"
@@ -2353,8 +2471,8 @@ msgstr "고양이와 개용 파일을 쓸 수 없습니다: {}"
 msgid "This photo's notes can't be changed safely."
 msgstr "이 사진의 정보는 안전하게 바꿀 수 없습니다."
 
-msgid "This photo can't be read."
-msgstr "이 사진은 읽을 수 없습니다."
+msgid "There's too little clear sky in that photo."
+msgstr "그 사진에는 가려지지 않은 하늘이 너무 적습니다."
 
 msgid "The file isn't there. The drive it's on may not be connected."
 msgstr "파일이 없습니다. 드라이브가 연결되지 않았을 수 있습니다."
@@ -2448,9 +2566,6 @@ msgstr "링크가 있는 사람(회사나 학교 계정은 조직 내 사용자�
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "링크가 있는 사람(회사나 학교 계정은 조직 내 사용자만)은 볼 수 있습니다: {}. 바꿀 수는 없습니다."
-
-msgid "Photos from the private place are in it too, and would be shared as well."
-msgstr "비공개 공간의 사진도 들어 있어서 함께 공유됩니다."
 
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "사진에는 찍은 곳이 들어 있을 수 있습니다. 그것도 함께 공유됩니다."

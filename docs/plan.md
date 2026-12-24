@@ -23,9 +23,26 @@ and shows once, in pictures, what it does.
 
 ## Later, not started
 - **HDR videos** that shine as HDR photos do. (Now they're shown correctly toned.)
-- **Editing with AI**: taking something out of a photo, another sky, improving by itself. An edit is a list of steps,
-  so these can be more kinds of steps.
+- **Editing with AI, what's left** (the rest is in: see below). The sky finder that was planned, EoMT-S (MIT, 96 MB),
+  is only on Hugging Face and hasn't been tried yet: worth it only if it beats the small one on the photos that one gets
+  wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1. A bigger
+  model for big things taken out: Moebius or RORem, after a test on real graphics cards.
 - **Nextcloud** as a second service: files over WebDAV, its own trash and versions. Low priority.
+
+## Editing that thinks along (built, on its own branch)
+All of it on this PC, each a step that can be taken away again.
+- **Improve it for me** moves the sliders, with no AI: light, contrast, and a colour that lies over everything. A photo
+  that's fine stays as it is, and Photos says so.
+- **Erase** fills in what was behind with LaMa (big-lama, Apache 2.0, 206 MB, fetched once). It works on a window of the
+  photo at its own size, 512, so what's small comes out sharp and what's big soft; the photo's grain is added. Its numbers
+  come from the file its users have shared since 2022; `tools/make-eraser.py` writes how they go together and compares
+  the result with the original (the same to 5 in a million). It runs on tract 0.23, which is twice as quick with it (4.4 s
+  on 4 older cores); faces, pets, and the search stay with 0.22 until they've been measured with the newer one.
+- **Suggested crops**, up to three, and how far the photo leans: from the faces, animals, and things that two of People's
+  models find (20 MB). Whole heads and bodies stay in, there's room in the way someone looks, nobody is cut in half.
+- **Another sky** from a photo of one's own. A 2 MB model finds the sky (a U²-Net, MIT, in the app itself): on 50 photos it
+  missed one sky in a corner, and took a garden far out of focus for one. The edges are worked out at full size, and the
+  old sky is taken out of them first.
 
 ## The first release, in this order
 1. **DriveDeck 1.8.0.** Its main has everything. On the day: the date in its metainfo file, merge

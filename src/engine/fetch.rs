@@ -5,6 +5,7 @@
 //! they're exactly what they should be.
 
 use drivedeck_core::tr;
+use std::borrow::Borrow;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -31,15 +32,16 @@ pub fn has(dir: &Path, f: &File) -> bool {
 /// `who` needs them.
 pub fn fetch(
     dir: &Path,
-    files: &[File],
+    files: &[impl Borrow<File>],
     who: &str,
     far: &mut dyn FnMut(f32) -> bool,
 ) -> Result<(), String> {
     let no = |e: std::io::Error| tr!("The files couldn't be saved: {}", e);
     std::fs::create_dir_all(dir).map_err(no)?;
-    let all: u64 = files.iter().map(|m| m.size).sum();
+    let all: u64 = files.iter().map(|m| m.borrow().size).sum();
     let mut before = 0;
     for m in files {
+        let m = m.borrow();
         let to = dir.join(m.name);
         if has(dir, m) {
             before += m.size;

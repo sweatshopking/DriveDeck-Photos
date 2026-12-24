@@ -16,7 +16,7 @@ use super::faces::{Face, Kind, MODELS, one_long};
 use super::fetch::File;
 
 /// The picture an animal is looked for in.
-const SIDE: usize = 416;
+pub(super) const SIDE: usize = 416;
 /// The picture it's told by.
 const TELL: usize = 224;
 /// How sure it has to be: what's hardly seen can't be told apart either.
@@ -25,6 +25,39 @@ const SURE: f32 = 0.5;
 const LEAST: f32 = 90.0;
 
 type Plan = SimplePlan<TypedFact, Box<dyn TypedOp>, Graph<TypedFact, Box<dyn TypedOp>>>;
+
+fn plan(dir: &Path, m: &File, side: usize) -> Result<Plan, String> {
+    let plan = || -> TractResult<Plan> {
+        let onnx = tract_onnx::onnx();
+        let mut said = onnx.proto_model_for_path(dir.join(m.name))?;
+        // (its map of places is made to fit the picture by a curve, which tract hasn't got: a
+        // straight line does it as well)
+        // (and what it says about sizes on the way is for any picture, not this size)
+        if let Some(g) = &mut said.graph {
+            g.value_info.clear();
+            for o in &mut g.output {
+                o.r#type = None;
+            }
+        }
+        for n in said.graph.iter_mut().flat_map(|g| &mut g.node) {
+            if n.op_type == "Resize" {
+                for a in n.attribute.iter_mut().filter(|a| a.name == "mode") {
+                    a.s = b"linear".to_vec();
+                }
+            }
+        }
+        onnx.model_for_proto_model(&said)?
+            .with_input_fact(0, f32::fact([1, 3, side, side]).into())?
+            .into_optimized()?
+            .into_runnable()
+    };
+    plan().map_err(|e| tr!("The files for cats and dogs can't be used: {}", e))
+}
+
+/// Only what `look` needs: it knows 80 kinds of things.
+pub(super) fn finds(dir: &Path) -> Result<Plan, String> {
+    plan(dir, &MODELS[2], SIDE)
+}
 
 pub struct Finder {
     find: Plan,
@@ -44,34 +77,9 @@ struct Found {
 
 impl Finder {
     pub fn open(dir: &Path) -> Result<Finder, String> {
-        let plan = |m: &File, side: usize| -> TractResult<Plan> {
-            let onnx = tract_onnx::onnx();
-            let mut said = onnx.proto_model_for_path(dir.join(m.name))?;
-            // (its map of places is made to fit the picture by a curve, which tract hasn't got: a
-            // straight line does it as well)
-            // (and what it says about sizes on the way is for any picture, not this size)
-            if let Some(g) = &mut said.graph {
-                g.value_info.clear();
-                for o in &mut g.output {
-                    o.r#type = None;
-                }
-            }
-            for n in said.graph.iter_mut().flat_map(|g| &mut g.node) {
-                if n.op_type == "Resize" {
-                    for a in n.attribute.iter_mut().filter(|a| a.name == "mode") {
-                        a.s = b"linear".to_vec();
-                    }
-                }
-            }
-            onnx.model_for_proto_model(&said)?
-                .with_input_fact(0, f32::fact([1, 3, side, side]).into())?
-                .into_optimized()?
-                .into_runnable()
-        };
-        let no = |e: TractError| tr!("The files for cats and dogs can't be used: {}", e);
         Ok(Finder {
-            find: plan(&MODELS[2], SIDE).map_err(no)?,
-            tell: plan(&MODELS[3], TELL).map_err(no)?,
+            find: plan(dir, &MODELS[2], SIDE)?,
+            tell: plan(dir, &MODELS[3], TELL)?,
         })
     }
 
@@ -79,7 +87,8 @@ impl Finder {
     pub fn pets(&self, img: &RgbImage) -> Result<Vec<Face>, String> {
         let (w, h) = (img.width() as f32, img.height() as f32);
         let mut out = Vec::new();
-        for f in self.find(img).map_err(|e| e.to_string())? {
+        let (rows, k) = look(&self.find, img).map_err(|e| e.to_string())?;
+        for f in one_each(read(&rows, k, (w, h))) {
             if f.w.min(f.h) < LEAST {
                 continue;
             }
@@ -96,37 +105,6 @@ impl Finder {
             });
         }
         Ok(out)
-    }
-
-    fn find(&self, img: &RgbImage) -> TractResult<Vec<Found>> {
-        // (as big as fits, from the top left; the rest is grey, as it learned)
-        let k = SIDE as f32 / img.width().max(img.height()) as f32;
-        let side = |v: u32| ((v as f32 * k).round() as u32).clamp(1, SIDE as u32);
-        let small = imageops::resize(
-            img,
-            side(img.width()),
-            side(img.height()),
-            FilterType::Triangle,
-        );
-        let mut input = Tensor::zero::<f32>(&[1, 3, SIDE, SIDE])?;
-        {
-            let to = input.as_slice_mut::<f32>()?;
-            to.fill(114.0);
-            for (x, y, p) in small.enumerate_pixels() {
-                let at = y as usize * SIDE + x as usize;
-                // (blue first)
-                for c in 0..3 {
-                    to[c * SIDE * SIDE + at] = f32::from(p[2 - c]);
-                }
-            }
-        }
-        let said = self.find.run(tvec!(input.into()))?;
-        let rows = said[0].as_slice::<f32>()?;
-        Ok(one_each(read(
-            rows,
-            k,
-            (img.width() as f32, img.height() as f32),
-        )))
     }
 
     fn tell(&self, pet: &RgbImage) -> TractResult<Vec<f32>> {
@@ -149,6 +127,33 @@ impl Finder {
             said[0].as_slice::<f32>()?[..Kind::Dog.long()].to_vec(),
         ))
     }
+}
+
+/// What it says about a picture (see `read`), and how much smaller it saw it.
+pub(super) fn look(plan: &Plan, img: &RgbImage) -> TractResult<(Vec<f32>, f32)> {
+    // (as big as fits, from the top left; the rest is grey, as it learned)
+    let k = SIDE as f32 / img.width().max(img.height()) as f32;
+    let side = |v: u32| ((v as f32 * k).round() as u32).clamp(1, SIDE as u32);
+    let small = imageops::resize(
+        img,
+        side(img.width()),
+        side(img.height()),
+        FilterType::Triangle,
+    );
+    let mut input = Tensor::zero::<f32>(&[1, 3, SIDE, SIDE])?;
+    {
+        let to = input.as_slice_mut::<f32>()?;
+        to.fill(114.0);
+        for (x, y, p) in small.enumerate_pixels() {
+            let at = y as usize * SIDE + x as usize;
+            // (blue first)
+            for c in 0..3 {
+                to[c * SIDE * SIDE + at] = f32::from(p[2 - c]);
+            }
+        }
+    }
+    let said = plan.run(tvec!(input.into()))?;
+    Ok((said[0].as_slice::<f32>()?.to_vec(), k))
 }
 
 /// What the model said, a row for every spot of three grids: where, how sure it's anything, and

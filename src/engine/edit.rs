@@ -4,11 +4,16 @@
 //! Editing: what's to be done to a photo, kept as plain numbers, and doing it. The photo itself is
 //! never touched here; the same code draws the preview and the full-size result.
 //!
-//! The order is always: light and colour, then drawing, then turning, straightening and cropping,
+//! The order is always: what's taken out, a new sky, light and
+//! colour, then drawing, then turning, straightening and cropping,
 //! and last the darker corners (they belong to the picture as it's cropped).
 
 use drivedeck_core::tr;
 use image::{Rgba, RgbaImage};
+use std::sync::Arc;
+
+use super::eraser::Patch;
+use super::sky::NewSky;
 
 /// How far light and colour are moved, each from -1 to 1, 0 being as it was.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -141,6 +146,9 @@ impl Default for Crop {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Edit {
+    /// What was taken out, and what's there instead, one over the other.
+    pub gone: Vec<Arc<Patch>>,
+    pub sky: Option<NewSky>,
     pub light: Light,
     pub filter: Filter,
     /// 0 to 1: how much of the filter is held back.
@@ -176,6 +184,13 @@ impl Edit {
     /// What's been done, in words.
     pub fn steps(&self) -> Vec<String> {
         let mut out = Vec::new();
+        match self.gone.len() {
+            0 => {}
+            n => out.push(tr!("{n} thing removed" | "{n} things removed" % n)),
+        }
+        if self.sky.is_some() {
+            out.push(tr!("New sky"));
+        }
         let l = &self.light;
         for (name, v) in [
             (tr!("Exposure"), l.exposure),
@@ -295,7 +310,9 @@ impl Edit {
     /// Takes one of `steps` away again, by its place among them.
     pub fn without(&self, step: usize) -> Edit {
         let plain = Edit::default();
-        let ways: [fn(&mut Edit, &Edit); 15] = [
+        let ways: [fn(&mut Edit, &Edit); 17] = [
+            |e, _| e.gone.clear(),
+            |e, _| e.sky = None,
             |e, p| e.light.exposure = p.light.exposure,
             |e, p| e.light.contrast = p.light.contrast,
             |e, p| e.light.highlights = p.light.highlights,
@@ -336,8 +353,20 @@ impl Edit {
 
     /// Does all of it to a photo that's the right way up.
     pub fn apply(&self, mut img: RgbaImage) -> RgbaImage {
+        self.replace(&mut img, false);
         self.colours(&mut img);
         self.finish(img)
+    }
+
+    /// What isn't the photo's own: something else where things were taken out, and another sky.
+    /// `for_screen`: in sRGB, whatever the photo's own colours are.
+    pub fn replace(&self, img: &mut RgbaImage, for_screen: bool) {
+        for p in &self.gone {
+            p.put(img, for_screen);
+        }
+        if let Some(s) = &self.sky {
+            s.sky.lay(img, for_screen, s);
+        }
     }
 
     /// The rest, when light and colour were done before.
@@ -493,7 +522,7 @@ impl Edit {
 }
 
 impl Mark {
-    fn path(&self, w: f32, h: f32) -> Option<tiny_skia::Path> {
+    pub(super) fn path(&self, w: f32, h: f32) -> Option<tiny_skia::Path> {
         let at = |&(x, y): &(f32, f32)| (x * w, y * h);
         let (first, last) = (at(self.points.first()?), at(self.points.last()?));
         let mut p = tiny_skia::PathBuilder::new();
@@ -633,12 +662,16 @@ pub fn crop_to(now: Crop, ratio: f32) -> Crop {
     }
 }
 
-/// Light that suits a photo, from how bright and how colourful it is. Careful: a photo that's
-/// fine stays nearly as it is.
+/// Light and colour that suit a photo, as steps like any other. Careful: what's fine stays as it is,
+/// and a photo where everything is fine isn't touched at all.
 pub fn auto(img: &RgbaImage) -> Light {
     let mut counts = [0u32; 256];
     let (mut colour, mut n) = (0.0f64, 0u32);
     for p in img.as_raw().as_chunks::<4>().0.iter().step_by(7) {
+        // (see-through: nothing to go by)
+        if p[3] < 128 {
+            continue;
+        }
         let c = [p[0], p[1], p[2]].map(|v| f32::from(v) / 255.0);
         counts[usize::from(to_byte(luma(c)))] += 1;
         let (hi, lo) = (c[0].max(c[1]).max(c[2]), c[0].min(c[1]).min(c[2]));
@@ -658,20 +691,110 @@ pub fn auto(img: &RgbaImage) -> Light {
         }
         1.0
     };
-    let (dark, mid, bright) = (at(0.02), at(0.5), at(0.98));
+    let (black, dark, mid, bright, white) = (at(0.02), at(0.25), at(0.5), at(0.9), at(0.98));
     let colour = (colour / f64::from(n)) as f32;
-    let two = |v: f32| (v * 100.0).round() / 100.0;
-    Light {
-        exposure: two(((0.44 - mid) * 0.9).clamp(-0.25, 0.4)),
-        contrast: two(((0.82 - (bright - dark)) * 0.6).clamp(0.0, 0.35)),
-        shadows: two(((0.3 - at(0.25)) * 0.9).clamp(0.0, 0.35)),
-        highlights: two(-((at(0.9) - 0.88) * 2.5).clamp(0.0, 0.35)),
+    // (how far it's outside of what's fine, below or above)
+    let off = |v: f32, from: f32, to: f32| (from - v).max(0.0) - (v - to).max(0.0);
+    // (nothing really white: it can be brighter. A bright sky already: only the dark parts)
+    let room = ((0.97 - bright) / 0.3).clamp(0.2, 1.0);
+    // (and what has nothing bright in it at all was taken with too little light)
+    let up = off(mid, 0.4, 1.0) * 1.1 * room + off(white, 0.75, 1.0) * 1.1;
+    let light = Light {
+        // (never darker: what's burnt out would only turn grey)
+        exposure: up.min(0.55),
+        contrast: (off(white - black, 0.72, 1.0)).clamp(0.0, 0.45),
+        // (dark parts of a photo that's bright enough elsewhere)
+        shadows: (off(dark, 0.17, 1.0) * 2.0 * ((bright - 0.35) / 0.4).clamp(0.0, 1.0))
+            .clamp(0.0, 0.3),
+        highlights: (off(bright, 0.0, 0.93) * 4.0).clamp(-0.2, 0.0),
         // (black and white stays black and white)
-        saturation: if colour < 0.03 {
+        saturation: if colour < 0.04 {
             0.0
         } else {
-            two(((0.42 - colour) * 0.4).clamp(0.0, 0.16))
+            (off(colour, 0.22, 1.0) * 0.8).clamp(0.0, 0.14)
         },
+        ..balance(img)
+    };
+    // (less than this nobody sees)
+    let round = |v: f32| match (v * 100.0).round() / 100.0 {
+        v if v.abs() < 0.04 => 0.0,
+        v => v,
+    };
+    Light {
+        exposure: round(light.exposure),
+        contrast: round(light.contrast),
+        shadows: round(light.shadows),
+        highlights: round(light.highlights),
+        warmth: round(light.warmth),
+        tint: round(light.tint),
+        saturation: round(light.saturation),
+        ..light
+    }
+}
+
+/// Takes away a colour that lies over the whole photo (a lamp's yellow, the blue of the shade): only
+/// the warmth and the tint. What's nearly grey tells, and only if it agrees with what's brightest:
+/// a meadow, a red wall or an evening's light isn't a mistake.
+fn balance(img: &RgbaImage) -> Light {
+    let linear = |v: u8| (f32::from(v) / 255.0).powf(2.2);
+    let (mut grey, mut bright) = (Vec::new(), Vec::new());
+    let mut n = 0u32;
+    for p in img.as_raw().as_chunks::<4>().0.iter().step_by(11) {
+        let (hi, lo) = (p[0].max(p[1]).max(p[2]), p[0].min(p[1]).min(p[2]));
+        // (too dark, burnt out or see-through: its colour says nothing)
+        if hi < 30 || p[3] < 128 {
+            continue;
+        }
+        n += 1;
+        if hi > 250 {
+            continue;
+        }
+        let c = [p[0], p[1], p[2]].map(linear);
+        // (nearly grey, also under a strong lamp)
+        if f32::from(hi - lo) < f32::from(hi) * 0.42 {
+            grey.push(c);
+        }
+        bright.push((luma(c), c));
+    }
+    if n == 0 || (grey.len() as f32) < n as f32 * 0.12 || bright.len() < 50 {
+        return Light::default();
+    }
+    let mean = |all: &mut dyn Iterator<Item = [f32; 3]>| {
+        let (mut sum, mut n) = ([0.0f64; 3], 0.0);
+        for c in all {
+            // (each as much as any other, however bright)
+            let l = f64::from(luma(c).max(1e-4));
+            for i in 0..3 {
+                sum[i] += f64::from(c[i]) / l;
+            }
+            n += 1.0;
+        }
+        let g = (sum[1] / f64::max(n, 1.0)).max(1e-6);
+        ((sum[0] / n / g) as f32, (sum[2] / n / g) as f32)
+    };
+    let top = bright.len() / 20;
+    let from = bright.len() - top.max(1);
+    bright.select_nth_unstable_by(from, |a, b| a.0.total_cmp(&b.0));
+    // (what the two sliders have to be for this to come out grey: see `Tone::new`)
+    let sliders = |(r, b): (f32, f32)| {
+        let m = (r + b) / 2.0;
+        ((b - r) / (b + r) / 0.3, (1.0 - m) / (0.1 * m + 0.2))
+    };
+    let a = sliders(mean(&mut grey.iter().copied()));
+    let b = sliders(mean(&mut bright[from..].iter().map(|b| b.1)));
+    // (as much as both say, and not all of it: some of the light's colour is why it was taken)
+    let both = |a: f32, b: f32, fine: f32, all: f32| {
+        if a * b <= 0.0 {
+            return 0.0;
+        }
+        let v = a.abs().min(b.abs());
+        ((v - fine).max(0.0) * all).min(0.4) * a.signum()
+    };
+    // (warm is what fur, wood, skin and evenings are: there it has to be a lot)
+    let (fine, all) = if a.0 > 0.0 { (0.12, 0.8) } else { (0.35, 0.6) };
+    Light {
+        warmth: both(a.0, b.0, fine, all),
+        tint: both(a.1, b.1, 0.2, 0.6),
         ..Light::default()
     }
 }
@@ -775,7 +898,7 @@ fn to_byte(v: f32) -> u8 {
 }
 
 /// Every row, on all of the processor's cores.
-fn in_rows(img: &mut RgbaImage, f: impl Fn(u32, &mut [u8]) + Sync) {
+pub(super) fn in_rows(img: &mut RgbaImage, f: impl Fn(u32, &mut [u8]) + Sync) {
     let (w, h) = img.dimensions();
     let row = w as usize * 4;
     if row == 0 || h == 0 {
@@ -1070,10 +1193,42 @@ mod tests {
     fn auto_helps_a_dark_photo_and_leaves_a_good_one() {
         let dark = RgbaImage::from_fn(64, 64, |x, y| Rgba([x as u8, y as u8, 30, 255]));
         assert!(auto(&dark).exposure > 0.15);
-        let good = RgbaImage::from_fn(256, 64, |x, y| Rgba([x as u8, x as u8, (y * 2) as u8, 255]));
-        let l = auto(&good);
-        assert!(l.exposure.abs() < 0.12 && l.contrast < 0.1, "{l:?}");
+        // (all of the light, all of the colours, nothing over them)
+        let good = RgbaImage::from_fn(256, 90, |x, y| {
+            let v = x as f32;
+            let c = |n: u32| (v * if y / 30 == n { 1.0 } else { 0.6 }) as u8;
+            Rgba([c(0), c(1), c(2), 255])
+        });
+        let good = RgbaImage::from_fn(256, 90, |x, y| {
+            let p = good
+                .get_pixel(x, y)
+                .0
+                .map(|v| (f32::from(v) / 255.0).powf(0.6));
+            Rgba(p.map(|v| (v * 255.0) as u8))
+        });
+        assert_eq!(auto(&good), Light::default());
         assert_eq!(auto(&RgbaImage::new(0, 0)), Light::default());
+        assert_eq!(auto(&RgbaImage::new(90, 90)), Light::default());
+    }
+
+    #[test]
+    fn auto_takes_a_lamps_colour_away_but_not_a_meadows() {
+        let wall = |by: [f32; 3]| {
+            RgbaImage::from_fn(200, 200, |x, y| {
+                let v = 40.0 + (x + y) as f32 * 0.5;
+                let [r, g, b] = by.map(|k| (v * k).min(245.0) as u8);
+                Rgba([r, g, b, 255])
+            })
+        };
+        let l = auto(&wall([0.85, 1.0, 1.12]));
+        assert!(l.warmth > 0.05 && l.tint.abs() < 0.2, "blue: {l:?}");
+        let l = auto(&wall([1.12, 1.0, 0.68]));
+        assert!(l.warmth < -0.05, "yellow: {l:?}");
+        let l = auto(&wall([0.86, 1.12, 0.86]));
+        assert!(l.tint > 0.05, "green: {l:?}");
+        // what's really green isn't grey under a green lamp
+        let l = auto(&wall([0.5, 1.0, 0.3]));
+        assert_eq!((l.warmth, l.tint), (0.0, 0.0), "{l:?}");
     }
 
     #[test]

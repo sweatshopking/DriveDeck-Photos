@@ -8,7 +8,7 @@ export struct FilterTile { name: string, picture: image }
 
 // what the editor shows and tells (src/editor.rs)
 export global E {
-    in-out property <int> tool: 0;                  // 0 light and colour, 1 filters, 2 crop, 3 draw
+    in-out property <int> tool: 0;                  // 0 light and colour, 1 filters, 2 crop, 3 draw, 4 erase, 5 sky
     in property <string> name;
     in property <image> picture;
     in property <bool> ready;
@@ -25,6 +25,14 @@ export global E {
     in property <bool> saving; in property <string> problem;
     in-out property <bool> comparing;
     in-out property <int> pen; in-out property <int> colour: 1; in-out property <float> thick: 0.35;
+    // taking something out: what it needs is there; how far it is with fetching that (below 0: not at it); at work; painted over
+    in property <bool> can-erase; in property <float> eraser-far: -1; in property <bool> erasing; in property <bool> picked;
+    in-out property <float> brush: 0.4;
+    // suggested crops, the same way, and how far the photo leans
+    in property <bool> can-suggest; in property <float> ideas-far: -1; in property <bool> looking; in property <[FilterTile]> ideas; in property <float> lean;
+    // another sky: 0 not looked for one yet, 1 looking, 2 there is one, 3 there's none; those to choose from, and which it has
+    in property <int> sky-seen; in property <[image]> skies; in property <int> sky: -1; in property <bool> has-sky; in property <float> sky-light: 0.5; in property <bool> adding-sky;
+    in property <string> hint;                      // said once, where the steps are
     in-out property <bool> leaving;                 // asked whether to throw the changes away
     out property <[color]> colours: [#ffffff, #ff5a4d, #ffb02e, #ffe14d, #4fd18b, #4aa8ff, #b983ff, #111317];
     // a value and whether the hand let go of it (then it's a step that can be undone)
@@ -33,6 +41,9 @@ export global E {
     callback set-straighten(float, bool); callback turn(bool); callback mirror(); callback set-aspect(int); callback swap-aspect();
     callback crop-start(); callback crop-drag(int, float, float); callback crop-end(); callback crop-reset();
     callback draw-start(float, float, int, color, float); callback draw-to(float, float); callback draw-end(); callback marks-away();
+    callback pick-start(float, float, float); callback pick-to(float, float); callback pick-away(); callback erase(); callback get-eraser();
+    callback get-ideas(); callback take-idea(int); callback level();
+    callback take-sky(int); callback add-sky(); callback forget-sky(int); callback turn-sky(); callback set-sky-light(float, bool);
     callback undo(); callback redo(); callback without(int); callback all-away();
     callback tool-changed(); callback compare(bool);
     callback save(bool); callback leave(); callback really-leave();
@@ -154,6 +165,18 @@ export component Editor inherits Rectangle {
                 }
                 moved => { if self.pressed { E.draw-to(self.mouse-x / self.width, self.mouse-y / self.height); } } }
 
+            if E.tool == 4 && E.can-erase && !E.comparing: Rectangle { clip: true;
+                property <length> across: (0.004 + 0.3 * E.brush * E.brush) * parent.width;
+                rub := TouchArea { enabled: !E.erasing; mouse-cursor: E.erasing ? wait : none;
+                    pointer-event(e) => {
+                        if e.button == PointerEventButton.left && e.kind == PointerEventKind.down { E.pick-start(self.mouse-x / self.width, self.mouse-y / self.height, 0.004 + 0.3 * E.brush * E.brush); }
+                    }
+                    moved => { if self.pressed { E.pick-to(self.mouse-x / self.width, self.mouse-y / self.height); } }
+                    scroll-event(e) => { if e.delta-y != 0 { E.brush = clamp(E.brush + (e.delta-y > 0 ? 0.04 : -0.04), 0.05, 1); } return accept; } }
+                if rub.has-hover && !E.erasing: Rectangle { x: rub.mouse-x - self.width / 2; y: rub.mouse-y - self.height / 2; width: parent.across; height: self.width; border-radius: self.width / 2;
+                    border-width: 1.5px; border-color: white; background: #7ee0c326;
+                    Rectangle { width: parent.width + 2px; height: self.width; x: -1px; y: -1px; border-radius: self.width / 2; border-width: 1px; border-color: #00000080; } } }
+
             if E.tool == 2 && !E.comparing: crop := Rectangle {
                 property <length> x0: E.cx * parent.width; property <length> y0: E.cy * parent.height;
                 property <length> w: E.cw * parent.width; property <length> h: E.ch * parent.height;
@@ -229,36 +252,36 @@ export component Editor inherits Rectangle {
                 changed pressed => { E.comparing = self.pressed; E.compare(self.pressed); } } }
     }
     HorizontalLayout { x: root.width - self.width - 24px; y: 22px; height: 40px; width: self.preferred-width; spacing: 10px;
-        if E.can-replace: PushButton { text: @tr("Save"); enabled: E.steps.length > 0 && !E.saving; clicked => { E.save(false); } }
-        PushButton { text: E.saving ? @tr("Saving…") : @tr("Save a copy"); main: true; enabled: E.steps.length > 0 && !E.saving; clicked => { E.save(true); } }
+        if E.can-replace: PushButton { text: @tr("Save"); enabled: E.steps.length > 0 && !E.saving && !E.erasing; clicked => { E.save(false); } }
+        PushButton { text: E.saving ? @tr("Saving…") : @tr("Save a copy"); main: true; enabled: E.steps.length > 0 && !E.saving && !E.erasing; clicked => { E.save(true); } }
     }
 
     // ---- what's been done, each with a way to take it away
     HorizontalLayout { x: 24px; y: root.height - 62px; height: 34px; width: min(root.stage-w, self.preferred-width); spacing: 8px; alignment: start;
         if E.problem != "": Text { text: E.problem; font-size: 14px; color: T.danger; vertical-alignment: center; }
-        if E.problem == "" && E.steps.length == 0: Text { text: @tr("Nothing changed yet. Your original is always kept."); font-size: 13px; color: T.dim; vertical-alignment: center; }
-        for s[i] in E.problem == "" ? E.steps : []: Rectangle { width: st-l.preferred-width; border-radius: 17px; background: st-ta.has-hover ? #ffffff26 : #ffffff14; border-width: 1px; border-color: #ffffff1a;
+        if E.problem == "" && (E.steps.length == 0 || E.hint != ""): Text { text: E.hint != "" ? E.hint : @tr("Nothing changed yet. Your original is always kept."); font-size: 13px; color: T.dim; vertical-alignment: center; }
+        for s[i] in E.problem == "" && E.hint == "" ? E.steps : []: Rectangle { width: st-l.preferred-width; border-radius: 17px; background: st-ta.has-hover ? #ffffff26 : #ffffff14; border-width: 1px; border-color: #ffffff1a;
             accessible-role: button; accessible-label: @tr("Take away {}", s); accessible-action-default => { E.without(i); }
             st-l := HorizontalLayout { padding-left: 13px; padding-right: 11px; spacing: 8px;
                 Text { text: s; font-size: 13px; color: T.ink; vertical-alignment: center; }
                 VerticalLayout { alignment: center; Icon { source: @image-url("icons/close.svg"); width: 12px; height: 12px; tone: st-ta.has-hover ? T.danger : T.dim; } } }
             st-ta := TouchArea { mouse-cursor: pointer; clicked => { E.without(i); keys.focus(); } } }
-        if E.steps.length > 1 && E.problem == "": Text { text: "  " + @tr("Start over"); font-size: 13px; font-weight: 600; color: over-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
+        if E.steps.length > 1 && E.problem == "" && E.hint == "": Text { text: "  " + @tr("Start over"); font-size: 13px; font-weight: 600; color: over-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
             over-ta := TouchArea { mouse-cursor: pointer; clicked => { E.all-away(); keys.focus(); } } }
     }
 
     // ---- the tools
     panel := Frost { x: root.width - root.side - 24px; y: 84px; width: root.side; height: root.height - 84px - 28px; viewer: true; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
         tabs := Rectangle { x: 10px; y: 10px; width: parent.width - 20px; height: 58px; border-radius: 12px; background: #ffffff0a;
-            Rectangle { x: E.tool * parent.width / 4 + 3px; y: 3px; width: parent.width / 4 - 6px; height: parent.height - 6px; border-radius: 10px; background: #7ee0c326; animate x { duration: 180ms; easing: ease-in-out; } }
-            for t[i] in [{ n: @tr("Light"), i: @image-url("icons/edit.svg") }, { n: @tr("Filters"), i: @image-url("icons/filters.svg") }, { n: @tr("Crop"), i: @image-url("icons/crop.svg") }, { n: @tr("Draw"), i: @image-url("icons/draw.svg") }]: TouchArea {
-                x: i * tabs.width / 4; width: tabs.width / 4; mouse-cursor: pointer; clicked => { E.tool = i; E.tool-changed(); keys.focus(); }
+            Rectangle { x: E.tool * parent.width / 6 + 2px; y: 3px; width: parent.width / 6 - 4px; height: parent.height - 6px; border-radius: 10px; background: #7ee0c326; animate x { duration: 180ms; easing: ease-in-out; } }
+            for t[i] in [{ n: @tr("Light"), i: @image-url("icons/edit.svg") }, { n: @tr("Filters"), i: @image-url("icons/filters.svg") }, { n: @tr("Crop"), i: @image-url("icons/crop.svg") }, { n: @tr("Draw"), i: @image-url("icons/draw.svg") }, { n: @tr("Erase"), i: @image-url("icons/erase.svg") }, { n: @tr("Sky"), i: @image-url("icons/cloud.svg") }]: TouchArea {
+                x: i * tabs.width / 6; width: tabs.width / 6; mouse-cursor: pointer; clicked => { E.tool = i; E.tool-changed(); keys.focus(); }
                 accessible-role: tab; accessible-label: t.n; accessible-action-default => { E.tool = i; E.tool-changed(); }
                 Icon { x: (parent.width - self.width) / 2; y: 9px; source: t.i; tone: E.tool == i ? T.accent : T.ink; }
-                Text { y: 33px; width: 100%; horizontal-alignment: center; text: t.n; font-size: 12px; font-weight: E.tool == i ? 600 : 400; color: E.tool == i ? T.accent : T.ink; } } }
+                Text { y: 33px; width: 100%; horizontal-alignment: center; text: t.n; font-size: 12px; overflow: elide; font-weight: E.tool == i ? 600 : 400; color: E.tool == i ? T.accent : T.ink; } } }
 
         Flickable { x: 0; y: 78px; width: parent.width; height: parent.height - 84px; content-width: self.width; interactive: false;
-            content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : d.preferred-height);
+            content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : E.tool == 3 ? d.preferred-height : E.tool == 4 ? er.preferred-height : sk.preferred-height);
             a := VerticalLayout { visible: E.tool == 0; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; alignment: start;
                 Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: @tr("Improve it for me"); icon: @image-url("icons/light.svg"); clicked => { E.auto(); keys.focus(); } } }
                 Head { text: @tr("Light"); }
@@ -286,9 +309,22 @@ export component Editor inherits Rectangle {
                 if E.filter > 0: Slide { label: @tr("How much"); least: 0; usual: 1; value: E.filter-amount; set(v, done) => { E.set-filter-amount(v, done); } }
             }
             c := VerticalLayout { visible: E.tool == 2; width: parent.width; padding-left: 20px; padding-right: 20px; spacing: 8px; alignment: start;
+                Head { text: @tr("Suggestions"); }
+                if E.ideas.length > 0: HorizontalLayout { height: 104px; spacing: 10px; alignment: start;
+                    for t[i] in E.ideas: Rectangle { width: (parent.width - 20px) / 3;
+                        accessible-role: button; accessible-label: @tr("Crop like this: {}", t.name); accessible-action-default => { E.take-idea(i); }
+                        Rectangle { y: 0; height: 82px; border-radius: 10px; clip: true; background: #ffffff0f;
+                            Image { x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px; source: t.picture; image-fit: contain; }
+                            Rectangle { border-radius: 10px; border-width: 1px; border-color: idea-ta.has-hover ? T.accent : #ffffff1a; } }
+                        Text { y: 86px; width: 100%; horizontal-alignment: center; text: t.name; font-size: 12px; color: T.ink; }
+                        idea-ta := TouchArea { mouse-cursor: pointer; clicked => { E.take-idea(i); keys.focus(); } } } }
+                if E.lean != 0: TextButton { text: @tr("Make it level ({}°)", (E.lean > 0 ? "+" : "") + round(E.lean * 10) / 10); icon: @image-url("icons/check.svg"); clicked => { E.level(); keys.focus(); } }
+                if E.can-suggest && E.ideas.length == 0: Text { text: E.looking ? @tr("Looking at the photo…") : @tr("No crop would make this one better."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                if !E.can-suggest: TextButton { text: E.ideas-far >= 0 ? @tr("Stop") : @tr("Suggest crops"); icon: @image-url("icons/crop.svg"); on: E.ideas-far >= 0; clicked => { E.get-ideas(); keys.focus(); } }
+                if !E.can-suggest: Text { text: E.ideas-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.ideas-far * 100)) : @tr("Fetches 20 MB once, then never goes online"); font-size: 12px; color: T.dim; wrap: word-wrap; }
                 Head { text: @tr("Shape"); }
-                for row in [[{ n: @tr("Free"), i: 0 }, { n: @tr("Original"), i: 1 }, { n: @tr("Square"), i: 2 }], [{ n: "4 : 3", i: 3 }, { n: "3 : 2", i: 4 }, { n: "16 : 9", i: 5 }]]: HorizontalLayout { spacing: 8px;
-                    for r in row: TextButton { text: E.tall && r.i == 3 ? "3 : 4" : E.tall && r.i == 4 ? "2 : 3" : E.tall && r.i == 5 ? "9 : 16" : r.n; on: E.aspect == r.i; clicked => { E.set-aspect(r.i); keys.focus(); } } }
+                for row in [[{ n: @tr("Free"), i: 0 }, { n: @tr("Original"), i: 1 }, { n: @tr("Square"), i: 2 }], [{ n: "5 : 4", i: 6 }, { n: "4 : 3", i: 3 }, { n: "3 : 2", i: 4 }, { n: "16 : 9", i: 5 }]]: HorizontalLayout { spacing: 8px;
+                    for r in row: TextButton { text: E.tall && r.i == 6 ? "4 : 5" : E.tall && r.i == 3 ? "3 : 4" : E.tall && r.i == 4 ? "2 : 3" : E.tall && r.i == 5 ? "9 : 16" : r.n; on: E.aspect == r.i; clicked => { E.set-aspect(r.i); keys.focus(); } } }
                 TextButton { text: E.tall ? @tr("Upright. Make it wide") : @tr("Wide. Make it upright"); icon: @image-url("icons/box.svg"); enabled: E.aspect >= 3; clicked => { E.swap-aspect(); keys.focus(); } }
                 Head { text: @tr("Turn"); }
                 HorizontalLayout { spacing: 8px;
@@ -318,6 +354,36 @@ export component Editor inherits Rectangle {
                 TextButton { text: @tr("Take all drawings away"); icon: @image-url("icons/delete.svg"); enabled: E.has-marks; clicked => { E.marks-away(); keys.focus(); } }
                 Text { text: @tr("Drawings go under the crop and turn with the photo. Undo takes the last one away."); font-size: 12px; color: T.dim; wrap: word-wrap; }
             }
+            er := VerticalLayout { visible: E.tool == 4; width: parent.width; padding-left: 20px; padding-right: 20px; spacing: 10px; alignment: start;
+                Head { text: @tr("Take something out"); }
+                Text { text: @tr("Paint over it, or draw a line around it. Take its shadow along, or that stays behind."); font-size: 13px; color: T.ink; wrap: word-wrap; }
+                if !E.can-erase: TextButton { text: E.eraser-far >= 0 ? @tr("Stop") : @tr("Get it ready"); icon: @image-url("icons/erase.svg"); on: E.eraser-far >= 0; clicked => { E.get-eraser(); keys.focus(); } }
+                if !E.can-erase: Text { text: E.eraser-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.eraser-far * 100)) : @tr("Fetches 206 MB once, then never goes online"); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                if E.can-erase: Slide { label: @tr("Brush"); least: 0.05; usual: 0.4; value: E.brush; set(v, done) => { E.brush = v; } }
+                if E.can-erase: TextButton { text: E.erasing ? @tr("Filling it in…") : @tr("Take it out"); icon: @image-url("icons/erase.svg"); on: E.picked && !E.erasing; enabled: E.picked && !E.erasing; clicked => { E.erase(); keys.focus(); } }
+                if E.can-erase: TextButton { text: @tr("Start over"); icon: @image-url("icons/undo.svg"); enabled: E.picked && !E.erasing; clicked => { E.pick-away(); keys.focus(); } }
+                Text { text: E.erasing ? @tr("This takes a few seconds.") : @tr("Small things disappear best. Where something big was, it can look soft."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+            }
+            sk := VerticalLayout { visible: E.tool == 5; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; spacing: 10px; alignment: start;
+                Head { text: @tr("Another sky"); }
+                Text { text: E.sky-seen == 3 ? @tr("There's no clear sky in this photo.") : E.sky-seen < 2 ? @tr("Looking at the photo…")
+                    : E.skies.length == 0 ? @tr("Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others.") : @tr("Pick a sky:"); font-size: 13px; color: T.ink; wrap: word-wrap; }
+                if E.sky-seen == 2 && E.skies.length > 0: skg := Rectangle { property <length> cell: (self.width - 20px) / 3; property <int> n: E.skies.length + 1; height: ceil(self.n / 3) * (self.cell * 0.7 + 10px) - 10px;
+                    for i in skg.n: Rectangle { x: mod(i, 3) * (skg.cell + 10px); y: floor(i / 3) * (skg.cell * 0.7 + 10px); width: skg.cell; height: skg.cell * 0.7; border-radius: 10px; clip: true; background: #ffffff14;
+                        property <bool> on: i == 0 ? !E.has-sky : E.sky == i - 1;
+                        accessible-role: button; accessible-label: i == 0 ? @tr("As it was") : @tr("Sky {}", i); accessible-action-default => { E.take-sky(i - 1); }
+                        if i == 0: Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: @tr("As it was"); font-size: 12px; overflow: elide; color: parent.on ? T.accent : T.ink; }
+                        if i > 0: Image { width: 100%; height: 100%; source: E.skies[i - 1]; image-fit: cover; }
+                        Rectangle { border-radius: 10px; border-width: parent.on ? 2.5px : 1px; border-color: parent.on ? T.accent : sk-ta.has-hover ? #ffffff80 : #ffffff1a; }
+                        sk-ta := TouchArea { mouse-cursor: pointer; clicked => { E.take-sky(i - 1); keys.focus(); } }
+                        if i > 0 && (sk-ta.has-hover || gone-ta.has-hover): Rectangle { x: parent.width - 25px; y: 4px; width: 21px; height: 21px; border-radius: 10.5px; background: #0b0c0ed0;
+                            Icon { x: 5.5px; y: 5.5px; width: 10px; height: 10px; source: @image-url("icons/close.svg"); tone: gone-ta.has-hover ? T.danger : T.ink; } }
+                        gone-ta := TouchArea { enabled: i > 0; x: parent.width - 27px; y: 0; width: 27px; height: 27px; mouse-cursor: pointer; clicked => { if i > 0 { E.forget-sky(i - 1); } else { E.take-sky(-1); } keys.focus(); } } } }
+                if E.sky-seen == 2: TextButton { text: E.adding-sky ? @tr("Looking at the photo…") : @tr("Take one from a photo of yours…"); icon: @image-url("icons/add.svg"); enabled: !E.adding-sky; clicked => { E.add-sky(); keys.focus(); } }
+                if E.has-sky: Slide { label: @tr("Match its light"); least: 0; usual: 0.5; value: E.sky-light; set(v, done) => { E.set-sky-light(v, done); } }
+                if E.has-sky: TextButton { text: @tr("Mirror the sky"); icon: @image-url("icons/mirror.svg"); clicked => { E.turn-sky(); keys.focus(); } }
+                if E.sky-seen == 2: Text { text: @tr("Water keeps the old sky in it."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+            }
         }
     }
 
@@ -325,10 +391,11 @@ export component Editor inherits Rectangle {
         key-pressed(e) => {
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { if e.modifiers.shift { E.redo(); } else { E.undo(); } }
             else if e.modifiers.control && (e.text == "y" || e.text == "Y") { E.redo(); }
-            else if e.modifiers.control && (e.text == "s" || e.text == "S") { if E.steps.length > 0 && !E.saving { E.save(true); } }
+            else if e.modifiers.control && (e.text == "s" || e.text == "S") { if E.steps.length > 0 && !E.saving && !E.erasing { E.save(true); } }
+            else if e.text == Key.Return && E.tool == 4 { if E.picked && !E.erasing { E.erase(); } }
             else if e.text == Key.Escape { E.leave(); }
             else if (e.text == "b" || e.text == "B") && !e.repeat && E.steps.length > 0 { E.comparing = true; E.compare(true); }
-            else if e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" { E.tool = e.text.to-float() - 1; E.tool-changed(); }
+            else if e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" || e.text == "5" || e.text == "6" { E.tool = e.text.to-float() - 1; E.tool-changed(); }
             return accept;
         }
         key-released(e) => { if (e.text == "b" || e.text == "B") && E.comparing { E.comparing = false; E.compare(false); } return accept; }

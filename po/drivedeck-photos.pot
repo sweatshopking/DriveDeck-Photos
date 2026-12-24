@@ -460,6 +460,24 @@ msgstr ""
 msgid "Change…"
 msgstr ""
 
+msgid "Closes by itself"
+msgstr ""
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
+msgid "After a minute"
+msgstr ""
+
+msgid "After an hour"
+msgstr ""
+
+msgid "After {} minutes"
+msgstr ""
+
 msgid "Maps and places"
 msgstr ""
 
@@ -470,12 +488,6 @@ msgid "The built-in map and town names never go online. These two do."
 msgstr ""
 
 msgid "Show streets on the map"
-msgstr ""
-
-msgid "© OpenStreetMap contributors"
-msgstr ""
-
-msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr ""
 
 msgid "OpenStreetMap then sees roughly which places you look at"
@@ -520,6 +532,15 @@ msgstr ""
 msgid "Fetches 755 MB once, then never goes online"
 msgstr ""
 
+msgid "Take things out of photos"
+msgstr ""
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr ""
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr ""
+
 msgid "Tidy up"
 msgstr ""
 
@@ -548,27 +569,6 @@ msgid "A burst, or a RAW and its JPEG, is one photo in the timeline"
 msgstr ""
 
 msgid "Background"
-msgstr ""
-
-msgid "The private place closed by itself"
-msgstr ""
-
-msgid "Closes by itself"
-msgstr ""
-
-msgid "When nothing is touched for that long. A video that plays isn't cut off"
-msgstr ""
-
-msgid "After a minute"
-msgstr ""
-
-msgid "After {} minutes"
-msgstr ""
-
-msgid "After an hour"
-msgstr ""
-
-msgid "Never"
 msgstr ""
 
 msgid "Glass, Glow or Dark"
@@ -952,6 +952,12 @@ msgstr ""
 msgid "Draw"
 msgstr ""
 
+msgid "Erase"
+msgstr ""
+
+msgid "Sky"
+msgstr ""
+
 msgid "Improve it for me"
 msgstr ""
 
@@ -989,6 +995,27 @@ msgid "Vignette"
 msgstr ""
 
 msgid "How much"
+msgstr ""
+
+msgid "Suggestions"
+msgstr ""
+
+msgid "Crop like this: {}"
+msgstr ""
+
+msgid "Make it level ({}°)"
+msgstr ""
+
+msgid "Looking at the photo…"
+msgstr ""
+
+msgid "No crop would make this one better."
+msgstr ""
+
+msgid "Suggest crops"
+msgstr ""
+
+msgid "Fetches 20 MB once, then never goes online"
 msgstr ""
 
 msgid "Shape"
@@ -1054,6 +1081,60 @@ msgstr ""
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
 msgstr ""
 
+msgid "Take something out"
+msgstr ""
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr ""
+
+msgid "Get it ready"
+msgstr ""
+
+msgid "Brush"
+msgstr ""
+
+msgid "Filling it in…"
+msgstr ""
+
+msgid "Take it out"
+msgstr ""
+
+msgid "This takes a few seconds."
+msgstr ""
+
+msgid "Small things disappear best. Where something big was, it can look soft."
+msgstr ""
+
+msgid "Another sky"
+msgstr ""
+
+msgid "There's no clear sky in this photo."
+msgstr ""
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr ""
+
+msgid "Pick a sky:"
+msgstr ""
+
+msgid "As it was"
+msgstr ""
+
+msgid "Sky {}"
+msgstr ""
+
+msgid "Take one from a photo of yours…"
+msgstr ""
+
+msgid "Match its light"
+msgstr ""
+
+msgid "Mirror the sky"
+msgstr ""
+
+msgid "Water keeps the old sky in it."
+msgstr ""
+
 msgid "Throw away your changes?"
 msgstr ""
 
@@ -1103,6 +1184,9 @@ msgid "Further out"
 msgstr ""
 
 msgid "All the photos"
+msgstr ""
+
+msgid "© OpenStreetMap contributors"
 msgstr ""
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
@@ -1513,6 +1597,9 @@ msgstr ""
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr ""
 
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr ""
+
 msgid "Stars taken away"
 msgstr ""
 
@@ -1526,6 +1613,9 @@ msgid "{} tagged “{}”"
 msgstr ""
 
 msgid "“{}” taken away from {}"
+msgstr ""
+
+msgid "The private place closed by itself"
 msgstr ""
 
 msgid "That didn't work: a photo that's new has to be read first"
@@ -1674,6 +1764,9 @@ msgid "It replaces the location that's there now."
 msgstr ""
 
 msgid "Pick a place from the list."
+msgstr ""
+
+msgid "Photos from the private place are in it too, and would be shared as well."
 msgstr ""
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
@@ -2263,10 +2356,10 @@ msgstr ""
 msgid "The original couldn't be kept."
 msgstr ""
 
-msgid "Photos doesn't have the original of this photo."
+msgid "The file changed meanwhile. Try again."
 msgstr ""
 
-msgid "The file changed meanwhile. Try again."
+msgid "Photos doesn't have the original of this photo."
 msgstr ""
 
 msgid "OneDrive's recycle bin doesn't have it any more."
@@ -2279,6 +2372,24 @@ msgid "not there"
 msgstr ""
 
 msgid "This photo can't be read, so it can't be edited."
+msgstr ""
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr ""
+
+msgid "This photo can't be read."
+msgstr ""
+
+msgid "Photos with a sky you like"
+msgstr ""
+
+msgid "This photo is fine as it is. There's nothing to improve."
+msgstr ""
+
+msgid "the eraser"
+msgstr ""
+
+msgid "suggesting crops"
 msgstr ""
 
 msgid "the search"
@@ -2312,6 +2423,14 @@ msgid "Noir"
 msgstr ""
 
 msgid "Sepia"
+msgstr ""
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "New sky"
 msgstr ""
 
 msgid "{} filter"
@@ -2364,7 +2483,7 @@ msgstr ""
 msgid "This photo's notes can't be changed safely."
 msgstr ""
 
-msgid "This photo can't be read."
+msgid "There's too little clear sky in that photo."
 msgstr ""
 
 msgid "The file isn't there. The drive it's on may not be connected."
@@ -2458,9 +2577,6 @@ msgid "Anyone who has the link, or only people in your organization for a work o
 msgstr ""
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
-msgstr ""
-
-msgid "Photos from the private place are in it too, and would be shared as well."
 msgstr ""
 
 msgid "Photos can hold where they were taken. That goes along."

@@ -8,7 +8,7 @@ use drivedeck_core::tr;
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 
 use image::RgbaImage;
@@ -16,7 +16,10 @@ use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffe
 
 use crate::app::{E, FilterTile, PhotosWindow};
 use crate::engine::edit::{self, Crop, Edit, Filter, Light, Mark, Pen};
-use crate::engine::{save, thumbs};
+use crate::engine::eraser::{self, Eraser, Patch};
+use crate::engine::framing::{self, Eyes, Shape};
+use crate::engine::sky::{self, NewSky, Sky, Where};
+use crate::engine::{fetch, save, thumbs};
 
 /// The preview's longer side.
 const SIDE: u32 = 1920;
@@ -25,11 +28,25 @@ const SIDE: u32 = 1920;
 struct Job {
     photo: Arc<RgbaImage>,
     edit: Edit,
+    /// Painted over to be taken out, not yet done.
+    picked: Vec<Mark>,
     opened: u64,
 }
 
 static NEXT: (Mutex<Option<Job>>, Condvar) = (Mutex::new(None), Condvar::new());
 static OPENED: AtomicU64 = AtomicU64::new(0);
+
+/// The open photo at its full size, in its own colours, for what's taken out of it.
+type Full = (Arc<RgbaImage>, Option<Vec<u8>>);
+/// Kept from one time to the next, for as long as that photo is open.
+static FULL: Mutex<Option<(u64, Full)>> = Mutex::new(None);
+static ERASER: Mutex<Option<Arc<Eraser>>> = Mutex::new(None);
+static EYES: Mutex<Option<Arc<Eyes>>> = Mutex::new(None);
+static SKIES: Mutex<Option<Arc<sky::Finder>>> = Mutex::new(None);
+
+fn locked<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 struct Editing {
     path: PathBuf,
@@ -46,7 +63,22 @@ struct Editing {
     aspect: i32,
     tall: bool,
     light: Rc<VecModel<f32>>,
+    picked: Vec<Mark>,
+    /// What the suggestions for the crop are about; they're made anew when it's another.
+    framed: Option<Frame>,
+    /// What the suggestions are.
+    ideas: Vec<(Shape, Crop)>,
+    /// The photo's own colour profile.
+    icc: Option<Vec<u8>>,
+    /// Where its sky is, once that's been looked for: it may have none.
+    sky: Option<Option<Where>>,
+    /// The skies to choose from.
+    skies: Vec<PathBuf>,
 }
+
+/// How the photo stands in the frame that's cropped: turned, mirrored, straightened, and how many
+/// things are gone from it.
+type Frame = (u8, bool, f32, usize);
 
 thread_local!(static NOW: RefCell<Option<Editing>> = const { RefCell::new(None) });
 
@@ -55,6 +87,7 @@ fn with(ui: &PhotosWindow, f: impl FnOnce(&mut Editing)) {
         if let Some(e) = n.borrow_mut().as_mut() {
             f(e);
             show(e, ui);
+            suggest(e, ui);
         }
     });
 }
@@ -88,6 +121,7 @@ impl Editing {
             3 => 4.0 / 3.0,
             4 => 1.5,
             5 => 16.0 / 9.0,
+            6 => 5.0 / 4.0,
             _ => return None,
         };
         Some(if self.tall { 1.0 / r } else { r } * h / w)
@@ -139,8 +173,15 @@ fn show(e: &Editing, ui: &PhotosWindow) {
     if g.get_steps().iter().ne(steps.iter().cloned()) {
         g.set_steps(ModelRc::new(VecModel::from(steps)));
         g.set_problem("".into());
+        g.set_hint("".into());
     }
-    g.set_can_undo(e.at > 0);
+    let sky = e.edit.sky.as_ref();
+    let which = sky.and_then(|s| e.skies.iter().position(|p| *p == s.sky.from));
+    g.set_has_sky(sky.is_some());
+    g.set_sky(which.map_or(-1, |i| i as i32));
+    g.set_sky_light(sky.map_or(0.5, |s| s.light));
+    g.set_can_undo(e.at > 0 || !e.picked.is_empty());
+    g.set_picked(!e.picked.is_empty());
     g.set_can_redo(e.at + 1 < e.past.len());
     g.set_has_marks(!e.edit.marks.is_empty());
     let Some(photo) = &e.photo else { return };
@@ -160,6 +201,11 @@ fn show(e: &Editing, ui: &PhotosWindow) {
     *NEXT.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(Job {
         photo: photo.clone(),
         edit,
+        picked: if g.get_tool() == 4 && !g.get_comparing() {
+            e.picked.clone()
+        } else {
+            Vec::new()
+        },
         opened: OPENED.load(Ordering::Relaxed),
     });
     NEXT.1.notify_one();
@@ -184,6 +230,8 @@ fn draw_previews(ui: slint::Weak<PhotosWindow>) {
             }
         };
         let colours = Edit {
+            gone: job.edit.gone.clone(),
+            sky: job.edit.sky.clone(),
             light: Light {
                 vignette: 0.0,
                 ..job.edit.light
@@ -197,13 +245,16 @@ fn draw_previews(ui: slint::Weak<PhotosWindow>) {
             .is_some_and(|(p, e, _)| Arc::ptr_eq(p, &job.photo) && *e == colours);
         if !same {
             let mut img = (*job.photo).clone();
+            colours.replace(&mut img, true);
             colours.colours(&mut img);
             kept = Some((job.photo.clone(), colours, img));
         }
         let Some((_, _, coloured)) = &kept else {
             continue;
         };
-        let out = job.edit.finish(coloured.clone());
+        let mut edit = job.edit;
+        edit.marks.extend(job.picked);
+        let out = edit.finish(coloured.clone());
         let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
             out.as_raw(),
             out.width(),
@@ -239,6 +290,14 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
     g.set_saving(false);
     g.set_ready(false);
     g.set_problem("".into());
+    g.set_hint("".into());
+    g.set_erasing(false);
+    g.set_ideas(ModelRc::default());
+    g.set_lean(0.0);
+    g.set_looking(false);
+    g.set_sky_seen(0);
+    g.set_can_erase(fetch::has(&fetch::folder(), &eraser::FILES[0]));
+    g.set_can_suggest(framing::ready(&fetch::folder()));
     g.set_can_replace(save::same_kind(&path));
     let size = shown.size();
     g.set_picture(shown);
@@ -254,13 +313,20 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             aspect: 0,
             tall: false,
             light,
+            picked: Vec::new(),
+            framed: None,
+            ideas: Vec::new(),
+            icc: None,
+            sky: None,
+            skies: Vec::new(),
         };
         show(&e, ui);
         *n.borrow_mut() = Some(e);
     });
     let w = ui.as_weak();
     std::thread::spawn(move || {
-        let read = thumbs::decode(&path).map(|img| {
+        let read = thumbs::decode_with_colours(&path).map(|(img, icc)| {
+            let img = crate::engine::colours::to_srgb(img, icc.as_deref());
             let size = (img.width(), img.height());
             let small = if img.width().max(img.height()) > SIDE {
                 img.resize(SIDE, SIDE, image::imageops::FilterType::Triangle)
@@ -282,7 +348,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
                     )
                 })
                 .collect();
-            (Arc::new(small.into_rgba8()), size, tiles)
+            (Arc::new(small.into_rgba8()), size, tiles, icc)
         });
         let _ = w.upgrade_in_event_loop(move |ui| {
             if OPENED.load(Ordering::Relaxed) != opened {
@@ -290,7 +356,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             }
             let g = ui.global::<E>();
             g.set_ready(true);
-            let Some((photo, size, tiles)) = read else {
+            let Some((photo, size, tiles, icc)) = read else {
                 g.set_problem(tr!("This photo can't be read, so it can't be edited.").into());
                 return;
             };
@@ -306,7 +372,9 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             with(&ui, |e| {
                 e.photo = Some(photo);
                 e.size = size;
+                e.icc = icc;
             });
+            look_for_sky(&ui);
         });
     });
 }
@@ -323,8 +391,11 @@ pub fn close(ui: &PhotosWindow) {
     NOW.with(|n| *n.borrow_mut() = None);
     *NEXT.0.lock().unwrap_or_else(|e| e.into_inner()) = None;
     NEXT.1.notify_one();
+    // (whoever is still at work with one of them has it a moment longer)
+    std::thread::spawn(let_go);
     let g = ui.global::<E>();
     g.set_leaving(false);
+    g.set_ideas(ModelRc::default());
     g.set_saving(false);
     g.set_picture(Image::default());
     g.set_filters(ModelRc::default());
@@ -336,6 +407,413 @@ pub fn failed(ui: &PhotosWindow, why: &str) {
     let g = ui.global::<E>();
     g.set_saving(false);
     g.set_problem(why.into());
+}
+
+/// Nothing is open: what only an open photo needs leaves the memory.
+fn let_go() {
+    for clear in [
+        || *locked(&FULL) = None,
+        || *locked(&ERASER) = None,
+        || *locked(&EYES) = None,
+        || *locked(&SKIES) = None,
+    ] {
+        if OPENED.load(Ordering::Relaxed) == 0 {
+            clear();
+        }
+    }
+}
+
+/// Takes out what's painted over, on a thread of its own.
+fn erase(e: &mut Editing, ui: &PhotosWindow) {
+    let g = ui.global::<E>();
+    if e.picked.is_empty() || g.get_erasing() {
+        return;
+    }
+    g.set_erasing(true);
+    g.set_problem("".into());
+    let (path, marks, gone) = (e.path.clone(), e.picked.clone(), e.edit.gone.clone());
+    let opened = OPENED.load(Ordering::Relaxed);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let done = std::panic::catch_unwind(|| erased(&path, opened, &gone, &marks))
+            .unwrap_or_else(|_| Err(tr!("That didn't work. Try a smaller part of it.")));
+        if OPENED.load(Ordering::Relaxed) == 0 {
+            let_go();
+        }
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if OPENED.load(Ordering::Relaxed) != opened {
+                return;
+            }
+            ui.global::<E>().set_erasing(false);
+            match done {
+                Ok(patch) => change(&ui, true, |e| {
+                    e.picked.clear();
+                    e.edit.gone.push(Arc::new(patch));
+                }),
+                Err(why) => ui.global::<E>().set_problem(why.into()),
+            }
+        });
+    });
+}
+
+fn erased(
+    path: &std::path::Path,
+    opened: u64,
+    gone: &[Arc<Patch>],
+    marks: &[Mark],
+) -> Result<Patch, String> {
+    let eraser = {
+        let mut kept = locked(&ERASER);
+        match &*kept {
+            Some(e) => e.clone(),
+            None => kept
+                .insert(Arc::new(Eraser::open(&fetch::folder())?))
+                .clone(),
+        }
+    };
+    let (full, icc) = {
+        let mut kept = locked(&FULL);
+        match &*kept {
+            Some((o, f)) if *o == opened => f.clone(),
+            _ => {
+                let (img, icc) =
+                    thumbs::decode_with_colours(path).ok_or(tr!("This photo can't be read."))?;
+                let full = (Arc::new(img.into_rgba8()), icc);
+                *kept = Some((opened, full.clone()));
+                full
+            }
+        }
+    };
+    let before = (!gone.is_empty()).then(|| {
+        let mut img = (*full).clone();
+        for p in gone {
+            p.put(&mut img, false);
+        }
+        img
+    });
+    let photo = before.as_ref().unwrap_or(&full);
+    eraser::erase(photo, icc.as_deref(), marks, &eraser)
+        .ok_or(tr!("That didn't work. Try a smaller part of it."))
+}
+
+/// Something a tool needs is fetched, once: whether it's wanted, and still on its way.
+struct Fetching {
+    wanted: AtomicBool,
+    busy: AtomicBool,
+}
+
+impl Fetching {
+    const fn new() -> Self {
+        Self {
+            wanted: AtomicBool::new(false),
+            busy: AtomicBool::new(false),
+        }
+    }
+
+    /// Starts it, or stops it when it's on its way. `far` shows how far it is (below 0: not at it),
+    /// `done` that it's there.
+    fn turn(
+        &'static self,
+        ui: &PhotosWindow,
+        get: fn(&mut dyn FnMut(f32) -> bool) -> Result<(), String>,
+        far: fn(&E, f32),
+        done: fn(&PhotosWindow),
+    ) {
+        if self.busy.swap(true, Ordering::AcqRel) {
+            self.wanted.store(false, Ordering::Release);
+            return;
+        }
+        self.wanted.store(true, Ordering::Release);
+        far(&ui.global::<E>(), 0.0);
+        ui.global::<E>().set_problem("".into());
+        let w = ui.as_weak();
+        std::thread::spawn(move || {
+            let mut said = 0.0;
+            let got = get(&mut |v| {
+                if v - said >= 0.01 {
+                    said = v;
+                    let _ = w.upgrade_in_event_loop(move |ui| far(&ui.global::<E>(), v));
+                }
+                self.wanted.load(Ordering::Acquire)
+            });
+            self.busy.store(false, Ordering::Release);
+            let _ = w.upgrade_in_event_loop(move |ui| {
+                far(&ui.global::<E>(), -1.0);
+                if let Err(why) = got {
+                    ui.global::<E>().set_problem(why.into());
+                }
+                done(&ui);
+            });
+        });
+    }
+}
+
+static GET_ERASER: Fetching = Fetching::new();
+static GET_EYES: Fetching = Fetching::new();
+
+/// Looks for crops to offer, when the photo stands still in the frame and it's about the crop.
+fn suggest(e: &mut Editing, ui: &PhotosWindow) {
+    let g = ui.global::<E>();
+    if g.get_tool() != 2 || g.get_comparing() || e.past[e.at] != e.edit {
+        return;
+    }
+    let Some(photo) = e.photo.clone() else { return };
+    let now = &e.edit;
+    let frame = (now.turns, now.mirrored, now.straighten, now.gone.len());
+    if e.framed == Some(frame) {
+        return;
+    }
+    e.framed = Some(frame);
+    e.ideas.clear();
+    g.set_ideas(ModelRc::default());
+    g.set_lean(0.0);
+    g.set_looking(true);
+    let edit = Edit {
+        gone: now.gone.clone(),
+        turns: now.turns,
+        mirrored: now.mirrored,
+        straighten: now.straighten,
+        ..Edit::default()
+    };
+    let size = {
+        let whole = Edit {
+            crop: Crop::ALL,
+            ..edit.clone()
+        };
+        whole.size(e.size)
+    };
+    let opened = OPENED.load(Ordering::Relaxed);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let made = std::panic::catch_unwind(|| framings(&photo, &edit, size)).unwrap_or_default();
+        drop(photo);
+        if OPENED.load(Ordering::Relaxed) == 0 {
+            let_go();
+        }
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            NOW.with(|n| {
+                let mut n = n.borrow_mut();
+                let Some(e) = n.as_mut() else { return };
+                if OPENED.load(Ordering::Relaxed) != opened || e.framed != Some(frame) {
+                    return;
+                }
+                let g = ui.global::<E>();
+                let (lean, ideas) = made;
+                g.set_looking(false);
+                g.set_lean(lean);
+                e.ideas = ideas.iter().map(|(s, c, _)| (*s, *c)).collect();
+                let tiles: Vec<_> = ideas
+                    .into_iter()
+                    .map(|(s, _, picture)| FilterTile {
+                        name: match s {
+                            Shape::AsItIs => tr!("Original"),
+                            Shape::FourFive => "4 : 5".into(),
+                            Shape::Square => tr!("Square"),
+                            Shape::Wide => "16 : 9".into(),
+                        }
+                        .into(),
+                        picture: Image::from_rgba8(picture),
+                    })
+                    .collect();
+                g.set_ideas(ModelRc::new(VecModel::from(tiles)));
+            });
+        });
+    });
+}
+
+type Idea = (Shape, Crop, SharedPixelBuffer<Rgba8Pixel>);
+
+/// How far it leans (0: it doesn't), and the crops to offer, each with a small picture.
+fn framings(photo: &RgbaImage, edit: &Edit, size: (u32, u32)) -> (f32, Vec<Idea>) {
+    let mut img = photo.clone();
+    for p in &edit.gone {
+        p.put(&mut img, true);
+    }
+    let img = image::DynamicImage::ImageRgba8(edit.shape(img)).into_rgb8();
+    let grey = |i: &image::RgbImage| image::DynamicImage::ImageRgb8(i.clone()).into_luma8();
+    let lean = (edit.straighten == 0.0)
+        .then(|| framing::leans(&grey(&img)))
+        .flatten()
+        .unwrap_or(0.0);
+    let dir = fetch::folder();
+    if !framing::ready(&dir) {
+        return (lean, Vec::new());
+    }
+    let eyes = {
+        let mut kept = locked(&EYES);
+        match &*kept {
+            Some(e) => Some(e.clone()),
+            None => Eyes::open(&dir).ok().map(|e| kept.insert(e.into()).clone()),
+        }
+    };
+    let seen = eyes.and_then(|e| e.look(&img).ok()).unwrap_or_default();
+    let ideas = framing::crops(&seen, size)
+        .into_iter()
+        .map(|(s, c)| {
+            let (w, h) = (img.width() as f32, img.height() as f32);
+            let part = image::imageops::crop_imm(
+                &img,
+                (c.x * w) as u32,
+                (c.y * h) as u32,
+                ((c.w * w) as u32).max(1),
+                ((c.h * h) as u32).max(1),
+            )
+            .to_image();
+            let k = 180.0 / part.width().max(part.height()) as f32;
+            let side = |v: u32| ((v as f32 * k) as u32).max(1);
+            let small = image::imageops::thumbnail(&part, side(part.width()), side(part.height()));
+            let small = image::DynamicImage::ImageRgb8(small).into_rgba8();
+            let (w, h) = small.dimensions();
+            (
+                s,
+                c,
+                SharedPixelBuffer::clone_from_slice(small.as_raw(), w, h),
+            )
+        })
+        .collect();
+    (lean, ideas)
+}
+
+fn sky_finder() -> Result<Arc<sky::Finder>, String> {
+    let mut kept = locked(&SKIES);
+    match &*kept {
+        Some(f) => Ok(f.clone()),
+        None => Ok(kept.insert(Arc::new(sky::Finder::open()?)).clone()),
+    }
+}
+
+/// Is there a sky in the photo, and where? Once, when it's about the sky.
+fn look_for_sky(ui: &PhotosWindow) {
+    let g = ui.global::<E>();
+    if g.get_tool() != 5 {
+        return;
+    }
+    show_skies(ui);
+    let photo = NOW.with(|n| {
+        let n = n.borrow();
+        let e = n.as_ref()?;
+        e.sky.is_none().then(|| e.photo.clone())?
+    });
+    let Some(photo) = photo else { return };
+    if g.get_sky_seen() == 1 {
+        return;
+    }
+    g.set_sky_seen(1);
+    let opened = OPENED.load(Ordering::Relaxed);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let found = std::panic::catch_unwind(|| {
+            let img = image::DynamicImage::ImageRgba8((*photo).clone()).into_rgb8();
+            sky_finder().ok()?.find(&img)
+        });
+        if OPENED.load(Ordering::Relaxed) == 0 {
+            let_go();
+        }
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if OPENED.load(Ordering::Relaxed) != opened {
+                return;
+            }
+            let found = found.ok().flatten();
+            ui.global::<E>()
+                .set_sky_seen(if found.is_some() { 2 } else { 3 });
+            with(&ui, |e| e.sky = Some(found));
+        });
+    });
+}
+
+/// The skies to choose from, each with a small picture.
+fn show_skies(ui: &PhotosWindow) {
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let all: Vec<_> = sky::kept(&sky::folder())
+            .into_iter()
+            .take(60)
+            .filter_map(|p| {
+                let img = image::open(&p).ok()?;
+                let t = img.resize_to_fill(180, 120, image::imageops::FilterType::Triangle);
+                let t = t.into_rgba8();
+                let t = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(t.as_raw(), 180, 120);
+                Some((p, t))
+            })
+            .collect();
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            let (files, tiles): (Vec<_>, Vec<_>) = all
+                .into_iter()
+                .map(|(p, t)| (p, Image::from_rgba8(t)))
+                .unzip();
+            let g = ui.global::<E>();
+            g.set_skies(ModelRc::new(VecModel::from(tiles)));
+            with(&ui, |e| e.skies = files);
+        });
+    });
+}
+
+fn take_sky(ui: &PhotosWindow, i: usize) {
+    let what = NOW.with(|n| {
+        let n = n.borrow();
+        let e = n.as_ref()?;
+        let at = e.sky.clone()??;
+        Some((e.skies.get(i)?.clone(), at, e.icc.clone()))
+    });
+    let Some((file, at, icc)) = what else { return };
+    let opened = OPENED.load(Ordering::Relaxed);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let sky = image::open(&file)
+            .ok()
+            .map(|i| Sky::new(file, i.into_rgb8(), at, icc.as_deref()));
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if let Some(sky) = sky
+                && OPENED.load(Ordering::Relaxed) == opened
+            {
+                change(&ui, true, |e| {
+                    let now = e.edit.sky.as_ref();
+                    e.edit.sky = Some(NewSky {
+                        sky: Arc::new(sky),
+                        turned: now.is_some_and(|s| s.turned),
+                        light: now.map_or(0.5, |s| s.light),
+                    });
+                });
+            }
+        });
+    });
+}
+
+/// Asks for photos, and keeps the sky of each.
+fn add_skies(ui: &PhotosWindow) {
+    let g = ui.global::<E>();
+    if g.get_adding_sky() {
+        return;
+    }
+    g.set_adding_sky(true);
+    g.set_problem("".into());
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let title = tr!("Photos with a sky you like");
+        let picked = crate::desktop::pick_photos(&title, &tr!("Photos"), &tr!("All files"));
+        let picked = picked.map_err(|_| tr!("The folder picker couldn't be opened."));
+        let done = std::panic::catch_unwind(|| {
+            let mut why = None;
+            for p in picked? {
+                if let Err(e) = sky::keep(&sky::folder(), &p, &*sky_finder()?) {
+                    why = Some(e);
+                }
+            }
+            why.map_or(Ok(()), Err)
+        });
+        let done = done.unwrap_or_else(|_| Err(tr!("This photo can't be read.")));
+        if OPENED.load(Ordering::Relaxed) == 0 {
+            let_go();
+        }
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            let g = ui.global::<E>();
+            g.set_adding_sky(false);
+            if let Err(why) = done {
+                g.set_problem(why.into());
+            }
+            show_skies(&ui);
+        });
+    });
 }
 
 /// Connects the screen. `save` gets the photo, what to do to it, and whether to make a copy.
@@ -372,18 +850,27 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             *to = v.clamp(-1.0, 1.0);
         }
     }));
-    on!(on_auto, |ui| change(ui, true, |e| {
-        if let Some(p) = &e.photo {
-            let keep = e.edit.light;
-            e.edit.light = Light {
-                warmth: keep.warmth,
-                tint: keep.tint,
-                sharpness: keep.sharpness,
-                vignette: keep.vignette,
-                ..edit::auto(p)
-            };
+    on!(on_auto, |ui| {
+        let mut fine = false;
+        change(ui, true, |e| {
+            if let Some(p) = &e.photo {
+                let to = edit::auto(p);
+                fine = to == Light::default();
+                if !fine {
+                    let keep = e.edit.light;
+                    e.edit.light = Light {
+                        sharpness: keep.sharpness,
+                        vignette: keep.vignette,
+                        ..to
+                    };
+                }
+            }
+        });
+        if fine {
+            let g = ui.global::<E>();
+            g.set_hint(tr!("This photo is fine as it is. There's nothing to improve.").into());
         }
-    }));
+    });
     on!(on_set_filter, |ui, i| change(ui, true, |e| {
         e.edit.filter = Filter::ALL.get(i as usize).copied().unwrap_or_default();
         e.edit.filter_less = 0.0;
@@ -469,8 +956,85 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
         .edit
         .marks
         .clear()));
+    on!(on_pick_start, |ui, x, y, thick| change(ui, false, |e| {
+        // (as thick on the screen, however little of the photo is left)
+        let short = e.size.0.min(e.size.1) as f32;
+        let width = thick * e.edit.size(e.size).0 as f32 / short;
+        let at = e.in_photo(x, y);
+        e.picked.push(Mark {
+            pen: Pen::Marker,
+            colour: [0x7e, 0xe0, 0xc3],
+            width,
+            points: vec![at],
+        });
+    }));
+    on!(on_pick_to, |ui, x, y| change(ui, false, |e| {
+        let at = e.in_photo(x.clamp(0.0, 1.0), y.clamp(0.0, 1.0));
+        if let Some(m) = e.picked.last_mut() {
+            m.points.push(at);
+        }
+    }));
+    on!(on_pick_away, |ui| with(ui, |e| e.picked.clear()));
+    on!(on_erase, |ui| {
+        NOW.with(|n| {
+            if let Some(e) = n.borrow_mut().as_mut() {
+                erase(e, ui);
+            }
+        });
+    });
+    g.set_can_erase(fetch::has(&fetch::folder(), &eraser::FILES[0]));
+    on!(on_get_eraser, |ui| {
+        let there = |ui: &PhotosWindow| {
+            let there = fetch::has(&fetch::folder(), &eraser::FILES[0]);
+            ui.global::<E>().set_can_erase(there);
+        };
+        if ui.global::<E>().get_can_erase() {
+            // (it's fetched again when it's needed)
+            let _ = std::fs::remove_file(fetch::folder().join(eraser::FILES[0].name));
+            there(ui);
+            return;
+        }
+        GET_ERASER.turn(
+            ui,
+            |far| fetch::fetch(&fetch::folder(), &eraser::FILES, &tr!("the eraser"), far),
+            |g, v| g.set_eraser_far(v),
+            there,
+        );
+    });
+    on!(on_get_ideas, |ui| GET_EYES.turn(
+        ui,
+        |far| framing::get(&fetch::folder(), &tr!("suggesting crops"), far),
+        |g, v| g.set_ideas_far(v),
+        |ui| {
+            let there = framing::ready(&fetch::folder());
+            ui.global::<E>().set_can_suggest(there);
+            if there {
+                with(ui, |e| e.framed = None);
+            }
+        }
+    ));
+    on!(on_level, |ui| {
+        let lean = ui.global::<E>().get_lean();
+        change(ui, true, |e| e.edit.straighten = lean);
+    });
+    on!(on_take_idea, |ui, i| change(ui, true, |e| {
+        if let Some((shape, crop)) = e.ideas.get(i as usize) {
+            e.edit.crop = *crop;
+            (e.aspect, e.tall) = match shape {
+                Shape::AsItIs => (1, e.tall),
+                Shape::FourFive => (6, true),
+                Shape::Square => (2, e.tall),
+                Shape::Wide => (5, false),
+            };
+        }
+    }));
     on!(on_undo, |ui| with(ui, |e| {
-        if e.at > 0 {
+        if !e.picked.is_empty() {
+            // (one stroke after the other, before what was done earlier)
+            if !ui.global::<E>().get_erasing() {
+                e.picked.pop();
+            }
+        } else if e.at > 0 {
             e.at -= 1;
             e.edit = e.past[e.at].clone();
         }
@@ -488,7 +1052,37 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
         e.edit = Edit::default();
         e.aspect = 0;
     }));
-    on!(on_tool_changed, |ui| with(ui, |_| {}));
+    on!(on_tool_changed, |ui| {
+        with(ui, |_| {});
+        look_for_sky(ui);
+    });
+    on!(on_take_sky, |ui, i| {
+        if i < 0 {
+            change(ui, true, |e| e.edit.sky = None);
+        } else {
+            take_sky(ui, i as usize);
+        }
+    });
+    on!(on_add_sky, |ui| add_skies(ui));
+    on!(on_forget_sky, |ui, i| {
+        let file = NOW.with(|n| n.borrow().as_ref()?.skies.get(i as usize).cloned());
+        // (only Photos' own copy of it: the photo it's from stays as it is)
+        if let Some(Err(e)) = file.map(std::fs::remove_file) {
+            let why = tr!("It couldn't be removed: {}", e);
+            ui.global::<E>().set_problem(why.into());
+        }
+        show_skies(ui);
+    });
+    on!(on_turn_sky, |ui| change(ui, true, |e| {
+        if let Some(s) = &mut e.edit.sky {
+            s.turned = !s.turned;
+        }
+    }));
+    on!(on_set_sky_light, |ui, v, done| change(ui, done, |e| {
+        if let Some(s) = &mut e.edit.sky {
+            s.light = v.clamp(0.0, 1.0);
+        }
+    }));
     on!(on_compare, |ui, _on| with(ui, |_| {}));
     on!(on_leave, |ui| {
         if ui.global::<E>().get_saving() {

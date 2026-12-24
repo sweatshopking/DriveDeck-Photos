@@ -13,6 +13,7 @@ If you have DriveDeck 1.8.0, it can install Photos for you: open its App setting
 - A timeline, a map, folders, albums, stars, and tags for all your photos and videos, also the ones that are only online.
 - Search by place, date, camera, name, or tag. Turned on in Options, also by who or what is in the picture.
 - Crop, light, colour, filters, and drawing. The original is always kept.
+- Take things out of a photo, put in another sky, and get crops suggested, all worked out on your own computer.
 - HEIC, RAW, HDR, and moving photos, and videos that play in the app.
 - A slideshow, a finder for duplicates, and a private place behind a password.
 - 12 languages.

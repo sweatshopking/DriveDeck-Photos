@@ -7,6 +7,7 @@
 pub mod colours;
 pub mod content;
 pub mod edit;
+pub mod eraser;
 pub mod faces;
 pub mod fetch;
 pub mod file_types;
@@ -14,6 +15,7 @@ pub mod heif;
 // (as Fotema wrote them, kept close to upstream: not held to this crate's lints)
 #[allow(clippy::all)]
 pub mod flatpak_path;
+pub mod framing;
 pub mod gps;
 pub mod hdr;
 pub mod iptc;
@@ -25,6 +27,7 @@ pub mod pets;
 pub mod place_in;
 pub mod raw;
 pub mod save;
+pub mod sky;
 #[allow(clippy::all)]
 pub mod thumbnailify;
 pub mod thumbs;

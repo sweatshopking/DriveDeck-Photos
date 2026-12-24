@@ -109,16 +109,32 @@ pub struct Face {
 
 /// A face that was found, in pixels: its box, how sure, and the eyes, nose and corners of the mouth.
 #[derive(Debug, Clone, Copy)]
-struct Found {
-    x: f32,
-    y: f32,
-    w: f32,
-    h: f32,
-    sure: f32,
-    points: [(f32, f32); 5],
+pub(super) struct Found {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub sure: f32,
+    pub points: [(f32, f32); 5],
 }
 
-type Plan = SimplePlan<TypedFact, Box<dyn TypedOp>, Graph<TypedFact, Box<dyn TypedOp>>>;
+pub(super) type Plan = SimplePlan<TypedFact, Box<dyn TypedOp>, Graph<TypedFact, Box<dyn TypedOp>>>;
+
+fn plan(dir: &Path, m: &File, side: usize) -> Result<Plan, String> {
+    let plan = || -> TractResult<Plan> {
+        tract_onnx::onnx()
+            .model_for_path(dir.join(m.name))?
+            .with_input_fact(0, f32::fact([1, 3, side, side]).into())?
+            .into_optimized()?
+            .into_runnable()
+    };
+    plan().map_err(|e| tr!("The face files can't be used: {}", e))
+}
+
+/// Only what `look` needs.
+pub(super) fn finds(dir: &Path) -> Result<Plan, String> {
+    plan(dir, &MODELS[0], SIDE)
+}
 
 pub struct Finder {
     find: Plan,
@@ -127,17 +143,9 @@ pub struct Finder {
 
 impl Finder {
     pub fn open(dir: &Path) -> Result<Finder, String> {
-        let plan = |m: &File, side: usize| -> TractResult<Plan> {
-            tract_onnx::onnx()
-                .model_for_path(dir.join(m.name))?
-                .with_input_fact(0, f32::fact([1, 3, side, side]).into())?
-                .into_optimized()?
-                .into_runnable()
-        };
-        let no = |e: TractError| tr!("The face files can't be used: {}", e);
         Ok(Finder {
-            find: plan(&MODELS[0], SIDE).map_err(no)?,
-            tell: plan(&MODELS[1], 112).map_err(no)?,
+            find: plan(dir, &MODELS[0], SIDE)?,
+            tell: plan(dir, &MODELS[1], 112)?,
         })
     }
 
@@ -145,7 +153,7 @@ impl Finder {
     pub fn faces(&self, img: &RgbImage) -> Result<Vec<Face>, String> {
         let (w, h) = (img.width() as f32, img.height() as f32);
         let mut out = Vec::new();
-        for f in self.find(img).map_err(|e| e.to_string())? {
+        for f in look(&self.find, img).map_err(|e| e.to_string())? {
             if f.w.min(f.h) < LEAST {
                 continue;
             }
@@ -166,56 +174,6 @@ impl Finder {
         Ok(out)
     }
 
-    fn find(&self, img: &RgbImage) -> TractResult<Vec<Found>> {
-        // (as big as fits, from the top left; the rest stays black)
-        let k = SIDE as f32 / img.width().max(img.height()) as f32;
-        let side = |v: u32| ((v as f32 * k).round() as u32).clamp(1, SIDE as u32);
-        let small = image::imageops::thumbnail(img, side(img.width()), side(img.height()));
-        let mut input = Tensor::zero::<f32>(&[1, 3, SIDE, SIDE])?;
-        {
-            let to = input.as_slice_mut::<f32>()?;
-            for (x, y, p) in small.enumerate_pixels() {
-                let at = y as usize * SIDE + x as usize;
-                // (blue first)
-                for c in 0..3 {
-                    to[c * SIDE * SIDE + at] = f32::from(p[2 - c]);
-                }
-            }
-        }
-        let said = self.find.run(tvec!(input.into()))?;
-        let part = |i: usize| said[i].as_slice::<f32>();
-        let mut found = Vec::new();
-        // (three grids: small, middling and big faces)
-        for (n, step) in [8usize, 16, 32].into_iter().enumerate() {
-            let (class, thing, frame, points) =
-                (part(n)?, part(n + 3)?, part(n + 6)?, part(n + 9)?);
-            let wide = SIDE / step;
-            let s = step as f32;
-            for i in 0..wide * wide {
-                let sure = (class[i].clamp(0.0, 1.0) * thing[i].clamp(0.0, 1.0)).sqrt();
-                if sure < 0.8 {
-                    continue;
-                }
-                let (c, r) = ((i % wide) as f32, (i / wide) as f32);
-                let b = &frame[i * 4..i * 4 + 4];
-                let (cx, cy) = ((c + b[0]) * s, (r + b[1]) * s);
-                let (fw, fh) = (b[2].exp() * s, b[3].exp() * s);
-                let p = &points[i * 10..i * 10 + 10];
-                found.push(Found {
-                    x: (cx - fw / 2.0) / k,
-                    y: (cy - fh / 2.0) / k,
-                    w: fw / k,
-                    h: fh / k,
-                    sure,
-                    points: std::array::from_fn(|j| {
-                        ((p[j * 2] + c) * s / k, (p[j * 2 + 1] + r) * s / k)
-                    }),
-                });
-            }
-        }
-        Ok(one_each(found))
-    }
-
     fn tell(&self, face: &RgbImage) -> TractResult<Vec<f32>> {
         let mut input = Tensor::zero::<f32>(&[1, 3, 112, 112])?;
         {
@@ -229,6 +187,56 @@ impl Finder {
         let said = self.tell.run(tvec!(input.into()))?;
         Ok(one_long(said[0].as_slice::<f32>()?.to_vec()))
     }
+}
+
+/// Where the faces are, in pixels.
+pub(super) fn look(plan: &Plan, img: &RgbImage) -> TractResult<Vec<Found>> {
+    // (as big as fits, from the top left; the rest stays black)
+    let k = SIDE as f32 / img.width().max(img.height()) as f32;
+    let side = |v: u32| ((v as f32 * k).round() as u32).clamp(1, SIDE as u32);
+    let small = image::imageops::thumbnail(img, side(img.width()), side(img.height()));
+    let mut input = Tensor::zero::<f32>(&[1, 3, SIDE, SIDE])?;
+    {
+        let to = input.as_slice_mut::<f32>()?;
+        for (x, y, p) in small.enumerate_pixels() {
+            let at = y as usize * SIDE + x as usize;
+            // (blue first)
+            for c in 0..3 {
+                to[c * SIDE * SIDE + at] = f32::from(p[2 - c]);
+            }
+        }
+    }
+    let said = plan.run(tvec!(input.into()))?;
+    let part = |i: usize| said[i].as_slice::<f32>();
+    let mut found = Vec::new();
+    // (three grids: small, middling and big faces)
+    for (n, step) in [8usize, 16, 32].into_iter().enumerate() {
+        let (class, thing, frame, points) = (part(n)?, part(n + 3)?, part(n + 6)?, part(n + 9)?);
+        let wide = SIDE / step;
+        let s = step as f32;
+        for i in 0..wide * wide {
+            let sure = (class[i].clamp(0.0, 1.0) * thing[i].clamp(0.0, 1.0)).sqrt();
+            if sure < 0.8 {
+                continue;
+            }
+            let (c, r) = ((i % wide) as f32, (i / wide) as f32);
+            let b = &frame[i * 4..i * 4 + 4];
+            let (cx, cy) = ((c + b[0]) * s, (r + b[1]) * s);
+            let (fw, fh) = (b[2].exp() * s, b[3].exp() * s);
+            let p = &points[i * 10..i * 10 + 10];
+            found.push(Found {
+                x: (cx - fw / 2.0) / k,
+                y: (cy - fh / 2.0) / k,
+                w: fw / k,
+                h: fh / k,
+                sure,
+                points: std::array::from_fn(|j| {
+                    ((p[j * 2] + c) * s / k, (p[j * 2 + 1] + r) * s / k)
+                }),
+            });
+        }
+    }
+    Ok(one_each(found))
 }
 
 /// Made as long as 1, so how alike two are is just their product.

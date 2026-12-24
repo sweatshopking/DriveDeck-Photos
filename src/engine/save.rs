@@ -552,6 +552,12 @@ fn edited_layer(
         img.apply_orientation(t);
     }
     let mut img = img.into_rgba8();
+    for p in &edit.gone {
+        p.heal(&mut img);
+    }
+    if let Some(s) = &edit.sky {
+        s.sky.plain(&mut img, super::hdr::no_gain(layer)?);
+    }
     if !edit.marks.is_empty() {
         edit.cover(&mut img, super::hdr::no_gain(layer)?);
     }
