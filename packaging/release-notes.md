@@ -51,12 +51,12 @@ The smart searches and the grouping are yours to turn on. Each downloads what it
 **Signing in**
 - **OneDrive, if you use DriveDeck** (the app that syncs OneDrive on Linux): your account is there already. DriveDeck 1.8.0 can also install Photos for you, in its App settings.
 - **OneDrive, without DriveDeck:** you need the free [OneDrive Client for Linux](https://github.com/abraunegg/onedrive), version 2.5 or newer. Photos only uses it to sign in.
-- **Nextcloud:** your server needs version 33 or newer.
+- **Nextcloud:** Photos is made for servers with version 33 or newer.
 - **Folders on your computer:** no account needed.
 
 **Good to know**
 - What you delete, move, or rename in Photos also happens in your cloud, so keep a backup of what matters.
-- The newest parts are Nextcloud, signing in to OneDrive without DriveDeck, the words in photos, and HDR videos. Searching photos that are only online is new too, and hasn't been tried widely yet.
+- The newest parts are Nextcloud, signing in to OneDrive without DriveDeck, the words in photos, and HDR videos. Searching photos that are only online is new too, and hasn't been tried on a real account yet.
 - If something goes wrong, please [open an issue](https://github.com/sweatshopking/DriveDeck-Photos/issues).
 
 DriveDeck itself is getting Nextcloud syncing too. It's being built now, and I hope to bring it in version 2.0, before too long.
