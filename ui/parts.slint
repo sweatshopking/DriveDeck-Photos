@@ -94,7 +94,7 @@ export component Act inherits Rectangle {
 }
 
 // a town's name on the little map, from its corner
-export struct OptionRow { name: string, detail: string, on: bool }
+export struct OptionRow { name: string, detail: string, on: bool, more: string }
 export struct Town { x: float, y: float, name: string }
 
 export component PushButton inherits Rectangle {
@@ -121,13 +121,15 @@ export component Switch inherits Rectangle {
 export component OptionLine inherits Rectangle {
     in property <string> name; in property <string> detail; in property <string> action;    // "" = a switch
     in property <bool> on; callback used;
+    in property <string> more; callback more-used;      // something else that can be done, beside it
     height: 58px;
     Rectangle { y: parent.height - 1px; height: 1px; background: #ffffff12; }
-    VerticalLayout { x: 0; width: parent.width - 140px; alignment: center; spacing: 3px;
+    VerticalLayout { x: 0; width: parent.width - (root.more == "" ? 140px : 260px); alignment: center; spacing: 3px;
         Text { text: root.name; font-size: 15px; color: root.on || root.action != "" ? T.ink : T.dim; overflow: elide; }
         if root.detail != "": Text { text: root.detail; font-size: 12px; color: T.dim; overflow: elide; } }
     if root.action == "": Switch { x: parent.width - self.width; y: (parent.height - self.height) / 2; on: root.on; label: root.name; toggled => { root.used(); } }
     if root.action != "": PushButton { x: parent.width - self.width; y: (parent.height - self.height) / 2; height: 34px; text: root.action; clicked => { root.used(); } }
+    if root.more != "": PushButton { x: parent.width - self.width - 64px; y: (parent.height - self.height) / 2; height: 34px; text: root.more; clicked => { root.more-used(); } }
 }
 
 export component OptionHead inherits VerticalLayout {

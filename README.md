@@ -4,7 +4,8 @@
 > Watch the repo if you'd like to know when the first test version is out.
 
 A photo library, viewer and editor for the Linux desktop, for the photos you keep in the cloud. It is an optional
-companion to [DriveDeck](https://github.com/sweatshopking/DriveDeck), and it works with the same accounts.
+companion to [DriveDeck](https://github.com/sweatshopking/DriveDeck), and works on its own too: with your OneDrive, your
+own Nextcloud server, and any folder on your computer.
 
 ## What it does
 
@@ -22,8 +23,8 @@ companion to [DriveDeck](https://github.com/sweatshopking/DriveDeck), and it wor
   by itself, take things out of a photo, suggest crops, and put in the sky of another photo, all on your computer.
 - **Save a copy** as JPEG or PNG, smaller if you like, and without the location if you like.
 - **Slideshow** (F5), and **duplicates** found and shown side by side. Nothing is deleted until you say so.
-- **Add photos and videos** with the button, by dropping them on the window or with Ctrl+V: into any OneDrive folder, also
-  one that isn't on your computer. Big videos go on where they were when the internet drops out.
+- **Add photos and videos** with the button, by dropping them on the window or with Ctrl+V: into any folder of your
+  accounts, also one that isn't on your computer. Big videos go on where they were when the internet drops out.
 - **Delete, move, rename:** every change syncs back to the cloud. Deleted photos go to the cloud's recycle bin and
   to the local trash, with Undo.
 - **Fifteen languages** besides English.
@@ -33,7 +34,19 @@ Everything is worked out on your own computer. What People and the search need i
 Faces, names and albums only ever go to your own OneDrive, and only if you turn on **Sync with your other computers**: then
 they all know what one of them found and what you chose, and it's your backup too.
 
-It works with OneDrive through DriveDeck's accounts, and with any folder you add.
+### What it works with
+
+- **Folders** on your computer. Nothing else is needed.
+- **OneDrive:** accounts you have in DriveDeck are there already. Without DriveDeck, sign in with **Add an account** in
+  Options. That needs the [OneDrive Client for Linux](https://github.com/abraunegg/onedrive) 2.5 or newer, which only signs
+  in: nothing is synced or copied for Photos.
+- **Nextcloud** 33 or newer, however it's installed, also on a server at home with a certificate of its own. You sign in on
+  your server's own page. Hearts are your favourites there, both ways, and deleted photos go to its recycle bin. Photos in
+  end-to-end encrypted folders can't be shown.
+
+A photo that's on OneDrive and on your Nextcloud shows once: when both have the same name, size, and date. Its heart is the
+same in both, a private one is private in both, and deleting it deletes both. **Filter** shows one account at a time, and a
+switch in Options hides an account without signing out.
 
 ### Forgot the password of the private place?
 

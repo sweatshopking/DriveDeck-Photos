@@ -4,3 +4,4 @@ dist/
 .testlib-huge/
 .testlib-online
 __pycache__/
+.testlib-nextcloud/

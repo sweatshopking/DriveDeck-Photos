@@ -35,6 +35,9 @@ msgstr "Outra pasta…"
 msgid "Add a folder…"
 msgstr "Adicionar uma pasta…"
 
+msgid "Add an account…"
+msgstr "Adicionar uma conta…"
+
 msgid "Options"
 msgstr "Opções"
 
@@ -406,8 +409,8 @@ msgstr "Contas"
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
 msgstr "Desative uma conta para não ver as fotos dela aqui. Os arquivos e a sincronização continuam como estão."
 
-msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr "Nenhuma conta do OneDrive, e não é preciso: adicione qualquer pasta abaixo. As contas vêm do DriveDeck."
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr "Nenhuma conta, e nem precisa: você também pode adicionar qualquer pasta abaixo."
 
 msgid "Other folders on this PC"
 msgstr "Outras pastas neste PC"
@@ -540,6 +543,24 @@ msgstr "Ativado. Desativar libera 755 MB"
 
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Baixa 755 MB uma vez e depois nunca fica online"
+
+msgid "Find photos by the words in them"
+msgstr "Encontrar fotos pelas palavras nelas"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Ativado. Desativar libera 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Lê placas, recibos e capturas de tela. Baixa 52 MB uma vez e depois nunca fica online"
+
+msgid "Search photos that are only online too"
+msgstr "Buscar também nas fotos que estão só online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Espera enquanto o Fotos fica offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Novo. Baixa uma vez do OneDrive uma miniatura de cada uma. Não em conexão limitada"
 
 msgid "Take things out of photos"
 msgstr "Tirar coisas das fotos"
@@ -789,6 +810,9 @@ msgstr "Voltar às fotos"
 
 msgid "Back to the original"
 msgstr "Voltar ao original"
+
+msgid "Copy the text in it"
+msgstr "Copiar o texto dela"
 
 msgid "Change the location…"
 msgstr "Alterar a localização…"
@@ -1437,8 +1461,8 @@ msgstr "Não há fotos nem vídeos aí"
 msgid "Photos are being added now. Add more when that's done"
 msgstr "Fotos estão sendo adicionadas agora. Adicione mais quando terminar"
 
-msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
-msgstr "Configure primeiro o OneDrive no DriveDeck, ou adicione uma pasta em Opções"
+msgid "Add an account or a folder in Options first"
+msgstr "Primeiro adicione uma conta ou uma pasta em Opções"
 
 msgid "That didn't work: {}"
 msgstr "Não deu certo: {}"
@@ -1542,6 +1566,147 @@ msgstr "Tudo o que há nele"
 msgid "FILLS ITSELF"
 msgstr "ENCHE SOZINHO"
 
+msgid "Photos is set to stay offline"
+msgstr "O Fotos está configurado para ficar offline"
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr "Desative “Ficar offline” em Opções para adicionar uma conta."
+
+msgid "Add an account"
+msgstr "Adicionar uma conta"
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Você entra na página do próprio serviço, no seu navegador. O Fotos nunca vê sua senha, e suas fotos ficam onde estão."
+
+msgid "That isn't the address of a server."
+msgstr "Esse não é o endereço de um servidor."
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr "Seu navegador abre a página em que você entra. Volte aqui depois: o resto acontece sozinho."
+
+msgid "Open the page again"
+msgstr "Abrir a página de novo"
+
+msgid "Where is your Nextcloud?"
+msgstr "Onde está o seu Nextcloud?"
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr "Digite o endereço, ou copie-o do navegador enquanto seus arquivos estiverem abertos lá."
+
+msgid "Next"
+msgstr "Avançar"
+
+msgid "Looking for your server…"
+msgstr "Procurando seu servidor…"
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr "{} mostra um certificado que ele mesmo criou, ou que ninguém conhecido deste computador garante. Muitos servidores domésticos são assim."
+
+msgid "The certificate of {} has run out."
+msgstr "O certificado de {} venceu."
+
+msgid "The certificate of {} is for another address."
+msgstr "O certificado de {} é de outro endereço."
+
+msgid "The certificate of {} can't be trusted."
+msgstr "O certificado de {} não é confiável."
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr "{} É também o que você veria se alguém estivesse espionando. Só continue se esta for a impressão digital do seu servidor:\n\n{}"
+
+msgid "Is this your server?"
+msgstr "Este é o seu servidor?"
+
+msgid "Yes, connect"
+msgstr "Sim, conectar"
+
+msgid "Another address"
+msgstr "Outro endereço"
+
+msgid "That connection isn't private"
+msgstr "Essa conexão não é privada"
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr "O endereço começa com http://, então outras pessoas na mesma rede poderiam ver suas fotos e usar seu acesso. Só continue se o servidor estiver na sua casa ou se você chegar até ele por uma VPN."
+
+msgid "Connect anyway"
+msgstr "Conectar mesmo assim"
+
+msgid "Sign in to your Nextcloud"
+msgstr "Entrar no seu Nextcloud"
+
+msgid "That took too long. Try again."
+msgstr "Demorou demais. Tente de novo."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "Não é possível guardá-la neste computador: {}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr "A pasta {} foi deixada de fora para nada aparecer duas vezes aqui. Você pode mostrá-la em Opções."
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr "Seu servidor não tem lixeira. O Fotos guarda neste computador por 30 dias o que você exclui lá, então ainda dá para desfazer."
+
+msgid "Your photos appear as they're found."
+msgstr "Suas fotos aparecem conforme são encontradas."
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Sign in to OneDrive"
+msgstr "Entrar no OneDrive"
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr "O Fotos entra com um programa gratuito, o OneDrive Client for Linux. Ele só serve para entrar: não sincroniza nem copia nada para o Fotos."
+
+msgid "One more program is needed"
+msgstr "Falta mais um programa"
+
+msgid "How to get it"
+msgstr "Como obter"
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr "O que está neste computador é antigo demais ({}): precisa ser a versão 2.5 ou mais nova."
+
+msgid "Signing in didn't work"
+msgstr "Não foi possível entrar"
+
+msgid "That account is here already"
+msgstr "Essa conta já está aqui"
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr "O DriveDeck tem essa conta, e o Fotos mostra as fotos dela."
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr "Não foi possível iniciar o acesso: {}"
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr "Depois de entrar, seu navegador termina em uma página vazia. Copie o endereço inteiro dessa página e cole aqui."
+
+msgid "The address of the empty page"
+msgstr "O endereço da página vazia"
+
+msgid "OneDrive didn't answer."
+msgstr "O OneDrive não respondeu."
+
+msgid "Personal"
+msgstr "Pessoal"
+
+msgid "Work or school"
+msgstr "Trabalho ou escola"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr "As fotos dela não aparecem mais aqui. Nada é excluído lá. Seus álbuns, nomes e favoritos ficam, e voltam quando você conectar de novo."
+
+msgid "DriveDeck goes on using it."
+msgstr "O DriveDeck continua usando a conta."
+
+msgid "Disconnect {}?"
+msgstr "Desconectar {}?"
+
+msgid "Disconnect"
+msgstr "Desconectar"
+
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Obtendo o necessário, {}% de 755 MB"
 
@@ -1617,6 +1782,9 @@ msgstr[1] "Excluir estas {n} duplicadas?"
 
 msgid "That's on this computer already"
 msgstr "Isso já está neste computador"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr "O DriveDeck não mantém essa conta neste computador. Use “Salvar uma cópia”"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "Estão em contas diferentes. Mantenha as fotos de cada conta separadamente."
@@ -1741,6 +1909,15 @@ msgstr "Não é essa"
 msgid "The password is changed"
 msgstr "A senha foi alterada"
 
+msgid "Text copied"
+msgstr "Texto copiado"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Obtendo o necessário, {}% de 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Lendo suas fotos, faltam {}"
+
 msgid "Save a copy of {}"
 msgstr "Salvar uma cópia: {}"
 
@@ -1828,9 +2005,6 @@ msgstr "Os resultados deste PC foram retirados do OneDrive"
 
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "Alguns resultados deste PC não podem ser acessados agora. Eles serão retirados do OneDrive assim que possível"
-
-msgid "This one is only on OneDrive, so there's no file of it here"
-msgstr "Esta está só no OneDrive, então não há arquivo dela aqui"
 
 msgid "Where was this taken?"
 msgstr "Onde foi tirada?"
@@ -2017,8 +2191,20 @@ msgstr "EXCLUÍDO {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "“{}” não está nas pastas que o Fotos mostra. Adicione a pasta nas Opções"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Esta está só no OneDrive, então não há arquivo dela aqui"
+
 msgid "no photos yet"
 msgstr "nenhuma foto ainda"
+
+msgid "It has to be signed in to again"
+msgstr "É preciso entrar de novo"
+
+msgid "Sign in…"
+msgstr "Entrar…"
+
+msgid "Disconnect…"
+msgstr "Desconectar…"
 
 msgid "An account that's gone"
 msgstr "Uma conta que não existe mais"
@@ -2114,8 +2300,8 @@ msgstr "Seriam {} links. Escolha no máximo {}, ou compartilhe a pasta."
 msgid "Share {}?"
 msgstr "Compartilhar {}?"
 
-msgid "OneDrive didn't answer."
-msgstr "O OneDrive não respondeu."
+msgid "It didn't answer."
+msgstr "Não houve resposta."
 
 msgid "No link was made. {}"
 msgstr "Nenhum link foi criado. {}"
@@ -2178,6 +2364,12 @@ msgstr "Elas estão em contas diferentes. Mova as fotos de cada conta separadame
 msgid "Move {} to…"
 msgstr "Mover {} para…"
 
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr "O que está em mais de uma conta é excluído de todas: {}."
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr "O que está só em um servidor sem lixeira fica neste computador por 30 dias depois que você exclui lá. Você pode desfazer."
+
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "O que está só no OneDrive vai para a lixeira do OneDrive, que o guarda por cerca de um mês. Você pode desfazer."
 
@@ -2219,6 +2411,9 @@ msgstr "O vídeo curto não está mais nela; “Voltar ao original” o traz de 
 
 msgid "Private"
 msgstr "Privado"
+
+msgid "Receipts"
+msgstr "Recibos"
 
 msgid "On the map"
 msgstr "No mapa"
@@ -2365,8 +2560,8 @@ msgstr "{} NO TOTAL"
 msgid "Where are your photos?"
 msgstr "Onde estão suas fotos?"
 
-msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr "Adicione a pasta onde elas estão. Elas ficam onde estão, e nada sai deste computador."
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr "Em uma pasta deste computador, no OneDrive ou no seu próprio Nextcloud. Elas ficam onde estão."
 
 msgid "Looking for your photos…"
 msgstr "Buscando suas fotos…"
@@ -2434,8 +2629,8 @@ msgstr "A unidade está cheia."
 msgid "The library doesn't have this photo yet."
 msgstr "A biblioteca ainda não tem esta foto."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Para o OneDrive, maiúsculas e minúsculas são iguais: mude mais alguma coisa."
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr "Só as maiúsculas mudariam, e muitos computadores não veem a diferença. Mude mais alguma coisa."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "A foto mudou de novo desde então, então foi deixada como está."
@@ -2621,11 +2816,14 @@ msgstr "Copie esta linha, cole em um terminal e pressione Enter. Depois reinicie
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "Copie esta linha, cole em um terminal e pressione Enter. Sua senha será pedida. Depois feche o Fotos e abra de novo."
 
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr "O servidor Nextcloud enviou uma resposta inesperada. Tente novamente mais tarde."
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr "Outra pessoa compartilha isso com você, então não dá para excluir aqui."
+
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "Esta está só no OneDrive, e “Ficar offline” está ativado. Desative em Opções para vê-la."
-
-msgid "It can't be kept on this computer: {}"
-msgstr "Não é possível guardá-la neste computador: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "A Microsoft não permite que aplicativos façam isso nesta conta. Está na lixeira no site do OneDrive."
@@ -2642,11 +2840,11 @@ msgstr "Este vídeo não pode ser reproduzido. Talvez esteja danificado."
 msgid "This video can't be shown on this screen."
 msgstr "Este vídeo não pode ser mostrado nesta tela."
 
-msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr "Só o que está em uma das suas contas do OneDrive pode ser compartilhado com um link."
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr "Só o que está em uma das suas contas pode ser compartilhado com um link."
 
-msgid "OneDrive can't use that file's name."
-msgstr "O OneDrive não pode usar o nome desse arquivo."
+msgid "That file's name can't be read."
+msgstr "Não dá para ler o nome desse arquivo."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "Essa é a conta inteira. Compartilhe uma pasta dentro dela."
@@ -2701,6 +2899,9 @@ msgstr "As pessoas da sua organização com os links podem olhar, sem alterar na
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
 msgstr "Quem tiver os links (ou só as pessoas da sua organização, nas contas de trabalho ou escola) pode olhar, sem alterar nada."
 
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr "Você pode parar de compartilhar no site do seu Nextcloud, com o botão de compartilhar ao lado."
+
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "Você pode parar de compartilhar no site do OneDrive: clique lá com o botão direito e escolha Gerenciar acesso."
 
@@ -2710,8 +2911,8 @@ msgstr "Não é um arquivo."
 msgid "The file changed while it was being moved."
 msgstr "O arquivo mudou enquanto era movido."
 
-msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr "O OneDrive não permite estes sinais em um nome: \" * : < > ? / \\ |"
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr "Um nome não pode ter nenhum destes sinais: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "Um nome não pode começar nem terminar com espaço ou ponto."
@@ -2719,20 +2920,14 @@ msgstr "Um nome não pode começar nem terminar com espaço ou ponto."
 msgid "That name is too long."
 msgstr "Esse nome é longo demais."
 
-msgid "OneDrive keeps that name for itself."
-msgstr "O OneDrive guarda esse nome para si."
+msgid "That name can't be used."
+msgstr "Esse nome não pode ser usado."
 
 msgid "That isn't in the synced folder."
 msgstr "Isso não está na pasta sincronizada."
 
 msgid "This service can't do that."
 msgstr "Este serviço não pode fazer isso."
-
-msgid "Personal"
-msgstr "Pessoal"
-
-msgid "Work or school"
-msgstr "Trabalho ou escola"
 
 msgid "Pick a folder with photos in it."
 msgstr "Escolha uma pasta que tenha fotos."
@@ -2917,36 +3112,3 @@ msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "{} vídeo"
 msgstr[1] "{} vídeos"
-
-msgid "Find photos by the words in them"
-msgstr "Encontrar fotos pelas palavras nelas"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Ativado. Desativar libera 52 MB"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Lê placas, recibos e capturas de tela. Baixa 52 MB uma vez e depois nunca fica online"
-
-msgid "Search photos that are only online too"
-msgstr "Buscar também nas fotos que estão só online"
-
-msgid "Waits while Photos stays offline"
-msgstr "Espera enquanto o Fotos fica offline"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Novo. Baixa uma vez do OneDrive uma miniatura de cada uma. Não em conexão limitada"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Obtendo o necessário, {}% de 52 MB"
-
-msgid "Reading your photos, {} to go"
-msgstr "Lendo suas fotos, faltam {}"
-
-msgid "Receipts"
-msgstr "Recibos"
-
-msgid "Copy the text in it"
-msgstr "Copiar o texto dela"
-
-msgid "Text copied"
-msgstr "Texto copiado"

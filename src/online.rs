@@ -6,7 +6,10 @@
 //! goes to OneDrive's recycle bin, and what's written over stays there as an earlier version. Nothing goes online while "Stay offline" is on.
 //!
 //! The rest of Photos keeps asking for a photo by the path it would have here; what isn't there is
-//! looked for with `far`.
+//! looked for with `far`. An account on a Nextcloud server is asked by `nextcloud`, which answers in
+//! the same words.
+
+pub mod nextcloud;
 
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
@@ -59,7 +62,9 @@ fn token(account: &str, fresh: bool) -> Result<Token, No> {
     {
         return Ok(t.clone());
     }
-    let t = graph::token(Path::new(account)).map_err(|words| No {
+    // (DriveDeck may have signed out of one that was signed in to here too)
+    let at = crate::storage::onedrive::sign_in_of(account).unwrap_or_else(|| account.into());
+    let t = graph::token(&at).map_err(|words| No {
         // (0 is only no network, which is waited for: signing in again isn't)
         status: match words == graph::not_reached() {
             true => 0,
@@ -67,9 +72,27 @@ fn token(account: &str, fresh: bool) -> Result<Token, No> {
         },
         wait: None,
         words,
-    })?;
+    });
+    // (one that Microsoft doesn't take any more is told of in Options)
+    let mut refused = lock(&REFUSED);
+    match &t {
+        Err(e) if e.status == 401 && !refused.iter().any(|a| a == account) => {
+            refused.push(account.into());
+        }
+        Ok(_) => refused.retain(|a| a != account),
+        _ => {}
+    }
+    drop(refused);
+    let t = t?;
     all.insert(account.into(), t.clone());
     Ok(t)
+}
+
+static REFUSED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Does this account have to be signed in to again?
+pub fn refused(account: &str) -> bool {
+    nextcloud::refused(account) || lock(&REFUSED).iter().any(|a| a == account)
 }
 
 fn drive_id(account: &str) -> Option<String> {
@@ -324,8 +347,11 @@ fn look(lib: &Library, a: &Source, round: u64, changed: &(dyn Fn() + Sync)) -> R
         Ok::<(), String>(())
     };
     // (none here: there's no sign-in to ask with)
-    if !Path::new(&a.id).join("refresh_token").exists() {
+    if crate::storage::onedrive::sign_in_of(&a.id).is_none() {
         return Ok(());
+    }
+    if crate::storage::only_online(&a.root) {
+        let _ = std::fs::create_dir_all(&a.root);
     }
     let base = cloud::drive(
         &token(&a.id, false).map_err(|e| e.words)?,
@@ -346,6 +372,10 @@ fn look(lib: &Library, a: &Source, round: u64, changed: &(dyn Fn() + Sync)) -> R
                 (url, top.to_string())
             }
         };
+        // (it's one that's here under another name: only one of them is shown from now on)
+        if crate::storage::onedrive::note_drive(&a.id, Some(&top)) {
+            TWICE.store(true, Ordering::Release);
+        }
         let done = lib.cloud_done(&a.id).map_err(no)?;
         let early = Mutex::new(Vec::new());
         let end = std::thread::scope(|s| {
@@ -397,12 +427,12 @@ static PLACES: Mutex<Places> = Mutex::new((Vec::new(), None));
 /// A first look goes on.
 static LISTING: AtomicU64 = AtomicU64::new(0);
 
-/// The next look is due now.
-static SOONER: AtomicBool = AtomicBool::new(false);
+/// Counted up when the next look is due now.
+static SOONER: AtomicU64 = AtomicU64::new(0);
 
 /// Looks again right away: much may have changed there.
 pub fn look_again() {
-    SOONER.store(true, Ordering::Release);
+    SOONER.fetch_add(1, Ordering::AcqRel);
 }
 
 /// Is an account being read for the first time?
@@ -429,46 +459,131 @@ pub fn watch(library: &Path, sources: &[Source], changed: impl Fn() + Send + Syn
     if accounts.is_empty() {
         return;
     }
-    let library = library.to_path_buf();
-    std::thread::spawn(move || {
-        // (one look at a time: the one before may still be putting its things away)
-        static ONE: Mutex<()> = Mutex::new(());
-        let _one = lock(&ONE);
-        let mut tidied: Option<Instant> = None;
-        while !stale(round) {
-            // (it looks at everything that's kept: not each time round)
-            if tidied.is_none_or(|t| t.elapsed() >= AGAIN) {
-                tidy();
-                tidied = Some(Instant::now());
-            }
-            // (looked again soon, should it be let online)
-            let mut again = Duration::from_secs(5);
-            if crate::settings::online()
-                && let Ok(lib) = Library::open(&library)
-            {
-                again = AGAIN;
-                for a in &accounts {
-                    let first = !lib.cloud_done(&a.id).unwrap_or(true);
-                    LISTING.fetch_add(u64::from(first), Ordering::AcqRel);
-                    let done = look(&lib, a, round, &changed);
-                    LISTING.fetch_sub(u64::from(first), Ordering::AcqRel);
-                    if first {
+    let changed: std::sync::Arc<dyn Fn() + Send + Sync> = std::sync::Arc::new(changed);
+    // (a server that's slow, or isn't on, holds nothing else up)
+    let (own, microsoft): (Vec<Source>, Vec<Source>) =
+        accounts.into_iter().partition(|a| nextcloud::is(&a.id));
+    let groups = std::iter::once(microsoft).chain(own.into_iter().map(|a| vec![a]));
+    for (n, some) in groups.enumerate() {
+        let (library, changed) = (library.to_path_buf(), changed.clone());
+        std::thread::spawn(move || keep_looking(&library, &some, round, n == 0, &*changed));
+    }
+}
+
+/// Looks at these accounts, one after the other, again and again. `tidies`: and at what's kept here.
+fn keep_looking(
+    library: &Path,
+    accounts: &[Source],
+    round: u64,
+    tidies: bool,
+    changed: &(dyn Fn() + Sync),
+) {
+    // (one look at a time: the one before may still be putting its things away)
+    static LOOKING: Mutex<Vec<String>> = Mutex::new(Vec::new());
+    let me = accounts.first().map_or("", |a| a.id.as_str());
+    let me = if nextcloud::is(me) { me } else { "" };
+    loop {
+        let mut all = lock(&LOOKING);
+        if !all.iter().any(|a| a == me) {
+            all.push(me.to_string());
+            break;
+        }
+        drop(all);
+        if stale(round) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    struct Done<'a>(&'a str);
+    impl Drop for Done<'_> {
+        fn drop(&mut self) {
+            lock(&LOOKING).retain(|a| a != self.0);
+        }
+    }
+    let _done = Done(me);
+    let mut tidied: Option<Instant> = None;
+    while !stale(round) {
+        // (it looks at everything that's kept: not each time round)
+        if tidies && tidied.is_none_or(|t| t.elapsed() >= AGAIN) {
+            tidy();
+            tidied = Some(Instant::now());
+        }
+        let (sooner, hearts) = (
+            SOONER.load(Ordering::Acquire),
+            HEARTS.load(Ordering::Acquire),
+        );
+        // (looked again soon, should it be let online)
+        let mut again = Duration::from_secs(5);
+        if crate::settings::online()
+            && let Ok(lib) = Library::open(library)
+        {
+            again = AGAIN;
+            for a in accounts {
+                let first = !lib.cloud_done(&a.id).unwrap_or(true);
+                LISTING.fetch_add(u64::from(first), Ordering::AcqRel);
+                let done = if nextcloud::is(&a.id) {
+                    nextcloud::look(&lib, a, round, changed)
+                } else {
+                    look(&lib, a, round, changed)
+                };
+                LISTING.fetch_sub(u64::from(first), Ordering::AcqRel);
+                if first {
+                    changed();
+                }
+                let done = done.and_then(|()| {
+                    if !nextcloud::is(&a.id) || stale(round) {
+                        return Ok(());
+                    }
+                    if nextcloud::hearts(&lib, &a.id, round)? {
                         changed();
                     }
-                    if let Err(e) = done
-                        && !stale(round)
-                    {
-                        eprintln!("online: {e}");
-                        again = Duration::from_secs(60);
+                    // (there can be thousands: a new look, or a heart, doesn't wait for them)
+                    let waits = || {
+                        SOONER.load(Ordering::Acquire) != sooner
+                            || HEARTS.load(Ordering::Acquire) != hearts
+                    };
+                    if nextcloud::ask_undated(&lib, a, round, &waits, changed)? {
+                        again = Duration::ZERO;
                     }
+                    Ok(())
+                });
+                if let Err(e) = done
+                    && !stale(round)
+                {
+                    eprintln!("online: {e}");
+                    again = Duration::from_secs(60);
                 }
             }
-            let from = Instant::now();
-            while from.elapsed() < again && !stale(round) && !SOONER.swap(false, Ordering::AcqRel) {
-                std::thread::sleep(Duration::from_millis(500));
+        }
+        let from = Instant::now();
+        while from.elapsed() < again && !stale(round) && SOONER.load(Ordering::Acquire) == sooner {
+            std::thread::sleep(Duration::from_millis(500));
+            // (one was given or taken away here: the server hears it soon, once for many)
+            let now = HEARTS.load(Ordering::Acquire);
+            if nextcloud::is(me) && now != hearts {
+                std::thread::sleep(Duration::from_secs(2));
+                if HEARTS.load(Ordering::Acquire) == now {
+                    break;
+                }
             }
         }
-    });
+    }
+}
+
+/// It became known which drive an account is: two of them may be the same one.
+static TWICE: AtomicBool = AtomicBool::new(false);
+
+/// Are the accounts to be looked through again, as two may be one? (Said once.)
+pub fn may_be_twice() -> bool {
+    TWICE.swap(false, Ordering::AcqRel)
+}
+
+/// Counted up when favourites changed here.
+static HEARTS: AtomicU64 = AtomicU64::new(0);
+
+/// Favourites were given or taken away: where they're kept too hears of it soon.
+pub fn hearts_changed() {
+    HEARTS.fetch_add(1, Ordering::AcqRel);
 }
 
 // ---- one photo ----
@@ -568,6 +683,9 @@ const PREVIEW: u64 = 16 << 20;
 
 /// Its preview, 800 pixels at most: kept from before, or fetched now.
 pub fn preview(f: &Far) -> Result<PathBuf, No> {
+    if nextcloud::is(&f.account) {
+        return nextcloud::preview(f);
+    }
     let file = preview_file(f)?;
     if file.exists() {
         used(&file);
@@ -607,6 +725,7 @@ pub fn glimpse(f: &Far, big: Option<u32>) -> Result<Option<image::DynamicImage>,
     drop(now);
     let _place = Place;
     let got = match big {
+        Some(big) if nextcloud::is(&f.account) => nextcloud::bigger(f, big),
         None => preview(f).and_then(|p| std::fs::read(p).map_err(unkept)),
         Some(big) => left_alone().and_then(|()| {
             ask(&f.account, &mut |t| {
@@ -626,7 +745,8 @@ pub fn glimpse(f: &Far, big: Option<u32>) -> Result<Option<image::DynamicImage>,
 /// tell of, or that isn't as it was, isn't in it.
 pub fn sums(them: &[Far]) -> HashMap<String, String> {
     let mut accounts: HashMap<&str, Vec<&Far>> = HashMap::new();
-    for f in them {
+    // (a Nextcloud server tells of none that could be compared)
+    for f in them.iter().filter(|f| !nextcloud::is(&f.account)) {
         accounts.entry(&f.account).or_default().push(f);
     }
     let mut out = HashMap::new();
@@ -653,7 +773,7 @@ pub fn sums(them: &[Far]) -> HashMap<String, String> {
 
 /// Is something on screen still waited for, or does Microsoft want to be left alone?
 pub fn busy() -> bool {
-    !quiet().is_zero() || previews_wait()
+    !quiet().is_zero() || previews_wait() || nextcloud::previews_wait()
 }
 
 /// Only if it was fetched already.
@@ -720,12 +840,17 @@ static TOLD: std::sync::OnceLock<Told> = std::sync::OnceLock::new();
 
 /// Fetches the preview of one that's looked at now; the last asked for comes first.
 pub fn want(id: i64, f: Far) {
-    let dropped: Vec<(i64, Far)> = wanted(|w| {
-        w.now.push((id, f));
-        let over = w.now.len().saturating_sub(MOST);
-        w.now.drain(..over).collect()
-    });
-    MORE.notify_all();
+    let dropped: Vec<(i64, Far)> = if nextcloud::is(&f.account) {
+        nextcloud::want(id, f)
+    } else {
+        let over = wanted(|w| {
+            w.now.push((id, f));
+            let over = w.now.len().saturating_sub(MOST);
+            w.now.drain(..over).collect()
+        });
+        MORE.notify_all();
+        over
+    };
     if let Some(t) = TOLD.get() {
         dropped
             .iter()
@@ -747,7 +872,12 @@ pub fn soon(these: Vec<PathBuf>) {
             }
             std::thread::sleep(Duration::from_millis(200));
         }
-        let these: VecDeque<Far> = these.iter().filter_map(|p| far(p)).collect();
+        let these = these.iter().filter_map(|p| far(p));
+        let (own, these): (VecDeque<Far>, VecDeque<Far>) =
+            these.partition(|f| nextcloud::is(&f.account));
+        if last() {
+            nextcloud::soon(own);
+        }
         wanted(|w| {
             if last() {
                 w.soon = these;
@@ -763,6 +893,7 @@ pub fn fetch_previews(told: Told) {
     if TOLD.set(told).is_err() {
         return;
     }
+    nextcloud::fetch_previews(told);
     for _ in 0..2 {
         std::thread::spawn(|| {
             loop {
@@ -1099,12 +1230,15 @@ pub fn file(f: &Far, far: &mut dyn FnMut(f32) -> bool) -> Result<Option<PathBuf>
         NUMBER.fetch_add(1, Ordering::Relaxed)
     ));
     let size = f.size.max(1) as f32;
-    let got = ask(&f.account, &mut |t| {
-        let _ = std::fs::remove_file(&new);
-        cloud::save(t, &format!("{}/content", item(t, f)), &new, &mut |n| {
-            far((n as f32 / size).min(1.0))
+    let mut far = |n: u64| far((n as f32 / size).min(1.0));
+    let got = if nextcloud::is(&f.account) {
+        nextcloud::save(f, &new, &mut far)
+    } else {
+        ask(&f.account, &mut |t| {
+            let _ = std::fs::remove_file(&new);
+            cloud::save(t, &format!("{}/content", item(t, f)), &new, &mut far)
         })
-    });
+    };
     let done = match got {
         Ok(true) => std::fs::rename(&new, &file)
             .map_err(unkept)
@@ -1126,6 +1260,9 @@ pub fn stream(f: &Far) -> Result<PathBuf, No> {
     {
         used(&file);
         return Ok(file);
+    }
+    if nextcloud::is(&f.account) {
+        return nextcloud::stream(f);
     }
     let v = ask(&f.account, &mut |t| cloud::json(t, &item(t, f)))?;
     let url = v["@microsoft.graph.downloadUrl"].as_str().unwrap_or("");
@@ -1172,17 +1309,26 @@ pub fn picture_in_bin(f: &Far, path: &Path) -> Option<PathBuf> {
     file.or_else(|| crate::engine::thumbs::left_of(path, f.modified))
 }
 
-/// Puts it in OneDrive's own recycle bin. Its preview stays, for the Recycle bin page.
+/// Is it still there? (When that can't be asked: as far as is known.)
+pub fn is_there(f: &Far) -> bool {
+    !matches!(same_there(f), Err(e) if e.status == 404)
+}
+
+/// Puts it in the service's own recycle bin. Its preview stays, for the Recycle bin page.
 pub fn delete(f: &Far) -> Result<(), No> {
-    let mut tries = 0;
-    let done = patiently(f, &mut |t| {
-        tries += 1;
-        cloud::delete(t, &item(t, f))
-    });
-    match done {
-        // (it went the first time, only the answer didn't come)
-        Err(e) if e.status == 404 && tries > 1 => {}
-        r => r?,
+    if nextcloud::is(&f.account) {
+        nextcloud::delete(f)?;
+    } else {
+        let mut tries = 0;
+        let done = patiently(f, &mut |t| {
+            tries += 1;
+            cloud::delete(t, &item(t, f))
+        });
+        match done {
+            // (it went the first time, only the answer didn't come)
+            Err(e) if e.status == 404 && tries > 1 => {}
+            r => r?,
+        }
     }
     if let Ok(d) = folder(f, "files") {
         let _ = std::fs::remove_dir_all(d.join(mark(f)));
@@ -1192,11 +1338,15 @@ pub fn delete(f: &Far) -> Result<(), No> {
 
 /// Can Photos get it back out of there? (Microsoft lets apps do that in personal accounts only.)
 pub fn can_restore(account: &str) -> bool {
-    crate::storage::onedrive::kind(account) == "personal" && drive_id(account).is_none()
+    nextcloud::is(account)
+        || crate::storage::onedrive::kind(account) == "personal" && drive_id(account).is_none()
 }
 
 /// Gets it back out of the recycle bin; says what it is now, for `back`.
 pub fn call_back(f: &Far) -> Result<Value, No> {
+    if nextcloud::is(&f.account) {
+        return nextcloud::call_back(f);
+    }
     if !can_restore(&f.account) {
         return Err(No {
             status: 400,
@@ -1252,6 +1402,10 @@ pub fn back(lib: &Library, f: &Far, path: &str, now: &Value) {
             let _ = lib.returned(&f.account, path, like);
         }
     }
+    // (it was sent there again, from a copy: that's another one to the service)
+    if now["id"].as_str().is_some_and(|id| id != f.id) {
+        let _ = lib.not_in_cloud_bin(&f.account, &f.id);
+    }
     // (it's back, whatever comes of this: the next look at the account finds it too)
     let _ = lib.let_back(&f.account, path);
     note(lib, &f.account, news(now));
@@ -1267,6 +1421,9 @@ fn strange() -> No {
 
 /// The folder "Trips/North" of an account, made when it isn't there; "" is the top one.
 pub fn folder_id(account: &str, dir: &str) -> Result<String, No> {
+    if nextcloud::is(account) {
+        return nextcloud::folder_id(account, dir);
+    }
     let base = |t: &Token| cloud::drive(t, drive_id(account).as_deref());
     let parts: Vec<String> = dir
         .split('/')
@@ -1318,6 +1475,9 @@ pub fn folder_id(account: &str, dir: &str) -> Result<String, No> {
 /// Gives it another name, another folder, or both. `number`: a name that's taken there gets a
 /// number. Says what it is now, for `moved`.
 pub fn rename(f: &Far, name: &str, parent: &str, number: bool) -> Result<Value, No> {
+    if nextcloud::is(&f.account) {
+        return nextcloud::rename(f, name, parent, number);
+    }
     for n in 1..100 {
         let name = match n {
             1 => name.to_string(),
@@ -1384,6 +1544,9 @@ fn like(lib: &Library, f: &Far, bytes: &[u8], now: &Value) -> Option<News> {
 
 /// The folders of "Trips/North" as the list would tell of them, for those it hasn't told of yet.
 fn new_folders(lib: &Library, account: &str, dir: &str) -> Vec<News> {
+    if nextcloud::is(account) {
+        return nextcloud::new_folders(lib, account, dir);
+    }
     let parts: Vec<String> = dir
         .split('/')
         .filter(|p| !p.is_empty())
@@ -1419,9 +1582,12 @@ pub struct There {
     pub hash: Option<String>,
 }
 
-/// The files of a folder, as OneDrive has them now. (What's remembered here may be old, and whoever
+/// The files of a folder, as they are there now. (What's remembered here may be old, and whoever
 /// is told that a photo is there already may delete their own.)
 pub fn files_of(account: &str, folder: &str) -> Result<Vec<There>, No> {
+    if nextcloud::is(account) {
+        return nextcloud::files_of(account, folder);
+    }
     let mut out = Vec::new();
     let mut next: Option<String> = None;
     loop {
@@ -1554,6 +1720,9 @@ pub fn upload(
     old: &std::collections::HashSet<String>,
     far: &mut dyn FnMut(u64) -> bool,
 ) -> Result<Option<Value>, No> {
+    if nextcloud::is(account) {
+        return nextcloud::upload(account, folder, file, name, far);
+    }
     let when = std::fs::metadata(file)
         .and_then(|m| m.modified())
         .map_err(unkept)?;
@@ -1657,12 +1826,47 @@ pub fn write_beside(
     let parent = was.ok_or_else(strange)?.parent;
     let stem = f.name.rsplit_once('.').map_or(f.name.as_str(), |n| n.0);
     let first = crate::storage::files::edited_name(stem, ext);
-    let folder = address(f, &parent)?;
+    let made = if nextcloud::is(&f.account) {
+        nextcloud::put_beside(f, &parent, &first, bytes)?
+    } else {
+        make_beside(f, &parent, &first, bytes)?
+    };
+    let id = made["id"].as_str().ok_or_else(strange)?.to_string();
+    // (of a private one: before it's anywhere in the library)
+    let near = |name: &str| match path.rsplit_once('/') {
+        Some((d, _)) => format!("{d}/{name}"),
+        None => name.to_string(),
+    };
+    if let Some(name) = made["name"].as_str() {
+        let _ = lib.private_too(&f.account, path, &near(name));
+    }
+    // (a photo with no date of its own is shown by its file's)
+    let made = match nextcloud::is(&f.account) {
+        true => made,
+        false => dated(f, &address(f, &id)?, f.modified).unwrap_or(made),
+    };
+    let name = made["name"].as_str().ok_or_else(strange)?.to_string();
+    let to = near(&name);
+    // (one of that name may have been deleted here a moment ago)
+    let _ = lib.let_back(&f.account, &to);
+    note(lib, &f.account, like(lib, f, bytes, &made));
+    let new = Far {
+        id,
+        name,
+        size: bytes.len() as u64,
+        ..f.clone()
+    };
+    Ok((to, new))
+}
+
+/// Puts it in that folder of OneDrive, under the first name that's free.
+fn make_beside(f: &Far, parent: &str, first: &str, bytes: &[u8]) -> Result<Value, No> {
+    let folder = address(f, parent)?;
     let mut n = 1;
-    let made = loop {
+    loop {
         let name = match n {
-            1 => first.clone(),
-            n => crate::storage::files::numbered(&first, n),
+            1 => first.to_string(),
+            n => crate::storage::files::numbered(first, n),
         };
         let url = format!(
             "{folder}:/{}:/content?@microsoft.graph.conflictBehavior=fail",
@@ -1689,36 +1893,13 @@ pub fn write_beside(
                     Ok((is == bytes).then_some(v))
                 });
                 match there.transpose()?.flatten() {
-                    Some(v) => break v,
+                    Some(v) => return Ok(v),
                     None => n += 1,
                 }
             }
-            r => break r?,
+            r => return r,
         }
-    };
-    let id = made["id"].as_str().ok_or_else(strange)?.to_string();
-    // (of a private one: before it's anywhere in the library)
-    let near = |name: &str| match path.rsplit_once('/') {
-        Some((d, _)) => format!("{d}/{name}"),
-        None => name.to_string(),
-    };
-    if let Some(name) = made["name"].as_str() {
-        let _ = lib.private_too(&f.account, path, &near(name));
     }
-    // (a photo with no date of its own is shown by its file's)
-    let made = dated(f, &address(f, &id)?, f.modified).unwrap_or(made);
-    let name = made["name"].as_str().ok_or_else(strange)?.to_string();
-    let to = near(&name);
-    // (one of that name may have been deleted here a moment ago)
-    let _ = lib.let_back(&f.account, &to);
-    note(lib, &f.account, like(lib, f, bytes, &made));
-    let new = Far {
-        id,
-        name,
-        size: bytes.len() as u64,
-        ..f.clone()
-    };
-    Ok((to, new))
 }
 
 /// Puts new content in its place (OneDrive keeps what it was as an earlier version).
@@ -1733,6 +1914,9 @@ pub fn write_over(lib: &Library, f: &Far, bytes: &[u8], when: i64) -> Result<Far
 /// Is it still the one that's known here? (It may have been changed on a phone since the last look.)
 /// Gives which version it is, to write over that one only.
 pub fn same_there(f: &Far) -> Result<Option<String>, No> {
+    if nextcloud::is(&f.account) {
+        return nextcloud::same_there(f);
+    }
     let now = patiently(f, &mut |t| {
         cloud::json(t, &format!("{}?$select={FIELDS},eTag", item(t, f)))
     })?;
@@ -1741,20 +1925,24 @@ pub fn same_there(f: &Far) -> Result<Option<String>, No> {
     if same {
         return Ok(now["eTag"].as_str().map(String::from));
     }
-    Err(changed_there())
+    Err(changed_there(&f.account))
 }
 
-fn changed_there() -> No {
+fn changed_there(account: &str) -> No {
     look_again();
+    let words = tr!("This photo was changed on OneDrive meanwhile, so it stays as it is there.");
     No {
         status: 412,
         wait: None,
-        words: tr!("This photo was changed on OneDrive meanwhile, so it stays as it is there."),
+        words: crate::storage::said_of(account, words),
     }
 }
 
 /// The sending alone, which can be done for several at a time. `sent_over` is told afterwards.
 pub fn send_over(f: &Far, bytes: &[u8], when: i64) -> Result<Value, No> {
+    if nextcloud::is(&f.account) {
+        return nextcloud::send_over(f, bytes, when);
+    }
     let version = same_there(f)?;
     let at = address(f, &f.id)?;
     let mut tries = 0;
@@ -1772,7 +1960,7 @@ pub fn send_over(f: &Far, bytes: &[u8], when: i64) -> Result<Value, No> {
                 .flatten()
                 .filter(ours)
                 .filter(|v| v["eTag"].as_str() != same))
-            .ok_or_else(changed_there)?
+            .ok_or_else(|| changed_there(&f.account))?
         }
         r => r?,
     };
@@ -1817,6 +2005,7 @@ fn tidy() {
     for (what, most) in [("previews", PREVIEWS), ("files", FILES)] {
         trim(&cache().join(what), most);
     }
+    nextcloud::tidy();
 }
 
 pub(crate) fn trim(dir: &Path, most: u64) {

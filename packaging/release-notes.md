@@ -1,4 +1,4 @@
-**The first version of DriveDeck Photos:** a photo library, viewer, and editor for the photos and videos in your OneDrive, and in any folder you add. It works with the accounts you have in [DriveDeck](https://github.com/sweatshopking/DriveDeck).
+**The first version of DriveDeck Photos:** a photo library, viewer, and editor for the photos and videos in your OneDrive, on your own Nextcloud server, and in any folder you add. It works on its own, and together with [DriveDeck](https://github.com/sweatshopking/DriveDeck).
 
 **Which file do I need?** Most PCs are x86_64 (amd64). Raspberry Pi and other ARM computers use aarch64 (arm64).
 
@@ -20,6 +20,6 @@ If you have DriveDeck 1.8.0, it can install Photos for you: open its App setting
 
 **Private by design.** Places, faces, and searches are worked out on your own computer. Street maps and exact places come from OpenStreetMap, and only if you turn them on.
 
-**It's a first version.** The files in your OneDrive are your real photos: what you delete, move, or rename in Photos happens there too. Deleted photos go to the recycle bin, and most changes have Undo, but please keep a backup of what matters.
+**It's a first version.** The files in your OneDrive and on your Nextcloud are your real photos: what you delete, move, or rename in Photos happens there too. Deleted photos go to the recycle bin, and most changes have Undo, but please keep a backup of what matters.
 
 Not made by or affiliated with Microsoft.

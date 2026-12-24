@@ -35,6 +35,9 @@ msgstr "Jiná složka…"
 msgid "Add a folder…"
 msgstr "Přidat složku…"
 
+msgid "Add an account…"
+msgstr "Přidat účet…"
+
 msgid "Options"
 msgstr "Možnosti"
 
@@ -407,8 +410,8 @@ msgstr "Účty"
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
 msgstr "Vypněte účet, aby se tu jeho fotky nezobrazovaly. Soubory i synchronizace zůstanou beze změny."
 
-msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr "Žádné účty OneDrive, a nejsou ani potřeba: přidejte níže libovolnou složku. Účty se berou z DriveDeck."
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr "Žádné účty, a ani nejsou potřeba: níže můžete přidat i libovolnou složku."
 
 msgid "Other folders on this PC"
 msgstr "Další složky v tomto počítači"
@@ -541,6 +544,24 @@ msgstr "Zapnuto. Vypnutím uvolníte 755 MB"
 
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Jednou stáhne 755 MB a pak se už k internetu nepřipojí"
+
+msgid "Find photos by the words in them"
+msgstr "Hledat fotky podle slov, která na nich jsou"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Zapnuto. Vypnutím uvolníte 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Čte cedule, účtenky a snímky obrazovky. Jednou stáhne 52 MB a pak se už k internetu nepřipojí"
+
+msgid "Search photos that are only online too"
+msgstr "Hledat i ve fotkách, které jsou jen online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Čeká, dokud Photos zůstává offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Novinka. Z OneDrive jednou stáhne malý náhled každé z nich. Ne přes měřené připojení"
 
 msgid "Take things out of photos"
 msgstr "Odstraňovat věci z fotek"
@@ -790,6 +811,9 @@ msgstr "Zpět na fotky"
 
 msgid "Back to the original"
 msgstr "Vrátit originál"
+
+msgid "Copy the text in it"
+msgstr "Kopírovat text z fotky"
 
 msgid "Change the location…"
 msgstr "Změnit místo…"
@@ -1439,8 +1463,8 @@ msgstr "Nejsou v tom žádné fotky ani videa"
 msgid "Photos are being added now. Add more when that's done"
 msgstr "Právě se přidávají fotky. Další přidejte, až to skončí"
 
-msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
-msgstr "Nejprve nastavte OneDrive v DriveDeck nebo přidejte složku v Možnostech"
+msgid "Add an account or a folder in Options first"
+msgstr "Nejdřív přidejte účet nebo složku v Možnostech"
 
 msgid "That didn't work: {}"
 msgstr "To se nepovedlo: {}"
@@ -1544,6 +1568,147 @@ msgstr "Všechno uvnitř"
 msgid "FILLS ITSELF"
 msgstr "PLNÍ SE SAMO"
 
+msgid "Photos is set to stay offline"
+msgstr "Photos má zůstat offline"
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr "Chcete-li přidat účet, vypněte v Možnostech „Zůstat offline“."
+
+msgid "Add an account"
+msgstr "Přidat účet"
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Přihlásíte se v prohlížeči na stránce samotné služby. Photos vaše heslo nikdy neuvidí a vaše fotky zůstanou tam, kde jsou."
+
+msgid "That isn't the address of a server."
+msgstr "Tohle není adresa serveru."
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr "V prohlížeči se otevře stránka pro přihlášení. Potom se vraťte sem: dál to půjde samo."
+
+msgid "Open the page again"
+msgstr "Otevřít stránku znovu"
+
+msgid "Where is your Nextcloud?"
+msgstr "Kde je váš Nextcloud?"
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr "Napište jeho adresu, nebo ji zkopírujte z prohlížeče, když v něm máte otevřené své soubory."
+
+msgid "Next"
+msgstr "Další"
+
+msgid "Looking for your server…"
+msgstr "Hledá se váš server…"
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr "{} ukazuje certifikát, který si vytvořil sám nebo za který neručí nikdo, koho tento počítač zná. U domácích serverů je to časté."
+
+msgid "The certificate of {} has run out."
+msgstr "Platnost certifikátu {} vypršela."
+
+msgid "The certificate of {} is for another address."
+msgstr "Certifikát {} je pro jinou adresu."
+
+msgid "The certificate of {} can't be trusted."
+msgstr "Certifikátu {} nelze důvěřovat."
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr "{} Totéž byste viděli, kdyby někdo odposlouchával. Pokračujte, jen pokud je tohle otisk vašeho serveru:\n\n{}"
+
+msgid "Is this your server?"
+msgstr "Je to váš server?"
+
+msgid "Yes, connect"
+msgstr "Ano, připojit"
+
+msgid "Another address"
+msgstr "Jiná adresa"
+
+msgid "That connection isn't private"
+msgstr "Toto připojení není soukromé"
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr "Adresa začíná na http://, takže by ostatní ve stejné síti mohli vidět vaše fotky a použít vaše přihlášení. Pokračujte, jen pokud je server u vás doma nebo se k němu připojujete přes VPN."
+
+msgid "Connect anyway"
+msgstr "Přesto připojit"
+
+msgid "Sign in to your Nextcloud"
+msgstr "Přihlášení k vašemu Nextcloudu"
+
+msgid "That took too long. Try again."
+msgstr "Trvalo to příliš dlouho. Zkuste to znovu."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "V tomto počítači to nelze ponechat: {}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr "Složka {} je vynechaná, aby tu nic nebylo dvakrát. Zobrazit ji můžete v Možnostech."
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr "Váš server nemá koš. Co tam smažete, uchová Photos v tomto počítači 30 dní, takže to můžete vrátit."
+
+msgid "Your photos appear as they're found."
+msgstr "Vaše fotky se objevují, jak se postupně nacházejí."
+
+msgid "Connected"
+msgstr "Připojeno"
+
+msgid "Sign in to OneDrive"
+msgstr "Přihlášení k OneDrive"
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr "Photos se přihlašuje pomocí bezplatného programu OneDrive Client for Linux. Slouží jen k přihlášení: nic pro Photos nesynchronizuje ani nekopíruje."
+
+msgid "One more program is needed"
+msgstr "Je potřeba ještě jeden program"
+
+msgid "How to get it"
+msgstr "Jak ho získat"
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr "Ten v tomto počítači je moc starý ({}): je potřeba verze 2.5 nebo novější."
+
+msgid "Signing in didn't work"
+msgstr "Přihlášení se nepovedlo"
+
+msgid "That account is here already"
+msgstr "Tenhle účet už tu je"
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr "Má ho DriveDeck a Photos zobrazuje jeho fotky."
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr "Přihlášení se nepodařilo spustit: {}"
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr "Po přihlášení skončí prohlížeč na prázdné stránce. Zkopírujte celou adresu té stránky a vložte ji sem."
+
+msgid "The address of the empty page"
+msgstr "Adresa prázdné stránky"
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive neodpověděl."
+
+msgid "Personal"
+msgstr "Osobní"
+
+msgid "Work or school"
+msgstr "Pracovní nebo školní"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr "Jeho fotky se tu už nebudou zobrazovat. Tam se nic nesmaže. Vaše alba, jména a oblíbené zůstanou a budou zpátky, až ho znovu připojíte."
+
+msgid "DriveDeck goes on using it."
+msgstr "DriveDeck ho bude používat dál."
+
+msgid "Disconnect {}?"
+msgstr "Odpojit {}?"
+
+msgid "Disconnect"
+msgstr "Odpojit"
+
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Stahuje se, co je potřeba, {} % ze 755 MB"
 
@@ -1621,6 +1786,9 @@ msgstr[2] "Smazat těchto {n} duplicit?"
 
 msgid "That's on this computer already"
 msgstr "To už v tomto počítači je"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr "DriveDeck nemá tento účet v tomto počítači. Použijte místo toho „Uložit kopii“"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "Jsou v různých účtech. Fotky každého účtu si ponechte zvlášť."
@@ -1745,6 +1913,15 @@ msgstr "Špatné heslo"
 msgid "The password is changed"
 msgstr "Heslo je změněné"
 
+msgid "Text copied"
+msgstr "Text zkopírován"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Stahuje se, co je potřeba, {} % ze 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Čtou se vaše fotky, zbývá {}"
+
 msgid "Save a copy of {}"
 msgstr "Uložit kopii: {}"
 
@@ -1834,9 +2011,6 @@ msgstr "Výsledky z tohoto počítače jsou z OneDrive zase odebrané"
 
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "Některé výsledky z tohoto počítače teď nejsou dostupné. Z OneDrive se odeberou, jakmile to půjde"
-
-msgid "This one is only on OneDrive, so there's no file of it here"
-msgstr "Je to jen na OneDrive, takže tu není žádný soubor"
 
 msgid "Where was this taken?"
 msgstr "Kde to vzniklo?"
@@ -2027,8 +2201,20 @@ msgstr "SMAZÁNO {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "„{}“ není ve složkách, které Photos zobrazuje. Přidejte jeho složku v Možnostech"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Je to jen na OneDrive, takže tu není žádný soubor"
+
 msgid "no photos yet"
 msgstr "zatím bez fotek"
+
+msgid "It has to be signed in to again"
+msgstr "Je potřeba se znovu přihlásit"
+
+msgid "Sign in…"
+msgstr "Přihlásit se…"
+
+msgid "Disconnect…"
+msgstr "Odpojit…"
 
 msgid "An account that's gone"
 msgstr "Účet, který už není"
@@ -2126,8 +2312,8 @@ msgstr "To by bylo {} odkazů. Vyberte nejvýše {}, nebo sdílejte jejich slož
 msgid "Share {}?"
 msgstr "Sdílet {}?"
 
-msgid "OneDrive didn't answer."
-msgstr "OneDrive neodpověděl."
+msgid "It didn't answer."
+msgstr "Nepřišla žádná odpověď."
 
 msgid "No link was made. {}"
 msgstr "Odkaz se nevytvořil. {}"
@@ -2192,6 +2378,12 @@ msgstr "Jsou v různých účtech. Fotky každého účtu přesuňte zvlášť."
 msgid "Move {} to…"
 msgstr "Přesunout {} do…"
 
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr "Co je ve více účtech, smaže se ze všech: {}."
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr "Co je jen na serveru bez koše, zůstane po smazání v tomto počítači ještě 30 dní. Můžete to vrátit."
+
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "Co je jen na OneDrive, přijde do koše OneDrive, který to uchová asi měsíc. Můžete to vrátit."
 
@@ -2233,6 +2425,9 @@ msgstr "Krátké video v ní už není; „Vrátit originál“ ho vrátí."
 
 msgid "Private"
 msgstr "Soukromé"
+
+msgid "Receipts"
+msgstr "Účtenky"
 
 msgid "On the map"
 msgstr "Na mapě"
@@ -2384,8 +2579,8 @@ msgstr "NALEZENO: {}"
 msgid "Where are your photos?"
 msgstr "Kde máte fotky?"
 
-msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr "Přidejte složku, ve které jsou. Zůstanou tam, kde jsou, a tento počítač nic neopustí."
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr "Ve složce v tomto počítači, na OneDrive nebo ve vašem vlastním Nextcloudu. Zůstanou tam, kde jsou."
 
 msgid "Looking for your photos…"
 msgstr "Hledají se vaše fotky…"
@@ -2453,8 +2648,8 @@ msgstr "Disk je plný."
 msgid "The library doesn't have this photo yet."
 msgstr "Knihovna tuto fotku ještě nemá."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Pro OneDrive jsou velká a malá písmena stejná: změňte i něco dalšího."
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr "Změnila by se jen velikost písmen a tu mnoho počítačů nerozlišuje. Změňte ještě něco dalšího."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "Fotka se od té doby znovu změnila, takže zůstala, jak je."
@@ -2642,11 +2837,14 @@ msgstr "Zkopírujte tento řádek, vložte ho do terminálu a stiskněte Enter. 
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "Zkopírujte tento řádek, vložte ho do terminálu a stiskněte Enter. Terminál se zeptá na vaše heslo. Pak Photos zavřete a znovu otevřete."
 
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr "Server Nextcloud poslal neočekávanou odpověď. Zkuste to znovu později."
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr "Sdílí to s vámi někdo jiný, takže to tady nejde smazat."
+
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "Tohle je jen na OneDrive a je zapnuto „Zůstat offline“. Uvidíte to, když to v Možnostech vypnete."
-
-msgid "It can't be kept on this computer: {}"
-msgstr "V tomto počítači to nelze ponechat: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "Microsoft to aplikacím v tomto účtu nedovoluje. Je to v koši na webu OneDrive."
@@ -2663,11 +2861,11 @@ msgstr "Toto video nelze přehrát. Možná je poškozené."
 msgid "This video can't be shown on this screen."
 msgstr "Toto video nelze na této obrazovce zobrazit."
 
-msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr "Odkazem lze sdílet jen to, co je v některém z vašich účtů OneDrive."
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr "Odkazem lze sdílet jen to, co je v některém z vašich účtů."
 
-msgid "OneDrive can't use that file's name."
-msgstr "OneDrive nemůže název tohoto souboru použít."
+msgid "That file's name can't be read."
+msgstr "Název tohoto souboru nelze přečíst."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "To je celý účet. Sdílejte místo toho složku v něm."
@@ -2723,6 +2921,9 @@ msgstr "Lidé z vaší organizace, kteří je mají, se mohou dívat, ale nic ne
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
 msgstr "Kdokoli s nimi (u pracovních nebo školních jen lidé z vaší organizace) se může dívat, ale nic nezmění."
 
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr "Sdílení ukončíte na webu svého Nextcloudu tlačítkem pro sdílení vedle."
+
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "Sdílení můžete ukončit na webu OneDrive: klikněte tam na to pravým tlačítkem a zvolte Spravovat přístup."
 
@@ -2732,8 +2933,8 @@ msgstr "Není to soubor."
 msgid "The file changed while it was being moved."
 msgstr "Soubor se během přesouvání změnil."
 
-msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr "OneDrive nedovoluje v názvu tyto znaky: \" * : < > ? / \\ |"
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr "Název nesmí obsahovat tyto znaky: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "Název nemůže začínat ani končit mezerou nebo tečkou."
@@ -2741,20 +2942,14 @@ msgstr "Název nemůže začínat ani končit mezerou nebo tečkou."
 msgid "That name is too long."
 msgstr "Tento název je příliš dlouhý."
 
-msgid "OneDrive keeps that name for itself."
-msgstr "Tento název si OneDrive nechává pro sebe."
+msgid "That name can't be used."
+msgstr "Tento název nelze použít."
 
 msgid "That isn't in the synced folder."
 msgstr "To není v synchronizované složce."
 
 msgid "This service can't do that."
 msgstr "Tato služba to neumí."
-
-msgid "Personal"
-msgstr "Osobní"
-
-msgid "Work or school"
-msgstr "Pracovní nebo školní"
 
 msgid "Pick a folder with photos in it."
 msgstr "Vyberte složku, ve které jsou fotky."
@@ -2941,36 +3136,3 @@ msgid_plural "{} videos"
 msgstr[0] "{} video"
 msgstr[1] "{} videa"
 msgstr[2] "{} videí"
-
-msgid "Find photos by the words in them"
-msgstr "Hledat fotky podle slov, která na nich jsou"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Zapnuto. Vypnutím uvolníte 52 MB"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Čte cedule, účtenky a snímky obrazovky. Jednou stáhne 52 MB a pak se už k internetu nepřipojí"
-
-msgid "Search photos that are only online too"
-msgstr "Hledat i ve fotkách, které jsou jen online"
-
-msgid "Waits while Photos stays offline"
-msgstr "Čeká, dokud Photos zůstává offline"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Novinka. Z OneDrivu jednou stáhne malý náhled každé z nich. Ne přes měřené připojení"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Stahuje se, co je potřeba, {} % ze 52 MB"
-
-msgid "Reading your photos, {} to go"
-msgstr "Čtou se vaše fotky, zbývá {}"
-
-msgid "Receipts"
-msgstr "Účtenky"
-
-msgid "Copy the text in it"
-msgstr "Kopírovat text z fotky"
-
-msgid "Text copied"
-msgstr "Text zkopírován"

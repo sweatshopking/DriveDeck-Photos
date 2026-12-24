@@ -93,7 +93,7 @@ impl Change {
         }
     }
 
-    /// As people count them: a Live Photo and its video are one.
+    /// As people count them: a Live Photo and its video are one, and so is a photo in two accounts.
     pub fn things(&self) -> usize {
         let paths: Vec<&Target> = match self {
             Change::Deleted(v) => v.iter().map(|x| &x.0).collect(),
@@ -121,10 +121,17 @@ impl Change {
             .filter(|t| !video(t))
             .map(|t| name(t))
             .collect();
-        let theirs = paths
+        // (and the same one in two accounts is one: as many of a name as the account with most of them has)
+        let mut of: std::collections::HashMap<String, std::collections::HashMap<&str, usize>> =
+            std::collections::HashMap::new();
+        for t in paths
             .iter()
-            .filter(|t| video(t) && photos.contains(&name(t)));
-        paths.len() - theirs.count()
+            .filter(|t| !(video(t) && photos.contains(&name(t))))
+        {
+            let file = t.path.rsplit('/').next().unwrap_or_default().to_lowercase();
+            *(of.entry(file).or_default()).entry(&t.account).or_default() += 1;
+        }
+        of.values().filter_map(|a| a.values().max()).sum()
     }
 
     pub fn is_empty(&self) -> bool {
@@ -206,6 +213,59 @@ fn apart(lib: &Library, targets: Vec<Target>) -> (Vec<Target>, Vec<(Target, Far)
 fn one(lib: &Library, t: &Target) -> (Option<Target>, Option<(Target, Far)>) {
     let (mut here, mut far) = apart(lib, vec![t.clone()]);
     (here.pop(), far.pop())
+}
+
+/// Deletes photos, and those that are the same in another account: `twins`, each with the one it's the same
+/// as. One whose first copy couldn't be deleted stays too.
+pub fn delete_both(
+    lib: &Library,
+    targets: Vec<Target>,
+    twins: Vec<(Target, Target)>,
+    trash: &std::path::Path,
+) -> Outcome {
+    let (first, why) = delete_all(lib, targets, trash);
+    let mut more = Vec::new();
+    for (of, t) in twins {
+        if matches!(lib.id_of(&of.account, &of.path), Ok(Some(_))) {
+            continue;
+        }
+        // (it was the very same file, or whatever keeps the two alike was quicker)
+        let gone = t.root.is_dir()
+            && !t.root.join(&t.path).exists()
+            && matches!(lib.far(&t.account, &t.path), Ok(None));
+        if gone {
+            let _ = lib.deleted(&t.account, &t.path);
+        } else {
+            more.push(t);
+        }
+    }
+    let (here, far) = apart(lib, more);
+    let far = far
+        .into_iter()
+        .filter(|(t, f)| {
+            let there = crate::online::is_there(f);
+            if !there {
+                let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
+                let _ = lib.deleted(&t.account, &t.path);
+            }
+            there
+        })
+        .map(|(t, _)| t);
+    let (then, other) = delete_all(lib, here.into_iter().chain(far).collect(), trash);
+    let parts = |c: Change| match c {
+        Change::Deleted(v) => (v, Vec::new()),
+        Change::DeletedOnline(v, far) => (v, far),
+        _ => unreachable!("deleting is Deleted"),
+    };
+    let ((mut here, mut far), (h, f)) = (parts(first), parts(then));
+    here.extend(h);
+    far.extend(f);
+    let change = if far.is_empty() {
+        Change::Deleted(here)
+    } else {
+        Change::DeletedOnline(here, far)
+    };
+    (change, why.or(other))
 }
 
 /// Deletes photos, those that are here and those that are only online.
@@ -669,9 +729,10 @@ pub fn rename(lib: &Library, target: Target, stem: &str) -> Outcome {
     if f.name == name {
         return (Change::Moved(Vec::new()), None);
     }
-    if f.name.to_lowercase() == name.to_lowercase() {
+    let own = drivedeck_core::nextcloud::is_id(&f.account);
+    if !own && f.name.to_lowercase() == name.to_lowercase() {
         return nothing(tr!(
-            "To OneDrive, capital and small letters are the same: change something else too."
+            "Only capitals would change, and many computers don't tell those apart. Change something else too."
         ));
     }
     let Ok(Some(now)) = lib.cloud_one(&f.account, &f.id) else {
@@ -1259,7 +1320,10 @@ pub fn undo(
                             let _ = lib.not_in_cloud_bin(&t.account, &f.id);
                         }
                         problem.get_or_insert(if lost {
-                            tr!("OneDrive's recycle bin doesn't have it any more.")
+                            crate::storage::said_of(
+                                &f.account,
+                                tr!("OneDrive's recycle bin doesn't have it any more."),
+                            )
                         } else {
                             e.words
                         });

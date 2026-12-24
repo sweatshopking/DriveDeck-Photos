@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Adding an account: OneDrive or a Nextcloud server. One page at a time, each filled in by
+// src/app/connect.rs: a few words, something to choose or type, and up to two buttons.
+
+import { T, PushButton, Link } from "parts.slint";
+
+export global U {
+    in-out property <bool> open;
+    in property <string> title; in property <string> text; in property <string> error;
+    in property <[string]> choices;
+    in property <string> field; in-out property <string> typed;     // what to type; "" = nothing
+    in property <string> main; in property <string> other;          // the buttons; "" = none
+    in property <bool> waits;                                       // something is going on
+    in property <int> page;                                         // another one: the field is taken again
+    callback begin(); callback pick(int); callback go(string); callback do-other(); callback closed();
+    // a text about OneDrive, said of the service it's about: 0 OneDrive, 1 Nextcloud, 2 both
+    in property <int> which;
+    pure callback said(string, int) -> string;
+}
+
+component Choice inherits Rectangle {
+    in property <string> text; callback used();
+    height: 52px; border-radius: 12px; background: c-ta.has-hover ? #ffffff1f : #ffffff0f; border-width: 1px; border-color: #ffffff29;
+    accessible-role: button; accessible-label: root.text; accessible-action-default => { root.used(); }
+    Text { x: 18px; height: 100%; vertical-alignment: center; text: root.text; font-size: 16px; font-weight: 600; color: T.ink; }
+    c-ta := TouchArea { mouse-cursor: pointer; clicked => { root.used(); } }
+}
+
+export component Connect inherits Rectangle {
+    background: #000000a6;
+    // (a click beside it doesn't end a sign-in that's going on in the browser)
+    TouchArea { clicked => { if !U.waits && U.field == "" { U.closed(); } } scroll-event(e) => { return accept; } }
+    FocusScope { width: 0px; height: 0px; init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Escape { U.closed(); return accept; } if e.text == Key.Return && U.main != "" { U.go(U.typed); return accept; } return accept; } }
+    Rectangle { width: min(540px, parent.width - 40px); height: l.preferred-height; x: (parent.width - self.width) / 2; y: max(10px, (parent.height - self.height) / 2);
+        border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+        TouchArea { }
+        l := VerticalLayout { padding: 26px; spacing: 14px;
+            Text { text: U.title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+            if U.text != "": Text { text: U.text; font-size: 14px; color: T.dim; wrap: word-wrap; }
+            for c[i] in U.choices: Choice { text: c; used => { U.pick(i); } }
+            if U.field != "": Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: in-t.has-focus ? 2px : 1px; border-color: in-t.has-focus ? T.accent : #ffffff29;
+                FocusScope { x: 14px; width: parent.width - 28px;
+                    key-pressed(e) => { if e.text == Key.Escape { U.closed(); return accept; } return reject; }
+                    in-t := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
+                        text <=> U.typed; accessible-label: U.field; init => { self.focus(); self.select-all(); } accepted => { U.go(self.text); } } }
+                if U.typed == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: U.field; font-size: 15px; color: T.faint; } }
+            if U.error != "": Text { text: U.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
+            HorizontalLayout { alignment: end; spacing: 10px;
+                PushButton { text: U.main == "" && !U.waits && U.choices.length == 0 ? @tr("Done") : @tr("Cancel"); clicked => { U.closed(); } }
+                if U.other != "": PushButton { text: U.other; clicked => { U.do-other(); } }
+                if U.main != "": PushButton { text: U.main; main: true; enabled: !U.waits; clicked => { U.go(U.typed); } } } } }
+}

@@ -8,7 +8,7 @@
   <description>
     <p>
       A photo library, viewer and editor for the photos and videos you keep in the cloud and on
-      your computer. It works with the same accounts as DriveDeck, and with any folder you add.
+      your computer. It works with OneDrive, your own Nextcloud, and any folder you add.
     </p>
     <ul>
       <li>A fast timeline, a map, folders, albums, stars and tags</li>
@@ -18,7 +18,7 @@
       <li>A slideshow, a finder for duplicates and a private place behind a password</li>
       <li>Private: places, faces and searches are worked out on your own computer</li>
     </ul>
-    <p>Not made by or affiliated with Microsoft. OneDrive is a trademark of Microsoft.</p>
+    <p>Not made by or affiliated with Microsoft or Nextcloud. OneDrive is a trademark of Microsoft.</p>
   </description>
   <launchable type="desktop-id">drivedeck-photos.desktop</launchable>
   <url type="homepage">https://github.com/sweatshopking/DriveDeck-Photos</url>

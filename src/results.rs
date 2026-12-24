@@ -53,10 +53,12 @@ fn me() -> std::io::Result<String> {
 /// Is this one's folder only yours? (In a SharePoint library others would get the faces too. One
 /// whose kind isn't known yet waits.)
 fn yours(account: &str) -> bool {
-    matches!(
-        crate::storage::onedrive::kind(account).as_str(),
-        "personal" | "business"
-    )
+    // (the files go through the folder that DriveDeck keeps in sync)
+    !crate::storage::onedrive::is_own(account)
+        && matches!(
+            crate::storage::onedrive::kind(account).as_str(),
+            "personal" | "business"
+        )
 }
 
 /// Does what's written there get to the other computers? (Not when only some folders sync to this one
