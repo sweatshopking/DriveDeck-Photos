@@ -1229,6 +1229,7 @@ dependencies = [
  "fast_image_resize",
  "flate2",
  "glow",
+ "glutin",
  "image",
  "kamadak-exif",
  "libc",

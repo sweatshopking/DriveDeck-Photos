@@ -15,6 +15,101 @@ use super::metadata::Metadata;
 /// No note is longer than this; one that says so is damaged.
 const MOST: u64 = 1 << 20;
 
+/// Whether a video's light goes above white, from the same notes. None: they don't say.
+pub fn hdr(path: &Path) -> Option<bool> {
+    let file = std::fs::File::open(path).ok()?;
+    let len = file.metadata().ok()?.len();
+    let mut r = std::io::BufReader::with_capacity(4096, file);
+    // (down to how its pictures are packed: moov, trak, mdia, minf, stbl, stsd)
+    let mut kind = Vec::new();
+    find(
+        &mut r,
+        (0, len),
+        &[b"moov", b"trak", b"mdia", b"minf", b"stbl", b"stsd"],
+        &mut kind,
+    );
+    kind.iter().find_map(|b| packed(b))
+}
+
+/// The insides of every box at the end of that way down.
+fn find<R: Read + Seek>(
+    r: &mut R,
+    (mut at, end): (u64, u64),
+    way: &[&[u8; 4]],
+    out: &mut Vec<Vec<u8>>,
+) {
+    let Some((first, rest)) = way.split_first() else {
+        return;
+    };
+    // (a damaged file doesn't keep it busy)
+    for _ in 0..10_000 {
+        let mut h = [0u8; 16];
+        if at + 8 > end
+            || r.seek(SeekFrom::Start(at)).is_err()
+            || r.read_exact(&mut h[..8]).is_err()
+        {
+            return;
+        }
+        let mut head = 8;
+        let mut size = u64::from(u32::from_be_bytes([h[0], h[1], h[2], h[3]]));
+        if size == 1 {
+            if r.read_exact(&mut h[8..16]).is_err() {
+                return;
+            }
+            size = u64_at(&h, 8).unwrap_or(0);
+            head = 16;
+        } else if size == 0 {
+            size = end - at;
+        }
+        let next = at.saturating_add(size);
+        if size < head || next > end {
+            return;
+        }
+        if h[4..8] == **first {
+            if rest.is_empty() {
+                let mut b = Vec::new();
+                if r.take((size - head).min(1 << 16))
+                    .read_to_end(&mut b)
+                    .is_ok()
+                {
+                    out.push(b);
+                }
+            } else {
+                find(r, (at + head, next), rest, out);
+            }
+        }
+        at = next;
+    }
+}
+
+/// From how a track is packed (an "stsd" box): None for one that isn't a video, or doesn't say.
+fn packed(b: &[u8]) -> Option<bool> {
+    let kind = b.get(12..16)?;
+    match kind {
+        // (these two only ever hold Dolby's HDR)
+        b"dvh1" | b"dvhe" => return Some(true),
+        b"avc1" | b"avc3" | b"mp4v" | b"hvc1" | b"hev1" | b"av01" | b"vp09" => {}
+        _ => return None,
+    }
+    let end = 8 + u32_at(b, 8)? as usize;
+    let mut at = 8 + 86;
+    while at + 8 <= end.min(b.len()) {
+        let size = u32_at(b, at)? as usize;
+        let colours = b.get(at + 4..at + 12);
+        if colours == Some(b"colrnclx") || colours == Some(b"colrnclc") {
+            // (after the primaries; 16: PQ, 18: HLG, 2: not said)
+            let light = u16::from_be_bytes([*b.get(at + 14)?, *b.get(at + 15)?]);
+            return (light != 2).then_some(light == 16 || light == 18);
+        }
+        if size < 8 {
+            break;
+        }
+        at += size;
+    }
+    // (H.264 without a word on it is always the ordinary kind)
+    matches!(kind, b"avc1" | b"avc3" | b"mp4v").then_some(false)
+}
+
 /// From its file. A video of another kind, or one without notes, has none: that's fine.
 pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     let file = std::fs::File::open(path)?;
@@ -279,6 +374,59 @@ pub(crate) mod tests {
         b.extend(kind);
         b.extend(body);
         b
+    }
+
+    /// A track packed that way, with these notes after it.
+    fn track(kind: &[u8; 4], notes: &[u8]) -> Vec<u8> {
+        let mut entry = vec![0u8; 78];
+        entry.extend(notes);
+        let mut stsd = vec![0, 0, 0, 0, 0, 0, 0, 1];
+        stsd.extend(boxed(kind, &entry));
+        let mut b = boxed(b"stsd", &stsd);
+        for k in [b"stbl", b"minf", b"mdia", b"trak"] {
+            b = boxed(k, &b);
+        }
+        b
+    }
+
+    fn colours(curve: u16) -> Vec<u8> {
+        let mut b = b"nclx".to_vec();
+        for v in [9, curve, 9] {
+            b.extend(v.to_be_bytes());
+        }
+        b.push(0);
+        boxed(b"colr", &b)
+    }
+
+    #[test]
+    fn a_video_says_whether_it_is_hdr() {
+        let at = std::env::temp_dir().join(format!("ddp-hdr-{}", std::process::id()));
+        let of = |tracks: &[Vec<u8>]| {
+            let mut file = boxed(b"ftyp", b"isom");
+            file.extend(boxed(b"moov", &tracks.concat()));
+            std::fs::write(&at, file).unwrap();
+            hdr(&at)
+        };
+        let sound = track(b"mp4a", &[]);
+        let after = |curve| [boxed(b"hvcC", &[0; 30]), colours(curve)].concat();
+        let hevc = |curve| of(&[sound.clone(), track(b"hvc1", &after(curve))]);
+        assert_eq!(hevc(16), Some(true), "PQ");
+        assert_eq!(hevc(18), Some(true), "HLG");
+        assert_eq!(hevc(1), Some(false));
+        assert_eq!(hevc(2), None, "not said");
+        assert_eq!(of(&[track(b"hvc1", &[])]), None);
+        assert_eq!(of(&[track(b"avc1", &[]), sound.clone()]), Some(false));
+        assert_eq!(of(&[track(b"dvh1", &[])]), Some(true), "Dolby");
+        assert_eq!(of(&[sound]), None);
+        // (cut short, or with a size that can't be)
+        let mut odd = boxed(b"colr", b"nclx");
+        assert_eq!(of(&[track(b"hvc1", &odd)]), None);
+        odd[3] = 0;
+        assert_eq!(of(&[track(b"hvc1", &odd)]), None);
+        std::fs::write(&at, b"not a video").unwrap();
+        assert_eq!(hdr(&at), None);
+        std::fs::remove_file(&at).unwrap();
+        assert_eq!(hdr(&at), None);
     }
 
     /// A video's notes, without a video.

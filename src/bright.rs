@@ -127,7 +127,7 @@ pub struct Place {
 
 /// The part of a `w` x `h` buffer that's seen (never outside it: the desktop would end the app for
 /// that), and where on the window and how big.
-fn cut(p: &Place, w: u32, h: u32) -> Option<([f64; 4], [i32; 4])> {
+pub fn cut(p: &Place, w: u32, h: u32) -> Option<([f64; 4], [i32; 4])> {
     let [px, py, pw, ph] = p.photo.map(f64::from);
     let [x, y, sw, sh] = p.seen.map(|v| f64::from(v.round()));
     let fine = [px, py, pw, ph, x, y, sw, sh].iter().all(|v| v.is_finite());
@@ -147,11 +147,56 @@ fn cut(p: &Place, w: u32, h: u32) -> Option<([f64; 4], [i32; 4])> {
     Some(([a, b, aw, bh], [x as i32, y as i32, sw as i32, sh as i32]))
 }
 
+/// A surface of its own right under the window. Clicks go to the window.
+pub struct Layer {
+    pub surface: WlSurface,
+    pub layer: WlSubsurface,
+    pub colours: WpColorManagementSurfaceV1,
+    pub view: WpViewport,
+}
+
+impl Layer {
+    fn new(
+        (compositor, layers, views, manager): (
+            &WlCompositor,
+            &WlSubcompositor,
+            &WpViewporter,
+            &WpColorManagerV1,
+        ),
+        parent: &WlSurface,
+        qh: &QueueHandle<Said>,
+    ) -> Layer {
+        let surface = compositor.create_surface(qh, ());
+        let layer = layers.get_subsurface(&surface, parent, qh, ());
+        layer.place_below(parent);
+        let none = compositor.create_region(qh, ());
+        surface.set_input_region(Some(&none));
+        none.destroy();
+        Layer {
+            colours: manager.get_surface(&surface, qh, ()),
+            view: views.get_viewport(&surface, qh, ()),
+            layer,
+            surface,
+        }
+    }
+
+    pub fn destroy(&self) {
+        self.colours.destroy();
+        self.view.destroy();
+        self.layer.destroy();
+        self.surface.destroy();
+    }
+}
+
 struct Bright {
     said: Said,
     queue: EventQueue<Said>,
     connection: Connection,
     shm: WlShm,
+    compositor: WlCompositor,
+    layers: WlSubcompositor,
+    views: WpViewporter,
+    parent: WlSurface,
     manager: WpColorManagerV1,
     feedback: WpColorManagementSurfaceFeedbackV1,
     surface: WlSurface,
@@ -207,6 +252,25 @@ pub fn put(ui: &PhotosWindow, sheet: &Sheet) -> bool {
     with(ui, |b| b.put(sheet).is_some()).unwrap_or(false)
 }
 
+/// How far above white this screen goes, as what's drawn for it is described: in nits.
+pub fn top(ui: &PhotosWindow) -> u32 {
+    (room(ui).unwrap_or(1.0) * WHITE).round() as u32
+}
+
+/// One more layer, for a video, and the connection it's on.
+pub fn layer(ui: &PhotosWindow) -> Option<(Layer, Connection)> {
+    with(ui, |b| {
+        let of = (&b.compositor, &b.layers, &b.views, &b.manager);
+        let l = Layer::new(of, &b.parent, &b.queue.handle());
+        (l, b.connection.clone())
+    })
+}
+
+/// What such a layer's light means: PQ and BT.2020, up to `top` nits.
+pub fn meaning(ui: &PhotosWindow, top: u32) -> Option<WpImageDescriptionV1> {
+    with(ui, |b| b.meaning(top)).flatten()
+}
+
 /// Just before the window draws itself: what's asked here shows together with that frame.
 /// `keep`: it's only covered for now, and comes back.
 pub fn place(at: Option<Place>, keep: bool) {
@@ -238,21 +302,23 @@ impl Bright {
             return None;
         }
         let feedback = manager.get_surface_feedback(&parent, &qh, ());
-        let surface = compositor.create_surface(&qh, ());
-        let layer = layers.get_subsurface(&surface, &parent, &qh, ());
-        layer.place_below(&parent);
-        // (clicks go to the window)
-        let none = compositor.create_region(&qh, ());
-        surface.set_input_region(Some(&none));
-        none.destroy();
-        let colours = manager.get_surface(&surface, &qh, ());
-        let view = views.get_viewport(&surface, &qh, ());
+        let of = (&compositor, &layers, &views, &manager);
+        let Layer {
+            surface,
+            layer,
+            colours,
+            view,
+        } = Layer::new(of, &parent, &qh);
         said.changed = true;
         let mut b = Bright {
             said,
             queue,
             connection,
             shm,
+            compositor,
+            layers,
+            views,
+            parent,
             manager,
             feedback,
             surface,
@@ -312,6 +378,25 @@ impl Bright {
         std::mem::replace(&mut self.wide, wide) != wide || new
     }
 
+    /// PQ and BT.2020, up to `top` nits.
+    fn meaning(&mut self, top: u32) -> Option<WpImageDescriptionV1> {
+        let qh = self.queue.handle();
+        let c = self.manager.create_parametric_creator(&qh, ());
+        c.set_tf_named(manager::TransferFunction::St2084Pq);
+        c.set_primaries_named(manager::Primaries::Bt2020);
+        if self.said.mastering {
+            c.set_mastering_luminance(0, top);
+        }
+        let d = c.create(&qh, Ready::default());
+        self.queue.roundtrip(&mut self.said).ok()?;
+        let ready = &d.data::<Ready>()?.0;
+        if !ready.load(std::sync::atomic::Ordering::Acquire) {
+            d.destroy();
+            return None;
+        }
+        Some(d)
+    }
+
     fn put(&mut self, s: &Sheet) -> Option<()> {
         let qh = self.queue.handle();
         // (told in steps, so most photos share one)
@@ -323,22 +408,7 @@ impl Bright {
             WHITE as u32
         };
         if self.meant.as_ref().is_none_or(|(t, _)| *t != top) {
-            let c = self.manager.create_parametric_creator(&qh, ());
-            c.set_tf_named(manager::TransferFunction::St2084Pq);
-            c.set_primaries_named(manager::Primaries::Bt2020);
-            if self.said.mastering {
-                c.set_mastering_luminance(0, top);
-            }
-            let d = c.create(&qh, Ready::default());
-            self.queue.roundtrip(&mut self.said).ok()?;
-            let ready = d
-                .data::<Ready>()?
-                .0
-                .load(std::sync::atomic::Ordering::Acquire);
-            if !ready {
-                d.destroy();
-                return None;
-            }
+            let d = self.meaning(top)?;
             let how = if !bright && self.said.relative {
                 manager::RenderIntent::Relative
             } else {

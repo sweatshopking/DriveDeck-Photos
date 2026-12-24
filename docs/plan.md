@@ -13,8 +13,8 @@ DriveDeck. This says what's there, and what may come later.
 - **Nothing is removed for good** by Photos itself, and nothing goes online that isn't needed or wasn't turned on.
 
 ## There already
-Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos that shine on screens that can, colours
-outside sRGB as they were meant, video, folders, albums (also ones that fill themselves), stars and tags (the older IPTC
+Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos and videos that shine on screens that can,
+colours outside sRGB as they were meant, video, folders, albums (also ones that fill themselves), stars and tags (the older IPTC
 keywords too), favourites, people and pets, search by what's in the photos, memories, duplicates, stacks, photos that
 move, slideshow, a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
 (it closes by itself), the recycle bin, sharing links, copies in other sizes, photos that are only online, sync of all
@@ -22,7 +22,6 @@ this between your computers, updates by itself, 12 languages. DriveDeck offers t
 and shows once, in pictures, what it does.
 
 ## Later, not started
-- **HDR videos** that shine as HDR photos do. (Now they're shown correctly toned.)
 - **Editing with AI, what's left** (the rest is in: see below). The sky finder that was planned, EoMT-S (MIT, 96 MB),
   is only on Hugging Face and hasn't been tried yet: worth it only if it beats the small one on the photos that one gets
   wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1.
@@ -51,6 +50,12 @@ All of it on this PC, each a step that can be taken away again.
   place is offered. A 2 MB model finds the sky (a U²-Net, MIT, in the app itself): on 50 photos it
   missed one sky in a corner, and took a garden far out of focus for one. The edges are worked out at full size, and the
   old sky is taken out of them first.
+
+## HDR videos (built)
+On a layer right under the window, as HDR photos, drawn by mpv on the graphics card with 10 bits a colour, on a thread of
+its own (`src/shine.rs`). It's for Wayland desktops with room above white (KDE, GNOME); everywhere else, or if anything
+about it fails, a video is toned into the window as before. Tried on GNOME 50 and KWin 6.6 without a real HDR screen:
+known colours come out within a few percent, turned, zoomed, paused, and in full screen.
 
 ## The first release, in this order
 1. **DriveDeck 1.8.0.** Its main has everything. On the day: the date in its metainfo file, merge

@@ -52,6 +52,7 @@ zbus = "5.19"
 slint = { version = "1.18.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2", "raw-window-handle-06", "unstable-winit-030"] }
 # the blur behind the window (all already in the build, through the window toolkit)
 raw-window-handle = "0.6"
+glutin = { version = "0.32", default-features = false, features = ["egl", "wayland"] }
 wayland-backend = { version = "0.3", features = ["client_system"] }
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }

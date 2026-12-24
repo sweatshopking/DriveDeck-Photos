@@ -204,8 +204,9 @@ export component Arrive inherits Rectangle {
 // a piece of the viewer's background, as if the whole of it were there
 export component Around inherits Rectangle {
     in property <image> picture; in property <length> win-w; in property <length> win-h;
-    clip: true; background: T.bg;
-    Image { x: -root.x; y: -root.y; width: root.win-w; height: root.win-h; source: root.picture; image-fit: fill; opacity: 0.55; }
+    in property <bool> dark;    // plain black instead
+    clip: true; background: root.dark ? black : T.bg;
+    if !root.dark: Image { x: -root.x; y: -root.y; width: root.win-w; height: root.win-h; source: root.picture; image-fit: fill; opacity: 0.55; }
 }
 
 // one earlier year, on this day

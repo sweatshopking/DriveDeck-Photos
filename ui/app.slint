@@ -760,10 +760,10 @@ export component PhotosWindow inherits Window {
         background: root.hole ? transparent : T.bg;
         if !root.hole: Image { x: 0; y: 0; width: root.width; height: root.height; source: root.view-backdrop; image-fit: fill; opacity: 0.55; }
         // (around the hole: above, below, left, right)
-        if root.hole: Around { picture: root.view-backdrop; x: 0; y: 0; width: root.width; height: root.seen-y; win-w: root.width; win-h: root.height; }
-        if root.hole: Around { picture: root.view-backdrop; x: 0; y: root.seen-y + root.seen-h; width: root.width; height: root.height - self.y; win-w: root.width; win-h: root.height; }
-        if root.hole: Around { picture: root.view-backdrop; x: 0; y: root.seen-y; width: root.seen-x; height: root.seen-h; win-w: root.width; win-h: root.height; }
-        if root.hole: Around { picture: root.view-backdrop; x: root.seen-x + root.seen-w; y: root.seen-y; width: root.width - self.x; height: root.seen-h; win-w: root.width; win-h: root.height; }
+        if root.hole: Around { picture: root.view-backdrop; dark: root.cinema; x: 0; y: 0; width: root.width; height: root.seen-y; win-w: root.width; win-h: root.height; }
+        if root.hole: Around { picture: root.view-backdrop; dark: root.cinema; x: 0; y: root.seen-y + root.seen-h; width: root.width; height: root.height - self.y; win-w: root.width; win-h: root.height; }
+        if root.hole: Around { picture: root.view-backdrop; dark: root.cinema; x: 0; y: root.seen-y; width: root.seen-x; height: root.seen-h; win-w: root.width; win-h: root.height; }
+        if root.hole: Around { picture: root.view-backdrop; dark: root.cinema; x: root.seen-x + root.seen-w; y: root.seen-y; width: root.width - self.x; height: root.seen-h; win-w: root.width; win-h: root.height; }
         // (nothing under the viewer takes clicks, or the wheel)
         TouchArea { scroll-event(e) => { return accept; } pointer-event(e) => {
             if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
@@ -772,7 +772,7 @@ export component PhotosWindow inherits Window {
         } }
         // the photo: as big as fits beside the details
         // Ctrl and the wheel (or two fingers) zoom, a double click goes to its real size and back, dragging moves it
-        Rectangle { x: root.box-x; y: root.box-y; width: root.box-w; height: root.box-h; clip: true; background: root.cinema ? black : transparent;
+        Rectangle { x: root.box-x; y: root.box-y; width: root.box-w; height: root.box-h; clip: true; background: root.cinema && !root.hole ? black : transparent;
             // (two, one after the other: each step to another photo comes in anew, from the side it's on)
             if mod(root.steps-taken, 2) == 0: Arrive { from-x: root.step-from; from-y: 0px; time: root.step-time; visible: !root.flying;
                 Image { width: root.photo-w; height: root.photo-h; source: root.photo; image-fit: fill;

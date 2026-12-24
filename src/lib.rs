@@ -32,6 +32,7 @@ pub mod results;
 pub mod search;
 pub mod settings;
 pub mod share;
+pub mod shine;
 #[cfg(feature = "shots")]
 pub mod shot;
 pub mod storage;

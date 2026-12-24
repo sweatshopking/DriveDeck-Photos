@@ -3211,6 +3211,9 @@ fn light_again(s: &State, ui: &PhotosWindow) {
     let Some(it) = s.viewing.and_then(|i| s.items.get(i)) else {
         return;
     };
+    if it.video {
+        return crate::player::screen_changed(ui);
+    }
     let shine = shines(ui, it);
     let some = shine.room.is_some() || shine.wide;
     let Some(root) = s.roots.get(&it.account).filter(|_| some) else {
