@@ -1,6 +1,12 @@
-**The first version of DriveDeck Photos:** a photo library, viewer, and editor for the photos and videos in your OneDrive, in your Nextcloud, and in any folder you add. It works by itself, or with the OneDrive accounts you have in [DriveDeck](https://github.com/sweatshopking/DriveDeck).
+All your photos and videos in one timeline: OneDrive, Nextcloud, and the folders on your computer. Photos that are only online show up too, without downloading everything first.
 
 ![All your photos by month](https://raw.githubusercontent.com/sweatshopking/DriveDeck-Photos/main/docs/screenshots/months.jpg)
+
+- **See them** by day, month, or year, on a world map that works offline, and in HDR on screens that can show it.
+- **Find them** by place, date, person, or camera, by what's in the picture, or by the words in it.
+- **Edit them:** better light in one press, crops suggested, things erased, and another sky. Your original is always kept.
+- **Work with your cloud:** move, rename, delete, and share, right from the app.
+- **Private by design:** faces, words, searches, and edits are all worked out on your own computer.
 
 **Which file do I need?** Most PCs are x86_64 (amd64). Raspberry Pi and other ARM computers use aarch64 (arm64).
 
@@ -8,21 +14,8 @@
 - Fedora, openSUSE: the `.rpm`
 - Anything else: the `.AppImage`
 
-If you have DriveDeck 1.8.0, it can install Photos for you: open its App settings.
+If you have DriveDeck 1.8.0, it can install Photos for you, in its App settings.
 
-**What it does**
-
-- **One timeline** for all your photos and videos, also the ones that are only online, with a map, folders, albums, stars, and tags.
-- **Search** by place, date, camera, name, or tag. Turned on in Options, also by who or what is in the picture, and by the words in it, like on a sign or a receipt.
-- **Editing:** light, colour, filters, crop, and drawing. Take things out of a photo, put in another sky, and get crops suggested. The original is always kept.
-- **HDR photos and videos** shine on screens that can show it. HEIC, RAW, and moving photos open too.
-- A slideshow, a finder for duplicates, and a private place behind a password.
-- 16 languages.
-
-**Private by design.** Places, faces, words, and searches are worked out on your own computer. Street maps and exact places come from OpenStreetMap, and only if you turn them on.
-
-**It's a first version, and parts of it are brand new.** Nextcloud, signing in to OneDrive without DriveDeck, the words in photos, the searches of photos that are only online, and HDR videos have been tried the least. The searches of online-only photos haven't been tried on a real account yet. If something goes wrong, please [open an issue](https://github.com/sweatshopking/DriveDeck-Photos/issues).
-
-**The files in your cloud are your real photos.** What you delete, move, or rename in Photos happens there too. Deleted photos go to the recycle bin, and most changes have Undo, but please keep a backup of what matters.
+**Good to know:** this is the first version. The newest parts are Nextcloud, OneDrive sign-in without DriveDeck, the words in photos, HDR videos, and searching photos that are only online, which hasn't been tried on a real account yet. If something goes wrong, please [open an issue](https://github.com/sweatshopking/DriveDeck-Photos/issues). What you delete, move, or rename happens in your cloud too, so keep a backup of what matters.
 
 Not made by or affiliated with Microsoft or Nextcloud.
