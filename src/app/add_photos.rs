@@ -56,6 +56,7 @@ pub(super) struct Adding {
 
 pub(super) fn connect(ui: &PhotosWindow) {
     let n = ui.global::<N>();
+    n.on_open_one(loose::choose);
     n.on_choose(|folder, at| {
         let at = with(|s, _| {
             let f = s.folders.get(usize::try_from(at).ok()?)?;

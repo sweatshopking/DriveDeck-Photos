@@ -844,6 +844,9 @@ msgstr "Fotoğraflar ve videolar…"
 msgid "A whole folder…"
 msgstr "Bütün bir klasör…"
 
+msgid "Just open one, without adding it…"
+msgstr "Eklemeden yalnızca birini aç…"
+
 msgid "Add photos here…"
 msgstr "Buraya fotoğraf ekle…"
 
@@ -1362,6 +1365,42 @@ msgstr "Kapalı: kopyada konum olmaz. Videolarda kalır"
 msgid "Saving copies"
 msgstr "Kopyalar kaydediliyor"
 
+msgid "Whose sky?"
+msgstr "Hangi fotoğrafın gökyüzü?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Bir fotoğraf seçin. Gökyüzü düzenlediğinize geçer ve başkaları için saklanır."
+
+msgid "With a sky"
+msgstr "Gökyüzü olan"
+
+msgid "All photos"
+msgstr "Tüm fotoğraflar"
+
+msgid "Looking for more…"
+msgstr "Daha fazlası aranıyor…"
+
+msgid "One that isn't in Photos…"
+msgstr "Photos'ta olmayan biri…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Fotoğraflarınızda gökyüzü aranıyor…"
+
+msgid "There are no photos here yet."
+msgstr "Burada henüz fotoğraf yok."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Yeterince açık gökyüzü olan fotoğraf bulunamadı."
+
+msgid "You can also pick from all your photos."
+msgstr "Tüm fotoğraflarınızdan da seçebilirsiniz."
+
+msgid "Photo {}"
+msgstr "Fotoğraf {}"
+
+msgid "Taking its sky…"
+msgstr "Gökyüzü alınıyor…"
+
 msgid "The one before"
 msgstr "Önceki"
 
@@ -1638,6 +1677,18 @@ msgstr "Bu bilgisayarda o klasör için yeterli yer yok."
 
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDrive klasörünün bulunduğu sürücü bağlı değil."
+
+msgid "Open a photo or video"
+msgstr "Bir fotoğraf veya video aç"
+
+msgid "Not in your library"
+msgstr "Kitaplığında değil"
+
+msgid "This photo can't be read."
+msgstr "Bu fotoğraf okunamıyor."
+
+msgid "Saved as {}"
+msgstr "{} olarak kaydedildi"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Sokaklar için Seçenekler'de “Haritada sokakları göster”i açın"
@@ -2238,9 +2289,6 @@ msgstr "Yeniden adlandırıldı"
 msgid "Moved"
 msgstr "Taşındı"
 
-msgid "Saved as {}"
-msgstr "{} olarak kaydedildi"
-
 msgid "Saved"
 msgstr "Kaydedildi"
 
@@ -2418,9 +2466,6 @@ msgstr "Bu fotoğraf okunamıyor, bu yüzden düzenlenemez."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Olmadı. Daha küçük bir parçayla deneyin."
-
-msgid "This photo can't be read."
-msgstr "Bu fotoğraf okunamıyor."
 
 msgid "Photos with a sky you like"
 msgstr "Beğendiğiniz bir gökyüzü olan fotoğraflar"
@@ -2888,8 +2933,8 @@ msgstr "Yalnızca çevrimiçi olan fotoğraflarda da ara"
 msgid "Waits while Photos stays offline"
 msgstr "Photos çevrimdışı kaldıkça bekler"
 
-msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Her birinin küçük bir resmini OneDrive'dan bir kez indirir. Kotalı bağlantıda indirmez"
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Yeni. Her birinin küçük bir resmini OneDrive'dan bir kez indirir. Kotalı bağlantıda indirmez"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Gerekenler indiriliyor, 52 MB'ın % {} kadarı"

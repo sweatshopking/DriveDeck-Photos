@@ -136,12 +136,17 @@ impl Change {
 pub type Outcome = (Change, Option<String>);
 
 fn first(problem: &mut Option<String>, e: std::io::Error) {
-    problem.get_or_insert_with(|| match e.kind() {
+    problem.get_or_insert_with(|| why(&e));
+}
+
+/// Why something didn't work with a file.
+pub fn why(e: &std::io::Error) -> String {
+    match e.kind() {
         std::io::ErrorKind::NotFound => tr!("The file isn't there any more."),
         std::io::ErrorKind::PermissionDenied => tr!("This PC doesn't allow changing it."),
         std::io::ErrorKind::StorageFull => tr!("The drive is full."),
         _ => e.to_string(),
-    });
+    }
 }
 
 /// Does it for each, several at a time, and gives what came of them in the same order. What takes

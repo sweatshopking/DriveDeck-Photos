@@ -3,6 +3,7 @@
 //
 // The editor: the photo in the middle, the tools beside it, and what's been done under it.
 import { T, Mono, Icon, Frost, PushButton } from "parts.slint";
+import { Q } from "skies.slint";
 
 export struct FilterTile { name: string, picture: image }
 
@@ -46,7 +47,7 @@ export global E {
     callback draw-start(float, float, int, color, float); callback draw-to(float, float); callback draw-end(); callback marks-away();
     callback pick-start(float, float, float); callback pick-to(float, float); callback pick-away(); callback erase(); callback get-eraser(); callback get-strong(); callback stop-erasing();
     callback get-ideas(); callback take-idea(int); callback level();
-    callback take-sky(int); callback add-sky(); callback forget-sky(int); callback turn-sky(); callback set-sky-light(float, bool);
+    callback take-sky(int); callback forget-sky(int); callback turn-sky(); callback set-sky-light(float, bool);
     callback undo(); callback redo(); callback without(int); callback all-away();
     callback tool-changed(); callback compare(bool);
     callback save(bool); callback leave(); callback really-leave();
@@ -141,6 +142,7 @@ export component Editor inherits Rectangle {
     background: T.bg;
     forward-focus: keys;
     init => { keys.focus(); }
+    property <bool> picking: Q.on; changed picking => { if !root.picking { keys.focus(); } }
     property <length> side: 332px;
     property <length> stage-w: root.width - root.side - 72px;
     property <length> dial-h: E.tool == 2 ? 78px : 0px;
@@ -391,7 +393,7 @@ export component Editor inherits Rectangle {
                         if i > 0 && tile.on: Rectangle { x: parent.width - 25px; y: 4px; width: 21px; height: 21px; border-radius: 10.5px; background: #0b0c0ed0;
                             Icon { x: 5.5px; y: 5.5px; width: 10px; height: 10px; source: @image-url("icons/close.svg"); tone: gone-ta.has-hover ? T.danger : T.ink; } }
                         gone-ta := TouchArea { enabled: i > 0 && tile.on; x: parent.width - 27px; y: 0; width: 27px; height: 27px; mouse-cursor: pointer; clicked => { E.forget-sky(i - 1); keys.focus(); } } } }
-                if E.sky-seen == 2: TextButton { text: E.adding-sky ? @tr("Looking at the photo…") : @tr("Take one from a photo of yours…"); icon: @image-url("icons/add.svg"); enabled: !E.adding-sky; clicked => { E.add-sky(); keys.focus(); } }
+                if E.sky-seen == 2: TextButton { text: E.adding-sky ? @tr("Looking at the photo…") : @tr("Take one from a photo of yours…"); icon: @image-url("icons/add.svg"); enabled: !E.adding-sky; clicked => { Q.open(); } }
                 if E.has-sky: Slide { label: @tr("Match its light"); least: 0; usual: 0.5; value: E.sky-light; set(v, done) => { E.set-sky-light(v, done); } }
                 if E.has-sky: TextButton { text: @tr("Mirror the sky"); icon: @image-url("icons/mirror.svg"); clicked => { E.turn-sky(); keys.focus(); } }
                 if E.sky-seen == 2: Text { text: @tr("Water keeps the old sky in it."); font-size: 12px; color: T.dim; wrap: word-wrap; }

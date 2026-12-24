@@ -844,6 +844,9 @@ msgstr "Foto's en video's…"
 msgid "A whole folder…"
 msgstr "Een hele map…"
 
+msgid "Just open one, without adding it…"
+msgstr "Er alleen een openen, zonder toe te voegen…"
+
 msgid "Add photos here…"
 msgstr "Hier foto's toevoegen…"
 
@@ -1362,6 +1365,42 @@ msgstr "Uit: in de kopie staat geen locatie. Video's houden die van hen"
 msgid "Saving copies"
 msgstr "Kopieën worden opgeslagen"
 
+msgid "Whose sky?"
+msgstr "De lucht van welke foto?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Kies een foto. De lucht ervan komt in de foto die je bewerkt en blijft bewaard voor andere."
+
+msgid "With a sky"
+msgstr "Met een lucht"
+
+msgid "All photos"
+msgstr "Alle foto's"
+
+msgid "Looking for more…"
+msgstr "Zoekt verder…"
+
+msgid "One that isn't in Photos…"
+msgstr "Eén die niet in Photos staat…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Zoekt naar luchten in je foto's…"
+
+msgid "There are no photos here yet."
+msgstr "Hier zijn nog geen foto's."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Geen foto met genoeg open lucht gevonden."
+
+msgid "You can also pick from all your photos."
+msgstr "Je kunt ook uit al je foto's kiezen."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Neemt de lucht…"
+
 msgid "The one before"
 msgstr "De vorige"
 
@@ -1638,6 +1677,18 @@ msgstr "Er is niet genoeg ruimte op deze computer voor die map."
 
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "Het station met je OneDrive-map is niet aangesloten."
+
+msgid "Open a photo or video"
+msgstr "Een foto of video openen"
+
+msgid "Not in your library"
+msgstr "Niet in je bibliotheek"
+
+msgid "This photo can't be read."
+msgstr "Deze foto kan niet worden gelezen."
+
+msgid "Saved as {}"
+msgstr "Opgeslagen als {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Zet voor straten “Straten op de kaart tonen” aan bij Opties"
@@ -2238,9 +2289,6 @@ msgstr "Naam gewijzigd"
 msgid "Moved"
 msgstr "Verplaatst"
 
-msgid "Saved as {}"
-msgstr "Opgeslagen als {}"
-
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -2418,9 +2466,6 @@ msgstr "Deze foto kan niet worden gelezen, dus ook niet bewerkt."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Dat lukte niet. Probeer een kleiner deel."
-
-msgid "This photo can't be read."
-msgstr "Deze foto kan niet worden gelezen."
 
 msgid "Photos with a sky you like"
 msgstr "Foto's met een lucht die je mooi vindt"
@@ -2888,8 +2933,8 @@ msgstr "Ook zoeken in foto's die alleen online staan"
 msgid "Waits while Photos stays offline"
 msgstr "Wacht zolang Photos offline blijft"
 
-msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Haalt van elke foto één keer een klein plaatje op uit OneDrive. Niet via een verbinding met datalimiet"
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Nieuw. Haalt van elke foto één keer een klein plaatje op uit OneDrive. Niet via een verbinding met datalimiet"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Haalt op wat nodig is, {} % van 52 MB"

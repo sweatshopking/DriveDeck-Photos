@@ -835,6 +835,9 @@ msgstr ""
 msgid "A whole folder…"
 msgstr ""
 
+msgid "Just open one, without adding it…"
+msgstr ""
+
 msgid "Add photos here…"
 msgstr ""
 
@@ -1353,6 +1356,42 @@ msgstr ""
 msgid "Saving copies"
 msgstr ""
 
+msgid "Whose sky?"
+msgstr ""
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr ""
+
+msgid "With a sky"
+msgstr ""
+
+msgid "All photos"
+msgstr ""
+
+msgid "Looking for more…"
+msgstr ""
+
+msgid "One that isn't in Photos…"
+msgstr ""
+
+msgid "Looking for skies in your photos…"
+msgstr ""
+
+msgid "There are no photos here yet."
+msgstr ""
+
+msgid "No photo with enough clear sky was found."
+msgstr ""
+
+msgid "You can also pick from all your photos."
+msgstr ""
+
+msgid "Photo {}"
+msgstr ""
+
+msgid "Taking its sky…"
+msgstr ""
+
 msgid "The one before"
 msgstr ""
 
@@ -1628,6 +1667,18 @@ msgid "There isn't enough room on this computer for that folder."
 msgstr ""
 
 msgid "The drive with your OneDrive folder isn't connected."
+msgstr ""
+
+msgid "Open a photo or video"
+msgstr ""
+
+msgid "Not in your library"
+msgstr ""
+
+msgid "This photo can't be read."
+msgstr ""
+
+msgid "Saved as {}"
 msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
@@ -2229,9 +2280,6 @@ msgstr ""
 msgid "Moved"
 msgstr ""
 
-msgid "Saved as {}"
-msgstr ""
-
 msgid "Saved"
 msgstr ""
 
@@ -2408,9 +2456,6 @@ msgid "This photo can't be read, so it can't be edited."
 msgstr ""
 
 msgid "That didn't work. Try a smaller part of it."
-msgstr ""
-
-msgid "This photo can't be read."
 msgstr ""
 
 msgid "Photos with a sky you like"
@@ -2879,7 +2924,7 @@ msgstr ""
 msgid "Waits while Photos stays offline"
 msgstr ""
 
-msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
 msgstr ""
 
 msgid "Fetching what it needs, {} % of 52 MB"

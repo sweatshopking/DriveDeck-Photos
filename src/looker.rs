@@ -6,6 +6,7 @@
 //! up to who starts it (content.rs, reading.rs).
 
 use std::collections::HashMap;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, mpsc};
@@ -174,7 +175,11 @@ impl Round {
                             now = !(t.online && self.of.again.load(Ordering::SeqCst));
                             std::thread::sleep(Duration::from_millis(if now { 1000 } else { 0 }));
                         }
-                        let one = now.then(|| look(file)).flatten();
+                        let one = now.then(|| {
+                            // (one that trips something doesn't end it for all the others)
+                            catch_unwind(AssertUnwindSafe(|| look(file))).ok()?
+                        });
+                        let one = one.flatten();
                         if !self.on() || send.send((i, one)).is_err() {
                             break;
                         }

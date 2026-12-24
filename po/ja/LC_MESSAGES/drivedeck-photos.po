@@ -843,6 +843,9 @@ msgstr "写真と動画…"
 msgid "A whole folder…"
 msgstr "フォルダー全体…"
 
+msgid "Just open one, without adding it…"
+msgstr "追加せずに1つだけ開く…"
+
 msgid "Add photos here…"
 msgstr "ここに写真を追加…"
 
@@ -1360,6 +1363,42 @@ msgstr "オフ: コピーに位置情報は入りません。動画には残り�
 msgid "Saving copies"
 msgstr "コピーを保存しています"
 
+msgid "Whose sky?"
+msgstr "どの写真の空?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "写真を選ぶと、その空が編集中の写真に入ります。ほかの写真でも使えるように残ります。"
+
+msgid "With a sky"
+msgstr "空のある写真"
+
+msgid "All photos"
+msgstr "すべての写真"
+
+msgid "Looking for more…"
+msgstr "さらに探しています…"
+
+msgid "One that isn't in Photos…"
+msgstr "Photosにない写真…"
+
+msgid "Looking for skies in your photos…"
+msgstr "写真の中の空を探しています…"
+
+msgid "There are no photos here yet."
+msgstr "ここにはまだ写真がありません。"
+
+msgid "No photo with enough clear sky was found."
+msgstr "十分に空が見える写真は見つかりませんでした。"
+
+msgid "You can also pick from all your photos."
+msgstr "すべての写真から選ぶこともできます。"
+
+msgid "Photo {}"
+msgstr "写真 {}"
+
+msgid "Taking its sky…"
+msgstr "空を取り出しています…"
+
 msgid "The one before"
 msgstr "前へ"
 
@@ -1634,6 +1673,18 @@ msgstr "このコンピューターには、そのフォルダーを保存する
 
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDriveフォルダーのあるドライブが接続されていません。"
+
+msgid "Open a photo or video"
+msgstr "写真または動画を開く"
+
+msgid "Not in your library"
+msgstr "ライブラリにはありません"
+
+msgid "This photo can't be read."
+msgstr "この写真は読み込めません。"
+
+msgid "Saved as {}"
+msgstr "{}として保存しました"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "道路を見るには、オプションで「地図に道路を表示」をオンにしてください"
@@ -2221,9 +2272,6 @@ msgstr "名前を変更しました"
 msgid "Moved"
 msgstr "移動しました"
 
-msgid "Saved as {}"
-msgstr "{}として保存しました"
-
 msgid "Saved"
 msgstr "保存しました"
 
@@ -2399,9 +2447,6 @@ msgstr "この写真は読み込めないため、編集できません。"
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "うまくいきませんでした。もっと小さい範囲で試してください。"
-
-msgid "This photo can't be read."
-msgstr "この写真は読み込めません。"
 
 msgid "Photos with a sky you like"
 msgstr "気に入った空のある写真"
@@ -2864,8 +2909,8 @@ msgstr "オンラインだけにある写真も探す"
 msgid "Waits while Photos stays offline"
 msgstr "Photosがオフラインの間は待ちます"
 
-msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "OneDriveからそれぞれの小さな画像を一度だけ取得します。従量制の接続では取得しません"
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "新機能。OneDriveからそれぞれの小さな画像を一度だけ取得します。従量制の接続では取得しません"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "必要なものを取得中、52 MBの{} %"

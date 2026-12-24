@@ -845,6 +845,9 @@ msgstr "Фото и видео…"
 msgid "A whole folder…"
 msgstr "Целую папку…"
 
+msgid "Just open one, without adding it…"
+msgstr "Просто открыть, не добавляя…"
+
 msgid "Add photos here…"
 msgstr "Добавить фото сюда…"
 
@@ -1364,6 +1367,42 @@ msgstr "Выключено: в копии нет места съёмки. В в�
 msgid "Saving copies"
 msgstr "Сохранение копий"
 
+msgid "Whose sky?"
+msgstr "Небо с какого фото?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Выберите фото. Его небо попадёт в то, которое вы правите, и сохранится для других."
+
+msgid "With a sky"
+msgstr "С небом"
+
+msgid "All photos"
+msgstr "Все фото"
+
+msgid "Looking for more…"
+msgstr "Ищу ещё…"
+
+msgid "One that isn't in Photos…"
+msgstr "Фото не из Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Ищу небо на ваших фото…"
+
+msgid "There are no photos here yet."
+msgstr "Здесь пока нет фото."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Фото с достаточно открытым небом не найдено."
+
+msgid "You can also pick from all your photos."
+msgstr "Можно выбрать и из всех фото."
+
+msgid "Photo {}"
+msgstr "Фото {}"
+
+msgid "Taking its sky…"
+msgstr "Берём небо…"
+
 msgid "The one before"
 msgstr "Предыдущее"
 
@@ -1642,6 +1681,18 @@ msgstr "На этом компьютере не хватает места для
 
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "Диск с вашей папкой OneDrive не подключён."
+
+msgid "Open a photo or video"
+msgstr "Открыть фото или видео"
+
+msgid "Not in your library"
+msgstr "Нет в вашей библиотеке"
+
+msgid "This photo can't be read."
+msgstr "Это фото не читается."
+
+msgid "Saved as {}"
+msgstr "Сохранено как {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Чтобы видеть улицы, включите «Показывать улицы на карте» в параметрах"
@@ -2255,9 +2306,6 @@ msgstr "Переименовано"
 msgid "Moved"
 msgstr "Перемещено"
 
-msgid "Saved as {}"
-msgstr "Сохранено как {}"
-
 msgid "Saved"
 msgstr "Сохранено"
 
@@ -2437,9 +2485,6 @@ msgstr "Это фото не читается, поэтому его нельз�
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Не получилось. Попробуйте часть поменьше."
-
-msgid "This photo can't be read."
-msgstr "Это фото не читается."
 
 msgid "Photos with a sky you like"
 msgstr "Фото с небом, которое вам нравится"
@@ -2912,8 +2957,8 @@ msgstr "Искать и среди фото, которые есть тольк�
 msgid "Waits while Photos stays offline"
 msgstr "Ждёт, пока Photos остаётся не в сети"
 
-msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Один раз загружает из OneDrive маленькую картинку каждого. Не через лимитное подключение"
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Новое. Один раз загружает из OneDrive маленькую картинку каждого. Не через лимитное подключение"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Загружает нужное: {} % из 52 МБ"

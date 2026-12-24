@@ -139,6 +139,10 @@ pub enum Event {
     Ended(bool),
     /// As it's shown, and how far (in degrees, to the right) it's turned for that.
     Size(u32, u32, u32),
+    /// Its light goes above white.
+    Hdr(bool),
+    /// How bright its brightest is, as the file says: how many times white.
+    Peak(f64),
     Failed,
 }
 
@@ -246,7 +250,7 @@ impl Mpv {
         stop: Arc<std::sync::atomic::AtomicBool>,
         tell: impl Fn(Event),
     ) {
-        let watched: [(&CStr, c_int); 7] = [
+        let watched: [(&CStr, c_int); 9] = [
             (c"time-pos", 5),
             (c"duration", 5),
             (c"pause", 3),
@@ -255,6 +259,8 @@ impl Mpv {
             (c"dheight", 4),
             // (as the file says it: also where mpv is told to leave it, in memory)
             (c"video-dec-params/rotate", 4),
+            (c"video-params/gamma", 1),
+            (c"video-params/sig-peak", 5),
         ];
         for (i, (name, format)) in watched.iter().enumerate() {
             // SAFETY: a name that lives on, and a documented format.
@@ -284,6 +290,10 @@ impl Mpv {
                             5 => (*p.data.cast::<f64>(), false, 0),
                             3 => (0.0, *p.data.cast::<c_int>() != 0, 0),
                             4 => (0.0, false, *p.data.cast::<i64>()),
+                            1 => {
+                                let curve = CStr::from_ptr(*p.data.cast::<*const c_char>());
+                                (0.0, matches!(curve.to_bytes(), b"pq" | b"hlg"), 0)
+                            }
                             _ => continue,
                         }
                     };
@@ -292,6 +302,8 @@ impl Mpv {
                         2 => tell(Event::Length(number)),
                         3 => tell(Event::Paused(flag)),
                         4 => tell(Event::Ended(flag)),
+                        8 => tell(Event::Hdr(flag)),
+                        9 => tell(Event::Peak(number)),
                         n => {
                             let v = u32::try_from(whole).unwrap_or(0);
                             match n {
@@ -466,13 +478,13 @@ impl Picture {
         ok.then(|| RgbaImage::from_raw(w, h, out)).flatten()
     }
 
-    /// Into an OpenGL framebuffer, its first row at the top. Never waits.
-    pub fn draw_into(&self, fbo: i32, w: u32, h: u32) {
+    /// Into an OpenGL framebuffer with that `format`, its first row at the top. Never waits.
+    pub fn draw_into(&self, fbo: i32, w: u32, h: u32, format: u32) {
         let mut target = Fbo {
             fbo,
             w: w as c_int,
             h: h as c_int,
-            format: 0x8058, // GL_RGBA8
+            format: format as c_int,
         };
         let mut wait: c_int = 0;
         let mut params = [

@@ -18,6 +18,7 @@ use slint::{ComponentHandle, GraphicsAPI, Image, RenderingState, Rgba8Pixel, Sha
 
 use crate::app::{PhotosWindow, V};
 use crate::engine::mpv::{self, Event, Mpv, Picture};
+use crate::shine::{self, Shared};
 
 struct Playing {
     mpv: Arc<Mpv>,
@@ -25,6 +26,8 @@ struct Playing {
     /// A video that's only in memory: there as long as this is.
     _held: Option<std::fs::File>,
     stop: Arc<AtomicBool>,
+    /// It's drawn on a layer under the window instead (see `shine`).
+    shine: Option<Arc<Shared>>,
     /// Draws it; made when the window's OpenGL is there.
     picture: Option<Picture>,
     size: Option<(u32, u32)>,
@@ -88,7 +91,15 @@ pub fn setup(ui: &PhotosWindow) {
                             ui.get_seen_h(),
                         ],
                     });
-                    crate::bright::place(hole, ui.get_light());
+                    let shines = PLAYER.with(|p| {
+                        let p = p.borrow();
+                        p.now.as_ref().is_some_and(|n| n.shine.is_some())
+                    });
+                    let (video, photo) = if shines { (hole, None) } else { (None, hole) };
+                    if shine::place(video, ui.window().scale_factor()) {
+                        let _ = w.upgrade_in_event_loop(|ui| ui.window().request_redraw());
+                    }
+                    crate::bright::place(photo, ui.get_light() && !shines);
                 }
             }
             RenderingState::RenderingTeardown => PLAYER.with(|p| {
@@ -100,6 +111,7 @@ pub fn setup(ui: &PhotosWindow) {
                 }
                 p.card = None;
                 drop(p);
+                shine::end();
                 crate::bright::end();
             }),
             _ => {}
@@ -262,20 +274,24 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: 
     g.set_playing(true);
     let number = NUMBER.fetch_add(1, Ordering::Relaxed) + 1;
     let stop = Arc::new(AtomicBool::new(false));
-    listen(ui, &mpv, &stop, number);
-    let gl = PLAYER.with(|p| {
+    let gl = PLAYER.with(|p| p.borrow().gl);
+    let shine = (gl && !motion && shine::can(ui))
+        .then(|| start_shine(ui, mpv.clone(), file.clone(), number))
+        .flatten();
+    listen(ui, &mpv, &stop, number, shine.clone());
+    PLAYER.with(|p| {
         let mut p = p.borrow_mut();
         p.now = Some(Playing {
             mpv: mpv.clone(),
             file: file.clone(),
             _held: held,
             stop: stop.clone(),
+            shine,
             picture: None,
             size: None,
             turn: 0,
             asked: Instant::now(),
         });
-        p.gl
     });
     if gl {
         // (it starts once there's something to draw into)
@@ -284,6 +300,34 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: 
         in_memory(ui, mpv, file, stop, number);
     }
     awake(true);
+}
+
+/// Under the window, on a screen with room above white; or not after all.
+fn start_shine(
+    ui: &PhotosWindow,
+    mpv: Arc<Mpv>,
+    file: PathBuf,
+    number: u64,
+) -> Option<Arc<Shared>> {
+    let (w, back) = (ui.as_weak(), ui.as_weak());
+    let ready = move |hdr| {
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if NUMBER.load(Ordering::Relaxed) == number && ui.global::<V>().get_active() {
+                ui.set_bright(hdr);
+                ui.set_light(true);
+                ui.window().request_redraw();
+            }
+        });
+    };
+    let no = move || {
+        let _ = back.upgrade_in_event_loop(move |ui| {
+            if NUMBER.load(Ordering::Relaxed) == number {
+                with(|n| n.shine = None);
+                ui.window().request_redraw();
+            }
+        });
+    };
+    shine::start(ui, mpv, file, ready, no)
 }
 
 /// Waits, or goes on.
@@ -305,6 +349,9 @@ pub fn close(ui: &PhotosWindow) {
         n.stop.store(true, Ordering::Release);
         n.mpv.command(&["stop"]);
         n.mpv.wake();
+        if let Some(s) = &n.shine {
+            s.stop();
+        }
         if let Some(pic) = n.picture.take() {
             p.left.push((pic, n.mpv.clone()));
         }
@@ -326,11 +373,22 @@ fn end_left(p: &mut Player) {
     }
 }
 
-fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64) {
+fn listen(
+    ui: &PhotosWindow,
+    mpv: &Arc<Mpv>,
+    stop: &Arc<AtomicBool>,
+    number: u64,
+    shine: Option<Arc<Shared>>,
+) {
     let (mpv, stop, w) = (mpv.clone(), stop.clone(), ui.as_weak());
     std::thread::spawn(move || {
         let said = Mutex::new(Instant::now() - Duration::from_secs(1));
         mpv.listen(stop, |e| {
+            match (&shine, &e) {
+                (Some(s), Event::Size(w, h, _)) => s.size(*w, *h),
+                (Some(s), Event::Hdr(on)) => s.hdr(*on),
+                _ => {}
+            }
             // (where it is changes with every picture: ten times a second is enough to show)
             if matches!(e, Event::At(_)) {
                 let mut t = said.lock().unwrap_or_else(|e| e.into_inner());
@@ -370,6 +428,11 @@ fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64
                     return;
                 }
                 match e {
+                    Event::Peak(t) => with(|n| {
+                        if let Some(s) = &n.shine {
+                            shine::peak(&ui, s, t);
+                        }
+                    }),
                     Event::At(t) => g.set_at(t as f32),
                     Event::Length(t) => g.set_length(t as f32),
                     Event::Paused(p) => {
@@ -392,6 +455,7 @@ fn listen(ui: &PhotosWindow, mpv: &Arc<Mpv>, stop: &Arc<AtomicBool>, number: u64
                         ui.set_v_full_width(w as f32);
                         ui.set_v_full_height(h as f32);
                     }
+                    Event::Hdr(_) => {}
                     Event::Failed => {
                         g.set_problem(tr!("This video can't be played. It may be damaged.").into());
                         g.set_playing(false);
@@ -449,6 +513,9 @@ fn draw_now(
     address: &dyn Fn(&std::ffi::CStr) -> *const std::ffi::c_void,
 ) -> Option<Image> {
     let (n, card) = (p.now.as_mut()?, p.card.as_mut()?);
+    if n.shine.is_some() {
+        return None;
+    }
     if n.picture.is_none() {
         let w = ui.as_weak();
         let waiting = Arc::new(AtomicBool::new(false));
@@ -492,7 +559,7 @@ fn draw_now(
         }
         card.next = (card.next + 1) % card.drawn.len();
         let (texture, fbo) = card.drawn[card.next];
-        picture.draw_into(fbo.0.get() as i32, size.0, size.1);
+        picture.draw_into(fbo.0.get() as i32, size.0, size.1, glow::RGBA8);
         let id: NonZeroU32 = texture.0;
         Some(slint::BorrowedOpenGLTextureBuilder::new_gl_2d_rgba_texture(id, size.into()).build())
     }

@@ -843,6 +843,9 @@ msgstr "照片和视频…"
 msgid "A whole folder…"
 msgstr "整个文件夹…"
 
+msgid "Just open one, without adding it…"
+msgstr "仅打开一张，不添加…"
+
 msgid "Add photos here…"
 msgstr "在此添加照片…"
 
@@ -1360,6 +1363,42 @@ msgstr "已关闭：副本中不含位置。视频会保留位置"
 msgid "Saving copies"
 msgstr "正在保存副本"
 
+msgid "Whose sky?"
+msgstr "用哪张照片的天空？"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "选择一张照片。它的天空会放进正在编辑的照片，并保留供其他照片使用。"
+
+msgid "With a sky"
+msgstr "有天空的"
+
+msgid "All photos"
+msgstr "所有照片"
+
+msgid "Looking for more…"
+msgstr "正在查找更多…"
+
+msgid "One that isn't in Photos…"
+msgstr "不在 Photos 中的照片…"
+
+msgid "Looking for skies in your photos…"
+msgstr "正在你的照片中查找天空…"
+
+msgid "There are no photos here yet."
+msgstr "这里还没有照片。"
+
+msgid "No photo with enough clear sky was found."
+msgstr "没有找到天空足够开阔的照片。"
+
+msgid "You can also pick from all your photos."
+msgstr "也可以从所有照片中选择。"
+
+msgid "Photo {}"
+msgstr "照片 {}"
+
+msgid "Taking its sky…"
+msgstr "正在提取天空…"
+
 msgid "The one before"
 msgstr "上一张"
 
@@ -1634,6 +1673,18 @@ msgstr "此电脑上没有足够的空间存放该文件夹。"
 
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDrive 文件夹所在的驱动器未连接。"
+
+msgid "Open a photo or video"
+msgstr "打开照片或视频"
+
+msgid "Not in your library"
+msgstr "不在你的图库中"
+
+msgid "This photo can't be read."
+msgstr "无法读取这张照片。"
+
+msgid "Saved as {}"
+msgstr "已保存为 {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "要看街道，请在选项中打开“在地图上显示街道”"
@@ -2221,9 +2272,6 @@ msgstr "已重命名"
 msgid "Moved"
 msgstr "已移动"
 
-msgid "Saved as {}"
-msgstr "已保存为 {}"
-
 msgid "Saved"
 msgstr "已保存"
 
@@ -2399,9 +2447,6 @@ msgstr "无法读取这张照片，因此无法编辑。"
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "没有成功。请试试更小的一部分。"
-
-msgid "This photo can't be read."
-msgstr "无法读取这张照片。"
 
 msgid "Photos with a sky you like"
 msgstr "有你喜欢的天空的照片"
@@ -2864,8 +2909,8 @@ msgstr "也搜索仅在线的照片"
 msgid "Waits while Photos stays offline"
 msgstr "Photos 保持离线时会等待"
 
-msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "从 OneDrive 为每张照片下载一次小图。不使用按流量计费的网络"
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "新功能。从 OneDrive 为每张照片下载一次小图。不使用按流量计费的网络"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "正在下载所需文件，52 MB 的 {} %"

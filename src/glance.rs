@@ -15,6 +15,7 @@ use image::DynamicImage;
 
 use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
+use crate::library::cloud::Far;
 use crate::online;
 
 /// What came of it.
@@ -87,12 +88,16 @@ pub fn online_too() -> bool {
 }
 
 fn from_online(file: &Path, big: Option<u32>) -> Glance {
-    // (accounts that can't be reached, or want to be signed in to again: not asked for each photo)
-    static LOST: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
-    let lost = || LOST.lock().unwrap_or_else(|e| e.into_inner());
     let Some(far) = online::far(file).filter(|_| online_too()) else {
         return Glance::Later;
     };
+    fetched(far, big)
+}
+
+pub(crate) fn fetched(far: Far, big: Option<u32>) -> Glance {
+    // (accounts that can't be reached, or want to be signed in to again: not asked for each photo)
+    static LOST: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
+    let lost = || LOST.lock().unwrap_or_else(|e| e.into_inner());
     lost().retain(|l| l.1.elapsed() < Duration::from_secs(60));
     if lost().iter().any(|l| l.0 == far.account) {
         return Glance::Later;

@@ -13,16 +13,15 @@ DriveDeck. This says what's there, and what may come later.
 - **Nothing is removed for good** by Photos itself, and nothing goes online that isn't needed or wasn't turned on.
 
 ## There already
-Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos that shine on screens that can, colours
-outside sRGB as they were meant, video, folders, albums (also ones that fill themselves), stars and tags (the older IPTC
+Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos and videos that shine on screens that can,
+colours outside sRGB as they were meant, video, folders, albums (also ones that fill themselves), stars and tags (the older IPTC
 keywords too), favourites, people and pets, search by what's in the photos, memories, duplicates, stacks, photos that
-move, slideshow, a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
+move, slideshow, a file from anywhere just looked at (`src/app/loose.rs`: nothing about it is kept), a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
 (it closes by itself), the recycle bin, sharing links, copies in other sizes, photos that are only online, sync of all
 this between your computers, updates by itself, 12 languages. DriveDeck offers to install Photos once there's a release,
 and shows once, in pictures, what it does.
 
 ## Later, not started
-- **HDR videos** that shine as HDR photos do. (Now they're shown correctly toned.)
 - **Editing with AI, what's left** (the rest is in: see below). The sky finder that was planned, EoMT-S (MIT, 96 MB),
   is only on Hugging Face and hasn't been tried yet: worth it only if it beats the small one on the photos that one gets
   wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1.
@@ -46,7 +45,9 @@ All of it on this PC, each a step that can be taken away again.
 - **Suggested crops**, up to three, and how far the photo leans: from what draws the eye (colour, light, detail, and the
   horizon), with no download, and from the faces, animals, and things that two of People's models find (20 MB). On those
   173 photos, 166 got a suggestion; people who fill the photo are the rest. Whole heads and bodies stay in, there's room in the way someone looks, nobody is cut in half.
-- **Another sky** from a photo of one's own. A 2 MB model finds the sky (a U²-Net, MIT, in the app itself): on 50 photos it
+- **Another sky** from a photo of one's own, picked from the photos in Photos: those with a sky come first, looked for with
+  the same model on a smaller picture (4 times quicker, the same answer for 168 of 173 photos). Nothing from the private
+  place is offered. A 2 MB model finds the sky (a U²-Net, MIT, in the app itself): on 50 photos it
   missed one sky in a corner, and took a garden far out of focus for one. The edges are worked out at full size, and the
   old sky is taken out of them first.
 
@@ -70,6 +71,11 @@ All of it on this PC, each a step that can be taken away again.
 - **Duplicates** among photos that are only online: the same by OneDrive's own sum of the file (asked for only where
   sizes match), alike by the small picture. The one on this computer is the one that stays.
 - `src/looker.rs` is the round through the photos that searches by content and by words share.
+## HDR videos (built)
+On a layer right under the window, as HDR photos, drawn by mpv on the graphics card with 10 bits a colour, on a thread of
+its own (`src/shine.rs`). It's for Wayland desktops with room above white (KDE, GNOME); everywhere else, or if anything
+about it fails, a video is toned into the window as before. Tried on GNOME 50 and KWin 6.6 without a real HDR screen:
+known colours come out within a few percent, turned, zoomed, paused, and in full screen.
 
 ## The first release, in this order
 1. **DriveDeck 1.8.0.** Its main has everything. On the day: the date in its metainfo file, merge

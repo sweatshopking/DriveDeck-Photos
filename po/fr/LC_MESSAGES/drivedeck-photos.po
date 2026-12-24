@@ -844,6 +844,9 @@ msgstr "Photos et vidéos…"
 msgid "A whole folder…"
 msgstr "Un dossier entier…"
 
+msgid "Just open one, without adding it…"
+msgstr "En ouvrir une seule, sans l'ajouter…"
+
 msgid "Add photos here…"
 msgstr "Ajouter des photos ici…"
 
@@ -1362,6 +1365,42 @@ msgstr "Désactivé : la copie ne contient aucun lieu. Les vidéos gardent le le
 msgid "Saving copies"
 msgstr "Enregistrement des copies"
 
+msgid "Whose sky?"
+msgstr "Le ciel de quelle photo ?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Choisissez une photo. Son ciel va dans celle que vous modifiez et reste disponible pour d'autres."
+
+msgid "With a sky"
+msgstr "Avec un ciel"
+
+msgid "All photos"
+msgstr "Toutes les photos"
+
+msgid "Looking for more…"
+msgstr "Recherche d'autres…"
+
+msgid "One that isn't in Photos…"
+msgstr "Une qui n'est pas dans Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Recherche de ciels dans vos photos…"
+
+msgid "There are no photos here yet."
+msgstr "Il n'y a pas encore de photos ici."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Aucune photo avec assez de ciel dégagé."
+
+msgid "You can also pick from all your photos."
+msgstr "Vous pouvez aussi choisir parmi toutes vos photos."
+
+msgid "Photo {}"
+msgstr "Photo {}"
+
+msgid "Taking its sky…"
+msgstr "Prend son ciel…"
+
 msgid "The one before"
 msgstr "La précédente"
 
@@ -1638,6 +1677,18 @@ msgstr "Il n'y a pas assez de place sur cet ordinateur pour ce dossier."
 
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "Le disque contenant votre dossier OneDrive n'est pas connecté."
+
+msgid "Open a photo or video"
+msgstr "Ouvrir une photo ou une vidéo"
+
+msgid "Not in your library"
+msgstr "Pas dans votre bibliothèque"
+
+msgid "This photo can't be read."
+msgstr "Cette photo est illisible."
+
+msgid "Saved as {}"
+msgstr "Enregistré sous {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Pour les rues, activez « Afficher les rues sur la carte » dans les Options"
@@ -2238,9 +2289,6 @@ msgstr "Renommé"
 msgid "Moved"
 msgstr "Déplacé"
 
-msgid "Saved as {}"
-msgstr "Enregistré sous {}"
-
 msgid "Saved"
 msgstr "Enregistré"
 
@@ -2418,9 +2466,6 @@ msgstr "Cette photo est illisible, elle ne peut donc pas être modifiée."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Cela n'a pas marché. Essayez avec une partie plus petite."
-
-msgid "This photo can't be read."
-msgstr "Cette photo est illisible."
 
 msgid "Photos with a sky you like"
 msgstr "Photos avec un ciel qui vous plaît"
@@ -2888,8 +2933,8 @@ msgstr "Chercher aussi dans les photos qui sont seulement en ligne"
 msgid "Waits while Photos stays offline"
 msgstr "Attend tant que Photos reste hors ligne"
 
-msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Récupère une fois une petite image de chacune depuis OneDrive. Pas sur une connexion limitée"
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Nouveau. Récupère une fois une petite image de chacune depuis OneDrive. Pas sur une connexion limitée"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Téléchargement du nécessaire : {} % de 52 Mo"

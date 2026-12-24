@@ -844,6 +844,9 @@ msgstr "Foto e video…"
 msgid "A whole folder…"
 msgstr "Una cartella intera…"
 
+msgid "Just open one, without adding it…"
+msgstr "Aprine solo una, senza aggiungerla…"
+
 msgid "Add photos here…"
 msgstr "Aggiungi foto qui…"
 
@@ -1362,6 +1365,42 @@ msgstr "Disattivo: la copia non contiene la posizione. I video mantengono la lor
 msgid "Saving copies"
 msgstr "Salvataggio delle copie"
 
+msgid "Whose sky?"
+msgstr "Il cielo di quale foto?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Scegli una foto. Il suo cielo va in quella che stai modificando e resta per altre."
+
+msgid "With a sky"
+msgstr "Con il cielo"
+
+msgid "All photos"
+msgstr "Tutte le foto"
+
+msgid "Looking for more…"
+msgstr "Ne cerco altre…"
+
+msgid "One that isn't in Photos…"
+msgstr "Una che non è in Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Cerco cieli nelle tue foto…"
+
+msgid "There are no photos here yet."
+msgstr "Qui non ci sono ancora foto."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Nessuna foto con abbastanza cielo libero."
+
+msgid "You can also pick from all your photos."
+msgstr "Puoi anche scegliere tra tutte le tue foto."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Prendo il suo cielo…"
+
 msgid "The one before"
 msgstr "La precedente"
 
@@ -1638,6 +1677,18 @@ msgstr "Non c'è abbastanza spazio su questo computer per quella cartella."
 
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "L'unità con la tua cartella OneDrive non è collegata."
+
+msgid "Open a photo or video"
+msgstr "Apri una foto o un video"
+
+msgid "Not in your library"
+msgstr "Non nella tua libreria"
+
+msgid "This photo can't be read."
+msgstr "Questa foto non si può leggere."
+
+msgid "Saved as {}"
+msgstr "Salvato come {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Per le strade, attiva “Mostra le strade sulla mappa” nelle Opzioni"
@@ -2238,9 +2289,6 @@ msgstr "Rinominato"
 msgid "Moved"
 msgstr "Spostato"
 
-msgid "Saved as {}"
-msgstr "Salvato come {}"
-
 msgid "Saved"
 msgstr "Salvato"
 
@@ -2418,9 +2466,6 @@ msgstr "Questa foto non si può leggere, quindi non si può modificare."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Non ha funzionato. Prova con una parte più piccola."
-
-msgid "This photo can't be read."
-msgstr "Questa foto non si può leggere."
 
 msgid "Photos with a sky you like"
 msgstr "Foto con un cielo che ti piace"
@@ -2888,8 +2933,8 @@ msgstr "Cerca anche tra le foto che sono solo online"
 msgid "Waits while Photos stays offline"
 msgstr "Aspetta finché Photos resta offline"
 
-msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Scarica una volta una piccola immagine di ciascuna da OneDrive. Non con una connessione a consumo"
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Novità. Scarica una volta una piccola immagine di ciascuna da OneDrive. Non con una connessione a consumo"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Scarica ciò che serve: {} % di 52 MB"
