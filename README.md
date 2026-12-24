@@ -7,7 +7,7 @@
 
 A photo library, viewer, and editor for the Linux desktop, for the photos you keep in the cloud: in OneDrive, in Nextcloud,
 and in any folder on your computer, all in one timeline. Photos that are only online show up with the others, without
-downloading them all first.
+downloading them all first. Onedrive and Nextcloud functionality aside, i think it's just a damn good photos app. It does a ton of stuff, looks good, runs well, edits well, performs well. it's just a nice app. I hope you enjoy using it as much as I have. 
 
 It works by itself, or beside [DriveDeck](https://github.com/sweatshopking/DriveDeck), the app that syncs OneDrive on Linux, with the same OneDrive accounts.
 Search, faces, and editing run on your own computer.
