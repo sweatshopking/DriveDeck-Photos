@@ -16,7 +16,7 @@ If you have DriveDeck 1.8.0, it can install Photos for you: open its App setting
 - Take things out of a photo, put in another sky, and get crops suggested, all worked out on your own computer.
 - HEIC, RAW, HDR, and moving photos, and videos that play in the app.
 - A slideshow, a finder for duplicates, and a private place behind a password.
-- 12 languages.
+- 16 languages.
 
 **Private by design.** Places, faces, and searches are worked out on your own computer. Street maps and exact places come from OpenStreetMap, and only if you turn them on.
 

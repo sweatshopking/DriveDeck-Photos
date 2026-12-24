@@ -1380,13 +1380,13 @@ msgid "All photos"
 msgstr "Все фото"
 
 msgid "Looking for more…"
-msgstr "Ищу ещё…"
+msgstr "Поиск других…"
 
 msgid "One that isn't in Photos…"
-msgstr "Фото не из Photos…"
+msgstr "Не из «Фото»…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Ищу небо на ваших фото…"
+msgstr "Поиск неба на ваших фото…"
 
 msgid "There are no photos here yet."
 msgstr "Здесь пока нет фото."
@@ -1401,7 +1401,7 @@ msgid "Photo {}"
 msgstr "Фото {}"
 
 msgid "Taking its sky…"
-msgstr "Берём небо…"
+msgstr "Извлечение неба…"
 
 msgid "The one before"
 msgstr "Предыдущее"

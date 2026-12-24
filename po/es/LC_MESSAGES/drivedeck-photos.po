@@ -1381,7 +1381,7 @@ msgid "Looking for more…"
 msgstr "Buscando más…"
 
 msgid "One that isn't in Photos…"
-msgstr "Una que no está en Photos…"
+msgstr "Una que no está en Fotos…"
 
 msgid "Looking for skies in your photos…"
 msgstr "Buscando cielos en tus fotos…"

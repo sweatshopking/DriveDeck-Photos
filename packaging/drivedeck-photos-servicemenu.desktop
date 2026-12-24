@@ -7,6 +7,7 @@ Icon=io.github.sweatshopking.DriveDeckPhotos
 
 [Desktop Action openInPhotos]
 Name=Open in Photos
+Name[cs]=Otevřít v Photos
 Name[de]=In Fotos öffnen
 Name[es]=Abrir en Fotos
 Name[fr]=Ouvrir dans Photos
@@ -14,9 +15,12 @@ Name[it]=Apri in Foto
 Name[ja]=「写真」で開く
 Name[ko]=사진에서 열기
 Name[nl]=Openen in Foto's
+Name[pl]=Otwórz w Photos
 Name[pt_BR]=Abrir no Fotos
 Name[ru]=Открыть в «Фото»
+Name[sv]=Öppna i Photos
 Name[tr]=Fotoğraflar’da aç
+Name[uk]=Відкрити в Photos
 Name[zh_CN]=在“照片”中打开
 Icon=io.github.sweatshopking.DriveDeckPhotos
 Exec=drivedeck-photos %f

@@ -839,7 +839,7 @@ msgid "A whole folder…"
 msgstr "Ein ganzer Ordner…"
 
 msgid "Just open one, without adding it…"
-msgstr "Nur eins öffnen, ohne es hinzuzufügen…"
+msgstr "Nur eins öffnen, ohne es hinzuzufügen …"
 
 msgid "Add photos here…"
 msgstr "Fotos hier hinzufügen…"
@@ -1372,13 +1372,13 @@ msgid "All photos"
 msgstr "Alle Fotos"
 
 msgid "Looking for more…"
-msgstr "Suche weitere…"
+msgstr "Weitere werden gesucht …"
 
 msgid "One that isn't in Photos…"
-msgstr "Eins, das nicht in Photos ist…"
+msgstr "Eins, das nicht in Fotos ist …"
 
 msgid "Looking for skies in your photos…"
-msgstr "Suche nach Himmel in deinen Fotos…"
+msgstr "In deinen Fotos wird nach Himmel gesucht …"
 
 msgid "There are no photos here yet."
 msgstr "Hier sind noch keine Fotos."
@@ -1393,7 +1393,7 @@ msgid "Photo {}"
 msgstr "Foto {}"
 
 msgid "Taking its sky…"
-msgstr "Nimmt den Himmel…"
+msgstr "Der Himmel wird übernommen …"
 
 msgid "The one before"
 msgstr "Zum vorigen"

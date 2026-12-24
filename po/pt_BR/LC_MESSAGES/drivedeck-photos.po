@@ -1378,13 +1378,13 @@ msgid "All photos"
 msgstr "Todas as fotos"
 
 msgid "Looking for more…"
-msgstr "Procurando mais…"
+msgstr "Buscando mais…"
 
 msgid "One that isn't in Photos…"
-msgstr "Uma que não está no Photos…"
+msgstr "Uma que não está no Fotos…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Procurando céus nas suas fotos…"
+msgstr "Buscando céus nas suas fotos…"
 
 msgid "There are no photos here yet."
 msgstr "Ainda não há fotos aqui."

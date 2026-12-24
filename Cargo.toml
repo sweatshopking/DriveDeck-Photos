@@ -11,7 +11,7 @@ publish = false
 [dependencies]
 # accounts, Microsoft Graph and translations, shared with DriveDeck: what's in its version 1.8.0.
 # (To try a change there: cargo build --config 'patch."https://github.com/sweatshopking/DriveDeck".drivedeck-core.path="../drivedeck/crates/drivedeck-core"')
-drivedeck-core = { git = "https://github.com/sweatshopking/DriveDeck", rev = "7d3c571df021ab72aa72086d898a115cddbea321" }
+drivedeck-core = { git = "https://github.com/sweatshopking/DriveDeck", rev = "08a355b9d11314c9eaeee47f1d945824989696e8" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
 # draws the map inside the app (in the build already, through the window toolkit)
 tiny-skia = "0.12"

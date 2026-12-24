@@ -1378,13 +1378,13 @@ msgid "All photos"
 msgstr "Tutte le foto"
 
 msgid "Looking for more…"
-msgstr "Ne cerco altre…"
+msgstr "Ricerca di altre…"
 
 msgid "One that isn't in Photos…"
-msgstr "Una che non è in Photos…"
+msgstr "Una che non è in Foto…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Cerco cieli nelle tue foto…"
+msgstr "Ricerca di cieli nelle tue foto…"
 
 msgid "There are no photos here yet."
 msgstr "Qui non ci sono ancora foto."
@@ -1399,7 +1399,7 @@ msgid "Photo {}"
 msgstr "Foto {}"
 
 msgid "Taking its sky…"
-msgstr "Prendo il suo cielo…"
+msgstr "Copia del suo cielo…"
 
 msgid "The one before"
 msgstr "La precedente"

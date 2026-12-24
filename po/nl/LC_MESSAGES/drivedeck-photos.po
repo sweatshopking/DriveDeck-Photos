@@ -845,7 +845,7 @@ msgid "A whole folder…"
 msgstr "Een hele map…"
 
 msgid "Just open one, without adding it…"
-msgstr "Er alleen een openen, zonder toe te voegen…"
+msgstr "Er alleen één openen, zonder toe te voegen…"
 
 msgid "Add photos here…"
 msgstr "Hier foto's toevoegen…"
@@ -1378,13 +1378,13 @@ msgid "All photos"
 msgstr "Alle foto's"
 
 msgid "Looking for more…"
-msgstr "Zoekt verder…"
+msgstr "Er wordt verder gezocht…"
 
 msgid "One that isn't in Photos…"
-msgstr "Eén die niet in Photos staat…"
+msgstr "Eén die niet in Foto's staat…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Zoekt naar luchten in je foto's…"
+msgstr "Er wordt naar luchten in je foto's gezocht…"
 
 msgid "There are no photos here yet."
 msgstr "Hier zijn nog geen foto's."
@@ -1399,7 +1399,7 @@ msgid "Photo {}"
 msgstr "Foto {}"
 
 msgid "Taking its sky…"
-msgstr "Neemt de lucht…"
+msgstr "De lucht wordt overgenomen…"
 
 msgid "The one before"
 msgstr "De vorige"

@@ -1379,7 +1379,7 @@ msgid "Looking for more…"
 msgstr "さらに探しています…"
 
 msgid "One that isn't in Photos…"
-msgstr "Photosにない写真…"
+msgstr "「写真」にない写真…"
 
 msgid "Looking for skies in your photos…"
 msgstr "写真の中の空を探しています…"

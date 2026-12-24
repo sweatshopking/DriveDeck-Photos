@@ -46,7 +46,7 @@ def write(path, head, items):
     path.write_text("\n\n".join(out) + "\n")
 
 def forms(lang):
-    return {"ja": 1, "ko": 1, "zh_CN": 1, "ru": 3}.get(lang, 2)
+    return {"ja": 1, "ko": 1, "zh_CN": 1, "ru": 3, "pl": 3, "cs": 3, "uk": 3}.get(lang, 2)
 
 def main():
     if sys.argv[1:2] == ["--take"]: return take(sys.argv[2])

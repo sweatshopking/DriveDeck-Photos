@@ -26,7 +26,7 @@ companion to [DriveDeck](https://github.com/sweatshopking/DriveDeck), and it wor
   one that isn't on your computer. Big videos go on where they were when the internet drops out.
 - **Delete, move, rename:** every change syncs back to the cloud. Deleted photos go to the cloud's recycle bin and
   to the local trash, with Undo.
-- **Eleven languages** besides English.
+- **Fifteen languages** besides English.
 - **Updates itself:** it asks GitHub once a day for a newer version. Options switches that off, or keeps Photos offline.
 
 Everything is worked out on your own computer. What People and the search need is downloaded once, when you turn them on.

@@ -18,7 +18,7 @@ colours outside sRGB as they were meant, video, folders, albums (also ones that 
 keywords too), favourites, people and pets, search by what's in the photos, memories, duplicates, stacks, photos that
 move, slideshow, a file from anywhere just looked at (`src/app/loose.rs`: nothing about it is kept), a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
 (it closes by itself), the recycle bin, sharing links, copies in other sizes, photos that are only online, sync of all
-this between your computers, updates by itself, 12 languages. DriveDeck offers to install Photos once there's a release,
+this between your computers, updates by itself, 16 languages. DriveDeck offers to install Photos once there's a release,
 and shows once, in pictures, what it does.
 
 ## Later, not started

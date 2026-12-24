@@ -1399,7 +1399,7 @@ msgid "Photo {}"
 msgstr "Photo {}"
 
 msgid "Taking its sky…"
-msgstr "Prend son ciel…"
+msgstr "Récupération de son ciel…"
 
 msgid "The one before"
 msgstr "La précédente"

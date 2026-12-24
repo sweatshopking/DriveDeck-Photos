@@ -1379,7 +1379,7 @@ msgid "Looking for more…"
 msgstr "더 찾는 중…"
 
 msgid "One that isn't in Photos…"
-msgstr "Photos에 없는 사진…"
+msgstr "사진 앱에 없는 사진…"
 
 msgid "Looking for skies in your photos…"
 msgstr "사진에서 하늘을 찾는 중…"
