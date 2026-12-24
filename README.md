@@ -111,7 +111,7 @@ in the app; it doesn't encrypt them.)
 This is the first publicly released version, tried on a few computers so far. Newest of all, and most likely to have a rough edge: Nextcloud,
 signing in to OneDrive without DriveDeck, the words in photos, the searches of photos that are only online, and HDR videos.
 The searches of online-only photos haven't been tried on a real account yet.
-If something goes wrong, please [tell us](https://github.com/sweatshopking/DriveDeck-Photos/issues): Options has *Report a
+If something goes wrong, please [tell me](https://github.com/sweatshopking/DriveDeck-Photos/issues): Options has *Report a
 bug*, and you read the report before you send it.
 
 ## Credits
