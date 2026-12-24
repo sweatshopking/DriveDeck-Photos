@@ -12,7 +12,7 @@ downloading them all first.
 It works by itself, or beside [DriveDeck](https://github.com/sweatshopking/DriveDeck) with the same OneDrive accounts.
 Search, faces, and editing run on your own computer.
 
-It's the first publicly released version, and while I've done an ass ton of testing, the files in your cloud are your real photos: please keep a backup of what matters. Not made by
+It's the first publicly released version, and while I've done testing, the files in your cloud are your real photos: please keep a backup of what matters. Not made by
 or affiliated with Microsoft or Nextcloud.
 
 <table>
