@@ -2848,3 +2848,36 @@ msgstr[0] "사진 {}장"
 msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "동영상 {}개"
+
+msgid "Find photos by the words in them"
+msgstr "사진 속 글자로 찾기"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "켜짐. 끄면 52MB가 비워집니다"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "간판, 영수증, 스크린샷을 읽습니다. 52MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
+
+msgid "Search photos that are only online too"
+msgstr "온라인에만 있는 사진도 찾기"
+
+msgid "Waits while Photos stays offline"
+msgstr "Photos가 오프라인인 동안 기다립니다"
+
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "OneDrive에서 각 사진의 작은 이미지를 한 번씩 받습니다. 데이터 통신 연결에서는 받지 않습니다"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "필요한 파일을 받는 중, 52MB 중 {} %"
+
+msgid "Reading your photos, {} to go"
+msgstr "사진을 읽는 중, {}장 남음"
+
+msgid "Receipts"
+msgstr "영수증"
+
+msgid "Copy the text in it"
+msgstr "사진 속 글자 복사"
+
+msgid "Text copied"
+msgstr "글자를 복사했습니다"

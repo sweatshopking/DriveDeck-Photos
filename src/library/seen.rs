@@ -6,32 +6,22 @@
 use rusqlite::params;
 
 use super::Library;
-use super::people::ToLook;
+use super::people::{Of, ToLook};
 use crate::engine::content::VERSION;
 
 impl Library {
     /// Photos and videos not looked at yet, or changed since: the newest first.
-    pub fn to_see(&self) -> rusqlite::Result<Vec<ToLook>> {
+    /// `online`: those that are only online as well.
+    pub fn to_see(&self, online: bool) -> rusqlite::Result<Vec<ToLook>> {
         self.db.execute(
             "DELETE FROM seen WHERE item NOT IN (SELECT id FROM main.items)",
             [],
         )?;
-        self.db
-            .prepare(
-                "SELECT i.id, i.account, i.path, i.modified FROM main.items i
-                 LEFT JOIN seen s ON s.item = i.id
-                 WHERE i.online = 0 AND (s.item IS NULL OR s.version <> ?1 OR s.modified <> i.modified)
-                 ORDER BY COALESCE(i.taken, i.modified) DESC",
-            )?
-            .query_map([VERSION], |r| {
-                Ok(ToLook {
-                    item: r.get(0)?,
-                    account: r.get(1)?,
-                    path: r.get(2)?,
-                    modified: r.get(3)?,
-                })
-            })?
-            .collect()
+        let of = Of {
+            videos: true,
+            online,
+        };
+        self.not_done("seen", VERSION, of)
     }
 
     /// `row`: empty for one that can't be read.
@@ -69,18 +59,25 @@ mod tests {
         for p in ["1.jpg", "2.jpg"] {
             lib.db.execute(add, [p]).unwrap();
         }
-        let todo = lib.to_see().unwrap();
+        let todo = lib.to_see(false).unwrap();
         assert_eq!(todo.len(), 2);
         lib.put_seen(&todo[0], &[1, 2, 3]).unwrap();
         lib.put_seen(&todo[1], &[]).unwrap();
-        assert!(lib.to_see().unwrap().is_empty());
+        assert!(lib.to_see(false).unwrap().is_empty());
         assert_eq!(lib.seen().unwrap(), [(todo[0].item, vec![1, 2, 3])]);
         lib.db
             .execute("UPDATE items SET modified = 6 WHERE path = '1.jpg'", [])
             .unwrap();
-        assert_eq!(lib.to_see().unwrap().len(), 1);
+        assert_eq!(lib.to_see(false).unwrap().len(), 1);
+        // one that's only online is looked at once that's wanted, and never when it's private
+        lib.db.execute("UPDATE items SET online = 1", []).unwrap();
+        assert!(lib.to_see(false).unwrap().is_empty());
+        let far = lib.to_see(true).unwrap();
+        assert!(far.len() == 1 && far[0].online);
+        lib.set_private(&[far[0].item], true).unwrap();
+        assert!(lib.to_see(true).unwrap().is_empty());
         lib.db.execute("DELETE FROM items", []).unwrap();
-        lib.to_see().unwrap();
+        lib.to_see(false).unwrap();
         assert!(lib.seen().unwrap().is_empty());
     }
 }

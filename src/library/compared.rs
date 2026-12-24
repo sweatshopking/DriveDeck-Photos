@@ -8,17 +8,21 @@ use rusqlite::params;
 use super::Library;
 use crate::copies::{Known, LOOKS, Look};
 
-/// A file as the library has it: number, account, path, video, size, modified, width and height.
-pub type Row = (i64, String, String, bool, u64, i64, (u32, u32));
+/// A file as the library has it: number, account, path, video, size, modified, width and height, and
+/// whether it's only online.
+pub type Row = (i64, String, String, bool, u64, i64, (u32, u32), bool);
 
 impl Library {
-    pub fn to_compare(&self) -> rusqlite::Result<Vec<Row>> {
-        self.db
+    /// `online`: those that are only online as well, but no private ones.
+    pub fn to_compare(&self, online: bool) -> rusqlite::Result<Vec<Row>> {
+        let private = self.private()?;
+        let mut all: Vec<Row> = self
+            .db
             .prepare(
-                "SELECT id, account, path, video, size, modified, width, height, orientation
-                 FROM items WHERE online = 0 ORDER BY COALESCE(taken, modified) DESC, id",
+                "SELECT id, account, path, video, size, modified, width, height, orientation, online
+                 FROM items WHERE online = 0 OR ?1 ORDER BY COALESCE(taken, modified) DESC, id",
             )?
-            .query_map([], |r| {
+            .query_map([online], |r| {
                 let (w, h) = (r.get::<_, Option<u32>>(6)?, r.get::<_, Option<u32>>(7)?);
                 let (w, h) = (w.unwrap_or(0), h.unwrap_or(0));
                 let turned = r.get::<_, Option<u32>>(8)?.is_some_and(|o| o >= 5);
@@ -30,9 +34,12 @@ impl Library {
                     r.get::<_, i64>(4)?.max(0) as u64,
                     r.get(5)?,
                     if turned { (h, w) } else { (w, h) },
+                    r.get(9)?,
                 ))
             })?
-            .collect()
+            .collect::<rusqlite::Result<_>>()?;
+        all.retain(|r| !(r.7 && private.contains(&r.0)));
+        Ok(all)
     }
 
     /// What's known of the files that haven't changed since.

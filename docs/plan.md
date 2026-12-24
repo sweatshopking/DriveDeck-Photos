@@ -50,6 +50,27 @@ All of it on this PC, each a step that can be taken away again.
   missed one sky in a corner, and took a garden far out of focus for one. The edges are worked out at full size, and the
   old sky is taken out of them first.
 
+## Search that reads, and photos that are only online (built, for the version after 0.1.0)
+- **The words in photos** (`src/reading.rs`, `src/engine/reading.rs`, `src/engine/lines.rs`, `src/library/read.rs`): off
+  until it's turned on, then 52 MB fetched once. PP-OCRv6 small finds the lines and reads them; a line it isn't sure of
+  is tried upside down, and by two small readers for Cyrillic and Korean. On 12 real receipts (SROIE) it found 98 % of
+  the words; its tiny sister 94, PP-OCRv5 mobile 95. Indra was left out for its licence. Lines are looked for at 960
+  pixels and read at up to 2400. It runs on tract 0.23, three to six times as quick with it as 0.22: about 0.45 s for a
+  photo without words, and 0.03 s more a line, on one older core.
+- What's read **stays on this computer**: it isn't shared with the other ones, as a receipt or a letter says more than a
+  row of numbers. Private photos aren't read, and what was read of one goes the moment it becomes private (a trigger in
+  the database sees to it, whichever way that happened).
+- **Receipts** (`src/receipt.rs`) are told by what was read and where it is: a total with an amount, tax, how it was
+  paid, a column of prices, a date, in the words of about 30 languages. No model. 625 of 626 real ones (SROIE, from
+  their texts). They're an album that fills itself; one that's taken out stays out.
+- **`src/glance.rs`** gives every search its picture, wherever the photo is: the file, or for one that's only online the
+  service's small picture (800 pixels; 1600 to read, only where there are words). That's a switch of its own, off until
+  it's turned on. Never for private photos, while something on screen is waited for, or over a metered connection.
+  Another service only needs what `online::glimpse` and `online::sums` do.
+- **Duplicates** among photos that are only online: the same by OneDrive's own sum of the file (asked for only where
+  sizes match), alike by the small picture. The one on this computer is the one that stays.
+- `src/looker.rs` is the round through the photos that searches by content and by words share.
+
 ## The first release, in this order
 1. **DriveDeck 1.8.0.** Its main has everything. On the day: the date in its metainfo file, merge
    `claude/release-1.8.0`, and tag `v1.8.0`. It says nothing about Photos until Photos is out.

@@ -14,7 +14,10 @@ export global H {
 }
 
 // search by what's in the photos
-export global F { in property <bool> on; in property <string> line; callback turn(); }
+export global F { in property <bool> on; in property <string> line; callback turn();
+    // by the words in them; and the searches look at photos that are only online, too
+    in property <bool> reads; in property <string> reads-line; callback turn-reads();
+    in property <bool> far; callback turn-far(); }
 
 component Secret inherits Rectangle {
     in property <string> hint; out property <string> text: in-t.text;

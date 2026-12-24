@@ -10,6 +10,7 @@ pub mod cloud;
 pub mod compared;
 pub mod marks;
 pub mod people;
+pub mod read;
 pub mod results;
 pub mod scan;
 pub mod seen;
@@ -240,6 +241,16 @@ ALTER TABLE cloud_held ADD COLUMN seen_modified INTEGER;
 ", "
 -- where it was when it was deleted: a folder above it may get another name since
 ALTER TABLE cloud_bin ADD COLUMN path TEXT;
+", "
+-- the words in a photo (library/read.rs), as it was then. told: how it was told whether it's a receipt
+CREATE TABLE texts (
+    item INTEGER PRIMARY KEY,
+    version INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    lines TEXT NOT NULL,
+    told INTEGER NOT NULL,
+    receipt INTEGER NOT NULL
+);
 "];
 
 /// What a spot is called, as kept.

@@ -86,6 +86,11 @@ pub struct Settings {
     pub private_minutes: Option<u32>,
     /// Find photos by what's in them. Off until asked for.
     pub content: bool,
+    /// Find photos by the words in them. Off until asked for.
+    pub reading: bool,
+    /// The searches look at photos that are only online too: a small picture of each is fetched
+    /// once. Off until asked for.
+    pub look_online: bool,
     /// Find the people in the photos. Off until asked for.
     pub people: bool,
     /// DriveDeck accounts that are turned off here, by their settings folder.
@@ -297,6 +302,8 @@ fn from_json(text: &str) -> Settings {
             .unwrap_or(false),
         offline: v.get("offline").and_then(Value::as_bool).unwrap_or(false),
         content: v.get("content").and_then(Value::as_bool).unwrap_or(false),
+        reading: v["reading"].as_bool().unwrap_or(false),
+        look_online: v["look_online"].as_bool().unwrap_or(false),
         people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
         volume: v
@@ -351,6 +358,8 @@ fn with(mut v: Value, s: &Settings) -> Value {
     v["glass_picked"] = json!(s.glass_picked);
     v["maps"] = json!(s.maps);
     v["content"] = json!(s.content);
+    v["reading"] = json!(s.reading);
+    v["look_online"] = json!(s.look_online);
     v["people"] = json!(s.people);
     v["no_memories"] = json!(s.no_memories);
     v["share_results"] = json!(s.share_results);

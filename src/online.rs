@@ -566,6 +566,76 @@ pub fn preview(f: &Far) -> Result<PathBuf, No> {
     Ok(file)
 }
 
+/// How big a picture is asked for where a preview is too small, to read what's written in it.
+pub const BIG: u32 = 1600;
+
+/// What a search looks at of a photo that's only online: its preview, or a picture `big` pixels
+/// long, which isn't kept. None: OneDrive has none of it.
+pub fn glimpse(f: &Far, big: Option<u32>) -> Result<Option<image::DynamicImage>, No> {
+    // (it's in no hurry: a few at a time, however many searches there are)
+    static AT_ONCE: Mutex<usize> = Mutex::new(0);
+    static FREE: Condvar = Condvar::new();
+    const FEW: usize = 3;
+    struct Place;
+    impl Drop for Place {
+        fn drop(&mut self) {
+            *lock(&AT_ONCE) -= 1;
+            FREE.notify_one();
+        }
+    }
+    let mut now = lock(&AT_ONCE);
+    while *now >= FEW {
+        now = FREE.wait(now).unwrap_or_else(|e| e.into_inner());
+    }
+    *now += 1;
+    drop(now);
+    let _place = Place;
+    let got = match big {
+        None => preview(f).and_then(|p| std::fs::read(p).map_err(unkept)),
+        Some(big) => ask(&f.account, &mut |t| {
+            let url = format!("{}/thumbnails/0/c{big}x{big}/content", item(t, f));
+            cloud::bytes(t, &url, PREVIEW)
+        }),
+    };
+    match got {
+        Ok(b) => Ok(image::load_from_memory(&b).ok()),
+        Err(e) if matches!(e.status, 400 | 404 | 406) => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+/// What OneDrive says the content of these adds up to, as it is now (`sum_of`). One that it doesn't
+/// tell of, or that isn't as it was, isn't in it.
+pub fn sums(them: &[Far]) -> HashMap<String, String> {
+    let mut accounts: HashMap<&str, Vec<&Far>> = HashMap::new();
+    for f in them {
+        accounts.entry(&f.account).or_default().push(f);
+    }
+    let mut out = HashMap::new();
+    for (account, them) in accounts {
+        for some in them.chunks(20) {
+            let got = ask(account, &mut |t| {
+                let url = |f: &&Far| format!("{}?$select=id,size,file", item(t, f));
+                cloud::batch(t, &some.iter().map(url).collect::<Vec<_>>())
+            });
+            // (no connection, or it's asked too much: without them, nothing is claimed)
+            let Ok(got) = got else { break };
+            for (f, (status, v)) in some.iter().zip(got) {
+                let sum = v["file"]["hashes"]["quickXorHash"].as_str();
+                if let (200, Some(sum), true) = (status, sum, v["size"] == f.size) {
+                    out.insert(f.id.clone(), sum.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Is something on screen still waited for, or does Microsoft want to be left alone?
+pub fn busy() -> bool {
+    !quiet().is_zero() || previews_wait()
+}
+
 // ---- many previews ----
 // Microsoft takes a second or two for each, however small, and refuses everything for a while when
 // it's asked too much at once. So one question finds out where up to 200 neighbours in a folder
@@ -1320,7 +1390,7 @@ pub struct There {
     pub name: String,
     pub size: u64,
     pub modified: i64,
-    /// What OneDrive makes of its content (`quick_xor`).
+    /// What OneDrive makes of its content (`sum_of`).
     pub hash: Option<String>,
 }
 
@@ -1402,7 +1472,7 @@ pub fn already_there<'a>(
             Some(h) => {
                 let mine = mine.get_or_insert_with(|| {
                     let f = std::fs::File::open(file);
-                    f.and_then(|mut f| quick_xor(&mut f)).ok()
+                    f.and_then(|mut f| sum_of(&mut f)).ok()
                 });
                 mine.as_ref() == Some(h)
             }
@@ -1413,7 +1483,7 @@ pub fn already_there<'a>(
 
 /// OneDrive's own sum of a file's content (quickXorHash): each byte is put in 11 bits further on, round
 /// and round in 160 bits, and then how long it is.
-fn quick_xor(from: &mut dyn std::io::Read) -> std::io::Result<String> {
+pub fn sum_of(from: &mut dyn std::io::Read) -> std::io::Result<String> {
     let (mut sums, mut long, mut piece) = ([0u8; 160], 0u64, vec![0; 160 << 10]);
     loop {
         let n = from.read(&mut piece)?;
@@ -1764,7 +1834,7 @@ mod tests {
 
     #[test]
     fn the_sum_is_the_one_onedrive_makes() {
-        let sum = |b: &[u8]| quick_xor(&mut &b[..]).unwrap();
+        let sum = |b: &[u8]| sum_of(&mut &b[..]).unwrap();
         assert_eq!(sum(b""), "AAAAAAAAAAAAAAAAAAAAAAAAAAA=");
         assert_eq!(sum(&[0x4a]), "SgAAAAAAAAAAAAAAAQAAAAAAAAA=");
         assert_eq!(sum(&[0xb5, 0xb4]), "taAFAAAAAAAAAAAAAgAAAAAAAAA=");
@@ -1802,7 +1872,7 @@ mod tests {
             name: name.into(),
             size: 4,
             modified: 100,
-            hash: hash.map(|h| quick_xor(&mut &h[..]).unwrap()),
+            hash: hash.map(|h| sum_of(&mut &h[..]).unwrap()),
         };
         let is = |t: There, when: i64| already_there(&[t], "Scan.tif", &f, 4, when).is_some();
         assert!(!is(there("Scan 1.tif", Some(b"else")), 100));
