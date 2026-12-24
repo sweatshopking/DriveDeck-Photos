@@ -362,7 +362,7 @@ export component Editor inherits Rectangle {
                 if E.can-erase: Slide { label: @tr("Brush"); least: 0.05; usual: 0.4; value: E.brush; set(v, done) => { E.brush = v; } }
                 if E.can-erase: TextButton { text: E.erasing ? @tr("Filling it in…") : @tr("Take it out"); icon: @image-url("icons/erase.svg"); on: E.picked && !E.erasing; enabled: E.picked && !E.erasing; clicked => { E.erase(); keys.focus(); } }
                 if E.can-erase: TextButton { text: @tr("Start over"); icon: @image-url("icons/undo.svg"); enabled: E.picked && !E.erasing; clicked => { E.pick-away(); keys.focus(); } }
-                Text { text: E.erasing ? @tr("This takes a few seconds.") : @tr("Small things disappear best. Where something big was, it can look soft."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                Text { text: E.erasing ? @tr("This takes a few seconds.") : @tr("Small things disappear best. Where something big was, it can look a little off."); font-size: 12px; color: T.dim; wrap: word-wrap; }
             }
             sk := VerticalLayout { visible: E.tool == 5; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; spacing: 10px; alignment: start;
                 Head { text: @tr("Another sky"); }

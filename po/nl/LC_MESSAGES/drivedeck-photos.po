@@ -1114,8 +1114,8 @@ msgstr "Weghalen"
 msgid "This takes a few seconds."
 msgstr "Dit duurt een paar seconden."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Kleine dingen verdwijnen het best. Waar iets groots was, kan het er zacht uitzien."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Kleine dingen verdwijnen het best. Waar iets groots was, kan het er wat vreemd uitzien."
 
 msgid "Another sky"
 msgstr "Een andere lucht"

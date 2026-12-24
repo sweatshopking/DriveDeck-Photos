@@ -1113,8 +1113,8 @@ msgstr "지우기"
 msgid "This takes a few seconds."
 msgstr "몇 초 걸립니다."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "작은 것이 가장 잘 지워집니다. 큰 것이 있던 자리는 흐릿해 보일 수 있습니다."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "작은 것이 가장 잘 지워집니다. 큰 것이 있던 자리는 조금 어색해 보일 수 있습니다."
 
 msgid "Another sky"
 msgstr "다른 하늘"

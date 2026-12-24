@@ -443,6 +443,16 @@ fn let_go() {
             clear();
         }
     }
+    give_back();
+}
+
+/// What was let go goes back to the computer. (The system's library keeps it, hundreds of MB of it.)
+fn give_back() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    // SAFETY: it only looks after the library's own free memory, on any thread
+    unsafe {
+        libc::malloc_trim(0);
+    }
 }
 
 /// Takes out what's painted over, on a thread of its own.

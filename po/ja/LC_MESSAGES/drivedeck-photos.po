@@ -1113,8 +1113,8 @@ msgstr "消す"
 msgid "This takes a few seconds."
 msgstr "数秒かかります。"
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "小さい物ほどきれいに消えます。大きい物の跡はぼやけて見えることがあります。"
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "小さい物ほどきれいに消えます。大きい物の跡は少し不自然に見えることがあります。"
 
 msgid "Another sky"
 msgstr "別の空"

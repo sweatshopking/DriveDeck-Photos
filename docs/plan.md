@@ -35,8 +35,9 @@ All of it on this PC, each a step that can be taken away again.
   photo that's fine gets a little of it too, or the button would seem broken; pressed again, it's as it was. Tried on 173
   photos from 173 cameras and phones: every one changes, and none looks overdone.
 - **Erase** fills in what was behind with LaMa (big-lama, Apache 2.0, 206 MB, fetched once). It works on a window of the
-  photo at its own size, 512, so what's small comes out sharp and what's big soft; the photo's grain is added. Its numbers
-  come from the file its users have shared since 2022; `tools/make-eraser.py` writes how they go together and compares
+  photo at its own size, 512, so what's big would come out soft. Every part of it then gets the detail of the place in the photo that
+  looks most like it, step by step up to full size (PatchMatch), and the photo's grain. A whole erase takes 7 to 18 s on
+  4 older cores. The model's numbers come from the file its users have shared since 2022; `tools/make-eraser.py` writes how they go together and compares
   the result with the original (the same to 5 in a million). It runs on tract 0.23, which is twice as quick with it (4.4 s
   on 4 older cores); faces, pets, and the search stay with 0.22 until they've been measured with the newer one.
 - **Suggested crops**, up to three, and how far the photo leans: from what draws the eye (colour, light, detail, and the

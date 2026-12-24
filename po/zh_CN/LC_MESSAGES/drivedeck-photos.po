@@ -1113,8 +1113,8 @@ msgstr "去除"
 msgid "This takes a few seconds."
 msgstr "需要几秒钟。"
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "小物体去除效果最好。大物体原来的位置可能会显得模糊。"
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "小物体去除效果最好。大物体原来的位置可能会有些不自然。"
 
 msgid "Another sky"
 msgstr "换一片天空"

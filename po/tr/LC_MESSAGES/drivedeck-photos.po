@@ -1114,8 +1114,8 @@ msgstr "Kaldır"
 msgid "This takes a few seconds."
 msgstr "Birkaç saniye sürer."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Küçük şeyler en iyi kaybolur. Büyük bir şeyin yeri bulanık görünebilir."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Küçük şeyler en iyi kaybolur. Büyük bir şeyin yeri biraz tuhaf görünebilir."
 
 msgid "Another sky"
 msgstr "Başka bir gökyüzü"

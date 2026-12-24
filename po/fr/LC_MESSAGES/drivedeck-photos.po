@@ -1114,8 +1114,8 @@ msgstr "Retirer"
 msgid "This takes a few seconds."
 msgstr "Cela prend quelques secondes."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Les petites choses disparaissent le mieux. À la place d'une grande, l'image peut sembler floue."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Les petites choses disparaissent le mieux. À la place d'une grande, cela peut sembler un peu étrange."
 
 msgid "Another sky"
 msgstr "Un autre ciel"

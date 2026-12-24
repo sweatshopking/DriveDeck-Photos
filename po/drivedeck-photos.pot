@@ -1105,7 +1105,7 @@ msgstr ""
 msgid "This takes a few seconds."
 msgstr ""
 
-msgid "Small things disappear best. Where something big was, it can look soft."
+msgid "Small things disappear best. Where something big was, it can look a little off."
 msgstr ""
 
 msgid "Another sky"
