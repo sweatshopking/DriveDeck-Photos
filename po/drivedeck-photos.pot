@@ -532,6 +532,24 @@ msgstr ""
 msgid "Fetches 755 MB once, then never goes online"
 msgstr ""
 
+msgid "Find photos by the words in them"
+msgstr ""
+
+msgid "On. Turning it off frees 52 MB"
+msgstr ""
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr ""
+
+msgid "Search photos that are only online too"
+msgstr ""
+
+msgid "Waits while Photos stays offline"
+msgstr ""
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr ""
+
 msgid "Take things out of photos"
 msgstr ""
 
@@ -779,6 +797,9 @@ msgid "Back to the photos"
 msgstr ""
 
 msgid "Back to the original"
+msgstr ""
+
+msgid "Copy the text in it"
 msgstr ""
 
 msgid "Change the location…"
@@ -1732,6 +1753,15 @@ msgstr ""
 msgid "The password is changed"
 msgstr ""
 
+msgid "Text copied"
+msgstr ""
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr ""
+
+msgid "Reading your photos, {} to go"
+msgstr ""
+
 msgid "Save a copy of {}"
 msgstr ""
 
@@ -2209,6 +2239,9 @@ msgid "Its short video isn't in it any more; “Back to the original” brings i
 msgstr ""
 
 msgid "Private"
+msgstr ""
+
+msgid "Receipts"
 msgstr ""
 
 msgid "On the map"
@@ -2908,36 +2941,3 @@ msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Find photos by the words in them"
-msgstr ""
-
-msgid "On. Turning it off frees 52 MB"
-msgstr ""
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr ""
-
-msgid "Search photos that are only online too"
-msgstr ""
-
-msgid "Waits while Photos stays offline"
-msgstr ""
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr ""
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr ""
-
-msgid "Reading your photos, {} to go"
-msgstr ""
-
-msgid "Receipts"
-msgstr ""
-
-msgid "Copy the text in it"
-msgstr ""
-
-msgid "Text copied"
-msgstr ""

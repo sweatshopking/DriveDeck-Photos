@@ -13,7 +13,7 @@ macro_rules! po {
     };
 }
 const TEXTS: &[(&str, &str)] = po!(
-    "de", "es", "fr", "it", "ja", "ko", "nl", "pt_BR", "ru", "tr", "zh_CN"
+    "cs", "de", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt_BR", "ru", "sv", "tr", "uk", "zh_CN"
 );
 
 /// Before the first text is asked for.
@@ -214,7 +214,7 @@ pub fn counted(p: u64, v: u64) -> String {
 pub fn grouped(n: usize) -> String {
     let mark = match i18n::language() {
         "de" | "es" | "it" | "nl" | "pt_BR" | "tr" => '.',
-        "fr" | "ru" => '\u{a0}',
+        "cs" | "fr" | "pl" | "ru" | "sv" | "uk" => '\u{a0}',
         _ => ',',
     };
     let d = n.to_string();
@@ -275,7 +275,7 @@ mod tests {
                 let want = match *language {
                     _ if !counted => 1,
                     "ja" | "ko" | "zh_CN" => 1,
-                    "ru" => 3,
+                    "cs" | "pl" | "ru" | "uk" => 3,
                     _ => 2,
                 };
                 let same =

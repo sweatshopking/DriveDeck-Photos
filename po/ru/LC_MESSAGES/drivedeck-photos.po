@@ -399,7 +399,7 @@ msgid "Sync with your other computers"
 msgstr "Синхронизировать с другими вашими компьютерами"
 
 msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Включите это в «Фото» на каждом из них. Используется папка OneDrive {}"
+msgstr "Включите это в «Фото» на каждом. Папка OneDrive: {}"
 
 msgid "Accounts"
 msgstr "Учётные записи"
@@ -542,6 +542,24 @@ msgstr "Включено. Выключение освободит 755 МБ"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Один раз загружает 755 МБ и больше не выходит в сеть"
 
+msgid "Find photos by the words in them"
+msgstr "Находить фото по словам на них"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Включено. Выключение освободит 52 МБ"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Читает вывески, чеки и снимки экрана. Загружает 52 МБ, затем работает без сети"
+
+msgid "Search photos that are only online too"
+msgstr "Искать и среди фото, которые есть только в сети"
+
+msgid "Waits while Photos stays offline"
+msgstr "Ждёт, пока «Фото» не выходит в сеть"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Новое. Один раз берёт из OneDrive миниатюру каждого. Не через лимитную сеть"
+
 msgid "Take things out of photos"
 msgstr "Убирать лишнее с фото"
 
@@ -576,7 +594,7 @@ msgid "Memories"
 msgstr "Воспоминания"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
-msgstr "Сегодняшняя дата в прошлые годы, поездки и другое, над лентой. Составляется на этом ПК"
+msgstr "Этот день в прошлые годы, поездки и другое, над лентой. Создаётся на этом ПК"
 
 msgid "Stacks"
 msgstr "Стопки"
@@ -790,6 +808,9 @@ msgstr "Назад к фото"
 
 msgid "Back to the original"
 msgstr "Назад к оригиналу"
+
+msgid "Copy the text in it"
+msgstr "Копировать текст с фото"
 
 msgid "Change the location…"
 msgstr "Изменить место…"
@@ -1380,13 +1401,13 @@ msgid "All photos"
 msgstr "Все фото"
 
 msgid "Looking for more…"
-msgstr "Ищу ещё…"
+msgstr "Поиск других…"
 
 msgid "One that isn't in Photos…"
-msgstr "Фото не из Photos…"
+msgstr "Не из «Фото»…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Ищу небо на ваших фото…"
+msgstr "Поиск неба на ваших фото…"
 
 msgid "There are no photos here yet."
 msgstr "Здесь пока нет фото."
@@ -1401,7 +1422,7 @@ msgid "Photo {}"
 msgstr "Фото {}"
 
 msgid "Taking its sky…"
-msgstr "Берём небо…"
+msgstr "Извлечение неба…"
 
 msgid "The one before"
 msgstr "Предыдущее"
@@ -1744,6 +1765,15 @@ msgstr "Пароль не тот"
 
 msgid "The password is changed"
 msgstr "Пароль изменён"
+
+msgid "Text copied"
+msgstr "Текст скопирован"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Загрузка нужного, {} % из 52 МБ"
+
+msgid "Reading your photos, {} to go"
+msgstr "Чтение ваших фото, осталось {}"
 
 msgid "Save a copy of {}"
 msgstr "Сохранить копию: {}"
@@ -2233,6 +2263,9 @@ msgstr "Короткого видео в нём больше нет; «Наза�
 
 msgid "Private"
 msgstr "Личное"
+
+msgid "Receipts"
+msgstr "Чеки"
 
 msgid "On the map"
 msgstr "На карте"
@@ -2941,36 +2974,3 @@ msgid_plural "{} videos"
 msgstr[0] "{} видео"
 msgstr[1] "{} видео"
 msgstr[2] "{} видео"
-
-msgid "Find photos by the words in them"
-msgstr "Искать фото по словам на них"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Включено. Выключение освободит 52 МБ"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Читает вывески, чеки и снимки экрана. Один раз загружает 52 МБ и больше не выходит в сеть"
-
-msgid "Search photos that are only online too"
-msgstr "Искать и среди фото, которые есть только в сети"
-
-msgid "Waits while Photos stays offline"
-msgstr "Ждёт, пока Photos остаётся не в сети"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Новое. Один раз загружает из OneDrive маленькую картинку каждого. Не через лимитное подключение"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Загружает нужное: {} % из 52 МБ"
-
-msgid "Reading your photos, {} to go"
-msgstr "Читает ваши фото, осталось: {}"
-
-msgid "Receipts"
-msgstr "Чеки"
-
-msgid "Copy the text in it"
-msgstr "Копировать текст с фото"
-
-msgid "Text copied"
-msgstr "Текст скопирован"

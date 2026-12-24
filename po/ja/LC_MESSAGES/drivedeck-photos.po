@@ -397,7 +397,7 @@ msgid "Sync with your other computers"
 msgstr "ほかのコンピューターと同期"
 
 msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "それぞれのコンピューターの「写真」でオンにしてください。OneDriveのフォルダー {} を使います"
+msgstr "各コンピューターの「写真」でオンにします。フォルダー：{}"
 
 msgid "Accounts"
 msgstr "アカウント"
@@ -540,6 +540,24 @@ msgstr "オン。オフにすると755 MB空きます"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "一度だけ755 MBを取得し、その後はオンラインに接続しません"
 
+msgid "Find photos by the words in them"
+msgstr "写真の中の文字で探す"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "オン。オフにすると52 MB空きます"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "看板やレシート、スクリーンショットを認識。52 MBを一度取得し、以後は通信しません"
+
+msgid "Search photos that are only online too"
+msgstr "オンラインだけにある写真も探す"
+
+msgid "Waits while Photos stays offline"
+msgstr "「写真」がオフラインの間は待ちます"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "新機能。OneDriveから小さな画像を一度だけ取得。従量制接続では取得しません"
+
 msgid "Take things out of photos"
 msgstr "写真から物を消す"
 
@@ -574,7 +592,7 @@ msgid "Memories"
 msgstr "思い出"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
-msgstr "過去の今日の日付、旅行などをタイムラインの上に表示します。このPC上で作成されます"
+msgstr "過去の今日や旅行などをタイムラインの上に表示します。このPC上で作成します"
 
 msgid "Stacks"
 msgstr "スタック"
@@ -788,6 +806,9 @@ msgstr "写真に戻る"
 
 msgid "Back to the original"
 msgstr "オリジナルに戻す"
+
+msgid "Copy the text in it"
+msgstr "中の文字をコピー"
 
 msgid "Change the location…"
 msgstr "場所を変更…"
@@ -1379,7 +1400,7 @@ msgid "Looking for more…"
 msgstr "さらに探しています…"
 
 msgid "One that isn't in Photos…"
-msgstr "Photosにない写真…"
+msgstr "「写真」にない写真…"
 
 msgid "Looking for skies in your photos…"
 msgstr "写真の中の空を探しています…"
@@ -1736,6 +1757,15 @@ msgstr "パスワードが違います"
 
 msgid "The password is changed"
 msgstr "パスワードを変更しました"
+
+msgid "Text copied"
+msgstr "文字をコピーしました"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "必要なものを取得しています（52 MBの{}%）"
+
+msgid "Reading your photos, {} to go"
+msgstr "写真を読んでいます。残り{}枚"
 
 msgid "Save a copy of {}"
 msgstr "{}のコピーを保存"
@@ -2205,6 +2235,9 @@ msgstr "短い動画は含まれなくなりました。「オリジナルに戻
 
 msgid "Private"
 msgstr "プライベート"
+
+msgid "Receipts"
+msgstr "レシート"
 
 msgid "On the map"
 msgstr "地図上"
@@ -2893,36 +2926,3 @@ msgstr[0] "写真{}枚"
 msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "動画{}本"
-
-msgid "Find photos by the words in them"
-msgstr "写真の中の文字で探す"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "オン。オフにすると52 MB空きます"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "看板、レシート、スクリーンショットを読みます。一度だけ52 MBを取得し、その後はオンラインに接続しません"
-
-msgid "Search photos that are only online too"
-msgstr "オンラインだけにある写真も探す"
-
-msgid "Waits while Photos stays offline"
-msgstr "Photosがオフラインの間は待ちます"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "新機能。OneDriveからそれぞれの小さな画像を一度だけ取得します。従量制の接続では取得しません"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "必要なものを取得中、52 MBの{} %"
-
-msgid "Reading your photos, {} to go"
-msgstr "写真を読んでいます。残り{}枚"
-
-msgid "Receipts"
-msgstr "レシート"
-
-msgid "Copy the text in it"
-msgstr "中の文字をコピー"
-
-msgid "Text copied"
-msgstr "文字をコピーしました"

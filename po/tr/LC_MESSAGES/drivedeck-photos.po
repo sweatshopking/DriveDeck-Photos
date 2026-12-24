@@ -541,6 +541,24 @@ msgstr "Açık. Kapatmak 755 MB yer açar"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Bir kez 755 MB indirir, sonra hiç çevrimiçi olmaz"
 
+msgid "Find photos by the words in them"
+msgstr "Fotoğrafları içindeki yazılarla bul"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Açık. Kapatmak 52 MB yer açar"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Tabelaları, fişleri ve ekran görüntülerini okur. Bir kez 52 MB indirir, sonra hiç çevrimiçi olmaz"
+
+msgid "Search photos that are only online too"
+msgstr "Yalnızca çevrimiçi olan fotoğraflarda da ara"
+
+msgid "Waits while Photos stays offline"
+msgstr "Fotoğraflar çevrimdışıyken bekler"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Yeni. Her birinin küçük bir resmini OneDrive’dan bir kez indirir. Kotalı bağlantıda indirmez"
+
 msgid "Take things out of photos"
 msgstr "Fotoğraflardan nesne kaldırma"
 
@@ -575,7 +593,7 @@ msgid "Memories"
 msgstr "Anılar"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
-msgstr "Önceki yıllarda bugünün tarihi, geziler ve daha fazlası, zaman çizelgesinin üstünde. Bu bilgisayarda hazırlanır"
+msgstr "Önceki yıllarda bugün, geziler ve daha fazlası, zaman çizelgesinin üstünde. Bu PC’de hazırlanır"
 
 msgid "Stacks"
 msgstr "Yığınlar"
@@ -789,6 +807,9 @@ msgstr "Fotoğraflara dön"
 
 msgid "Back to the original"
 msgstr "Özgün haline dön"
+
+msgid "Copy the text in it"
+msgstr "İçindeki yazıyı kopyala"
 
 msgid "Change the location…"
 msgstr "Konumu değiştir…"
@@ -1381,7 +1402,7 @@ msgid "Looking for more…"
 msgstr "Daha fazlası aranıyor…"
 
 msgid "One that isn't in Photos…"
-msgstr "Photos'ta olmayan biri…"
+msgstr "Fotoğraflar’da olmayan biri…"
 
 msgid "Looking for skies in your photos…"
 msgstr "Fotoğraflarınızda gökyüzü aranıyor…"
@@ -1682,7 +1703,7 @@ msgid "Open a photo or video"
 msgstr "Bir fotoğraf veya video aç"
 
 msgid "Not in your library"
-msgstr "Kitaplığında değil"
+msgstr "Kitaplığınızda değil"
 
 msgid "This photo can't be read."
 msgstr "Bu fotoğraf okunamıyor."
@@ -1740,6 +1761,15 @@ msgstr "Parola bu değil"
 
 msgid "The password is changed"
 msgstr "Parola değiştirildi"
+
+msgid "Text copied"
+msgstr "Yazı kopyalandı"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Gerekenler alınıyor, 52 MB’ın %{} kadarı"
+
+msgid "Reading your photos, {} to go"
+msgstr "Fotoğraflarınız okunuyor, {} tane kaldı"
 
 msgid "Save a copy of {}"
 msgstr "Kopyasını kaydet: {}"
@@ -2219,6 +2249,9 @@ msgstr "Kısa videosu artık içinde değil; “Özgün haline dön” onu geri 
 
 msgid "Private"
 msgstr "Özel"
+
+msgid "Receipts"
+msgstr "Fişler"
 
 msgid "On the map"
 msgstr "Haritada"
@@ -2917,36 +2950,3 @@ msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "{} video"
 msgstr[1] "{} video"
-
-msgid "Find photos by the words in them"
-msgstr "Fotoğrafları içindeki yazılarla bul"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Açık. Kapatmak 52 MB yer açar"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Tabelaları, fişleri ve ekran görüntülerini okur. Bir kez 52 MB indirir, sonra hiç çevrimiçi olmaz"
-
-msgid "Search photos that are only online too"
-msgstr "Yalnızca çevrimiçi olan fotoğraflarda da ara"
-
-msgid "Waits while Photos stays offline"
-msgstr "Photos çevrimdışı kaldıkça bekler"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Yeni. Her birinin küçük bir resmini OneDrive'dan bir kez indirir. Kotalı bağlantıda indirmez"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Gerekenler indiriliyor, 52 MB'ın % {} kadarı"
-
-msgid "Reading your photos, {} to go"
-msgstr "Fotoğraflarınız okunuyor, {} tane kaldı"
-
-msgid "Receipts"
-msgstr "Fişler"
-
-msgid "Copy the text in it"
-msgstr "İçindeki yazıyı kopyala"
-
-msgid "Text copied"
-msgstr "Yazı kopyalandı"

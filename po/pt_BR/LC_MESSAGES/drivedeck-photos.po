@@ -541,6 +541,24 @@ msgstr "Ativado. Desativar libera 755 MB"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Baixa 755 MB uma vez e depois nunca fica online"
 
+msgid "Find photos by the words in them"
+msgstr "Encontrar fotos pelas palavras nelas"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Ativado. Desativar libera 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Lê placas, recibos e capturas de tela. Baixa 52 MB uma vez e depois nunca fica online"
+
+msgid "Search photos that are only online too"
+msgstr "Buscar também nas fotos que estão só online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Espera enquanto o Fotos fica offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Novo. Baixa uma vez do OneDrive uma miniatura de cada uma. Não em conexão limitada"
+
 msgid "Take things out of photos"
 msgstr "Tirar coisas das fotos"
 
@@ -593,7 +611,7 @@ msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
 msgstr "Vidro, Brilho ou Escuro. Escolher Vidro ativa o desfoque do KDE"
 
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
-msgstr "Brilho ou Escuro. Vidro aparece sozinho quando o efeito de desfoque da área de trabalho está ativado"
+msgstr "Brilho ou Escuro. Vidro aparece sozinho com o efeito de desfoque da área de trabalho ligado"
 
 msgid "Help"
 msgstr "Ajuda"
@@ -789,6 +807,9 @@ msgstr "Voltar às fotos"
 
 msgid "Back to the original"
 msgstr "Voltar ao original"
+
+msgid "Copy the text in it"
+msgstr "Copiar o texto dela"
 
 msgid "Change the location…"
 msgstr "Alterar a localização…"
@@ -1378,13 +1399,13 @@ msgid "All photos"
 msgstr "Todas as fotos"
 
 msgid "Looking for more…"
-msgstr "Procurando mais…"
+msgstr "Buscando mais…"
 
 msgid "One that isn't in Photos…"
-msgstr "Uma que não está no Photos…"
+msgstr "Uma que não está no Fotos…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Procurando céus nas suas fotos…"
+msgstr "Buscando céus nas suas fotos…"
 
 msgid "There are no photos here yet."
 msgstr "Ainda não há fotos aqui."
@@ -1740,6 +1761,15 @@ msgstr "Não é essa"
 
 msgid "The password is changed"
 msgstr "A senha foi alterada"
+
+msgid "Text copied"
+msgstr "Texto copiado"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Obtendo o necessário, {}% de 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Lendo suas fotos, faltam {}"
 
 msgid "Save a copy of {}"
 msgstr "Salvar uma cópia: {}"
@@ -2219,6 +2249,9 @@ msgstr "O vídeo curto não está mais nela; “Voltar ao original” o traz de 
 
 msgid "Private"
 msgstr "Privado"
+
+msgid "Receipts"
+msgstr "Recibos"
 
 msgid "On the map"
 msgstr "No mapa"
@@ -2917,36 +2950,3 @@ msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "{} vídeo"
 msgstr[1] "{} vídeos"
-
-msgid "Find photos by the words in them"
-msgstr "Encontrar fotos pelas palavras nelas"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Ativado. Desativar libera 52 MB"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Lê placas, recibos e capturas de tela. Baixa 52 MB uma vez e depois nunca fica online"
-
-msgid "Search photos that are only online too"
-msgstr "Buscar também nas fotos que estão só online"
-
-msgid "Waits while Photos stays offline"
-msgstr "Espera enquanto o Photos fica offline"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Novo. Baixa uma vez uma imagem pequena de cada uma do OneDrive. Não em uma conexão limitada"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Baixando o necessário: {} % de 52 MB"
-
-msgid "Reading your photos, {} to go"
-msgstr "Lendo suas fotos, faltam {}"
-
-msgid "Receipts"
-msgstr "Recibos"
-
-msgid "Copy the text in it"
-msgstr "Copiar o texto dela"
-
-msgid "Text copied"
-msgstr "Texto copiado"

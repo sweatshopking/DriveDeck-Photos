@@ -541,6 +541,24 @@ msgstr "Attivo. Disattivandolo si liberano 755 MB"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Scarica 755 MB una volta, poi non va mai online"
 
+msgid "Find photos by the words in them"
+msgstr "Trova le foto dalle parole che ci sono dentro"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Attivo. Disattivandolo si liberano 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Legge cartelli, scontrini e screenshot. Scarica 52 MB una volta, poi non va mai online"
+
+msgid "Search photos that are only online too"
+msgstr "Cerca anche tra le foto che sono solo online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Aspetta finché Foto resta offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Novità. Scarica una volta una miniatura di ciascuna da OneDrive. Non su reti a consumo"
+
 msgid "Take things out of photos"
 msgstr "Togliere cose dalle foto"
 
@@ -789,6 +807,9 @@ msgstr "Torna alle foto"
 
 msgid "Back to the original"
 msgstr "Torna all'originale"
+
+msgid "Copy the text in it"
+msgstr "Copia il testo che contiene"
 
 msgid "Change the location…"
 msgstr "Cambia il luogo…"
@@ -1378,13 +1399,13 @@ msgid "All photos"
 msgstr "Tutte le foto"
 
 msgid "Looking for more…"
-msgstr "Ne cerco altre…"
+msgstr "Ricerca di altre…"
 
 msgid "One that isn't in Photos…"
-msgstr "Una che non è in Photos…"
+msgstr "Una che non è in Foto…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Cerco cieli nelle tue foto…"
+msgstr "Ricerca di cieli nelle tue foto…"
 
 msgid "There are no photos here yet."
 msgstr "Qui non ci sono ancora foto."
@@ -1399,7 +1420,7 @@ msgid "Photo {}"
 msgstr "Foto {}"
 
 msgid "Taking its sky…"
-msgstr "Prendo il suo cielo…"
+msgstr "Copia del suo cielo…"
 
 msgid "The one before"
 msgstr "La precedente"
@@ -1740,6 +1761,15 @@ msgstr "Non è quella giusta"
 
 msgid "The password is changed"
 msgstr "La password è cambiata"
+
+msgid "Text copied"
+msgstr "Testo copiato"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Recupero del necessario, {}% di 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Lettura delle tue foto, ne mancano {}"
 
 msgid "Save a copy of {}"
 msgstr "Salva una copia: {}"
@@ -2219,6 +2249,9 @@ msgstr "Non contiene più il suo breve video; “Torna all'originale” lo ripri
 
 msgid "Private"
 msgstr "Privato"
+
+msgid "Receipts"
+msgstr "Scontrini"
 
 msgid "On the map"
 msgstr "Sulla mappa"
@@ -2917,36 +2950,3 @@ msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "{} video"
 msgstr[1] "{} video"
-
-msgid "Find photos by the words in them"
-msgstr "Trova le foto dalle parole che contengono"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Attivo. Disattivandolo si liberano 52 MB"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Legge cartelli, scontrini e schermate. Scarica 52 MB una volta, poi non va mai online"
-
-msgid "Search photos that are only online too"
-msgstr "Cerca anche tra le foto che sono solo online"
-
-msgid "Waits while Photos stays offline"
-msgstr "Aspetta finché Photos resta offline"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Novità. Scarica una volta una piccola immagine di ciascuna da OneDrive. Non con una connessione a consumo"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Scarica ciò che serve: {} % di 52 MB"
-
-msgid "Reading your photos, {} to go"
-msgstr "Legge le tue foto, ne mancano {}"
-
-msgid "Receipts"
-msgstr "Scontrini"
-
-msgid "Copy the text in it"
-msgstr "Copia il testo che contiene"
-
-msgid "Text copied"
-msgstr "Testo copiato"

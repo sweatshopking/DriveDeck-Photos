@@ -511,7 +511,7 @@ dependencies = [
  "regex",
  "rustc-hash 2.1.5",
  "shlex",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -1213,7 +1213,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "drivedeck-core"
 version = "1.8.0"
-source = "git+https://github.com/sweatshopking/DriveDeck?rev=7d3c571df021ab72aa72086d898a115cddbea321#7d3c571df021ab72aa72086d898a115cddbea321"
+source = "git+https://github.com/sweatshopking/DriveDeck?rev=cc4586587df5856a7fa7f54ec85f4a86f0c973d6#cc4586587df5856a7fa7f54ec85f4a86f0c973d6"
 dependencies = [
  "libc",
  "serde_json",

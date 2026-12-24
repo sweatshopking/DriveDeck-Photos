@@ -541,6 +541,24 @@ msgstr "Aan. Uitzetten maakt 755 MB vrij"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Haalt één keer 755 MB op en gaat daarna nooit online"
 
+msgid "Find photos by the words in them"
+msgstr "Foto's vinden op de woorden die erop staan"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Aan. Uitzetten maakt 52 MB vrij"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Leest borden, bonnen en schermafdrukken. Haalt 52 MB op en gaat daarna nooit online"
+
+msgid "Search photos that are only online too"
+msgstr "Ook zoeken in foto's die alleen online staan"
+
+msgid "Waits while Photos stays offline"
+msgstr "Wacht zolang Foto's offline blijft"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Nieuw. Haalt van elke foto één keer een miniatuur uit OneDrive. Niet met een datalimiet"
+
 msgid "Take things out of photos"
 msgstr "Dingen uit foto's halen"
 
@@ -790,6 +808,9 @@ msgstr "Terug naar de foto's"
 msgid "Back to the original"
 msgstr "Terug naar het origineel"
 
+msgid "Copy the text in it"
+msgstr "De tekst erop kopiëren"
+
 msgid "Change the location…"
 msgstr "De locatie wijzigen…"
 
@@ -845,7 +866,7 @@ msgid "A whole folder…"
 msgstr "Een hele map…"
 
 msgid "Just open one, without adding it…"
-msgstr "Er alleen een openen, zonder toe te voegen…"
+msgstr "Er alleen één openen, zonder toe te voegen…"
 
 msgid "Add photos here…"
 msgstr "Hier foto's toevoegen…"
@@ -1378,13 +1399,13 @@ msgid "All photos"
 msgstr "Alle foto's"
 
 msgid "Looking for more…"
-msgstr "Zoekt verder…"
+msgstr "Er wordt verder gezocht…"
 
 msgid "One that isn't in Photos…"
-msgstr "Eén die niet in Photos staat…"
+msgstr "Eén die niet in Foto's staat…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Zoekt naar luchten in je foto's…"
+msgstr "Er wordt naar luchten in je foto's gezocht…"
 
 msgid "There are no photos here yet."
 msgstr "Hier zijn nog geen foto's."
@@ -1399,7 +1420,7 @@ msgid "Photo {}"
 msgstr "Foto {}"
 
 msgid "Taking its sky…"
-msgstr "Neemt de lucht…"
+msgstr "De lucht wordt overgenomen…"
 
 msgid "The one before"
 msgstr "De vorige"
@@ -1740,6 +1761,15 @@ msgstr "Dat is het niet"
 
 msgid "The password is changed"
 msgstr "Het wachtwoord is gewijzigd"
+
+msgid "Text copied"
+msgstr "Tekst gekopieerd"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Ophalen wat nodig is, {}% van 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Je foto's worden gelezen, nog {}"
 
 msgid "Save a copy of {}"
 msgstr "Kopie opslaan: {}"
@@ -2219,6 +2249,9 @@ msgstr "Het korte filmpje zit er niet meer in; met ‘Terug naar het origineel�
 
 msgid "Private"
 msgstr "Privé"
+
+msgid "Receipts"
+msgstr "Kassabonnen"
 
 msgid "On the map"
 msgstr "Op de kaart"
@@ -2917,36 +2950,3 @@ msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "{} video"
 msgstr[1] "{} video's"
-
-msgid "Find photos by the words in them"
-msgstr "Foto's vinden op de woorden erin"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Aan. Uitzetten maakt 52 MB vrij"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Leest borden, kassabonnen en schermafbeeldingen. Haalt één keer 52 MB op en gaat daarna nooit online"
-
-msgid "Search photos that are only online too"
-msgstr "Ook zoeken in foto's die alleen online staan"
-
-msgid "Waits while Photos stays offline"
-msgstr "Wacht zolang Photos offline blijft"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Nieuw. Haalt van elke foto één keer een klein plaatje op uit OneDrive. Niet via een verbinding met datalimiet"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Haalt op wat nodig is, {} % van 52 MB"
-
-msgid "Reading your photos, {} to go"
-msgstr "Leest je foto's, nog {}"
-
-msgid "Receipts"
-msgstr "Kassabonnen"
-
-msgid "Copy the text in it"
-msgstr "De tekst erin kopiëren"
-
-msgid "Text copied"
-msgstr "Tekst gekopieerd"

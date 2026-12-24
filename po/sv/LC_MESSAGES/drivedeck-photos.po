@@ -1,0 +1,2952 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-12-24 06:00+0000\n"
+"PO-Revision-Date: 2026-12-24 06:00+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Drop photos, videos or folders to add them"
+msgstr "Släpp foton, videor eller mappar för att lägga till dem"
+
+msgid "Stopping…"
+msgstr "Stoppar…"
+
+msgid "Stop"
+msgstr "Stoppa"
+
+msgid "Select"
+msgstr "Markera"
+
+msgid "Put away until tomorrow"
+msgstr "Göm till i morgon"
+
+msgid "Show my Pictures folder"
+msgstr "Visa min mapp Bilder"
+
+msgid "Another folder…"
+msgstr "En annan mapp…"
+
+msgid "Add a folder…"
+msgstr "Lägg till en mapp…"
+
+msgid "Options"
+msgstr "Alternativ"
+
+msgid "Not in a subfolder"
+msgstr "Inte i en undermapp"
+
+msgid "NOTHING YET"
+msgstr "INGET ÄN"
+
+msgid "No folders with photos here."
+msgstr "Det finns inga mappar med foton här."
+
+msgid "Folders"
+msgstr "Mappar"
+
+msgid "Albums"
+msgstr "Album"
+
+msgid "People"
+msgstr "Personer"
+
+msgid "Recycle bin"
+msgstr "Papperskorg"
+
+msgid "Map"
+msgstr "Karta"
+
+msgid "IN {}"
+msgstr "I {}"
+
+msgid "Save in “{}”"
+msgstr "Spara i ”{}”"
+
+msgid "Keep as an album"
+msgstr "Behåll som ett album"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "Borttaget från den här datorn eller från OneDrive"
+
+msgid "Deleted from your folders on this PC"
+msgstr "Borttaget från dina mappar på den här datorn"
+
+msgid "{} on the web"
+msgstr "{} på webben"
+
+msgid "OneDrive's bin on the web"
+msgstr "OneDrives papperskorg på webben"
+
+msgid "This PC's trash"
+msgstr "Den här datorns papperskorg"
+
+msgid "On all your devices too? Press again"
+msgstr "Även på alla dina enheter? Tryck igen"
+
+msgid "Put all {} back"
+msgstr "Lägg tillbaka alla {}"
+
+msgid "Nothing here"
+msgstr "Här finns inget"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "Foton och videor du tar bort väntar här tills datorn tömmer papperskorgen. OneDrive behåller dem i ungefär en månad. Du kan lägga tillbaka dem."
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
+msgstr "Foton och videor du tar bort väntar här tills datorn tömmer papperskorgen. Du kan lägga tillbaka dem."
+
+msgid "Don't show the {} left out"
+msgstr "Visa inte de {} utelämnade"
+
+msgid "Show the {} left out"
+msgstr "Visa de {} utelämnade"
+
+msgid "Look again"
+msgstr "Gå igenom igen"
+
+msgid "Turn off"
+msgstr "Stäng av"
+
+msgid "Something went wrong"
+msgstr "Något gick fel"
+
+msgid "Getting ready"
+msgstr "Förbereder"
+
+msgid "Looking through your photos"
+msgstr "Går igenom dina foton"
+
+msgid "Nobody yet"
+msgstr "Ingen än"
+
+msgid "Getting the files it needs, {}%."
+msgstr "Hämtar filerna som behövs, {} %."
+
+msgid "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."
+msgstr "En person visas här när den finns på tre foton. Du kan använda Photos under tiden."
+
+msgid "Back"
+msgstr "Tillbaka"
+
+msgid "PHOTOS YOU KEEP TOGETHER"
+msgstr "FOTON DU HAR SAMLAT"
+
+msgid "{n} ALBUM"
+msgid_plural "{n} ALBUMS"
+msgstr[0] "{n} ALBUM"
+msgstr[1] "{n} ALBUM"
+
+msgid "By name"
+msgstr "Efter namn"
+
+msgid "Newest first"
+msgstr "Nyast först"
+
+msgid "Your order"
+msgstr "Din ordning"
+
+msgid "The order of the albums"
+msgstr "Albumens ordning"
+
+msgid "New album"
+msgstr "Nytt album"
+
+msgid "The private place"
+msgstr "Den privata platsen"
+
+msgid "Back to the folder above"
+msgstr "Tillbaka till mappen ovanför"
+
+msgid "View as a timeline"
+msgstr "Visa som en tidslinje"
+
+msgid "Moments"
+msgstr "Ögonblick"
+
+msgid "Bin"
+msgstr "Papperskorg"
+
+msgid "Leave full screen"
+msgstr "Lämna helskärm"
+
+msgid "Full screen"
+msgstr "Helskärm"
+
+msgid "Window"
+msgstr "Fönster"
+
+msgid "Full"
+msgstr "Helskärm"
+
+msgid "Add photos and videos"
+msgstr "Lägg till foton och videor"
+
+msgid "Add"
+msgstr "Lägg till"
+
+msgid "Background: {}"
+msgstr "Bakgrund: {}"
+
+msgid "Glass"
+msgstr "Glas"
+
+msgid "Glow"
+msgstr "Glöd"
+
+msgid "Dark"
+msgstr "Mörk"
+
+msgid "Search places, names, dates…"
+msgstr "Sök platser, namn, datum…"
+
+msgid "Search"
+msgstr "Sök"
+
+msgid "Search photos"
+msgstr "Sök foton"
+
+msgid "Clear search"
+msgstr "Rensa sökningen"
+
+msgid "Years"
+msgstr "År"
+
+msgid "Months"
+msgstr "Månader"
+
+msgid "Days"
+msgstr "Dagar"
+
+msgid "All"
+msgstr "Alla"
+
+msgid "Photos"
+msgstr "Foton"
+
+msgid "Videos"
+msgstr "Videor"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "No filter"
+msgstr "Inget filter"
+
+msgid "selected"
+msgstr "markerade"
+
+msgid "Favourite"
+msgstr "Favorit"
+
+msgid "Album"
+msgstr "Album"
+
+msgid "Take out"
+msgstr "Ta ut"
+
+msgid "Not them"
+msgstr "Inte den personen"
+
+msgid "Move to…"
+msgstr "Flytta till…"
+
+msgid "Copy"
+msgstr "Kopiera"
+
+msgid "Clear"
+msgstr "Rensa"
+
+msgid "Delete"
+msgstr "Ta bort"
+
+msgid "Leave out"
+msgstr "Utelämna"
+
+msgid "How to fix it"
+msgstr "Så åtgärdar du det"
+
+msgid "Back to all photos"
+msgstr "Tillbaka till alla foton"
+
+msgid "Go through this stack"
+msgstr "Gå igenom den här stapeln"
+
+msgid "Play the moving photo"
+msgstr "Spela upp det rörliga fotot"
+
+msgid "Live"
+msgstr "Live"
+
+msgid "Getting it from OneDrive…"
+msgstr "Hämtar från OneDrive…"
+
+msgid "Details"
+msgstr "Detaljer"
+
+msgid "At this screen's full brightness. Edits keep it."
+msgstr "Med skärmens fulla ljusstyrka. Den finns kvar när du redigerar."
+
+msgid "Shown toned for this screen. Edits keep the HDR."
+msgstr "Anpassat för den här skärmen. HDR finns kvar när du redigerar."
+
+msgid "Where it was taken"
+msgstr "Var fotot togs"
+
+msgid "No location saved"
+msgstr "Ingen plats sparad"
+
+msgid "Add a location"
+msgstr "Lägg till en plats"
+
+msgid "Near {}"
+msgstr "Nära {}"
+
+msgid "Added by you, saved in the photo"
+msgstr "Tillagd av dig, sparad i fotot"
+
+msgid "Added by you, only Photos knows it"
+msgstr "Tillagd av dig, bara Photos känner till den"
+
+msgid "Change"
+msgstr "Ändra"
+
+msgid "Put the photo's own back"
+msgstr "Återställ fotots egen"
+
+msgid "Take away"
+msgstr "Ta bort"
+
+msgid "Wrong place? Change it"
+msgstr "Fel plats? Ändra den"
+
+msgid "Finding the exact place…"
+msgstr "Letar efter den exakta platsen…"
+
+msgid "Stop finding exact places"
+msgstr "Sluta leta efter exakta platser"
+
+msgid "Find the exact place"
+msgstr "Hitta den exakta platsen"
+
+msgid "Asks OpenStreetMap, which then sees roughly where each photo you open was taken."
+msgstr "Frågar OpenStreetMap, som då ser ungefär var varje foto du öppnar togs."
+
+msgid "GEONAMES · © OPENSTREETMAP"
+msgstr "GEONAMES · © OPENSTREETMAP"
+
+msgid "PLACE NAMES: GEONAMES"
+msgstr "ORTNAMN: GEONAMES"
+
+msgid "Show it on the Map page"
+msgstr "Visa på sidan Karta"
+
+msgid "Show more of the map"
+msgstr "Visa mer av kartan"
+
+msgid "Closer"
+msgstr "Närmare"
+
+msgid "Hide streets"
+msgstr "Dölj gator"
+
+msgid "Show streets"
+msgstr "Visa gator"
+
+msgid "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."
+msgstr "Gatorna kommer från OpenStreetMap, som då ser ungefär var ett foto togs."
+
+msgid "Who's in it"
+msgstr "Vilka som är med"
+
+msgid "Who's in it ({})"
+msgstr "Vilka som är med ({})"
+
+msgid "File"
+msgstr "Fil"
+
+msgid "Open in the file manager"
+msgstr "Öppna i filhanteraren"
+
+msgid "Edit"
+msgstr "Redigera"
+
+msgid "Update"
+msgstr "Uppdatera"
+
+msgid "Undo"
+msgstr "Ångra"
+
+msgid "Close"
+msgstr "Stäng"
+
+msgid "Done"
+msgstr "Klart"
+
+msgid "Sync between your computers"
+msgstr "Synka mellan dina datorer"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "Namn, album, favoriter, privata foton och det som hittats i dina foton går via din egen OneDrive, så att en annan dator inte behöver börja om."
+
+msgid "Sync with your other computers"
+msgstr "Synka med dina andra datorer"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "Slå på det i Photos på var och en av dem. OneDrive-mappen {} används"
+
+msgid "Accounts"
+msgstr "Konton"
+
+msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
+msgstr "Stäng av ett konto för att hålla dess foton borta härifrån. Filerna och synkroniseringen ändras inte."
+
+msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
+msgstr "Inga OneDrive-konton, och inga behövs: lägg till valfri mapp nedan. Konton kommer från DriveDeck."
+
+msgid "Other folders on this PC"
+msgstr "Andra mappar på den här datorn"
+
+msgid "Photos that aren't in an account, or one folder of an account that's turned off."
+msgstr "Foton som inte finns i ett konto, eller en mapp från ett konto som är avstängt."
+
+msgid "Remove"
+msgstr "Ta bort"
+
+msgid "Left out"
+msgstr "Utelämnat"
+
+msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
+msgstr "Mappar som Photos inte visar. Du kan också högerklicka på en mapp i Mappar och välja ”Utelämna från Photos”."
+
+msgid "{} folders left out"
+msgstr "{} utelämnade mappar"
+
+msgid "Hide the list"
+msgstr "Dölj listan"
+
+msgid "Show the list"
+msgstr "Visa listan"
+
+msgid "Show again"
+msgstr "Visa igen"
+
+msgid "Leave out a folder…"
+msgstr "Utelämna en mapp…"
+
+msgid "Privacy"
+msgstr "Integritet"
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere."
+msgstr "Photos har inga egna servrar och skickar inget om dig någonstans."
+
+msgid "Stay offline"
+msgstr "Håll offline"
+
+msgid "Photos never connects to anything, whatever else is turned on"
+msgstr "Photos ansluter aldrig till något, vad som än är påslaget"
+
+msgid "Private place"
+msgstr "Privat plats"
+
+msgid "Photos that are nowhere else in Photos, behind a password"
+msgstr "Foton som inte syns någon annanstans i Photos, bakom ett lösenord"
+
+msgid "Open…"
+msgstr "Öppna…"
+
+msgid "Set up…"
+msgstr "Ställ in…"
+
+msgid "Its password"
+msgstr "Dess lösenord"
+
+msgid "Change…"
+msgstr "Ändra…"
+
+msgid "Closes by itself"
+msgstr "Stängs av sig själv"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "När inget har rörts så länge. En video som spelas avbryts inte"
+
+msgid "Never"
+msgstr "Aldrig"
+
+msgid "After a minute"
+msgstr "Efter en minut"
+
+msgid "After an hour"
+msgstr "Efter en timme"
+
+msgid "After {} minutes"
+msgstr "Efter {} minuter"
+
+msgid "Maps and places"
+msgstr "Kartor och platser"
+
+msgid "The built-in map and town names work offline. These two wait until Photos may go online."
+msgstr "Den inbyggda kartan och ortnamnen fungerar offline. De här två väntar tills Photos får gå online."
+
+msgid "The built-in map and town names never go online. These two do."
+msgstr "Den inbyggda kartan och ortnamnen går aldrig online. De här två gör det."
+
+msgid "Show streets on the map"
+msgstr "Visa gator på kartan"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap ser då ungefär vilka platser du tittar på"
+
+msgid "Asks OpenStreetMap about each photo you open"
+msgstr "Frågar OpenStreetMap om varje foto du öppnar"
+
+msgid "Names of beaches, parks and landmarks"
+msgstr "Namn på stränder, parker och landmärken"
+
+msgid "Getting the list, {}%"
+msgstr "Hämtar listan, {} %"
+
+msgid "On, everywhere in the world. Turning it off frees 97 MB"
+msgstr "På, överallt i världen. Om du stänger av det frigörs 97 MB"
+
+msgid "Fetches 97 MB once, then never goes online"
+msgstr "Hämtar 97 MB en gång och går sedan aldrig online"
+
+msgid "People, cats and dogs are found on this PC only. Turning it off forgets them all."
+msgstr "Personer, katter och hundar hittas bara på den här datorn. Om du stänger av det glöms alla."
+
+msgid "Find the people and pets in your photos"
+msgstr "Hitta personer och husdjur i dina foton"
+
+msgid "On"
+msgstr "På"
+
+msgid "Fetches 148 MB once, then never goes online"
+msgstr "Hämtar 148 MB en gång och går sedan aldrig online"
+
+msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
+msgstr "Skriv ”hund på en strand” på ditt språk. Dina foton gås bara igenom på den här datorn."
+
+msgid "Find photos by what's in them"
+msgstr "Hitta foton efter vad som finns på dem"
+
+msgid "On. Turning it off frees 755 MB"
+msgstr "På. Om du stänger av det frigörs 755 MB"
+
+msgid "Fetches 755 MB once, then never goes online"
+msgstr "Hämtar 755 MB en gång och går sedan aldrig online"
+
+msgid "Find photos by the words in them"
+msgstr "Hitta foton efter orden på dem"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "På. Om du stänger av det frigörs 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Läser skyltar, kvitton och skärmbilder. Hämtar 52 MB en gång och går sedan aldrig online"
+
+msgid "Search photos that are only online too"
+msgstr "Sök även i foton som bara finns online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Väntar medan Photos hålls offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Nyhet. Hämtar en liten bild av varje från OneDrive, en gång. Inte över uppmätt anslutning"
+
+msgid "Take things out of photos"
+msgstr "Ta bort saker ur foton"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "På, i redigeraren. Om du stänger av det frigörs 206 MB"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "Hämtar 206 MB en gång och går sedan aldrig online"
+
+msgid "The strong eraser"
+msgstr "Det starka suddgummit"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "På, i redigeraren. Om du stänger av det frigörs 1,2 GB"
+
+msgid "Tidy up"
+msgstr "Städa upp"
+
+msgid "Duplicates"
+msgstr "Dubbletter"
+
+msgid "Photos that are here twice. Nothing is deleted until you say so"
+msgstr "Foton som finns här två gånger. Inget tas bort förrän du säger till"
+
+msgid "Find…"
+msgstr "Hitta…"
+
+msgid "Look"
+msgstr "Utseende"
+
+msgid "Memories"
+msgstr "Minnen"
+
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "Dagens datum tidigare år, resor och mer, ovanför tidslinjen. Tas fram på den här datorn"
+
+msgid "Stacks"
+msgstr "Staplar"
+
+msgid "A burst, or a RAW and its JPEG, is one photo in the timeline"
+msgstr "En bildserie, eller en RAW och dess JPEG, är ett foto i tidslinjen"
+
+msgid "Background"
+msgstr "Bakgrund"
+
+msgid "Glass, Glow or Dark"
+msgstr "Glas, Glöd eller Mörk"
+
+msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
+msgstr "Glas, Glöd eller Mörk. Om du väljer Glas slås KDE:s oskärpa på"
+
+msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
+msgstr "Glöd eller Mörk. Glas kommer av sig självt när skrivbordets oskärpa är på"
+
+msgid "Help"
+msgstr "Hjälp"
+
+msgid "Photos {} is out"
+msgstr "Photos {} finns nu"
+
+msgid "Getting the new version…"
+msgstr "Hämtar den nya versionen…"
+
+msgid "You have {}. It asks for your password"
+msgstr "Du har {}. Du får ange ditt lösenord"
+
+msgid "Keep Photos up to date"
+msgstr "Håll Photos uppdaterad"
+
+msgid "Photos {} is there the next time you open it"
+msgstr "Photos {} finns där nästa gång du öppnar appen"
+
+msgid "Waits while Photos stays offline. You have {}"
+msgstr "Väntar medan Photos hålls offline. Du har {}"
+
+msgid "Asks GitHub once a day for a newer one. You have {}"
+msgstr "Frågar GitHub en gång om dagen efter en nyare. Du har {}"
+
+msgid "{} can't be shown yet"
+msgstr "{} kan inte visas än"
+
+msgid "Your system is missing one part. It's free to add"
+msgstr "Systemet saknar en del. Den är gratis att lägga till"
+
+msgid "Fix…"
+msgstr "Åtgärda…"
+
+msgid "Report a bug"
+msgstr "Rapportera ett fel"
+
+msgid "You read it and send it yourself"
+msgstr "Du läser den och skickar den själv"
+
+msgid "Report…"
+msgstr "Rapportera…"
+
+msgid "Find a town"
+msgstr "Hitta en ort"
+
+msgid "Name"
+msgstr "Namn"
+
+msgid "What went wrong"
+msgstr "Vad som gick fel"
+
+msgid "Find or make a tag"
+msgstr "Hitta eller skapa en tagg"
+
+msgid "Find or make an album"
+msgstr "Hitta eller skapa ett album"
+
+msgid "Find or make a folder"
+msgstr "Hitta eller skapa en mapp"
+
+msgid "A town, like Seattle"
+msgstr "En ort, som Seattle"
+
+msgid "What went wrong?"
+msgstr "Vad gick fel?"
+
+msgid "Their name"
+msgstr "Personens namn"
+
+msgid "Its name"
+msgstr "Djurets namn"
+
+msgid "Find a tag, or type a new one"
+msgstr "Hitta en tagg, eller skriv en ny"
+
+msgid "Find an album, or type a new one"
+msgstr "Hitta ett album, eller skriv ett nytt"
+
+msgid "Find a folder, or type a new one"
+msgstr "Hitta en mapp, eller skriv en ny"
+
+msgid "Make {}"
+msgstr "Skapa {}"
+
+msgid "Make “{}”"
+msgstr "Skapa ”{}”"
+
+msgid "Make “{}” and move there"
+msgstr "Skapa ”{}” och flytta dit"
+
+msgid "None, just the Albums page"
+msgstr "Inget, bara sidan Album"
+
+msgid "The top folder"
+msgstr "Den översta mappen"
+
+msgid "The line to copy"
+msgstr "Raden att kopiera"
+
+msgid "The link"
+msgstr "Länken"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Deleting…"
+msgstr "Tar bort…"
+
+msgid "Making it…"
+msgstr "Skapar…"
+
+msgid "Make the link"
+msgstr "Skapa länken"
+
+msgid "Open GitHub"
+msgstr "Öppna GitHub"
+
+msgid "Rename"
+msgstr "Byt namn"
+
+msgid "Open"
+msgstr "Öppna"
+
+msgid "Unselect"
+msgstr "Avmarkera"
+
+msgid "Copy files"
+msgstr "Kopiera filer"
+
+msgid "Copy file"
+msgstr "Kopiera filen"
+
+msgid "Save copies…"
+msgstr "Spara kopior…"
+
+msgid "Save a copy…"
+msgstr "Spara en kopia…"
+
+msgid "Keep on this computer…"
+msgstr "Behåll på den här datorn…"
+
+msgid "Share links…"
+msgstr "Dela länkar…"
+
+msgid "Share a link…"
+msgstr "Dela en länk…"
+
+msgid "Add to an album…"
+msgstr "Lägg till i ett album…"
+
+msgid "Stars…"
+msgstr "Stjärnor…"
+
+msgid "Add a tag…"
+msgstr "Lägg till en tagg…"
+
+msgid "Add a location…"
+msgstr "Lägg till en plats…"
+
+msgid "Take out of this album"
+msgstr "Ta ut ur det här albumet"
+
+msgid "This isn't them"
+msgstr "Det här är någon annan"
+
+msgid "Show the stack apart"
+msgstr "Visa stapelns foton var för sig"
+
+msgid "Slideshow from here"
+msgstr "Bildspel härifrån"
+
+msgid "Slideshow of these"
+msgstr "Bildspel med de här"
+
+msgid "See the rest of its folder"
+msgstr "Se resten av mappen"
+
+msgid "Take out of the private place"
+msgstr "Ta ut ur den privata platsen"
+
+msgid "Hide in the private place"
+msgstr "Göm på den privata platsen"
+
+msgid "Rename…"
+msgstr "Byt namn…"
+
+msgid "Delete…"
+msgstr "Ta bort…"
+
+msgid "Back to the photos"
+msgstr "Tillbaka till fotona"
+
+msgid "Back to the original"
+msgstr "Tillbaka till originalet"
+
+msgid "Copy the text in it"
+msgstr "Kopiera texten i fotot"
+
+msgid "Change the location…"
+msgstr "Ändra platsen…"
+
+msgid "Show this one for the stack"
+msgstr "Visa det här för stapeln"
+
+msgid "Show them apart"
+msgstr "Visa var för sig"
+
+msgid "Keep only this one…"
+msgstr "Behåll bara det här…"
+
+msgid "No stars"
+msgstr "Inga stjärnor"
+
+msgid "Put it back"
+msgstr "Lägg tillbaka"
+
+msgid "Open this PC's trash"
+msgstr "Öppna datorns papperskorg"
+
+msgid "Name…"
+msgstr "Ge ett namn…"
+
+msgid "Show in People again"
+msgstr "Visa i Personer igen"
+
+msgid "Leave out of People"
+msgstr "Utelämna från Personer"
+
+msgid "Change its search"
+msgstr "Ändra sökningen"
+
+msgid "Put in another album…"
+msgstr "Lägg i ett annat album…"
+
+msgid "Move to the front"
+msgstr "Flytta längst fram"
+
+msgid "Move earlier"
+msgstr "Flytta framåt"
+
+msgid "Move later"
+msgstr "Flytta bakåt"
+
+msgid "Delete the album"
+msgstr "Ta bort albumet"
+
+msgid "Photos and videos…"
+msgstr "Foton och videor…"
+
+msgid "A whole folder…"
+msgstr "En hel mapp…"
+
+msgid "Just open one, without adding it…"
+msgstr "Öppna bara ett, utan att lägga till det…"
+
+msgid "Add photos here…"
+msgstr "Lägg till foton här…"
+
+msgid "Leave out of Photos"
+msgstr "Utelämna från Photos"
+
+msgid "These only look the same: smaller ones, ones sent through a messenger, edited ones. Look at them and tick what may go. Nothing is ticked for you."
+msgstr "De här ser bara likadana ut: mindre, skickade via en meddelandeapp, redigerade. Titta på dem och markera de som får tas bort. Inget är markerat i förväg."
+
+msgid "These files are the same, every bit of them. The extra ones are ticked. Favourites, photos in albums and copies in another account are left for you to decide."
+msgstr "De här filerna är exakt likadana, varje bit av dem. De överflödiga är markerade. Favoriter, foton i album och kopior i ett annat konto får du själv avgöra."
+
+msgid "The same"
+msgstr "Likadana"
+
+msgid "Look alike"
+msgstr "Liknande"
+
+msgid "Untick all"
+msgstr "Avmarkera alla"
+
+msgid "Tick all of lower quality"
+msgstr "Markera alla med lägre kvalitet"
+
+msgid "Tick every extra copy"
+msgstr "Markera varje överflödig kopia"
+
+msgid "You can close this. It carries on, and is quicker the next time."
+msgstr "Du kan stänga det här. Det fortsätter ändå, och går snabbare nästa gång."
+
+msgid "No photos that look the same"
+msgstr "Inga foton som ser likadana ut"
+
+msgid "No duplicates"
+msgstr "Inga dubbletter"
+
+msgid "Every photo here is one of its own."
+msgstr "Varje foto här finns bara i ett exemplar."
+
+msgid "No file is here twice."
+msgstr "Ingen fil finns här två gånger."
+
+msgid "Leave these"
+msgstr "Lämna de här"
+
+msgid "These are meant to be here"
+msgstr "De här ska finnas här"
+
+msgid "Delete {}, {}"
+msgstr "Ta bort {}, {}"
+
+msgid "Keep"
+msgstr "Behåll"
+
+msgid "Look at it"
+msgstr "Titta på det"
+
+msgid "{} left alone, as you said."
+msgstr "{} lämnas i fred, som du sa."
+
+msgid "Show them again"
+msgstr "Visa dem igen"
+
+msgid "{} ticked · {}"
+msgstr "{} markerade · {}"
+
+msgid "Delete it…"
+msgstr "Ta bort den…"
+
+msgid "Delete the first {}…"
+msgstr "Ta bort de första {}…"
+
+msgid "Delete these {}…"
+msgstr "Ta bort de här {}…"
+
+msgid "Before"
+msgstr "Före"
+
+msgid "Opening at full size…"
+msgstr "Öppnar i full storlek…"
+
+msgid "Straighten"
+msgstr "Räta upp"
+
+msgid "Reset"
+msgstr "Återställ"
+
+msgid "Redo"
+msgstr "Gör om"
+
+msgid "Hold to compare"
+msgstr "Håll in för att jämföra"
+
+msgid "Save"
+msgstr "Spara"
+
+msgid "Saving…"
+msgstr "Sparar…"
+
+msgid "Save a copy"
+msgstr "Spara en kopia"
+
+msgid "Nothing changed yet. Your original is always kept."
+msgstr "Inget har ändrats än. Originalet sparas alltid."
+
+msgid "Take away {}"
+msgstr "Ta bort {}"
+
+msgid "Start over"
+msgstr "Börja om"
+
+msgid "Light"
+msgstr "Ljus"
+
+msgid "Filters"
+msgstr "Filter"
+
+msgid "Crop"
+msgstr "Beskär"
+
+msgid "Draw"
+msgstr "Rita"
+
+msgid "Erase"
+msgstr "Sudda"
+
+msgid "Sky"
+msgstr "Himmel"
+
+msgid "Improved. Put it back"
+msgstr "Förbättrat. Ta tillbaka det"
+
+msgid "Improve it for me"
+msgstr "Förbättra det åt mig"
+
+msgid "Exposure"
+msgstr "Exponering"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Highlights"
+msgstr "Högdagrar"
+
+msgid "Shadows"
+msgstr "Skuggor"
+
+msgid "Colour"
+msgstr "Färg"
+
+msgid "Warmth"
+msgstr "Värme"
+
+msgid "Tint"
+msgstr "Nyans"
+
+msgid "Saturation"
+msgstr "Mättnad"
+
+msgid "Finish"
+msgstr "Finish"
+
+msgid "Sharpness"
+msgstr "Skärpa"
+
+msgid "Vignette"
+msgstr "Vinjett"
+
+msgid "How much"
+msgstr "Hur mycket"
+
+msgid "Suggestions"
+msgstr "Förslag"
+
+msgid "Crop like this: {}"
+msgstr "Beskär så här: {}"
+
+msgid "Make it level ({}°)"
+msgstr "Räta upp ({}°)"
+
+msgid "Looking at the photo…"
+msgstr "Tittar på fotot…"
+
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Varje del av det här fotot är viktig, så det finns ingen beskärning att föreslå."
+
+msgid "Find people and animals too"
+msgstr "Hitta även människor och djur"
+
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Så att ingen blir avklippt. Hämtar 20 MB en gång och går sedan aldrig online"
+
+msgid "Shape"
+msgstr "Form"
+
+msgid "Free"
+msgstr "Fri"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Square"
+msgstr "Kvadrat"
+
+msgid "Upright. Make it wide"
+msgstr "Stående. Gör liggande"
+
+msgid "Wide. Make it upright"
+msgstr "Liggande. Gör stående"
+
+msgid "Turn"
+msgstr "Rotera"
+
+msgid "Left"
+msgstr "Vänster"
+
+msgid "Right"
+msgstr "Höger"
+
+msgid "Mirror"
+msgstr "Spegla"
+
+msgid "Size when saved"
+msgstr "Storlek när det sparas"
+
+msgid "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."
+msgstr "Dra i hörnen eller kanterna, eller i mitten för att flytta. Dubbelklicka inuti för att gå tillbaka till hela fotot."
+
+msgid "Draw with"
+msgstr "Rita med"
+
+msgid "Pen"
+msgstr "Penna"
+
+msgid "Highlighter"
+msgstr "Överstrykningspenna"
+
+msgid "Arrow"
+msgstr "Pil"
+
+msgid "Box"
+msgstr "Ruta"
+
+msgid "Colour {}"
+msgstr "Färg {}"
+
+msgid "Thickness"
+msgstr "Tjocklek"
+
+msgid "Take all drawings away"
+msgstr "Ta bort alla ritningar"
+
+msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
+msgstr "Ritningar beskärs och roteras med fotot. ”Ångra” tar bort den senaste."
+
+msgid "Take something out"
+msgstr "Ta bort något"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "Måla över det, eller rita en linje runt det. Ta med skuggan, annars blir den kvar."
+
+msgid "Get it ready"
+msgstr "Gör klart"
+
+msgid "Brush"
+msgstr "Pensel"
+
+msgid "Filling it in…"
+msgstr "Fyller i…"
+
+msgid "Take it out"
+msgstr "Ta bort det"
+
+msgid "This can take a minute or more. {}% done."
+msgstr "Det här kan ta en minut eller mer. {} % klart."
+
+msgid "This takes a few seconds."
+msgstr "Det här tar några sekunder."
+
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Små saker försvinner bäst. Där något stort har varit kan det se lite konstigt ut."
+
+msgid "Which eraser"
+msgstr "Vilket suddgummi"
+
+msgid "Quick"
+msgstr "Snabbt"
+
+msgid "Strong"
+msgstr "Starkt"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Hittar på vad som kunde ha funnits där, för stora saker. Blev det inte riktigt bra? Ångra och ta bort det igen."
+
+msgid "Goes on with what's around it."
+msgstr "Fortsätter med det som finns runt omkring."
+
+msgid "Get the strong one too"
+msgstr "Hämta det starka också"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "För stora saker. Mycket långsammare, och behöver 1,2 GB en gång och 3 GB minne medan det arbetar. Går sedan aldrig online"
+
+msgid "Another sky"
+msgstr "En annan himmel"
+
+msgid "There's no clear sky in this photo."
+msgstr "Det finns ingen tydlig himmel på det här fotot."
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "Välj ett av dina foton med en himmel du gillar. Himlen sparas här, för det här fotot och för andra."
+
+msgid "Pick a sky:"
+msgstr "Välj en himmel:"
+
+msgid "As it was"
+msgstr "Som den var"
+
+msgid "Sky {}"
+msgstr "Himmel {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "Ta en från ett av dina foton…"
+
+msgid "Match its light"
+msgstr "Matcha ljuset"
+
+msgid "Mirror the sky"
+msgstr "Spegla himlen"
+
+msgid "Water keeps the old sky in it."
+msgstr "Vattnet speglar fortfarande den gamla himlen."
+
+msgid "Throw away your changes?"
+msgstr "Kasta dina ändringar?"
+
+msgid "The photo stays as it was."
+msgstr "Fotot blir som det var."
+
+msgid "Keep editing"
+msgstr "Fortsätt redigera"
+
+msgid "Throw away"
+msgstr "Kasta"
+
+msgid "Pick the folder they go in, or type a new one."
+msgstr "Välj mappen de ska ligga i, eller skriv en ny."
+
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "Välj OneDrive-mappen som ska finnas på den här datorn, eller skriv en ny."
+
+msgid "It's in here · on this computer"
+msgstr "Den finns här · på den här datorn"
+
+msgid "It's in here"
+msgstr "Den finns här"
+
+msgid "On this computer"
+msgstr "På den här datorn"
+
+msgid "One moment…"
+msgstr "Ett ögonblick…"
+
+msgid "Keep here"
+msgstr "Behåll här"
+
+msgid "1 photo"
+msgstr "1 foto"
+
+msgid "{} photos"
+msgstr "{} foton"
+
+msgid "No photo says where it was taken yet"
+msgstr "Inget foto säger var det togs än"
+
+msgid "You can add a location yourself: right-click a photo, “Add a location…”"
+msgstr "Du kan lägga till en plats själv: högerklicka på ett foto, ”Lägg till en plats…”"
+
+msgid "Further out"
+msgstr "Längre bort"
+
+msgid "All the photos"
+msgstr "Alla foton"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMaps bidragsgivare"
+
+msgid "MAP: NATURAL EARTH · GEONAMES"
+msgstr "KARTA: NATURAL EARTH · GEONAMES"
+
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} stjärna"
+msgstr[1] "{n} stjärnor"
+
+msgid "Find photos tagged {}"
+msgstr "Hitta foton med taggen {}"
+
+msgid "Take away the tag {}"
+msgstr "Ta bort taggen {}"
+
+msgid "Add a tag"
+msgstr "Lägg till en tagg"
+
+msgid "Zoom out"
+msgstr "Zooma ut"
+
+msgid "Zoom {}, back to the usual size"
+msgstr "Zoom {}, tillbaka till vanlig storlek"
+
+msgid "Zoom in"
+msgstr "Zooma in"
+
+msgid "Someone without a name"
+msgstr "Någon utan namn"
+
+msgid "Who's this?"
+msgstr "Vem är det här?"
+
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "Photos kan samla bilder av samma person, katt eller hund, så att du kan namnge och hitta dem. Allt sker på den här datorn, och om du stänger av det glöms alla. Ansikten och namn går bara till din egen OneDrive, och bara om du delar med dina andra datorer."
+
+msgid "Turn on"
+msgstr "Slå på"
+
+msgid "Try again"
+msgstr "Försök igen"
+
+msgid "Getting what it needs…"
+msgstr "Hämtar det som behövs…"
+
+msgid "It fetches 148 MB once. After that it never goes online."
+msgstr "Det hämtar 148 MB en gång. Sedan går det aldrig online."
+
+msgid "Play again"
+msgstr "Spela igen"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "Play"
+msgstr "Spela upp"
+
+msgid "Where it is"
+msgstr "Position i videon"
+
+msgid "Sound on"
+msgstr "Ljud på"
+
+msgid "Sound off"
+msgstr "Ljud av"
+
+msgid "How loud"
+msgstr "Volym"
+
+msgid "A new password"
+msgstr "Ett nytt lösenord"
+
+msgid "A password for the private place"
+msgstr "Ett lösenord för den privata platsen"
+
+msgid "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."
+msgstr "Foton där syns ingen annanstans i Photos. Filerna är som de är: de synkas fortfarande, och alla som öppnar dina mappar eller OneDrive kan se dem. Andra appar också."
+
+msgid "Password"
+msgstr "Lösenord"
+
+msgid "New password"
+msgstr "Nytt lösenord"
+
+msgid "Once more"
+msgstr "En gång till"
+
+msgid "Size"
+msgstr "Storlek"
+
+msgid "As it is"
+msgstr "Som den är"
+
+msgid "Large"
+msgstr "Stor"
+
+msgid "Medium"
+msgstr "Mellan"
+
+msgid "Small"
+msgstr "Liten"
+
+msgid "Every pixel."
+msgstr "Varje pixel."
+
+msgid "3840 pixels long. Sharp on a 4K screen."
+msgstr "3840 pixlar lång. Skarp på en 4K-skärm."
+
+msgid "2048 pixels long. Good for sending."
+msgstr "2048 pixlar lång. Bra att skicka."
+
+msgid "1280 pixels long. For the web, or a slow connection."
+msgstr "1280 pixlar lång. För webben, eller en långsam anslutning."
+
+msgid "Format"
+msgstr "Format"
+
+msgid "No detail is lost, but HDR is, and the files are much bigger."
+msgstr "Ingen detalj går förlorad, men HDR gör det, och filerna är mycket större."
+
+msgid "Opens everywhere. Keeps the HDR of JPEG photos."
+msgstr "Går att öppna överallt. Behåller HDR i JPEG-foton."
+
+msgid "Say where it was taken"
+msgstr "Ange var det togs"
+
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "Av: kopian innehåller ingen plats. Videor behåller sin"
+
+msgid "Saving copies"
+msgstr "Sparar kopior"
+
+msgid "Whose sky?"
+msgstr "Vems himmel?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Välj ett foto. Dess himmel hamnar i det du redigerar, och sparas för andra."
+
+msgid "With a sky"
+msgstr "Med himmel"
+
+msgid "All photos"
+msgstr "Alla foton"
+
+msgid "Looking for more…"
+msgstr "Letar efter fler…"
+
+msgid "One that isn't in Photos…"
+msgstr "Ett som inte finns i Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Letar efter himlar i dina foton…"
+
+msgid "There are no photos here yet."
+msgstr "Det finns inga foton här än."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Inget foto med tillräckligt mycket klar himmel hittades."
+
+msgid "You can also pick from all your photos."
+msgstr "Du kan också välja bland alla dina foton."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Tar dess himmel…"
+
+msgid "The one before"
+msgstr "Föregående"
+
+msgid "Go on"
+msgstr "Fortsätt"
+
+msgid "The next one"
+msgstr "Nästa"
+
+msgid "{} s"
+msgstr "{} s"
+
+msgid "End the slideshow"
+msgstr "Avsluta bildspelet"
+
+msgid "Add a folder of photos"
+msgstr "Lägg till en mapp med foton"
+
+msgid "Photos and videos"
+msgstr "Foton och videor"
+
+msgid "All files"
+msgstr "Alla filer"
+
+msgid "The folder picker couldn't be opened."
+msgstr "Det gick inte att öppna mappväljaren."
+
+msgid "Those are in OneDrive already"
+msgstr "De finns redan i OneDrive"
+
+msgid "There are no photos or videos in that"
+msgstr "Det finns inga foton eller videor där"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "Foton läggs till just nu. Lägg till fler när det är klart"
+
+msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
+msgstr "Ställ först in OneDrive i DriveDeck, eller lägg till en mapp i Alternativ"
+
+msgid "That didn't work: {}"
+msgstr "Det fungerade inte: {}"
+
+msgid "Add {} ({})"
+msgstr "Lägg till {} ({})"
+
+msgid "The drive with that folder isn't connected."
+msgstr "Enheten med den mappen är inte ansluten."
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "De kopieras till den mappen på den här datorn, och OneDrive laddar upp dem därifrån."
+
+msgid "They're copied into that folder."
+msgstr "De kopieras till den mappen."
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "”Håll offline” är på. Stäng av det i Alternativ, eller välj en mapp som finns på den här datorn."
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "De laddas upp direkt till OneDrive. Den mappen finns inte på den här datorn, så de tar inte upp någon plats här."
+
+msgid "The files you're adding stay where they are, too."
+msgstr "Filerna du lägger till ligger också kvar där de är."
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "Utelämnade, eftersom de inte är foton eller videor: {}."
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "Utelämnade, eftersom de redan finns i OneDrive: {}."
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "Den mappen är utelämnad från Photos, så de visas inte här."
+
+msgid "Adding {}"
+msgstr "Lägger till {}"
+
+msgid "Adding {} · {} of {}"
+msgstr "Lägger till {} · {} av {}"
+
+msgid "Added: {}"
+msgstr "Tillagt: {}"
+
+msgid "Already there: {}"
+msgstr "Finns redan: {}"
+
+msgid "Stopped before the rest"
+msgstr "Stoppade innan resten"
+
+msgid "Not all of them: {}"
+msgstr "Inte alla: {}"
+
+msgid "Put “{}” in another album"
+msgstr "Lägg ”{}” i ett annat album"
+
+msgid "It keeps its own photos. The other album shows them too."
+msgstr "Det behåller sina egna foton. Det andra albumet visar dem också."
+
+msgid "“{}” holds what's found here now"
+msgstr "”{}” innehåller det som hittats här nu"
+
+msgid "Keep this as an album"
+msgstr "Behåll det här som ett album"
+
+msgid "New photos that fit come into it by themselves."
+msgstr "Nya foton som passar kommer in i det av sig själva."
+
+msgid "Rename this album"
+msgstr "Byt namn på albumet"
+
+msgid "A new album in “{}”"
+msgstr "Ett nytt album i ”{}”"
+
+msgid "A new album"
+msgstr "Ett nytt album"
+
+msgid "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder."
+msgstr "Välj foton till det sedan. Ett foto kan finnas i flera album och ligger kvar i sin mapp."
+
+msgid "Type a name first."
+msgstr "Skriv ett namn först."
+
+msgid "There's an album called that already."
+msgstr "Det finns redan ett album med det namnet."
+
+msgid "“{}” is with your albums"
+msgstr "”{}” finns bland dina album"
+
+msgid "“{}” is on the Albums page again"
+msgstr "”{}” finns på sidan Album igen"
+
+msgid "“{}” is in “{}” now"
+msgstr "”{}” finns nu i ”{}”"
+
+msgid "Favourites"
+msgstr "Favoriter"
+
+msgid "Everything in it"
+msgstr "Allt i det"
+
+msgid "FILLS ITSELF"
+msgstr "FYLLS AV SIG SJÄLVT"
+
+msgid "Fetching what it needs, {} % of 755 MB"
+msgstr "Hämtar det som behövs, {} % av 755 MB"
+
+msgid "Looking at your photos, 1 to go"
+msgstr "Går igenom dina foton, 1 kvar"
+
+msgid "Looking at your photos, {} to go"
+msgstr "Går igenom dina foton, {} kvar"
+
+msgid "Waiting till it's plugged in"
+msgstr "Väntar tills datorn är ansluten till ström"
+
+msgid "That couldn't be saved"
+msgstr "Det gick inte att spara"
+
+msgid "Looking through your photos…"
+msgstr "Går igenom dina foton…"
+
+msgid "Comparing what they look like… {} of {}"
+msgstr "Jämför hur de ser ut… {} av {}"
+
+msgid "Comparing files of the same size…"
+msgstr "Jämför filer med samma storlek…"
+
+msgid "No duplicates found"
+msgstr "Inga dubbletter hittades"
+
+msgid "{n} photo is here more than once"
+msgid_plural "{n} photos are here more than once"
+msgstr[0] "{n} foto finns här mer än en gång"
+msgstr[1] "{n} foton finns här mer än en gång"
+
+msgid "Looking for duplicates stopped: {}"
+msgstr "Sökningen efter dubbletter stoppades: {}"
+
+msgid "{} · {} EACH"
+msgstr "{} · {} STYCK"
+
+msgid "In {}"
+msgstr "I {}"
+
+msgid "One of them has to stay. Untick another one first"
+msgstr "En av dem måste vara kvar. Avmarkera en annan först"
+
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "Några får du själv avgöra: favoriter, foton i album och sådana som är precis lika bra"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "Några får du själv avgöra: favoriter och foton i album"
+
+msgid " The best one of each stays."
+msgstr " Den bästa av varje blir kvar."
+
+msgid " One of each stays."
+msgstr " En av varje blir kvar."
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr " De här ser bara likadana ut: ett redigerat eller beskuret foto kan finnas bland dem, så gå igenom dem först."
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr " För {} av dem finns den som blir kvar i ett annat konto."
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr " Fler går inte på en gång, eftersom OneDrive stannar när för många filer försvinner samtidigt. De andra är fortfarande markerade."
+
+msgid "Delete this duplicate?"
+msgstr "Ta bort den här dubbletten?"
+
+msgid "Delete this {n} duplicate?"
+msgid_plural "Delete these {n} duplicates?"
+msgstr[0] "Ta bort {n} dubblett?"
+msgstr[1] "Ta bort de här {n} dubbletterna?"
+
+msgid "That's on this computer already"
+msgstr "Det finns redan på den här datorn"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "De finns i olika konton. Behåll varje kontos foton för sig."
+
+msgid "this photo"
+msgstr "det här fotot"
+
+msgid "this video"
+msgstr "den här videon"
+
+msgid "Keep {} on this computer"
+msgstr "Behåll {} på den här datorn"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "Det här flyttar {} till den mappen, på OneDrive och på alla dina enheter."
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "Den mappen finns redan på den här datorn, så det kommer av sig självt nästa gång OneDrive synkar."
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "Den ligger i en mapp som redan finns på den här datorn, så OneDrive behöver inte kontrollera något igen."
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "Den mappen finns redan på den här datorn, så OneDrive behöver inte kontrollera något igen."
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "Hela mappen kommer till den här datorn och finns kvar: {} ({}) och allt annat i den."
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "Hela mappen kommer till den här datorn och finns kvar, med allt i den."
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "Det här kan ta en stund. När en mapp läggs till kontrollerar OneDrive allt igen, och med många filer går det långsamt. Du kan använda datorn under tiden. Det går snabbare att välja en mapp som redan finns på den här datorn, eller att skapa en ny i den."
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "Det här kontot har egna mappregler. Lägg till mappen i DriveDeck, under Mappar."
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "”Håll offline” är på. Stäng av det i Alternativ om du vill ha kvar foton här."
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "Det kommer till den här datorn nästa gång OneDrive synkar"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDrive kontrollerar allt nu. Mappen kommer till den här datorn efter det"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "Det här kräver ett nyare DriveDeck. Uppdatera DriveDeck och försök igen, eller välj en mapp som redan finns på den här datorn."
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDrive är upptagen eller inte uppdaterad. Försök igen när DriveDeck säger att allt är uppdaterat."
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "I den mappen på den här datorn finns filer som inte finns på OneDrive. Lägg till mappen i DriveDeck, under Mappar: där ser du först vad som händer med dem."
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "Det finns inte tillräckligt med plats på den här datorn för den mappen."
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "Enheten med din OneDrive-mapp är inte ansluten."
+
+msgid "Open a photo or video"
+msgstr "Öppna ett foto eller en video"
+
+msgid "Not in your library"
+msgstr "Inte i ditt bibliotek"
+
+msgid "This photo can't be read."
+msgstr "Det här fotot kan inte läsas."
+
+msgid "Saved as {}"
+msgstr "Sparat som {}"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Slå på ”Visa gator på kartan” i Alternativ för att se gator"
+
+msgid "Stars taken away"
+msgstr "Stjärnorna borttagna"
+
+msgid "Stars taken away from {}"
+msgstr "Stjärnorna borttagna från {}"
+
+msgid "Tagged “{}” already"
+msgstr "Har redan taggen ”{}”"
+
+msgid "{} tagged “{}”"
+msgstr "{} har fått taggen ”{}”"
+
+msgid "“{}” taken away from {}"
+msgstr "”{}” borttagen från {}"
+
+msgid "The private place closed by itself"
+msgstr "Den privata platsen stängdes av sig själv"
+
+msgid "That didn't work: a photo that's new has to be read first"
+msgstr "Det fungerade inte: ett nytt foto måste läsas in först"
+
+msgid "Hidden. It's in the private place, on the Albums page"
+msgstr "Gömt. Det finns på den privata platsen, på sidan Album"
+
+msgid "{} hidden. They're in the private place, on the Albums page"
+msgstr "{} gömda. De finns på den privata platsen, på sidan Album"
+
+msgid "It's with your other photos again"
+msgstr "Det finns bland dina andra foton igen"
+
+msgid "{} are with your other photos again"
+msgstr "{} finns bland dina andra foton igen"
+
+msgid "At least 4 characters"
+msgstr "Minst 4 tecken"
+
+msgid "The two aren't the same"
+msgstr "Lösenorden stämmer inte överens"
+
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "Ditt bibliotek kan inte läsas just nu. Försök igen om en stund"
+
+msgid "That's not it"
+msgstr "Fel lösenord"
+
+msgid "The password is changed"
+msgstr "Lösenordet är ändrat"
+
+msgid "Text copied"
+msgstr "Texten har kopierats"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Hämtar det som behövs, {} % av 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Läser dina foton, {} kvar"
+
+msgid "Save a copy of {}"
+msgstr "Spara en kopia av {}"
+
+msgid "Where to save copies"
+msgstr "Var kopiorna ska sparas"
+
+msgid "The folder picker didn't open: {}"
+msgstr "Mappväljaren öppnades inte: {}"
+
+msgid "The last copies are still being saved. One moment."
+msgstr "De senaste kopiorna sparas fortfarande. Ett ögonblick."
+
+msgid "Nothing was saved"
+msgstr "Inget sparades"
+
+msgid "{} copy saved in “{}”"
+msgid_plural "{} copies saved in “{}”"
+msgstr[0] "{} kopia sparad i ”{}”"
+msgstr[1] "{} kopior sparade i ”{}”"
+
+msgid "The copies of HDR photos aren't HDR any more; the originals still are."
+msgstr "Kopiorna av HDR-foton är inte HDR längre; originalen är det fortfarande."
+
+msgid "{} of {}"
+msgstr "{} av {}"
+
+msgid "RAW + JPEG"
+msgstr "RAW + JPEG"
+
+msgid "{n} shot"
+msgid_plural "{n} shots"
+msgstr[0] "{n} bild"
+msgstr[1] "{n} bilder"
+
+msgid "This one is shown for the stack now"
+msgstr "Det här visas nu för stapeln"
+
+msgid "They're shown apart now"
+msgstr "De visas nu var för sig"
+
+msgid "Delete the other one?"
+msgstr "Ta bort det andra?"
+
+msgid "Keep this one and delete the other {}?"
+msgstr "Behålla det här och ta bort de andra {}?"
+
+msgid "Photos {} is ready. It's there the next time you open Photos"
+msgstr "Photos {} är klar. Den finns där nästa gång du öppnar Photos"
+
+msgid "It couldn't be removed: {}"
+msgstr "Det gick inte att ta bort: {}"
+
+msgid "the list of places"
+msgstr "listan över platser"
+
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "Den senaste ändringen sparas fortfarande. Försök igen om en stund."
+
+msgid "Something went wrong with that file. Nothing more was done."
+msgstr "Något gick fel med den filen. Inget mer gjordes."
+
+msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
+msgstr "Dina inställningar kunde inte läsas, så Photos börjar om. De gamla finns i {}"
+
+msgid "Photos stays offline, in case you wanted that: you can change it in Options."
+msgstr "Photos hålls offline, ifall du ville det: du kan ändra det i Alternativ."
+
+msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
+msgstr "Dina album och favoriter var skadade, så de är som de var för ungefär en dag sedan. Dina foton är oskadda."
+
+msgid "The list of your photos was damaged, so it's being made again. Your photos are fine."
+msgstr "Listan över dina foton var skadad, så den görs om. Dina foton är oskadda."
+
+msgid "No picture taken: {}"
+msgstr "Ingen bild togs: {}"
+
+msgid "Put away until tomorrow. Options can switch it off for good"
+msgstr "Gömt till i morgon. I Alternativ kan du stänga av det för gott"
+
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "Mappen {} synkas inte till den här datorn, så inget delas än. Lägg till den i DriveDeck, under Mappar"
+
+msgid "This PC's results are taken out of OneDrive again"
+msgstr "Den här datorns resultat har tagits bort från OneDrive igen"
+
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "En del av den här datorns resultat går inte att nå just nu. De tas bort från OneDrive så snart det går"
+
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Det här finns bara på OneDrive, så det finns ingen fil av det här"
+
+msgid "Where was this taken?"
+msgstr "Var togs det här?"
+
+msgid "Where were these {} taken?"
+msgstr "Var togs de här {}?"
+
+msgid "It's saved in the photo, so other apps see it too."
+msgstr "Den sparas i fotot, så att andra appar också ser den."
+
+msgid "This kind of file can't hold it yet, so only Photos will know."
+msgstr "Den här sortens fil kan inte lagra den än, så bara Photos vet om den."
+
+msgid "These kinds of files can't hold it yet, so only Photos will know."
+msgstr "De här sorternas filer kan inte lagra den än, så bara Photos vet om den."
+
+msgid "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."
+msgstr "Den sparas i fotona, så att andra appar också ser den. Videor och några andra sorter kan inte lagra den än: för dem vet bara Photos om den."
+
+msgid "Type a town, or paste coordinates from a map. {}"
+msgstr "Skriv en ort, eller klistra in koordinater från en karta. {}"
+
+msgid "It replaces the location that's there now."
+msgstr "Den ersätter platsen som finns där nu."
+
+msgid "Pick a place from the list."
+msgstr "Välj en plats i listan."
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "Foton från den privata platsen finns också där, och skulle delas de med."
+
+msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
+msgstr "Kopiering fungerar inte på det här skrivbordet än. Markera raden och tryck på Ctrl C."
+
+msgid "Copied. Paste it in a terminal with Ctrl Shift V"
+msgstr "Kopierat. Klistra in det i en terminal med Ctrl Skift V"
+
+msgid "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
+msgstr "Kopiering fungerar inte på det här skrivbordet än. Markera länken och tryck på Ctrl C."
+
+msgid "Link copied. Paste it in a message"
+msgstr "Länken är kopierad. Klistra in den i ett meddelande"
+
+msgid "{n} link copied. Paste it in a message"
+msgid_plural "{n} links copied. Paste them in a message"
+msgstr[0] "{n} länk kopierad. Klistra in den i ett meddelande"
+msgstr[1] "{n} länkar kopierade. Klistra in dem i ett meddelande"
+
+msgid "{} taken out of “{}”. Nothing was deleted"
+msgstr "{} uttagna ur ”{}”. Inget togs bort"
+
+msgid "The album “{}” is gone. Its photos are where they were"
+msgstr "Albumet ”{}” är borta. Fotona är kvar där de var"
+
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "Alla sorteras om. Namnen du har gett finns kvar"
+
+msgid "Turn People off?"
+msgstr "Stänga av Personer?"
+
+msgid "Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone."
+msgstr "Photos glömmer då varje ansikte och varje namn du har gett. Dina foton rörs inte. Det går inte att ångra."
+
+msgid "Left out of People"
+msgstr "Utelämnad från Personer"
+
+msgid "Shown in People again"
+msgstr "Visas i Personer igen"
+
+msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
+msgstr "Beskriv vad som gick fel. En ny rapport öppnas sedan på GitHub med det här i, som du läser och skickar:\n\n{}"
+
+msgid "Say in a few words what went wrong."
+msgstr "Beskriv med några ord vad som gick fel."
+
+msgid "This is {}"
+msgstr "Det här är {}"
+
+msgid "Not {}: {} taken out"
+msgstr "Inte {}. Uttaget: {}"
+
+msgid "Some have changed since they were compared, so they stayed. Look again"
+msgstr "Några har ändrats sedan de jämfördes, så de fick vara kvar. Titta igen"
+
+msgid "There's already a file with that name in this folder."
+msgstr "Det finns redan en fil med det namnet i den här mappen."
+
+msgid "It's back as it was"
+msgstr "Det är som det var igen"
+
+msgid "Add a folder to Photos"
+msgstr "Lägg till en mapp i Photos"
+
+msgid "Leave a folder out of Photos"
+msgstr "Utelämna en mapp från Photos"
+
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "Fotona i {} som inte ligger i en undermapp utelämnas. Du kan ta tillbaka dem i Alternativ"
+
+msgid "{} is left out of Photos. You can bring it back in Options"
+msgstr "{} utelämnas från Photos. Du kan ta tillbaka den i Alternativ"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "{} utelämnas från Photos. Du kan ta tillbaka dem i Alternativ"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} mapp"
+msgstr[1] "{n} mappar"
+
+msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
+msgstr "Den här videon säger inte var den spelades in. Platsinformation kan ha varit avstängd, eller så skickades den via en app som tar bort den."
+
+msgid "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
+msgstr "Det här fotot säger inte var det togs. Kameran kan ha haft platsinformation avstängd, eller så togs den bort när fotot redigerades eller delades."
+
+msgid "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
+msgstr "Det här fotot säger inte var det togs, eller med vilken kamera. Det kan vara hämtat från nätet eller en skärmbild, eller ha skickats via en app som tar bort sådana uppgifter."
+
+msgid "+ {} more"
+msgstr "+ {} till"
+
+msgid "{} · {} OF {}"
+msgstr "{} · {} AV {}"
+
+msgid "On OneDrive"
+msgstr "På OneDrive"
+
+msgid "Only on OneDrive"
+msgstr "Bara på OneDrive"
+
+msgid "On OneDrive and this PC"
+msgstr "På OneDrive och den här datorn"
+
+msgid "Only on this PC"
+msgstr "Bara på den här datorn"
+
+msgid "Not here just now"
+msgstr "Inte här just nu"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
+
+msgid "HEIC photos"
+msgstr "HEIC-foton"
+
+msgid "AVIF photos"
+msgstr "AVIF-foton"
+
+msgid "{} photos and videos"
+msgstr "{} foton och videor"
+
+msgid "{} can't be shown on this system yet"
+msgstr "{} kan inte visas på det här systemet än"
+
+msgid "FOLDERS"
+msgstr "MAPPAR"
+
+msgid "{n} FOLDER"
+msgid_plural "{n} FOLDERS"
+msgstr[0] "{n} MAPP"
+msgstr[1] "{n} MAPPAR"
+
+msgid "TODAY"
+msgstr "I DAG"
+
+msgid "YESTERDAY"
+msgstr "I GÅR"
+
+msgid "{n} DAY AGO"
+msgid_plural "{n} DAYS AGO"
+msgstr[0] "FÖR {n} DAG SEDAN"
+msgstr[1] "FÖR {n} DAGAR SEDAN"
+
+msgid "DELETED {}"
+msgstr "BORTTAGET {}"
+
+msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
+msgstr "”{}” finns inte i mapparna som Photos visar. Lägg till dess mapp i Alternativ"
+
+msgid "no photos yet"
+msgstr "inga foton än"
+
+msgid "An account that's gone"
+msgstr "Ett konto som inte finns kvar"
+
+msgid "only the photos not in a subfolder"
+msgstr "bara foton som inte ligger i en undermapp"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "bara foton som inte ligger i en undermapp, i {}"
+
+msgid "in {}"
+msgstr "i {}"
+
+msgid "No town called that. Try a bigger one close by."
+msgstr "Ingen ort heter så. Prova en större i närheten."
+
+msgid "Same as a photo taken that minute"
+msgstr "Samma som ett foto från samma minut"
+
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minut"
+msgstr[1] "{n} minuter"
+
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} timme"
+msgstr[1] "{n} timmar"
+
+msgid "Same as a photo taken {} before"
+msgstr "Samma som ett foto taget {} tidigare"
+
+msgid "Same as a photo taken {} later"
+msgstr "Samma som ett foto taget {} senare"
+
+msgid "Saving the location…"
+msgstr "Sparar platsen…"
+
+msgid "The photo couldn't be changed, so its location stays"
+msgstr "Fotot gick inte att ändra, så platsen är kvar"
+
+msgid "That's their location already"
+msgstr "Det är redan deras plats"
+
+msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
+msgstr "Inget ändrades: fotot har en egen plats, eller gick inte att ändra"
+
+msgid "The photo's own location is back"
+msgstr "Fotots egen plats är tillbaka"
+
+msgid "Location taken away"
+msgstr "Platsen är borttagen"
+
+msgid "Location changed"
+msgstr "Platsen är ändrad"
+
+msgid "Location changed for {}"
+msgstr "Platsen är ändrad för {}"
+
+msgid "Location added"
+msgstr "Platsen är tillagd"
+
+msgid "Location added to {}"
+msgstr "Platsen är tillagd i {}"
+
+msgid "Location added to {}. {} had one of their own"
+msgstr "Platsen är tillagd i {}. {} hade redan en egen"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". {} gick inte att spara: försök med dem igen"
+
+msgid ". For {} only Photos knows it for now, as the file couldn't be changed: add it once more later"
+msgstr ". För {} vet bara Photos om den just nu, eftersom filen inte gick att ändra: lägg till den igen senare"
+
+msgid ". Only Photos knows it: the file can't hold it"
+msgstr ". Bara Photos vet om den: filen kan inte lagra den"
+
+msgid ". Only Photos knows it: the files can't hold it"
+msgstr ". Bara Photos vet om den: filerna kan inte lagra den"
+
+msgid ". For {} of them only Photos knows it"
+msgstr ". För {} av dem vet bara Photos om den"
+
+msgid "these {}"
+msgstr "de här {}"
+
+msgid "these {} photos and videos"
+msgstr "de här {} fotona och videorna"
+
+msgid "That would be {} links. Pick {} or fewer, or share their folder."
+msgstr "Det skulle bli {} länkar. Välj högst {}, eller dela deras mapp."
+
+msgid "Share {}?"
+msgstr "Dela {}?"
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive svarade inte."
+
+msgid "No link was made. {}"
+msgstr "Ingen länk skapades. {}"
+
+msgid "The link was made. Share it again to see it"
+msgstr "Länken skapades. Dela igen för att se den"
+
+msgid "Your link is ready"
+msgstr "Din länk är klar"
+
+msgid "Your {n} link is ready"
+msgid_plural "Your {n} links are ready"
+msgstr[0] "Din {n} länk är klar"
+msgstr[1] "Dina {n} länkar är klara"
+
+msgid "Copying doesn't work on this desktop yet"
+msgstr "Kopiering fungerar inte på det här skrivbordet än"
+
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "De här finns bara på OneDrive. Använd ”Spara en kopia” för att hämta dem"
+
+msgid "File copied. Paste it in a folder"
+msgstr "Filen är kopierad. Klistra in den i en mapp"
+
+msgid "{n} file copied. Paste it in a folder"
+msgid_plural "{n} files copied. Paste them in a folder"
+msgstr[0] "{n} fil kopierad. Klistra in den i en mapp"
+msgstr[1] "{n} filer kopierade. Klistra in dem i en mapp"
+
+msgid "Copying…"
+msgstr "Kopierar…"
+
+msgid "Copied at full size, {} × {}"
+msgstr "Kopierat i full storlek, {} × {}"
+
+msgid "This photo can't be read, so it wasn't copied"
+msgstr "Det här fotot kan inte läsas, så det kopierades inte"
+
+msgid "Add {} to an album"
+msgstr "Lägg till {} i ett album"
+
+msgid "Tag {}"
+msgstr "Tagga {}"
+
+msgid "That's a lot at once. Pick fewer than 900 to delete: a Live Photo counts as two."
+msgstr "Det är mycket på en gång. Välj färre än 900 att ta bort: ett Live Photo räknas som två."
+
+msgid "That's a lot at once. Pick fewer than 900 to delete."
+msgstr "Det är mycket på en gång. Välj färre än 900 att ta bort."
+
+msgid "Delete {}?"
+msgstr "Ta bort {}?"
+
+msgid "Rename {}"
+msgstr "Byt namn på {}"
+
+msgid "Those are in different accounts. Move each account's photos by themselves."
+msgstr "De finns i olika konton. Flytta varje kontos foton för sig."
+
+msgid "Move {} to…"
+msgstr "Flytta {} till…"
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
+msgstr "Det som bara finns på OneDrive hamnar i OneDrives papperskorg, som behåller det i ungefär en månad. Du kan ångra det här."
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
+msgstr "Det som bara finns på OneDrive hamnar i OneDrives papperskorg. Öppna papperskorgen på OneDrives webbplats för att få tillbaka det."
+
+msgid "This PC keeps deleted files in its trash. You can undo this."
+msgstr "Den här datorn behåller borttagna filer i papperskorgen. Du kan ångra det här."
+
+msgid "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this."
+msgstr "De hamnar i den här datorns papperskorg. Kontots synkinställningar skickar inte borttagningar till OneDrive, så där finns de kvar. Du kan ångra det här."
+
+msgid "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
+msgstr "Det här tar bort från alla enheter: OneDrive behåller borttagna filer i sin papperskorg i ungefär en månad, och den här datorn behåller dem i sin. Du kan ångra det här."
+
+msgid "The moving part of this photo isn't there any more"
+msgstr "Den rörliga delen av det här fotot finns inte kvar"
+
+msgid "That can't be saved just now. Try again in a moment."
+msgstr "Det går inte att spara just nu. Försök igen om en stund."
+
+msgid "The copy isn't HDR any more; the original still is."
+msgstr "Kopian är inte HDR längre; originalet är det fortfarande."
+
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "Det är inte HDR längre; ”Tillbaka till originalet” återställer det."
+
+msgid "The copy has 8 bits a colour; the original still has 16."
+msgstr "Kopian har 8 bitar per färg; originalet har fortfarande 16."
+
+msgid "It has 8 bits a colour now; “Back to the original” brings 16 back."
+msgstr "Det har nu 8 bitar per färg; ”Tillbaka till originalet” återställer 16."
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "Kopian har ingen kort video i sig; originalet har det fortfarande."
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "Den korta videon finns inte kvar i det; ”Tillbaka till originalet” återställer den."
+
+msgid "Private"
+msgstr "Privat"
+
+msgid "Receipts"
+msgstr "Kvitton"
+
+msgid "On the map"
+msgstr "På kartan"
+
+msgid "this person"
+msgstr "den här personen"
+
+msgid "LOOKING FOR PEOPLE AND PETS, {} PHOTO TO GO"
+msgid_plural "LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO"
+msgstr[0] "LETAR EFTER PERSONER OCH DJUR, {} FOTO KVAR"
+msgstr[1] "LETAR EFTER PERSONER OCH DJUR, {} FOTON KVAR"
+
+msgid "WAITING UNTIL THIS PC IS PLUGGED IN"
+msgstr "VÄNTAR TILLS DEN HÄR DATORN ÄR ANSLUTEN TILL STRÖM"
+
+msgid "{} PERSON"
+msgid_plural "{} PEOPLE"
+msgstr[0] "{} PERSON"
+msgstr[1] "{} PERSONER"
+
+msgid "{} PET"
+msgid_plural "{} PETS"
+msgstr[0] "{} DJUR"
+msgstr[1] "{} DJUR"
+
+msgid "Another name"
+msgstr "Ett annat namn"
+
+msgid "Who is this?"
+msgstr "Vem är det här?"
+
+msgid "If it's someone with a name already, pick them: their photos go together."
+msgstr "Om det är någon som redan har ett namn, välj den personen: då samlas fotona på ett ställe."
+
+msgid "People is off. Every face and name is forgotten"
+msgstr "Personer är av. Alla ansikten och namn är glömda"
+
+msgid "Some of it couldn't be removed: {}"
+msgstr "En del gick inte att ta bort: {}"
+
+msgid "Added to your favourites"
+msgstr "Tillagt bland dina favoriter"
+
+msgid "{} added to your favourites"
+msgstr "{} tillagda bland dina favoriter"
+
+msgid "Not a favourite any more"
+msgstr "Inte en favorit längre"
+
+msgid "{} taken out of your favourites"
+msgstr "{} uttagna ur dina favoriter"
+
+msgid "Already in “{}”"
+msgstr "Finns redan i ”{}”"
+
+msgid "{} added to “{}”"
+msgstr "{} tillagda i ”{}”"
+
+msgid "Deleted"
+msgstr "Borttaget"
+
+msgid "{} deleted"
+msgstr "{} borttagna"
+
+msgid "Renamed"
+msgstr "Namnet är ändrat"
+
+msgid "Moved"
+msgstr "Flyttat"
+
+msgid "Saved"
+msgstr "Sparat"
+
+msgid "{} moved"
+msgstr "{} flyttade"
+
+msgid ". Not all of them: {}"
+msgstr ". Inte alla: {}"
+
+msgid "Taken out again: {}"
+msgstr "Borttagna igen: {}"
+
+msgid "{} are back where they were"
+msgstr "{} är tillbaka där de var"
+
+msgid "{} couldn't be put back: {}"
+msgstr "{} gick inte att lägga tillbaka: {}"
+
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "Den här dagen för {n} år sedan"
+msgstr[1] "Den här dagen för {n} år sedan"
+
+msgid "{n} year ago"
+msgid_plural "{n} years ago"
+msgstr[0] "För {n} år sedan"
+msgstr[1] "För {n} år sedan"
+
+msgid "Trip: {}"
+msgstr "Resa: {}"
+
+msgid "{} through the years"
+msgstr "{} genom åren"
+
+msgid "Back in {}"
+msgstr "Tillbaka i {}"
+
+msgid "A big day"
+msgstr "En stor dag"
+
+msgid "{} in earlier years"
+msgstr "{} tidigare år"
+
+msgid "Your favourites of {}"
+msgstr "Dina favoriter från {}"
+
+msgid "MEMORIES"
+msgstr "MINNEN"
+
+msgid "ON THIS DAY"
+msgstr "DEN HÄR DAGEN"
+
+msgid "AROUND THIS DAY"
+msgstr "KRING DEN HÄR DAGEN"
+
+msgid "On this day"
+msgstr "Den här dagen"
+
+msgid "{} and up"
+msgstr "{} och uppåt"
+
+msgid "Every account and folder"
+msgstr "Alla konton och mappar"
+
+msgid "Find duplicates…"
+msgstr "Hitta dubbletter…"
+
+msgid "{} THIS MONTH"
+msgstr "{} DEN HÄR MÅNADEN"
+
+msgid "{} FOUND"
+msgstr "{} HITTADE"
+
+msgid "Where are your photos?"
+msgstr "Var finns dina foton?"
+
+msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
+msgstr "Lägg till mappen de ligger i. De ligger kvar där de är, och inget lämnar den här datorn."
+
+msgid "Looking for your photos…"
+msgstr "Letar efter dina foton…"
+
+msgid "They appear here as they're found."
+msgstr "De visas här allt eftersom de hittas."
+
+msgid "No videos here"
+msgstr "Inga videor här"
+
+msgid "No photos here"
+msgstr "Inga foton här"
+
+msgid "Click “All” to see everything again."
+msgstr "Klicka på ”Alla” för att se allt igen."
+
+msgid "Nothing found for “{}”"
+msgstr "Inget hittades för ”{}”"
+
+msgid "Try a place, part of a file or folder name, a month, a year or a camera."
+msgstr "Prova en plats, en del av ett fil- eller mappnamn, en månad, ett år eller en kamera."
+
+msgid "Nothing matches the filter"
+msgstr "Inget matchar filtret"
+
+msgid "Change the filter, or press ✕ beside it."
+msgstr "Ändra filtret, eller tryck på ✕ bredvid det."
+
+msgid "No favourites yet"
+msgstr "Inga favoriter än"
+
+msgid "Press F on a photo you love, or click its heart. They're kept together here."
+msgstr "Tryck på F på ett foto du älskar, eller klicka på hjärtat. Här finns de samlade."
+
+msgid "The photos of this person aren't in the accounts and folders shown now."
+msgstr "Den här personens foton finns inte i de konton och mappar som visas nu."
+
+msgid "Nothing in the private place"
+msgstr "Inget på den privata platsen"
+
+msgid "Right-click a photo and choose “Hide in the private place”."
+msgstr "Högerklicka på ett foto och välj ”Göm på den privata platsen”."
+
+msgid "This album is empty"
+msgstr "Det här albumet är tomt"
+
+msgid "In Moments, pick photos and click “Album” in the bar that comes up."
+msgstr "Markera foton i Ögonblick och klicka på ”Album” i fältet som visas."
+
+msgid "No photos found"
+msgstr "Inga foton hittades"
+
+msgid "Photos and videos in the accounts and folders you chose in Options show here."
+msgstr "Foton och videor i kontona och mapparna du har valt i Alternativ visas här."
+
+msgid "The file isn't there any more."
+msgstr "Filen finns inte kvar."
+
+msgid "This PC doesn't allow changing it."
+msgstr "Den här datorn tillåter inte att den ändras."
+
+msgid "The drive is full."
+msgstr "Enheten är full."
+
+msgid "The library doesn't have this photo yet."
+msgstr "Biblioteket har inte det här fotot än."
+
+msgid "To OneDrive, capital and small letters are the same: change something else too."
+msgstr "För OneDrive är stora och små bokstäver samma sak: ändra något mer."
+
+msgid "The photo was changed again since then, so it was left as it is."
+msgstr "Fotot har ändrats igen sedan dess, så det lämnades som det är."
+
+msgid "The library doesn't have it."
+msgstr "Biblioteket har det inte."
+
+msgid "The original couldn't be kept."
+msgstr "Originalet gick inte att behålla."
+
+msgid "The file changed meanwhile. Try again."
+msgstr "Filen ändrades under tiden. Försök igen."
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "Photos har inte originalet till det här fotot."
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "Det finns inte kvar i OneDrives papperskorg."
+
+msgid "not there yet"
+msgstr "finns inte där än"
+
+msgid "not there"
+msgstr "finns inte där"
+
+msgid "This photo can't be read, so it can't be edited."
+msgstr "Det här fotot kan inte läsas, så det går inte att redigera."
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "Det fungerade inte. Prova med en mindre del."
+
+msgid "Photos with a sky you like"
+msgstr "Foton med en himmel du gillar"
+
+msgid "There's nothing to improve in this one."
+msgstr "Det finns inget att förbättra i det här."
+
+msgid "the eraser"
+msgstr "suddgummit"
+
+msgid "the strong eraser"
+msgstr "det starka suddgummit"
+
+msgid "suggesting crops"
+msgstr "beskärningsförslagen"
+
+msgid "the search"
+msgstr "sökningen"
+
+msgid "The files couldn't be prepared: {}"
+msgstr "Filerna gick inte att förbereda: {}"
+
+msgid "The files can't be used: {}"
+msgstr "Filerna går inte att använda: {}"
+
+msgid "Vivid"
+msgstr "Livlig"
+
+msgid "Warm"
+msgstr "Varm"
+
+msgid "Cool"
+msgstr "Kall"
+
+msgid "Fade"
+msgstr "Blekt"
+
+msgid "Film"
+msgstr "Film"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Noir"
+msgstr "Noir"
+
+msgid "Sepia"
+msgstr "Sepia"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "{n} sak borttagen"
+msgstr[1] "{n} saker borttagna"
+
+msgid "New sky"
+msgstr "Ny himmel"
+
+msgid "{} filter"
+msgstr "Filtret {}"
+
+msgid "{} filter {}%"
+msgstr "Filtret {} {} %"
+
+msgid "{n} drawing"
+msgid_plural "{n} drawings"
+msgstr[0] "{n} ritning"
+msgstr[1] "{n} ritningar"
+
+msgid "Mirrored"
+msgstr "Speglat"
+
+msgid "Turned {}°"
+msgstr "Roterat {}°"
+
+msgid "Straightened {}°"
+msgstr "Uppriktat {}°"
+
+msgid "Cropped"
+msgstr "Beskuret"
+
+msgid "The face files can't be used: {}"
+msgstr "Filerna för ansikten går inte att använda: {}"
+
+msgid "The files couldn't be saved: {}"
+msgstr "Filerna gick inte att spara: {}"
+
+msgid "Photos is set to stay offline, and {} needs some files once. Turn that off in Options for a minute, then try again."
+msgstr "Photos är inställt på att hållas offline, och för det här behövs några filer en gång: {}. Stäng av det en stund i Alternativ och försök sedan igen."
+
+msgid "The download didn't work. Check the connection and try again."
+msgstr "Hämtningen fungerade inte. Kontrollera anslutningen och försök igen."
+
+msgid "The download stopped halfway. Try again."
+msgstr "Hämtningen stannade halvvägs. Försök igen."
+
+msgid "What was downloaded isn't what it should be, so it wasn't used."
+msgstr "Det som hämtades är inte vad det ska vara, så det användes inte."
+
+msgid "This video can't be played yet: your system is missing mpv, a free player."
+msgstr "Den här videon kan inte spelas upp än: systemet saknar mpv, en gratis spelare."
+
+msgid "The files for cats and dogs can't be used: {}"
+msgstr "Filerna för katter och hundar går inte att använda: {}"
+
+msgid "This photo's notes can't be changed safely."
+msgstr "Uppgifterna i det här fotot kan inte ändras på ett säkert sätt."
+
+msgid "There's too little clear sky in that photo."
+msgstr "Det finns för lite klar himmel på det fotot."
+
+msgid "The file isn't there. The drive it's on may not be connected."
+msgstr "Filen finns inte där. Enheten den ligger på kanske inte är ansluten."
+
+msgid "This photo can't be shown yet: your system is missing the part that opens this kind."
+msgstr "Det här fotot kan inte visas än: systemet saknar delen som öppnar den här sorten."
+
+msgid "This photo can't be read. The file may be damaged, or not all of it is here yet."
+msgstr "Det här fotot kan inte läsas. Filen kan vara skadad, eller så har inte hela kommit hit än."
+
+msgid "it can't be read"
+msgstr "det kan inte läsas"
+
+msgid "A newer DriveDeck Photos made your albums. Update Photos to open them."
+msgstr "Dina album skapades av en nyare version av DriveDeck Photos. Uppdatera Photos för att öppna dem."
+
+msgid "HEIC photos need one more thing"
+msgstr "HEIC-foton behöver en sak till"
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "HEIC är formatet som iPhone sparar foton i. Många Linuxsystem utelämnar delen som öppnar dem, på grund av dess licens. Den är gratis att lägga till."
+
+msgid "AVIF photos need one more thing"
+msgstr "AVIF-foton behöver en sak till"
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "Systemet har inte delen som öppnar de här fotona än. Den är gratis att lägga till."
+
+msgid "Videos need one more thing"
+msgstr "Videor behöver en sak till"
+
+msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
+msgstr "Photos spelar upp videor med mpv, en gratis spelare som inte finns på systemet än."
+
+msgid "In your system's software app, install mpv. Then open Photos again."
+msgstr "Installera mpv i systemets programhanterare. Öppna sedan Photos igen."
+
+msgid "In your system's software app, install libheif and libde265. Then open Photos again."
+msgstr "Installera libheif och libde265 i systemets programhanterare. Öppna sedan Photos igen."
+
+msgid "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
+msgstr "Kopiera den här raden, klistra in den i en terminal och tryck på Enter. Starta sedan om datorn."
+
+msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
+msgstr "Kopiera den här raden, klistra in den i en terminal och tryck på Enter. Den frågar efter ditt lösenord. Stäng sedan Photos och öppna det igen."
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "Det här finns bara på OneDrive, och ”Håll offline” är på. Stäng av det i Alternativ för att se det."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "Det går inte att behålla på den här datorn: {}"
+
+msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
+msgstr "Microsoft tillåter inte att appar gör det i det här kontot. Det finns i papperskorgen på OneDrives webbplats."
+
+msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
+msgstr "Det här fotot ändrades på OneDrive under tiden, så det förblir som det är där."
+
+msgid "The moving part of this photo can't be played"
+msgstr "Den rörliga delen av det här fotot kan inte spelas upp"
+
+msgid "This video can't be played. It may be damaged."
+msgstr "Den här videon kan inte spelas upp. Den kan vara skadad."
+
+msgid "This video can't be shown on this screen."
+msgstr "Den här videon kan inte visas på den här skärmen."
+
+msgid "Only what's in one of your OneDrive accounts can be shared with a link."
+msgstr "Bara det som finns i något av dina OneDrive-konton kan delas med en länk."
+
+msgid "OneDrive can't use that file's name."
+msgstr "OneDrive kan inte använda filens namn."
+
+msgid "That's the whole account. Share a folder inside it instead."
+msgstr "Det är hela kontot. Dela en mapp i det i stället."
+
+msgid "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Alla som har länken kan se allt i {}, även det som läggs till senare. De kan inte ändra det."
+
+msgid "Anyone who has the link can see {}. They can't change it."
+msgstr "Alla som har länken kan se {}. De kan inte ändra något."
+
+msgid "People in your organization who have the link can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Personer i din organisation som har länken kan se allt i {}, även det som läggs till senare. De kan inte ändra det."
+
+msgid "People in your organization who have the link can see {}. They can't change it."
+msgstr "Personer i din organisation som har länken kan se {}. De kan inte ändra något."
+
+msgid "Anyone who has the link, or only people in your organization for a work or school account, can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Alla som har länken (för ett arbets- eller skolkonto bara personer i din organisation) kan se allt i {}, även det som läggs till senare. De kan inte ändra det."
+
+msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
+msgstr "Alla som har länken (för ett arbets- eller skolkonto bara personer i din organisation) kan se {}. De kan inte ändra något."
+
+msgid "Photos can hold where they were taken. That goes along."
+msgstr "Foton kan innehålla var de togs. Det följer med."
+
+msgid "It holds the place where it was taken. That goes along."
+msgstr "Platsen där det togs finns sparad i det. Den följer med."
+
+msgid "{n} of them holds the place where it was taken. That goes along."
+msgid_plural "{n} of them hold the place where they were taken. That goes along."
+msgstr[0] "I {n} av dem finns platsen där det togs. Den följer med."
+msgstr[1] "I {n} av dem finns platsen där de togs. Den följer med."
+
+msgid "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
+msgstr "Photos är inställt på att hållas offline. En länk behöver OneDrive: du kan tillåta det i Alternativ."
+
+msgid "No link for “{}”: {}"
+msgstr "Ingen länk för ”{}”: {}"
+
+msgid "Anyone with it can look, not change anything."
+msgstr "Alla som har den kan titta, men inte ändra något."
+
+msgid "Anyone with them can look, not change anything."
+msgstr "Alla som har dem kan titta, men inte ändra något."
+
+msgid "People in your organization with it can look, not change anything."
+msgstr "Personer i din organisation som har den kan titta, men inte ändra något."
+
+msgid "People in your organization with them can look, not change anything."
+msgstr "Personer i din organisation som har dem kan titta, men inte ändra något."
+
+msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
+msgstr "Alla som har dem (för arbets- eller skolkonton bara personer i din organisation) kan titta, men inte ändra något."
+
+msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
+msgstr "Du kan sluta dela på OneDrives webbplats: högerklicka på det där och välj Hantera åtkomst."
+
+msgid "It isn't a file."
+msgstr "Det är ingen fil."
+
+msgid "The file changed while it was being moved."
+msgstr "Filen ändrades medan den flyttades."
+
+msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
+msgstr "OneDrive tillåter inte de här tecknen i ett namn: \" * : < > ? / \\ |"
+
+msgid "A name can't start or end with a space or a dot."
+msgstr "Ett namn kan inte börja eller sluta med ett mellanslag eller en punkt."
+
+msgid "That name is too long."
+msgstr "Namnet är för långt."
+
+msgid "OneDrive keeps that name for itself."
+msgstr "OneDrive behåller det namnet för egen del."
+
+msgid "That isn't in the synced folder."
+msgstr "Det finns inte i den synkade mappen."
+
+msgid "This service can't do that."
+msgstr "Den här tjänsten kan inte göra det."
+
+msgid "Personal"
+msgstr "Personligt"
+
+msgid "Work or school"
+msgstr "Arbete eller skola"
+
+msgid "Pick a folder with photos in it."
+msgstr "Välj en mapp med foton i."
+
+msgid "That folder's name can't be read."
+msgstr "Mappens namn kan inte läsas."
+
+msgid "That folder is in Photos already, in {}."
+msgstr "Den mappen finns redan i Photos, i {}."
+
+msgid "Photos doesn't show that folder, so there's nothing to leave out."
+msgstr "Photos visar inte den mappen, så det finns inget att utelämna."
+
+msgid "The folder {} isn't there. Is its drive connected?"
+msgstr "Mappen {} finns inte där. Är dess enhet ansluten?"
+
+msgid "Photos is set to stay offline."
+msgstr "Photos är inställt på att hållas offline."
+
+msgid "This copy of Photos is updated by where it came from."
+msgstr "Den här kopian av Photos uppdateras därifrån den kom."
+
+msgid "There's no newer version just now."
+msgstr "Det finns ingen nyare version just nu."
+
+msgid "It's being updated already."
+msgstr "Den uppdateras redan."
+
+msgid "This version has no file for this PC."
+msgstr "Den här versionen har ingen fil för den här datorn."
+
+msgid "It couldn't be saved: {}"
+msgstr "Det gick inte att spara: {}"
+
+msgid "The system couldn't install it. The download page has it too."
+msgstr "Systemet kunde inte installera den. Den finns också på hämtningssidan."
+
+msgid "The new version doesn't start on this PC, so this one stays."
+msgstr "Den nya versionen startar inte på den här datorn, så den här får vara kvar."
+
+msgid "January"
+msgstr "Januari"
+
+msgid "February"
+msgstr "Februari"
+
+msgid "March"
+msgstr "Mars"
+
+msgid "April"
+msgstr "April"
+
+msgid "May"
+msgstr "Maj"
+
+msgid "June"
+msgstr "Juni"
+
+msgid "July"
+msgstr "Juli"
+
+msgid "August"
+msgstr "Augusti"
+
+msgid "September"
+msgstr "September"
+
+msgid "October"
+msgstr "Oktober"
+
+msgid "November"
+msgstr "November"
+
+msgid "December"
+msgstr "December"
+
+msgid "Jan"
+msgstr "jan."
+
+msgid "Feb"
+msgstr "feb."
+
+msgid "Mar"
+msgstr "mars"
+
+msgid "Apr"
+msgstr "apr."
+
+msgid "May."
+msgstr "maj"
+
+msgid "Jun"
+msgstr "juni"
+
+msgid "Jul"
+msgstr "juli"
+
+msgid "Aug"
+msgstr "aug."
+
+msgid "Sep"
+msgstr "sep."
+
+msgid "Oct"
+msgstr "okt."
+
+msgid "Nov"
+msgstr "nov."
+
+msgid "Dec"
+msgstr "dec."
+
+msgid "Mon"
+msgstr "mån"
+
+msgid "Tue"
+msgstr "tis"
+
+msgid "Wed"
+msgstr "ons"
+
+msgid "Thu"
+msgstr "tors"
+
+msgid "Fri"
+msgstr "fre"
+
+msgid "Sat"
+msgstr "lör"
+
+msgid "Sun"
+msgstr "sön"
+
+msgid "Monday"
+msgstr "Måndag"
+
+msgid "Tuesday"
+msgstr "Tisdag"
+
+msgid "Wednesday"
+msgstr "Onsdag"
+
+msgid "Thursday"
+msgstr "Torsdag"
+
+msgid "Friday"
+msgstr "Fredag"
+
+msgid "Saturday"
+msgstr "Lördag"
+
+msgid "Sunday"
+msgstr "Söndag"
+
+msgid "{month} {y}"
+msgstr "{month} {y}"
+
+msgid "{m} {y}"
+msgstr "{m} {y}"
+
+msgid "{d} {m}"
+msgstr "{d} {m}"
+
+msgid "{d} {m} {y}"
+msgstr "{d} {m} {y}"
+
+msgid "{weekday} {date}"
+msgstr "{weekday} {date}"
+
+msgid "video videos (all the words someone may type to find videos)"
+msgstr "video videor videon videoklipp film filmer klipp"
+
+msgid "photo photos picture pictures (all the words someone may type to find photos)"
+msgstr "foto foton fotografi fotografier bild bilder"
+
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} foto"
+msgstr[1] "{} foton"
+
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} video"
+msgstr[1] "{} videor"
