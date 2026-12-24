@@ -51,7 +51,7 @@ All of it on this PC, each a step that can be taken away again.
   missed one sky in a corner, and took a garden far out of focus for one. The edges are worked out at full size, and the
   old sky is taken out of them first.
 
-## Search that reads, and photos that are only online (built, for the version after 0.1.0)
+## Search that reads, and photos that are only online (built, new in 0.1.0)
 - **The words in photos** (`src/reading.rs`, `src/engine/reading.rs`, `src/engine/lines.rs`, `src/library/read.rs`): off
   until it's turned on, then 52 MB fetched once. PP-OCRv6 small finds the lines and reads them; a line it isn't sure of
   is tried upside down, and by two small readers for Cyrillic and Korean. On 12 real receipts (SROIE) it found 98 % of
