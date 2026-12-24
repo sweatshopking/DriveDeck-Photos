@@ -19,6 +19,10 @@ const STEP: usize = 2;
 /// How often all of them are looked up and put together, for each size.
 const ROUNDS: usize = 4;
 
+/// The biggest it works on, in pixels. (The rest of the way, as from 24 megapixels to 100, is
+/// enlarged: it'd take minutes and many GB of memory, and phones make those up from fewer, too.)
+const MOST: u64 = 26_000_000;
+
 /// What fills the hole in `photo`, as big as that. `small`: the photo as the model gave it back,
 /// smaller. `hole`: anything but black, as big as the photo.
 pub(super) fn sharpen(photo: &RgbImage, hole: &GrayImage, small: &RgbImage) -> RgbImage {
@@ -35,6 +39,9 @@ pub(super) fn sharpen(photo: &RgbImage, hole: &GrayImage, small: &RgbImage) -> R
     for n in (0..times).rev() {
         let side = |v: u32| ((v as f32 * 0.5f32.powi(n)).round() as u32).max(1);
         let size = if n == 0 { (w, h) } else { (side(w), side(h)) };
+        if u64::from(size.0) * u64::from(size.1) > MOST {
+            break;
+        }
         let Some((next, places)) = one_size_up(photo, hole, &made, size, from) else {
             break;
         };

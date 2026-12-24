@@ -543,13 +543,17 @@ fn erased(
     let photo = before.as_ref().unwrap_or(&full);
     let icc = icc.as_deref();
     let made = if let Some(far) = far {
-        // (it needs a lot of memory: the other one makes room)
-        *locked(&ERASER) = None;
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
         let seed = now.unwrap_or_default().as_nanos() as u64;
         let wrong = std::cell::RefCell::new(None);
         let made = eraser::erase_with(photo, icc, marks, strong::NAME, |img, hole| {
-            strong::fill(&fetch::folder(), img, hole, seed, far)
+            let first = quick()
+                .map_err(|e| wrong.replace(Some(e)))
+                .ok()?
+                .fill(img, hole)?;
+            // (what's next needs a lot of memory: this one makes room)
+            *locked(&ERASER) = None;
+            strong::fill(&fetch::folder(), img, &first, hole, seed, far)
                 .unwrap_or_else(|e| wrong.replace(Some(e)).and(None))
         });
         if let Some(e) = wrong.take() {
@@ -557,18 +561,20 @@ fn erased(
         }
         made.filter(|_| far(0.99))
     } else {
-        let eraser = {
-            let mut kept = locked(&ERASER);
-            match &*kept {
-                Some(e) => e.clone(),
-                None => kept
-                    .insert(Arc::new(Eraser::open(&fetch::folder())?))
-                    .clone(),
-            }
-        };
-        eraser::erase(photo, icc, marks, &eraser)
+        eraser::erase(photo, icc, marks, &*quick()?)
     };
     made.ok_or(tr!("That didn't work. Try a smaller part of it."))
+}
+
+/// The quick eraser, opened once.
+fn quick() -> Result<Arc<Eraser>, String> {
+    let mut kept = locked(&ERASER);
+    match &*kept {
+        Some(e) => Ok(e.clone()),
+        None => Ok(kept
+            .insert(Arc::new(Eraser::open(&fetch::folder())?))
+            .clone()),
+    }
 }
 
 fn has_strong() -> bool {

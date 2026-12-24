@@ -25,8 +25,7 @@ and shows once, in pictures, what it does.
 - **HDR videos** that shine as HDR photos do. (Now they're shown correctly toned.)
 - **Editing with AI, what's left** (the rest is in: see below). The sky finder that was planned, EoMT-S (MIT, 96 MB),
   is only on Hugging Face and hasn't been tried yet: worth it only if it beats the small one on the photos that one gets
-  wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1. A bigger
-  model for big things taken out: Moebius or RORem, after a test on real graphics cards.
+  wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1.
 - **Nextcloud** as a second service: files over WebDAV, its own trash and versions. Low priority.
 
 ## Editing that thinks along (built, on its own branch)
@@ -35,10 +34,16 @@ All of it on this PC, each a step that can be taken away again.
   photo that's fine gets a little of it too, or the button would seem broken; pressed again, it's as it was. Tried on 173
   photos from 173 cameras and phones: every one changes, and none looks overdone.
 - **Erase** fills in what was behind with LaMa (big-lama, Apache 2.0, 206 MB, fetched once). It works on a window of the
-  photo at its own size, 512, so what's small comes out sharp and what's big soft; the photo's grain is added. Its numbers
-  come from the file its users have shared since 2022; `tools/make-eraser.py` writes how they go together and compares
+  photo at its own size, 512, so what's big would come out soft. Every part of it then gets the detail of the place in the photo that
+  looks most like it, step by step up to full size (PatchMatch), and the photo's grain. A whole erase takes 7 to 18 s on
+  4 older cores. The model's numbers come from the file its users have shared since 2022; `tools/make-eraser.py` writes how they go together and compares
   the result with the original (the same to 5 in a million). It runs on tract 0.23, which is twice as quick with it (4.4 s
   on 4 older cores); faces, pets, and the search stay with 0.22 until they've been measured with the newer one.
+- **The strong eraser**, on its own branch until it's been tried on real photos: Moebius (0.2 billion numbers, HUSTVL
+  License 1.0), 1.24 GB fetched once if somebody wants it. It draws what could have been there in 13 steps, on the
+  processor: 2.4 GB of memory and about 3 minutes on 4 older cores, none of the graphics card. So far only its maths has
+  been checked (the same network with made-up numbers, within 0.002 of ONNX Runtime): the real files couldn't be
+  fetched where it was built. If it isn't clearly better than LaMa on big things, it goes.
 - **Suggested crops**, up to three, and how far the photo leans: from what draws the eye (colour, light, detail, and the
   horizon), with no download, and from the faces, animals, and things that two of People's models find (20 MB). On those
   173 photos, 166 got a suggestion; people who fill the photo are the rest. Whole heads and bodies stay in, there's room in the way someone looks, nobody is cut in half.

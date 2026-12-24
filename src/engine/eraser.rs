@@ -55,7 +55,7 @@ impl Eraser {
     }
 
     /// `hole`: anything but black is filled in. Both are `SIDE` each way.
-    fn fill(&self, img: &RgbImage, hole: &GrayImage) -> Option<RgbImage> {
+    pub fn fill(&self, img: &RgbImage, hole: &GrayImage) -> Option<RgbImage> {
         let side = SIDE as usize;
         let picture = tract_ndarray::Array4::from_shape_fn((1, 3, side, side), |(_, c, y, x)| {
             f32::from(img.get_pixel(x as u32, y as u32)[c]) / 255.0

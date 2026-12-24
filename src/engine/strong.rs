@@ -81,30 +81,40 @@ impl Part {
     }
 }
 
-/// What fills the hole (anything but black), both 512 each way. `far`: 0 to nearly 1 (what comes
+/// What fills the hole (anything but black) in `img`; all three are 512 each way. `first`: the same
+/// picture as the other eraser filled it. A faint trace of that is under the noise it begins with, or
+/// it wouldn't know how light it is there. `far`: 0 to nearly 1 (what comes
 /// after this takes a while too), and it says whether to go on. `Ok(None)`: it had no answer, or wasn't to go on.
 pub fn fill(
     dir: &Path,
     img: &RgbImage,
+    first: &RgbImage,
     hole: &GrayImage,
     seed: u64,
     far: &(dyn Fn(f32) -> bool + Sync),
 ) -> Result<Option<RgbImage>, String> {
     // (the parts before and after the steps are about as long as one of them each)
     let all = (STEPS + 2) as f32;
-    let around = {
+    let (around, first) = {
         let small = Part::open(dir, 0, &[f32::fact([1, 3, SIDE, SIDE])])?;
         // (-1 to 1, and grey where the hole is)
-        let of = Small::from_shape_fn((1, 3, SIDE, SIDE), |(_, c, y, x)| {
-            let (x, y) = (x as u32, y as u32);
-            if hole.get_pixel(x, y)[0] > 0 {
-                return 0.0;
-            }
-            f32::from(img.get_pixel(x, y)[c]) / 127.5 - 1.0
-        });
-        small.run(tvec!(Tensor::from(of).into()))
+        let of = |img: &RgbImage, holes: bool| {
+            let of = Small::from_shape_fn((1, 3, SIDE, SIDE), |(_, c, y, x)| {
+                let (x, y) = (x as u32, y as u32);
+                if holes && hole.get_pixel(x, y)[0] > 0 {
+                    return 0.0;
+                }
+                f32::from(img.get_pixel(x, y)[c]) / 127.5 - 1.0
+            });
+            let out = small.run(tvec!(Tensor::from(of).into()))?;
+            // (it says how sure it is, too, in the other four)
+            (out.shape() == [1, 8, S, S]).then(|| {
+                Small::from_shape_fn((1, 4, S, S), |(_, c, y, x)| out[[0, c, y, x]] * SCALE)
+            })
+        };
+        (of(img, true), of(first, false))
     };
-    let Some(around) = around.filter(|a| a.shape() == [1, 8, S, S]) else {
+    let (Some(around), Some(first)) = (around, first) else {
         return Ok(None);
     };
     if !far(1.0 / all) {
@@ -123,7 +133,7 @@ pub fn fill(
             let of = Small::from_shape_fn((2, 9, S, S), |(_, c, y, x)| match c {
                 0..4 => now[[0, c, y, x]],
                 4 => f32::from(u8::from(hole.get_pixel(x as u32 * k, y as u32 * k)[0] > 0)),
-                _ => around[[0, c - 5, y, x]] * SCALE,
+                _ => around[[0, c - 5, y, x]],
             });
             let when = Tensor::from(tract_ndarray::arr1(&[t as i64; 2]));
             let both = step.run(tvec!(Tensor::from(of).into(), when.into(), words.clone()))?;
@@ -135,7 +145,7 @@ pub fn fill(
             })
         };
         let mut done = 0;
-        steps(start(seed), |now, t| {
+        steps(under(&first, start(seed)), |now, t| {
             let n = noise(now, t);
             done += 1;
             n.filter(|_| far((done + 1) as f32 / all))
@@ -191,12 +201,24 @@ fn clear() -> Vec<f64> {
         .collect()
 }
 
+/// Which of the 1000 steps are taken. (The very first is left out, as its makers do.)
+fn taken() -> Vec<usize> {
+    (0..STEPS - 1).rev().map(|i| i * (1000 / STEPS)).collect()
+}
+
+/// As much of the picture under the noise as there is at the first step.
+fn under(picture: &Small, mut noise: Small) -> Small {
+    let is = clear()[taken()[0]];
+    let (a, b) = (is.sqrt() as f32, (1.0 - is).sqrt() as f32);
+    noise.zip_mut_with(picture, |n, p| *n = a * p + b * *n);
+    noise
+}
+
 /// From noise to picture (DDIM: Song, Meng and Ermon, 2020). `noise` says what's noise, at one of
 /// the 1000 steps; when it says nothing, there's no picture.
 fn steps(mut now: Small, mut noise: impl FnMut(&Small, usize) -> Option<Small>) -> Option<Small> {
     let clear = clear();
-    // (the very first is left out, as its makers do)
-    let all: Vec<usize> = (0..STEPS - 1).rev().map(|i| i * (1000 / STEPS)).collect();
+    let all = taken();
     for (i, t) in all.iter().enumerate() {
         let n = noise(&now, *t)?;
         let (is, next) = (clear[*t], all.get(i + 1).map_or(1.0, |t| clear[*t]));
@@ -249,6 +271,10 @@ mod tests {
         let far = out.iter().zip(&picture).map(|(a, b)| (a - b).abs());
         assert!(far.fold(0.0, f32::max) < 1e-3);
         assert_eq!(steps(start(5), |_, _| None), None);
+        // (what's under the noise to begin with: a little)
+        let begun = under(&picture, start(5));
+        let much = (&begun * &picture).sum() / (&picture * &picture).sum();
+        assert!((0.02..0.3).contains(&much), "{much}");
     }
 
     #[test]
@@ -278,7 +304,7 @@ mod tests {
         });
         let t = std::time::Instant::now();
         let seen = std::sync::Mutex::new(Vec::new());
-        let out = fill(&dir, &img, &hole, 7, &|v| {
+        let out = fill(&dir, &img, &img, &hole, 7, &|v| {
             seen.lock().unwrap().push(v);
             true
         });
@@ -293,7 +319,7 @@ mod tests {
             "{seen:?}"
         );
         // and it stops when it's told to
-        let out = fill(&dir, &img, &hole, 7, &|v| v < 0.2);
+        let out = fill(&dir, &img, &img, &hole, 7, &|v| v < 0.2);
         assert!(out.unwrap().is_none());
     }
 }
