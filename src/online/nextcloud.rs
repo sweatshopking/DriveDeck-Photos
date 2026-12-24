@@ -127,7 +127,9 @@ fn patiently<T>(
         std::thread::sleep(rest(account).min(Duration::from_secs(60)));
         match ask(account, &mut |a| how(a, lost)) {
             Err(e)
+                // (500: it got in its own way, as when it looks through a folder that's being moved into)
                 if matches!(e.status, 423 | 429 | 502..=504) && tries < 4
+                    || e.status == 500 && tries < 1
                     || e.status == 0 && tries < 2 && crate::settings::online() =>
             {
                 tries += 1;
