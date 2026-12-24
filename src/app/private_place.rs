@@ -292,6 +292,7 @@ fn typed(s: &mut State, ui: &PhotosWindow, first: String, again: String) {
 
 /// What was read from the library, without the photos that aren't to be seen now.
 pub(super) fn sift(s: &mut State, ids: HashSet<i64>, items: Vec<Item>) -> Vec<Item> {
+    s.reading.leave_out(&ids);
     s.private.ids = ids;
     if std::mem::take(&mut s.private.opening) {
         s.private.open = true;

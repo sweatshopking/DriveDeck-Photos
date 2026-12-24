@@ -133,8 +133,9 @@ pub const LOOK: u32 = 960;
 /// How big a photo is best for reading what was found in it.
 pub const READING: u32 = 2400;
 /// How high the readers want a line, and the widths it's filled up to: a few, as each is prepared for.
+/// (Shorter than 320 they get short words wrong: it's what they were taught on.)
 const HIGH: usize = 48;
-const WIDE: [usize; 6] = [160, 320, 640, 960, 1600, 2400];
+const WIDE: [usize; 5] = [320, 640, 960, 1600, 2400];
 /// Less sure than this: is it upside down, or are they other letters?
 const UNSURE: f32 = 0.88;
 /// Less sure than this it's no text, only something that looked like it.
@@ -219,17 +220,17 @@ impl Reader {
         let up = u8::from(s.stands(img.width(), img.height()));
         let ask = |who: usize, turn| self.ask(who, &s.cut(img, turn, HIGH as u32, most));
         let mut best = ask(0, up)?;
-        let mut turn = up;
         if best.1 < UNSURE {
-            let other = ask(0, up + 2)?;
-            // (it has to be clearly better: most photos are the right way up)
-            if other.1 > best.1 + 0.1 {
-                (best, turn) = (other, up + 2);
+            // (it has to be clearly better on its head: most photos are the right way up)
+            let on_its_head = ask(0, up + 2)?;
+            if on_its_head.1 > best.1 + 0.1 {
+                best = on_its_head;
             }
         }
-        if best.1 < UNSURE {
+        for turn in [up, up + 2] {
             for who in 1..self.read.len() {
-                if let Some(o) = ask(who, turn)
+                if best.1 < UNSURE
+                    && let Some(o) = ask(who, turn)
                     && o.1 > best.1
                 {
                     best = o;
@@ -237,8 +238,9 @@ impl Reader {
             }
         }
         let text = best.0.trim();
-        let says = text.chars().any(char::is_alphanumeric);
-        (best.1 >= SURE && says).then(|| text.to_string())
+        // (a single letter is easily seen in a fence or a wave)
+        let few = text.chars().filter(|c| c.is_alphanumeric()).count() < 2;
+        (best.1 >= if few { UNSURE } else { SURE }).then(|| text.to_string())
     }
 
     /// What one of them reads in a line, and how sure it is of it.
@@ -249,7 +251,10 @@ impl Reader {
         let out = model.run(x, HIGH, wide).ok()?;
         let out = out.to_plain_array_view::<f32>().ok()?;
         let each = *out.shape().last()?;
-        Some(spell(out.as_slice()?, each, letters))
+        let (text, sure) = spell(out.as_slice()?, each, letters);
+        // (of letters it doesn't know it only sees the commas between, and is quite sure of those)
+        let says = text.chars().any(char::is_alphanumeric);
+        Some((text, if says { sure } else { 0.0 }))
     }
 }
 

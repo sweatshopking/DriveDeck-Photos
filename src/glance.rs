@@ -90,10 +90,20 @@ fn from_online(file: &Path, big: Option<u32>) -> Glance {
     let Some(far) = online::far(file).filter(|_| online_too()) else {
         return Glance::Later;
     };
-    match online::glimpse(&far, big) {
-        Ok(i) => i.map_or(Glance::Never, Glance::Is),
-        Err(_) => Glance::Later,
+    for _ in 0..3 {
+        match online::glimpse(&far, big) {
+            Ok(i) => return i.map_or(Glance::Never, Glance::Is),
+            // (asked to wait: this one too, or it would only be looked at the next time)
+            Err(e) if matches!(e.status, 429 | 503) => {
+                let from = Instant::now();
+                while online::busy() && from.elapsed() < Duration::from_secs(120) {
+                    std::thread::sleep(Duration::from_millis(500));
+                }
+            }
+            Err(_) => break,
+        }
     }
+    Glance::Later
 }
 
 /// Is what's fetched for a search to wait: for what's on screen, for the service, or for a

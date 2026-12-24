@@ -179,7 +179,7 @@ impl Round {
             }
             drop(send);
             let (mut some, mut left) = (Vec::new(), todo.len());
-            let mut said = Instant::now();
+            let (mut said, mut kept) = (Instant::now(), Instant::now());
             let mut hand_over = |some: &mut Vec<(&ToLook, R)>| {
                 if some.is_empty() || !self.on() {
                     return Ok(());
@@ -195,7 +195,9 @@ impl Round {
                     Err(mpsc::RecvTimeoutError::Timeout) => {}
                     Err(mpsc::RecvTimeoutError::Disconnected) => break,
                 }
-                if some.len() >= TOGETHER {
+                // (some take seconds each: what's done isn't lost when Photos is closed)
+                if some.len() >= TOGETHER || kept.elapsed() > Duration::from_secs(5) {
+                    kept = Instant::now();
                     hand_over(&mut some)?;
                 }
                 if said.elapsed() > Duration::from_millis(900) {

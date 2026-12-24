@@ -28,6 +28,14 @@ impl Reading {
         }
     }
 
+    /// These are private now.
+    pub fn leave_out(&mut self, private: &HashSet<i64>) {
+        for id in private {
+            self.read.words.remove(id);
+            self.read.receipts.remove(id);
+        }
+    }
+
     pub fn receipts(&self) -> &HashSet<i64> {
         &self.read.receipts
     }

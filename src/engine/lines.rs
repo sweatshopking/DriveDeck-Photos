@@ -259,7 +259,7 @@ impl Spot {
         let (long, tall) = Spot([a, b, c]).size(w, h);
         let wide = ((high as f32 * long / tall.max(1.0)).round() as u32).clamp(8, most);
         // (a big one is made smaller: each pixel is the middle of what falls on it)
-        let step = |of: f32, to: u32| ((of / to as f32) as u32).clamp(1, 8);
+        let step = |of: f32, to: u32| ((of / to as f32).ceil() as u32).clamp(1, 8);
         let (nx, ny) = (step(long, wide), step(tall, high));
         let (along, down) = (less(b, a), less(c, a));
         let many = (nx * ny) as f32;
