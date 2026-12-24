@@ -32,7 +32,7 @@ use crate::layout::{self, Layout};
 use crate::library::cloud::{self, Far};
 use crate::library::people::Person;
 use crate::library::yours::{self, Album, Rule};
-use crate::library::{Item, Library};
+use crate::library::{Details, Item, Library};
 use crate::memories::{Memory, What};
 use crate::need;
 use crate::people::{self, News};
@@ -199,15 +199,19 @@ mod albums;
 mod content_page;
 mod copies_page;
 mod keep_here;
+mod loose;
 mod map_page;
 mod marks;
 mod private_place;
 mod save_copies;
+mod sky_page;
 mod slideshow;
 mod stacked;
 mod updates;
 
 struct State {
+    /// A file that's looked at without being in Photos.
+    loose: Option<loose::Loose>,
     keep: Option<keep_here::Plan>,
     /// Where photos were added the last time.
     added_to: Option<(String, String)>,
@@ -221,6 +225,7 @@ struct State {
     done: Vec<Change>,
     /// The Duplicates page; and the lot of it that's being looked at in the viewer.
     copies: copies_page::Page,
+    skies: sky_page::Page,
     lot: Option<HashSet<i64>>,
     /// The videos of Live Photos, by their photo: they aren't shown apart.
     live: HashMap<i64, Item>,
@@ -460,7 +465,7 @@ fn travel(ui: &PhotosWindow, back: bool) {
 /// Shows a place as it was left.
 fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     ui.global::<C>().set_on(false);
-    s.viewing = None;
+    (s.viewing, s.loose) = (None, None);
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
@@ -514,7 +519,7 @@ fn leave_photo(s: &mut State, ui: &PhotosWindow) {
     } else if let Some(i) = s.viewing {
         come_back_to(s, ui, i);
     }
-    s.viewing = None;
+    (s.viewing, s.loose) = (None, None);
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
@@ -637,6 +642,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             offered: Vec::new(),
             done: Vec::new(),
             copies: copies_page::Page::default(),
+            skies: sky_page::Page::default(),
             keep: None,
             added_to: None,
             lot: None,
@@ -694,6 +700,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             images: HashMap::new(),
             small: HashMap::new(),
             asked: HashSet::new(),
+            loose: None,
             queue,
             months: Vec::new(),
             memories: Vec::new(),
@@ -837,6 +844,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     copies_page::connect(&ui);
+    sky_page::connect(&ui);
     stacked::connect(&ui);
     slideshow::connect(&ui);
     map_page::connect(&ui);
@@ -978,9 +986,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_need_full(|| {
         with(|s, ui| {
-            if let Some(i) = s.viewing {
-                full_size(s, ui, i);
-            }
+            full_size(s, ui);
         });
     });
     ui.on_memory_clicked(|i| {
@@ -1104,6 +1110,11 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_item_in_files(|id| {
         with(|s, ui| {
+            if let Some(l) = &s.loose {
+                let path = l.file.clone();
+                std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
+                return;
+            }
             if let Some(it) = s.all.iter().find(|it| it.id == i64::from(id))
                 && let Some(root) = s.roots.get(&it.account)
             {
@@ -1121,6 +1132,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_edit(|id| {
         with(|s, ui| {
+            if s.loose.is_some() {
+                return loose::edit(s, ui);
+            }
             let Some(it) = s.all.iter().find(|i| i.id == i64::from(id)) else {
                 return;
             };
@@ -2226,7 +2240,7 @@ fn show_place(s: &State, ui: &PhotosWindow) {
     ui.set_v_place(kept.town.as_str().into());
     ui.set_v_near(kept.near.as_str().into());
     ui.set_v_exact(kept.exact.clone().unwrap_or_default().into());
-    let ask = s.exact && kept.exact.is_none();
+    let ask = s.exact && kept.exact.is_none() && s.loose.is_none();
     if kept.list != 0 && !ask {
         return;
     }
@@ -2660,9 +2674,38 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
     timers
 }
 
+/// What a photo says about itself: its size, the camera, and where it was taken.
+fn tell_about(s: &mut State, ui: &PhotosWindow, it: &Item, d: &Details) {
+    ui.set_v_exposure(d.exposure_line().into());
+    ui.set_v_camera(d.camera_line().into());
+    let mut size = how_big(d.size);
+    if let (Some(w), Some(h)) = (d.width, d.height) {
+        size = format!("{w} × {h} · {size}");
+    }
+    if let Some(t) = it.seconds {
+        size = format!("{} · {size}", clock(t));
+    }
+    ui.set_v_size(size.into());
+    ui.set_v_hdr(hdr_words(it).into());
+    ui.set_v_has_map(false);
+    ui.set_v_map(Image::default());
+    ui.set_v_towns(ModelRc::default());
+    s.place = None;
+    ui.set_v_no_place(no_place(it.video, d.make.is_some() || d.model.is_some()).into());
+    if let (Some(lat), Some(lon)) = (d.latitude, d.longitude) {
+        s.place = Some((lat, lon));
+        draw_own_map(s);
+        draw_map(s);
+    }
+    show_place(s, ui);
+    ui.set_v_full_width(d.width.unwrap_or(0) as f32);
+    ui.set_v_full_height(d.height.unwrap_or(0) as f32);
+}
+
 /// Opens item `i` in the viewer: its thumbnail at once, the full picture and the map when ready.
 fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
-    s.viewing = Some(i);
+    (s.viewing, s.loose) = (Some(i), None);
+    ui.set_v_loose(false);
     ui.set_viewed_id(s.items[i].id as i32);
     ui.set_light(false);
     s.view_gen += 1;
@@ -2713,31 +2756,10 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     let id = it.id;
     show_faces_here(s, ui, id);
     ui.set_v_edited(false);
-    ui.set_v_exposure(d.exposure_line().into());
-    ui.set_v_camera(d.camera_line().into());
-    let mut size = how_big(d.size);
-    if let (Some(w), Some(h)) = (d.width, d.height) {
-        size = format!("{w} × {h} · {size}");
-    }
-    if let Some(t) = it.seconds {
-        size = format!("{} · {size}", clock(t));
-    }
-    ui.set_v_size(size.into());
-    ui.set_v_hdr(hdr_words(&it).into());
-    ui.set_v_has_map(false);
-    ui.set_v_map(Image::default());
-    ui.set_v_towns(ModelRc::default());
-    s.place = None;
     ui.set_v_told_in(quick(|l| l.place_in_file(it.id)).unwrap_or(false));
     ui.set_v_own(quick(|l| l.own_place(it.id)).flatten().is_some());
     ui.set_v_told(d.latitude.is_some() && quick(|l| l.told_place(it.id)).flatten().is_some());
-    ui.set_v_no_place(no_place(it.video, d.make.is_some() || d.model.is_some()).into());
-    if let (Some(lat), Some(lon)) = (d.latitude, d.longitude) {
-        s.place = Some((lat, lon));
-        draw_own_map(s);
-        draw_map(s);
-    }
-    show_place(s, ui);
+    tell_about(s, ui, &it, &d);
     let folder = std::path::Path::new(&it.path)
         .parent()
         .map(|p| p.to_string_lossy().into_owned())
@@ -2773,8 +2795,6 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     }
     ui.set_viewing(true);
 
-    ui.set_v_full_width(d.width.unwrap_or(0) as f32);
-    ui.set_v_full_height(d.height.unwrap_or(0) as f32);
     ui.invoke_zoom_reset();
     crate::player::close(ui);
     let Some(path) = path else { return };
@@ -2999,12 +3019,20 @@ fn look_inside(far: &Far, file: &std::path::Path, opened: u64) -> Option<Shine> 
 }
 
 /// The photo being viewed at its own size, for zooming in.
-fn full_size(s: &State, ui: &PhotosWindow, i: usize) {
-    let it = &s.items[i];
-    if let (Some(root), false) = (s.roots.get(&it.account), it.video) {
+fn full_size(s: &State, ui: &PhotosWindow) {
+    if let Some((it, file)) = viewed(s).filter(|v| !v.0.video) {
         // (as big as every graphics card takes)
-        read_photo(root.join(&it.path), s.view_gen, 8192, shines(ui, it));
+        read_photo(file, s.view_gen, 8192, shines(ui, it));
     }
+}
+
+/// What's open in the viewer, and its file: one of the library's, or a file on its own.
+fn viewed(s: &State) -> Option<(&Item, PathBuf)> {
+    if let Some(l) = &s.loose {
+        return Some((&l.item, l.file.clone()));
+    }
+    let it = s.items.get(s.viewing?)?;
+    Some((it, s.roots.get(&it.account)?.join(&it.path)))
 }
 
 /// What this system lacks for a file: 0 nothing, else as `need_kind` counts.
@@ -3188,7 +3216,7 @@ fn read_light(
     let sheet = light.and_then(|l| crate::bright::Sheet::of(&l));
     let _ = slint::invoke_from_event_loop(move || {
         with(|s, ui| {
-            if s.view_gen != opened || s.viewing.is_none() {
+            if s.view_gen != opened || !ui.get_viewing() {
                 return;
             }
             // (none: what's there may be from the screen as it was before)
@@ -3204,16 +3232,18 @@ fn read_light(
 
 /// The screen changed, or how bright it is: the viewed photo's light is made to fit.
 fn light_again(s: &State, ui: &PhotosWindow) {
-    let Some(it) = s.viewing.and_then(|i| s.items.get(i)) else {
+    let Some((it, path)) = viewed(s) else {
         return;
     };
+    if it.video {
+        return crate::player::screen_changed(ui);
+    }
     let shine = shines(ui, it);
-    let some = shine.room.is_some() || shine.wide;
-    let Some(root) = s.roots.get(&it.account).filter(|_| some) else {
+    if shine.room.is_none() && !shine.wide {
         ui.set_light(false);
         return;
-    };
-    let (path, opened) = (root.join(&it.path), s.view_gen);
+    }
+    let opened = s.view_gen;
     let most = if ui.get_zoom() > 1.0 { 8192 } else { 2560 };
     std::thread::spawn(move || {
         let kept = crate::online::far(&path).and_then(|f| crate::online::kept(&f));
@@ -3418,7 +3448,7 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
         find_memories(s);
         apply_filter(s);
         // (the photo being viewed is gone: back to the timeline)
-        if s.viewing.is_none() && ui.get_viewing() {
+        if s.viewing.is_none() && s.loose.is_none() && ui.get_viewing() {
             s.view_gen += 1;
             CURRENT.store(s.view_gen, Ordering::Relaxed);
             ui.set_viewing(false);
@@ -3440,7 +3470,9 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
 
 /// Shows the photo or folder Photos was started with, once the library has it.
 fn open_asked(s: &mut State, ui: &PhotosWindow) {
-    let Some(path) = &s.to_open else { return };
+    let Some(path) = s.to_open.clone() else {
+        return;
+    };
     // (a folder inside another one that was added too: the inner one's)
     let place = s
         .roots
@@ -3450,7 +3482,14 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
             Some((a.clone(), path.strip_prefix(real).ok()?.to_path_buf()))
         })
         .min_by_key(|p| p.1.as_os_str().len());
-    let Some((account, rel)) = place else { return };
+    let Some((account, rel)) = place else {
+        // (from anywhere else: looked at, and not kept)
+        if path.is_file() {
+            loose::show(ui, path, None);
+            s.to_open = None;
+        }
+        return;
+    };
     let rel = rel.to_string_lossy().into_owned();
     if path.is_dir() {
         let prefix = if rel.is_empty() {
@@ -3475,6 +3514,13 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
         .position(|i| i.account == account && i.path == rel)
         && stacked::open_hidden(s, ui, s.all[i].id)
     {
+        s.to_open = None;
+    } else if let Some(i) = loose::in_timeline(s, ui, &account, &rel) {
+        s.to_open = None;
+        open(s, ui, i);
+    } else if path.is_file() {
+        // (not found by the scan yet, or left out)
+        loose::take_in(s, ui, path, account, rel);
         s.to_open = None;
     }
 }
@@ -3507,7 +3553,7 @@ fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     s.only = None;
     s.query.clear();
     ui.set_search_text("".into());
-    s.viewing = None;
+    (s.viewing, s.loose) = (None, None);
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
@@ -4875,10 +4921,13 @@ fn shared(
 /// files themselves.
 fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
     let ids = about(s, ui, i64::from(id));
-    let found: Vec<(PathBuf, bool)> = those(&s.all, &ids)
-        .into_iter()
-        .filter_map(|i| Some((s.roots.get(&i.account)?.join(&i.path), i.video)))
-        .collect();
+    let found: Vec<(PathBuf, bool)> = match &s.loose {
+        Some(l) => vec![(l.file.clone(), l.item.video)],
+        None => those(&s.all, &ids)
+            .into_iter()
+            .filter_map(|i| Some((s.roots.get(&i.account)?.join(&i.path), i.video)))
+            .collect(),
+    };
     ui.set_note_undo(false);
     let Some((first, video)) = found.first().cloned() else {
         return;
@@ -5254,17 +5303,13 @@ fn play_motion(s: &State, ui: &PhotosWindow, unasked: bool) {
     if ui.global::<V>().get_motion() {
         return crate::player::close(ui);
     }
-    let Some(it) = s.viewing.and_then(|i| s.items.get(i)) else {
-        return;
-    };
-    let Some(root) = s.roots.get(&it.account) else {
+    let Some((it, file)) = viewed(s) else {
         return;
     };
     let (live, opened) = (s.live.get(&it.id), s.view_gen);
-    if let Some(v) = live {
+    if let (Some(v), Some(root)) = (live, s.roots.get(&it.account)) {
         return motion_from(root.join(&v.path), unasked, move |s| s.view_gen == opened);
     }
-    let file = root.join(&it.path);
     std::thread::spawn(move || {
         let video = crate::online::here(&file)
             .ok()
@@ -5319,6 +5364,9 @@ fn originals() -> PathBuf {
 
 /// Saves what the editor did: the whole photo is made again from the original, at full size.
 fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: bool) {
+    if s.loose.is_some() {
+        return loose::save(s, ui, file, edit);
+    }
     s.asked_for = s.viewing.map(|i| s.items[i].id).into_iter().collect();
     let target = targets(s).pop().filter(|t| {
         let at = t.root.join(&t.path);
@@ -5342,33 +5390,38 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
         } else {
             changes::save_over(lib, t, &made.bytes, &originals())
         };
-        let mut lost = Vec::new();
-        if made.hdr_lost {
-            lost.push(if copy {
-                tr!("The copy isn't HDR any more; the original still is.")
-            } else {
-                tr!("It isn't HDR any more; “Back to the original” brings that back.")
-            });
-        }
-        if made.depth_lost {
-            lost.push(if copy {
-                tr!("The copy has 8 bits a colour; the original still has 16.")
-            } else {
-                tr!("It has 8 bits a colour now; “Back to the original” brings 16 back.")
-            });
-        }
-        if made.video_lost {
-            lost.push(if copy {
-                tr!("The copy has no short video in it; the original still does.")
-            } else {
-                tr!("Its short video isn't in it any more; “Back to the original” brings it back.")
-            });
-        }
         if !done.0.is_empty() {
-            *SAID.lock().unwrap_or_else(|e| e.into_inner()) = lost.join(" ");
+            *SAID.lock().unwrap_or_else(|e| e.into_inner()) = lost(&made, copy);
         }
         done
     });
+}
+
+/// What a file with an edit in it doesn't have any more, in words.
+fn lost(made: &save::Finished, copy: bool) -> String {
+    let mut lost = Vec::new();
+    if made.hdr_lost {
+        lost.push(if copy {
+            tr!("The copy isn't HDR any more; the original still is.")
+        } else {
+            tr!("It isn't HDR any more; “Back to the original” brings that back.")
+        });
+    }
+    if made.depth_lost {
+        lost.push(if copy {
+            tr!("The copy has 8 bits a colour; the original still has 16.")
+        } else {
+            tr!("It has 8 bits a colour now; “Back to the original” brings 16 back.")
+        });
+    }
+    if made.video_lost {
+        lost.push(if copy {
+            tr!("The copy has no short video in it; the original still does.")
+        } else {
+            tr!("Its short video isn't in it any more; “Back to the original” brings it back.")
+        });
+    }
+    lost.join(" ")
 }
 
 /// More to say about a change that worked.
@@ -5614,7 +5667,7 @@ fn people_again(s: &mut State, ui: &PhotosWindow) {
     }
     if gone || s.person.is_some() || !s.query.is_empty() {
         apply_filter(s);
-        if s.viewing.is_none() && ui.get_viewing() {
+        if s.viewing.is_none() && s.loose.is_none() && ui.get_viewing() {
             leave_photo(s, ui);
         }
     }
@@ -5892,7 +5945,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     if s.album.is_some() || s.stars > 0 {
         apply_filter(s);
         // (the photo being viewed was taken out: back to the album)
-        if s.viewing.is_none() && ui.get_viewing() {
+        if s.viewing.is_none() && s.loose.is_none() && ui.get_viewing() {
             leave_photo(s, ui);
         }
     }
@@ -6939,6 +6992,7 @@ fn evict(s: &mut State, view_h: f32) {
         )
         .collect();
     let mut keep: HashSet<i64> = keep.union(&s.copies.near).copied().collect();
+    keep.extend(&s.skies.near);
     // (thrown out while the map shows them, they'd come and go without end)
     if s.view == 5 {
         keep.extend(&s.atlas.near);
@@ -7577,6 +7631,7 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
                 show_faces_here(s, ui, id);
             }
             copies_page::pictures(s, ui);
+            sky_page::pictures(s, ui);
         });
     });
 }

@@ -12,6 +12,24 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
 - `data/strangers.ddp`, which tells faces and pets apart better: averages over groups of photos from FairFace (CC BY 4.0,
   Kimmo Kärkkäinen and Jungseock Joo, https://github.com/joojs/fairface) and COCO (https://cocodataset.org). No single
   photo or face is in it.
+- `assets/models/sky.onnx`, which finds the sky in a photo: from Sky-Segmentation-and-Post-processing
+  (https://github.com/xiongzhu666/Sky-Segmentation-and-Post-processing), made into ONNX. Its license, MIT:
+
+  > Copyright (c) 2021 xiongzhu666
+  >
+  > Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  > documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+  > rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+  > persons to whom the Software is furnished to do so, subject to the following conditions:
+  >
+  > The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+  > Software.
+  >
+  > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+  > WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+  > COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+- `assets/models/eraser.onnx`: how LaMa (Apache 2.0, see below) is put together, without its numbers.
 - Fonts: Familjen Grotesk and IBM Plex Mono (SIL Open Font License 1.1).
 
 ## Fetched when you ask for it
@@ -19,6 +37,11 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
 - Street maps and exact places: OpenStreetMap (© OpenStreetMap contributors, ODbL).
 - People and pets: YuNet (MIT, Shiqi Yu) and SFace (Apache 2.0), from the OpenCV model zoo; YOLOX-tiny (Apache 2.0,
   Megvii); DINOv2-small (Apache 2.0, Meta).
+- Taking things out of photos: big-lama (Apache 2.0, Roman Suvorov and others, Samsung,
+  https://github.com/advimman/lama). The strong eraser: Moebius (HUSTVL License 1.0, HUST Vision Lab and VIVO AI Lab,
+  https://github.com/hustvl/Moebius), as made into ONNX by Simon Willison
+  (https://huggingface.co/simonw/Moebius-ONNX).
+- Suggested crops: YuNet and YOLOX-tiny, as for People.
 - Search by what's in photos: SigLIP 2 base (Apache 2.0, Google).
 
 ## System libraries

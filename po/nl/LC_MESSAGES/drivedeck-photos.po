@@ -469,6 +469,24 @@ msgstr "Het wachtwoord ervan"
 msgid "Change…"
 msgstr "Wijzigen…"
 
+msgid "Closes by itself"
+msgstr "Sluit vanzelf"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Als er zo lang niets wordt aangeraakt. Een video die speelt, wordt niet afgebroken"
+
+msgid "Never"
+msgstr "Nooit"
+
+msgid "After a minute"
+msgstr "Na een minuut"
+
+msgid "After an hour"
+msgstr "Na een uur"
+
+msgid "After {} minutes"
+msgstr "Na {} minuten"
+
 msgid "Maps and places"
 msgstr "Kaarten en plaatsen"
 
@@ -480,12 +498,6 @@ msgstr "De ingebouwde kaart en plaatsnamen gaan nooit online. Deze twee wel."
 
 msgid "Show streets on the map"
 msgstr "Straten op de kaart tonen"
-
-msgid "© OpenStreetMap contributors"
-msgstr "© OpenStreetMap-bijdragers"
-
-msgid "For streets, turn on “Show streets on the map” in Options"
-msgstr "Zet voor straten “Straten op de kaart tonen” aan bij Opties"
 
 msgid "OpenStreetMap then sees roughly which places you look at"
 msgstr "OpenStreetMap ziet dan ongeveer welke plaatsen je bekijkt"
@@ -529,6 +541,21 @@ msgstr "Aan. Uitzetten maakt 755 MB vrij"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Haalt één keer 755 MB op en gaat daarna nooit online"
 
+msgid "Take things out of photos"
+msgstr "Dingen uit foto's halen"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "Aan, in de editor. Uitzetten maakt 206 MB vrij"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "Haalt eenmaal 206 MB op en gaat daarna nooit meer online"
+
+msgid "The strong eraser"
+msgstr "De sterke gum"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Aan, in de editor. Uitzetten maakt 1,2 GB vrij"
+
 msgid "Tidy up"
 msgstr "Opruimen"
 
@@ -558,27 +585,6 @@ msgstr "Een reeks, of een RAW met zijn JPEG, is één foto in de tijdlijn"
 
 msgid "Background"
 msgstr "Achtergrond"
-
-msgid "The private place closed by itself"
-msgstr "De privéplek is vanzelf gesloten"
-
-msgid "Closes by itself"
-msgstr "Sluit vanzelf"
-
-msgid "When nothing is touched for that long. A video that plays isn't cut off"
-msgstr "Als er zo lang niets wordt aangeraakt. Een video die speelt, wordt niet afgebroken"
-
-msgid "After a minute"
-msgstr "Na een minuut"
-
-msgid "After {} minutes"
-msgstr "Na {} minuten"
-
-msgid "After an hour"
-msgstr "Na een uur"
-
-msgid "Never"
-msgstr "Nooit"
 
 msgid "Glass, Glow or Dark"
 msgstr "Glas, Gloed of Donker"
@@ -838,6 +844,9 @@ msgstr "Foto's en video's…"
 msgid "A whole folder…"
 msgstr "Een hele map…"
 
+msgid "Just open one, without adding it…"
+msgstr "Er alleen een openen, zonder toe te voegen…"
+
 msgid "Add photos here…"
 msgstr "Hier foto's toevoegen…"
 
@@ -961,6 +970,15 @@ msgstr "Bijsnijden"
 msgid "Draw"
 msgstr "Tekenen"
 
+msgid "Erase"
+msgstr "Wissen"
+
+msgid "Sky"
+msgstr "Lucht"
+
+msgid "Improved. Put it back"
+msgstr "Verbeterd. Terugzetten"
+
 msgid "Improve it for me"
 msgstr "Voor mij verbeteren"
 
@@ -999,6 +1017,27 @@ msgstr "Vignet"
 
 msgid "How much"
 msgstr "Hoeveel"
+
+msgid "Suggestions"
+msgstr "Suggesties"
+
+msgid "Crop like this: {}"
+msgstr "Zo bijsnijden: {}"
+
+msgid "Make it level ({}°)"
+msgstr "Waterpas zetten ({}°)"
+
+msgid "Looking at the photo…"
+msgstr "De foto wordt bekeken…"
+
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Op deze foto telt elk deel, dus er is geen uitsnede om voor te stellen."
+
+msgid "Find people and animals too"
+msgstr "Ook mensen en dieren vinden"
+
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Zodat niemand wordt afgesneden. Haalt eenmaal 20 MB op en gaat daarna nooit meer online"
 
 msgid "Shape"
 msgstr "Vorm"
@@ -1063,6 +1102,84 @@ msgstr "Alle tekeningen weghalen"
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
 msgstr "Tekeningen worden met de foto bijgesneden en gedraaid. Ongedaan maken haalt de laatste weg."
 
+msgid "Take something out"
+msgstr "Iets weghalen"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "Verf eroverheen of trek er een lijn omheen. Neem de schaduw mee, anders blijft die achter."
+
+msgid "Get it ready"
+msgstr "Klaarmaken"
+
+msgid "Brush"
+msgstr "Kwast"
+
+msgid "Filling it in…"
+msgstr "Wordt opgevuld…"
+
+msgid "Take it out"
+msgstr "Weghalen"
+
+msgid "This can take a minute or more. {}% done."
+msgstr "Dit kan een minuut of langer duren. {}% klaar."
+
+msgid "This takes a few seconds."
+msgstr "Dit duurt een paar seconden."
+
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Kleine dingen verdwijnen het best. Waar iets groots was, kan het er wat vreemd uitzien."
+
+msgid "Which eraser"
+msgstr "Welke gum"
+
+msgid "Quick"
+msgstr "Snel"
+
+msgid "Strong"
+msgstr "Sterk"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Bedenkt wat er had kunnen zijn, voor grote dingen. Niet helemaal goed? Maak ongedaan en haal het nog eens weg."
+
+msgid "Goes on with what's around it."
+msgstr "Gaat door met wat eromheen is."
+
+msgid "Get the strong one too"
+msgstr "Ook de sterke ophalen"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Voor grote dingen. Veel langzamer; heeft eenmaal 1,2 GB nodig en 3 GB geheugen tijdens het werk. Gaat daarna nooit meer online"
+
+msgid "Another sky"
+msgstr "Een andere lucht"
+
+msgid "There's no clear sky in this photo."
+msgstr "Op deze foto is geen duidelijke lucht te zien."
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "Kies een foto van jezelf met een lucht die je mooi vindt. Die lucht blijft hier, voor deze foto en voor andere."
+
+msgid "Pick a sky:"
+msgstr "Kies een lucht:"
+
+msgid "As it was"
+msgstr "Zoals het was"
+
+msgid "Sky {}"
+msgstr "Lucht {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "Uit een foto van jezelf halen…"
+
+msgid "Match its light"
+msgstr "Licht aanpassen"
+
+msgid "Mirror the sky"
+msgstr "Lucht spiegelen"
+
+msgid "Water keeps the old sky in it."
+msgstr "Water blijft de oude lucht weerspiegelen."
+
 msgid "Throw away your changes?"
 msgstr "Je wijzigingen weggooien?"
 
@@ -1113,6 +1230,9 @@ msgstr "Verder weg"
 
 msgid "All the photos"
 msgstr "Alle foto's"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap-bijdragers"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
 msgstr "KAART: NATURAL EARTH · GEONAMES"
@@ -1244,6 +1364,42 @@ msgstr "Uit: in de kopie staat geen locatie. Video's houden die van hen"
 
 msgid "Saving copies"
 msgstr "Kopieën worden opgeslagen"
+
+msgid "Whose sky?"
+msgstr "De lucht van welke foto?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Kies een foto. De lucht ervan komt in de foto die je bewerkt en blijft bewaard voor andere."
+
+msgid "With a sky"
+msgstr "Met een lucht"
+
+msgid "All photos"
+msgstr "Alle foto's"
+
+msgid "Looking for more…"
+msgstr "Zoekt verder…"
+
+msgid "One that isn't in Photos…"
+msgstr "Eén die niet in Photos staat…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Zoekt naar luchten in je foto's…"
+
+msgid "There are no photos here yet."
+msgstr "Hier zijn nog geen foto's."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Geen foto met genoeg open lucht gevonden."
+
+msgid "You can also pick from all your photos."
+msgstr "Je kunt ook uit al je foto's kiezen."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Neemt de lucht…"
 
 msgid "The one before"
 msgstr "De vorige"
@@ -1522,6 +1678,21 @@ msgstr "Er is niet genoeg ruimte op deze computer voor die map."
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "Het station met je OneDrive-map is niet aangesloten."
 
+msgid "Open a photo or video"
+msgstr "Een foto of video openen"
+
+msgid "Not in your library"
+msgstr "Niet in je bibliotheek"
+
+msgid "This photo can't be read."
+msgstr "Deze foto kan niet worden gelezen."
+
+msgid "Saved as {}"
+msgstr "Opgeslagen als {}"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Zet voor straten “Straten op de kaart tonen” aan bij Opties"
+
 msgid "Stars taken away"
 msgstr "Sterren weggehaald"
 
@@ -1536,6 +1707,9 @@ msgstr "{} met het label “{}”"
 
 msgid "“{}” taken away from {}"
 msgstr "“{}” weggehaald: {}"
+
+msgid "The private place closed by itself"
+msgstr "De privéplek is vanzelf gesloten"
 
 msgid "That didn't work: a photo that's new has to be read first"
 msgstr "Dat lukte niet: een nieuwe foto moet eerst worden gelezen"
@@ -1684,6 +1858,9 @@ msgstr "Die vervangt de locatie die er nu staat."
 
 msgid "Pick a place from the list."
 msgstr "Kies een plaats uit de lijst."
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "Er zitten ook foto's van de privéplek in, die dan mee worden gedeeld."
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
 msgstr "Kopiëren werkt nog niet op dit bureaublad. Selecteer de regel en druk op Ctrl C."
@@ -2112,9 +2289,6 @@ msgstr "Naam gewijzigd"
 msgid "Moved"
 msgstr "Verplaatst"
 
-msgid "Saved as {}"
-msgstr "Opgeslagen als {}"
-
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -2272,11 +2446,11 @@ msgstr "De bibliotheek heeft hem niet."
 msgid "The original couldn't be kept."
 msgstr "Het origineel kon niet worden bewaard."
 
-msgid "Photos doesn't have the original of this photo."
-msgstr "Foto's heeft het origineel van deze foto niet."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Het bestand is intussen gewijzigd. Probeer het opnieuw."
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "Foto's heeft het origineel van deze foto niet."
 
 msgid "OneDrive's recycle bin doesn't have it any more."
 msgstr "De prullenbak van OneDrive heeft het niet meer."
@@ -2289,6 +2463,24 @@ msgstr "niet hier"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Deze foto kan niet worden gelezen, dus ook niet bewerkt."
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "Dat lukte niet. Probeer een kleiner deel."
+
+msgid "Photos with a sky you like"
+msgstr "Foto's met een lucht die je mooi vindt"
+
+msgid "There's nothing to improve in this one."
+msgstr "Hier valt niets te verbeteren."
+
+msgid "the eraser"
+msgstr "de gum"
+
+msgid "the strong eraser"
+msgstr "de sterke gum"
+
+msgid "suggesting crops"
+msgstr "het voorstellen van uitsneden"
 
 msgid "the search"
 msgstr "het zoeken"
@@ -2322,6 +2514,14 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepia"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "{n} ding weggehaald"
+msgstr[1] "{n} dingen weggehaald"
+
+msgid "New sky"
+msgstr "Nieuwe lucht"
 
 msgid "{} filter"
 msgstr "Filter {}"
@@ -2373,8 +2573,8 @@ msgstr "De bestanden voor katten en honden kunnen niet worden gebruikt: {}"
 msgid "This photo's notes can't be changed safely."
 msgstr "De gegevens in deze foto kunnen niet veilig worden gewijzigd."
 
-msgid "This photo can't be read."
-msgstr "Deze foto kan niet worden gelezen."
+msgid "There's too little clear sky in that photo."
+msgstr "Op die foto is te weinig vrije lucht te zien."
 
 msgid "The file isn't there. The drive it's on may not be connected."
 msgstr "Het bestand is er niet. Misschien is de schijf niet aangesloten."
@@ -2468,9 +2668,6 @@ msgstr "Iedereen met de koppeling, of bij een werk- of schoolaccount alleen pers
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "Iedereen met de koppeling, of bij een werk- of schoolaccount alleen personen in je organisatie, kan {} zien. Wijzigen kan niet."
-
-msgid "Photos from the private place are in it too, and would be shared as well."
-msgstr "Er zitten ook foto's van de privéplek in, die dan mee worden gedeeld."
 
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "In foto's kan staan waar ze zijn gemaakt. Dat gaat mee."

@@ -21,13 +21,25 @@ pub(super) struct Private {
     /// Every photo in it.
     pub ids: HashSet<i64>,
     /// While it's open: the others.
-    aside: Vec<Item>,
+    pub aside: Vec<Item>,
     /// To go in there once there's a password.
     waiting: Vec<i64>,
     /// Made in there (an edited copy): they belong there too.
     made: Vec<Target>,
     /// Looks now and then whether it's to close by itself.
     timer: slint::Timer,
+}
+
+impl Private {
+    /// Every photo that isn't in there, whether it's open or not. `all`: what's seen now.
+    pub fn outside<'a>(&'a self, all: &'a [Item]) -> &'a [Item] {
+        if self.open { &self.aside } else { all }
+    }
+
+    #[cfg(test)]
+    pub fn for_a_test(&mut self, aside: Vec<Item>) {
+        (self.open, self.aside) = (true, aside);
+    }
 }
 
 /// What it can be set to: so many minutes, or never.

@@ -469,6 +469,24 @@ msgstr "Parolası"
 msgid "Change…"
 msgstr "Değiştir…"
 
+msgid "Closes by itself"
+msgstr "Kendiliğinden kapanır"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "O kadar süre hiçbir şeye dokunulmazsa. Oynayan video yarıda kesilmez"
+
+msgid "Never"
+msgstr "Hiçbir zaman"
+
+msgid "After a minute"
+msgstr "Bir dakika sonra"
+
+msgid "After an hour"
+msgstr "Bir saat sonra"
+
+msgid "After {} minutes"
+msgstr "{} dakika sonra"
+
 msgid "Maps and places"
 msgstr "Haritalar ve yerler"
 
@@ -480,12 +498,6 @@ msgstr "Yerleşik harita ve şehir adları hiç çevrimiçi olmaz. Bu ikisi olur
 
 msgid "Show streets on the map"
 msgstr "Haritada sokakları göster"
-
-msgid "© OpenStreetMap contributors"
-msgstr "© OpenStreetMap katkıda bulunanlar"
-
-msgid "For streets, turn on “Show streets on the map” in Options"
-msgstr "Sokaklar için Seçenekler'de “Haritada sokakları göster”i açın"
 
 msgid "OpenStreetMap then sees roughly which places you look at"
 msgstr "OpenStreetMap böylece aşağı yukarı hangi yerlere baktığınızı görür"
@@ -529,6 +541,21 @@ msgstr "Açık. Kapatmak 755 MB yer açar"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Bir kez 755 MB indirir, sonra hiç çevrimiçi olmaz"
 
+msgid "Take things out of photos"
+msgstr "Fotoğraflardan nesne kaldırma"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "Açık, düzenleyicide. Kapatmak 206 MB yer açar"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "Bir kez 206 MB indirir, sonra hiç çevrimiçi olmaz"
+
+msgid "The strong eraser"
+msgstr "Güçlü silgi"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Açık, düzenleyicide. Kapatmak 1,2 GB yer açar"
+
 msgid "Tidy up"
 msgstr "Düzene sok"
 
@@ -558,27 +585,6 @@ msgstr "Seri çekim ya da bir RAW ile JPEG’i zaman çizelgesinde tek fotoğraf
 
 msgid "Background"
 msgstr "Arka plan"
-
-msgid "The private place closed by itself"
-msgstr "Özel alan kendiliğinden kapandı"
-
-msgid "Closes by itself"
-msgstr "Kendiliğinden kapanır"
-
-msgid "When nothing is touched for that long. A video that plays isn't cut off"
-msgstr "O kadar süre hiçbir şeye dokunulmazsa. Oynayan video yarıda kesilmez"
-
-msgid "After a minute"
-msgstr "Bir dakika sonra"
-
-msgid "After {} minutes"
-msgstr "{} dakika sonra"
-
-msgid "After an hour"
-msgstr "Bir saat sonra"
-
-msgid "Never"
-msgstr "Hiçbir zaman"
 
 msgid "Glass, Glow or Dark"
 msgstr "Cam, Işıltı ya da Koyu"
@@ -838,6 +844,9 @@ msgstr "Fotoğraflar ve videolar…"
 msgid "A whole folder…"
 msgstr "Bütün bir klasör…"
 
+msgid "Just open one, without adding it…"
+msgstr "Eklemeden yalnızca birini aç…"
+
 msgid "Add photos here…"
 msgstr "Buraya fotoğraf ekle…"
 
@@ -961,6 +970,15 @@ msgstr "Kırp"
 msgid "Draw"
 msgstr "Çiz"
 
+msgid "Erase"
+msgstr "Sil"
+
+msgid "Sky"
+msgstr "Gökyüzü"
+
+msgid "Improved. Put it back"
+msgstr "İyileştirildi. Geri al"
+
 msgid "Improve it for me"
 msgstr "Benim için iyileştir"
 
@@ -999,6 +1017,27 @@ msgstr "Vinyet"
 
 msgid "How much"
 msgstr "Ne kadar"
+
+msgid "Suggestions"
+msgstr "Öneriler"
+
+msgid "Crop like this: {}"
+msgstr "Böyle kırp: {}"
+
+msgid "Make it level ({}°)"
+msgstr "Düzelt ({}°)"
+
+msgid "Looking at the photo…"
+msgstr "Fotoğrafa bakılıyor…"
+
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Bu fotoğrafın her yeri önemli, bu yüzden önerilecek kırpma yok."
+
+msgid "Find people and animals too"
+msgstr "İnsanları ve hayvanları da bul"
+
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Kimse kesilmesin diye. Bir kez 20 MB indirir, sonra hiç çevrimiçi olmaz"
 
 msgid "Shape"
 msgstr "Biçim"
@@ -1063,6 +1102,84 @@ msgstr "Tüm çizimleri kaldır"
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
 msgstr "Çizimler fotoğrafla birlikte kırpılır ve döner. Geri al, sonuncuyu kaldırır."
 
+msgid "Take something out"
+msgstr "Bir şeyi kaldır"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "Üzerini boyayın ya da çevresine çizgi çekin. Gölgesini de alın, yoksa kalır."
+
+msgid "Get it ready"
+msgstr "Hazırla"
+
+msgid "Brush"
+msgstr "Fırça"
+
+msgid "Filling it in…"
+msgstr "Dolduruluyor…"
+
+msgid "Take it out"
+msgstr "Kaldır"
+
+msgid "This can take a minute or more. {}% done."
+msgstr "Bir dakika ya da daha uzun sürebilir. %{} tamam."
+
+msgid "This takes a few seconds."
+msgstr "Birkaç saniye sürer."
+
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Küçük şeyler en iyi kaybolur. Büyük bir şeyin yeri biraz tuhaf görünebilir."
+
+msgid "Which eraser"
+msgstr "Hangi silgi"
+
+msgid "Quick"
+msgstr "Hızlı"
+
+msgid "Strong"
+msgstr "Güçlü"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Büyük şeyler için orada ne olabileceğini uydurur. Olmadı mı? Geri alın ve yeniden kaldırın."
+
+msgid "Goes on with what's around it."
+msgstr "Çevresindekini sürdürür."
+
+msgid "Get the strong one too"
+msgstr "Güçlü olanı da al"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Büyük şeyler için. Çok daha yavaş; bir kez 1,2 GB ve çalışırken 3 GB bellek ister. Sonra hiç çevrimiçi olmaz"
+
+msgid "Another sky"
+msgstr "Başka bir gökyüzü"
+
+msgid "There's no clear sky in this photo."
+msgstr "Bu fotoğrafta belirgin bir gökyüzü yok."
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "Beğendiğiniz bir gökyüzü olan bir fotoğrafınızı seçin. Gökyüzü bu fotoğraf ve başkaları için burada saklanır."
+
+msgid "Pick a sky:"
+msgstr "Bir gökyüzü seçin:"
+
+msgid "As it was"
+msgstr "Olduğu gibi"
+
+msgid "Sky {}"
+msgstr "Gökyüzü {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "Bir fotoğrafınızdan alın…"
+
+msgid "Match its light"
+msgstr "Işığını uydur"
+
+msgid "Mirror the sky"
+msgstr "Gökyüzünü aynala"
+
+msgid "Water keeps the old sky in it."
+msgstr "Suda eski gökyüzü yansımaya devam eder."
+
 msgid "Throw away your changes?"
 msgstr "Değişiklikleriniz atılsın mı?"
 
@@ -1113,6 +1230,9 @@ msgstr "Uzaklaş"
 
 msgid "All the photos"
 msgstr "Tüm fotoğraflar"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap katkıda bulunanlar"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
 msgstr "HARİTA: NATURAL EARTH · GEONAMES"
@@ -1244,6 +1364,42 @@ msgstr "Kapalı: kopyada konum olmaz. Videolarda kalır"
 
 msgid "Saving copies"
 msgstr "Kopyalar kaydediliyor"
+
+msgid "Whose sky?"
+msgstr "Hangi fotoğrafın gökyüzü?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Bir fotoğraf seçin. Gökyüzü düzenlediğinize geçer ve başkaları için saklanır."
+
+msgid "With a sky"
+msgstr "Gökyüzü olan"
+
+msgid "All photos"
+msgstr "Tüm fotoğraflar"
+
+msgid "Looking for more…"
+msgstr "Daha fazlası aranıyor…"
+
+msgid "One that isn't in Photos…"
+msgstr "Photos'ta olmayan biri…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Fotoğraflarınızda gökyüzü aranıyor…"
+
+msgid "There are no photos here yet."
+msgstr "Burada henüz fotoğraf yok."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Yeterince açık gökyüzü olan fotoğraf bulunamadı."
+
+msgid "You can also pick from all your photos."
+msgstr "Tüm fotoğraflarınızdan da seçebilirsiniz."
+
+msgid "Photo {}"
+msgstr "Fotoğraf {}"
+
+msgid "Taking its sky…"
+msgstr "Gökyüzü alınıyor…"
 
 msgid "The one before"
 msgstr "Önceki"
@@ -1522,6 +1678,21 @@ msgstr "Bu bilgisayarda o klasör için yeterli yer yok."
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDrive klasörünün bulunduğu sürücü bağlı değil."
 
+msgid "Open a photo or video"
+msgstr "Bir fotoğraf veya video aç"
+
+msgid "Not in your library"
+msgstr "Kitaplığında değil"
+
+msgid "This photo can't be read."
+msgstr "Bu fotoğraf okunamıyor."
+
+msgid "Saved as {}"
+msgstr "{} olarak kaydedildi"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Sokaklar için Seçenekler'de “Haritada sokakları göster”i açın"
+
 msgid "Stars taken away"
 msgstr "Yıldızlar kaldırıldı"
 
@@ -1536,6 +1707,9 @@ msgstr "{}: “{}” etiketi eklendi"
 
 msgid "“{}” taken away from {}"
 msgstr "“{}” kaldırıldı: {}"
+
+msgid "The private place closed by itself"
+msgstr "Özel alan kendiliğinden kapandı"
 
 msgid "That didn't work: a photo that's new has to be read first"
 msgstr "Olmadı: yeni bir fotoğrafın önce okunması gerekir"
@@ -1684,6 +1858,9 @@ msgstr "Şu anki konumun yerini alır."
 
 msgid "Pick a place from the list."
 msgstr "Listeden bir yer seçin."
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "İçinde özel alandaki fotoğraflar da var, onlar da paylaşılır."
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
 msgstr "Bu masaüstünde kopyalama henüz çalışmıyor. Satırı seçip Ctrl C’ye basın."
@@ -2112,9 +2289,6 @@ msgstr "Yeniden adlandırıldı"
 msgid "Moved"
 msgstr "Taşındı"
 
-msgid "Saved as {}"
-msgstr "{} olarak kaydedildi"
-
 msgid "Saved"
 msgstr "Kaydedildi"
 
@@ -2272,11 +2446,11 @@ msgstr "Kitaplıkta yok."
 msgid "The original couldn't be kept."
 msgstr "Özgün hali saklanamadı."
 
-msgid "Photos doesn't have the original of this photo."
-msgstr "Bu fotoğrafın özgün hali Fotoğraflar’da yok."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Dosya bu arada değişti. Yeniden deneyin."
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "Bu fotoğrafın özgün hali Fotoğraflar’da yok."
 
 msgid "OneDrive's recycle bin doesn't have it any more."
 msgstr "OneDrive'ın geri dönüşüm kutusunda artık yok."
@@ -2289,6 +2463,24 @@ msgstr "yok"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Bu fotoğraf okunamıyor, bu yüzden düzenlenemez."
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "Olmadı. Daha küçük bir parçayla deneyin."
+
+msgid "Photos with a sky you like"
+msgstr "Beğendiğiniz bir gökyüzü olan fotoğraflar"
+
+msgid "There's nothing to improve in this one."
+msgstr "Bunda iyileştirilecek bir şey yok."
+
+msgid "the eraser"
+msgstr "silgi"
+
+msgid "the strong eraser"
+msgstr "güçlü silgi"
+
+msgid "suggesting crops"
+msgstr "kırpma önerisi"
 
 msgid "the search"
 msgstr "arama"
@@ -2322,6 +2514,14 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepya"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "{n} şey kaldırıldı"
+msgstr[1] "{n} şey kaldırıldı"
+
+msgid "New sky"
+msgstr "Yeni gökyüzü"
 
 msgid "{} filter"
 msgstr "{} filtresi"
@@ -2373,8 +2573,8 @@ msgstr "Kedi ve köpek dosyaları kullanılamıyor: {}"
 msgid "This photo's notes can't be changed safely."
 msgstr "Bu fotoğrafın bilgileri güvenle değiştirilemiyor."
 
-msgid "This photo can't be read."
-msgstr "Bu fotoğraf okunamıyor."
+msgid "There's too little clear sky in that photo."
+msgstr "O fotoğrafta açık gökyüzü çok az."
 
 msgid "The file isn't there. The drive it's on may not be connected."
 msgstr "Dosya yerinde değil. Bulunduğu sürücü bağlı olmayabilir."
@@ -2468,9 +2668,6 @@ msgstr "Bağlantıya sahip herkes (iş veya okul hesabında yalnızca kuruluşun
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "Bağlantıya sahip herkes (iş veya okul hesabında yalnızca kuruluşunuzdaki kişiler) görebilir: {}. Değiştiremez."
-
-msgid "Photos from the private place are in it too, and would be shared as well."
-msgstr "İçinde özel alandaki fotoğraflar da var, onlar da paylaşılır."
 
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "Fotoğraflarda çekildikleri yer bulunabilir. O da birlikte gider."

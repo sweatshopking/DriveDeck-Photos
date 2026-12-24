@@ -469,6 +469,24 @@ msgstr "A senha dele"
 msgid "Change…"
 msgstr "Alterar…"
 
+msgid "Closes by itself"
+msgstr "Fecha sozinho"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Quando nada é tocado por esse tempo. Um vídeo em reprodução não é interrompido"
+
+msgid "Never"
+msgstr "Nunca"
+
+msgid "After a minute"
+msgstr "Depois de um minuto"
+
+msgid "After an hour"
+msgstr "Depois de uma hora"
+
+msgid "After {} minutes"
+msgstr "Depois de {} minutos"
+
 msgid "Maps and places"
 msgstr "Mapas e lugares"
 
@@ -480,12 +498,6 @@ msgstr "O mapa embutido e os nomes de cidades nunca ficam online. Estes dois, si
 
 msgid "Show streets on the map"
 msgstr "Mostrar ruas no mapa"
-
-msgid "© OpenStreetMap contributors"
-msgstr "© colaboradores do OpenStreetMap"
-
-msgid "For streets, turn on “Show streets on the map” in Options"
-msgstr "Para ver ruas, ative “Mostrar ruas no mapa” em Opções"
 
 msgid "OpenStreetMap then sees roughly which places you look at"
 msgstr "O OpenStreetMap vê então mais ou menos que lugares você olha"
@@ -529,6 +541,21 @@ msgstr "Ativado. Desativar libera 755 MB"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Baixa 755 MB uma vez e depois nunca fica online"
 
+msgid "Take things out of photos"
+msgstr "Tirar coisas das fotos"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "Ativado, no editor. Desativar libera 206 MB"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "Baixa 206 MB uma vez e depois nunca fica online"
+
+msgid "The strong eraser"
+msgstr "A borracha forte"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Ativada, no editor. Desativar libera 1,2 GB"
+
 msgid "Tidy up"
 msgstr "Arrumar"
 
@@ -558,27 +585,6 @@ msgstr "Uma sequência, ou um RAW e seu JPEG, é uma só foto na linha do tempo"
 
 msgid "Background"
 msgstr "Fundo"
-
-msgid "The private place closed by itself"
-msgstr "O espaço privado fechou sozinho"
-
-msgid "Closes by itself"
-msgstr "Fecha sozinho"
-
-msgid "When nothing is touched for that long. A video that plays isn't cut off"
-msgstr "Quando nada é tocado por esse tempo. Um vídeo em reprodução não é interrompido"
-
-msgid "After a minute"
-msgstr "Depois de um minuto"
-
-msgid "After {} minutes"
-msgstr "Depois de {} minutos"
-
-msgid "After an hour"
-msgstr "Depois de uma hora"
-
-msgid "Never"
-msgstr "Nunca"
 
 msgid "Glass, Glow or Dark"
 msgstr "Vidro, Brilho ou Escuro"
@@ -838,6 +844,9 @@ msgstr "Fotos e vídeos…"
 msgid "A whole folder…"
 msgstr "Uma pasta inteira…"
 
+msgid "Just open one, without adding it…"
+msgstr "Só abrir uma, sem adicionar…"
+
 msgid "Add photos here…"
 msgstr "Adicionar fotos aqui…"
 
@@ -961,6 +970,15 @@ msgstr "Cortar"
 msgid "Draw"
 msgstr "Desenhar"
 
+msgid "Erase"
+msgstr "Apagar"
+
+msgid "Sky"
+msgstr "Céu"
+
+msgid "Improved. Put it back"
+msgstr "Melhorada. Voltar atrás"
+
 msgid "Improve it for me"
 msgstr "Melhorar para mim"
 
@@ -999,6 +1017,27 @@ msgstr "Vinheta"
 
 msgid "How much"
 msgstr "Quanto"
+
+msgid "Suggestions"
+msgstr "Sugestões"
+
+msgid "Crop like this: {}"
+msgstr "Cortar assim: {}"
+
+msgid "Make it level ({}°)"
+msgstr "Nivelar ({}°)"
+
+msgid "Looking at the photo…"
+msgstr "Olhando a foto…"
+
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Tudo nesta foto importa, então não há corte a sugerir."
+
+msgid "Find people and animals too"
+msgstr "Encontrar também pessoas e animais"
+
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Para que ninguém fique cortado. Baixa 20 MB uma vez e depois nunca fica online"
 
 msgid "Shape"
 msgstr "Formato"
@@ -1063,6 +1102,84 @@ msgstr "Tirar todos os desenhos"
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
 msgstr "Os desenhos são cortados e girados com a foto. Desfazer tira o último."
 
+msgid "Take something out"
+msgstr "Tirar algo"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "Pinte por cima ou trace uma linha em volta. Inclua a sombra, senão ela fica."
+
+msgid "Get it ready"
+msgstr "Preparar"
+
+msgid "Brush"
+msgstr "Pincel"
+
+msgid "Filling it in…"
+msgstr "Preenchendo…"
+
+msgid "Take it out"
+msgstr "Tirar"
+
+msgid "This can take a minute or more. {}% done."
+msgstr "Pode levar um minuto ou mais. {}% pronto."
+
+msgid "This takes a few seconds."
+msgstr "Leva alguns segundos."
+
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Coisas pequenas somem melhor. Onde havia algo grande pode ficar um pouco estranho."
+
+msgid "Which eraser"
+msgstr "Qual borracha"
+
+msgid "Quick"
+msgstr "Rápida"
+
+msgid "Strong"
+msgstr "Forte"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Imagina o que poderia estar ali, para coisas grandes. Não ficou bom? Desfaça e tire de novo."
+
+msgid "Goes on with what's around it."
+msgstr "Continua o que está em volta."
+
+msgid "Get the strong one too"
+msgstr "Obter também a forte"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Para coisas grandes. Bem mais lenta; precisa de 1,2 GB uma vez e 3 GB de memória enquanto trabalha. Depois nunca fica online"
+
+msgid "Another sky"
+msgstr "Outro céu"
+
+msgid "There's no clear sky in this photo."
+msgstr "Não dá para ver bem um céu nesta foto."
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "Escolha uma foto sua com um céu de que você goste. O céu fica guardado aqui, para esta foto e para outras."
+
+msgid "Pick a sky:"
+msgstr "Escolha um céu:"
+
+msgid "As it was"
+msgstr "Como era"
+
+msgid "Sky {}"
+msgstr "Céu {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "Pegar de uma foto sua…"
+
+msgid "Match its light"
+msgstr "Igualar a luz"
+
+msgid "Mirror the sky"
+msgstr "Espelhar o céu"
+
+msgid "Water keeps the old sky in it."
+msgstr "A água continua refletindo o céu antigo."
+
 msgid "Throw away your changes?"
 msgstr "Descartar as alterações?"
 
@@ -1113,6 +1230,9 @@ msgstr "Mais longe"
 
 msgid "All the photos"
 msgstr "Todas as fotos"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© colaboradores do OpenStreetMap"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
 msgstr "MAPA: NATURAL EARTH · GEONAMES"
@@ -1244,6 +1364,42 @@ msgstr "Desativado: a cópia não tem local. Os vídeos mantêm o deles"
 
 msgid "Saving copies"
 msgstr "Salvando cópias"
+
+msgid "Whose sky?"
+msgstr "O céu de qual foto?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Escolha uma foto. O céu dela vai para a que você está editando e fica guardado para outras."
+
+msgid "With a sky"
+msgstr "Com céu"
+
+msgid "All photos"
+msgstr "Todas as fotos"
+
+msgid "Looking for more…"
+msgstr "Procurando mais…"
+
+msgid "One that isn't in Photos…"
+msgstr "Uma que não está no Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Procurando céus nas suas fotos…"
+
+msgid "There are no photos here yet."
+msgstr "Ainda não há fotos aqui."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Nenhuma foto com céu livre suficiente foi encontrada."
+
+msgid "You can also pick from all your photos."
+msgstr "Você também pode escolher entre todas as suas fotos."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Pegando o céu…"
 
 msgid "The one before"
 msgstr "A anterior"
@@ -1522,6 +1678,21 @@ msgstr "Não há espaço suficiente neste computador para essa pasta."
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "A unidade com sua pasta do OneDrive não está conectada."
 
+msgid "Open a photo or video"
+msgstr "Abrir uma foto ou um vídeo"
+
+msgid "Not in your library"
+msgstr "Não está na sua biblioteca"
+
+msgid "This photo can't be read."
+msgstr "Não é possível ler esta foto."
+
+msgid "Saved as {}"
+msgstr "Salvo como {}"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Para ver ruas, ative “Mostrar ruas no mapa” em Opções"
+
 msgid "Stars taken away"
 msgstr "Estrelas tiradas"
 
@@ -1536,6 +1707,9 @@ msgstr "{} com a etiqueta “{}”"
 
 msgid "“{}” taken away from {}"
 msgstr "“{}” tirada: {}"
+
+msgid "The private place closed by itself"
+msgstr "O espaço privado fechou sozinho"
 
 msgid "That didn't work: a photo that's new has to be read first"
 msgstr "Não deu certo: uma foto nova precisa ser lida primeiro"
@@ -1684,6 +1858,9 @@ msgstr "Ela substitui a localização atual."
 
 msgid "Pick a place from the list."
 msgstr "Escolha um lugar da lista."
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "Também contém fotos do espaço privado, que seriam compartilhadas junto."
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
 msgstr "Copiar ainda não funciona nesta área de trabalho. Selecione a linha e pressione Ctrl C."
@@ -2112,9 +2289,6 @@ msgstr "Renomeado"
 msgid "Moved"
 msgstr "Movido"
 
-msgid "Saved as {}"
-msgstr "Salvo como {}"
-
 msgid "Saved"
 msgstr "Salvo"
 
@@ -2272,11 +2446,11 @@ msgstr "A biblioteca não a tem."
 msgid "The original couldn't be kept."
 msgstr "Não foi possível manter o original."
 
-msgid "Photos doesn't have the original of this photo."
-msgstr "O Fotos não tem o original desta foto."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "O arquivo mudou nesse meio-tempo. Tente de novo."
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "O Fotos não tem o original desta foto."
 
 msgid "OneDrive's recycle bin doesn't have it any more."
 msgstr "A lixeira do OneDrive não tem mais isso."
@@ -2289,6 +2463,24 @@ msgstr "não está aqui"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Não foi possível ler esta foto, então ela não pode ser editada."
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "Não funcionou. Tente uma parte menor."
+
+msgid "Photos with a sky you like"
+msgstr "Fotos com um céu de que você goste"
+
+msgid "There's nothing to improve in this one."
+msgstr "Não há nada a melhorar nesta."
+
+msgid "the eraser"
+msgstr "a borracha"
+
+msgid "the strong eraser"
+msgstr "a borracha forte"
+
+msgid "suggesting crops"
+msgstr "a sugestão de cortes"
 
 msgid "the search"
 msgstr "a busca"
@@ -2322,6 +2514,14 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sépia"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "{n} coisa tirada"
+msgstr[1] "{n} coisas tiradas"
+
+msgid "New sky"
+msgstr "Céu novo"
 
 msgid "{} filter"
 msgstr "Filtro {}"
@@ -2373,8 +2573,8 @@ msgstr "Não é possível usar os arquivos para gatos e cachorros: {}"
 msgid "This photo's notes can't be changed safely."
 msgstr "Os dados desta foto não podem ser alterados com segurança."
 
-msgid "This photo can't be read."
-msgstr "Não é possível ler esta foto."
+msgid "There's too little clear sky in that photo."
+msgstr "Há pouco céu livre nessa foto."
 
 msgid "The file isn't there. The drive it's on may not be connected."
 msgstr "O arquivo não está aqui. Talvez a unidade dele não esteja conectada."
@@ -2468,9 +2668,6 @@ msgstr "Quem tiver o link, ou só as pessoas da sua organização no caso de uma
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "Quem tiver o link, ou só as pessoas da sua organização no caso de uma conta de trabalho ou escola, pode ver {}, sem alterar nada."
-
-msgid "Photos from the private place are in it too, and would be shared as well."
-msgstr "Também contém fotos do espaço privado, que seriam compartilhadas junto."
 
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "As fotos podem guardar onde foram tiradas. Isso vai junto."

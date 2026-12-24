@@ -13,8 +13,8 @@ use drivedeck_core::tr;
 const WORLD: File = File {
     name: "places-world.ddp",
     link: "https://github.com/sweatshopking/DriveDeck-Photos/releases/download/places-1/places-world.ddp",
-    sum: "672d1159e6380a94a9498fb7a7dc1b31d7da6d1c188b93c935415273b0a43425",
-    size: 97_042_472,
+    sum: "ecaec4affa8fcd000c5e6efa958dd2719a4c4896fb5d1ee1392b1a7cbd3f395f",
+    size: 97_042_790,
 };
 
 static WANTED: AtomicBool = AtomicBool::new(false);

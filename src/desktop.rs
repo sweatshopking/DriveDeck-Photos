@@ -118,15 +118,20 @@ pub fn blur_on() -> bool {
 /// Asks for a folder with the desktop's own picker. None: closed without picking one. It waits for
 /// the answer: never on the window's thread.
 pub fn pick_folder(title: &str) -> zbus::Result<Option<PathBuf>> {
-    Ok(pick(title, None)?.into_iter().next())
+    Ok(pick(title, None, false)?.into_iter().next())
 }
 
 /// Asks for photos and videos, as many as wanted. `names`: what the two choices of files are called.
 pub fn pick_photos(title: &str, photos: &str, all: &str) -> zbus::Result<Vec<PathBuf>> {
-    pick(title, Some([photos, all]))
+    pick(title, Some([photos, all]), true)
 }
 
-fn pick(title: &str, files: Option<[&str; 2]>) -> zbus::Result<Vec<PathBuf>> {
+/// The same for one of them.
+pub fn pick_photo(title: &str, photos: &str, all: &str) -> zbus::Result<Option<PathBuf>> {
+    Ok(pick(title, Some([photos, all]), false)?.into_iter().next())
+}
+
+fn pick(title: &str, files: Option<[&str; 2]>, many: bool) -> zbus::Result<Vec<PathBuf>> {
     use std::collections::HashMap;
     use zbus::zvariant::{OwnedValue, Value};
     static ASKED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -152,7 +157,7 @@ fn pick(title: &str, files: Option<[&str; 2]>) -> zbus::Result<Vec<PathBuf>> {
         ("modal", Value::from(true)),
     ]);
     if let Some([photos, all]) = files {
-        options.insert("multiple", Value::from(true));
+        options.insert("multiple", Value::from(many));
         // (0: by name, 1: by kind)
         let filters: Vec<(&str, Vec<(u32, &str)>)> = vec![
             (photos, vec![(1, "image/*"), (1, "video/*")]),

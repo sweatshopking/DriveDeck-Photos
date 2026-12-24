@@ -566,6 +566,11 @@ pub fn preview(f: &Far) -> Result<PathBuf, No> {
     Ok(file)
 }
 
+/// Only if it was fetched already.
+pub fn preview_kept(f: &Far) -> Option<PathBuf> {
+    preview_file(f).ok().filter(|p| p.is_file())
+}
+
 // ---- many previews ----
 // Microsoft takes a second or two for each, however small, and refuses everything for a while when
 // it's asked too much at once. So one question finds out where up to 200 neighbours in a folder

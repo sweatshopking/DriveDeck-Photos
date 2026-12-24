@@ -13,19 +13,49 @@ DriveDeck. This says what's there, and what may come later.
 - **Nothing is removed for good** by Photos itself, and nothing goes online that isn't needed or wasn't turned on.
 
 ## There already
-Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos that shine on screens that can, colours
-outside sRGB as they were meant, video, folders, albums (also ones that fill themselves), stars and tags (the older IPTC
+Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos and videos that shine on screens that can,
+colours outside sRGB as they were meant, video, folders, albums (also ones that fill themselves), stars and tags (the older IPTC
 keywords too), favourites, people and pets, search by what's in the photos, memories, duplicates, stacks, photos that
-move, slideshow, a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
+move, slideshow, a file from anywhere just looked at (`src/app/loose.rs`: nothing about it is kept), a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
 (it closes by itself), the recycle bin, sharing links, copies in other sizes, photos that are only online, sync of all
 this between your computers, updates by itself, 12 languages. DriveDeck offers to install Photos once there's a release,
 and shows once, in pictures, what it does.
 
 ## Later, not started
-- **HDR videos** that shine as HDR photos do. (Now they're shown correctly toned.)
-- **Editing with AI**: taking something out of a photo, another sky, improving by itself. An edit is a list of steps,
-  so these can be more kinds of steps.
+- **Editing with AI, what's left** (the rest is in: see below). The sky finder that was planned, EoMT-S (MIT, 96 MB),
+  is only on Hugging Face and hasn't been tried yet: worth it only if it beats the small one on the photos that one gets
+  wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1.
 - **Nextcloud** as a second service: files over WebDAV, its own trash and versions. Low priority.
+
+## Editing that thinks along (built)
+All of it on this PC, each a step that can be taken away again.
+- **Improve it for me** moves the sliders, with no AI: light, contrast, colour, and a tint that lies over everything. A
+  photo that's fine gets a little of it too, or the button would seem broken; pressed again, it's as it was. Tried on 173
+  photos from 173 cameras and phones: every one changes, and none looks overdone.
+- **Erase** fills in what was behind with LaMa (big-lama, Apache 2.0, 206 MB, fetched once). It works on a window of the
+  photo at its own size, 512, so what's big would come out soft. Every part of it then gets the detail of the place in the photo that
+  looks most like it, step by step up to full size (PatchMatch), and the photo's grain. A whole erase takes 7 to 18 s on
+  4 older cores. The model's numbers come from the file its users have shared since 2022; `tools/make-eraser.py` writes how they go together and compares
+  the result with the original (the same to 5 in a million). It runs on tract 0.23, which is twice as quick with it (4.4 s
+  on 4 older cores); faces, pets, and the search stay with 0.22 until they've been measured with the newer one.
+- **The strong eraser**, for big things: Moebius (0.2 billion numbers, HUSTVL License 1.0), 1.24 GB fetched once if somebody
+  wants it. It draws what could have been there in 13 steps, on the processor: 2.4 GB of memory and about 3 minutes on
+  4 older cores, none of the graphics card. Its maths is checked against ONNX Runtime with made-up numbers (the same
+  within 0.002); how good it looks was tried on a real PC, and it stays.
+- **Suggested crops**, up to three, and how far the photo leans: from what draws the eye (colour, light, detail, and the
+  horizon), with no download, and from the faces, animals, and things that two of People's models find (20 MB). On those
+  173 photos, 166 got a suggestion; people who fill the photo are the rest. Whole heads and bodies stay in, there's room in the way someone looks, nobody is cut in half.
+- **Another sky** from a photo of one's own, picked from the photos in Photos: those with a sky come first, looked for with
+  the same model on a smaller picture (4 times quicker, the same answer for 168 of 173 photos). Nothing from the private
+  place is offered. A 2 MB model finds the sky (a U²-Net, MIT, in the app itself): on 50 photos it
+  missed one sky in a corner, and took a garden far out of focus for one. The edges are worked out at full size, and the
+  old sky is taken out of them first.
+
+## HDR videos (built)
+On a layer right under the window, as HDR photos, drawn by mpv on the graphics card with 10 bits a colour, on a thread of
+its own (`src/shine.rs`). It's for Wayland desktops with room above white (KDE, GNOME); everywhere else, or if anything
+about it fails, a video is toned into the window as before. Tried on GNOME 50 and KWin 6.6 without a real HDR screen:
+known colours come out within a few percent, turned, zoomed, paused, and in full screen.
 
 ## The first release, in this order
 1. **DriveDeck 1.8.0.** Its main has everything. On the day: the date in its metainfo file, merge

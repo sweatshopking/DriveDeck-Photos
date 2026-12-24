@@ -32,7 +32,8 @@ by or affiliated with Microsoft.
   while. The files themselves stay as they are, so other apps can still see them.
 - **Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, the RAW files of the usual cameras, and video played in the app.
   HDR photos keep their HDR, and wide colours (iPhones, many cameras) look as they were meant. Moving photos (Live Photos and the ones of Google's and Samsung's phones) move.
-- **Editing** without losing the original: crop, rotate, straighten, light, colour and drawing.
+- **Editing** without losing the original: crop, rotate, straighten, light, colour and drawing. Photos can improve the light
+  by itself, take things out of a photo, suggest crops, and put in the sky of another photo, all on your computer.
 - **Save a copy** as JPEG or PNG, smaller if you like, and without the location if you like.
 - **Slideshow** (F5), and **duplicates** found and shown side by side. Nothing is deleted until you say so.
 - **Add photos and videos** with the button, by dropping them on the window or with Ctrl+V: into any OneDrive folder, also

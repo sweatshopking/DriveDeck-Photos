@@ -75,6 +75,20 @@ pub fn to_srgb(img: DynamicImage, icc: Option<&[u8]>) -> DynamicImage {
     }
 }
 
+/// A picture in sRGB, in the numbers of another profile. As it is, when that can't be used.
+pub fn from_srgb(mut img: image::RgbImage, icc: &[u8]) -> image::RgbImage {
+    let way = std::panic::catch_unwind(|| {
+        let (to, from) = (known(icc)?, ColorProfile::new_srgb());
+        let how = TransformOptions::default();
+        from.create_transform_8bit(Layout::Rgb, &to, Layout::Rgb, how)
+            .ok()
+    });
+    if let Ok(Some(t)) = way {
+        all(&t, &mut img, 3);
+    }
+    img
+}
+
 /// Nobody would see a difference: it's sRGB under another name.
 fn same(t: &moxcms::Transform8BitExecutor) -> bool {
     let steps = [0u8, 32, 64, 128, 192, 255];
@@ -129,6 +143,19 @@ mod tests {
     fn one(p: [u8; 3], icc: &[u8]) -> [u8; 3] {
         let i = DynamicImage::ImageRgb8(RgbImage::from_pixel(5, 3, Rgb(p)));
         to_srgb(i, Some(icc)).into_rgb8().get_pixel(4, 2).0
+    }
+
+    #[test]
+    fn there_and_back_again() {
+        let p3 = p3().unwrap();
+        let all = [[200, 90, 40], [70, 200, 130], [128, 128, 128]];
+        for c in all {
+            let i = RgbImage::from_pixel(40, 30, Rgb(c));
+            let own = from_srgb(i, &p3);
+            near(one(own.get_pixel(3, 3).0, &p3), c);
+        }
+        let i = RgbImage::from_pixel(4, 3, Rgb([1, 2, 3]));
+        assert_eq!(from_srgb(i.clone(), b"nonsense"), i);
     }
 
     fn near(a: [u8; 3], b: [u8; 3]) {

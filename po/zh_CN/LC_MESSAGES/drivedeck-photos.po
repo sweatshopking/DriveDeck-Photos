@@ -468,6 +468,24 @@ msgstr "它的密码"
 msgid "Change…"
 msgstr "更改…"
 
+msgid "Closes by itself"
+msgstr "自动关闭"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "在这段时间内没有任何操作时。正在播放的视频不会中断"
+
+msgid "Never"
+msgstr "从不"
+
+msgid "After a minute"
+msgstr "1 分钟后"
+
+msgid "After an hour"
+msgstr "1 小时后"
+
+msgid "After {} minutes"
+msgstr "{} 分钟后"
+
 msgid "Maps and places"
 msgstr "地图和地点"
 
@@ -479,12 +497,6 @@ msgstr "内置地图和城镇名称从不联网。这两项会联网。"
 
 msgid "Show streets on the map"
 msgstr "在地图上显示街道"
-
-msgid "© OpenStreetMap contributors"
-msgstr "© OpenStreetMap 贡献者"
-
-msgid "For streets, turn on “Show streets on the map” in Options"
-msgstr "要看街道，请在选项中打开“在地图上显示街道”"
 
 msgid "OpenStreetMap then sees roughly which places you look at"
 msgstr "OpenStreetMap 因此会大致知道你在看哪些地方"
@@ -528,6 +540,21 @@ msgstr "已开启。关闭可释放 755 MB"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "只下载一次 755 MB，之后不再联网"
 
+msgid "Take things out of photos"
+msgstr "去除照片中的物体"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "已开启（编辑器中）。关闭可释放 206 MB"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "只下载一次 206 MB，之后不再联网"
+
+msgid "The strong eraser"
+msgstr "强力橡皮擦"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "已开启（编辑器中）。关闭可释放 1.2 GB"
+
 msgid "Tidy up"
 msgstr "整理"
 
@@ -557,27 +584,6 @@ msgstr "连拍的照片，或 RAW 及其 JPEG，在时间线中显示为一张"
 
 msgid "Background"
 msgstr "背景"
-
-msgid "The private place closed by itself"
-msgstr "私密空间已自动关闭"
-
-msgid "Closes by itself"
-msgstr "自动关闭"
-
-msgid "When nothing is touched for that long. A video that plays isn't cut off"
-msgstr "在这段时间内没有任何操作时。正在播放的视频不会中断"
-
-msgid "After a minute"
-msgstr "1 分钟后"
-
-msgid "After {} minutes"
-msgstr "{} 分钟后"
-
-msgid "After an hour"
-msgstr "1 小时后"
-
-msgid "Never"
-msgstr "从不"
 
 msgid "Glass, Glow or Dark"
 msgstr "玻璃、柔光或深色"
@@ -837,6 +843,9 @@ msgstr "照片和视频…"
 msgid "A whole folder…"
 msgstr "整个文件夹…"
 
+msgid "Just open one, without adding it…"
+msgstr "仅打开一张，不添加…"
+
 msgid "Add photos here…"
 msgstr "在此添加照片…"
 
@@ -960,6 +969,15 @@ msgstr "裁剪"
 msgid "Draw"
 msgstr "绘图"
 
+msgid "Erase"
+msgstr "擦除"
+
+msgid "Sky"
+msgstr "天空"
+
+msgid "Improved. Put it back"
+msgstr "已改善。还原"
+
 msgid "Improve it for me"
 msgstr "自动改善"
 
@@ -998,6 +1016,27 @@ msgstr "暗角"
 
 msgid "How much"
 msgstr "强度"
+
+msgid "Suggestions"
+msgstr "建议"
+
+msgid "Crop like this: {}"
+msgstr "这样裁剪：{}"
+
+msgid "Make it level ({}°)"
+msgstr "调平（{}°）"
+
+msgid "Looking at the photo…"
+msgstr "正在查看照片…"
+
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "这张照片的每一处都很重要，没有可建议的裁剪。"
+
+msgid "Find people and animals too"
+msgstr "同时识别人物和动物"
+
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "以免有人被裁掉。只下载一次 20 MB，之后不再联网"
 
 msgid "Shape"
 msgstr "形状"
@@ -1062,6 +1101,84 @@ msgstr "去掉所有绘图"
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
 msgstr "绘图会随照片一起裁剪和旋转。“撤销”会去掉最后一笔。"
 
+msgid "Take something out"
+msgstr "去除物体"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "涂抹它，或沿它画一圈。请连同影子一起选，否则影子会留下。"
+
+msgid "Get it ready"
+msgstr "准备"
+
+msgid "Brush"
+msgstr "画笔"
+
+msgid "Filling it in…"
+msgstr "正在填补…"
+
+msgid "Take it out"
+msgstr "去除"
+
+msgid "This can take a minute or more. {}% done."
+msgstr "可能需要一分钟或更久。已完成 {}%。"
+
+msgid "This takes a few seconds."
+msgstr "需要几秒钟。"
+
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "小物体去除效果最好。大物体原来的位置可能会有些不自然。"
+
+msgid "Which eraser"
+msgstr "选择橡皮擦"
+
+msgid "Quick"
+msgstr "快速"
+
+msgid "Strong"
+msgstr "强力"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "针对大物体，画出那里可能有的内容。不太对？撤销后再去除一次。"
+
+msgid "Goes on with what's around it."
+msgstr "延续周围的内容。"
+
+msgid "Get the strong one too"
+msgstr "也获取强力版"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "用于大物体。慢得多，需要下载一次 1.2 GB，工作时占用 3 GB 内存。之后不再联网"
+
+msgid "Another sky"
+msgstr "换一片天空"
+
+msgid "There's no clear sky in this photo."
+msgstr "这张照片中没有清晰的天空。"
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "选一张你喜欢其天空的照片。那片天空会保存在这里，供这张和其他照片使用。"
+
+msgid "Pick a sky:"
+msgstr "选择天空："
+
+msgid "As it was"
+msgstr "原样"
+
+msgid "Sky {}"
+msgstr "天空 {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "从你的照片中选取…"
+
+msgid "Match its light"
+msgstr "匹配光线"
+
+msgid "Mirror the sky"
+msgstr "镜像天空"
+
+msgid "Water keeps the old sky in it."
+msgstr "水面仍会映出原来的天空。"
+
 msgid "Throw away your changes?"
 msgstr "要放弃更改吗？"
 
@@ -1112,6 +1229,9 @@ msgstr "拉远"
 
 msgid "All the photos"
 msgstr "所有照片"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap 贡献者"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
 msgstr "地图：NATURAL EARTH · GEONAMES"
@@ -1242,6 +1362,42 @@ msgstr "已关闭：副本中不含位置。视频会保留位置"
 
 msgid "Saving copies"
 msgstr "正在保存副本"
+
+msgid "Whose sky?"
+msgstr "用哪张照片的天空？"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "选择一张照片。它的天空会放进正在编辑的照片，并保留供其他照片使用。"
+
+msgid "With a sky"
+msgstr "有天空的"
+
+msgid "All photos"
+msgstr "所有照片"
+
+msgid "Looking for more…"
+msgstr "正在查找更多…"
+
+msgid "One that isn't in Photos…"
+msgstr "不在 Photos 中的照片…"
+
+msgid "Looking for skies in your photos…"
+msgstr "正在你的照片中查找天空…"
+
+msgid "There are no photos here yet."
+msgstr "这里还没有照片。"
+
+msgid "No photo with enough clear sky was found."
+msgstr "没有找到天空足够开阔的照片。"
+
+msgid "You can also pick from all your photos."
+msgstr "也可以从所有照片中选择。"
+
+msgid "Photo {}"
+msgstr "照片 {}"
+
+msgid "Taking its sky…"
+msgstr "正在提取天空…"
 
 msgid "The one before"
 msgstr "上一张"
@@ -1518,6 +1674,21 @@ msgstr "此电脑上没有足够的空间存放该文件夹。"
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDrive 文件夹所在的驱动器未连接。"
 
+msgid "Open a photo or video"
+msgstr "打开照片或视频"
+
+msgid "Not in your library"
+msgstr "不在你的图库中"
+
+msgid "This photo can't be read."
+msgstr "无法读取这张照片。"
+
+msgid "Saved as {}"
+msgstr "已保存为 {}"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "要看街道，请在选项中打开“在地图上显示街道”"
+
 msgid "Stars taken away"
 msgstr "已去掉星级"
 
@@ -1532,6 +1703,9 @@ msgstr "{}已加上标签“{}”"
 
 msgid "“{}” taken away from {}"
 msgstr "已去掉“{}”：{}"
+
+msgid "The private place closed by itself"
+msgstr "私密空间已自动关闭"
 
 msgid "That didn't work: a photo that's new has to be read first"
 msgstr "未能完成：新照片需要先读取"
@@ -1678,6 +1852,9 @@ msgstr "它会替换现在的位置。"
 
 msgid "Pick a place from the list."
 msgstr "请从列表中选择地点。"
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "其中还有私密空间里的照片，它们也会一起被共享。"
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
 msgstr "在此桌面上暂时无法复制。请选中这一行，然后按 Ctrl C。"
@@ -2095,9 +2272,6 @@ msgstr "已重命名"
 msgid "Moved"
 msgstr "已移动"
 
-msgid "Saved as {}"
-msgstr "已保存为 {}"
-
 msgid "Saved"
 msgstr "已保存"
 
@@ -2253,11 +2427,11 @@ msgstr "图库中没有它。"
 msgid "The original couldn't be kept."
 msgstr "未能保留原图。"
 
-msgid "Photos doesn't have the original of this photo."
-msgstr "“照片”没有这张照片的原图。"
-
 msgid "The file changed meanwhile. Try again."
 msgstr "文件在此期间发生了变化。请重试。"
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "“照片”没有这张照片的原图。"
 
 msgid "OneDrive's recycle bin doesn't have it any more."
 msgstr "OneDrive 的回收站里已经没有它了。"
@@ -2270,6 +2444,24 @@ msgstr "不存在"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "无法读取这张照片，因此无法编辑。"
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "没有成功。请试试更小的一部分。"
+
+msgid "Photos with a sky you like"
+msgstr "有你喜欢的天空的照片"
+
+msgid "There's nothing to improve in this one."
+msgstr "这张没有需要改善的地方。"
+
+msgid "the eraser"
+msgstr "橡皮擦"
+
+msgid "the strong eraser"
+msgstr "强力橡皮擦"
+
+msgid "suggesting crops"
+msgstr "裁剪建议"
 
 msgid "the search"
 msgstr "搜索"
@@ -2303,6 +2495,13 @@ msgstr "黑白电影"
 
 msgid "Sepia"
 msgstr "怀旧"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "已去除 {n} 个物体"
+
+msgid "New sky"
+msgstr "新天空"
 
 msgid "{} filter"
 msgstr "“{}”滤镜"
@@ -2353,8 +2552,8 @@ msgstr "无法使用猫狗识别文件：{}"
 msgid "This photo's notes can't be changed safely."
 msgstr "无法安全更改这张照片的信息。"
 
-msgid "This photo can't be read."
-msgstr "无法读取这张照片。"
+msgid "There's too little clear sky in that photo."
+msgstr "那张照片中没有遮挡的天空太少。"
 
 msgid "The file isn't there. The drive it's on may not be connected."
 msgstr "文件不存在。它所在的磁盘可能没有连接。"
@@ -2448,9 +2647,6 @@ msgstr "任何拥有此链接的人（工作或学校帐户则仅限组织中的
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "任何拥有此链接的人（工作或学校帐户则仅限组织中的人员）都能看到{}，但不能更改。"
-
-msgid "Photos from the private place are in it too, and would be shared as well."
-msgstr "其中还有私密空间里的照片，它们也会一起被共享。"
 
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "照片可能记录了拍摄地点，这也会一并分享。"

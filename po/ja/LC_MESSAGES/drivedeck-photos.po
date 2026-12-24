@@ -468,6 +468,24 @@ msgstr "パスワード"
 msgid "Change…"
 msgstr "変更…"
 
+msgid "Closes by itself"
+msgstr "自動で閉じる"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "その間、何も操作しなかったとき。再生中のビデオは途中で切れません"
+
+msgid "Never"
+msgstr "しない"
+
+msgid "After a minute"
+msgstr "1分後"
+
+msgid "After an hour"
+msgstr "1時間後"
+
+msgid "After {} minutes"
+msgstr "{}分後"
+
 msgid "Maps and places"
 msgstr "地図と場所"
 
@@ -479,12 +497,6 @@ msgstr "内蔵の地図と町の名前はオンラインに接続しません。
 
 msgid "Show streets on the map"
 msgstr "地図に道路を表示"
-
-msgid "© OpenStreetMap contributors"
-msgstr "© OpenStreetMap contributors"
-
-msgid "For streets, turn on “Show streets on the map” in Options"
-msgstr "道路を見るには、オプションで「地図に道路を表示」をオンにしてください"
 
 msgid "OpenStreetMap then sees roughly which places you look at"
 msgstr "どの場所を見ているかがおおよそOpenStreetMapに伝わります"
@@ -528,6 +540,21 @@ msgstr "オン。オフにすると755 MB空きます"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "一度だけ755 MBを取得し、その後はオンラインに接続しません"
 
+msgid "Take things out of photos"
+msgstr "写真から物を消す"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "オン（編集画面）。オフにすると206 MB空きます"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "一度だけ206 MBを取得し、その後は通信しません"
+
+msgid "The strong eraser"
+msgstr "強力な消しゴム"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "オン（編集画面）。オフにすると1.2 GB空きます"
+
 msgid "Tidy up"
 msgstr "整理"
 
@@ -557,27 +584,6 @@ msgstr "連写や、RAWとそのJPEGを、タイムラインで1枚として表�
 
 msgid "Background"
 msgstr "背景"
-
-msgid "The private place closed by itself"
-msgstr "プライベートスペースは自動で閉じました"
-
-msgid "Closes by itself"
-msgstr "自動で閉じる"
-
-msgid "When nothing is touched for that long. A video that plays isn't cut off"
-msgstr "その間、何も操作しなかったとき。再生中のビデオは途中で切れません"
-
-msgid "After a minute"
-msgstr "1分後"
-
-msgid "After {} minutes"
-msgstr "{}分後"
-
-msgid "After an hour"
-msgstr "1時間後"
-
-msgid "Never"
-msgstr "しない"
 
 msgid "Glass, Glow or Dark"
 msgstr "ガラス、グロー、ダーク"
@@ -837,6 +843,9 @@ msgstr "写真と動画…"
 msgid "A whole folder…"
 msgstr "フォルダー全体…"
 
+msgid "Just open one, without adding it…"
+msgstr "追加せずに1つだけ開く…"
+
 msgid "Add photos here…"
 msgstr "ここに写真を追加…"
 
@@ -960,6 +969,15 @@ msgstr "切り抜き"
 msgid "Draw"
 msgstr "描く"
 
+msgid "Erase"
+msgstr "消す"
+
+msgid "Sky"
+msgstr "空"
+
+msgid "Improved. Put it back"
+msgstr "補正済み。元に戻す"
+
 msgid "Improve it for me"
 msgstr "自動で補正"
 
@@ -998,6 +1016,27 @@ msgstr "周辺光量"
 
 msgid "How much"
 msgstr "強さ"
+
+msgid "Suggestions"
+msgstr "おすすめ"
+
+msgid "Crop like this: {}"
+msgstr "このように切り抜く：{}"
+
+msgid "Make it level ({}°)"
+msgstr "水平にする（{}°）"
+
+msgid "Looking at the photo…"
+msgstr "写真を見ています…"
+
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "この写真はどの部分も大切なので、おすすめの切り抜きはありません。"
+
+msgid "Find people and animals too"
+msgstr "人や動物も見つける"
+
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "誰も切れないようにします。一度だけ20 MBを取得し、その後は通信しません"
 
 msgid "Shape"
 msgstr "形"
@@ -1062,6 +1101,84 @@ msgstr "描いたものをすべて消す"
 msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
 msgstr "描いたものは写真と一緒に切り抜かれ、回転します。「元に戻す」で最後の1つを消せます。"
 
+msgid "Take something out"
+msgstr "何かを消す"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "上から塗るか、線で囲みます。影も一緒に選ばないと残ります。"
+
+msgid "Get it ready"
+msgstr "準備する"
+
+msgid "Brush"
+msgstr "ブラシ"
+
+msgid "Filling it in…"
+msgstr "埋めています…"
+
+msgid "Take it out"
+msgstr "消す"
+
+msgid "This can take a minute or more. {}% done."
+msgstr "1分以上かかることがあります。{}%完了。"
+
+msgid "This takes a few seconds."
+msgstr "数秒かかります。"
+
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "小さい物ほどきれいに消えます。大きい物の跡は少し不自然に見えることがあります。"
+
+msgid "Which eraser"
+msgstr "消しゴムの種類"
+
+msgid "Quick"
+msgstr "速い"
+
+msgid "Strong"
+msgstr "強力"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "大きい物向けに、そこにありそうな景色を描きます。うまくいかないときは、元に戻してもう一度消してください。"
+
+msgid "Goes on with what's around it."
+msgstr "周りの様子をそのまま続けます。"
+
+msgid "Get the strong one too"
+msgstr "強力な方も入手"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "大きい物向け。かなり遅く、一度だけ1.2 GBの取得と、作業中に3 GBのメモリが必要です。その後は通信しません"
+
+msgid "Another sky"
+msgstr "別の空"
+
+msgid "There's no clear sky in this photo."
+msgstr "この写真にははっきりした空がありません。"
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "気に入った空のある写真を選んでください。その空はここに残り、この写真にもほかの写真にも使えます。"
+
+msgid "Pick a sky:"
+msgstr "空を選んでください："
+
+msgid "As it was"
+msgstr "元のまま"
+
+msgid "Sky {}"
+msgstr "空 {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "自分の写真から選ぶ…"
+
+msgid "Match its light"
+msgstr "光を合わせる"
+
+msgid "Mirror the sky"
+msgstr "空を左右反転"
+
+msgid "Water keeps the old sky in it."
+msgstr "水面には元の空が映ったままです。"
+
 msgid "Throw away your changes?"
 msgstr "変更を破棄しますか？"
 
@@ -1112,6 +1229,9 @@ msgstr "遠ざかる"
 
 msgid "All the photos"
 msgstr "すべての写真"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© OpenStreetMap contributors"
 
 msgid "MAP: NATURAL EARTH · GEONAMES"
 msgstr "地図: NATURAL EARTH · GEONAMES"
@@ -1242,6 +1362,42 @@ msgstr "オフ: コピーに位置情報は入りません。動画には残り�
 
 msgid "Saving copies"
 msgstr "コピーを保存しています"
+
+msgid "Whose sky?"
+msgstr "どの写真の空?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "写真を選ぶと、その空が編集中の写真に入ります。ほかの写真でも使えるように残ります。"
+
+msgid "With a sky"
+msgstr "空のある写真"
+
+msgid "All photos"
+msgstr "すべての写真"
+
+msgid "Looking for more…"
+msgstr "さらに探しています…"
+
+msgid "One that isn't in Photos…"
+msgstr "Photosにない写真…"
+
+msgid "Looking for skies in your photos…"
+msgstr "写真の中の空を探しています…"
+
+msgid "There are no photos here yet."
+msgstr "ここにはまだ写真がありません。"
+
+msgid "No photo with enough clear sky was found."
+msgstr "十分に空が見える写真は見つかりませんでした。"
+
+msgid "You can also pick from all your photos."
+msgstr "すべての写真から選ぶこともできます。"
+
+msgid "Photo {}"
+msgstr "写真 {}"
+
+msgid "Taking its sky…"
+msgstr "空を取り出しています…"
 
 msgid "The one before"
 msgstr "前へ"
@@ -1518,6 +1674,21 @@ msgstr "このコンピューターには、そのフォルダーを保存する
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDriveフォルダーのあるドライブが接続されていません。"
 
+msgid "Open a photo or video"
+msgstr "写真または動画を開く"
+
+msgid "Not in your library"
+msgstr "ライブラリにはありません"
+
+msgid "This photo can't be read."
+msgstr "この写真は読み込めません。"
+
+msgid "Saved as {}"
+msgstr "{}として保存しました"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "道路を見るには、オプションで「地図に道路を表示」をオンにしてください"
+
 msgid "Stars taken away"
 msgstr "星を外しました"
 
@@ -1532,6 +1703,9 @@ msgstr "{}にタグ「{}」を付けました"
 
 msgid "“{}” taken away from {}"
 msgstr "「{}」を外しました: {}"
+
+msgid "The private place closed by itself"
+msgstr "プライベートスペースは自動で閉じました"
 
 msgid "That didn't work: a photo that's new has to be read first"
 msgstr "うまくいきませんでした。新しい写真は先に読み込む必要があります"
@@ -1678,6 +1852,9 @@ msgstr "今の場所と置き換わります。"
 
 msgid "Pick a place from the list."
 msgstr "リストから場所を選んでください。"
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "プライベートスペースの写真も含まれていて、一緒に共有されます。"
 
 msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
 msgstr "このデスクトップではまだコピーできません。行を選択して Ctrl C を押してください。"
@@ -2095,9 +2272,6 @@ msgstr "名前を変更しました"
 msgid "Moved"
 msgstr "移動しました"
 
-msgid "Saved as {}"
-msgstr "{}として保存しました"
-
 msgid "Saved"
 msgstr "保存しました"
 
@@ -2253,11 +2427,11 @@ msgstr "ライブラリにありません。"
 msgid "The original couldn't be kept."
 msgstr "オリジナルを残せませんでした。"
 
-msgid "Photos doesn't have the original of this photo."
-msgstr "この写真のオリジナルがありません。"
-
 msgid "The file changed meanwhile. Try again."
 msgstr "その間にファイルが変わりました。もう一度お試しください。"
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "この写真のオリジナルがありません。"
 
 msgid "OneDrive's recycle bin doesn't have it any more."
 msgstr "OneDriveのごみ箱にはもうありません。"
@@ -2270,6 +2444,24 @@ msgstr "ありません"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "この写真は読み込めないため、編集できません。"
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "うまくいきませんでした。もっと小さい範囲で試してください。"
+
+msgid "Photos with a sky you like"
+msgstr "気に入った空のある写真"
+
+msgid "There's nothing to improve in this one."
+msgstr "この写真に補正するところはありません。"
+
+msgid "the eraser"
+msgstr "消しゴム機能"
+
+msgid "the strong eraser"
+msgstr "強力な消しゴム"
+
+msgid "suggesting crops"
+msgstr "切り抜きの提案"
 
 msgid "the search"
 msgstr "検索"
@@ -2303,6 +2495,13 @@ msgstr "ノワール"
 
 msgid "Sepia"
 msgstr "セピア"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "{n}個消しました"
+
+msgid "New sky"
+msgstr "新しい空"
 
 msgid "{} filter"
 msgstr "フィルター「{}」"
@@ -2353,8 +2552,8 @@ msgstr "猫と犬用のファイルを使えません: {}"
 msgid "This photo's notes can't be changed safely."
 msgstr "この写真の情報は安全に変更できません。"
 
-msgid "This photo can't be read."
-msgstr "この写真は読み込めません。"
+msgid "There's too little clear sky in that photo."
+msgstr "その写真には空の部分が少なすぎます。"
 
 msgid "The file isn't there. The drive it's on may not be connected."
 msgstr "ファイルがありません。ドライブが接続されていない可能性があります。"
@@ -2448,9 +2647,6 @@ msgstr "リンクを知っている人（職場や学校のアカウントでは
 
 msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
 msgstr "リンクを知っている人（職場や学校のアカウントでは組織内の人だけ）は{}を見られます。変更はできません。"
-
-msgid "Photos from the private place are in it too, and would be shared as well."
-msgstr "プライベートスペースの写真も含まれていて、一緒に共有されます。"
 
 msgid "Photos can hold where they were taken. That goes along."
 msgstr "写真には撮影場所が入っていることがあります。それも一緒に共有されます。"
