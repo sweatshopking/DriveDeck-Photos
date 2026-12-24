@@ -9,9 +9,9 @@ repository = "https://github.com/sweatshopking/DriveDeck-Photos"
 publish = false
 
 [dependencies]
-# accounts, Microsoft Graph and translations, shared with DriveDeck (from its repo once released;
-# a local checkout of its branch until then)
-drivedeck-core = { path = "../drivedeck-photos/crates/drivedeck-core" }
+# accounts, Microsoft Graph and translations, shared with DriveDeck: what's in its version 1.8.0.
+# (To try a change there: cargo build --config 'patch."https://github.com/sweatshopking/DriveDeck".drivedeck-core.path="../drivedeck/crates/drivedeck-core"')
+drivedeck-core = { git = "https://github.com/sweatshopking/DriveDeck", rev = "7d3c571df021ab72aa72086d898a115cddbea321" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
 # draws the map inside the app (in the build already, through the window toolkit)
 tiny-skia = "0.12"
@@ -63,8 +63,8 @@ x11rb = "0.13"
 shots = ["drivedeck-core/test-driver"]
 
 [dev-dependencies]
-# makes the HEIC photos the tests read
-libheif-rs = "2"
+# makes the HEIC photos the tests read (what Ubuntu 24.04 has is enough)
+libheif-rs = { version = "2", default-features = false, features = ["v1_17"] }
 
 [build-dependencies]
 slint-build = "1.18.1"
