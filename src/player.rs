@@ -330,15 +330,6 @@ fn start_shine(
     shine::start(ui, mpv, file, ready, no)
 }
 
-/// The screen changed, or how bright it is.
-pub fn screen_changed(ui: &PhotosWindow) {
-    with(|n| {
-        if let Some(s) = &n.shine {
-            shine::screen(ui, s);
-        }
-    });
-}
-
 /// Waits, or goes on.
 pub fn pause(on: bool) {
     with(|n| n.mpv.set_flag(c"pause", on));
@@ -437,6 +428,11 @@ fn listen(
                     return;
                 }
                 match e {
+                    Event::Peak(t) => with(|n| {
+                        if let Some(s) = &n.shine {
+                            shine::peak(&ui, s, t);
+                        }
+                    }),
                     Event::At(t) => g.set_at(t as f32),
                     Event::Length(t) => g.set_length(t as f32),
                     Event::Paused(p) => {

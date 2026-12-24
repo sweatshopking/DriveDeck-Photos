@@ -252,11 +252,6 @@ pub fn put(ui: &PhotosWindow, sheet: &Sheet) -> bool {
     with(ui, |b| b.put(sheet).is_some()).unwrap_or(false)
 }
 
-/// How far above white this screen goes, as what's drawn for it is described: in nits.
-pub fn top(ui: &PhotosWindow) -> u32 {
-    (room(ui).unwrap_or(1.0) * WHITE).round() as u32
-}
-
 /// One more layer, for a video, and the connection it's on.
 pub fn layer(ui: &PhotosWindow) -> Option<(Layer, Connection)> {
     with(ui, |b| {
