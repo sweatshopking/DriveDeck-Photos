@@ -216,6 +216,7 @@ export component PhotosWindow inherits Window {
     callback folder-as-timeline(int);
     callback folder-in-files(int);
     in property <int> viewed-id;
+    in property <bool> v-loose;             // a file that's looked at without being in the library
     in-out property <string> search-text <=> search-in.text;
     callback search(string);
     function end-search() { search-in.text = ""; root.search(""); keys.focus(); }
@@ -816,9 +817,9 @@ export component PhotosWindow inherits Window {
             }
         }
         // the sides: the photo before and after (what's on the photo lies over them)
-        prev-ta := TouchArea { visible: root.zoom == 1 && !root.cinema; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
+        prev-ta := TouchArea { visible: root.zoom == 1 && !root.cinema && !root.v-loose; x: 24px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(-1); }
             Text { x: 16px; text: "‹"; font-size: 44px; color: prev-ta.has-hover ? T.ink : #ffffff8c; } }
-        next-ta := TouchArea { visible: root.zoom == 1 && !root.cinema; x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
+        next-ta := TouchArea { visible: root.zoom == 1 && !root.cinema && !root.v-loose; x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
             Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
         // a video: what plays it, over its lower edge
         if V.active && V.problem == "": PlayerBar { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h - 70px; width: min(720px, root.box-w - 32px); backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
@@ -883,7 +884,7 @@ export component PhotosWindow inherits Window {
                     Text { text: @tr("Where it was taken"); font-size: 13px; color: T.dim; }
                     Text { text: @tr("No location saved"); font-size: 15px; font-weight: 600; color: T.ink; }
                     Text { text: root.v-no-place; font-size: 12px; color: T.dim; wrap: word-wrap; }
-                    HorizontalLayout { alignment: start; Link { text: @tr("Add a location"); clicked => { root.ask-place(root.viewed-id); } } } }
+                    if !root.v-loose: HorizontalLayout { alignment: start; Link { text: @tr("Add a location"); clicked => { root.ask-place(root.viewed-id); } } } }
                 if root.v-coords != "": VerticalLayout { spacing: 5px;
                     Text { text: @tr("Where it was taken"); font-size: 13px; color: T.dim; }
                     if root.v-place != "": Text { text: root.v-place; font-size: 15px; font-weight: 600; color: T.ink; wrap: word-wrap; }
@@ -892,12 +893,12 @@ export component PhotosWindow inherits Window {
                     Mono { text: root.v-coords; color: T.faint; font-size: 10px; }
                     if root.v-told: Text { text: root.v-told-in ? @tr("Added by you, saved in the photo") : @tr("Added by you, only Photos knows it"); font-size: 12px; color: T.dim; }
                     if root.v-told: HorizontalLayout { alignment: start; spacing: 16px; Link { text: @tr("Change"); clicked => { root.ask-place(root.viewed-id); } } Link { text: root.v-own ? @tr("Put the photo's own back") : @tr("Take away"); clicked => { root.no-place(root.viewed-id); } } }
-                    if !root.v-told: HorizontalLayout { alignment: start; Link { text: @tr("Wrong place? Change it"); clicked => { root.ask-place(root.viewed-id); } } }
+                    if !root.v-told && !root.v-loose: HorizontalLayout { alignment: start; Link { text: @tr("Wrong place? Change it"); clicked => { root.ask-place(root.viewed-id); } } }
                     if root.v-exact-busy: Text { text: @tr("Finding the exact place…"); font-size: 12px; color: T.dim; }
-                    exact-link := Text { text: root.exact-on ? @tr("Stop finding exact places") : @tr("Find the exact place"); font-size: 13px; font-weight: 600; color: exact-ta.has-hover ? T.ink : T.accent;
+                    if !root.v-loose: Text { text: root.exact-on ? @tr("Stop finding exact places") : @tr("Find the exact place"); font-size: 13px; font-weight: 600; color: exact-ta.has-hover ? T.ink : T.accent;
                         accessible-role: button; accessible-label: self.text; accessible-action-default => { root.toggle-exact(); }
                         exact-ta := TouchArea { mouse-cursor: pointer; clicked => { root.toggle-exact(); } } }
-                    if !root.exact-on: Text { text: @tr("Asks OpenStreetMap, which then sees roughly where each photo you open was taken."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                    if !root.exact-on && !root.v-loose: Text { text: @tr("Asks OpenStreetMap, which then sees roughly where each photo you open was taken."); font-size: 12px; color: T.dim; wrap: word-wrap; }
                     Mono { text: root.v-exact != "" ? @tr("GEONAMES · © OPENSTREETMAP") : @tr("PLACE NAMES: GEONAMES"); color: T.faint; font-size: 8px; } }
                 if root.v-coords != "": Rectangle { height: root.maps ? 190px : 120px; border-radius: 10px; clip: true; background: #ffffff0a; border-width: 1px; border-color: #ffffff14;
                     // the map inside the app, or OpenStreetMap's over it (streets: only when asked for)
@@ -927,7 +928,7 @@ export component PhotosWindow inherits Window {
                     if map-ta.has-hover && !H.open: Rectangle { x: 6px; y: parent.height - 28px; width: go-t.preferred-width + 16px; height: 22px; border-radius: 11px; background: #0b0c0ee6;
                         go-t := Text { x: 8px; height: 100%; text: @tr("Show it on the Map page"); font-size: 11px; color: T.ink; vertical-alignment: center; } }
                     if !hide-ta.has-hover && root.v-has-map: Mono { x: parent.width - self.width - 6px; y: parent.height - 14px; text: "© OpenStreetMap"; font-size: 8px; color: T.dim; } }
-                VerticalLayout { spacing: 8px; Stars { photo: root.viewed-id; } Tags { photo: root.viewed-id; } }
+                if !root.v-loose: VerticalLayout { spacing: 8px; Stars { photo: root.viewed-id; } Tags { photo: root.viewed-id; } }
                 if P.here.length > 0: Text { text: P.here.length == 1 ? @tr("Who's in it") : @tr("Who's in it ({})", P.here.length); font-size: 13px; color: T.dim; }
                 if P.here.length > 0: Rectangle { height: (floor((P.here.length + 3) / 4)) * 94px;
                     for f[i] in P.here: FaceTile { x: mod(i, 4) * 74px; y: floor(i / 4) * 94px; width: 74px; height: 90px; size: 56px; small: true; who: f;
@@ -943,7 +944,7 @@ export component PhotosWindow inherits Window {
                             files-ta := TouchArea { x: -21px; width: parent.width + 21px; mouse-cursor: pointer; clicked => { root.item-in-files(root.viewed-id); } } } } }
             } } }
         // bottom: the neighbours, the current one lifted
-        Frost { visible: !root.cinema; x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 862px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
+        Frost { visible: !root.cinema && !root.v-loose; x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 862px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
             HorizontalLayout { x: 14px; y: 12px; spacing: 6px;
                 for im[i] in root.strip: Rectangle { width: i == root.strip-current ? 72px : 52px; height: 52px; border-radius: 4px; clip: true; background: T.tile; opacity: i == root.strip-current ? 1 : 0.6;
                     Image { width: parent.width; height: parent.height; source: im; image-fit: cover; }
@@ -951,6 +952,10 @@ export component PhotosWindow inherits Window {
                     TouchArea { mouse-cursor: pointer; clicked => { root.strip-clicked(i); } } } }
             HorizontalLayout { x: 600px; y: 11px; spacing: 0px;
                 Act { icon: @image-url("icons/copy.svg"); label: @tr("Copy"); width: 62px; clicked => { root.copy-photo(root.viewed-id); } } Act { icon: root.v-heart ? @image-url("icons/heart-full.svg") : @image-url("icons/heart.svg"); label: @tr("Favourite"); width: 62px; tone: root.v-heart ? T.accent : T.ink; clicked => { root.heart(root.viewed-id); } } Act { icon: @image-url("icons/edit.svg"); label: @tr("Edit"); width: 62px; enabled: root.v-can-edit; clicked => { root.edit-photo(); } } Act { icon: @image-url("icons/delete.svg"); label: @tr("Delete"); tone: T.danger; width: 62px; clicked => { root.ask-delete(root.viewed-id); } } } }
+        if root.v-loose && !root.cinema: Frost { x: (root.width - 380px - self.width) / 2 + 12px; y: root.height - 100px; width: 152px; height: 76px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
+            HorizontalLayout { x: 14px; y: 11px;
+                Act { icon: @image-url("icons/copy.svg"); label: @tr("Copy"); width: 62px; clicked => { root.copy-photo(0); } }
+                Act { icon: @image-url("icons/edit.svg"); label: @tr("Edit"); width: 62px; enabled: root.v-can-edit; clicked => { root.edit-photo(); } } } }
         if root.v-problem == "" && !root.cinema: ZoomBar { viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height; x: root.width - 380px - self.width; y: root.height - 160px;
             amount: round(root.zoom / root.actual * 100) + "%";
             less => { root.zoom-to(root.zoom / 1.25, 0px, 0px); } more => { root.zoom-to(root.zoom * 1.25, 0px, 0px); } reset => { root.zoom-to(1, 0px, 0px); } }
@@ -1170,33 +1175,33 @@ export component PhotosWindow inherits Window {
             { id: 1, icon: @image-url("icons/back.svg"), text: @tr("Back to the photos"), keys: "Esc" },
             { line: true },
             { id: 10, icon: @image-url("icons/edit.svg"), text: @tr("Edit"), keys: "E", away: !root.v-can-edit },
-            { id: 11, icon: @image-url("icons/restore.svg"), text: @tr("Back to the original"), away: !root.v-edited },
+            { id: 11, icon: @image-url("icons/restore.svg"), text: @tr("Back to the original"), away: root.v-loose || !root.v-edited },
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C" },
             { id: 4, icon: @image-url("icons/file.svg"), text: @tr("Copy file") },
-            { id: 25, icon: @image-url("icons/save.svg"), text: @tr("Save a copy…"), keys: "Ctrl S" },
-            { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.v-far },
-            { id: 16, icon: @image-url("icons/link.svg"), text: @tr("Share a link…") },
-            { line: true },
-            { id: 12, icon: @image-url("icons/heart.svg"), text: @tr("Favourite"), keys: "F" },
-            { id: 13, icon: @image-url("icons/album-add.svg"), text: @tr("Add to an album…"), keys: "A" },
-            { id: 23, icon: @image-url("icons/star.svg"), text: @tr("Stars…"), keys: "1-5" },
-            { id: 24, icon: @image-url("icons/tag.svg"), text: @tr("Add a tag…"), keys: "T" },
-            { id: 17, icon: @image-url("icons/pin.svg"), text: root.v-coords != "" ? @tr("Change the location…") : @tr("Add a location…") },
-            { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.in-album <= 0 },
-            { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: !P.inside },
-            { line: true, away: root.v-stack < 2 },
-            { id: 18, icon: @image-url("icons/layers.svg"), text: @tr("Show this one for the stack"), away: root.v-stack < 2 },
-            { id: 19, icon: @image-url("icons/photo.svg"), text: @tr("Show them apart"), away: root.v-stack < 2 },
-            { id: 20, icon: @image-url("icons/delete.svg"), text: @tr("Keep only this one…"), red: true, away: root.v-stack < 2 },
-            { line: true },
-            { id: 21, icon: @image-url("icons/play.svg"), text: root.viewing || !root.menu-many ? @tr("Slideshow from here") : @tr("Slideshow of these"), keys: "F5" },
-            { id: 5, icon: @image-url("icons/timeline.svg"), text: @tr("See the rest of its folder") },
+            { id: 25, icon: @image-url("icons/save.svg"), text: @tr("Save a copy…"), keys: "Ctrl S", away: root.v-loose },
+            { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: root.v-loose || !root.v-far },
+            { id: 16, icon: @image-url("icons/link.svg"), text: @tr("Share a link…"), away: root.v-loose },
+            { line: true, away: root.v-loose },
+            { id: 12, icon: @image-url("icons/heart.svg"), text: @tr("Favourite"), keys: "F", away: root.v-loose },
+            { id: 13, icon: @image-url("icons/album-add.svg"), text: @tr("Add to an album…"), keys: "A", away: root.v-loose },
+            { id: 23, icon: @image-url("icons/star.svg"), text: @tr("Stars…"), keys: "1-5", away: root.v-loose },
+            { id: 24, icon: @image-url("icons/tag.svg"), text: @tr("Add a tag…"), keys: "T", away: root.v-loose },
+            { id: 17, icon: @image-url("icons/pin.svg"), text: root.v-coords != "" ? @tr("Change the location…") : @tr("Add a location…"), away: root.v-loose },
+            { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.v-loose || root.in-album <= 0 },
+            { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: root.v-loose || !P.inside },
+            { line: true, away: root.v-loose || root.v-stack < 2 },
+            { id: 18, icon: @image-url("icons/layers.svg"), text: @tr("Show this one for the stack"), away: root.v-loose || root.v-stack < 2 },
+            { id: 19, icon: @image-url("icons/photo.svg"), text: @tr("Show them apart"), away: root.v-loose || root.v-stack < 2 },
+            { id: 20, icon: @image-url("icons/delete.svg"), text: @tr("Keep only this one…"), red: true, away: root.v-loose || root.v-stack < 2 },
+            { line: true, away: root.v-loose },
+            { id: 21, icon: @image-url("icons/play.svg"), text: root.viewing || !root.menu-many ? @tr("Slideshow from here") : @tr("Slideshow of these"), keys: "F5", away: root.v-loose },
+            { id: 5, icon: @image-url("icons/timeline.svg"), text: @tr("See the rest of its folder"), away: root.v-loose },
             { id: 6, icon: @image-url("icons/external.svg"), text: @tr("Open in the file manager") },
-            { line: true },
-            { id: 22, icon: H.open ? @image-url("icons/eye.svg") : @image-url("icons/lock.svg"), text: H.open ? @tr("Take out of the private place") : @tr("Hide in the private place") },
-            { id: 7, icon: @image-url("icons/rename.svg"), text: @tr("Rename…"), keys: "F2" },
-            { id: 8, icon: @image-url("icons/folder-go.svg"), text: @tr("Move to…") },
-            { id: 9, icon: @image-url("icons/delete.svg"), text: @tr("Delete…"), keys: "Del", red: true },
+            { line: true, away: root.v-loose },
+            { id: 22, icon: H.open ? @image-url("icons/eye.svg") : @image-url("icons/lock.svg"), text: H.open ? @tr("Take out of the private place") : @tr("Hide in the private place"), away: root.v-loose },
+            { id: 7, icon: @image-url("icons/rename.svg"), text: @tr("Rename…"), keys: "F2", away: root.v-loose },
+            { id: 8, icon: @image-url("icons/folder-go.svg"), text: @tr("Move to…"), away: root.v-loose },
+            { id: 9, icon: @image-url("icons/delete.svg"), text: @tr("Delete…"), keys: "Del", red: true, away: root.v-loose },
         ];
         closed => { root.end-menu(); }
         picked(i) => { root.end-menu(); if i == 1 { root.back(); } else if i == 10 { root.edit-photo(); } else if i == 11 { root.to-original(root.viewed-id); } else { root.photo-does(i, root.viewed-id); } }
@@ -1269,9 +1274,9 @@ export component PhotosWindow inherits Window {
     }
     if root.menu == 7: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
-        rows: [ { id: 1, icon: @image-url("icons/photo.svg"), text: @tr("Photos and videos…"), keys: "Ctrl I" }, { id: 2, icon: @image-url("icons/folder.svg"), text: @tr("A whole folder…") } ];
+        rows: [ { id: 1, icon: @image-url("icons/photo.svg"), text: @tr("Photos and videos…"), keys: "Ctrl I" }, { id: 2, icon: @image-url("icons/folder.svg"), text: @tr("A whole folder…") }, { line: true }, { id: 3, icon: @image-url("icons/open.svg"), text: @tr("Just open one, without adding it…"), keys: "Ctrl O" } ];
         closed => { root.end-menu(); }
-        picked(i) => { root.end-menu(); N.choose(i == 2, -1); }
+        picked(i) => { root.end-menu(); if i == 3 { N.open-one(); } else { N.choose(i == 2, -1); } }
     }
     if root.menu == 6: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
@@ -1315,9 +1320,13 @@ export component PhotosWindow inherits Window {
                 else if e.text == " " && !e.repeat { S.toggle(); }
                 return accept;
             }
+            // (what only the library's photos have)
+            if root.viewing && root.v-loose && (e.text == Key.F5 || e.text == Key.F2 || e.text == Key.Delete || (e.modifiers.control ? (e.text == "s" || e.text == "S")
+                : (e.text == "f" || e.text == "F" || e.text == "a" || e.text == "A" || e.text == "t" || e.text == "T" || e.text == "0" || e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" || e.text == "5"))) { return accept; }
             if e.text == Key.F5 && !C.on { if !e.repeat { S.start(root.viewing ? root.viewed-id : 0); } return accept; }
             if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
             if e.modifiers.control && !e.modifiers.shift && (e.text == "i" || e.text == "I") { if !e.repeat { N.choose(false, -1); } return accept; }
+            if e.modifiers.control && !e.modifiers.shift && (e.text == "o" || e.text == "O") { if !e.repeat { N.open-one(); } return accept; }
             if e.modifiers.control && !e.modifiers.shift && (e.text == "v" || e.text == "V") { if !e.repeat { N.paste(); } return accept; }
             if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || (root.selected > 0 && !C.on)) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "s" || e.text == "S") && (root.viewing || (root.selected > 0 && !C.on)) { if !e.repeat { W.ask(root.viewing ? root.viewed-id : -1); } return accept; }

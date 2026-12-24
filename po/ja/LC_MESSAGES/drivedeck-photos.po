@@ -843,6 +843,9 @@ msgstr "写真と動画…"
 msgid "A whole folder…"
 msgstr "フォルダー全体…"
 
+msgid "Just open one, without adding it…"
+msgstr "追加せずに1つだけ開く…"
+
 msgid "Add photos here…"
 msgstr "ここに写真を追加…"
 
@@ -1671,6 +1674,18 @@ msgstr "このコンピューターには、そのフォルダーを保存する
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDriveフォルダーのあるドライブが接続されていません。"
 
+msgid "Open a photo or video"
+msgstr "写真または動画を開く"
+
+msgid "Not in your library"
+msgstr "ライブラリにはありません"
+
+msgid "This photo can't be read."
+msgstr "この写真は読み込めません。"
+
+msgid "Saved as {}"
+msgstr "{}として保存しました"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "道路を見るには、オプションで「地図に道路を表示」をオンにしてください"
 
@@ -2257,9 +2272,6 @@ msgstr "名前を変更しました"
 msgid "Moved"
 msgstr "移動しました"
 
-msgid "Saved as {}"
-msgstr "{}として保存しました"
-
 msgid "Saved"
 msgstr "保存しました"
 
@@ -2435,9 +2447,6 @@ msgstr "この写真は読み込めないため、編集できません。"
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "うまくいきませんでした。もっと小さい範囲で試してください。"
-
-msgid "This photo can't be read."
-msgstr "この写真は読み込めません。"
 
 msgid "Photos with a sky you like"
 msgstr "気に入った空のある写真"

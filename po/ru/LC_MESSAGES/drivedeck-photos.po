@@ -845,6 +845,9 @@ msgstr "Фото и видео…"
 msgid "A whole folder…"
 msgstr "Целую папку…"
 
+msgid "Just open one, without adding it…"
+msgstr "Просто открыть, не добавляя…"
+
 msgid "Add photos here…"
 msgstr "Добавить фото сюда…"
 
@@ -1679,6 +1682,18 @@ msgstr "На этом компьютере не хватает места для
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "Диск с вашей папкой OneDrive не подключён."
 
+msgid "Open a photo or video"
+msgstr "Открыть фото или видео"
+
+msgid "Not in your library"
+msgstr "Нет в вашей библиотеке"
+
+msgid "This photo can't be read."
+msgstr "Это фото не читается."
+
+msgid "Saved as {}"
+msgstr "Сохранено как {}"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Чтобы видеть улицы, включите «Показывать улицы на карте» в параметрах"
 
@@ -2291,9 +2306,6 @@ msgstr "Переименовано"
 msgid "Moved"
 msgstr "Перемещено"
 
-msgid "Saved as {}"
-msgstr "Сохранено как {}"
-
 msgid "Saved"
 msgstr "Сохранено"
 
@@ -2473,9 +2485,6 @@ msgstr "Это фото не читается, поэтому его нельз�
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Не получилось. Попробуйте часть поменьше."
-
-msgid "This photo can't be read."
-msgstr "Это фото не читается."
 
 msgid "Photos with a sky you like"
 msgstr "Фото с небом, которое вам нравится"

@@ -843,6 +843,9 @@ msgstr "照片和视频…"
 msgid "A whole folder…"
 msgstr "整个文件夹…"
 
+msgid "Just open one, without adding it…"
+msgstr "仅打开一张，不添加…"
+
 msgid "Add photos here…"
 msgstr "在此添加照片…"
 
@@ -1671,6 +1674,18 @@ msgstr "此电脑上没有足够的空间存放该文件夹。"
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDrive 文件夹所在的驱动器未连接。"
 
+msgid "Open a photo or video"
+msgstr "打开照片或视频"
+
+msgid "Not in your library"
+msgstr "不在你的图库中"
+
+msgid "This photo can't be read."
+msgstr "无法读取这张照片。"
+
+msgid "Saved as {}"
+msgstr "已保存为 {}"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "要看街道，请在选项中打开“在地图上显示街道”"
 
@@ -2257,9 +2272,6 @@ msgstr "已重命名"
 msgid "Moved"
 msgstr "已移动"
 
-msgid "Saved as {}"
-msgstr "已保存为 {}"
-
 msgid "Saved"
 msgstr "已保存"
 
@@ -2435,9 +2447,6 @@ msgstr "无法读取这张照片，因此无法编辑。"
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "没有成功。请试试更小的一部分。"
-
-msgid "This photo can't be read."
-msgstr "无法读取这张照片。"
 
 msgid "Photos with a sky you like"
 msgstr "有你喜欢的天空的照片"

@@ -843,6 +843,9 @@ msgstr "사진과 동영상…"
 msgid "A whole folder…"
 msgstr "폴더 전체…"
 
+msgid "Just open one, without adding it…"
+msgstr "추가하지 않고 하나만 열기…"
+
 msgid "Add photos here…"
 msgstr "여기에 사진 추가…"
 
@@ -1671,6 +1674,18 @@ msgstr "이 컴퓨터에 그 폴더를 넣을 공간이 부족합니다."
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDrive 폴더가 있는 드라이브가 연결되어 있지 않습니다."
 
+msgid "Open a photo or video"
+msgstr "사진 또는 동영상 열기"
+
+msgid "Not in your library"
+msgstr "라이브러리에 없음"
+
+msgid "This photo can't be read."
+msgstr "이 사진은 읽을 수 없습니다."
+
+msgid "Saved as {}"
+msgstr "{}(으)로 저장했습니다"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "거리를 보려면 옵션에서 “지도에 거리 표시”를 켜세요"
 
@@ -2257,9 +2272,6 @@ msgstr "이름을 바꿨습니다"
 msgid "Moved"
 msgstr "옮겼습니다"
 
-msgid "Saved as {}"
-msgstr "{}(으)로 저장했습니다"
-
 msgid "Saved"
 msgstr "저장했습니다"
 
@@ -2435,9 +2447,6 @@ msgstr "이 사진은 읽을 수 없어 편집할 수 없습니다."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "잘되지 않았습니다. 더 작은 부분으로 해 보세요."
-
-msgid "This photo can't be read."
-msgstr "이 사진은 읽을 수 없습니다."
 
 msgid "Photos with a sky you like"
 msgstr "마음에 드는 하늘이 있는 사진"

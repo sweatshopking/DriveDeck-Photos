@@ -844,6 +844,9 @@ msgstr "Foto's en video's…"
 msgid "A whole folder…"
 msgstr "Een hele map…"
 
+msgid "Just open one, without adding it…"
+msgstr "Er alleen een openen, zonder toe te voegen…"
+
 msgid "Add photos here…"
 msgstr "Hier foto's toevoegen…"
 
@@ -1675,6 +1678,18 @@ msgstr "Er is niet genoeg ruimte op deze computer voor die map."
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "Het station met je OneDrive-map is niet aangesloten."
 
+msgid "Open a photo or video"
+msgstr "Een foto of video openen"
+
+msgid "Not in your library"
+msgstr "Niet in je bibliotheek"
+
+msgid "This photo can't be read."
+msgstr "Deze foto kan niet worden gelezen."
+
+msgid "Saved as {}"
+msgstr "Opgeslagen als {}"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Zet voor straten “Straten op de kaart tonen” aan bij Opties"
 
@@ -2274,9 +2289,6 @@ msgstr "Naam gewijzigd"
 msgid "Moved"
 msgstr "Verplaatst"
 
-msgid "Saved as {}"
-msgstr "Opgeslagen als {}"
-
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -2454,9 +2466,6 @@ msgstr "Deze foto kan niet worden gelezen, dus ook niet bewerkt."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Dat lukte niet. Probeer een kleiner deel."
-
-msgid "This photo can't be read."
-msgstr "Deze foto kan niet worden gelezen."
 
 msgid "Photos with a sky you like"
 msgstr "Foto's met een lucht die je mooi vindt"

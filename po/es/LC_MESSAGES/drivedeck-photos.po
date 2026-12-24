@@ -844,6 +844,9 @@ msgstr "Fotos y vídeos…"
 msgid "A whole folder…"
 msgstr "Una carpeta entera…"
 
+msgid "Just open one, without adding it…"
+msgstr "Solo abrir una, sin añadirla…"
+
 msgid "Add photos here…"
 msgstr "Añadir fotos aquí…"
 
@@ -1675,6 +1678,18 @@ msgstr "No hay espacio suficiente en este equipo para esa carpeta."
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "La unidad con tu carpeta de OneDrive no está conectada."
 
+msgid "Open a photo or video"
+msgstr "Abrir una foto o un vídeo"
+
+msgid "Not in your library"
+msgstr "No está en tu biblioteca"
+
+msgid "This photo can't be read."
+msgstr "No se puede leer esta foto."
+
+msgid "Saved as {}"
+msgstr "Guardado como {}"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Para ver calles, activa «Mostrar calles en el mapa» en Opciones"
 
@@ -2274,9 +2289,6 @@ msgstr "Nombre cambiado"
 msgid "Moved"
 msgstr "Movido"
 
-msgid "Saved as {}"
-msgstr "Guardado como {}"
-
 msgid "Saved"
 msgstr "Guardado"
 
@@ -2454,9 +2466,6 @@ msgstr "No se puede leer esta foto, así que no se puede editar."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "No ha funcionado. Prueba con una parte más pequeña."
-
-msgid "This photo can't be read."
-msgstr "No se puede leer esta foto."
 
 msgid "Photos with a sky you like"
 msgstr "Fotos con un cielo que te guste"

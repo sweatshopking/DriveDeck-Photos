@@ -844,6 +844,9 @@ msgstr "Fotoğraflar ve videolar…"
 msgid "A whole folder…"
 msgstr "Bütün bir klasör…"
 
+msgid "Just open one, without adding it…"
+msgstr "Eklemeden yalnızca birini aç…"
+
 msgid "Add photos here…"
 msgstr "Buraya fotoğraf ekle…"
 
@@ -1675,6 +1678,18 @@ msgstr "Bu bilgisayarda o klasör için yeterli yer yok."
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr "OneDrive klasörünün bulunduğu sürücü bağlı değil."
 
+msgid "Open a photo or video"
+msgstr "Bir fotoğraf veya video aç"
+
+msgid "Not in your library"
+msgstr "Kitaplığında değil"
+
+msgid "This photo can't be read."
+msgstr "Bu fotoğraf okunamıyor."
+
+msgid "Saved as {}"
+msgstr "{} olarak kaydedildi"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Sokaklar için Seçenekler'de “Haritada sokakları göster”i açın"
 
@@ -2274,9 +2289,6 @@ msgstr "Yeniden adlandırıldı"
 msgid "Moved"
 msgstr "Taşındı"
 
-msgid "Saved as {}"
-msgstr "{} olarak kaydedildi"
-
 msgid "Saved"
 msgstr "Kaydedildi"
 
@@ -2454,9 +2466,6 @@ msgstr "Bu fotoğraf okunamıyor, bu yüzden düzenlenemez."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Olmadı. Daha küçük bir parçayla deneyin."
-
-msgid "This photo can't be read."
-msgstr "Bu fotoğraf okunamıyor."
 
 msgid "Photos with a sky you like"
 msgstr "Beğendiğiniz bir gökyüzü olan fotoğraflar"

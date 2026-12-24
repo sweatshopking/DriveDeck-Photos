@@ -835,6 +835,9 @@ msgstr ""
 msgid "A whole folder…"
 msgstr ""
 
+msgid "Just open one, without adding it…"
+msgstr ""
+
 msgid "Add photos here…"
 msgstr ""
 
@@ -1666,6 +1669,18 @@ msgstr ""
 msgid "The drive with your OneDrive folder isn't connected."
 msgstr ""
 
+msgid "Open a photo or video"
+msgstr ""
+
+msgid "Not in your library"
+msgstr ""
+
+msgid "This photo can't be read."
+msgstr ""
+
+msgid "Saved as {}"
+msgstr ""
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr ""
 
@@ -2265,9 +2280,6 @@ msgstr ""
 msgid "Moved"
 msgstr ""
 
-msgid "Saved as {}"
-msgstr ""
-
 msgid "Saved"
 msgstr ""
 
@@ -2444,9 +2456,6 @@ msgid "This photo can't be read, so it can't be edited."
 msgstr ""
 
 msgid "That didn't work. Try a smaller part of it."
-msgstr ""
-
-msgid "This photo can't be read."
 msgstr ""
 
 msgid "Photos with a sky you like"

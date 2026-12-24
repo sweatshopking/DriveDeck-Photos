@@ -9,6 +9,7 @@ export global N {
     in property <bool> over;          // files are held over the window
     in property <bool> on; in property <string> words; in property <float> part; in property <bool> stopping;
     callback choose(bool, int);       // a whole folder; into this one of the Folders page (-1: ask)
+    callback open-one();              // just looked at, not added
     callback paste(); callback stop();
 }
 
