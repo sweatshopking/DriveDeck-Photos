@@ -575,7 +575,7 @@ msgid "Memories"
 msgstr "Anılar"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
-msgstr "Önceki yıllarda bugünün tarihi, geziler ve daha fazlası, zaman çizelgesinin üstünde. Bu bilgisayarda hazırlanır"
+msgstr "Önceki yıllarda bugün, geziler ve daha fazlası, zaman çizelgesinin üstünde. Bu PC’de hazırlanır"
 
 msgid "Stacks"
 msgstr "Yığınlar"

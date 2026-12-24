@@ -2949,7 +2949,7 @@ msgid "On. Turning it off frees 52 MB"
 msgstr "Увімкнено. Вимкнення звільнить 52 МБ"
 
 msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Читає вивіски, чеки й знімки екрана. Один раз завантажує 52 МБ, а потім ніколи не виходить в інтернет"
+msgstr "Читає вивіски, чеки й знімки екрана. Завантажує 52 МБ, а далі без інтернету"
 
 msgid "Search photos that are only online too"
 msgstr "Шукати й серед фотографій, які є лише онлайн"
@@ -2958,7 +2958,7 @@ msgid "Waits while Photos stays offline"
 msgstr "Чекає, доки Photos офлайн"
 
 msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Нове. Один раз завантажує з OneDrive маленьке зображення кожної. Не через лімітне підключення"
+msgstr "Нове. Один раз бере з OneDrive мініатюру кожної. Не через лімітне підключення"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Завантаження потрібного, {}% із 52 МБ"

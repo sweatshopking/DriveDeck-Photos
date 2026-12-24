@@ -2934,7 +2934,7 @@ msgid "Waits while Photos stays offline"
 msgstr "Väntar medan Photos hålls offline"
 
 msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Nyhet. Hämtar en liten bild av varje från OneDrive, en gång. Inte över en anslutning med datapriser"
+msgstr "Nyhet. Hämtar en liten bild av varje från OneDrive, en gång. Inte över uppmätt anslutning"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Hämtar det som behövs, {} % av 52 MB"

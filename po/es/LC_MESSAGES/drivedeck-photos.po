@@ -2925,7 +2925,7 @@ msgid "On. Turning it off frees 52 MB"
 msgstr "Activado. Al desactivarlo se liberan 52 MB"
 
 msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Lee carteles, recibos y capturas de pantalla. Descarga 52 MB una vez y después nunca se conecta"
+msgstr "Lee carteles, recibos y capturas. Descarga 52 MB una vez y después nunca se conecta"
 
 msgid "Search photos that are only online too"
 msgstr "Buscar también en las fotos que solo están en línea"
@@ -2934,7 +2934,7 @@ msgid "Waits while Photos stays offline"
 msgstr "Espera mientras Fotos permanece sin conexión"
 
 msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Nuevo. Descarga una vez una imagen pequeña de cada una desde OneDrive. No con una conexión de uso medido"
+msgstr "Nuevo. Descarga una vez de OneDrive una miniatura de cada una. No con uso medido"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Obteniendo lo necesario, {} % de 52 MB"

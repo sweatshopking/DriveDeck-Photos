@@ -2910,7 +2910,7 @@ msgid "Waits while Photos stays offline"
 msgstr "사진 앱이 오프라인인 동안 기다립니다"
 
 msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "새 기능. OneDrive에서 각 사진의 작은 이미지를 한 번씩 받습니다. 데이터 통신 연결에서는 받지 않습니다"
+msgstr "새 기능. OneDrive에서 작은 이미지를 한 번씩 받습니다. 데이터 통신 연결은 쓰지 않습니다"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "필요한 것을 가져오는 중, 52MB 중 {}%"

@@ -392,7 +392,7 @@ msgid "Sync with your other computers"
 msgstr "Mit deinen anderen Computern synchronisieren"
 
 msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Schalte es in Fotos auf jedem davon ein. Genutzt wird der OneDrive-Ordner {}"
+msgstr "Schalte es in Fotos auf jedem davon ein. OneDrive-Ordner: {}"
 
 msgid "Accounts"
 msgstr "Konten"
@@ -569,7 +569,7 @@ msgid "Memories"
 msgstr "Erinnerungen"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
-msgstr "Das heutige Datum in früheren Jahren, Reisen und mehr, über der Zeitleiste. Auf diesem PC ermittelt"
+msgstr "Dieser Tag in früheren Jahren, Reisen und mehr, über der Zeitleiste. Auf diesem PC ermittelt"
 
 msgid "Stacks"
 msgstr "Stapel"

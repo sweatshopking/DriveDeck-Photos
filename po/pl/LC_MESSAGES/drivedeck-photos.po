@@ -2949,7 +2949,7 @@ msgid "On. Turning it off frees 52 MB"
 msgstr "Włączone. Wyłączenie zwolni 52 MB"
 
 msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Czyta szyldy, paragony i zrzuty ekranu. Pobiera raz 52 MB, a potem nigdy nie łączy się z internetem"
+msgstr "Czyta szyldy, paragony i zrzuty ekranu. Pobiera raz 52 MB, potem nigdy nie łączy się z siecią"
 
 msgid "Search photos that are only online too"
 msgstr "Szukaj też w zdjęciach, które są tylko online"

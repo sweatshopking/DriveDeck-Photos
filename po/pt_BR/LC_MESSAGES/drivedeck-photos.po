@@ -593,7 +593,7 @@ msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
 msgstr "Vidro, Brilho ou Escuro. Escolher Vidro ativa o desfoque do KDE"
 
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
-msgstr "Brilho ou Escuro. Vidro aparece sozinho quando o efeito de desfoque da área de trabalho está ativado"
+msgstr "Brilho ou Escuro. Vidro aparece sozinho com o efeito de desfoque da área de trabalho ligado"
 
 msgid "Help"
 msgstr "Ajuda"
@@ -2934,7 +2934,7 @@ msgid "Waits while Photos stays offline"
 msgstr "Espera enquanto o Fotos fica offline"
 
 msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Novo. Baixa uma vez uma imagem pequena de cada uma do OneDrive. Não em uma conexão limitada"
+msgstr "Novo. Baixa uma vez do OneDrive uma miniatura de cada uma. Não em conexão limitada"
 
 msgid "Fetching what it needs, {} % of 52 MB"
 msgstr "Obtendo o necessário, {}% de 52 MB"
