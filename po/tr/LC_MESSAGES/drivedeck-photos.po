@@ -967,6 +967,9 @@ msgstr "Sil"
 msgid "Sky"
 msgstr "Gökyüzü"
 
+msgid "Improved. Put it back"
+msgstr "İyileştirildi. Geri al"
+
 msgid "Improve it for me"
 msgstr "Benim için iyileştir"
 
@@ -1018,14 +1021,14 @@ msgstr "Düzelt ({}°)"
 msgid "Looking at the photo…"
 msgstr "Fotoğrafa bakılıyor…"
 
-msgid "No crop would make this one better."
-msgstr "Hiçbir kırpma bu fotoğrafı daha iyi yapmaz."
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Bu fotoğrafın her yeri önemli, bu yüzden önerilecek kırpma yok."
 
-msgid "Suggest crops"
-msgstr "Kırpma öner"
+msgid "Find people and animals too"
+msgstr "İnsanları ve hayvanları da bul"
 
-msgid "Fetches 20 MB once, then never goes online"
-msgstr "Bir kez 20 MB indirir, sonra hiç çevrimiçi olmaz"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Kimse kesilmesin diye. Bir kez 20 MB indirir, sonra hiç çevrimiçi olmaz"
 
 msgid "Shape"
 msgstr "Biçim"
@@ -2392,8 +2395,8 @@ msgstr "Bu fotoğraf okunamıyor."
 msgid "Photos with a sky you like"
 msgstr "Beğendiğiniz bir gökyüzü olan fotoğraflar"
 
-msgid "This photo is fine as it is. There's nothing to improve."
-msgstr "Bu fotoğraf olduğu gibi güzel. İyileştirecek bir şey yok."
+msgid "There's nothing to improve in this one."
+msgstr "Bunda iyileştirilecek bir şey yok."
 
 msgid "the eraser"
 msgstr "silgi"

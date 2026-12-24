@@ -967,6 +967,9 @@ msgstr "Wissen"
 msgid "Sky"
 msgstr "Lucht"
 
+msgid "Improved. Put it back"
+msgstr "Verbeterd. Terugzetten"
+
 msgid "Improve it for me"
 msgstr "Voor mij verbeteren"
 
@@ -1018,14 +1021,14 @@ msgstr "Waterpas zetten ({}°)"
 msgid "Looking at the photo…"
 msgstr "De foto wordt bekeken…"
 
-msgid "No crop would make this one better."
-msgstr "Geen uitsnede zou deze foto beter maken."
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Op deze foto telt elk deel, dus er is geen uitsnede om voor te stellen."
 
-msgid "Suggest crops"
-msgstr "Uitsneden voorstellen"
+msgid "Find people and animals too"
+msgstr "Ook mensen en dieren vinden"
 
-msgid "Fetches 20 MB once, then never goes online"
-msgstr "Haalt eenmaal 20 MB op en gaat daarna nooit meer online"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Zodat niemand wordt afgesneden. Haalt eenmaal 20 MB op en gaat daarna nooit meer online"
 
 msgid "Shape"
 msgstr "Vorm"
@@ -2392,8 +2395,8 @@ msgstr "Deze foto kan niet worden gelezen."
 msgid "Photos with a sky you like"
 msgstr "Foto's met een lucht die je mooi vindt"
 
-msgid "This photo is fine as it is. There's nothing to improve."
-msgstr "Deze foto is goed zoals hij is. Er valt niets te verbeteren."
+msgid "There's nothing to improve in this one."
+msgstr "Hier valt niets te verbeteren."
 
 msgid "the eraser"
 msgstr "de gum"

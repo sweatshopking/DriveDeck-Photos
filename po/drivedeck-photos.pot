@@ -958,6 +958,9 @@ msgstr ""
 msgid "Sky"
 msgstr ""
 
+msgid "Improved. Put it back"
+msgstr ""
+
 msgid "Improve it for me"
 msgstr ""
 
@@ -1009,13 +1012,13 @@ msgstr ""
 msgid "Looking at the photo…"
 msgstr ""
 
-msgid "No crop would make this one better."
+msgid "Every part of this photo matters, so there's no crop to suggest."
 msgstr ""
 
-msgid "Suggest crops"
+msgid "Find people and animals too"
 msgstr ""
 
-msgid "Fetches 20 MB once, then never goes online"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
 msgstr ""
 
 msgid "Shape"
@@ -2383,7 +2386,7 @@ msgstr ""
 msgid "Photos with a sky you like"
 msgstr ""
 
-msgid "This photo is fine as it is. There's nothing to improve."
+msgid "There's nothing to improve in this one."
 msgstr ""
 
 msgid "the eraser"

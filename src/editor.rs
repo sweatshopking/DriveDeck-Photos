@@ -75,6 +75,8 @@ struct Editing {
     sky: Option<(Vec<Arc<Patch>>, Option<Where>)>,
     /// It's being looked for.
     seeking: bool,
+    /// What improves its light, once that's been asked for.
+    auto: Option<Light>,
     /// The skies to choose from.
     skies: Vec<PathBuf>,
 }
@@ -131,6 +133,18 @@ impl Editing {
         Some(if self.tall { 1.0 / r } else { r } * h / w)
     }
 
+    /// The light is what "Improve it for me" made it.
+    fn improved(&self) -> bool {
+        self.auto.is_some_and(|a| {
+            let as_auto = Light {
+                sharpness: a.sharpness,
+                vignette: a.vignette,
+                ..self.edit.light
+            };
+            a == as_auto && a != Light::default()
+        })
+    }
+
     /// A point of the picture on screen, in the photo itself.
     fn in_photo(&self, x: f32, y: f32) -> (f32, f32) {
         let c = self.edit.crop;
@@ -160,6 +174,7 @@ fn show(e: &Editing, ui: &PhotosWindow) {
             e.light.set_row_data(i, v);
         }
     }
+    g.set_improved(e.improved());
     let filter = Filter::ALL.iter().position(|f| *f == e.edit.filter);
     g.set_filter(filter.unwrap_or(0) as i32);
     g.set_filter_amount(1.0 - e.edit.filter_less);
@@ -297,6 +312,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
     g.set_hint("".into());
     g.set_erasing(false);
     g.set_settling(false);
+    g.set_improved(false);
     g.set_ideas(ModelRc::default());
     g.set_lean(0.0);
     g.set_looking(false);
@@ -324,6 +340,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             icc: None,
             sky: None,
             seeking: false,
+            auto: None,
             skies: Vec::new(),
         };
         show(&e, ui);
@@ -591,7 +608,8 @@ fn suggest(e: &mut Editing, ui: &PhotosWindow) {
     let opened = OPENED.load(Ordering::Relaxed);
     let w = ui.as_weak();
     std::thread::spawn(move || {
-        let made = std::panic::catch_unwind(|| framings(&photo, &edit, size)).unwrap_or_default();
+        let made = std::panic::catch_unwind(|| framings(&photo, &edit, size))
+            .unwrap_or_else(|_| (0.0, Vec::new(), Some(tr!("This photo can't be read."))));
         drop(photo);
         if OPENED.load(Ordering::Relaxed) == 0 {
             let_go();
@@ -604,7 +622,10 @@ fn suggest(e: &mut Editing, ui: &PhotosWindow) {
                     return;
                 }
                 let g = ui.global::<E>();
-                let (lean, ideas) = made;
+                let (lean, ideas, wrong) = made;
+                if let Some(why) = wrong {
+                    g.set_problem(why.into());
+                }
                 g.set_looking(false);
                 g.set_lean(lean);
                 e.ideas = ideas.iter().map(|(s, c, _)| (*s, *c)).collect();
@@ -629,8 +650,9 @@ fn suggest(e: &mut Editing, ui: &PhotosWindow) {
 
 type Idea = (Shape, Crop, SharedPixelBuffer<Rgba8Pixel>);
 
-/// How far it leans (0: it doesn't), and the crops to offer, each with a small picture.
-fn framings(photo: &RgbaImage, edit: &Edit, size: (u32, u32)) -> (f32, Vec<Idea>) {
+/// How far it leans (0: it doesn't), the crops to offer, each with a small picture, and what went
+/// wrong with the files that find people, if it did: there are crops without them, too.
+fn framings(photo: &RgbaImage, edit: &Edit, size: (u32, u32)) -> (f32, Vec<Idea>, Option<String>) {
     let mut img = photo.clone();
     for p in &edit.gone {
         p.put(&mut img, true);
@@ -642,18 +664,23 @@ fn framings(photo: &RgbaImage, edit: &Edit, size: (u32, u32)) -> (f32, Vec<Idea>
         .flatten()
         .unwrap_or(0.0);
     let dir = fetch::folder();
-    if !framing::ready(&dir) {
-        return (lean, Vec::new());
-    }
-    let eyes = {
-        let mut kept = locked(&EYES);
-        match &*kept {
-            Some(e) => Some(e.clone()),
-            None => Eyes::open(&dir).ok().map(|e| kept.insert(e.into()).clone()),
-        }
+    let seen = if framing::ready(&dir) {
+        let eyes = {
+            let mut kept = locked(&EYES);
+            match &*kept {
+                Some(e) => Ok(e.clone()),
+                None => Eyes::open(&dir).map(|e| kept.insert(e.into()).clone()),
+            }
+        };
+        eyes.and_then(|e| e.look(&img))
+    } else {
+        Ok(Vec::new())
     };
-    let seen = eyes.and_then(|e| e.look(&img).ok()).unwrap_or_default();
-    let ideas = framing::crops(&seen, size)
+    let (seen, wrong) = match seen {
+        Ok(s) => (s, None),
+        Err(e) => (Vec::new(), Some(e)),
+    };
+    let ideas = framing::crops(&seen, &framing::Pull::new(&img), size)
         .into_iter()
         .map(|(s, c)| {
             let (w, h) = (img.width() as f32, img.height() as f32);
@@ -677,7 +704,7 @@ fn framings(photo: &RgbaImage, edit: &Edit, size: (u32, u32)) -> (f32, Vec<Idea>
             )
         })
         .collect();
-    (lean, ideas)
+    (lean, ideas, wrong)
 }
 
 fn sky_finder() -> Result<Arc<sky::Finder>, String> {
@@ -888,21 +915,20 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
         let mut fine = false;
         change(ui, true, |e| {
             if let Some(p) = &e.photo {
-                let to = edit::auto(p);
+                let to = *e.auto.get_or_insert_with(|| edit::auto(p));
                 fine = to == Light::default();
-                if !fine {
-                    let keep = e.edit.light;
-                    e.edit.light = Light {
-                        sharpness: keep.sharpness,
-                        vignette: keep.vignette,
-                        ..to
-                    };
-                }
+                // (pressed again: as it was)
+                let improved = e.improved();
+                e.edit.light = Light {
+                    sharpness: e.edit.light.sharpness,
+                    vignette: e.edit.light.vignette,
+                    ..if improved { Light::default() } else { to }
+                };
             }
         });
         if fine {
             let g = ui.global::<E>();
-            g.set_hint(tr!("This photo is fine as it is. There's nothing to improve.").into());
+            g.set_hint(tr!("There's nothing to improve in this one.").into());
         }
     });
     on!(on_set_filter, |ui, i| change(ui, true, |e| {

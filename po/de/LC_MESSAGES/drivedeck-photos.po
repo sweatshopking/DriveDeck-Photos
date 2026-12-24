@@ -961,6 +961,9 @@ msgstr "Radieren"
 msgid "Sky"
 msgstr "Himmel"
 
+msgid "Improved. Put it back"
+msgstr "Verbessert. Zurücksetzen"
+
 msgid "Improve it for me"
 msgstr "Automatisch verbessern"
 
@@ -1012,14 +1015,14 @@ msgstr "Gerade ausrichten ({}°)"
 msgid "Looking at the photo…"
 msgstr "Das Foto wird angesehen…"
 
-msgid "No crop would make this one better."
-msgstr "Kein Zuschnitt würde dieses Foto besser machen."
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Auf diesem Foto ist jeder Teil wichtig, deshalb gibt es keinen Vorschlag."
 
-msgid "Suggest crops"
-msgstr "Zuschnitte vorschlagen"
+msgid "Find people and animals too"
+msgstr "Auch Menschen und Tiere finden"
 
-msgid "Fetches 20 MB once, then never goes online"
-msgstr "Lädt einmal 20 MB, geht danach nie online"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Damit niemand abgeschnitten wird. Lädt einmal 20 MB, geht danach nie online"
 
 msgid "Shape"
 msgstr "Form"
@@ -2386,8 +2389,8 @@ msgstr "Dieses Foto lässt sich nicht lesen."
 msgid "Photos with a sky you like"
 msgstr "Fotos mit einem Himmel, der dir gefällt"
 
-msgid "This photo is fine as it is. There's nothing to improve."
-msgstr "Dieses Foto ist gut, wie es ist. Es gibt nichts zu verbessern."
+msgid "There's nothing to improve in this one."
+msgstr "Hier gibt es nichts zu verbessern."
 
 msgid "the eraser"
 msgstr "der Radierer"

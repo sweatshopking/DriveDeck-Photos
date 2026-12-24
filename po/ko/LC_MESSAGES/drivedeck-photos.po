@@ -966,6 +966,9 @@ msgstr "지우기"
 msgid "Sky"
 msgstr "하늘"
 
+msgid "Improved. Put it back"
+msgstr "개선됨. 되돌리기"
+
 msgid "Improve it for me"
 msgstr "자동으로 보정"
 
@@ -1017,14 +1020,14 @@ msgstr "수평 맞추기({}°)"
 msgid "Looking at the photo…"
 msgstr "사진을 살펴보는 중…"
 
-msgid "No crop would make this one better."
-msgstr "이 사진은 자르지 않는 편이 좋습니다."
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "이 사진은 모든 부분이 중요해서 추천할 자르기가 없습니다."
 
-msgid "Suggest crops"
-msgstr "자르기 추천"
+msgid "Find people and animals too"
+msgstr "사람과 동물도 찾기"
 
-msgid "Fetches 20 MB once, then never goes online"
-msgstr "20MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "아무도 잘리지 않게 합니다. 20MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
 
 msgid "Shape"
 msgstr "모양"
@@ -2373,8 +2376,8 @@ msgstr "이 사진은 읽을 수 없습니다."
 msgid "Photos with a sky you like"
 msgstr "마음에 드는 하늘이 있는 사진"
 
-msgid "This photo is fine as it is. There's nothing to improve."
-msgstr "이 사진은 지금 그대로 좋습니다. 고칠 것이 없습니다."
+msgid "There's nothing to improve in this one."
+msgstr "이 사진은 개선할 것이 없습니다."
 
 msgid "the eraser"
 msgstr "지우개"

@@ -966,6 +966,9 @@ msgstr "消す"
 msgid "Sky"
 msgstr "空"
 
+msgid "Improved. Put it back"
+msgstr "補正済み。元に戻す"
+
 msgid "Improve it for me"
 msgstr "自動で補正"
 
@@ -1017,14 +1020,14 @@ msgstr "水平にする（{}°）"
 msgid "Looking at the photo…"
 msgstr "写真を見ています…"
 
-msgid "No crop would make this one better."
-msgstr "この写真は切り抜かないほうがよさそうです。"
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "この写真はどの部分も大切なので、おすすめの切り抜きはありません。"
 
-msgid "Suggest crops"
-msgstr "切り抜きを提案"
+msgid "Find people and animals too"
+msgstr "人や動物も見つける"
 
-msgid "Fetches 20 MB once, then never goes online"
-msgstr "一度だけ20 MBを取得し、その後は通信しません"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "誰も切れないようにします。一度だけ20 MBを取得し、その後は通信しません"
 
 msgid "Shape"
 msgstr "形"
@@ -2373,8 +2376,8 @@ msgstr "この写真は読み込めません。"
 msgid "Photos with a sky you like"
 msgstr "気に入った空のある写真"
 
-msgid "This photo is fine as it is. There's nothing to improve."
-msgstr "この写真はこのままで十分です。直すところはありません。"
+msgid "There's nothing to improve in this one."
+msgstr "この写真に補正するところはありません。"
 
 msgid "the eraser"
 msgstr "消しゴム機能"

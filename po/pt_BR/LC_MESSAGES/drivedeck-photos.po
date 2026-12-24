@@ -967,6 +967,9 @@ msgstr "Apagar"
 msgid "Sky"
 msgstr "Céu"
 
+msgid "Improved. Put it back"
+msgstr "Melhorada. Voltar atrás"
+
 msgid "Improve it for me"
 msgstr "Melhorar para mim"
 
@@ -1018,14 +1021,14 @@ msgstr "Nivelar ({}°)"
 msgid "Looking at the photo…"
 msgstr "Olhando a foto…"
 
-msgid "No crop would make this one better."
-msgstr "Nenhum corte melhoraria esta foto."
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Tudo nesta foto importa, então não há corte a sugerir."
 
-msgid "Suggest crops"
-msgstr "Sugerir cortes"
+msgid "Find people and animals too"
+msgstr "Encontrar também pessoas e animais"
 
-msgid "Fetches 20 MB once, then never goes online"
-msgstr "Baixa 20 MB uma vez e depois nunca fica online"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Para que ninguém fique cortado. Baixa 20 MB uma vez e depois nunca fica online"
 
 msgid "Shape"
 msgstr "Formato"
@@ -2392,8 +2395,8 @@ msgstr "Não é possível ler esta foto."
 msgid "Photos with a sky you like"
 msgstr "Fotos com um céu de que você goste"
 
-msgid "This photo is fine as it is. There's nothing to improve."
-msgstr "Esta foto está boa como está. Não há nada a melhorar."
+msgid "There's nothing to improve in this one."
+msgstr "Não há nada a melhorar nesta."
 
 msgid "the eraser"
 msgstr "a borracha"

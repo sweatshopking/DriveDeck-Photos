@@ -968,6 +968,9 @@ msgstr "Стереть"
 msgid "Sky"
 msgstr "Небо"
 
+msgid "Improved. Put it back"
+msgstr "Улучшено. Вернуть как было"
+
 msgid "Improve it for me"
 msgstr "Улучшить за меня"
 
@@ -1019,14 +1022,14 @@ msgstr "Выровнять ({}°)"
 msgid "Looking at the photo…"
 msgstr "Смотрю на фото…"
 
-msgid "No crop would make this one better."
-msgstr "Обрезка не сделает это фото лучше."
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "На этом фото важно всё, поэтому предложить нечего."
 
-msgid "Suggest crops"
-msgstr "Предложить обрезку"
+msgid "Find people and animals too"
+msgstr "Находить также людей и животных"
 
-msgid "Fetches 20 MB once, then never goes online"
-msgstr "Один раз загрузит 20 МБ, потом никогда не выходит в сеть"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Чтобы никого не обрезать. Один раз загрузит 20 МБ, потом никогда не выходит в сеть"
 
 msgid "Shape"
 msgstr "Форма"
@@ -2411,8 +2414,8 @@ msgstr "Это фото не читается."
 msgid "Photos with a sky you like"
 msgstr "Фото с небом, которое вам нравится"
 
-msgid "This photo is fine as it is. There's nothing to improve."
-msgstr "Это фото и так хорошее. Улучшать нечего."
+msgid "There's nothing to improve in this one."
+msgstr "Здесь нечего улучшать."
 
 msgid "the eraser"
 msgstr "ластику"

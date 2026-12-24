@@ -512,7 +512,7 @@ impl Edges {
 }
 
 /// Each the mean of what's around it, `r` far.
-fn blurred(mut v: Vec<f32>, w: usize, h: usize, r: usize) -> Vec<f32> {
+pub(super) fn blurred(mut v: Vec<f32>, w: usize, h: usize, r: usize) -> Vec<f32> {
     let mut line = vec![0.0f32; w.max(h)];
     let mut along = |v: &mut [f32], from: usize, step: usize, n: usize| {
         let mut sum = 0.0f64;

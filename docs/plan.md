@@ -31,15 +31,17 @@ and shows once, in pictures, what it does.
 
 ## Editing that thinks along (built, on its own branch)
 All of it on this PC, each a step that can be taken away again.
-- **Improve it for me** moves the sliders, with no AI: light, contrast, and a colour that lies over everything. A photo
-  that's fine stays as it is, and Photos says so.
+- **Improve it for me** moves the sliders, with no AI: light, contrast, colour, and a tint that lies over everything. A
+  photo that's fine gets a little of it too, or the button would seem broken; pressed again, it's as it was. Tried on 173
+  photos from 173 cameras and phones: every one changes, and none looks overdone.
 - **Erase** fills in what was behind with LaMa (big-lama, Apache 2.0, 206 MB, fetched once). It works on a window of the
   photo at its own size, 512, so what's small comes out sharp and what's big soft; the photo's grain is added. Its numbers
   come from the file its users have shared since 2022; `tools/make-eraser.py` writes how they go together and compares
   the result with the original (the same to 5 in a million). It runs on tract 0.23, which is twice as quick with it (4.4 s
   on 4 older cores); faces, pets, and the search stay with 0.22 until they've been measured with the newer one.
-- **Suggested crops**, up to three, and how far the photo leans: from the faces, animals, and things that two of People's
-  models find (20 MB). Whole heads and bodies stay in, there's room in the way someone looks, nobody is cut in half.
+- **Suggested crops**, up to three, and how far the photo leans: from what draws the eye (colour, light, detail, and the
+  horizon), with no download, and from the faces, animals, and things that two of People's models find (20 MB). On those
+  173 photos, 166 got a suggestion; people who fill the photo are the rest. Whole heads and bodies stay in, there's room in the way someone looks, nobody is cut in half.
 - **Another sky** from a photo of one's own. A 2 MB model finds the sky (a U²-Net, MIT, in the app itself): on 50 photos it
   missed one sky in a corner, and took a garden far out of focus for one. The edges are worked out at full size, and the
   old sky is taken out of them first.

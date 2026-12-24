@@ -966,6 +966,9 @@ msgstr "擦除"
 msgid "Sky"
 msgstr "天空"
 
+msgid "Improved. Put it back"
+msgstr "已改善。还原"
+
 msgid "Improve it for me"
 msgstr "自动改善"
 
@@ -1017,14 +1020,14 @@ msgstr "调平（{}°）"
 msgid "Looking at the photo…"
 msgstr "正在查看照片…"
 
-msgid "No crop would make this one better."
-msgstr "这张照片无需裁剪。"
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "这张照片的每一处都很重要，没有可建议的裁剪。"
 
-msgid "Suggest crops"
-msgstr "建议裁剪"
+msgid "Find people and animals too"
+msgstr "同时识别人物和动物"
 
-msgid "Fetches 20 MB once, then never goes online"
-msgstr "只下载一次 20 MB，之后不再联网"
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "以免有人被裁掉。只下载一次 20 MB，之后不再联网"
 
 msgid "Shape"
 msgstr "形状"
@@ -2373,8 +2376,8 @@ msgstr "无法读取这张照片。"
 msgid "Photos with a sky you like"
 msgstr "有你喜欢的天空的照片"
 
-msgid "This photo is fine as it is. There's nothing to improve."
-msgstr "这张照片已经很好，没有需要改进的地方。"
+msgid "There's nothing to improve in this one."
+msgstr "这张没有需要改善的地方。"
 
 msgid "the eraser"
 msgstr "橡皮擦"

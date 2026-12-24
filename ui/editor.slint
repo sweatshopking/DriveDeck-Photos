@@ -36,7 +36,7 @@ export global E {
     in-out property <bool> leaving;                 // asked whether to throw the changes away
     out property <[color]> colours: [#ffffff, #ff5a4d, #ffb02e, #ffe14d, #4fd18b, #4aa8ff, #b983ff, #111317];
     // a value and whether the hand let go of it (then it's a step that can be undone)
-    callback set-light(int, float, bool); callback auto();
+    callback set-light(int, float, bool); callback auto(); in property <bool> improved;
     callback set-filter(int); callback set-filter-amount(float, bool);
     callback set-straighten(float, bool); callback turn(bool); callback mirror(); callback set-aspect(int); callback swap-aspect();
     callback crop-start(); callback crop-drag(int, float, float); callback crop-end(); callback crop-reset();
@@ -283,7 +283,7 @@ export component Editor inherits Rectangle {
         Flickable { x: 0; y: 78px; width: parent.width; height: parent.height - 84px; content-width: self.width; interactive: false;
             content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : E.tool == 3 ? d.preferred-height : E.tool == 4 ? er.preferred-height : sk.preferred-height);
             a := VerticalLayout { visible: E.tool == 0; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; alignment: start;
-                Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: @tr("Improve it for me"); icon: @image-url("icons/light.svg"); clicked => { E.auto(); keys.focus(); } } }
+                Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: E.improved ? @tr("Improved. Put it back") : @tr("Improve it for me"); icon: @image-url("icons/light.svg"); on: E.improved; clicked => { E.auto(); keys.focus(); } } }
                 Head { text: @tr("Light"); }
                 Slide { label: @tr("Exposure"); value: E.light[0]; set(v, done) => { E.set-light(0, v, done); } }
                 Slide { label: @tr("Contrast"); value: E.light[1]; set(v, done) => { E.set-light(1, v, done); } }
@@ -319,9 +319,9 @@ export component Editor inherits Rectangle {
                         Text { y: 86px; width: 100%; horizontal-alignment: center; text: t.name; font-size: 12px; color: T.ink; }
                         idea-ta := TouchArea { mouse-cursor: pointer; clicked => { E.take-idea(i); keys.focus(); } } } }
                 if E.lean != 0: TextButton { text: @tr("Make it level ({}°)", (E.lean > 0 ? "+" : "") + round(E.lean * 10) / 10); icon: @image-url("icons/check.svg"); clicked => { E.level(); keys.focus(); } }
-                if E.can-suggest && E.ideas.length == 0: Text { text: E.looking ? @tr("Looking at the photo…") : @tr("No crop would make this one better."); font-size: 12px; color: T.dim; wrap: word-wrap; }
-                if !E.can-suggest: TextButton { text: E.ideas-far >= 0 ? @tr("Stop") : @tr("Suggest crops"); icon: @image-url("icons/crop.svg"); on: E.ideas-far >= 0; clicked => { E.get-ideas(); keys.focus(); } }
-                if !E.can-suggest: Text { text: E.ideas-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.ideas-far * 100)) : @tr("Fetches 20 MB once, then never goes online"); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                if E.ideas.length == 0: Text { text: E.looking ? @tr("Looking at the photo…") : @tr("Every part of this photo matters, so there's no crop to suggest."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                if !E.can-suggest: TextButton { text: E.ideas-far >= 0 ? @tr("Stop") : @tr("Find people and animals too"); icon: @image-url("icons/people.svg"); on: E.ideas-far >= 0; clicked => { E.get-ideas(); keys.focus(); } }
+                if !E.can-suggest: Text { text: E.ideas-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.ideas-far * 100)) : @tr("So that nobody is cut off. Fetches 20 MB once, then never goes online"); font-size: 12px; color: T.dim; wrap: word-wrap; }
                 Head { text: @tr("Shape"); }
                 for row in [[{ n: @tr("Free"), i: 0 }, { n: @tr("Original"), i: 1 }, { n: @tr("Square"), i: 2 }], [{ n: "5 : 4", i: 6 }, { n: "4 : 3", i: 3 }, { n: "3 : 2", i: 4 }, { n: "16 : 9", i: 5 }]]: HorizontalLayout { spacing: 8px;
                     for r in row: TextButton { text: E.tall && r.i == 6 ? "4 : 5" : E.tall && r.i == 3 ? "3 : 4" : E.tall && r.i == 4 ? "2 : 3" : E.tall && r.i == 5 ? "9 : 16" : r.n; on: E.aspect == r.i; clicked => { E.set-aspect(r.i); keys.focus(); } } }
