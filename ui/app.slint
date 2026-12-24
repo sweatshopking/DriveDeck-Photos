@@ -1025,6 +1025,7 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: @tr("Search"); about: @tr("Type “dog on a beach”, in your language. Your photos are looked at on this PC only."); }
                     OptionLine { name: @tr("Find photos by what's in them"); detail: F.line != "" ? F.line : F.on ? @tr("On. Turning it off frees 755 MB") : @tr("Fetches 755 MB once, then never goes online"); on: F.on; used => { F.turn(); } }
                     OptionLine { name: @tr("Take things out of photos"); detail: E.eraser-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.eraser-far * 100)) : E.can-erase ? @tr("On, in the editor. Turning it off frees 206 MB") : @tr("Fetches 206 MB once, then never goes online"); on: E.can-erase || E.eraser-far >= 0; used => { E.get-eraser(); } }
+                    if E.can-strong || E.strong-far >= 0: OptionLine { name: @tr("The strong eraser"); detail: E.strong-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.strong-far * 100)) : @tr("On, in the editor. Turning it off frees 1.2 GB"); on: true; used => { E.get-strong(); } }
                     OptionHead { title: @tr("Tidy up"); }
                     OptionLine { name: @tr("Duplicates"); detail: @tr("Photos that are here twice. Nothing is deleted until you say so"); action: @tr("Find…"); used => { root.end-options(); C.open(); } }
                     OptionHead { title: @tr("Look"); }

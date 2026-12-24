@@ -549,6 +549,12 @@ msgstr "已开启（编辑器中）。关闭可释放 206 MB"
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "只下载一次 206 MB，之后不再联网"
 
+msgid "The strong eraser"
+msgstr "强力橡皮擦"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "已开启（编辑器中）。关闭可释放 1.2 GB"
+
 msgid "Tidy up"
 msgstr "整理"
 
@@ -1110,11 +1116,35 @@ msgstr "正在填补…"
 msgid "Take it out"
 msgstr "去除"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "可能需要一分钟或更久。已完成 {}%。"
+
 msgid "This takes a few seconds."
 msgstr "需要几秒钟。"
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "小物体去除效果最好。大物体原来的位置可能会显得模糊。"
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "小物体去除效果最好。大物体原来的位置可能会有些不自然。"
+
+msgid "Which eraser"
+msgstr "选择橡皮擦"
+
+msgid "Quick"
+msgstr "快速"
+
+msgid "Strong"
+msgstr "强力"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "针对大物体，画出那里可能有的内容。不太对？撤销后再去除一次。"
+
+msgid "Goes on with what's around it."
+msgstr "延续周围的内容。"
+
+msgid "Get the strong one too"
+msgstr "也获取强力版"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "用于大物体。慢得多，需要下载一次 1.2 GB，工作时占用 3 GB 内存。之后不再联网"
 
 msgid "Another sky"
 msgstr "换一片天空"
@@ -2381,6 +2411,9 @@ msgstr "这张没有需要改善的地方。"
 
 msgid "the eraser"
 msgstr "橡皮擦"
+
+msgid "the strong eraser"
+msgstr "强力橡皮擦"
 
 msgid "suggesting crops"
 msgstr "裁剪建议"

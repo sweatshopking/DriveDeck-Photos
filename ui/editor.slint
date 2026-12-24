@@ -26,7 +26,10 @@ export global E {
     in-out property <bool> comparing;
     in-out property <int> pen; in-out property <int> colour: 1; in-out property <float> thick: 0.35;
     // taking something out: what it needs is there; how far it is with fetching that (below 0: not at it); at work; painted over
-    in property <bool> can-erase; in property <float> eraser-far: -1; in property <bool> erasing; in property <bool> settling; in property <bool> picked;
+    in property <bool> can-erase; in property <float> eraser-far: -1; in property <bool> erasing; in property <bool> settling;
+    // the strong eraser: there, how far it is with fetching it, picked, and how far it is with filling in (below 0: not that one)
+    in property <bool> can-strong; in property <float> strong-far: -1; in-out property <bool> strong; in property <float> erased: -1;
+    in property <bool> picked;
     in-out property <float> brush: 0.4;
     // suggested crops, the same way, and how far the photo leans
     in property <bool> can-suggest; in property <float> ideas-far: -1; in property <bool> looking; in property <[FilterTile]> ideas; in property <float> lean;
@@ -41,7 +44,7 @@ export global E {
     callback set-straighten(float, bool); callback turn(bool); callback mirror(); callback set-aspect(int); callback swap-aspect();
     callback crop-start(); callback crop-drag(int, float, float); callback crop-end(); callback crop-reset();
     callback draw-start(float, float, int, color, float); callback draw-to(float, float); callback draw-end(); callback marks-away();
-    callback pick-start(float, float, float); callback pick-to(float, float); callback pick-away(); callback erase(); callback get-eraser();
+    callback pick-start(float, float, float); callback pick-to(float, float); callback pick-away(); callback erase(); callback get-eraser(); callback get-strong(); callback stop-erasing();
     callback get-ideas(); callback take-idea(int); callback level();
     callback take-sky(int); callback add-sky(); callback forget-sky(int); callback turn-sky(); callback set-sky-light(float, bool);
     callback undo(); callback redo(); callback without(int); callback all-away();
@@ -362,7 +365,15 @@ export component Editor inherits Rectangle {
                 if E.can-erase: Slide { label: @tr("Brush"); least: 0.05; usual: 0.4; value: E.brush; set(v, done) => { E.brush = v; } }
                 if E.can-erase: TextButton { text: E.erasing ? @tr("Filling it in…") : @tr("Take it out"); icon: @image-url("icons/erase.svg"); on: E.picked && !E.erasing; enabled: E.picked && !E.erasing; clicked => { E.erase(); keys.focus(); } }
                 if E.can-erase: TextButton { text: @tr("Start over"); icon: @image-url("icons/undo.svg"); enabled: E.picked && !E.erasing; clicked => { E.pick-away(); keys.focus(); } }
-                Text { text: E.erasing ? @tr("This takes a few seconds.") : @tr("Small things disappear best. Where something big was, it can look soft."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                if E.erased >= 0 && E.erasing: TextButton { text: @tr("Stop"); icon: @image-url("icons/close.svg"); clicked => { E.stop-erasing(); keys.focus(); } }
+                Text { text: E.erased >= 0 && E.erasing ? @tr("This can take a minute or more. {}% done.", round(E.erased * 100)) : E.erasing ? @tr("This takes a few seconds.") : @tr("Small things disappear best. Where something big was, it can look a little off."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                if E.can-erase: Head { text: @tr("Which eraser"); }
+                if E.can-erase && E.can-strong: HorizontalLayout { spacing: 8px;
+                    TextButton { text: @tr("Quick"); on: !E.strong; enabled: !E.erasing; clicked => { E.strong = false; keys.focus(); } }
+                    TextButton { text: @tr("Strong"); on: E.strong; enabled: !E.erasing; clicked => { E.strong = true; keys.focus(); } } }
+                if E.can-erase && E.can-strong: Text { text: E.strong ? @tr("Makes up what could have been there, for big things. Not quite right? Undo, and take it out again.") : @tr("Goes on with what's around it."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                if E.can-erase && !E.can-strong: TextButton { text: E.strong-far >= 0 ? @tr("Stop") : @tr("Get the strong one too"); icon: @image-url("icons/erase.svg"); on: E.strong-far >= 0; clicked => { E.get-strong(); keys.focus(); } }
+                if E.can-erase && !E.can-strong: Text { text: E.strong-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.strong-far * 100)) : @tr("For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"); font-size: 12px; color: T.dim; wrap: word-wrap; }
             }
             sk := VerticalLayout { visible: E.tool == 5; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; spacing: 10px; alignment: start;
                 Head { text: @tr("Another sky"); }

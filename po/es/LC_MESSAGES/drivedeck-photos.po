@@ -550,6 +550,12 @@ msgstr "Activado, en el editor. Al desactivarlo se liberan 206 MB"
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "Descarga 206 MB una vez y no vuelve a conectarse"
 
+msgid "The strong eraser"
+msgstr "El borrador potente"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Activado, en el editor. Al desactivarlo se liberan 1,2 GB"
+
 msgid "Tidy up"
 msgstr "Ordenar"
 
@@ -1111,11 +1117,35 @@ msgstr "Rellenando…"
 msgid "Take it out"
 msgstr "Quitarlo"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "Puede tardar un minuto o más. {} % hecho."
+
 msgid "This takes a few seconds."
 msgstr "Tarda unos segundos."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Lo pequeño desaparece mejor. Donde había algo grande puede verse borroso."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Lo pequeño desaparece mejor. Donde había algo grande puede verse un poco raro."
+
+msgid "Which eraser"
+msgstr "Qué borrador"
+
+msgid "Quick"
+msgstr "Rápido"
+
+msgid "Strong"
+msgstr "Potente"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Imagina lo que podría haber ahí, para cosas grandes. ¿No queda bien? Deshaz y quítalo otra vez."
+
+msgid "Goes on with what's around it."
+msgstr "Continúa lo que hay alrededor."
+
+msgid "Get the strong one too"
+msgstr "Obtener también el potente"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Para cosas grandes. Mucho más lento; necesita 1,2 GB una vez y 3 GB de memoria mientras trabaja. Después no vuelve a conectarse"
 
 msgid "Another sky"
 msgstr "Otro cielo"
@@ -2400,6 +2430,9 @@ msgstr "En esta no hay nada que mejorar."
 
 msgid "the eraser"
 msgstr "el borrador"
+
+msgid "the strong eraser"
+msgstr "el borrador potente"
 
 msgid "suggesting crops"
 msgstr "la sugerencia de recortes"

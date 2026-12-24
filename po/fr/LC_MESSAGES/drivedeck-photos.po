@@ -550,6 +550,12 @@ msgstr "Activé, dans l'éditeur. Le désactiver libère 206 Mo"
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "Télécharge 206 Mo une fois, puis ne va plus en ligne"
 
+msgid "The strong eraser"
+msgstr "La gomme puissante"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Activée, dans l'éditeur. La désactiver libère 1,2 Go"
+
 msgid "Tidy up"
 msgstr "Ranger"
 
@@ -1111,11 +1117,35 @@ msgstr "Remplissage…"
 msgid "Take it out"
 msgstr "Retirer"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "Cela peut prendre une minute ou plus. {} % fait."
+
 msgid "This takes a few seconds."
 msgstr "Cela prend quelques secondes."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Les petites choses disparaissent le mieux. À la place d'une grande, l'image peut sembler floue."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Les petites choses disparaissent le mieux. À la place d'une grande, cela peut sembler un peu étrange."
+
+msgid "Which eraser"
+msgstr "Quelle gomme"
+
+msgid "Quick"
+msgstr "Rapide"
+
+msgid "Strong"
+msgstr "Puissante"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Imagine ce qui aurait pu être là, pour les grandes choses. Pas tout à fait ça ? Annulez et retirez à nouveau."
+
+msgid "Goes on with what's around it."
+msgstr "Prolonge ce qui l'entoure."
+
+msgid "Get the strong one too"
+msgstr "Obtenir aussi la puissante"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Pour les grandes choses. Bien plus lente, il lui faut 1,2 Go une fois et 3 Go de mémoire pendant le travail. Ensuite, plus jamais en ligne"
 
 msgid "Another sky"
 msgstr "Un autre ciel"
@@ -2400,6 +2430,9 @@ msgstr "Il n'y a rien à améliorer ici."
 
 msgid "the eraser"
 msgstr "la gomme"
+
+msgid "the strong eraser"
+msgstr "la gomme puissante"
 
 msgid "suggesting crops"
 msgstr "la suggestion de recadrages"

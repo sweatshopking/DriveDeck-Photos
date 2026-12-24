@@ -28,6 +28,7 @@ pub mod place_in;
 pub mod raw;
 pub mod save;
 pub mod sky;
+pub mod strong;
 mod texture;
 #[allow(clippy::all)]
 pub mod thumbnailify;

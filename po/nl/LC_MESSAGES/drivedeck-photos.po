@@ -550,6 +550,12 @@ msgstr "Aan, in de editor. Uitzetten maakt 206 MB vrij"
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "Haalt eenmaal 206 MB op en gaat daarna nooit meer online"
 
+msgid "The strong eraser"
+msgstr "De sterke gum"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Aan, in de editor. Uitzetten maakt 1,2 GB vrij"
+
 msgid "Tidy up"
 msgstr "Opruimen"
 
@@ -1111,11 +1117,35 @@ msgstr "Wordt opgevuld…"
 msgid "Take it out"
 msgstr "Weghalen"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "Dit kan een minuut of langer duren. {}% klaar."
+
 msgid "This takes a few seconds."
 msgstr "Dit duurt een paar seconden."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Kleine dingen verdwijnen het best. Waar iets groots was, kan het er zacht uitzien."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Kleine dingen verdwijnen het best. Waar iets groots was, kan het er wat vreemd uitzien."
+
+msgid "Which eraser"
+msgstr "Welke gum"
+
+msgid "Quick"
+msgstr "Snel"
+
+msgid "Strong"
+msgstr "Sterk"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Bedenkt wat er had kunnen zijn, voor grote dingen. Niet helemaal goed? Maak ongedaan en haal het nog eens weg."
+
+msgid "Goes on with what's around it."
+msgstr "Gaat door met wat eromheen is."
+
+msgid "Get the strong one too"
+msgstr "Ook de sterke ophalen"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Voor grote dingen. Veel langzamer; heeft eenmaal 1,2 GB nodig en 3 GB geheugen tijdens het werk. Gaat daarna nooit meer online"
 
 msgid "Another sky"
 msgstr "Een andere lucht"
@@ -2400,6 +2430,9 @@ msgstr "Hier valt niets te verbeteren."
 
 msgid "the eraser"
 msgstr "de gum"
+
+msgid "the strong eraser"
+msgstr "de sterke gum"
 
 msgid "suggesting crops"
 msgstr "het voorstellen van uitsneden"

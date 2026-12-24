@@ -550,6 +550,12 @@ msgstr "Açık, düzenleyicide. Kapatmak 206 MB yer açar"
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "Bir kez 206 MB indirir, sonra hiç çevrimiçi olmaz"
 
+msgid "The strong eraser"
+msgstr "Güçlü silgi"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Açık, düzenleyicide. Kapatmak 1,2 GB yer açar"
+
 msgid "Tidy up"
 msgstr "Düzene sok"
 
@@ -1111,11 +1117,35 @@ msgstr "Dolduruluyor…"
 msgid "Take it out"
 msgstr "Kaldır"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "Bir dakika ya da daha uzun sürebilir. %{} tamam."
+
 msgid "This takes a few seconds."
 msgstr "Birkaç saniye sürer."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Küçük şeyler en iyi kaybolur. Büyük bir şeyin yeri bulanık görünebilir."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Küçük şeyler en iyi kaybolur. Büyük bir şeyin yeri biraz tuhaf görünebilir."
+
+msgid "Which eraser"
+msgstr "Hangi silgi"
+
+msgid "Quick"
+msgstr "Hızlı"
+
+msgid "Strong"
+msgstr "Güçlü"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Büyük şeyler için orada ne olabileceğini uydurur. Olmadı mı? Geri alın ve yeniden kaldırın."
+
+msgid "Goes on with what's around it."
+msgstr "Çevresindekini sürdürür."
+
+msgid "Get the strong one too"
+msgstr "Güçlü olanı da al"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Büyük şeyler için. Çok daha yavaş; bir kez 1,2 GB ve çalışırken 3 GB bellek ister. Sonra hiç çevrimiçi olmaz"
 
 msgid "Another sky"
 msgstr "Başka bir gökyüzü"
@@ -2400,6 +2430,9 @@ msgstr "Bunda iyileştirilecek bir şey yok."
 
 msgid "the eraser"
 msgstr "silgi"
+
+msgid "the strong eraser"
+msgstr "güçlü silgi"
 
 msgid "suggesting crops"
 msgstr "kırpma önerisi"

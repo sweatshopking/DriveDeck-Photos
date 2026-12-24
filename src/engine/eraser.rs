@@ -187,13 +187,16 @@ fn window((x0, y0, x1, y1): (u32, u32, u32, u32), (w, h): (u32, u32)) -> (u32, u
 /// Takes out what's painted over. `photo`: all of it, in its own colours, `icc` being which.
 /// None: nothing of the photo was painted over, or the model had no answer.
 pub fn erase(photo: &RgbaImage, icc: Option<&[u8]>, marks: &[Mark], by: &Eraser) -> Option<Patch> {
-    erase_with(photo, icc, marks, |i, h| by.fill(i, h))
+    erase_with(photo, icc, marks, NAME, |i, h| by.fill(i, h))
 }
 
-fn erase_with(
+/// The same, filled in by something else: `by` is what that's called. It gets a picture and a hole
+/// of `SIDE` each way.
+pub fn erase_with(
     photo: &RgbaImage,
     icc: Option<&[u8]>,
     marks: &[Mark],
+    by: &'static str,
     fill: impl Fn(&RgbImage, &GrayImage) -> Option<RgbImage>,
 ) -> Option<Patch> {
     use image::imageops::{self, FilterType};
@@ -298,7 +301,7 @@ fn erase_with(
         shown: shown.filter(|s| *s != picture),
         picture,
         marks: marks.to_vec(),
-        by: NAME,
+        by,
     })
 }
 
@@ -566,7 +569,7 @@ mod tests {
             Rgba([(x % 251) as u8, (y % 241) as u8, 90, 255])
         });
         let marks = [line(vec![(0.2, 0.5), (0.24, 0.5)], 0.05)];
-        let p = erase_with(&photo, None, &marks, green).unwrap();
+        let p = erase_with(&photo, None, &marks, "", green).unwrap();
         assert!(p.shown.is_none());
         let mut done = photo.clone();
         p.put(&mut done, false);
@@ -605,7 +608,7 @@ mod tests {
         let p3 = super::super::colours::p3().unwrap();
         let photo = RgbaImage::from_pixel(700, 600, Rgba([200, 60, 60, 255]));
         let over = [line(vec![(0.5, 0.5)], 0.1)];
-        let p = erase_with(&photo, Some(&p3), &over, green).unwrap();
+        let p = erase_with(&photo, Some(&p3), &over, "", green).unwrap();
         let (mut own, mut screen) = (photo.clone(), photo.clone());
         p.put(&mut own, false);
         p.put(&mut screen, true);
@@ -634,13 +637,13 @@ mod tests {
     #[test]
     fn small_photos_edges_and_nothing_at_all() {
         let photo = RgbaImage::from_pixel(60, 20, Rgba([9, 9, 9, 255]));
-        let p = erase_with(&photo, None, &[line(vec![(0.0, 0.0)], 0.4)], green).unwrap();
+        let p = erase_with(&photo, None, &[line(vec![(0.0, 0.0)], 0.4)], "", green).unwrap();
         assert_eq!((p.at, p.of), ((0, 0), (60, 20)));
         let away = [line(vec![(1.5, 1.5)], 0.1)];
-        assert!(erase_with(&photo, None, &away, green).is_none());
-        assert!(erase_with(&photo, None, &[], green).is_none());
+        assert!(erase_with(&photo, None, &away, "", green).is_none());
+        assert!(erase_with(&photo, None, &[], "", green).is_none());
         let all = [line(vec![(0.0, 0.5), (1.0, 0.5)], 3.0)];
-        assert!(erase_with(&photo, None, &all, green).is_some());
+        assert!(erase_with(&photo, None, &all, "", green).is_some());
         for (w, h) in [(8000, 6000), (6000, 300), (300, 200), (513, 512)] {
             for b in [
                 (0, 0, 1, 1),
@@ -665,7 +668,7 @@ mod tests {
         }
         let photo = RgbaImage::from_pixel(800, 400, Rgba([9, 9, 9, 255]));
         let over = [line(vec![(0.5, 0.45), (0.5, 0.55)], 0.3)];
-        let p = erase_with(&photo, None, &over, green).unwrap();
+        let p = erase_with(&photo, None, &over, "", green).unwrap();
         p.heal(&mut layer);
         for (x, y) in [(100, 50), (92, 42), (108, 58)] {
             let v = layer.get_pixel(x, y)[0];

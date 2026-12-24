@@ -19,6 +19,7 @@ use crate::engine::edit::{self, Crop, Edit, Filter, Light, Mark, Pen};
 use crate::engine::eraser::{self, Eraser, Patch};
 use crate::engine::framing::{self, Eyes, Shape};
 use crate::engine::sky::{self, NewSky, Sky, Where};
+use crate::engine::strong;
 use crate::engine::{fetch, save, thumbs};
 
 /// The preview's longer side.
@@ -318,6 +319,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
     g.set_looking(false);
     g.set_sky_seen(0);
     g.set_can_erase(fetch::has(&fetch::folder(), &eraser::FILES[0]));
+    g.set_can_strong(has_strong());
     g.set_can_suggest(framing::ready(&fetch::folder()));
     g.set_can_replace(save::same_kind(&path));
     let size = shown.size();
@@ -443,6 +445,16 @@ fn let_go() {
             clear();
         }
     }
+    give_back();
+}
+
+/// What was let go goes back to the computer. (The system's library keeps it, hundreds of MB of it.)
+fn give_back() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    // SAFETY: it only looks after the library's own free memory, on any thread
+    unsafe {
+        libc::malloc_trim(0);
+    }
 }
 
 /// Takes out what's painted over, on a thread of its own.
@@ -453,12 +465,30 @@ fn erase(e: &mut Editing, ui: &PhotosWindow) {
     }
     g.set_erasing(true);
     g.set_problem("".into());
+    let big = g.get_strong() && g.get_can_strong();
+    g.set_erased(if big { 0.0 } else { -1.0 });
+    STOP.store(false, Ordering::Release);
     let (path, marks, gone) = (e.path.clone(), e.picked.clone(), e.edit.gone.clone());
     let opened = OPENED.load(Ordering::Relaxed);
     let w = ui.as_weak();
     std::thread::spawn(move || {
-        let done = std::panic::catch_unwind(|| erased(&path, opened, &gone, &marks))
+        let ui = w.clone();
+        // (how far it is; it goes on for as long as the photo is open and nobody stops it)
+        let far = move |v: f32| {
+            let _ = ui.upgrade_in_event_loop(move |ui| {
+                if OPENED.load(Ordering::Relaxed) == opened {
+                    ui.global::<E>().set_erased(v);
+                }
+            });
+            OPENED.load(Ordering::Relaxed) == opened && !STOP.load(Ordering::Acquire)
+        };
+        let far: Option<&(dyn Fn(f32) -> bool + Sync)> = if big { Some(&far) } else { None };
+        let work = || erased(&path, opened, &gone, &marks, far);
+        let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work))
             .unwrap_or_else(|_| Err(tr!("That didn't work. Try a smaller part of it.")));
+        if big {
+            give_back();
+        }
         if OPENED.load(Ordering::Relaxed) == 0 {
             let_go();
         }
@@ -472,27 +502,24 @@ fn erase(e: &mut Editing, ui: &PhotosWindow) {
                     e.picked.clear();
                     e.edit.gone.push(Arc::new(patch));
                 }),
+                Err(_) if STOP.load(Ordering::Acquire) => {}
                 Err(why) => ui.global::<E>().set_problem(why.into()),
             }
         });
     });
 }
 
+/// The strong eraser isn't to go on.
+static STOP: AtomicBool = AtomicBool::new(false);
+
+/// `far`: with the strong one, and it's told how far that is.
 fn erased(
     path: &std::path::Path,
     opened: u64,
     gone: &[Arc<Patch>],
     marks: &[Mark],
+    far: Option<&(dyn Fn(f32) -> bool + Sync)>,
 ) -> Result<Patch, String> {
-    let eraser = {
-        let mut kept = locked(&ERASER);
-        match &*kept {
-            Some(e) => e.clone(),
-            None => kept
-                .insert(Arc::new(Eraser::open(&fetch::folder())?))
-                .clone(),
-        }
-    };
     let (full, icc) = {
         let mut kept = locked(&FULL);
         match &*kept {
@@ -514,8 +541,39 @@ fn erased(
         img
     });
     let photo = before.as_ref().unwrap_or(&full);
-    eraser::erase(photo, icc.as_deref(), marks, &eraser)
-        .ok_or(tr!("That didn't work. Try a smaller part of it."))
+    let icc = icc.as_deref();
+    let made = if let Some(far) = far {
+        // (it needs a lot of memory: the other one makes room)
+        *locked(&ERASER) = None;
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+        let seed = now.unwrap_or_default().as_nanos() as u64;
+        let wrong = std::cell::RefCell::new(None);
+        let made = eraser::erase_with(photo, icc, marks, strong::NAME, |img, hole| {
+            strong::fill(&fetch::folder(), img, hole, seed, far)
+                .unwrap_or_else(|e| wrong.replace(Some(e)).and(None))
+        });
+        if let Some(e) = wrong.take() {
+            return Err(e);
+        }
+        made.filter(|_| far(0.99))
+    } else {
+        let eraser = {
+            let mut kept = locked(&ERASER);
+            match &*kept {
+                Some(e) => e.clone(),
+                None => kept
+                    .insert(Arc::new(Eraser::open(&fetch::folder())?))
+                    .clone(),
+            }
+        };
+        eraser::erase(photo, icc, marks, &eraser)
+    };
+    made.ok_or(tr!("That didn't work. Try a smaller part of it."))
+}
+
+fn has_strong() -> bool {
+    let dir = fetch::folder();
+    strong::FILES.iter().all(|f| fetch::has(&dir, f))
 }
 
 /// Something a tool needs is fetched, once: whether it's wanted, and still on its way.
@@ -571,6 +629,7 @@ impl Fetching {
 }
 
 static GET_ERASER: Fetching = Fetching::new();
+static GET_STRONG: Fetching = Fetching::new();
 static GET_EYES: Fetching = Fetching::new();
 
 /// Looks for crops to offer, when the photo stands still in the frame and it's about the crop.
@@ -1061,6 +1120,31 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             there,
         );
     });
+    g.set_can_strong(has_strong());
+    on!(on_get_strong, |ui| {
+        let there = |ui: &PhotosWindow| {
+            let g = ui.global::<E>();
+            g.set_can_strong(has_strong());
+            g.set_strong(g.get_can_strong());
+        };
+        if ui.global::<E>().get_can_strong() {
+            for f in &strong::FILES {
+                let _ = std::fs::remove_file(fetch::folder().join(f.name));
+            }
+            there(ui);
+            return;
+        }
+        GET_STRONG.turn(
+            ui,
+            |far| {
+                let who = tr!("the strong eraser");
+                fetch::fetch(&fetch::folder(), &strong::FILES, &who, far)
+            },
+            |g, v| g.set_strong_far(v),
+            there,
+        );
+    });
+    on!(on_stop_erasing, |_ui| STOP.store(true, Ordering::Release));
     on!(on_get_ideas, |ui| GET_EYES.turn(
         ui,
         |far| framing::get(&fetch::folder(), &tr!("suggesting crops"), far),

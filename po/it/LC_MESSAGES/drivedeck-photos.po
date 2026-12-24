@@ -550,6 +550,12 @@ msgstr "Attivo, nell'editor. Disattivandolo si liberano 206 MB"
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "Scarica 206 MB una volta, poi non va più online"
 
+msgid "The strong eraser"
+msgstr "La gomma potente"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Attiva, nell'editor. Disattivandola si liberano 1,2 GB"
+
 msgid "Tidy up"
 msgstr "Fai ordine"
 
@@ -1111,11 +1117,35 @@ msgstr "Riempimento…"
 msgid "Take it out"
 msgstr "Togli"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "Può volerci un minuto o più. {}% fatto."
+
 msgid "This takes a few seconds."
 msgstr "Ci vuole qualche secondo."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Le cose piccole spariscono meglio. Dove c'era qualcosa di grande può sembrare sfocato."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Le cose piccole spariscono meglio. Dove c'era qualcosa di grande può sembrare un po' strano."
+
+msgid "Which eraser"
+msgstr "Quale gomma"
+
+msgid "Quick"
+msgstr "Veloce"
+
+msgid "Strong"
+msgstr "Potente"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Immagina cosa poteva esserci, per le cose grandi. Non va bene? Annulla e toglilo di nuovo."
+
+msgid "Goes on with what's around it."
+msgstr "Continua ciò che c'è intorno."
+
+msgid "Get the strong one too"
+msgstr "Prendi anche quella potente"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Per le cose grandi. Molto più lenta; servono 1,2 GB una volta e 3 GB di memoria mentre lavora. Poi non va più online"
 
 msgid "Another sky"
 msgstr "Un altro cielo"
@@ -2400,6 +2430,9 @@ msgstr "Qui non c'è nulla da migliorare."
 
 msgid "the eraser"
 msgstr "la gomma"
+
+msgid "the strong eraser"
+msgstr "la gomma potente"
 
 msgid "suggesting crops"
 msgstr "il suggerimento dei ritagli"

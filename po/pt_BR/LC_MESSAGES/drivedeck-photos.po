@@ -550,6 +550,12 @@ msgstr "Ativado, no editor. Desativar libera 206 MB"
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "Baixa 206 MB uma vez e depois nunca fica online"
 
+msgid "The strong eraser"
+msgstr "A borracha forte"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Ativada, no editor. Desativar libera 1,2 GB"
+
 msgid "Tidy up"
 msgstr "Arrumar"
 
@@ -1111,11 +1117,35 @@ msgstr "Preenchendo…"
 msgid "Take it out"
 msgstr "Tirar"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "Pode levar um minuto ou mais. {}% pronto."
+
 msgid "This takes a few seconds."
 msgstr "Leva alguns segundos."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Coisas pequenas somem melhor. Onde havia algo grande pode ficar desfocado."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Coisas pequenas somem melhor. Onde havia algo grande pode ficar um pouco estranho."
+
+msgid "Which eraser"
+msgstr "Qual borracha"
+
+msgid "Quick"
+msgstr "Rápida"
+
+msgid "Strong"
+msgstr "Forte"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Imagina o que poderia estar ali, para coisas grandes. Não ficou bom? Desfaça e tire de novo."
+
+msgid "Goes on with what's around it."
+msgstr "Continua o que está em volta."
+
+msgid "Get the strong one too"
+msgstr "Obter também a forte"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Para coisas grandes. Bem mais lenta; precisa de 1,2 GB uma vez e 3 GB de memória enquanto trabalha. Depois nunca fica online"
 
 msgid "Another sky"
 msgstr "Outro céu"
@@ -2400,6 +2430,9 @@ msgstr "Não há nada a melhorar nesta."
 
 msgid "the eraser"
 msgstr "a borracha"
+
+msgid "the strong eraser"
+msgstr "a borracha forte"
 
 msgid "suggesting crops"
 msgstr "a sugestão de cortes"

@@ -551,6 +551,12 @@ msgstr "Включено, в редакторе. Выключение освоб
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "Один раз загрузит 206 МБ, потом никогда не выходит в сеть"
 
+msgid "The strong eraser"
+msgstr "Сильный ластик"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Включён, в редакторе. Выключение освободит 1,2 ГБ"
+
 msgid "Tidy up"
 msgstr "Порядок"
 
@@ -1112,11 +1118,35 @@ msgstr "Заполняется…"
 msgid "Take it out"
 msgstr "Убрать"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "Это может занять минуту или больше. Готово {}%."
+
 msgid "This takes a few seconds."
 msgstr "Это займёт несколько секунд."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Лучше всего исчезает мелкое. На месте крупного может быть размыто."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Лучше всего исчезает мелкое. На месте крупного может выглядеть немного странно."
+
+msgid "Which eraser"
+msgstr "Какой ластик"
+
+msgid "Quick"
+msgstr "Быстрый"
+
+msgid "Strong"
+msgstr "Сильный"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Придумывает, что могло там быть, для крупных предметов. Не то? Отмените и уберите ещё раз."
+
+msgid "Goes on with what's around it."
+msgstr "Продолжает то, что вокруг."
+
+msgid "Get the strong one too"
+msgstr "Загрузить и сильный"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Для крупных предметов. Гораздо медленнее: один раз нужно 1,2 ГБ и 3 ГБ памяти во время работы. Потом никогда не выходит в сеть"
 
 msgid "Another sky"
 msgstr "Другое небо"
@@ -2419,6 +2449,9 @@ msgstr "Здесь нечего улучшать."
 
 msgid "the eraser"
 msgstr "ластику"
+
+msgid "the strong eraser"
+msgstr "сильный ластик"
 
 msgid "suggesting crops"
 msgstr "предложению обрезки"

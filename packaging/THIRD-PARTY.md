@@ -38,7 +38,9 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
 - People and pets: YuNet (MIT, Shiqi Yu) and SFace (Apache 2.0), from the OpenCV model zoo; YOLOX-tiny (Apache 2.0,
   Megvii); DINOv2-small (Apache 2.0, Meta).
 - Taking things out of photos: big-lama (Apache 2.0, Roman Suvorov and others, Samsung,
-  https://github.com/advimman/lama).
+  https://github.com/advimman/lama). The strong eraser: Moebius (HUSTVL License 1.0, HUST Vision Lab and VIVO AI Lab,
+  https://github.com/hustvl/Moebius), as made into ONNX by Simon Willison
+  (https://huggingface.co/simonw/Moebius-ONNX).
 - Suggested crops: YuNet and YOLOX-tiny, as for People.
 - Search by what's in photos: SigLIP 2 base (Apache 2.0, Google).
 

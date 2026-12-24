@@ -544,6 +544,12 @@ msgstr "An, im Editor. Ausschalten gibt 206 MB frei"
 msgid "Fetches 206 MB once, then never goes online"
 msgstr "Lädt einmal 206 MB, geht danach nie online"
 
+msgid "The strong eraser"
+msgstr "Der starke Radierer"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "An, im Editor. Ausschalten gibt 1,2 GB frei"
+
 msgid "Tidy up"
 msgstr "Aufräumen"
 
@@ -1105,11 +1111,35 @@ msgstr "Wird aufgefüllt…"
 msgid "Take it out"
 msgstr "Entfernen"
 
+msgid "This can take a minute or more. {}% done."
+msgstr "Das kann eine Minute oder länger dauern. {} % fertig."
+
 msgid "This takes a few seconds."
 msgstr "Das dauert ein paar Sekunden."
 
-msgid "Small things disappear best. Where something big was, it can look soft."
-msgstr "Kleines verschwindet am besten. Wo etwas Großes war, kann es weich aussehen."
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Kleines verschwindet am besten. Wo etwas Großes war, kann es etwas seltsam aussehen."
+
+msgid "Which eraser"
+msgstr "Welcher Radierer"
+
+msgid "Quick"
+msgstr "Schnell"
+
+msgid "Strong"
+msgstr "Stark"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Erfindet, was dort gewesen sein könnte, für Großes. Passt es nicht? Rückgängig machen und noch einmal entfernen."
+
+msgid "Goes on with what's around it."
+msgstr "Setzt fort, was drum herum ist."
+
+msgid "Get the strong one too"
+msgstr "Auch den starken holen"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Für Großes. Viel langsamer, braucht einmal 1,2 GB und beim Arbeiten 3 GB Speicher. Geht danach nie online"
 
 msgid "Another sky"
 msgstr "Ein anderer Himmel"
@@ -2394,6 +2424,9 @@ msgstr "Hier gibt es nichts zu verbessern."
 
 msgid "the eraser"
 msgstr "der Radierer"
+
+msgid "the strong eraser"
+msgstr "der starke Radierer"
 
 msgid "suggesting crops"
 msgstr "das Vorschlagen von Zuschnitten"
