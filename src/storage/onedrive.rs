@@ -91,7 +91,8 @@ pub fn set_about(id: &str, kind: &str, name: &str) -> std::io::Result<()> {
 pub fn new_own() -> std::io::Result<PathBuf> {
     let dir = (1..)
         .map(|n| own_dir().join(n.to_string()))
-        .find(|d| !d.join("refresh_token").exists())
+        // (one that lost its sign-in has its photos in the library still)
+        .find(|d| !d.join("refresh_token").exists() && !knows_drive(&d.to_string_lossy()))
         .expect("there's always another number");
     let _ = std::fs::remove_dir_all(&dir);
     drivedeck_core::core::create_private_dir(&dir)?;

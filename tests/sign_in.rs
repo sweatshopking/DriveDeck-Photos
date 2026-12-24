@@ -48,4 +48,13 @@ fn signing_in_again_never_gives_one_account_the_photos_of_another() {
     assert_eq!(ids().len(), 2);
     assert_eq!(token(&first), "one, newer");
     assert_eq!(onedrive::drive_of(&first).as_deref(), Some("D1"));
+    // one whose sign-in is lost: its folder isn't given to anyone else, and it can come back
+    std::fs::remove_file(Path::new(&first).join("refresh_token")).unwrap();
+    let third = sign_in("three");
+    assert_ne!(third.to_str(), Some(first.as_str()));
+    onedrive::forget_own(third.to_str().unwrap());
+    let back = sign_in("one, once more");
+    let is = onedrive::signed_in_again(&back, "D1").unwrap();
+    assert_eq!(is.as_deref(), Some(first.as_str()));
+    assert_eq!(token(&first), "one, once more");
 }
