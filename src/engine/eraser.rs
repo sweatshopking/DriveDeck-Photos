@@ -264,18 +264,15 @@ fn erase_with(
     });
     let filled = fill(&square, &square_hole)?;
     let filled = imageops::crop_imm(&filled, 0, 0, sw, sh).to_image();
-    let mut filled = if (sw, sh) == (ww, wh) {
-        filled
-    } else {
-        imageops::resize(&filled, ww, wh, FilterType::CatmullRom)
-    };
+    // (made small, and as sharp as the photo again)
+    let wide_hole = imageops::resize(&hole, ww, wh, FilterType::Triangle);
+    let mut filled = super::texture::sharpen(&part, &wide_hole, &filled);
     let cover = if (ww, wh) == soft.dimensions() {
         soft
     } else {
         imageops::resize(&soft, ww, wh, FilterType::Triangle)
     };
-    let around = imageops::resize(&hole, ww, wh, FilterType::Triangle);
-    grain(&mut filled, &part, &around);
+    grain(&mut filled, &part, &wide_hole);
 
     // only as much of it as there's something to see in
     let (mut a0, mut b0, mut a1, mut b1) = (ww, wh, 0, 0);
