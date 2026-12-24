@@ -30,7 +30,7 @@ or affiliated with Microsoft or Nextcloud.
   </tr>
 </table>
 
-(The photos in these pictures are free ones, CC0, from the Ubuntu Budgie wallpaper collections. Their dates and places are
+(The photos in these pictures are free ones, CC0, from Ubuntu Budgie's wallpaper packages. Their dates and places are
 made up.)
 
 ## What it does
@@ -93,6 +93,7 @@ in the app; it doesn't encrypt them.)
 
 This is the first version, tried on a few computers so far. Newest of all, and most likely to have a rough edge: Nextcloud,
 signing in to OneDrive without DriveDeck, the words in photos, the searches of photos that are only online, and HDR videos.
+The searches of online-only photos haven't been tried on a real account yet.
 If something goes wrong, please [tell us](https://github.com/sweatshopking/DriveDeck-Photos/issues): Options has *Report a
 bug*, and you read the report before you send it.
 

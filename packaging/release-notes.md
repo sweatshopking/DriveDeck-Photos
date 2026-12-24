@@ -21,7 +21,7 @@ If you have DriveDeck 1.8.0, it can install Photos for you: open its App setting
 
 **Private by design.** Places, faces, words, and searches are worked out on your own computer. Street maps and exact places come from OpenStreetMap, and only if you turn them on.
 
-**It's a first version, and parts of it are brand new.** Nextcloud, signing in to OneDrive without DriveDeck, the words in photos, the searches of photos that are only online, and HDR videos have been tried the least. If something goes wrong, please [open an issue](https://github.com/sweatshopking/DriveDeck-Photos/issues).
+**It's a first version, and parts of it are brand new.** Nextcloud, signing in to OneDrive without DriveDeck, the words in photos, the searches of photos that are only online, and HDR videos have been tried the least. The searches of online-only photos haven't been tried on a real account yet. If something goes wrong, please [open an issue](https://github.com/sweatshopking/DriveDeck-Photos/issues).
 
 **The files in your cloud are your real photos.** What you delete, move, or rename in Photos happens there too. Deleted photos go to the recycle bin, and most changes have Undo, but please keep a backup of what matters.
 
