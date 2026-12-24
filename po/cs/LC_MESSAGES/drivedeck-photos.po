@@ -1,0 +1,3138 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-12-24 06:00+0000\n"
+"PO-Revision-Date: 2026-12-24 06:00+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+msgid "Drop photos, videos or folders to add them"
+msgstr "Přetáhněte sem fotky, videa nebo složky a přidejte je"
+
+msgid "Stopping…"
+msgstr "Zastavuje se…"
+
+msgid "Stop"
+msgstr "Zastavit"
+
+msgid "Select"
+msgstr "Vybrat"
+
+msgid "Put away until tomorrow"
+msgstr "Schovat do zítřka"
+
+msgid "Show my Pictures folder"
+msgstr "Zobrazit moji složku Obrázky"
+
+msgid "Another folder…"
+msgstr "Jiná složka…"
+
+msgid "Add a folder…"
+msgstr "Přidat složku…"
+
+msgid "Add an account…"
+msgstr "Přidat účet…"
+
+msgid "Options"
+msgstr "Možnosti"
+
+msgid "Not in a subfolder"
+msgstr "Mimo podsložky"
+
+msgid "NOTHING YET"
+msgstr "ZATÍM NIC"
+
+msgid "No folders with photos here."
+msgstr "Nejsou tu žádné složky s fotkami."
+
+msgid "Folders"
+msgstr "Složky"
+
+msgid "Albums"
+msgstr "Alba"
+
+msgid "People"
+msgstr "Lidé"
+
+msgid "Recycle bin"
+msgstr "Koš"
+
+msgid "Map"
+msgstr "Mapa"
+
+msgid "IN {}"
+msgstr "V: {}"
+
+msgid "Save in “{}”"
+msgstr "Uložit do „{}“"
+
+msgid "Keep as an album"
+msgstr "Ponechat jako album"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "Smazané z tohoto počítače nebo z OneDrive"
+
+msgid "Deleted from your folders on this PC"
+msgstr "Smazané z vašich složek v tomto počítači"
+
+msgid "{} on the web"
+msgstr "{} na webu"
+
+msgid "OneDrive's bin on the web"
+msgstr "Koš OneDrive na webu"
+
+msgid "This PC's trash"
+msgstr "Koš tohoto počítače"
+
+msgid "On all your devices too? Press again"
+msgstr "I na všech vašich zařízeních? Klikněte znovu"
+
+msgid "Put all {} back"
+msgstr "Vrátit zpět vše: {}"
+
+msgid "Nothing here"
+msgstr "Nic tu není"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "Smazané fotky a videa tu čekají, dokud počítač nevysype koš. OneDrive je uchovává asi měsíc. Můžete je vrátit zpět."
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
+msgstr "Smazané fotky a videa tu čekají, dokud počítač nevysype koš. Můžete je vrátit zpět."
+
+msgid "Don't show the {} left out"
+msgstr "Nezobrazovat vynechané ({})"
+
+msgid "Show the {} left out"
+msgstr "Zobrazit vynechané ({})"
+
+msgid "Look again"
+msgstr "Projít znovu"
+
+msgid "Turn off"
+msgstr "Vypnout"
+
+msgid "Something went wrong"
+msgstr "Něco se pokazilo"
+
+msgid "Getting ready"
+msgstr "Příprava"
+
+msgid "Looking through your photos"
+msgstr "Procházejí se vaše fotky"
+
+msgid "Nobody yet"
+msgstr "Zatím nikdo"
+
+msgid "Getting the files it needs, {}%."
+msgstr "Stahují se potřebné soubory, {} %."
+
+msgid "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."
+msgstr "Člověk se tu objeví, jakmile bude na třech fotkách. Photos můžete zatím dál používat."
+
+msgid "Back"
+msgstr "Zpět"
+
+msgid "PHOTOS YOU KEEP TOGETHER"
+msgstr "FOTKY, KTERÉ MÁTE POHROMADĚ"
+
+msgid "{n} ALBUM"
+msgid_plural "{n} ALBUMS"
+msgstr[0] "{n} ALBUM"
+msgstr[1] "{n} ALBA"
+msgstr[2] "{n} ALB"
+
+msgid "By name"
+msgstr "Podle názvu"
+
+msgid "Newest first"
+msgstr "Od nejnovějších"
+
+msgid "Your order"
+msgstr "Vlastní pořadí"
+
+msgid "The order of the albums"
+msgstr "Pořadí alb"
+
+msgid "New album"
+msgstr "Nové album"
+
+msgid "The private place"
+msgstr "Soukromé místo"
+
+msgid "Back to the folder above"
+msgstr "Zpět do nadřazené složky"
+
+msgid "View as a timeline"
+msgstr "Zobrazit jako časovou osu"
+
+msgid "Moments"
+msgstr "Okamžiky"
+
+msgid "Bin"
+msgstr "Koš"
+
+msgid "Leave full screen"
+msgstr "Ukončit celou obrazovku"
+
+msgid "Full screen"
+msgstr "Celá obrazovka"
+
+msgid "Window"
+msgstr "Okno"
+
+msgid "Full"
+msgstr "Celá"
+
+msgid "Add photos and videos"
+msgstr "Přidat fotky a videa"
+
+msgid "Add"
+msgstr "Přidat"
+
+msgid "Background: {}"
+msgstr "Pozadí: {}"
+
+msgid "Glass"
+msgstr "Sklo"
+
+msgid "Glow"
+msgstr "Záře"
+
+msgid "Dark"
+msgstr "Tmavé"
+
+msgid "Search places, names, dates…"
+msgstr "Hledat místa, jména, data…"
+
+msgid "Search"
+msgstr "Hledání"
+
+msgid "Search photos"
+msgstr "Hledat fotky"
+
+msgid "Clear search"
+msgstr "Vymazat hledání"
+
+msgid "Years"
+msgstr "Roky"
+
+msgid "Months"
+msgstr "Měsíce"
+
+msgid "Days"
+msgstr "Dny"
+
+msgid "All"
+msgstr "Vše"
+
+msgid "Photos"
+msgstr "Fotky"
+
+msgid "Videos"
+msgstr "Videa"
+
+msgid "Filter"
+msgstr "Filtr"
+
+msgid "No filter"
+msgstr "Bez filtru"
+
+msgid "selected"
+msgstr "vybráno"
+
+msgid "Favourite"
+msgstr "Oblíbené"
+
+msgid "Album"
+msgstr "Album"
+
+msgid "Take out"
+msgstr "Vyjmout"
+
+msgid "Not them"
+msgstr "To není tento člověk"
+
+msgid "Move to…"
+msgstr "Přesunout do…"
+
+msgid "Copy"
+msgstr "Kopírovat"
+
+msgid "Clear"
+msgstr "Zrušit výběr"
+
+msgid "Delete"
+msgstr "Smazat"
+
+msgid "Leave out"
+msgstr "Vynechat"
+
+msgid "How to fix it"
+msgstr "Jak to opravit"
+
+msgid "Back to all photos"
+msgstr "Zpět na všechny fotky"
+
+msgid "Go through this stack"
+msgstr "Projít tuto sadu"
+
+msgid "Play the moving photo"
+msgstr "Přehrát pohyblivou fotku"
+
+msgid "Live"
+msgstr "Live"
+
+msgid "Getting it from OneDrive…"
+msgstr "Stahuje se z OneDrive…"
+
+msgid "Details"
+msgstr "Podrobnosti"
+
+msgid "At this screen's full brightness. Edits keep it."
+msgstr "V plném jasu této obrazovky. Úpravy ho zachovají."
+
+msgid "Shown toned for this screen. Edits keep the HDR."
+msgstr "Přizpůsobeno této obrazovce. Úpravy HDR zachovají."
+
+msgid "Where it was taken"
+msgstr "Kde vznikla"
+
+msgid "No location saved"
+msgstr "Není uloženo žádné místo"
+
+msgid "Add a location"
+msgstr "Přidat místo"
+
+msgid "Near {}"
+msgstr "Poblíž: {}"
+
+msgid "Added by you, saved in the photo"
+msgstr "Přidáno vámi, uloženo ve fotce"
+
+msgid "Added by you, only Photos knows it"
+msgstr "Přidáno vámi, ví o něm jen Photos"
+
+msgid "Change"
+msgstr "Změnit"
+
+msgid "Put the photo's own back"
+msgstr "Vrátit místo z fotky"
+
+msgid "Take away"
+msgstr "Odebrat"
+
+msgid "Wrong place? Change it"
+msgstr "Špatné místo? Změňte ho"
+
+msgid "Finding the exact place…"
+msgstr "Hledá se přesné místo…"
+
+msgid "Stop finding exact places"
+msgstr "Přestat hledat přesná místa"
+
+msgid "Find the exact place"
+msgstr "Najít přesné místo"
+
+msgid "Asks OpenStreetMap, which then sees roughly where each photo you open was taken."
+msgstr "Zeptá se OpenStreetMap, které pak zhruba vidí, kde vznikla každá otevřená fotka."
+
+msgid "GEONAMES · © OPENSTREETMAP"
+msgstr "GEONAMES · © OPENSTREETMAP"
+
+msgid "PLACE NAMES: GEONAMES"
+msgstr "NÁZVY MÍST: GEONAMES"
+
+msgid "Show it on the Map page"
+msgstr "Zobrazit na stránce Mapa"
+
+msgid "Show more of the map"
+msgstr "Zobrazit větší část mapy"
+
+msgid "Closer"
+msgstr "Blíž"
+
+msgid "Hide streets"
+msgstr "Skrýt ulice"
+
+msgid "Show streets"
+msgstr "Zobrazit ulice"
+
+msgid "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."
+msgstr "Ulice pocházejí z OpenStreetMap, které pak zhruba vidí, kde fotka vznikla."
+
+msgid "Who's in it"
+msgstr "Kdo na ní je"
+
+msgid "Who's in it ({})"
+msgstr "Kdo na ní je ({})"
+
+msgid "File"
+msgstr "Soubor"
+
+msgid "Open in the file manager"
+msgstr "Otevřít ve správci souborů"
+
+msgid "Edit"
+msgstr "Upravit"
+
+msgid "Update"
+msgstr "Aktualizovat"
+
+msgid "Undo"
+msgstr "Vrátit"
+
+msgid "Close"
+msgstr "Zavřít"
+
+msgid "Done"
+msgstr "Hotovo"
+
+msgid "Sync between your computers"
+msgstr "Synchronizace mezi počítači"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "Jména, alba, oblíbené, soukromé fotky a to, co se ve fotkách našlo, procházejí přes váš vlastní OneDrive, takže jiný počítač nezačíná od nuly."
+
+msgid "Sync with your other computers"
+msgstr "Synchronizovat s ostatními počítači"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "Zapněte to v Photos na každém z nich. Používá se složka OneDrive {}"
+
+msgid "Accounts"
+msgstr "Účty"
+
+msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
+msgstr "Vypněte účet, aby se tu jeho fotky nezobrazovaly. Soubory i synchronizace zůstanou beze změny."
+
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr "Žádné účty, a ani nejsou potřeba: níže můžete přidat i libovolnou složku."
+
+msgid "Other folders on this PC"
+msgstr "Další složky v tomto počítači"
+
+msgid "Photos that aren't in an account, or one folder of an account that's turned off."
+msgstr "Fotky, které nejsou v žádném účtu, nebo jedna složka vypnutého účtu."
+
+msgid "Remove"
+msgstr "Odebrat"
+
+msgid "Left out"
+msgstr "Vynechané"
+
+msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
+msgstr "Složky, které Photos nezobrazuje. Můžete také ve Složkách kliknout na složku pravým tlačítkem a zvolit „Vynechat z Photos“."
+
+msgid "{} folders left out"
+msgstr "Vynechané složky: {}"
+
+msgid "Hide the list"
+msgstr "Skrýt seznam"
+
+msgid "Show the list"
+msgstr "Zobrazit seznam"
+
+msgid "Show again"
+msgstr "Znovu zobrazit"
+
+msgid "Leave out a folder…"
+msgstr "Vynechat složku…"
+
+msgid "Privacy"
+msgstr "Soukromí"
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere."
+msgstr "Photos nemá vlastní servery a nikam o vás nic neposílá."
+
+msgid "Stay offline"
+msgstr "Zůstat offline"
+
+msgid "Photos never connects to anything, whatever else is turned on"
+msgstr "Photos se nikdy k ničemu nepřipojí, ať je zapnuté cokoli jiného"
+
+msgid "Private place"
+msgstr "Soukromé místo"
+
+msgid "Photos that are nowhere else in Photos, behind a password"
+msgstr "Fotky, které nejsou v Photos nikde jinde, chráněné heslem"
+
+msgid "Open…"
+msgstr "Otevřít…"
+
+msgid "Set up…"
+msgstr "Nastavit…"
+
+msgid "Its password"
+msgstr "Jeho heslo"
+
+msgid "Change…"
+msgstr "Změnit…"
+
+msgid "Closes by itself"
+msgstr "Zavře se samo"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Když se tak dlouho ničeho nedotknete. Přehrávané video se nepřeruší"
+
+msgid "Never"
+msgstr "Nikdy"
+
+msgid "After a minute"
+msgstr "Po minutě"
+
+msgid "After an hour"
+msgstr "Po hodině"
+
+msgid "After {} minutes"
+msgstr "Po {} min"
+
+msgid "Maps and places"
+msgstr "Mapy a místa"
+
+msgid "The built-in map and town names work offline. These two wait until Photos may go online."
+msgstr "Vestavěná mapa a názvy obcí fungují offline. Tyto dvě volby počkají, až se Photos bude moci připojit k internetu."
+
+msgid "The built-in map and town names never go online. These two do."
+msgstr "Vestavěná mapa a názvy obcí se k internetu nikdy nepřipojují. Tyto dvě volby ano."
+
+msgid "Show streets on the map"
+msgstr "Zobrazit ulice na mapě"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap pak zhruba vidí, která místa si prohlížíte"
+
+msgid "Asks OpenStreetMap about each photo you open"
+msgstr "Ptá se OpenStreetMap na každou otevřenou fotku"
+
+msgid "Names of beaches, parks and landmarks"
+msgstr "Názvy pláží, parků a památek"
+
+msgid "Getting the list, {}%"
+msgstr "Stahuje se seznam, {} %"
+
+msgid "On, everywhere in the world. Turning it off frees 97 MB"
+msgstr "Zapnuto pro celý svět. Vypnutím uvolníte 97 MB"
+
+msgid "Fetches 97 MB once, then never goes online"
+msgstr "Jednou stáhne 97 MB a pak se už k internetu nepřipojí"
+
+msgid "People, cats and dogs are found on this PC only. Turning it off forgets them all."
+msgstr "Lidé, kočky a psi se rozpoznávají jen v tomto počítači. Vypnutím se to všechno zapomene."
+
+msgid "Find the people and pets in your photos"
+msgstr "Najít na fotkách lidi a zvířata"
+
+msgid "On"
+msgstr "Zapnuto"
+
+msgid "Fetches 148 MB once, then never goes online"
+msgstr "Jednou stáhne 148 MB a pak se už k internetu nepřipojí"
+
+msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
+msgstr "Napište „pes na pláži“ ve svém jazyce. Fotky se procházejí jen v tomto počítači."
+
+msgid "Find photos by what's in them"
+msgstr "Hledat fotky podle toho, co na nich je"
+
+msgid "On. Turning it off frees 755 MB"
+msgstr "Zapnuto. Vypnutím uvolníte 755 MB"
+
+msgid "Fetches 755 MB once, then never goes online"
+msgstr "Jednou stáhne 755 MB a pak se už k internetu nepřipojí"
+
+msgid "Find photos by the words in them"
+msgstr "Hledat fotky podle slov, která na nich jsou"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Zapnuto. Vypnutím uvolníte 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Čte cedule, účtenky a snímky obrazovky. Jednou stáhne 52 MB a pak se už k internetu nepřipojí"
+
+msgid "Search photos that are only online too"
+msgstr "Hledat i ve fotkách, které jsou jen online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Čeká, dokud Photos zůstává offline"
+
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Z OneDrive jednou stáhne malý náhled každé z nich. Ne přes měřené připojení"
+
+msgid "Take things out of photos"
+msgstr "Odstraňovat věci z fotek"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "Zapnuto v editoru. Vypnutím uvolníte 206 MB"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "Jednou stáhne 206 MB a pak se už k internetu nepřipojí"
+
+msgid "The strong eraser"
+msgstr "Silná guma"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Zapnuto v editoru. Vypnutím uvolníte 1,2 GB"
+
+msgid "Tidy up"
+msgstr "Úklid"
+
+msgid "Duplicates"
+msgstr "Duplicity"
+
+msgid "Photos that are here twice. Nothing is deleted until you say so"
+msgstr "Fotky, které jsou tu dvakrát. Dokud neřeknete, nic se nesmaže"
+
+msgid "Find…"
+msgstr "Najít…"
+
+msgid "Look"
+msgstr "Vzhled"
+
+msgid "Memories"
+msgstr "Vzpomínky"
+
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "Dnešní datum v dřívějších letech, cesty a další, nad časovou osou. Připravuje se v tomto počítači"
+
+msgid "Stacks"
+msgstr "Sady"
+
+msgid "A burst, or a RAW and its JPEG, is one photo in the timeline"
+msgstr "Série nebo RAW se svým JPEG jsou na časové ose jedna fotka"
+
+msgid "Background"
+msgstr "Pozadí"
+
+msgid "Glass, Glow or Dark"
+msgstr "Sklo, Záře nebo Tmavé"
+
+msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
+msgstr "Sklo, Záře nebo Tmavé. Volba Sklo zapne rozostření v KDE"
+
+msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
+msgstr "Záře nebo Tmavé. Sklo se objeví samo, když je zapnutý efekt rozostření plochy"
+
+msgid "Help"
+msgstr "Nápověda"
+
+msgid "Photos {} is out"
+msgstr "Photos {} je k dispozici"
+
+msgid "Getting the new version…"
+msgstr "Stahuje se nová verze…"
+
+msgid "You have {}. It asks for your password"
+msgstr "Máte {}. Budete požádáni o heslo"
+
+msgid "Keep Photos up to date"
+msgstr "Udržovat Photos aktuální"
+
+msgid "Photos {} is there the next time you open it"
+msgstr "Photos {} bude připravené při příštím otevření"
+
+msgid "Waits while Photos stays offline. You have {}"
+msgstr "Čeká, dokud Photos zůstává offline. Máte {}"
+
+msgid "Asks GitHub once a day for a newer one. You have {}"
+msgstr "Jednou denně se na GitHubu zeptá na novější verzi. Máte {}"
+
+msgid "{} can't be shown yet"
+msgstr "Zatím nelze zobrazit: {}"
+
+msgid "Your system is missing one part. It's free to add"
+msgstr "Systému chybí jedna součást. Lze ji zdarma přidat"
+
+msgid "Fix…"
+msgstr "Opravit…"
+
+msgid "Report a bug"
+msgstr "Nahlásit chybu"
+
+msgid "You read it and send it yourself"
+msgstr "Přečtete si to a odešlete sami"
+
+msgid "Report…"
+msgstr "Nahlásit…"
+
+msgid "Find a town"
+msgstr "Najít město"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "What went wrong"
+msgstr "Co se pokazilo"
+
+msgid "Find or make a tag"
+msgstr "Najít nebo vytvořit štítek"
+
+msgid "Find or make an album"
+msgstr "Najít nebo vytvořit album"
+
+msgid "Find or make a folder"
+msgstr "Najít nebo vytvořit složku"
+
+msgid "A town, like Seattle"
+msgstr "Město, například Seattle"
+
+msgid "What went wrong?"
+msgstr "Co se pokazilo?"
+
+msgid "Their name"
+msgstr "Jméno této osoby"
+
+msgid "Its name"
+msgstr "Jméno zvířete"
+
+msgid "Find a tag, or type a new one"
+msgstr "Najděte štítek nebo napište nový"
+
+msgid "Find an album, or type a new one"
+msgstr "Najděte album nebo napište nové"
+
+msgid "Find a folder, or type a new one"
+msgstr "Najděte složku nebo napište novou"
+
+msgid "Make {}"
+msgstr "Vytvořit: {}"
+
+msgid "Make “{}”"
+msgstr "Vytvořit „{}“"
+
+msgid "Make “{}” and move there"
+msgstr "Vytvořit „{}“ a přesunout tam"
+
+msgid "None, just the Albums page"
+msgstr "Žádné, jen stránka Alba"
+
+msgid "The top folder"
+msgstr "Nejvyšší složka"
+
+msgid "The line to copy"
+msgstr "Řádek ke zkopírování"
+
+msgid "The link"
+msgstr "Odkaz"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Deleting…"
+msgstr "Probíhá mazání…"
+
+msgid "Making it…"
+msgstr "Vytváří se…"
+
+msgid "Make the link"
+msgstr "Vytvořit odkaz"
+
+msgid "Open GitHub"
+msgstr "Otevřít GitHub"
+
+msgid "Rename"
+msgstr "Přejmenovat"
+
+msgid "Open"
+msgstr "Otevřít"
+
+msgid "Unselect"
+msgstr "Zrušit výběr"
+
+msgid "Copy files"
+msgstr "Kopírovat soubory"
+
+msgid "Copy file"
+msgstr "Kopírovat soubor"
+
+msgid "Save copies…"
+msgstr "Uložit kopie…"
+
+msgid "Save a copy…"
+msgstr "Uložit kopii…"
+
+msgid "Keep on this computer…"
+msgstr "Ponechat v tomto počítači…"
+
+msgid "Share links…"
+msgstr "Sdílet odkazy…"
+
+msgid "Share a link…"
+msgstr "Sdílet odkaz…"
+
+msgid "Add to an album…"
+msgstr "Přidat do alba…"
+
+msgid "Stars…"
+msgstr "Hvězdičky…"
+
+msgid "Add a tag…"
+msgstr "Přidat štítek…"
+
+msgid "Add a location…"
+msgstr "Přidat místo…"
+
+msgid "Take out of this album"
+msgstr "Vyjmout z tohoto alba"
+
+msgid "This isn't them"
+msgstr "Tohle je někdo jiný"
+
+msgid "Show the stack apart"
+msgstr "Zobrazit sadu jednotlivě"
+
+msgid "Slideshow from here"
+msgstr "Prezentace odtud"
+
+msgid "Slideshow of these"
+msgstr "Prezentace z vybraných"
+
+msgid "See the rest of its folder"
+msgstr "Zobrazit zbytek složky"
+
+msgid "Take out of the private place"
+msgstr "Vyjmout ze soukromého místa"
+
+msgid "Hide in the private place"
+msgstr "Skrýt v soukromém místě"
+
+msgid "Rename…"
+msgstr "Přejmenovat…"
+
+msgid "Delete…"
+msgstr "Smazat…"
+
+msgid "Back to the photos"
+msgstr "Zpět na fotky"
+
+msgid "Back to the original"
+msgstr "Vrátit originál"
+
+msgid "Copy the text in it"
+msgstr "Kopírovat text z fotky"
+
+msgid "Change the location…"
+msgstr "Změnit místo…"
+
+msgid "Show this one for the stack"
+msgstr "Zobrazovat tuto za celou sadu"
+
+msgid "Show them apart"
+msgstr "Zobrazit jednotlivě"
+
+msgid "Keep only this one…"
+msgstr "Ponechat jen tuto…"
+
+msgid "No stars"
+msgstr "Bez hvězdiček"
+
+msgid "Put it back"
+msgstr "Vrátit zpět"
+
+msgid "Open this PC's trash"
+msgstr "Otevřít koš tohoto počítače"
+
+msgid "Name…"
+msgstr "Pojmenovat…"
+
+msgid "Show in People again"
+msgstr "Znovu zobrazovat v Lidech"
+
+msgid "Leave out of People"
+msgstr "Vynechat z Lidí"
+
+msgid "Change its search"
+msgstr "Změnit hledání"
+
+msgid "Put in another album…"
+msgstr "Vložit do jiného alba…"
+
+msgid "Move to the front"
+msgstr "Přesunout na začátek"
+
+msgid "Move earlier"
+msgstr "Posunout dopředu"
+
+msgid "Move later"
+msgstr "Posunout dozadu"
+
+msgid "Delete the album"
+msgstr "Smazat album"
+
+msgid "Photos and videos…"
+msgstr "Fotky a videa…"
+
+msgid "A whole folder…"
+msgstr "Celá složka…"
+
+msgid "Just open one, without adding it…"
+msgstr "Jen otevřít jednu, bez přidání…"
+
+msgid "Add photos here…"
+msgstr "Přidat sem fotky…"
+
+msgid "Leave out of Photos"
+msgstr "Vynechat z Photos"
+
+msgid "These only look the same: smaller ones, ones sent through a messenger, edited ones. Look at them and tick what may go. Nothing is ticked for you."
+msgstr "Tyto jen vypadají stejně: menší, poslané přes messenger, upravené. Prohlédněte si je a zaškrtněte, které mohou pryč. Předem není zaškrtnuté nic."
+
+msgid "These files are the same, every bit of them. The extra ones are ticked. Favourites, photos in albums and copies in another account are left for you to decide."
+msgstr "Tyto soubory jsou úplně stejné, do posledního bitu. Přebytečné jsou zaškrtnuté. O oblíbených, fotkách v albech a kopiích v jiném účtu rozhodnete vy."
+
+msgid "The same"
+msgstr "Stejné"
+
+msgid "Look alike"
+msgstr "Podobné"
+
+msgid "Untick all"
+msgstr "Zrušit zaškrtnutí všech"
+
+msgid "Tick all of lower quality"
+msgstr "Zaškrtnout všechny v horší kvalitě"
+
+msgid "Tick every extra copy"
+msgstr "Zaškrtnout každou přebytečnou kopii"
+
+msgid "You can close this. It carries on, and is quicker the next time."
+msgstr "Toto můžete zavřít. Práce pokračuje a příště půjde rychleji."
+
+msgid "No photos that look the same"
+msgstr "Žádné fotky, které vypadají stejně"
+
+msgid "No duplicates"
+msgstr "Žádné duplicity"
+
+msgid "Every photo here is one of its own."
+msgstr "Každá fotka je tu jen jednou."
+
+msgid "No file is here twice."
+msgstr "Žádný soubor tu není dvakrát."
+
+msgid "Leave these"
+msgstr "Nechat tyto být"
+
+msgid "These are meant to be here"
+msgstr "Tyto tu mají být"
+
+msgid "Delete {}, {}"
+msgstr "Smazat: {}, {}"
+
+msgid "Keep"
+msgstr "Ponechat"
+
+msgid "Look at it"
+msgstr "Prohlédnout"
+
+msgid "{} left alone, as you said."
+msgstr "Podle vašeho přání ponecháno: {}."
+
+msgid "Show them again"
+msgstr "Znovu je zobrazit"
+
+msgid "{} ticked · {}"
+msgstr "Zaškrtnuto: {} · {}"
+
+msgid "Delete it…"
+msgstr "Smazat ho…"
+
+msgid "Delete the first {}…"
+msgstr "Smazat prvních {}…"
+
+msgid "Delete these {}…"
+msgstr "Smazat vybrané ({})…"
+
+msgid "Before"
+msgstr "Před"
+
+msgid "Opening at full size…"
+msgstr "Otevírá se v plné velikosti…"
+
+msgid "Straighten"
+msgstr "Narovnat"
+
+msgid "Reset"
+msgstr "Resetovat"
+
+msgid "Redo"
+msgstr "Znovu"
+
+msgid "Hold to compare"
+msgstr "Podržením porovnáte"
+
+msgid "Save"
+msgstr "Uložit"
+
+msgid "Saving…"
+msgstr "Ukládá se…"
+
+msgid "Save a copy"
+msgstr "Uložit kopii"
+
+msgid "Nothing changed yet. Your original is always kept."
+msgstr "Zatím se nic nezměnilo. Originál se vždy zachová."
+
+msgid "Take away {}"
+msgstr "Odebrat: {}"
+
+msgid "Start over"
+msgstr "Začít znovu"
+
+msgid "Light"
+msgstr "Světlo"
+
+msgid "Filters"
+msgstr "Filtry"
+
+msgid "Crop"
+msgstr "Oříznout"
+
+msgid "Draw"
+msgstr "Kreslit"
+
+msgid "Erase"
+msgstr "Guma"
+
+msgid "Sky"
+msgstr "Obloha"
+
+msgid "Improved. Put it back"
+msgstr "Vylepšeno. Vrátit zpět"
+
+msgid "Improve it for me"
+msgstr "Vylepšit za mě"
+
+msgid "Exposure"
+msgstr "Expozice"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Highlights"
+msgstr "Světla"
+
+msgid "Shadows"
+msgstr "Stíny"
+
+msgid "Colour"
+msgstr "Barva"
+
+msgid "Warmth"
+msgstr "Teplota"
+
+msgid "Tint"
+msgstr "Odstín"
+
+msgid "Saturation"
+msgstr "Sytost"
+
+msgid "Finish"
+msgstr "Dokončení"
+
+msgid "Sharpness"
+msgstr "Ostrost"
+
+msgid "Vignette"
+msgstr "Vinětace"
+
+msgid "How much"
+msgstr "Jak moc"
+
+msgid "Suggestions"
+msgstr "Návrhy"
+
+msgid "Crop like this: {}"
+msgstr "Oříznout takto: {}"
+
+msgid "Make it level ({}°)"
+msgstr "Vyrovnat ({}°)"
+
+msgid "Looking at the photo…"
+msgstr "Fotka se prohlíží…"
+
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "Na této fotce je důležitá každá část, takže není jaký ořez navrhnout."
+
+msgid "Find people and animals too"
+msgstr "Najít i lidi a zvířata"
+
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Aby nikdo nebyl uříznutý. Jednou stáhne 20 MB a pak se už k internetu nepřipojí"
+
+msgid "Shape"
+msgstr "Tvar"
+
+msgid "Free"
+msgstr "Volný"
+
+msgid "Original"
+msgstr "Originál"
+
+msgid "Square"
+msgstr "Čtverec"
+
+msgid "Upright. Make it wide"
+msgstr "Na výšku. Změnit na šířku"
+
+msgid "Wide. Make it upright"
+msgstr "Na šířku. Změnit na výšku"
+
+msgid "Turn"
+msgstr "Otočit"
+
+msgid "Left"
+msgstr "Doleva"
+
+msgid "Right"
+msgstr "Doprava"
+
+msgid "Mirror"
+msgstr "Zrcadlit"
+
+msgid "Size when saved"
+msgstr "Velikost po uložení"
+
+msgid "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."
+msgstr "Táhněte za rohy nebo okraje, tažením za střed výřez posunete. Dvojitým kliknutím dovnitř se vrátíte k celé fotce."
+
+msgid "Draw with"
+msgstr "Kreslit pomocí"
+
+msgid "Pen"
+msgstr "Pero"
+
+msgid "Highlighter"
+msgstr "Zvýrazňovač"
+
+msgid "Arrow"
+msgstr "Šipka"
+
+msgid "Box"
+msgstr "Rámeček"
+
+msgid "Colour {}"
+msgstr "Barva {}"
+
+msgid "Thickness"
+msgstr "Tloušťka"
+
+msgid "Take all drawings away"
+msgstr "Odebrat všechny kresby"
+
+msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
+msgstr "Kresby se ořezávají a otáčejí s fotkou. Volba „Vrátit“ odebere poslední."
+
+msgid "Take something out"
+msgstr "Něco odstranit"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "Zamalujte to nebo to obtáhněte čarou. Vezměte i stín, jinak tam zůstane."
+
+msgid "Get it ready"
+msgstr "Připravit"
+
+msgid "Brush"
+msgstr "Štětec"
+
+msgid "Filling it in…"
+msgstr "Vyplňuje se…"
+
+msgid "Take it out"
+msgstr "Odstranit to"
+
+msgid "This can take a minute or more. {}% done."
+msgstr "Může to trvat minutu nebo déle. Hotovo {} %."
+
+msgid "This takes a few seconds."
+msgstr "Bude to trvat pár sekund."
+
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Nejlépe zmizí malé věci. Tam, kde bylo něco velkého, to může vypadat trochu divně."
+
+msgid "Which eraser"
+msgstr "Která guma"
+
+msgid "Quick"
+msgstr "Rychlá"
+
+msgid "Strong"
+msgstr "Silná"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Domyslí si, co by tam mohlo být; pro velké věci. Nepovedlo se to? Vraťte to a odstraňte znovu."
+
+msgid "Goes on with what's around it."
+msgstr "Pokračuje v tom, co je okolo."
+
+msgid "Get the strong one too"
+msgstr "Stáhnout i silnou"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Pro velké věci. Mnohem pomalejší, potřebuje jednou 1,2 GB a při práci 3 GB paměti. Pak se už k internetu nepřipojí"
+
+msgid "Another sky"
+msgstr "Jiná obloha"
+
+msgid "There's no clear sky in this photo."
+msgstr "Na této fotce není zřetelná obloha."
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "Vyberte svou fotku s oblohou, která se vám líbí. Obloha tu zůstane pro tuto i další fotky."
+
+msgid "Pick a sky:"
+msgstr "Vyberte oblohu:"
+
+msgid "As it was"
+msgstr "Jak byla"
+
+msgid "Sky {}"
+msgstr "Obloha {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "Vzít ze své fotky…"
+
+msgid "Match its light"
+msgstr "Přizpůsobit světlo"
+
+msgid "Mirror the sky"
+msgstr "Zrcadlit oblohu"
+
+msgid "Water keeps the old sky in it."
+msgstr "Ve vodě zůstává odraz staré oblohy."
+
+msgid "Throw away your changes?"
+msgstr "Zahodit změny?"
+
+msgid "The photo stays as it was."
+msgstr "Fotka zůstane tak, jak byla."
+
+msgid "Keep editing"
+msgstr "Pokračovat v úpravách"
+
+msgid "Throw away"
+msgstr "Zahodit"
+
+msgid "Pick the folder they go in, or type a new one."
+msgstr "Vyberte složku, kam mají přijít, nebo napište novou."
+
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "Vyberte složku OneDrive, která má být uložená v tomto počítači, nebo napište novou."
+
+msgid "It's in here · on this computer"
+msgstr "Je tady · v tomto počítači"
+
+msgid "It's in here"
+msgstr "Je tady"
+
+msgid "On this computer"
+msgstr "V tomto počítači"
+
+msgid "One moment…"
+msgstr "Okamžik…"
+
+msgid "Keep here"
+msgstr "Ponechat tady"
+
+msgid "1 photo"
+msgstr "1 fotka"
+
+msgid "{} photos"
+msgstr "Fotky: {}"
+
+msgid "No photo says where it was taken yet"
+msgstr "Žádná fotka zatím neříká, kde vznikla"
+
+msgid "You can add a location yourself: right-click a photo, “Add a location…”"
+msgstr "Místo můžete přidat sami: klikněte na fotku pravým tlačítkem, „Přidat místo…“"
+
+msgid "Further out"
+msgstr "Dál"
+
+msgid "All the photos"
+msgstr "Všechny fotky"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© přispěvatelé OpenStreetMap"
+
+msgid "MAP: NATURAL EARTH · GEONAMES"
+msgstr "MAPA: NATURAL EARTH · GEONAMES"
+
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} hvězdička"
+msgstr[1] "{n} hvězdičky"
+msgstr[2] "{n} hvězdiček"
+
+msgid "Find photos tagged {}"
+msgstr "Najít fotky se štítkem {}"
+
+msgid "Take away the tag {}"
+msgstr "Odebrat štítek {}"
+
+msgid "Add a tag"
+msgstr "Přidat štítek"
+
+msgid "Zoom out"
+msgstr "Oddálit"
+
+msgid "Zoom {}, back to the usual size"
+msgstr "Přiblížení {}, zpět na obvyklou velikost"
+
+msgid "Zoom in"
+msgstr "Přiblížit"
+
+msgid "Someone without a name"
+msgstr "Někdo beze jména"
+
+msgid "Who's this?"
+msgstr "Kdo je to?"
+
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "Photos umí dát dohromady fotky téhož člověka, kočky nebo psa, abyste je mohli pojmenovat a najít. Vše se děje v tomto počítači a vypnutím se vše zapomene. Obličeje a jména jdou jen na váš vlastní OneDrive, a to jen když sdílíte se svými dalšími počítači."
+
+msgid "Turn on"
+msgstr "Zapnout"
+
+msgid "Try again"
+msgstr "Zkusit znovu"
+
+msgid "Getting what it needs…"
+msgstr "Stahuje se, co je potřeba…"
+
+msgid "It fetches 148 MB once. After that it never goes online."
+msgstr "Jednou stáhne 148 MB. Pak se už k internetu nepřipojí."
+
+msgid "Play again"
+msgstr "Přehrát znovu"
+
+msgid "Pause"
+msgstr "Pozastavit"
+
+msgid "Play"
+msgstr "Přehrát"
+
+msgid "Where it is"
+msgstr "Pozice ve videu"
+
+msgid "Sound on"
+msgstr "Zvuk zapnutý"
+
+msgid "Sound off"
+msgstr "Zvuk vypnutý"
+
+msgid "How loud"
+msgstr "Hlasitost"
+
+msgid "A new password"
+msgstr "Nové heslo"
+
+msgid "A password for the private place"
+msgstr "Heslo k soukromému místu"
+
+msgid "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."
+msgstr "Fotky v něm nejsou v Photos nikde jinde. Soubory zůstávají beze změny: dál se synchronizují a uvidí je každý, kdo otevře vaše složky nebo OneDrive. Jiné aplikace také."
+
+msgid "Password"
+msgstr "Heslo"
+
+msgid "New password"
+msgstr "Nové heslo"
+
+msgid "Once more"
+msgstr "Ještě jednou"
+
+msgid "Size"
+msgstr "Velikost"
+
+msgid "As it is"
+msgstr "Beze změny"
+
+msgid "Large"
+msgstr "Velká"
+
+msgid "Medium"
+msgstr "Střední"
+
+msgid "Small"
+msgstr "Malá"
+
+msgid "Every pixel."
+msgstr "Každý pixel."
+
+msgid "3840 pixels long. Sharp on a 4K screen."
+msgstr "Délka 3840 pixelů. Ostré na obrazovce 4K."
+
+msgid "2048 pixels long. Good for sending."
+msgstr "Délka 2048 pixelů. Dobré k posílání."
+
+msgid "1280 pixels long. For the web, or a slow connection."
+msgstr "Délka 1280 pixelů. Pro web nebo pomalé připojení."
+
+msgid "Format"
+msgstr "Formát"
+
+msgid "No detail is lost, but HDR is, and the files are much bigger."
+msgstr "Neztratí se žádný detail, ale HDR ano a soubory jsou mnohem větší."
+
+msgid "Opens everywhere. Keeps the HDR of JPEG photos."
+msgstr "Otevře se všude. Zachová HDR fotek JPEG."
+
+msgid "Say where it was taken"
+msgstr "Uvést, kde vznikla"
+
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "Vypnuto: v kopii není žádné místo. Videa si ho ponechají"
+
+msgid "Saving copies"
+msgstr "Ukládání kopií"
+
+msgid "Whose sky?"
+msgstr "Čí obloha?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Vyberte fotku. Její obloha se vloží do té, kterou upravujete, a zůstane i pro další."
+
+msgid "With a sky"
+msgstr "S oblohou"
+
+msgid "All photos"
+msgstr "Všechny fotky"
+
+msgid "Looking for more…"
+msgstr "Hledají se další…"
+
+msgid "One that isn't in Photos…"
+msgstr "Fotka, která není v Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Na vašich fotkách se hledá obloha…"
+
+msgid "There are no photos here yet."
+msgstr "Zatím tu nejsou žádné fotky."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Nenašla se žádná fotka s dostatkem čisté oblohy."
+
+msgid "You can also pick from all your photos."
+msgstr "Můžete vybírat i ze všech svých fotek."
+
+msgid "Photo {}"
+msgstr "Fotka {}"
+
+msgid "Taking its sky…"
+msgstr "Bere se její obloha…"
+
+msgid "The one before"
+msgstr "Předchozí"
+
+msgid "Go on"
+msgstr "Pokračovat"
+
+msgid "The next one"
+msgstr "Další"
+
+msgid "{} s"
+msgstr "{} s"
+
+msgid "End the slideshow"
+msgstr "Ukončit prezentaci"
+
+msgid "Add a folder of photos"
+msgstr "Přidat složku s fotkami"
+
+msgid "Photos and videos"
+msgstr "Fotky a videa"
+
+msgid "All files"
+msgstr "Všechny soubory"
+
+msgid "The folder picker couldn't be opened."
+msgstr "Výběr složky se nepodařilo otevřít."
+
+msgid "Those are in OneDrive already"
+msgstr "Ty už na OneDrive jsou"
+
+msgid "There are no photos or videos in that"
+msgstr "Nejsou v tom žádné fotky ani videa"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "Právě se přidávají fotky. Další přidejte, až to skončí"
+
+msgid "Add an account or a folder in Options first"
+msgstr "Nejdřív přidejte účet nebo složku v Možnostech"
+
+msgid "That didn't work: {}"
+msgstr "To se nepovedlo: {}"
+
+msgid "Add {} ({})"
+msgstr "Přidat: {} ({})"
+
+msgid "The drive with that folder isn't connected."
+msgstr "Disk s touto složkou není připojený."
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "Zkopírují se do této složky v počítači a OneDrive je odtud nahraje."
+
+msgid "They're copied into that folder."
+msgstr "Zkopírují se do této složky."
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "Je zapnuto „Zůstat offline“. Vypněte to v Možnostech, nebo vyberte složku, která je v tomto počítači."
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "Nahrají se rovnou na OneDrive. Tato složka není uložená v tomto počítači, takže tu nezaberou žádné místo."
+
+msgid "The files you're adding stay where they are, too."
+msgstr "Přidávané soubory zůstanou i tam, kde jsou."
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "Vynecháno, protože to nejsou fotky ani videa: {}."
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "Vynecháno, protože už na OneDrive jsou: {}."
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "Tato složka je z Photos vynechaná, takže se tu nezobrazí."
+
+msgid "Adding {}"
+msgstr "Přidává se: {}"
+
+msgid "Adding {} · {} of {}"
+msgstr "Přidává se: {} · {} z {}"
+
+msgid "Added: {}"
+msgstr "Přidáno: {}"
+
+msgid "Already there: {}"
+msgstr "Už tam jsou: {}"
+
+msgid "Stopped before the rest"
+msgstr "Zastaveno před zbytkem"
+
+msgid "Not all of them: {}"
+msgstr "Ne všechny: {}"
+
+msgid "Put “{}” in another album"
+msgstr "Vložit „{}“ do jiného alba"
+
+msgid "It keeps its own photos. The other album shows them too."
+msgstr "Nechá si vlastní fotky. Druhé album je zobrazí také."
+
+msgid "“{}” holds what's found here now"
+msgstr "„{}“ obsahuje, co se tu teď našlo"
+
+msgid "Keep this as an album"
+msgstr "Ponechat jako album"
+
+msgid "New photos that fit come into it by themselves."
+msgstr "Nové fotky, které odpovídají, do něj přibývají samy."
+
+msgid "Rename this album"
+msgstr "Přejmenovat toto album"
+
+msgid "A new album in “{}”"
+msgstr "Nové album v „{}“"
+
+msgid "A new album"
+msgstr "Nové album"
+
+msgid "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder."
+msgstr "Potom do něj vyberte fotky. Fotka může být v několika albech a zůstává ve své složce."
+
+msgid "Type a name first."
+msgstr "Nejprve napište název."
+
+msgid "There's an album called that already."
+msgstr "Album s tímto názvem už existuje."
+
+msgid "“{}” is with your albums"
+msgstr "„{}“ je mezi vašimi alby"
+
+msgid "“{}” is on the Albums page again"
+msgstr "„{}“ je zase na stránce Alba"
+
+msgid "“{}” is in “{}” now"
+msgstr "„{}“ je teď v „{}“"
+
+msgid "Favourites"
+msgstr "Oblíbené"
+
+msgid "Everything in it"
+msgstr "Všechno uvnitř"
+
+msgid "FILLS ITSELF"
+msgstr "PLNÍ SE SAMO"
+
+msgid "Photos is set to stay offline"
+msgstr "Photos má zůstat offline"
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr "Chcete-li přidat účet, vypněte v Možnostech „Zůstat offline“."
+
+msgid "Add an account"
+msgstr "Přidat účet"
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Přihlásíte se v prohlížeči na stránce samotné služby. Photos vaše heslo nikdy neuvidí a vaše fotky zůstanou tam, kde jsou."
+
+msgid "That isn't the address of a server."
+msgstr "Tohle není adresa serveru."
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr "V prohlížeči se otevře stránka pro přihlášení. Potom se vraťte sem: dál to půjde samo."
+
+msgid "Open the page again"
+msgstr "Otevřít stránku znovu"
+
+msgid "Where is your Nextcloud?"
+msgstr "Kde je váš Nextcloud?"
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr "Napište jeho adresu, nebo ji zkopírujte z prohlížeče, když v něm máte otevřené své soubory."
+
+msgid "Next"
+msgstr "Další"
+
+msgid "Looking for your server…"
+msgstr "Hledá se váš server…"
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr "{} ukazuje certifikát, který si vytvořil sám nebo za který neručí nikdo, koho tento počítač zná. U domácích serverů je to časté."
+
+msgid "The certificate of {} has run out."
+msgstr "Platnost certifikátu {} vypršela."
+
+msgid "The certificate of {} is for another address."
+msgstr "Certifikát {} je pro jinou adresu."
+
+msgid "The certificate of {} can't be trusted."
+msgstr "Certifikátu {} nelze důvěřovat."
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr "{} Totéž byste viděli, kdyby někdo odposlouchával. Pokračujte, jen pokud je tohle otisk vašeho serveru:\n\n{}"
+
+msgid "Is this your server?"
+msgstr "Je to váš server?"
+
+msgid "Yes, connect"
+msgstr "Ano, připojit"
+
+msgid "Another address"
+msgstr "Jiná adresa"
+
+msgid "That connection isn't private"
+msgstr "Toto připojení není soukromé"
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr "Adresa začíná na http://, takže by ostatní ve stejné síti mohli vidět vaše fotky a použít vaše přihlášení. Pokračujte, jen pokud je server u vás doma nebo se k němu připojujete přes VPN."
+
+msgid "Connect anyway"
+msgstr "Přesto připojit"
+
+msgid "Sign in to your Nextcloud"
+msgstr "Přihlášení k vašemu Nextcloudu"
+
+msgid "That took too long. Try again."
+msgstr "Trvalo to příliš dlouho. Zkuste to znovu."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "V tomto počítači to nelze ponechat: {}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr "Složka {} je vynechaná, aby tu nic nebylo dvakrát. Zobrazit ji můžete v Možnostech."
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr "Váš server nemá koš. Co tam smažete, uchová Photos v tomto počítači 30 dní, takže to můžete vrátit."
+
+msgid "Your photos appear as they're found."
+msgstr "Vaše fotky se objevují, jak se postupně nacházejí."
+
+msgid "Connected"
+msgstr "Připojeno"
+
+msgid "Sign in to OneDrive"
+msgstr "Přihlášení k OneDrive"
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr "Photos se přihlašuje pomocí bezplatného programu OneDrive Client for Linux. Slouží jen k přihlášení: nic pro Photos nesynchronizuje ani nekopíruje."
+
+msgid "One more program is needed"
+msgstr "Je potřeba ještě jeden program"
+
+msgid "How to get it"
+msgstr "Jak ho získat"
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr "Ten v tomto počítači je moc starý ({}): je potřeba verze 2.5 nebo novější."
+
+msgid "Signing in didn't work"
+msgstr "Přihlášení se nepovedlo"
+
+msgid "That account is here already"
+msgstr "Tenhle účet už tu je"
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr "Má ho DriveDeck a Photos zobrazuje jeho fotky."
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr "Přihlášení se nepodařilo spustit: {}"
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr "Po přihlášení skončí prohlížeč na prázdné stránce. Zkopírujte celou adresu té stránky a vložte ji sem."
+
+msgid "The address of the empty page"
+msgstr "Adresa prázdné stránky"
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive neodpověděl."
+
+msgid "Personal"
+msgstr "Osobní"
+
+msgid "Work or school"
+msgstr "Pracovní nebo školní"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr "Jeho fotky se tu už nebudou zobrazovat. Tam se nic nesmaže. Vaše alba, jména a oblíbené zůstanou a budou zpátky, až ho znovu připojíte."
+
+msgid "DriveDeck goes on using it."
+msgstr "DriveDeck ho bude používat dál."
+
+msgid "Disconnect {}?"
+msgstr "Odpojit {}?"
+
+msgid "Disconnect"
+msgstr "Odpojit"
+
+msgid "Fetching what it needs, {} % of 755 MB"
+msgstr "Stahuje se, co je potřeba, {} % ze 755 MB"
+
+msgid "Looking at your photos, 1 to go"
+msgstr "Procházejí se vaše fotky, zbývá 1"
+
+msgid "Looking at your photos, {} to go"
+msgstr "Procházejí se vaše fotky, zbývá {}"
+
+msgid "Waiting till it's plugged in"
+msgstr "Čeká na připojení k napájení"
+
+msgid "That couldn't be saved"
+msgstr "Nepodařilo se to uložit"
+
+msgid "Looking through your photos…"
+msgstr "Procházejí se vaše fotky…"
+
+msgid "Comparing what they look like… {} of {}"
+msgstr "Porovnává se vzhled… {} z {}"
+
+msgid "Comparing files of the same size…"
+msgstr "Porovnávají se stejně velké soubory…"
+
+msgid "No duplicates found"
+msgstr "Žádné duplicity se nenašly"
+
+msgid "{n} photo is here more than once"
+msgid_plural "{n} photos are here more than once"
+msgstr[0] "{n} fotka je tu vícekrát"
+msgstr[1] "{n} fotky jsou tu vícekrát"
+msgstr[2] "{n} fotek je tu vícekrát"
+
+msgid "Looking for duplicates stopped: {}"
+msgstr "Hledání duplicit se zastavilo: {}"
+
+msgid "{} · {} EACH"
+msgstr "{} · KAŽDÁ {}"
+
+msgid "In {}"
+msgstr "V: {}"
+
+msgid "One of them has to stay. Untick another one first"
+msgstr "Jedna z nich musí zůstat. Nejprve zrušte zaškrtnutí jiné"
+
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "O některých rozhodnete vy: o oblíbených, fotkách v albech a těch, které jsou stejně dobré"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "O některých rozhodnete vy: o oblíbených a fotkách v albech"
+
+msgid " The best one of each stays."
+msgstr " Z každé skupiny zůstane ta nejlepší."
+
+msgid " One of each stays."
+msgstr " Z každé skupiny zůstane jedna."
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr " Tyto jen vypadají stejně: může mezi nimi být upravená nebo oříznutá fotka, proto si je nejprve projděte."
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr " U {} z nich je ta, která zůstane, v jiném účtu."
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr " Víc jich najednou nejde, protože OneDrive se zastaví, když zmizí příliš mnoho souborů naráz. Ostatní zůstanou zaškrtnuté."
+
+msgid "Delete this duplicate?"
+msgstr "Smazat tuto duplicitu?"
+
+msgid "Delete this {n} duplicate?"
+msgid_plural "Delete these {n} duplicates?"
+msgstr[0] "Smazat {n} duplicitu?"
+msgstr[1] "Smazat tyto {n} duplicity?"
+msgstr[2] "Smazat těchto {n} duplicit?"
+
+msgid "That's on this computer already"
+msgstr "To už v tomto počítači je"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr "DriveDeck nemá tento účet v tomto počítači. Použijte místo toho „Uložit kopii“"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "Jsou v různých účtech. Fotky každého účtu si ponechte zvlášť."
+
+msgid "this photo"
+msgstr "tuto fotku"
+
+msgid "this video"
+msgstr "toto video"
+
+msgid "Keep {} on this computer"
+msgstr "Ponechat {} v tomto počítači"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "Tím přesunete {} do této složky, na OneDrive i ve všech vašich zařízeních."
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "Tato složka už v tomto počítači je, takže to přijde samo při příští synchronizaci OneDrive."
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "Je uvnitř složky, která už v tomto počítači je, takže OneDrive nemusí nic kontrolovat znovu."
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "Tato složka už v tomto počítači je, takže OneDrive nemusí nic kontrolovat znovu."
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "Do tohoto počítače přijde a zůstane tu celá složka: {} ({}) a všechno ostatní v ní."
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "Do tohoto počítače přijde a zůstane tu celá složka se vším, co v ní je."
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "Může to chvíli trvat. Když přibude složka, OneDrive zkontroluje všechno znovu, a u mnoha souborů je to pomalé. Počítač můžete dál používat. Rychlejší je vybrat složku, která už v tomto počítači je, nebo v ní vytvořit novou."
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "Tento účet má vlastní pravidla složek. Přidejte složku v DriveDeck v části Složky."
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "Je zapnuto „Zůstat offline“. Chcete-li tu mít fotky, vypněte to v Možnostech."
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "Do tohoto počítače to přijde při příští synchronizaci OneDrive"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDrive teď všechno kontroluje. Složka do tohoto počítače přijde potom"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "K tomu je potřeba novější DriveDeck. Aktualizujte DriveDeck a zkuste to znovu, nebo vyberte složku, která už v tomto počítači je."
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDrive je zaneprázdněný nebo není aktuální. Zkuste to znovu, až DriveDeck řekne, že je vše aktuální."
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "V této složce v tomto počítači jsou soubory, které nejsou na OneDrive. Přidejte složku v DriveDeck v části Složky: nejprve ukáže, co se s nimi stane."
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "V tomto počítači není pro tuto složku dost místa."
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "Disk s vaší složkou OneDrive není připojený."
+
+msgid "Open a photo or video"
+msgstr "Otevřít fotku nebo video"
+
+msgid "Not in your library"
+msgstr "Není ve vaší knihovně"
+
+msgid "This photo can't be read."
+msgstr "Tuto fotku nelze přečíst."
+
+msgid "Saved as {}"
+msgstr "Uloženo jako {}"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Ulice zapnete v Možnostech volbou „Zobrazit ulice na mapě“"
+
+msgid "Stars taken away"
+msgstr "Hvězdičky odebrány"
+
+msgid "Stars taken away from {}"
+msgstr "Hvězdičky odebrány: {}"
+
+msgid "Tagged “{}” already"
+msgstr "Štítek „{}“ už má"
+
+msgid "{} tagged “{}”"
+msgstr "{} se štítkem „{}“"
+
+msgid "“{}” taken away from {}"
+msgstr "Štítek „{}“ odebrán: {}"
+
+msgid "The private place closed by itself"
+msgstr "Soukromé místo se samo zavřelo"
+
+msgid "That didn't work: a photo that's new has to be read first"
+msgstr "Nepovedlo se to: nová fotka se nejprve musí načíst"
+
+msgid "Hidden. It's in the private place, on the Albums page"
+msgstr "Skryto. Je to v soukromém místě na stránce Alba"
+
+msgid "{} hidden. They're in the private place, on the Albums page"
+msgstr "Skryto: {}. Jsou v soukromém místě na stránce Alba"
+
+msgid "It's with your other photos again"
+msgstr "Je zase mezi ostatními fotkami"
+
+msgid "{} are with your other photos again"
+msgstr "Zase mezi ostatními fotkami: {}"
+
+msgid "At least 4 characters"
+msgstr "Aspoň 4 znaky"
+
+msgid "The two aren't the same"
+msgstr "Hesla se neshodují"
+
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "Vaši knihovnu teď nelze přečíst. Zkuste to za chvíli znovu"
+
+msgid "That's not it"
+msgstr "Špatné heslo"
+
+msgid "The password is changed"
+msgstr "Heslo je změněné"
+
+msgid "Text copied"
+msgstr "Text zkopírován"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Stahuje se, co je potřeba, {} % ze 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Čtou se vaše fotky, zbývá {}"
+
+msgid "Save a copy of {}"
+msgstr "Uložit kopii: {}"
+
+msgid "Where to save copies"
+msgstr "Kam uložit kopie"
+
+msgid "The folder picker didn't open: {}"
+msgstr "Výběr složky se neotevřel: {}"
+
+msgid "The last copies are still being saved. One moment."
+msgstr "Poslední kopie se ještě ukládají. Okamžik."
+
+msgid "Nothing was saved"
+msgstr "Nic se neuložilo"
+
+msgid "{} copy saved in “{}”"
+msgid_plural "{} copies saved in “{}”"
+msgstr[0] "{} kopie uložena do „{}“"
+msgstr[1] "{} kopie uloženy do „{}“"
+msgstr[2] "{} kopií uloženo do „{}“"
+
+msgid "The copies of HDR photos aren't HDR any more; the originals still are."
+msgstr "Kopie fotek HDR už nejsou HDR; originály stále ano."
+
+msgid "{} of {}"
+msgstr "{} z {}"
+
+msgid "RAW + JPEG"
+msgstr "RAW + JPEG"
+
+msgid "{n} shot"
+msgid_plural "{n} shots"
+msgstr[0] "{n} snímek"
+msgstr[1] "{n} snímky"
+msgstr[2] "{n} snímků"
+
+msgid "This one is shown for the stack now"
+msgstr "Celou sadu teď zastupuje tato fotka"
+
+msgid "They're shown apart now"
+msgstr "Teď se zobrazují jednotlivě"
+
+msgid "Delete the other one?"
+msgstr "Smazat tu druhou?"
+
+msgid "Keep this one and delete the other {}?"
+msgstr "Ponechat tuto a ostatní ({}) smazat?"
+
+msgid "Photos {} is ready. It's there the next time you open Photos"
+msgstr "Photos {} je připravené. Bude tu, až Photos příště otevřete"
+
+msgid "It couldn't be removed: {}"
+msgstr "Nepodařilo se to odebrat: {}"
+
+msgid "the list of places"
+msgstr "seznam míst"
+
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "Poslední změna se ještě ukládá. Zkuste to za chvíli znovu."
+
+msgid "Something went wrong with that file. Nothing more was done."
+msgstr "S tímto souborem se něco pokazilo. Nic dalšího se neudělalo."
+
+msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
+msgstr "Vaše nastavení se nepodařilo přečíst, takže Photos začíná znovu. Staré je v {}"
+
+msgid "Photos stays offline, in case you wanted that: you can change it in Options."
+msgstr "Photos zůstává offline pro případ, že jste to tak chtěli: změnit to můžete v Možnostech."
+
+msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
+msgstr "Vaše alba a oblíbené byly poškozené, takže jsou ve stavu zhruba před jedním dnem. Fotkám se nic nestalo."
+
+msgid "The list of your photos was damaged, so it's being made again. Your photos are fine."
+msgstr "Seznam vašich fotek byl poškozený, takže se vytváří znovu. Fotkám se nic nestalo."
+
+msgid "No picture taken: {}"
+msgstr "Obrázek se nepořídil: {}"
+
+msgid "Put away until tomorrow. Options can switch it off for good"
+msgstr "Schováno do zítřka. Úplně to vypnete v Možnostech"
+
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "Složka {} se do tohoto počítače nesynchronizuje, takže se zatím nic nesdílí. Přidejte ji v DriveDeck v části Složky"
+
+msgid "This PC's results are taken out of OneDrive again"
+msgstr "Výsledky z tohoto počítače jsou z OneDrive zase odebrané"
+
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "Některé výsledky z tohoto počítače teď nejsou dostupné. Z OneDrive se odeberou, jakmile to půjde"
+
+msgid "Where was this taken?"
+msgstr "Kde to vzniklo?"
+
+msgid "Where were these {} taken?"
+msgstr "Kde vznikly tyto fotky ({})?"
+
+msgid "It's saved in the photo, so other apps see it too."
+msgstr "Uloží se do fotky, takže ho vidí i jiné aplikace."
+
+msgid "This kind of file can't hold it yet, so only Photos will know."
+msgstr "Tento druh souboru ho zatím neumí uložit, takže o něm bude vědět jen Photos."
+
+msgid "These kinds of files can't hold it yet, so only Photos will know."
+msgstr "Tyto druhy souborů ho zatím neumí uložit, takže o něm bude vědět jen Photos."
+
+msgid "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."
+msgstr "Uloží se do fotek, takže ho vidí i jiné aplikace. Videa a několik dalších druhů ho zatím neumí uložit: u nich o něm bude vědět jen Photos."
+
+msgid "Type a town, or paste coordinates from a map. {}"
+msgstr "Napište město nebo vložte souřadnice z mapy. {}"
+
+msgid "It replaces the location that's there now."
+msgstr "Nahradí místo, které tam je teď."
+
+msgid "Pick a place from the list."
+msgstr "Vyberte místo ze seznamu."
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "Jsou v tom i fotky ze soukromého místa a ty by se sdílely také."
+
+msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
+msgstr "Kopírování na této ploše zatím nefunguje. Označte řádek a stiskněte Ctrl C."
+
+msgid "Copied. Paste it in a terminal with Ctrl Shift V"
+msgstr "Zkopírováno. Do terminálu vložte pomocí Ctrl Shift V"
+
+msgid "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
+msgstr "Kopírování na této ploše zatím nefunguje. Označte odkaz a stiskněte Ctrl C."
+
+msgid "Link copied. Paste it in a message"
+msgstr "Odkaz zkopírován. Vložte ho do zprávy"
+
+msgid "{n} link copied. Paste it in a message"
+msgid_plural "{n} links copied. Paste them in a message"
+msgstr[0] "Zkopírován {n} odkaz. Vložte ho do zprávy"
+msgstr[1] "Zkopírovány {n} odkazy. Vložte je do zprávy"
+msgstr[2] "Zkopírováno {n} odkazů. Vložte je do zprávy"
+
+msgid "{} taken out of “{}”. Nothing was deleted"
+msgstr "Vyjmuto: {} z alba „{}“. Nic se nesmazalo"
+
+msgid "The album “{}” is gone. Its photos are where they were"
+msgstr "Album „{}“ je pryč. Jeho fotky jsou tam, kde byly"
+
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "Všichni se třídí znovu. Jména, která jste dali, zůstanou"
+
+msgid "Turn People off?"
+msgstr "Vypnout Lidi?"
+
+msgid "Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone."
+msgstr "Photos pak zapomene každý obličej a každé jméno, které jste dali. Fotek se to nedotkne. Nejde to vrátit."
+
+msgid "Left out of People"
+msgstr "Vynecháno z Lidí"
+
+msgid "Shown in People again"
+msgstr "Znovu se zobrazuje v Lidech"
+
+msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
+msgstr "Napište, co se pokazilo. Na GitHubu se pak otevře nové hlášení s tímto obsahem, které si přečtete a odešlete:\n\n{}"
+
+msgid "Say in a few words what went wrong."
+msgstr "Napište pár slovy, co se pokazilo."
+
+msgid "This is {}"
+msgstr "Tohle je {}"
+
+msgid "Not {}: {} taken out"
+msgstr "Není to {}. Vyjmuto: {}"
+
+msgid "Some have changed since they were compared, so they stayed. Look again"
+msgstr "Některé se od porovnání změnily, takže zůstaly. Podívejte se znovu"
+
+msgid "There's already a file with that name in this folder."
+msgstr "V této složce už soubor s tímto názvem je."
+
+msgid "It's back as it was"
+msgstr "Je to zase, jak to bylo"
+
+msgid "Add a folder to Photos"
+msgstr "Přidat složku do Photos"
+
+msgid "Leave a folder out of Photos"
+msgstr "Vynechat složku z Photos"
+
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "Fotky v {}, které nejsou v podsložce, jsou vynechané. Vrátit je můžete v Možnostech"
+
+msgid "{} is left out of Photos. You can bring it back in Options"
+msgstr "Složka {} je z Photos vynechaná. Vrátit ji můžete v Možnostech"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "Z Photos vynecháno: {}. Vrátit je můžete v Možnostech"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} složka"
+msgstr[1] "{n} složky"
+msgstr[2] "{n} složek"
+
+msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
+msgstr "Toto video neříká, kde vzniklo. Poloha mohla být vypnutá, nebo se poslalo přes aplikaci, která ji odstraňuje."
+
+msgid "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
+msgstr "Tato fotka neříká, kde vznikla. Fotoaparát možná neměl zapnutou polohu, nebo se odstranila při úpravě či sdílení."
+
+msgid "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
+msgstr "Tato fotka neříká, kde ani jakým fotoaparátem vznikla. Může to být stažený soubor nebo snímek obrazovky, nebo se poslala přes aplikaci, která tyto údaje odstraňuje."
+
+msgid "+ {} more"
+msgstr "+ {} dalších"
+
+msgid "{} · {} OF {}"
+msgstr "{} · {} Z {}"
+
+msgid "On OneDrive"
+msgstr "Na OneDrive"
+
+msgid "Only on OneDrive"
+msgstr "Jen na OneDrive"
+
+msgid "On OneDrive and this PC"
+msgstr "Na OneDrive i v tomto počítači"
+
+msgid "Only on this PC"
+msgstr "Jen v tomto počítači"
+
+msgid "Not here just now"
+msgstr "Teď tu není"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
+
+msgid "HEIC photos"
+msgstr "fotky HEIC"
+
+msgid "AVIF photos"
+msgstr "fotky AVIF"
+
+msgid "{} photos and videos"
+msgstr "fotky a videa ({})"
+
+msgid "{} can't be shown on this system yet"
+msgstr "V tomto systému zatím nejdou zobrazit: {}"
+
+msgid "FOLDERS"
+msgstr "SLOŽKY"
+
+msgid "{n} FOLDER"
+msgid_plural "{n} FOLDERS"
+msgstr[0] "{n} SLOŽKA"
+msgstr[1] "{n} SLOŽKY"
+msgstr[2] "{n} SLOŽEK"
+
+msgid "TODAY"
+msgstr "DNES"
+
+msgid "YESTERDAY"
+msgstr "VČERA"
+
+msgid "{n} DAY AGO"
+msgid_plural "{n} DAYS AGO"
+msgstr[0] "PŘED {n} DNEM"
+msgstr[1] "PŘED {n} DNY"
+msgstr[2] "PŘED {n} DNY"
+
+msgid "DELETED {}"
+msgstr "SMAZÁNO {}"
+
+msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
+msgstr "„{}“ není ve složkách, které Photos zobrazuje. Přidejte jeho složku v Možnostech"
+
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Je to jen na OneDrive, takže tu není žádný soubor"
+
+msgid "no photos yet"
+msgstr "zatím bez fotek"
+
+msgid "It has to be signed in to again"
+msgstr "Je potřeba se znovu přihlásit"
+
+msgid "Sign in…"
+msgstr "Přihlásit se…"
+
+msgid "Disconnect…"
+msgstr "Odpojit…"
+
+msgid "An account that's gone"
+msgstr "Účet, který už není"
+
+msgid "only the photos not in a subfolder"
+msgstr "jen fotky, které nejsou v podsložce"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "jen fotky, které nejsou v podsložce, v {}"
+
+msgid "in {}"
+msgstr "v {}"
+
+msgid "No town called that. Try a bigger one close by."
+msgstr "Žádné město s tímto názvem. Zkuste větší poblíž."
+
+msgid "Same as a photo taken that minute"
+msgstr "Stejné jako u fotky z téže minuty"
+
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minutu"
+msgstr[1] "{n} minuty"
+msgstr[2] "{n} minut"
+
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} hodinu"
+msgstr[1] "{n} hodiny"
+msgstr[2] "{n} hodin"
+
+msgid "Same as a photo taken {} before"
+msgstr "Stejné jako u fotky pořízené o {} dříve"
+
+msgid "Same as a photo taken {} later"
+msgstr "Stejné jako u fotky pořízené o {} později"
+
+msgid "Saving the location…"
+msgstr "Ukládá se místo…"
+
+msgid "The photo couldn't be changed, so its location stays"
+msgstr "Fotku se nepodařilo změnit, takže její místo zůstává"
+
+msgid "That's their location already"
+msgstr "To už je jejich místo"
+
+msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
+msgstr "Nic se nezměnilo: fotka má vlastní místo, nebo se ji nepodařilo změnit"
+
+msgid "The photo's own location is back"
+msgstr "Místo z fotky je zpět"
+
+msgid "Location taken away"
+msgstr "Místo odebráno"
+
+msgid "Location changed"
+msgstr "Místo změněno"
+
+msgid "Location changed for {}"
+msgstr "Místo změněno: {}"
+
+msgid "Location added"
+msgstr "Místo přidáno"
+
+msgid "Location added to {}"
+msgstr "Místo přidáno: {}"
+
+msgid "Location added to {}. {} had one of their own"
+msgstr "Místo přidáno: {}. Vlastní už mělo: {}"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". Nepodařilo se uložit: {}. Zkuste je znovu"
+
+msgid ". For {} only Photos knows it for now, as the file couldn't be changed: add it once more later"
+msgstr ". Zatím o něm ví jen Photos ({}), protože soubor nešlo změnit: přidejte ho později ještě jednou"
+
+msgid ". Only Photos knows it: the file can't hold it"
+msgstr ". Ví o něm jen Photos: soubor ho neumí uložit"
+
+msgid ". Only Photos knows it: the files can't hold it"
+msgstr ". Ví o něm jen Photos: soubory ho neumí uložit"
+
+msgid ". For {} of them only Photos knows it"
+msgstr ". U {} z nich o něm ví jen Photos"
+
+msgid "these {}"
+msgstr "{}"
+
+msgid "these {} photos and videos"
+msgstr "tyto fotky a videa ({})"
+
+msgid "That would be {} links. Pick {} or fewer, or share their folder."
+msgstr "To by bylo {} odkazů. Vyberte nejvýše {}, nebo sdílejte jejich složku."
+
+msgid "Share {}?"
+msgstr "Sdílet {}?"
+
+msgid "It didn't answer."
+msgstr "Nepřišla žádná odpověď."
+
+msgid "No link was made. {}"
+msgstr "Odkaz se nevytvořil. {}"
+
+msgid "The link was made. Share it again to see it"
+msgstr "Odkaz se vytvořil. Uvidíte ho, když to nasdílíte znovu"
+
+msgid "Your link is ready"
+msgstr "Váš odkaz je připravený"
+
+msgid "Your {n} link is ready"
+msgid_plural "Your {n} links are ready"
+msgstr[0] "Váš {n} odkaz je připravený"
+msgstr[1] "Vaše {n} odkazy jsou připravené"
+msgstr[2] "Vašich {n} odkazů je připraveno"
+
+msgid "Copying doesn't work on this desktop yet"
+msgstr "Kopírování na této ploše zatím nefunguje"
+
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "Tyto jsou jen na OneDrive. Získáte je volbou „Uložit kopii“"
+
+msgid "File copied. Paste it in a folder"
+msgstr "Soubor zkopírován. Vložte ho do složky"
+
+msgid "{n} file copied. Paste it in a folder"
+msgid_plural "{n} files copied. Paste them in a folder"
+msgstr[0] "Zkopírován {n} soubor. Vložte ho do složky"
+msgstr[1] "Zkopírovány {n} soubory. Vložte je do složky"
+msgstr[2] "Zkopírováno {n} souborů. Vložte je do složky"
+
+msgid "Copying…"
+msgstr "Kopíruje se…"
+
+msgid "Copied at full size, {} × {}"
+msgstr "Zkopírováno v plné velikosti, {} × {}"
+
+msgid "This photo can't be read, so it wasn't copied"
+msgstr "Tuto fotku nelze přečíst, takže se nezkopírovala"
+
+msgid "Add {} to an album"
+msgstr "Přidat {} do alba"
+
+msgid "Tag {}"
+msgstr "Štítek pro {}"
+
+msgid "That's a lot at once. Pick fewer than 900 to delete: a Live Photo counts as two."
+msgstr "To je hodně najednou. Vyberte ke smazání méně než 900: Live Photo se počítá dvakrát."
+
+msgid "That's a lot at once. Pick fewer than 900 to delete."
+msgstr "To je hodně najednou. Vyberte ke smazání méně než 900."
+
+msgid "Delete {}?"
+msgstr "Smazat {}?"
+
+msgid "Rename {}"
+msgstr "Přejmenovat {}"
+
+msgid "Those are in different accounts. Move each account's photos by themselves."
+msgstr "Jsou v různých účtech. Fotky každého účtu přesuňte zvlášť."
+
+msgid "Move {} to…"
+msgstr "Přesunout {} do…"
+
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr "Co je ve více účtech, smaže se ze všech: {}."
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr "Co je jen na serveru bez koše, zůstane po smazání v tomto počítači ještě 30 dní. Můžete to vrátit."
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
+msgstr "Co je jen na OneDrive, přijde do koše OneDrive, který to uchová asi měsíc. Můžete to vrátit."
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
+msgstr "Co je jen na OneDrive, přijde do koše OneDrive. Zpět to získáte v koši na webu OneDrive."
+
+msgid "This PC keeps deleted files in its trash. You can undo this."
+msgstr "Tento počítač uchovává smazané soubory v koši. Můžete to vrátit."
+
+msgid "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this."
+msgstr "Přijdou do koše tohoto počítače. Nastavení synchronizace tohoto účtu neposílá mazání na OneDrive, takže tam zůstanou. Můžete to vrátit."
+
+msgid "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
+msgstr "Tím se smažou ze všech zařízení: OneDrive uchovává smazané soubory v koši asi měsíc a tento počítač ve svém koši. Můžete to vrátit."
+
+msgid "The moving part of this photo isn't there any more"
+msgstr "Pohyblivá část této fotky už tu není"
+
+msgid "That can't be saved just now. Try again in a moment."
+msgstr "Teď to nejde uložit. Zkuste to za chvíli znovu."
+
+msgid "The copy isn't HDR any more; the original still is."
+msgstr "Kopie už není HDR; originál stále ano."
+
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "Už to není HDR; „Vrátit originál“ to vrátí."
+
+msgid "The copy has 8 bits a colour; the original still has 16."
+msgstr "Kopie má 8 bitů na barvu; originál má stále 16."
+
+msgid "It has 8 bits a colour now; “Back to the original” brings 16 back."
+msgstr "Teď má 8 bitů na barvu; „Vrátit originál“ vrátí 16."
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "V kopii není krátké video; v originálu stále je."
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "Krátké video v ní už není; „Vrátit originál“ ho vrátí."
+
+msgid "Private"
+msgstr "Soukromé"
+
+msgid "Receipts"
+msgstr "Účtenky"
+
+msgid "On the map"
+msgstr "Na mapě"
+
+msgid "this person"
+msgstr "tento člověk"
+
+msgid "LOOKING FOR PEOPLE AND PETS, {} PHOTO TO GO"
+msgid_plural "LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO"
+msgstr[0] "HLEDAJÍ SE LIDÉ A ZVÍŘATA, ZBÝVÁ {} FOTKA"
+msgstr[1] "HLEDAJÍ SE LIDÉ A ZVÍŘATA, ZBÝVAJÍ {} FOTKY"
+msgstr[2] "HLEDAJÍ SE LIDÉ A ZVÍŘATA, ZBÝVÁ {} FOTEK"
+
+msgid "WAITING UNTIL THIS PC IS PLUGGED IN"
+msgstr "ČEKÁ, AŽ BUDE TENTO POČÍTAČ PŘIPOJENÝ K NAPÁJENÍ"
+
+msgid "{} PERSON"
+msgid_plural "{} PEOPLE"
+msgstr[0] "{} ČLOVĚK"
+msgstr[1] "{} LIDÉ"
+msgstr[2] "{} LIDÍ"
+
+msgid "{} PET"
+msgid_plural "{} PETS"
+msgstr[0] "{} ZVÍŘE"
+msgstr[1] "{} ZVÍŘATA"
+msgstr[2] "{} ZVÍŘAT"
+
+msgid "Another name"
+msgstr "Jiné jméno"
+
+msgid "Who is this?"
+msgstr "Kdo je to?"
+
+msgid "If it's someone with a name already, pick them: their photos go together."
+msgstr "Pokud je to někdo, kdo už jméno má, vyberte ho: fotky se pak spojí."
+
+msgid "People is off. Every face and name is forgotten"
+msgstr "Lidé jsou vypnutí. Všechny obličeje a jména jsou zapomenuté"
+
+msgid "Some of it couldn't be removed: {}"
+msgstr "Část se nepodařilo odebrat: {}"
+
+msgid "Added to your favourites"
+msgstr "Přidáno k oblíbeným"
+
+msgid "{} added to your favourites"
+msgstr "Přidáno k oblíbeným: {}"
+
+msgid "Not a favourite any more"
+msgstr "Už není oblíbená"
+
+msgid "{} taken out of your favourites"
+msgstr "Vyjmuto z oblíbených: {}"
+
+msgid "Already in “{}”"
+msgstr "Už je v „{}“"
+
+msgid "{} added to “{}”"
+msgstr "Přidáno: {} do „{}“"
+
+msgid "Deleted"
+msgstr "Smazáno"
+
+msgid "{} deleted"
+msgstr "Smazáno: {}"
+
+msgid "Renamed"
+msgstr "Přejmenováno"
+
+msgid "Moved"
+msgstr "Přesunuto"
+
+msgid "Saved"
+msgstr "Uloženo"
+
+msgid "{} moved"
+msgstr "Přesunuto: {}"
+
+msgid ". Not all of them: {}"
+msgstr ". Ne všechny: {}"
+
+msgid "Taken out again: {}"
+msgstr "Zase odebráno: {}"
+
+msgid "{} are back where they were"
+msgstr "Zpět tam, kde byly: {}"
+
+msgid "{} couldn't be put back: {}"
+msgstr "Nepodařilo se vrátit ({}): {}"
+
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "V tento den před {n} rokem"
+msgstr[1] "V tento den před {n} lety"
+msgstr[2] "V tento den před {n} lety"
+
+msgid "{n} year ago"
+msgid_plural "{n} years ago"
+msgstr[0] "Před {n} rokem"
+msgstr[1] "Před {n} lety"
+msgstr[2] "Před {n} lety"
+
+msgid "Trip: {}"
+msgstr "Cesta: {}"
+
+msgid "{} through the years"
+msgstr "{} v průběhu let"
+
+msgid "Back in {}"
+msgstr "Zase tady: {}"
+
+msgid "A big day"
+msgstr "Velký den"
+
+msgid "{} in earlier years"
+msgstr "{} v dřívějších letech"
+
+msgid "Your favourites of {}"
+msgstr "Vaše oblíbené z roku {}"
+
+msgid "MEMORIES"
+msgstr "VZPOMÍNKY"
+
+msgid "ON THIS DAY"
+msgstr "V TENTO DEN"
+
+msgid "AROUND THIS DAY"
+msgstr "KOLEM TOHOTO DNE"
+
+msgid "On this day"
+msgstr "V tento den"
+
+msgid "{} and up"
+msgstr "{} a víc"
+
+msgid "Every account and folder"
+msgstr "Všechny účty a složky"
+
+msgid "Find duplicates…"
+msgstr "Najít duplicity…"
+
+msgid "{} THIS MONTH"
+msgstr "{} TENTO MĚSÍC"
+
+msgid "{} FOUND"
+msgstr "NALEZENO: {}"
+
+msgid "Where are your photos?"
+msgstr "Kde máte fotky?"
+
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr "Ve složce v tomto počítači, na OneDrive nebo ve vašem vlastním Nextcloudu. Zůstanou tam, kde jsou."
+
+msgid "Looking for your photos…"
+msgstr "Hledají se vaše fotky…"
+
+msgid "They appear here as they're found."
+msgstr "Objevují se tu, jak se nacházejí."
+
+msgid "No videos here"
+msgstr "Nejsou tu žádná videa"
+
+msgid "No photos here"
+msgstr "Nejsou tu žádné fotky"
+
+msgid "Click “All” to see everything again."
+msgstr "Kliknutím na „Vše“ zase uvidíte všechno."
+
+msgid "Nothing found for “{}”"
+msgstr "Pro „{}“ se nic nenašlo"
+
+msgid "Try a place, part of a file or folder name, a month, a year or a camera."
+msgstr "Zkuste místo, část názvu souboru nebo složky, měsíc, rok nebo fotoaparát."
+
+msgid "Nothing matches the filter"
+msgstr "Filtru nic neodpovídá"
+
+msgid "Change the filter, or press ✕ beside it."
+msgstr "Změňte filtr, nebo stiskněte ✕ vedle něj."
+
+msgid "No favourites yet"
+msgstr "Zatím nic oblíbeného"
+
+msgid "Press F on a photo you love, or click its heart. They're kept together here."
+msgstr "Stiskněte F u fotky, kterou máte rádi, nebo klikněte na její srdíčko. Tady jsou všechny pohromadě."
+
+msgid "The photos of this person aren't in the accounts and folders shown now."
+msgstr "Fotky tohoto člověka nejsou v účtech a složkách, které se teď zobrazují."
+
+msgid "Nothing in the private place"
+msgstr "V soukromém místě nic není"
+
+msgid "Right-click a photo and choose “Hide in the private place”."
+msgstr "Klikněte na fotku pravým tlačítkem a zvolte „Skrýt v soukromém místě“."
+
+msgid "This album is empty"
+msgstr "Toto album je prázdné"
+
+msgid "In Moments, pick photos and click “Album” in the bar that comes up."
+msgstr "V Okamžicích vyberte fotky a na liště, která se objeví, klikněte na „Album“."
+
+msgid "No photos found"
+msgstr "Žádné fotky se nenašly"
+
+msgid "Photos and videos in the accounts and folders you chose in Options show here."
+msgstr "Tady se zobrazují fotky a videa z účtů a složek, které jste vybrali v Možnostech."
+
+msgid "The file isn't there any more."
+msgstr "Soubor tam už není."
+
+msgid "This PC doesn't allow changing it."
+msgstr "Tento počítač ho nedovolí změnit."
+
+msgid "The drive is full."
+msgstr "Disk je plný."
+
+msgid "The library doesn't have this photo yet."
+msgstr "Knihovna tuto fotku ještě nemá."
+
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr "Změnila by se jen velikost písmen a tu mnoho počítačů nerozlišuje. Změňte ještě něco dalšího."
+
+msgid "The photo was changed again since then, so it was left as it is."
+msgstr "Fotka se od té doby znovu změnila, takže zůstala, jak je."
+
+msgid "The library doesn't have it."
+msgstr "Knihovna to nemá."
+
+msgid "The original couldn't be kept."
+msgstr "Originál se nepodařilo uchovat."
+
+msgid "The file changed meanwhile. Try again."
+msgstr "Soubor se mezitím změnil. Zkuste to znovu."
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "Photos nemá originál této fotky."
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "V koši OneDrive už to není."
+
+msgid "not there yet"
+msgstr "ještě tam není"
+
+msgid "not there"
+msgstr "není tam"
+
+msgid "This photo can't be read, so it can't be edited."
+msgstr "Tuto fotku nelze přečíst, takže ji nelze upravit."
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "To se nepovedlo. Zkuste menší část."
+
+msgid "Photos with a sky you like"
+msgstr "Fotky s oblohou, která se vám líbí"
+
+msgid "There's nothing to improve in this one."
+msgstr "Tady není co vylepšit."
+
+msgid "the eraser"
+msgstr "guma"
+
+msgid "the strong eraser"
+msgstr "silná guma"
+
+msgid "suggesting crops"
+msgstr "návrhy ořezu"
+
+msgid "the search"
+msgstr "hledání"
+
+msgid "The files couldn't be prepared: {}"
+msgstr "Soubory se nepodařilo připravit: {}"
+
+msgid "The files can't be used: {}"
+msgstr "Soubory nelze použít: {}"
+
+msgid "Vivid"
+msgstr "Živý"
+
+msgid "Warm"
+msgstr "Teplý"
+
+msgid "Cool"
+msgstr "Studený"
+
+msgid "Fade"
+msgstr "Vybledlý"
+
+msgid "Film"
+msgstr "Kinofilm"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Noir"
+msgstr "Noir"
+
+msgid "Sepia"
+msgstr "Sépie"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "{n} věc odstraněna"
+msgstr[1] "{n} věci odstraněny"
+msgstr[2] "{n} věcí odstraněno"
+
+msgid "New sky"
+msgstr "Nová obloha"
+
+msgid "{} filter"
+msgstr "Filtr {}"
+
+msgid "{} filter {}%"
+msgstr "Filtr {} {} %"
+
+msgid "{n} drawing"
+msgid_plural "{n} drawings"
+msgstr[0] "{n} kresba"
+msgstr[1] "{n} kresby"
+msgstr[2] "{n} kreseb"
+
+msgid "Mirrored"
+msgstr "Zrcadleno"
+
+msgid "Turned {}°"
+msgstr "Otočeno o {}°"
+
+msgid "Straightened {}°"
+msgstr "Narovnáno o {}°"
+
+msgid "Cropped"
+msgstr "Oříznuto"
+
+msgid "The face files can't be used: {}"
+msgstr "Soubory pro obličeje nelze použít: {}"
+
+msgid "The files couldn't be saved: {}"
+msgstr "Soubory se nepodařilo uložit: {}"
+
+msgid "Photos is set to stay offline, and {} needs some files once. Turn that off in Options for a minute, then try again."
+msgstr "Photos má zůstat offline, ale tato funkce jednou potřebuje pár souborů: {}. Vypněte to na chvíli v Možnostech a zkuste to znovu."
+
+msgid "The download didn't work. Check the connection and try again."
+msgstr "Stažení se nepovedlo. Zkontrolujte připojení a zkuste to znovu."
+
+msgid "The download stopped halfway. Try again."
+msgstr "Stahování se zastavilo v půlce. Zkuste to znovu."
+
+msgid "What was downloaded isn't what it should be, so it wasn't used."
+msgstr "Stáhlo se něco jiného, než mělo, takže se to nepoužilo."
+
+msgid "This video can't be played yet: your system is missing mpv, a free player."
+msgstr "Toto video zatím nelze přehrát: v systému chybí mpv, přehrávač zdarma."
+
+msgid "The files for cats and dogs can't be used: {}"
+msgstr "Soubory pro kočky a psy nelze použít: {}"
+
+msgid "This photo's notes can't be changed safely."
+msgstr "Údaje v této fotce nelze bezpečně změnit."
+
+msgid "There's too little clear sky in that photo."
+msgstr "Na té fotce je málo čisté oblohy."
+
+msgid "The file isn't there. The drive it's on may not be connected."
+msgstr "Soubor tu není. Disk, na kterém je, možná není připojený."
+
+msgid "This photo can't be shown yet: your system is missing the part that opens this kind."
+msgstr "Tuto fotku zatím nelze zobrazit: v systému chybí součást, která tento druh otevírá."
+
+msgid "This photo can't be read. The file may be damaged, or not all of it is here yet."
+msgstr "Tuto fotku nelze přečíst. Soubor může být poškozený, nebo tu ještě není celý."
+
+msgid "it can't be read"
+msgstr "nelze to přečíst"
+
+msgid "A newer DriveDeck Photos made your albums. Update Photos to open them."
+msgstr "Vaše alba vytvořil novější DriveDeck Photos. Aktualizujte Photos a otevřete je."
+
+msgid "HEIC photos need one more thing"
+msgstr "Fotky HEIC potřebují ještě jednu věc"
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "Ve formátu HEIC ukládají fotky iPhony. Mnoho linuxových systémů vynechává součást, která je otevírá, kvůli její licenci. Lze ji zdarma přidat."
+
+msgid "AVIF photos need one more thing"
+msgstr "Fotky AVIF potřebují ještě jednu věc"
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "V systému zatím není součást, která tyto fotky otevírá. Lze ji zdarma přidat."
+
+msgid "Videos need one more thing"
+msgstr "Videa potřebují ještě jednu věc"
+
+msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
+msgstr "Photos přehrává videa pomocí mpv, přehrávače zdarma, který v systému zatím není."
+
+msgid "In your system's software app, install mpv. Then open Photos again."
+msgstr "Ve správci softwaru svého systému nainstalujte mpv. Pak Photos znovu otevřete."
+
+msgid "In your system's software app, install libheif and libde265. Then open Photos again."
+msgstr "Ve správci softwaru svého systému nainstalujte libheif a libde265. Pak Photos znovu otevřete."
+
+msgid "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
+msgstr "Zkopírujte tento řádek, vložte ho do terminálu a stiskněte Enter. Pak počítač restartujte."
+
+msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
+msgstr "Zkopírujte tento řádek, vložte ho do terminálu a stiskněte Enter. Terminál se zeptá na vaše heslo. Pak Photos zavřete a znovu otevřete."
+
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr "Server Nextcloud poslal neočekávanou odpověď. Zkuste to znovu později."
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr "Sdílí to s vámi někdo jiný, takže to tady nejde smazat."
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "Tohle je jen na OneDrive a je zapnuto „Zůstat offline“. Uvidíte to, když to v Možnostech vypnete."
+
+msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
+msgstr "Microsoft to aplikacím v tomto účtu nedovoluje. Je to v koši na webu OneDrive."
+
+msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
+msgstr "Tato fotka se mezitím na OneDrive změnila, takže zůstává tak, jak tam je."
+
+msgid "The moving part of this photo can't be played"
+msgstr "Pohyblivou část této fotky nelze přehrát"
+
+msgid "This video can't be played. It may be damaged."
+msgstr "Toto video nelze přehrát. Možná je poškozené."
+
+msgid "This video can't be shown on this screen."
+msgstr "Toto video nelze na této obrazovce zobrazit."
+
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr "Odkazem lze sdílet jen to, co je v některém z vašich účtů."
+
+msgid "That file's name can't be read."
+msgstr "Název tohoto souboru nelze přečíst."
+
+msgid "That's the whole account. Share a folder inside it instead."
+msgstr "To je celý účet. Sdílejte místo toho složku v něm."
+
+msgid "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Kdokoli s odkazem uvidí všechno v {}, i to, co přibude později. Měnit to nemůže."
+
+msgid "Anyone who has the link can see {}. They can't change it."
+msgstr "Kdokoli s odkazem uvidí {}. Měnit nic nemůže."
+
+msgid "People in your organization who have the link can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Lidé z vaší organizace s odkazem uvidí všechno v {}, i to, co přibude později. Měnit to nemohou."
+
+msgid "People in your organization who have the link can see {}. They can't change it."
+msgstr "Lidé z vaší organizace s odkazem uvidí {}. Měnit nic nemohou."
+
+msgid "Anyone who has the link, or only people in your organization for a work or school account, can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Kdokoli s odkazem (u pracovního nebo školního účtu jen lidé z vaší organizace) uvidí všechno v {}, i to, co přibude později. Měnit to nemůže."
+
+msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
+msgstr "Kdokoli s odkazem (u pracovního nebo školního účtu jen lidé z vaší organizace) uvidí {}. Měnit nic nemůže."
+
+msgid "Photos can hold where they were taken. That goes along."
+msgstr "Ve fotkách může být uloženo, kde vznikly. Tento údaj se předá s nimi."
+
+msgid "It holds the place where it was taken. That goes along."
+msgstr "Je v tom uloženo, kde to vzniklo. Tento údaj se předá také."
+
+msgid "{n} of them holds the place where it was taken. That goes along."
+msgid_plural "{n} of them hold the place where they were taken. That goes along."
+msgstr[0] "V {n} z nich je uloženo, kde to vzniklo. Tento údaj se předá také."
+msgstr[1] "Ve {n} z nich je uloženo, kde vznikly. Tento údaj se předá s nimi."
+msgstr[2] "V {n} z nich je uloženo, kde vznikly. Tento údaj se předá s nimi."
+
+msgid "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
+msgstr "Photos má zůstat offline. Odkaz potřebuje OneDrive: povolit to můžete v Možnostech."
+
+msgid "No link for “{}”: {}"
+msgstr "Žádný odkaz pro „{}“: {}"
+
+msgid "Anyone with it can look, not change anything."
+msgstr "Kdokoli s ním se může dívat, ale nic nezmění."
+
+msgid "Anyone with them can look, not change anything."
+msgstr "Kdokoli s nimi se může dívat, ale nic nezmění."
+
+msgid "People in your organization with it can look, not change anything."
+msgstr "Lidé z vaší organizace, kteří ho mají, se mohou dívat, ale nic nezmění."
+
+msgid "People in your organization with them can look, not change anything."
+msgstr "Lidé z vaší organizace, kteří je mají, se mohou dívat, ale nic nezmění."
+
+msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
+msgstr "Kdokoli s nimi (u pracovních nebo školních jen lidé z vaší organizace) se může dívat, ale nic nezmění."
+
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr "Sdílení ukončíte na webu svého Nextcloudu tlačítkem pro sdílení vedle."
+
+msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
+msgstr "Sdílení můžete ukončit na webu OneDrive: klikněte tam na to pravým tlačítkem a zvolte Spravovat přístup."
+
+msgid "It isn't a file."
+msgstr "Není to soubor."
+
+msgid "The file changed while it was being moved."
+msgstr "Soubor se během přesouvání změnil."
+
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr "Název nesmí obsahovat tyto znaky: \" * : < > ? / \\ |"
+
+msgid "A name can't start or end with a space or a dot."
+msgstr "Název nemůže začínat ani končit mezerou nebo tečkou."
+
+msgid "That name is too long."
+msgstr "Tento název je příliš dlouhý."
+
+msgid "That name can't be used."
+msgstr "Tento název nelze použít."
+
+msgid "That isn't in the synced folder."
+msgstr "To není v synchronizované složce."
+
+msgid "This service can't do that."
+msgstr "Tato služba to neumí."
+
+msgid "Pick a folder with photos in it."
+msgstr "Vyberte složku, ve které jsou fotky."
+
+msgid "That folder's name can't be read."
+msgstr "Název této složky nelze přečíst."
+
+msgid "That folder is in Photos already, in {}."
+msgstr "Tato složka už v Photos je, v {}."
+
+msgid "Photos doesn't show that folder, so there's nothing to leave out."
+msgstr "Photos tuto složku nezobrazuje, takže není co vynechat."
+
+msgid "The folder {} isn't there. Is its drive connected?"
+msgstr "Složka {} tu není. Je její disk připojený?"
+
+msgid "Photos is set to stay offline."
+msgstr "Photos má zůstat offline."
+
+msgid "This copy of Photos is updated by where it came from."
+msgstr "Tato kopie Photos se aktualizuje odtud, odkud pochází."
+
+msgid "There's no newer version just now."
+msgstr "Teď není žádná novější verze."
+
+msgid "It's being updated already."
+msgstr "Už se aktualizuje."
+
+msgid "This version has no file for this PC."
+msgstr "Tato verze nemá soubor pro tento počítač."
+
+msgid "It couldn't be saved: {}"
+msgstr "Nepodařilo se to uložit: {}"
+
+msgid "The system couldn't install it. The download page has it too."
+msgstr "Systém to nedokázal nainstalovat. Je to i na stránce ke stažení."
+
+msgid "The new version doesn't start on this PC, so this one stays."
+msgstr "Nová verze se v tomto počítači nespustí, takže zůstává tato."
+
+msgid "January"
+msgstr "Leden"
+
+msgid "February"
+msgstr "Únor"
+
+msgid "March"
+msgstr "Březen"
+
+msgid "April"
+msgstr "Duben"
+
+msgid "May"
+msgstr "Květen"
+
+msgid "June"
+msgstr "Červen"
+
+msgid "July"
+msgstr "Červenec"
+
+msgid "August"
+msgstr "Srpen"
+
+msgid "September"
+msgstr "Září"
+
+msgid "October"
+msgstr "Říjen"
+
+msgid "November"
+msgstr "Listopad"
+
+msgid "December"
+msgstr "Prosinec"
+
+msgid "Jan"
+msgstr "led"
+
+msgid "Feb"
+msgstr "úno"
+
+msgid "Mar"
+msgstr "bře"
+
+msgid "Apr"
+msgstr "dub"
+
+msgid "May."
+msgstr "kvě"
+
+msgid "Jun"
+msgstr "čvn"
+
+msgid "Jul"
+msgstr "čvc"
+
+msgid "Aug"
+msgstr "srp"
+
+msgid "Sep"
+msgstr "zář"
+
+msgid "Oct"
+msgstr "říj"
+
+msgid "Nov"
+msgstr "lis"
+
+msgid "Dec"
+msgstr "pro"
+
+msgid "Mon"
+msgstr "po"
+
+msgid "Tue"
+msgstr "út"
+
+msgid "Wed"
+msgstr "st"
+
+msgid "Thu"
+msgstr "čt"
+
+msgid "Fri"
+msgstr "pá"
+
+msgid "Sat"
+msgstr "so"
+
+msgid "Sun"
+msgstr "ne"
+
+msgid "Monday"
+msgstr "Pondělí"
+
+msgid "Tuesday"
+msgstr "Úterý"
+
+msgid "Wednesday"
+msgstr "Středa"
+
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+msgid "Friday"
+msgstr "Pátek"
+
+msgid "Saturday"
+msgstr "Sobota"
+
+msgid "Sunday"
+msgstr "Neděle"
+
+msgid "{month} {y}"
+msgstr "{month} {y}"
+
+msgid "{m} {y}"
+msgstr "{m} {y}"
+
+msgid "{d} {m}"
+msgstr "{d}. {m}"
+
+msgid "{d} {m} {y}"
+msgstr "{d}. {m} {y}"
+
+msgid "{weekday} {date}"
+msgstr "{weekday} {date}"
+
+msgid "video videos (all the words someone may type to find videos)"
+msgstr "video videa film filmy klip klipy záznam záznamy"
+
+msgid "photo photos picture pictures (all the words someone may type to find photos)"
+msgstr "fotka fotky foto fotografie obrázek obrázky snímek snímky"
+
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} fotka"
+msgstr[1] "{} fotky"
+msgstr[2] "{} fotek"
+
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} video"
+msgstr[1] "{} videa"
+msgstr[2] "{} videí"

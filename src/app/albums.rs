@@ -356,15 +356,20 @@ pub(super) fn fitting<'a>(s: &'a State, r: &Rule) -> Vec<&'a Item> {
         .iter()
         .filter(|i| {
             r.folder.as_ref().is_none_or(|(acc, prefix)| {
-                &i.account == acc
-                    && i.path
-                        .strip_prefix(prefix.as_str())
-                        .is_some_and(|rest| !(r.only_here && rest.contains('/')))
+                everywhere(s, i).any(|c| {
+                    &c.account == acc
+                        && c.path
+                            .strip_prefix(prefix.as_str())
+                            .is_some_and(|rest| !(r.only_here && rest.contains('/')))
+                })
             })
         })
         .filter(|i| person.is_none_or(|p| p.is_some_and(|p| p.contains(&i.id))))
         .filter(|i| r.kind == 0 || (r.kind == 2) == i.video)
-        .filter(|i| r.only.as_ref().is_none_or(|a| *a == i.account))
+        .filter(|i| {
+            let is = |a: &String| everywhere(s, i).any(|c| *a == c.account);
+            r.only.as_ref().is_none_or(is)
+        })
         .filter(|i| r.stars == 0 || s.marks.stars.get(&i.id).is_some_and(|n| *n >= r.stars))
         // (what's not read yet doesn't hide anything: it's looked at again then)
         .filter(|i| {

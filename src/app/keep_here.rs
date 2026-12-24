@@ -72,6 +72,11 @@ fn ask_folder(s: &mut State, ui: &PhotosWindow, id: i64) {
     let Some(one) = far.first() else {
         return refuse(tr!("That's on this computer already"));
     };
+    if !keeps(&one.account) {
+        return refuse(tr!(
+            "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+        ));
+    }
     if far.iter().any(|i| i.account != one.account) {
         return refuse(tr!(
             "Those are in different accounts. Keep each account's photos by themselves."
@@ -140,6 +145,13 @@ fn ask_folder(s: &mut State, ui: &PhotosWindow, id: i64) {
 pub(super) fn here(plan: &Plan, folder: &str) -> Option<bool> {
     if plan.add.as_ref().is_some_and(|a| a.local) {
         return Some(true);
+    }
+    // (an account that only Photos has is on this computer when another app keeps it here)
+    if !keeps(&plan.account) {
+        let root = plan.add.as_ref().map(|a| a.root.as_path());
+        return Some(
+            root.is_some_and(|r| !crate::storage::only_online(r) && r.join(folder).is_dir()),
+        );
     }
     folder_syncs(&plan.rules, &format!("/{folder}"))
 }
@@ -454,6 +466,9 @@ fn drivedeck(account: &str, folder: &str, check: Option<u64>) -> Result<(), Stri
 
 /// Asks for a sync now, so that what was moved comes soon. (If not: it comes a little later.)
 pub(super) fn sync_now(account: &str) {
+    if !keeps(account) {
+        return;
+    }
     if let Some(p) = program() {
         let _ = Command::new(p)
             .args(["--sync-now", "--account", account])

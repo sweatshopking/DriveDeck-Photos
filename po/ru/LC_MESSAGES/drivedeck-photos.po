@@ -35,6 +35,9 @@ msgstr "Другая папка…"
 msgid "Add a folder…"
 msgstr "Добавить папку…"
 
+msgid "Add an account…"
+msgstr "Добавить учётную запись…"
+
 msgid "Options"
 msgstr "Параметры"
 
@@ -399,7 +402,7 @@ msgid "Sync with your other computers"
 msgstr "Синхронизировать с другими вашими компьютерами"
 
 msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Включите это в «Фото» на каждом из них. Используется папка OneDrive {}"
+msgstr "Включите это в «Фото» на каждом. Папка OneDrive: {}"
 
 msgid "Accounts"
 msgstr "Учётные записи"
@@ -407,8 +410,8 @@ msgstr "Учётные записи"
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
 msgstr "Выключите учётную запись, чтобы не видеть здесь её фотографии. Её файлы и синхронизация останутся как есть."
 
-msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr "Учётных записей OneDrive нет, и они не нужны: добавьте ниже любую папку. Учётные записи берутся из DriveDeck."
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr "Учётных записей нет, и они не обязательны: ниже можно добавить любую папку."
 
 msgid "Other folders on this PC"
 msgstr "Другие папки на этом ПК"
@@ -542,6 +545,24 @@ msgstr "Включено. Выключение освободит 755 МБ"
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "Один раз загружает 755 МБ и больше не выходит в сеть"
 
+msgid "Find photos by the words in them"
+msgstr "Находить фото по словам на них"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Включено. Выключение освободит 52 МБ"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Читает вывески, чеки и снимки экрана. Загружает 52 МБ, затем работает без сети"
+
+msgid "Search photos that are only online too"
+msgstr "Искать и среди фото, которые есть только в сети"
+
+msgid "Waits while Photos stays offline"
+msgstr "Ждёт, пока «Фото» не выходит в сеть"
+
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Один раз берёт из OneDrive миниатюру каждого. Не через лимитную сеть"
+
 msgid "Take things out of photos"
 msgstr "Убирать лишнее с фото"
 
@@ -576,7 +597,7 @@ msgid "Memories"
 msgstr "Воспоминания"
 
 msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
-msgstr "Сегодняшняя дата в прошлые годы, поездки и другое, над лентой. Составляется на этом ПК"
+msgstr "Этот день в прошлые годы, поездки и другое, над лентой. Создаётся на этом ПК"
 
 msgid "Stacks"
 msgstr "Стопки"
@@ -790,6 +811,9 @@ msgstr "Назад к фото"
 
 msgid "Back to the original"
 msgstr "Назад к оригиналу"
+
+msgid "Copy the text in it"
+msgstr "Копировать текст с фото"
 
 msgid "Change the location…"
 msgstr "Изменить место…"
@@ -1380,13 +1404,13 @@ msgid "All photos"
 msgstr "Все фото"
 
 msgid "Looking for more…"
-msgstr "Ищу ещё…"
+msgstr "Поиск других…"
 
 msgid "One that isn't in Photos…"
-msgstr "Фото не из Photos…"
+msgstr "Не из «Фото»…"
 
 msgid "Looking for skies in your photos…"
-msgstr "Ищу небо на ваших фото…"
+msgstr "Поиск неба на ваших фото…"
 
 msgid "There are no photos here yet."
 msgstr "Здесь пока нет фото."
@@ -1401,7 +1425,7 @@ msgid "Photo {}"
 msgstr "Фото {}"
 
 msgid "Taking its sky…"
-msgstr "Берём небо…"
+msgstr "Извлечение неба…"
 
 msgid "The one before"
 msgstr "Предыдущее"
@@ -1439,8 +1463,8 @@ msgstr "Там нет ни фото, ни видео"
 msgid "Photos are being added now. Add more when that's done"
 msgstr "Сейчас уже добавляются фото. Добавьте ещё, когда это закончится"
 
-msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
-msgstr "Сначала настройте OneDrive в DriveDeck или добавьте папку в разделе «Параметры»"
+msgid "Add an account or a folder in Options first"
+msgstr "Сначала добавьте учётную запись или папку в параметрах"
 
 msgid "That didn't work: {}"
 msgstr "Не получилось: {}"
@@ -1544,6 +1568,147 @@ msgstr "Всё, что в нём"
 msgid "FILLS ITSELF"
 msgstr "ПОПОЛНЯЕТСЯ САМ"
 
+msgid "Photos is set to stay offline"
+msgstr "«Фото» настроено не выходить в сеть"
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr "Чтобы добавить учётную запись, выключите в параметрах «Не выходить в сеть»."
+
+msgid "Add an account"
+msgstr "Добавить учётную запись"
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Вы входите в браузере, на странице самой службы. «Фото» никогда не видит ваш пароль, а фотографии остаются на своих местах."
+
+msgid "That isn't the address of a server."
+msgstr "Это не адрес сервера."
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr "В браузере откроется страница входа. Потом вернитесь сюда: дальше всё пойдёт само."
+
+msgid "Open the page again"
+msgstr "Открыть страницу ещё раз"
+
+msgid "Where is your Nextcloud?"
+msgstr "Где находится ваш Nextcloud?"
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr "Введите адрес или скопируйте его из браузера, когда там открыты ваши файлы."
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "Looking for your server…"
+msgstr "Поиск вашего сервера…"
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr "{} показывает сертификат, который создал сам или за который не ручается никто из известных этому компьютеру. У домашних серверов так бывает часто."
+
+msgid "The certificate of {} has run out."
+msgstr "Срок действия сертификата {} истёк."
+
+msgid "The certificate of {} is for another address."
+msgstr "Сертификат {} выдан для другого адреса."
+
+msgid "The certificate of {} can't be trusted."
+msgstr "Сертификату {} нельзя доверять."
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr "{} То же самое вы увидели бы, если бы вас кто-то прослушивал. Продолжайте, только если это отпечаток вашего сервера:\n\n{}"
+
+msgid "Is this your server?"
+msgstr "Это ваш сервер?"
+
+msgid "Yes, connect"
+msgstr "Да, подключить"
+
+msgid "Another address"
+msgstr "Другой адрес"
+
+msgid "That connection isn't private"
+msgstr "Это соединение не защищено"
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr "Адрес начинается с http://, поэтому другие люди в той же сети могут увидеть ваши фотографии и воспользоваться вашим входом. Продолжайте, только если сервер стоит у вас дома или вы подключаетесь к нему через VPN."
+
+msgid "Connect anyway"
+msgstr "Всё равно подключить"
+
+msgid "Sign in to your Nextcloud"
+msgstr "Вход в ваш Nextcloud"
+
+msgid "That took too long. Try again."
+msgstr "Это заняло слишком много времени. Попробуйте ещё раз."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "Не удаётся сохранить на этом компьютере: {}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr "Папка {} не показывается, чтобы ничего не было дважды. Включить её можно в параметрах."
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr "На вашем сервере нет корзины. То, что вы там удаляете, «Фото» хранит на этом компьютере 30 дней, так что удаление можно отменить."
+
+msgid "Your photos appear as they're found."
+msgstr "Фотографии появляются по мере нахождения."
+
+msgid "Connected"
+msgstr "Подключено"
+
+msgid "Sign in to OneDrive"
+msgstr "Вход в OneDrive"
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr "«Фото» выполняет вход с помощью бесплатной программы OneDrive Client for Linux. Она нужна только для входа: для «Фото» она ничего не синхронизирует и не копирует."
+
+msgid "One more program is needed"
+msgstr "Нужна ещё одна программа"
+
+msgid "How to get it"
+msgstr "Как её получить"
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr "Версия на этом компьютере слишком старая ({}): нужна 2.5 или новее."
+
+msgid "Signing in didn't work"
+msgstr "Войти не удалось"
+
+msgid "That account is here already"
+msgstr "Эта учётная запись уже здесь"
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr "Она есть в DriveDeck, и «Фото» показывает её фотографии."
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr "Не удалось начать вход: {}"
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr "После входа в браузере откроется пустая страница. Скопируйте её адрес целиком и вставьте сюда."
+
+msgid "The address of the empty page"
+msgstr "Адрес пустой страницы"
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive не отвечает."
+
+msgid "Personal"
+msgstr "Личная"
+
+msgid "Work or school"
+msgstr "Работа или учёба"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr "Её фотографии здесь больше не показываются. Там ничего не удаляется. Ваши альбомы, имена и избранное сохраняются и вернутся, когда вы подключите её снова."
+
+msgid "DriveDeck goes on using it."
+msgstr "DriveDeck продолжает её использовать."
+
+msgid "Disconnect {}?"
+msgstr "Отключить {}?"
+
+msgid "Disconnect"
+msgstr "Отключить"
+
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Загрузка нужного, {} % из 755 МБ"
 
@@ -1621,6 +1786,9 @@ msgstr[2] "Удалить эти {n} дубликатов?"
 
 msgid "That's on this computer already"
 msgstr "Это уже на этом компьютере"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr "DriveDeck не хранит эту учётную запись на этом компьютере. Используйте «Сохранить копию»"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "Они в разных учётных записях. Сохраняйте фото каждой учётной записи отдельно."
@@ -1745,6 +1913,15 @@ msgstr "Пароль не тот"
 msgid "The password is changed"
 msgstr "Пароль изменён"
 
+msgid "Text copied"
+msgstr "Текст скопирован"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Загрузка нужного, {} % из 52 МБ"
+
+msgid "Reading your photos, {} to go"
+msgstr "Чтение ваших фото, осталось {}"
+
 msgid "Save a copy of {}"
 msgstr "Сохранить копию: {}"
 
@@ -1834,9 +2011,6 @@ msgstr "Результаты этого компьютера убраны из O
 
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "Некоторые результаты этого ПК сейчас недоступны. Они будут убраны из OneDrive, как только это станет возможно"
-
-msgid "This one is only on OneDrive, so there's no file of it here"
-msgstr "Это есть только в OneDrive, поэтому файла здесь нет"
 
 msgid "Where was this taken?"
 msgstr "Где это снято?"
@@ -2027,8 +2201,20 @@ msgstr "УДАЛЕНО {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "«{}» нет в папках, которые показывает «Фото». Добавьте эту папку в параметрах"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Это есть только в OneDrive, поэтому файла здесь нет"
+
 msgid "no photos yet"
 msgstr "пока нет фото"
+
+msgid "It has to be signed in to again"
+msgstr "Нужно войти снова"
+
+msgid "Sign in…"
+msgstr "Войти…"
+
+msgid "Disconnect…"
+msgstr "Отключить…"
 
 msgid "An account that's gone"
 msgstr "Учётная запись, которой уже нет"
@@ -2126,8 +2312,8 @@ msgstr "Это было бы ссылок: {}. Выберите не больш�
 msgid "Share {}?"
 msgstr "Поделиться: {}?"
 
-msgid "OneDrive didn't answer."
-msgstr "OneDrive не отвечает."
+msgid "It didn't answer."
+msgstr "Ответа нет."
 
 msgid "No link was made. {}"
 msgstr "Ссылка не создана. {}"
@@ -2192,6 +2378,12 @@ msgstr "Они в разных учётных записях. Перемещай
 msgid "Move {} to…"
 msgstr "Переместить {} в…"
 
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr "То, что есть в нескольких учётных записях, удаляется из всех: {}."
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr "То, что есть только на сервере без корзины, хранится на этом компьютере ещё 30 дней после удаления там. Это можно отменить."
+
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "То, что есть только в OneDrive, попадает в корзину OneDrive и хранится там около месяца. Это можно отменить."
 
@@ -2233,6 +2425,9 @@ msgstr "Короткого видео в нём больше нет; «Наза�
 
 msgid "Private"
 msgstr "Личное"
+
+msgid "Receipts"
+msgstr "Чеки"
 
 msgid "On the map"
 msgstr "На карте"
@@ -2384,8 +2579,8 @@ msgstr "НАЙДЕНО: {}"
 msgid "Where are your photos?"
 msgstr "Где ваши фотографии?"
 
-msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr "Добавьте папку, где они лежат. Они останутся на месте, и ничто не покинет этот компьютер."
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr "В папке на этом компьютере, в OneDrive или на вашем собственном Nextcloud. Они останутся на своих местах."
 
 msgid "Looking for your photos…"
 msgstr "Поиск ваших фотографий…"
@@ -2453,8 +2648,8 @@ msgstr "Диск заполнен."
 msgid "The library doesn't have this photo yet."
 msgstr "В библиотеке этого фото пока нет."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Для OneDrive заглавные и строчные буквы одинаковы: измените что-нибудь ещё."
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr "Изменятся только заглавные буквы, а многие компьютеры их не различают. Измените ещё что-нибудь."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "С тех пор фото снова изменилось, поэтому оно оставлено как есть."
@@ -2642,11 +2837,14 @@ msgstr "Скопируйте эту строку, вставьте в терми
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "Скопируйте эту строку, вставьте в терминал и нажмите Enter. Понадобится ваш пароль. Затем закройте «Фото» и откройте снова."
 
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr "Сервер Nextcloud прислал неожиданный ответ. Повторите попытку позже."
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr "Этим с вами делится кто-то другой, поэтому удалить это здесь нельзя."
+
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "Это есть только в OneDrive, а «Не выходить в сеть» включено. Выключите в параметрах, чтобы увидеть."
-
-msgid "It can't be kept on this computer: {}"
-msgstr "Не удаётся сохранить на этом компьютере: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "Microsoft не разрешает приложениям делать это в этой учётной записи. Файл находится в корзине на сайте OneDrive."
@@ -2663,11 +2861,11 @@ msgstr "Это видео нельзя воспроизвести. Возмож�
 msgid "This video can't be shown on this screen."
 msgstr "Это видео нельзя показать на этом экране."
 
-msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr "Ссылкой можно поделиться только тем, что есть в одной из ваших учётных записей OneDrive."
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr "Поделиться ссылкой можно только тем, что есть в одной из ваших учётных записей."
 
-msgid "OneDrive can't use that file's name."
-msgstr "OneDrive не может использовать имя этого файла."
+msgid "That file's name can't be read."
+msgstr "Имя этого файла не читается."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "Это вся учётная запись. Лучше поделитесь папкой внутри неё."
@@ -2723,6 +2921,9 @@ msgstr "Пользователи вашей организации, у кото�
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
 msgstr "Любой, у кого они есть (для рабочих и учебных записей только пользователи вашей организации), может смотреть, но не менять."
 
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr "Прекратить общий доступ можно на сайте вашего Nextcloud, кнопкой общего доступа рядом."
+
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "Прекратить общий доступ можно на сайте OneDrive: щёлкните там правой кнопкой и выберите «Управление доступом»."
 
@@ -2732,8 +2933,8 @@ msgstr "Это не файл."
 msgid "The file changed while it was being moved."
 msgstr "Файл изменился во время перемещения."
 
-msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr "OneDrive не допускает в имени эти знаки: \" * : < > ? / \\ |"
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr "В имени не может быть этих знаков: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "Имя не может начинаться или заканчиваться пробелом или точкой."
@@ -2741,20 +2942,14 @@ msgstr "Имя не может начинаться или заканчиват�
 msgid "That name is too long."
 msgstr "Это имя слишком длинное."
 
-msgid "OneDrive keeps that name for itself."
-msgstr "Это имя OneDrive оставляет для себя."
+msgid "That name can't be used."
+msgstr "Это имя нельзя использовать."
 
 msgid "That isn't in the synced folder."
 msgstr "Этого нет в синхронизируемой папке."
 
 msgid "This service can't do that."
 msgstr "Эта служба так не умеет."
-
-msgid "Personal"
-msgstr "Личная"
-
-msgid "Work or school"
-msgstr "Работа или учёба"
 
 msgid "Pick a folder with photos in it."
 msgstr "Выберите папку, в которой есть фотографии."
@@ -2941,36 +3136,3 @@ msgid_plural "{} videos"
 msgstr[0] "{} видео"
 msgstr[1] "{} видео"
 msgstr[2] "{} видео"
-
-msgid "Find photos by the words in them"
-msgstr "Искать фото по словам на них"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "Включено. Выключение освободит 52 МБ"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "Читает вывески, чеки и снимки экрана. Один раз загружает 52 МБ и больше не выходит в сеть"
-
-msgid "Search photos that are only online too"
-msgstr "Искать и среди фото, которые есть только в сети"
-
-msgid "Waits while Photos stays offline"
-msgstr "Ждёт, пока Photos остаётся не в сети"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Новое. Один раз загружает из OneDrive маленькую картинку каждого. Не через лимитное подключение"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "Загружает нужное: {} % из 52 МБ"
-
-msgid "Reading your photos, {} to go"
-msgstr "Читает ваши фото, осталось: {}"
-
-msgid "Receipts"
-msgstr "Чеки"
-
-msgid "Copy the text in it"
-msgstr "Копировать текст с фото"
-
-msgid "Text copied"
-msgstr "Текст скопирован"

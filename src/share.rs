@@ -18,7 +18,7 @@ pub const MOST: usize = 20;
 #[derive(Debug, Clone, PartialEq)]
 pub struct Spot {
     pub account: String,
-    /// "personal", "business", "sharepoint", or "" while it isn't known.
+    /// "personal", "business", "sharepoint", or "" while it isn't known; "nextcloud" for one of those.
     pub kind: String,
     pub drive: Option<String>,
     /// Its path in the account.
@@ -52,11 +52,11 @@ pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String
                 .max_by_key(|(_, deep, _)| *deep)
                 .map(|(a, _, rel)| (a, rel))
                 .ok_or(tr!(
-                    "Only what's in one of your OneDrive accounts can be shared with a link."
+                    "Only what's in one of your accounts can be shared with a link."
                 ))?;
             let rel = rel
                 .to_str()
-                .ok_or(tr!("OneDrive can't use that file's name."))?
+                .ok_or(tr!("That file's name can't be read."))?
                 .to_string();
             if rel.is_empty() {
                 // (that link would show everything there is)
@@ -65,7 +65,10 @@ pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String
                 ));
             }
             Ok(Spot {
-                kind: crate::storage::onedrive::kind(&a.id),
+                kind: match drivedeck_core::nextcloud::is_id(&a.id) {
+                    true => "nextcloud".into(),
+                    false => crate::storage::onedrive::kind(&a.id),
+                },
                 drive: ClientConfig::load(Path::new(&a.id))
                     .get("drive_id")
                     .filter(|d| !d.is_empty())
@@ -80,7 +83,7 @@ pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String
 /// What's said before a link is made.
 pub fn before(spots: &[Spot], what: &str, folder: bool, places: usize) -> String {
     let all = |k: &[&str]| spots.iter().all(|s| k.contains(&s.kind.as_str()));
-    let mut t = if all(&["personal"]) {
+    let mut t = if all(&["personal", "nextcloud"]) {
         if folder {
             tr!(
                 "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it.",
@@ -148,16 +151,29 @@ pub fn make(spots: &[Spot]) -> (Vec<(String, LinkScope)>, Option<String>) {
     if !crate::settings::online() {
         return (
             Vec::new(),
-            Some(tr!(
-                "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
+            Some(crate::storage::said_of_all(
+                spots.iter().map(|s| s.account.as_str()),
+                tr!(
+                    "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
+                ),
             )),
         );
     }
     let mut made = Vec::new();
     let mut key: Option<(&str, graph::Token)> = None;
     for s in spots {
+        let name = s.rel.rsplit('/').next().unwrap_or(&s.rel);
+        let failed = |e: String| Some(tr!("No link for “{}”: {}", name, e));
+        if s.kind == "nextcloud" {
+            match crate::online::nextcloud::link(&s.account, &s.rel) {
+                Ok(l) => made.push((l, LinkScope::Anyone)),
+                Err(e) => return (made, failed(e.words)),
+            }
+            continue;
+        }
         if key.as_ref().is_none_or(|(a, _)| *a != s.account) {
-            match graph::token(Path::new(&s.account)) {
+            let at = crate::storage::onedrive::sign_in_of(&s.account);
+            match graph::token(&at.unwrap_or_else(|| PathBuf::from(&s.account))) {
                 Ok(t) => key = Some((&s.account, t)),
                 Err(e) => return (made, Some(e)),
             }
@@ -165,17 +181,14 @@ pub fn make(spots: &[Spot]) -> (Vec<(String, LinkScope)>, Option<String>) {
         let Some((_, t)) = &key else { break };
         match graph::create_link(t, s.drive.as_deref(), &s.rel, &s.kind, false) {
             Ok(l) => made.push(l),
-            Err(e) => {
-                let name = s.rel.rsplit('/').next().unwrap_or(&s.rel);
-                return (made, Some(tr!("No link for “{}”: {}", name, e)));
-            }
+            Err(e) => return (made, failed(e)),
         }
     }
     (made, None)
 }
 
-/// What's said once they're made.
-pub fn after(made: &[(String, LinkScope)]) -> String {
+/// What's said once they're made. `spots`: what they're for.
+pub fn after(spots: &[Spot], made: &[(String, LinkScope)]) -> String {
     let one = made.len() == 1;
     let who = if made.iter().all(|m| m.1 == LinkScope::Anyone) {
         if one {
@@ -194,12 +207,22 @@ pub fn after(made: &[(String, LinkScope)]) -> String {
             "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
         )
     };
-    format!(
-        "{who} {}",
+    let own = |s: &Spot| s.kind == "nextcloud";
+    let stop = if spots.iter().any(own) {
+        tr!("You can stop sharing on your Nextcloud's website, with the share button beside it.")
+    } else {
+        String::new()
+    };
+    let onedrive = if spots.iter().all(own) && !spots.is_empty() {
+        String::new()
+    } else {
         tr!(
             "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
         )
-    )
+    };
+    let all = [who, onedrive, stop];
+    let all: Vec<String> = all.into_iter().filter(|t| !t.is_empty()).collect();
+    all.join(" ")
 }
 
 #[cfg(test)]
@@ -232,7 +255,11 @@ mod tests {
         );
         assert_eq!(one(&d.path().join("top.jpg")).unwrap().account, "/none/a");
         assert!(one(&inner).unwrap_err().contains("whole account"));
-        assert!(one(Path::new("/usr")).unwrap_err().contains("OneDrive"));
+        assert!(
+            one(Path::new("/usr"))
+                .unwrap_err()
+                .contains("one of your accounts")
+        );
     }
 
     #[test]
@@ -256,7 +283,13 @@ mod tests {
         );
         assert!(before(&[s("personal")], "“Trip”", true, 0).contains("added to it later"));
         let l = |k| ("https://x".to_string(), k);
-        assert!(after(&[l(LinkScope::Organization)]).starts_with("People in your"));
-        assert!(after(&[l(LinkScope::Organization), l(LinkScope::Anyone)]).starts_with("Anyone"));
+        assert!(after(&[s("")], &[l(LinkScope::Organization)]).starts_with("People in your"));
+        assert!(
+            after(
+                &[s("")],
+                &[l(LinkScope::Organization), l(LinkScope::Anyone)]
+            )
+            .starts_with("Anyone")
+        );
     }
 }

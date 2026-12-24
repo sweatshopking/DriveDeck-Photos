@@ -252,9 +252,7 @@ pub fn bad_name(name: &str) -> Option<String> {
     } else if name.contains(['"', '*', ':', '<', '>', '?', '/', '\\', '|'])
         || name.chars().any(char::is_control)
     {
-        Some(tr!(
-            "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-        ))
+        Some(tr!("A name can't have any of these: \" * : < > ? / \\ |"))
     } else if name != name.trim() || name.ends_with('.') || name.starts_with('.') {
         Some(tr!("A name can't start or end with a space or a dot."))
     } else if name.len() > 250 {
@@ -265,7 +263,7 @@ pub fn bad_name(name: &str) -> Option<String> {
         || name.eq_ignore_ascii_case("desktop.ini")
         || name.to_lowercase().ends_with(".lock")
     {
-        Some(tr!("OneDrive keeps that name for itself."))
+        Some(tr!("That name can't be used."))
     } else {
         None
     }
@@ -310,7 +308,9 @@ pub fn rename(root: &Path, rel: &str, name: &str) -> Result<String> {
     if old.to_lowercase() == name.to_lowercase() {
         return Err(Error::new(
             ErrorKind::InvalidInput,
-            tr!("To OneDrive, capital and small letters are the same: change something else too."),
+            tr!(
+                "Only capitals would change, and many computers don't tell those apart. Change something else too."
+            ),
         ));
     }
     if taken(dir, name, Some(&from))? {

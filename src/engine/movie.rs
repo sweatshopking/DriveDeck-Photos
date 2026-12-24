@@ -114,17 +114,17 @@ fn packed(b: &[u8]) -> Option<bool> {
 pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     let file = std::fs::File::open(path)?;
     let len = file.metadata()?.len();
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    let mut file = std::io::BufReader::with_capacity(4096, file);
+    Ok(read(&mut file, len, name))
+}
+
+/// The same from anywhere it can be read: `len` bytes, called `name`.
+pub fn read<R: Read + Seek>(from: &mut R, len: u64, name: &str) -> Metadata {
     let mut n = Notes::default();
     // (a damaged file says what could be read of it)
-    let _ = boxes(
-        &mut std::io::BufReader::with_capacity(4096, file),
-        0,
-        len,
-        0,
-        &mut n,
-    );
-    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    Ok(n.finish(name))
+    let _ = boxes(from, 0, len, 0, &mut n);
+    n.finish(name)
 }
 
 #[derive(Default)]

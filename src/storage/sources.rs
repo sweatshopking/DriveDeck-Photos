@@ -137,7 +137,7 @@ pub fn chosen(settings: &Settings, accounts: &[Source]) -> Vec<Source> {
 
 /// What Photos looks at now.
 pub fn current() -> Vec<Source> {
-    chosen(&crate::settings::load(), &super::onedrive::accounts())
+    chosen(&crate::settings::load(), &super::accounts())
 }
 
 /// Adds a folder by hand, or brings it back when it was left out. The error is for the user.
@@ -266,6 +266,9 @@ impl Storage for Source {
     }
 
     fn list(&self, visit: &mut dyn FnMut(Entry)) -> Result<Vec<String>> {
+        if super::only_online(&self.root) {
+            return Ok(Vec::new());
+        }
         if !self.root.is_dir() {
             return Err(super::Error::Service(tr!(
                 "The folder {} isn't there. Is its drive connected?",

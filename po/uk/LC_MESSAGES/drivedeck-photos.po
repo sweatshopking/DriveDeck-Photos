@@ -1,0 +1,3138 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-12-24 06:00+0000\n"
+"PO-Revision-Date: 2026-12-24 06:00+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Drop photos, videos or folders to add them"
+msgstr "Перетягніть сюди фотографії, відео або теки, щоб додати їх"
+
+msgid "Stopping…"
+msgstr "Зупинення…"
+
+msgid "Stop"
+msgstr "Зупинити"
+
+msgid "Select"
+msgstr "Вибрати"
+
+msgid "Put away until tomorrow"
+msgstr "Сховати до завтра"
+
+msgid "Show my Pictures folder"
+msgstr "Показати мою теку «Зображення»"
+
+msgid "Another folder…"
+msgstr "Інша тека…"
+
+msgid "Add a folder…"
+msgstr "Додати теку…"
+
+msgid "Add an account…"
+msgstr "Додати обліковий запис…"
+
+msgid "Options"
+msgstr "Параметри"
+
+msgid "Not in a subfolder"
+msgstr "Не в підтеці"
+
+msgid "NOTHING YET"
+msgstr "ПОКИ НІЧОГО"
+
+msgid "No folders with photos here."
+msgstr "Тут немає тек із фотографіями."
+
+msgid "Folders"
+msgstr "Теки"
+
+msgid "Albums"
+msgstr "Альбоми"
+
+msgid "People"
+msgstr "Люди"
+
+msgid "Recycle bin"
+msgstr "Кошик"
+
+msgid "Map"
+msgstr "Карта"
+
+msgid "IN {}"
+msgstr "У: {}"
+
+msgid "Save in “{}”"
+msgstr "Зберегти в «{}»"
+
+msgid "Keep as an album"
+msgstr "Зберегти як альбом"
+
+msgid "Deleted from this PC or from OneDrive"
+msgstr "Видалене з цього комп’ютера або з OneDrive"
+
+msgid "Deleted from your folders on this PC"
+msgstr "Видалене з ваших тек на цьому комп’ютері"
+
+msgid "{} on the web"
+msgstr "{} в інтернеті"
+
+msgid "OneDrive's bin on the web"
+msgstr "Кошик OneDrive в інтернеті"
+
+msgid "This PC's trash"
+msgstr "Кошик цього комп’ютера"
+
+msgid "On all your devices too? Press again"
+msgstr "Також на всіх ваших пристроях? Натисніть ще раз"
+
+msgid "Put all {} back"
+msgstr "Повернути все: {}"
+
+msgid "Nothing here"
+msgstr "Тут нічого немає"
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."
+msgstr "Видалені фотографії та відео чекають тут, доки комп’ютер не очистить кошик. OneDrive зберігає їх приблизно місяць. Їх можна повернути."
+
+msgid "Photos and videos you delete wait here until your PC empties its trash. You can put them back."
+msgstr "Видалені фотографії та відео чекають тут, доки комп’ютер не очистить кошик. Їх можна повернути."
+
+msgid "Don't show the {} left out"
+msgstr "Не показувати пропущені ({})"
+
+msgid "Show the {} left out"
+msgstr "Показати пропущені ({})"
+
+msgid "Look again"
+msgstr "Переглянути ще раз"
+
+msgid "Turn off"
+msgstr "Вимкнути"
+
+msgid "Something went wrong"
+msgstr "Щось пішло не так"
+
+msgid "Getting ready"
+msgstr "Підготовка"
+
+msgid "Looking through your photos"
+msgstr "Перегляд ваших фотографій"
+
+msgid "Nobody yet"
+msgstr "Поки нікого"
+
+msgid "Getting the files it needs, {}%."
+msgstr "Завантаження потрібних файлів, {}%."
+
+msgid "Someone shows up here once they're in three photos. You can keep using Photos meanwhile."
+msgstr "Людина з’явиться тут, щойно буде на трьох фотографіях. Тим часом можна користуватися Photos."
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "PHOTOS YOU KEEP TOGETHER"
+msgstr "ФОТОГРАФІЇ, ЯКІ ВИ ТРИМАЄТЕ РАЗОМ"
+
+msgid "{n} ALBUM"
+msgid_plural "{n} ALBUMS"
+msgstr[0] "{n} АЛЬБОМ"
+msgstr[1] "{n} АЛЬБОМИ"
+msgstr[2] "{n} АЛЬБОМІВ"
+
+msgid "By name"
+msgstr "За назвою"
+
+msgid "Newest first"
+msgstr "Спершу найновіші"
+
+msgid "Your order"
+msgstr "Ваш порядок"
+
+msgid "The order of the albums"
+msgstr "Порядок альбомів"
+
+msgid "New album"
+msgstr "Новий альбом"
+
+msgid "The private place"
+msgstr "Приватне місце"
+
+msgid "Back to the folder above"
+msgstr "Назад до батьківської теки"
+
+msgid "View as a timeline"
+msgstr "Показати як стрічку часу"
+
+msgid "Moments"
+msgstr "Моменти"
+
+msgid "Bin"
+msgstr "Кошик"
+
+msgid "Leave full screen"
+msgstr "Вийти з повноекранного режиму"
+
+msgid "Full screen"
+msgstr "На весь екран"
+
+msgid "Window"
+msgstr "Вікно"
+
+msgid "Full"
+msgstr "Повний"
+
+msgid "Add photos and videos"
+msgstr "Додати фотографії та відео"
+
+msgid "Add"
+msgstr "Додати"
+
+msgid "Background: {}"
+msgstr "Тло: {}"
+
+msgid "Glass"
+msgstr "Скло"
+
+msgid "Glow"
+msgstr "Сяйво"
+
+msgid "Dark"
+msgstr "Темне"
+
+msgid "Search places, names, dates…"
+msgstr "Пошук місць, імен, дат…"
+
+msgid "Search"
+msgstr "Пошук"
+
+msgid "Search photos"
+msgstr "Шукати фотографії"
+
+msgid "Clear search"
+msgstr "Очистити пошук"
+
+msgid "Years"
+msgstr "Роки"
+
+msgid "Months"
+msgstr "Місяці"
+
+msgid "Days"
+msgstr "Дні"
+
+msgid "All"
+msgstr "Усі"
+
+msgid "Photos"
+msgstr "Фотографії"
+
+msgid "Videos"
+msgstr "Відео"
+
+msgid "Filter"
+msgstr "Фільтр"
+
+msgid "No filter"
+msgstr "Без фільтра"
+
+msgid "selected"
+msgstr "вибрано"
+
+msgid "Favourite"
+msgstr "Улюблене"
+
+msgid "Album"
+msgstr "Альбом"
+
+msgid "Take out"
+msgstr "Вийняти"
+
+msgid "Not them"
+msgstr "Це не ця людина"
+
+msgid "Move to…"
+msgstr "Перемістити до…"
+
+msgid "Copy"
+msgstr "Копіювати"
+
+msgid "Clear"
+msgstr "Очистити"
+
+msgid "Delete"
+msgstr "Видалити"
+
+msgid "Leave out"
+msgstr "Пропустити"
+
+msgid "How to fix it"
+msgstr "Як це виправити"
+
+msgid "Back to all photos"
+msgstr "Назад до всіх фотографій"
+
+msgid "Go through this stack"
+msgstr "Переглянути цей стос"
+
+msgid "Play the moving photo"
+msgstr "Відтворити рухоме фото"
+
+msgid "Live"
+msgstr "Live"
+
+msgid "Getting it from OneDrive…"
+msgstr "Завантаження з OneDrive…"
+
+msgid "Details"
+msgstr "Докладніше"
+
+msgid "At this screen's full brightness. Edits keep it."
+msgstr "З повною яскравістю цього екрана. Редагування її зберігає."
+
+msgid "Shown toned for this screen. Edits keep the HDR."
+msgstr "Пристосовано до цього екрана. Редагування зберігає HDR."
+
+msgid "Where it was taken"
+msgstr "Де знято"
+
+msgid "No location saved"
+msgstr "Місце не збережено"
+
+msgid "Add a location"
+msgstr "Додати місце"
+
+msgid "Near {}"
+msgstr "Поблизу: {}"
+
+msgid "Added by you, saved in the photo"
+msgstr "Додано вами, збережено у фотографії"
+
+msgid "Added by you, only Photos knows it"
+msgstr "Додано вами, про це знає лише Photos"
+
+msgid "Change"
+msgstr "Змінити"
+
+msgid "Put the photo's own back"
+msgstr "Повернути місце з фотографії"
+
+msgid "Take away"
+msgstr "Прибрати"
+
+msgid "Wrong place? Change it"
+msgstr "Не те місце? Змініть його"
+
+msgid "Finding the exact place…"
+msgstr "Пошук точного місця…"
+
+msgid "Stop finding exact places"
+msgstr "Не шукати точних місць"
+
+msgid "Find the exact place"
+msgstr "Знайти точне місце"
+
+msgid "Asks OpenStreetMap, which then sees roughly where each photo you open was taken."
+msgstr "Запитує OpenStreetMap, який тоді приблизно бачить, де знято кожну відкриту фотографію."
+
+msgid "GEONAMES · © OPENSTREETMAP"
+msgstr "GEONAMES · © OPENSTREETMAP"
+
+msgid "PLACE NAMES: GEONAMES"
+msgstr "НАЗВИ МІСЦЬ: GEONAMES"
+
+msgid "Show it on the Map page"
+msgstr "Показати на сторінці «Карта»"
+
+msgid "Show more of the map"
+msgstr "Показати більше карти"
+
+msgid "Closer"
+msgstr "Ближче"
+
+msgid "Hide streets"
+msgstr "Сховати вулиці"
+
+msgid "Show streets"
+msgstr "Показати вулиці"
+
+msgid "Streets come from OpenStreetMap, which then sees roughly where a photo was taken."
+msgstr "Вулиці надходять з OpenStreetMap, який тоді приблизно бачить, де знято фотографію."
+
+msgid "Who's in it"
+msgstr "Хто на фото"
+
+msgid "Who's in it ({})"
+msgstr "Хто на фото ({})"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Open in the file manager"
+msgstr "Відкрити у файловому менеджері"
+
+msgid "Edit"
+msgstr "Редагувати"
+
+msgid "Update"
+msgstr "Оновити"
+
+msgid "Undo"
+msgstr "Скасувати"
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Sync between your computers"
+msgstr "Синхронізація між вашими комп’ютерами"
+
+msgid "Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."
+msgstr "Імена, альбоми, улюблене, приватні фотографії та знайдене на фотографіях передаються через ваш власний OneDrive, тож інший комп’ютер не починає з нуля."
+
+msgid "Sync with your other computers"
+msgstr "Синхронізувати з іншими вашими комп’ютерами"
+
+msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgstr "Увімкніть це в Photos на кожному. Тека OneDrive: {}"
+
+msgid "Accounts"
+msgstr "Облікові записи"
+
+msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
+msgstr "Вимкніть обліковий запис, щоб його фотографій тут не було. Файли й синхронізація залишаться без змін."
+
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr "Облікових записів немає, і вони не обов’язкові: нижче можна додати будь-яку теку."
+
+msgid "Other folders on this PC"
+msgstr "Інші теки на цьому комп’ютері"
+
+msgid "Photos that aren't in an account, or one folder of an account that's turned off."
+msgstr "Фотографії поза обліковими записами або одна тека вимкненого облікового запису."
+
+msgid "Remove"
+msgstr "Вилучити"
+
+msgid "Left out"
+msgstr "Пропущені"
+
+msgid "Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."
+msgstr "Теки, яких Photos не показує. Також можна клацнути теку правою кнопкою в розділі «Теки» й вибрати «Не показувати в Photos»."
+
+msgid "{} folders left out"
+msgstr "Пропущені теки: {}"
+
+msgid "Hide the list"
+msgstr "Сховати список"
+
+msgid "Show the list"
+msgstr "Показати список"
+
+msgid "Show again"
+msgstr "Показувати знову"
+
+msgid "Leave out a folder…"
+msgstr "Пропустити теку…"
+
+msgid "Privacy"
+msgstr "Приватність"
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere."
+msgstr "Photos не має власних серверів і нікуди не надсилає нічого про вас."
+
+msgid "Stay offline"
+msgstr "Залишатися офлайн"
+
+msgid "Photos never connects to anything, whatever else is turned on"
+msgstr "Photos ніколи ні до чого не підключається, що б іще не було ввімкнено"
+
+msgid "Private place"
+msgstr "Приватне місце"
+
+msgid "Photos that are nowhere else in Photos, behind a password"
+msgstr "Фотографії, яких більше ніде немає в Photos, під паролем"
+
+msgid "Open…"
+msgstr "Відкрити…"
+
+msgid "Set up…"
+msgstr "Налаштувати…"
+
+msgid "Its password"
+msgstr "Його пароль"
+
+msgid "Change…"
+msgstr "Змінити…"
+
+msgid "Closes by itself"
+msgstr "Закривається саме"
+
+msgid "When nothing is touched for that long. A video that plays isn't cut off"
+msgstr "Якщо стільки часу нічого не торкатися. Відтворення відео не перерветься"
+
+msgid "Never"
+msgstr "Ніколи"
+
+msgid "After a minute"
+msgstr "Через хвилину"
+
+msgid "After an hour"
+msgstr "Через годину"
+
+msgid "After {} minutes"
+msgstr "Через {} хв"
+
+msgid "Maps and places"
+msgstr "Карти й місця"
+
+msgid "The built-in map and town names work offline. These two wait until Photos may go online."
+msgstr "Вбудована карта й назви населених пунктів працюють офлайн. Ці дві функції чекають, доки Photos зможе виходити в інтернет."
+
+msgid "The built-in map and town names never go online. These two do."
+msgstr "Вбудована карта й назви населених пунктів ніколи не виходять в інтернет. Ці дві функції виходять."
+
+msgid "Show streets on the map"
+msgstr "Показувати вулиці на карті"
+
+msgid "OpenStreetMap then sees roughly which places you look at"
+msgstr "OpenStreetMap тоді приблизно бачить, які місця ви переглядаєте"
+
+msgid "Asks OpenStreetMap about each photo you open"
+msgstr "Запитує OpenStreetMap про кожну відкриту фотографію"
+
+msgid "Names of beaches, parks and landmarks"
+msgstr "Назви пляжів, парків і визначних місць"
+
+msgid "Getting the list, {}%"
+msgstr "Завантаження списку, {}%"
+
+msgid "On, everywhere in the world. Turning it off frees 97 MB"
+msgstr "Увімкнено, для всього світу. Вимкнення звільнить 97 МБ"
+
+msgid "Fetches 97 MB once, then never goes online"
+msgstr "Один раз завантажує 97 МБ, а потім ніколи не виходить в інтернет"
+
+msgid "People, cats and dogs are found on this PC only. Turning it off forgets them all."
+msgstr "Людей, котів і собак розпізнає лише цей комп’ютер. Якщо вимкнути, усе це буде забуто."
+
+msgid "Find the people and pets in your photos"
+msgstr "Знаходити людей і тварин на фотографіях"
+
+msgid "On"
+msgstr "Увімкнено"
+
+msgid "Fetches 148 MB once, then never goes online"
+msgstr "Один раз завантажує 148 МБ, а потім ніколи не виходить в інтернет"
+
+msgid "Type “dog on a beach”, in your language. Your photos are looked at on this PC only."
+msgstr "Введіть «собака на пляжі» своєю мовою. Фотографії переглядаються лише на цьому комп’ютері."
+
+msgid "Find photos by what's in them"
+msgstr "Шукати фотографії за тим, що на них"
+
+msgid "On. Turning it off frees 755 MB"
+msgstr "Увімкнено. Вимкнення звільнить 755 МБ"
+
+msgid "Fetches 755 MB once, then never goes online"
+msgstr "Один раз завантажує 755 МБ, а потім ніколи не виходить в інтернет"
+
+msgid "Find photos by the words in them"
+msgstr "Шукати фотографії за словами на них"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Увімкнено. Вимкнення звільнить 52 МБ"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Читає вивіски, чеки й знімки екрана. Завантажує 52 МБ, а далі без інтернету"
+
+msgid "Search photos that are only online too"
+msgstr "Шукати й серед фотографій, які є лише онлайн"
+
+msgid "Waits while Photos stays offline"
+msgstr "Чекає, доки Photos офлайн"
+
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Один раз бере з OneDrive мініатюру кожної. Не через лімітне підключення"
+
+msgid "Take things out of photos"
+msgstr "Прибирати зайве з фотографій"
+
+msgid "On, in the editor. Turning it off frees 206 MB"
+msgstr "Увімкнено, у редакторі. Вимкнення звільнить 206 МБ"
+
+msgid "Fetches 206 MB once, then never goes online"
+msgstr "Один раз завантажує 206 МБ, а потім ніколи не виходить в інтернет"
+
+msgid "The strong eraser"
+msgstr "Сильна гумка"
+
+msgid "On, in the editor. Turning it off frees 1.2 GB"
+msgstr "Увімкнено, у редакторі. Вимкнення звільнить 1,2 ГБ"
+
+msgid "Tidy up"
+msgstr "Лад у фотографіях"
+
+msgid "Duplicates"
+msgstr "Дублікати"
+
+msgid "Photos that are here twice. Nothing is deleted until you say so"
+msgstr "Фотографії, які є тут двічі. Нічого не видаляється без вашої згоди"
+
+msgid "Find…"
+msgstr "Знайти…"
+
+msgid "Look"
+msgstr "Вигляд"
+
+msgid "Memories"
+msgstr "Спогади"
+
+msgid "Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"
+msgstr "Ця дата в минулі роки, подорожі й інше над стрічкою часу. Готується тут"
+
+msgid "Stacks"
+msgstr "Стоси"
+
+msgid "A burst, or a RAW and its JPEG, is one photo in the timeline"
+msgstr "Серія або RAW зі своїм JPEG є однією фотографією на стрічці часу"
+
+msgid "Background"
+msgstr "Тло"
+
+msgid "Glass, Glow or Dark"
+msgstr "Скло, Сяйво або Темне"
+
+msgid "Glass, Glow or Dark. Picking Glass switches on KDE's blur"
+msgstr "Скло, Сяйво або Темне. Вибір «Скло» вмикає розмиття KDE"
+
+msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
+msgstr "Сяйво або Темне. Скло з’являється саме, коли ввімкнено ефект розмиття"
+
+msgid "Help"
+msgstr "Довідка"
+
+msgid "Photos {} is out"
+msgstr "Доступна Photos {}"
+
+msgid "Getting the new version…"
+msgstr "Завантаження нової версії…"
+
+msgid "You have {}. It asks for your password"
+msgstr "У вас {}. Потрібно буде ввести пароль"
+
+msgid "Keep Photos up to date"
+msgstr "Підтримувати Photos актуальною"
+
+msgid "Photos {} is there the next time you open it"
+msgstr "Photos {} буде готова, коли ви відкриєте її наступного разу"
+
+msgid "Waits while Photos stays offline. You have {}"
+msgstr "Чекає, доки Photos офлайн. У вас {}"
+
+msgid "Asks GitHub once a day for a newer one. You have {}"
+msgstr "Раз на день запитує GitHub про новішу версію. У вас {}"
+
+msgid "{} can't be shown yet"
+msgstr "Поки не можна показати: {}"
+
+msgid "Your system is missing one part. It's free to add"
+msgstr "У вашій системі бракує одного компонента. Його можна додати безплатно"
+
+msgid "Fix…"
+msgstr "Виправити…"
+
+msgid "Report a bug"
+msgstr "Повідомити про помилку"
+
+msgid "You read it and send it yourself"
+msgstr "Ви самі читаєте й надсилаєте звіт"
+
+msgid "Report…"
+msgstr "Повідомити…"
+
+msgid "Find a town"
+msgstr "Знайти місто"
+
+msgid "Name"
+msgstr "Назва"
+
+msgid "What went wrong"
+msgstr "Що пішло не так"
+
+msgid "Find or make a tag"
+msgstr "Знайти або створити тег"
+
+msgid "Find or make an album"
+msgstr "Знайти або створити альбом"
+
+msgid "Find or make a folder"
+msgstr "Знайти або створити теку"
+
+msgid "A town, like Seattle"
+msgstr "Місто, наприклад Сіетл"
+
+msgid "What went wrong?"
+msgstr "Що пішло не так?"
+
+msgid "Their name"
+msgstr "Ім’я людини"
+
+msgid "Its name"
+msgstr "Кличка"
+
+msgid "Find a tag, or type a new one"
+msgstr "Знайдіть тег або введіть новий"
+
+msgid "Find an album, or type a new one"
+msgstr "Знайдіть альбом або введіть новий"
+
+msgid "Find a folder, or type a new one"
+msgstr "Знайдіть теку або введіть нову"
+
+msgid "Make {}"
+msgstr "Створити: {}"
+
+msgid "Make “{}”"
+msgstr "Створити «{}»"
+
+msgid "Make “{}” and move there"
+msgstr "Створити «{}» і перемістити туди"
+
+msgid "None, just the Albums page"
+msgstr "Жодного, лише сторінка «Альбоми»"
+
+msgid "The top folder"
+msgstr "Верхня тека"
+
+msgid "The line to copy"
+msgstr "Рядок для копіювання"
+
+msgid "The link"
+msgstr "Посилання"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Deleting…"
+msgstr "Видалення…"
+
+msgid "Making it…"
+msgstr "Створення…"
+
+msgid "Make the link"
+msgstr "Створити посилання"
+
+msgid "Open GitHub"
+msgstr "Відкрити GitHub"
+
+msgid "Rename"
+msgstr "Перейменувати"
+
+msgid "Open"
+msgstr "Відкрити"
+
+msgid "Unselect"
+msgstr "Зняти вибір"
+
+msgid "Copy files"
+msgstr "Копіювати файли"
+
+msgid "Copy file"
+msgstr "Копіювати файл"
+
+msgid "Save copies…"
+msgstr "Зберегти копії…"
+
+msgid "Save a copy…"
+msgstr "Зберегти копію…"
+
+msgid "Keep on this computer…"
+msgstr "Залишити на цьому комп’ютері…"
+
+msgid "Share links…"
+msgstr "Поділитися посиланнями…"
+
+msgid "Share a link…"
+msgstr "Поділитися посиланням…"
+
+msgid "Add to an album…"
+msgstr "Додати до альбому…"
+
+msgid "Stars…"
+msgstr "Зірочки…"
+
+msgid "Add a tag…"
+msgstr "Додати тег…"
+
+msgid "Add a location…"
+msgstr "Додати місце…"
+
+msgid "Take out of this album"
+msgstr "Вийняти з цього альбому"
+
+msgid "This isn't them"
+msgstr "Це хтось інший"
+
+msgid "Show the stack apart"
+msgstr "Показати фотографії стосу окремо"
+
+msgid "Slideshow from here"
+msgstr "Слайд-шоу звідси"
+
+msgid "Slideshow of these"
+msgstr "Слайд-шоу з вибраних"
+
+msgid "See the rest of its folder"
+msgstr "Переглянути решту теки"
+
+msgid "Take out of the private place"
+msgstr "Вийняти з приватного місця"
+
+msgid "Hide in the private place"
+msgstr "Сховати в приватному місці"
+
+msgid "Rename…"
+msgstr "Перейменувати…"
+
+msgid "Delete…"
+msgstr "Видалити…"
+
+msgid "Back to the photos"
+msgstr "Назад до фотографій"
+
+msgid "Back to the original"
+msgstr "Повернути оригінал"
+
+msgid "Copy the text in it"
+msgstr "Копіювати текст із фотографії"
+
+msgid "Change the location…"
+msgstr "Змінити місце…"
+
+msgid "Show this one for the stack"
+msgstr "Показувати цю для стосу"
+
+msgid "Show them apart"
+msgstr "Показати окремо"
+
+msgid "Keep only this one…"
+msgstr "Залишити лише цю…"
+
+msgid "No stars"
+msgstr "Без зірочок"
+
+msgid "Put it back"
+msgstr "Повернути"
+
+msgid "Open this PC's trash"
+msgstr "Відкрити кошик цього комп’ютера"
+
+msgid "Name…"
+msgstr "Дати ім’я…"
+
+msgid "Show in People again"
+msgstr "Знову показувати в «Людях»"
+
+msgid "Leave out of People"
+msgstr "Не показувати в «Людях»"
+
+msgid "Change its search"
+msgstr "Змінити пошук"
+
+msgid "Put in another album…"
+msgstr "Покласти в інший альбом…"
+
+msgid "Move to the front"
+msgstr "Перемістити на початок"
+
+msgid "Move earlier"
+msgstr "Перемістити вперед"
+
+msgid "Move later"
+msgstr "Перемістити назад"
+
+msgid "Delete the album"
+msgstr "Видалити альбом"
+
+msgid "Photos and videos…"
+msgstr "Фотографії та відео…"
+
+msgid "A whole folder…"
+msgstr "Ціла тека…"
+
+msgid "Just open one, without adding it…"
+msgstr "Просто відкрити одну, не додаючи…"
+
+msgid "Add photos here…"
+msgstr "Додати сюди фотографії…"
+
+msgid "Leave out of Photos"
+msgstr "Не показувати в Photos"
+
+msgid "These only look the same: smaller ones, ones sent through a messenger, edited ones. Look at them and tick what may go. Nothing is ticked for you."
+msgstr "Ці лише виглядають однаково: менші, надіслані через месенджер, відредаговані. Перегляньте їх і позначте, що можна видалити. Заздалегідь нічого не позначено."
+
+msgid "These files are the same, every bit of them. The extra ones are ticked. Favourites, photos in albums and copies in another account are left for you to decide."
+msgstr "Ці файли однакові до останнього біта. Зайві позначено. Щодо улюблених, фотографій в альбомах і копій в іншому обліковому записі вирішуєте ви."
+
+msgid "The same"
+msgstr "Однакові"
+
+msgid "Look alike"
+msgstr "Схожі"
+
+msgid "Untick all"
+msgstr "Зняти всі позначки"
+
+msgid "Tick all of lower quality"
+msgstr "Позначити всі нижчої якості"
+
+msgid "Tick every extra copy"
+msgstr "Позначити кожну зайву копію"
+
+msgid "You can close this. It carries on, and is quicker the next time."
+msgstr "Це можна закрити. Робота триватиме, а наступного разу буде швидше."
+
+msgid "No photos that look the same"
+msgstr "Немає фотографій, що виглядають однаково"
+
+msgid "No duplicates"
+msgstr "Немає дублікатів"
+
+msgid "Every photo here is one of its own."
+msgstr "Кожна фотографія тут одна-єдина."
+
+msgid "No file is here twice."
+msgstr "Жодного файла немає тут двічі."
+
+msgid "Leave these"
+msgstr "Залишити ці"
+
+msgid "These are meant to be here"
+msgstr "Вони мають бути тут"
+
+msgid "Delete {}, {}"
+msgstr "Видалити: {}, {}"
+
+msgid "Keep"
+msgstr "Залишити"
+
+msgid "Look at it"
+msgstr "Переглянути"
+
+msgid "{} left alone, as you said."
+msgstr "Залишено, як ви просили: {}."
+
+msgid "Show them again"
+msgstr "Показати їх знову"
+
+msgid "{} ticked · {}"
+msgstr "Позначено: {} · {}"
+
+msgid "Delete it…"
+msgstr "Видалити його…"
+
+msgid "Delete the first {}…"
+msgstr "Видалити перші {}…"
+
+msgid "Delete these {}…"
+msgstr "Видалити позначені ({})…"
+
+msgid "Before"
+msgstr "До"
+
+msgid "Opening at full size…"
+msgstr "Відкриття в повному розмірі…"
+
+msgid "Straighten"
+msgstr "Вирівняти"
+
+msgid "Reset"
+msgstr "Скинути"
+
+msgid "Redo"
+msgstr "Повторити"
+
+msgid "Hold to compare"
+msgstr "Утримуйте, щоб порівняти"
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "Saving…"
+msgstr "Збереження…"
+
+msgid "Save a copy"
+msgstr "Зберегти копію"
+
+msgid "Nothing changed yet. Your original is always kept."
+msgstr "Ще нічого не змінено. Оригінал завжди зберігається."
+
+msgid "Take away {}"
+msgstr "Прибрати: {}"
+
+msgid "Start over"
+msgstr "Почати спочатку"
+
+msgid "Light"
+msgstr "Світло"
+
+msgid "Filters"
+msgstr "Фільтри"
+
+msgid "Crop"
+msgstr "Кадр"
+
+msgid "Draw"
+msgstr "Малюнок"
+
+msgid "Erase"
+msgstr "Гумка"
+
+msgid "Sky"
+msgstr "Небо"
+
+msgid "Improved. Put it back"
+msgstr "Покращено. Повернути як було"
+
+msgid "Improve it for me"
+msgstr "Покращити за мене"
+
+msgid "Exposure"
+msgstr "Експозиція"
+
+msgid "Contrast"
+msgstr "Контраст"
+
+msgid "Highlights"
+msgstr "Світлі ділянки"
+
+msgid "Shadows"
+msgstr "Тіні"
+
+msgid "Colour"
+msgstr "Колір"
+
+msgid "Warmth"
+msgstr "Теплота"
+
+msgid "Tint"
+msgstr "Відтінок"
+
+msgid "Saturation"
+msgstr "Насиченість"
+
+msgid "Finish"
+msgstr "Завершення"
+
+msgid "Sharpness"
+msgstr "Різкість"
+
+msgid "Vignette"
+msgstr "Віньєтка"
+
+msgid "How much"
+msgstr "Наскільки сильно"
+
+msgid "Suggestions"
+msgstr "Пропозиції"
+
+msgid "Crop like this: {}"
+msgstr "Кадрувати так: {}"
+
+msgid "Make it level ({}°)"
+msgstr "Вирівняти горизонт ({}°)"
+
+msgid "Looking at the photo…"
+msgstr "Аналіз фотографії…"
+
+msgid "Every part of this photo matters, so there's no crop to suggest."
+msgstr "На цій фотографії важлива кожна частина, тому пропонувати нічого."
+
+msgid "Find people and animals too"
+msgstr "Знаходити також людей і тварин"
+
+msgid "So that nobody is cut off. Fetches 20 MB once, then never goes online"
+msgstr "Щоб нікого не було обрізано. Один раз завантажує 20 МБ, а потім ніколи не виходить в інтернет"
+
+msgid "Shape"
+msgstr "Форма"
+
+msgid "Free"
+msgstr "Довільна"
+
+msgid "Original"
+msgstr "Оригінал"
+
+msgid "Square"
+msgstr "Квадрат"
+
+msgid "Upright. Make it wide"
+msgstr "Висока. Зробити широкою"
+
+msgid "Wide. Make it upright"
+msgstr "Широка. Зробити високою"
+
+msgid "Turn"
+msgstr "Обернути"
+
+msgid "Left"
+msgstr "Вліво"
+
+msgid "Right"
+msgstr "Вправо"
+
+msgid "Mirror"
+msgstr "Дзеркало"
+
+msgid "Size when saved"
+msgstr "Розмір після збереження"
+
+msgid "Drag the corners or edges, or the middle to move it. Click twice inside to go back to the whole photo."
+msgstr "Тягніть за кути чи краї або за середину, щоб перемістити. Двічі клацніть усередині, щоб повернутися до всієї фотографії."
+
+msgid "Draw with"
+msgstr "Малювати за допомогою"
+
+msgid "Pen"
+msgstr "Перо"
+
+msgid "Highlighter"
+msgstr "Маркер"
+
+msgid "Arrow"
+msgstr "Стрілка"
+
+msgid "Box"
+msgstr "Рамка"
+
+msgid "Colour {}"
+msgstr "Колір {}"
+
+msgid "Thickness"
+msgstr "Товщина"
+
+msgid "Take all drawings away"
+msgstr "Прибрати всі малюнки"
+
+msgid "Drawings go under the crop and turn with the photo. Undo takes the last one away."
+msgstr "Малюнки кадруються й обертаються разом із фотографією. «Скасувати» прибирає останній."
+
+msgid "Take something out"
+msgstr "Прибрати щось"
+
+msgid "Paint over it, or draw a line around it. Take its shadow along, or that stays behind."
+msgstr "Зафарбуйте це або обведіть лінією. Захопіть і тінь, інакше вона залишиться."
+
+msgid "Get it ready"
+msgstr "Підготувати"
+
+msgid "Brush"
+msgstr "Пензель"
+
+msgid "Filling it in…"
+msgstr "Заповнення…"
+
+msgid "Take it out"
+msgstr "Прибрати це"
+
+msgid "This can take a minute or more. {}% done."
+msgstr "Це може тривати хвилину або довше. Готово: {}%."
+
+msgid "This takes a few seconds."
+msgstr "Це триватиме кілька секунд."
+
+msgid "Small things disappear best. Where something big was, it can look a little off."
+msgstr "Найкраще зникають дрібні речі. Там, де було щось велике, може виглядати трохи неприродно."
+
+msgid "Which eraser"
+msgstr "Яка гумка"
+
+msgid "Quick"
+msgstr "Швидка"
+
+msgid "Strong"
+msgstr "Сильна"
+
+msgid "Makes up what could have been there, for big things. Not quite right? Undo, and take it out again."
+msgstr "Вигадує, що могло б там бути; для великих речей. Вийшло не дуже? Скасуйте й приберіть ще раз."
+
+msgid "Goes on with what's around it."
+msgstr "Продовжує те, що навколо."
+
+msgid "Get the strong one too"
+msgstr "Завантажити й сильну"
+
+msgid "For big things. Much slower, and needs 1.2 GB once and 3 GB of memory while it works. It then never goes online"
+msgstr "Для великих речей. Значно повільніша, потребує один раз 1,2 ГБ і 3 ГБ пам’яті під час роботи. Потім ніколи не виходить в інтернет"
+
+msgid "Another sky"
+msgstr "Інше небо"
+
+msgid "There's no clear sky in this photo."
+msgstr "На цій фотографії немає чіткого неба."
+
+msgid "Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others."
+msgstr "Виберіть свою фотографію з небом, яке вам подобається. Це небо збережеться тут для цієї та інших фотографій."
+
+msgid "Pick a sky:"
+msgstr "Виберіть небо:"
+
+msgid "As it was"
+msgstr "Як було"
+
+msgid "Sky {}"
+msgstr "Небо {}"
+
+msgid "Take one from a photo of yours…"
+msgstr "Узяти зі своєї фотографії…"
+
+msgid "Match its light"
+msgstr "Підлаштувати світло"
+
+msgid "Mirror the sky"
+msgstr "Віддзеркалити небо"
+
+msgid "Water keeps the old sky in it."
+msgstr "У воді й далі відбивається старе небо."
+
+msgid "Throw away your changes?"
+msgstr "Відкинути зміни?"
+
+msgid "The photo stays as it was."
+msgstr "Фотографія залишиться такою, як була."
+
+msgid "Keep editing"
+msgstr "Продовжити редагування"
+
+msgid "Throw away"
+msgstr "Відкинути"
+
+msgid "Pick the folder they go in, or type a new one."
+msgstr "Виберіть теку, куди їх покласти, або введіть нову."
+
+msgid "Pick the OneDrive folder to keep on this computer, or type a new one."
+msgstr "Виберіть теку OneDrive, яку потрібно зберігати на цьому комп’ютері, або введіть нову."
+
+msgid "It's in here · on this computer"
+msgstr "Вона тут · на цьому комп’ютері"
+
+msgid "It's in here"
+msgstr "Вона тут"
+
+msgid "On this computer"
+msgstr "На цьому комп’ютері"
+
+msgid "One moment…"
+msgstr "Зачекайте хвилинку…"
+
+msgid "Keep here"
+msgstr "Залишити тут"
+
+msgid "1 photo"
+msgstr "1 фото"
+
+msgid "{} photos"
+msgstr "Фото: {}"
+
+msgid "No photo says where it was taken yet"
+msgstr "Жодна фотографія ще не каже, де її знято"
+
+msgid "You can add a location yourself: right-click a photo, “Add a location…”"
+msgstr "Місце можна додати самостійно: клацніть фотографію правою кнопкою, «Додати місце…»"
+
+msgid "Further out"
+msgstr "Далі"
+
+msgid "All the photos"
+msgstr "Усі фотографії"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© учасники OpenStreetMap"
+
+msgid "MAP: NATURAL EARTH · GEONAMES"
+msgstr "КАРТА: NATURAL EARTH · GEONAMES"
+
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} зірочка"
+msgstr[1] "{n} зірочки"
+msgstr[2] "{n} зірочок"
+
+msgid "Find photos tagged {}"
+msgstr "Знайти фотографії з тегом {}"
+
+msgid "Take away the tag {}"
+msgstr "Прибрати тег {}"
+
+msgid "Add a tag"
+msgstr "Додати тег"
+
+msgid "Zoom out"
+msgstr "Зменшити"
+
+msgid "Zoom {}, back to the usual size"
+msgstr "Масштаб {}, назад до звичайного розміру"
+
+msgid "Zoom in"
+msgstr "Збільшити"
+
+msgid "Someone without a name"
+msgstr "Хтось без імені"
+
+msgid "Who's this?"
+msgstr "Хто це?"
+
+msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
+msgstr "Photos може збирати разом знімки тієї самої людини, кота або собаки, щоб ви могли дати їм імена й знаходити їх. Усе відбувається на цьому комп’ютері, а якщо вимкнути, усе буде забуто. Обличчя та імена потрапляють лише до вашого OneDrive і лише якщо ви ділитеся ними з іншими своїми комп’ютерами."
+
+msgid "Turn on"
+msgstr "Увімкнути"
+
+msgid "Try again"
+msgstr "Спробувати ще раз"
+
+msgid "Getting what it needs…"
+msgstr "Завантаження потрібного…"
+
+msgid "It fetches 148 MB once. After that it never goes online."
+msgstr "Один раз завантажує 148 МБ. Після цього ніколи не виходить в інтернет."
+
+msgid "Play again"
+msgstr "Відтворити ще раз"
+
+msgid "Pause"
+msgstr "Призупинити"
+
+msgid "Play"
+msgstr "Відтворити"
+
+msgid "Where it is"
+msgstr "Позиція у відео"
+
+msgid "Sound on"
+msgstr "Звук увімкнено"
+
+msgid "Sound off"
+msgstr "Звук вимкнено"
+
+msgid "How loud"
+msgstr "Гучність"
+
+msgid "A new password"
+msgstr "Новий пароль"
+
+msgid "A password for the private place"
+msgstr "Пароль для приватного місця"
+
+msgid "Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."
+msgstr "Фотографій звідти більше ніде немає в Photos. Файли залишаються як є: вони й далі синхронізуються, і їх бачить кожен, хто відкриє ваші теки або OneDrive. Інші програми теж."
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "New password"
+msgstr "Новий пароль"
+
+msgid "Once more"
+msgstr "Ще раз"
+
+msgid "Size"
+msgstr "Розмір"
+
+msgid "As it is"
+msgstr "Як є"
+
+msgid "Large"
+msgstr "Великий"
+
+msgid "Medium"
+msgstr "Середній"
+
+msgid "Small"
+msgstr "Малий"
+
+msgid "Every pixel."
+msgstr "Кожен піксель."
+
+msgid "3840 pixels long. Sharp on a 4K screen."
+msgstr "3840 пікселів завдовжки. Чітко на екрані 4K."
+
+msgid "2048 pixels long. Good for sending."
+msgstr "2048 пікселів завдовжки. Добре для надсилання."
+
+msgid "1280 pixels long. For the web, or a slow connection."
+msgstr "1280 пікселів завдовжки. Для вебу або повільного з’єднання."
+
+msgid "Format"
+msgstr "Формат"
+
+msgid "No detail is lost, but HDR is, and the files are much bigger."
+msgstr "Жодна деталь не втрачається, але HDR втрачається, а файли значно більші."
+
+msgid "Opens everywhere. Keeps the HDR of JPEG photos."
+msgstr "Відкривається всюди. Зберігає HDR фотографій JPEG."
+
+msgid "Say where it was taken"
+msgstr "Указати, де знято"
+
+msgid "Off: the copy has no location in it. Videos keep theirs"
+msgstr "Вимкнено: у копії немає місця. Відео його зберігають"
+
+msgid "Saving copies"
+msgstr "Збереження копій"
+
+msgid "Whose sky?"
+msgstr "Чиє небо?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Виберіть фотографію. Її небо потрапить на ту, яку ви редагуєте, і збережеться для інших."
+
+msgid "With a sky"
+msgstr "З небом"
+
+msgid "All photos"
+msgstr "Усі фотографії"
+
+msgid "Looking for more…"
+msgstr "Пошук інших…"
+
+msgid "One that isn't in Photos…"
+msgstr "Фотографія, якої немає в Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Пошук неба на ваших фотографіях…"
+
+msgid "There are no photos here yet."
+msgstr "Тут іще немає фотографій."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Не знайдено фотографії, де достатньо чистого неба."
+
+msgid "You can also pick from all your photos."
+msgstr "Також можна вибрати з усіх ваших фотографій."
+
+msgid "Photo {}"
+msgstr "Фото {}"
+
+msgid "Taking its sky…"
+msgstr "Береться її небо…"
+
+msgid "The one before"
+msgstr "Попередня"
+
+msgid "Go on"
+msgstr "Продовжити"
+
+msgid "The next one"
+msgstr "Наступна"
+
+msgid "{} s"
+msgstr "{} с"
+
+msgid "End the slideshow"
+msgstr "Завершити слайд-шоу"
+
+msgid "Add a folder of photos"
+msgstr "Додати теку з фотографіями"
+
+msgid "Photos and videos"
+msgstr "Фотографії та відео"
+
+msgid "All files"
+msgstr "Усі файли"
+
+msgid "The folder picker couldn't be opened."
+msgstr "Не вдалося відкрити вибір теки."
+
+msgid "Those are in OneDrive already"
+msgstr "Вони вже в OneDrive"
+
+msgid "There are no photos or videos in that"
+msgstr "Там немає ні фотографій, ні відео"
+
+msgid "Photos are being added now. Add more when that's done"
+msgstr "Зараз додаються фотографії. Додайте інші, коли це завершиться"
+
+msgid "Add an account or a folder in Options first"
+msgstr "Спершу додайте обліковий запис або теку в «Параметрах»"
+
+msgid "That didn't work: {}"
+msgstr "Не вдалося: {}"
+
+msgid "Add {} ({})"
+msgstr "Додати: {} ({})"
+
+msgid "The drive with that folder isn't connected."
+msgstr "Диск із цією текою не підключено."
+
+msgid "They're copied into that folder on this computer, and OneDrive uploads them from there."
+msgstr "Їх буде скопійовано до цієї теки на цьому комп’ютері, а OneDrive надішле їх звідти."
+
+msgid "They're copied into that folder."
+msgstr "Їх буде скопійовано до цієї теки."
+
+msgid "“Stay offline” is on. Turn it off in Options, or pick a folder that's on this computer."
+msgstr "Увімкнено «Залишатися офлайн». Вимкніть це в «Параметрах» або виберіть теку, яка є на цьому комп’ютері."
+
+msgid "They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."
+msgstr "Їх буде надіслано прямо до OneDrive. Ця тека не зберігається на цьому комп’ютері, тож вони не займуть тут місця."
+
+msgid "The files you're adding stay where they are, too."
+msgstr "Файли, які ви додаєте, також залишаться на своєму місці."
+
+msgid "Left out, because they aren't photos or videos: {}."
+msgstr "Пропущено, бо це не фотографії й не відео: {}."
+
+msgid "Left out, because they're in OneDrive already: {}."
+msgstr "Пропущено, бо вони вже в OneDrive: {}."
+
+msgid "That folder is left out of Photos, so they won't show here."
+msgstr "Цю теку не показано в Photos, тож вони тут не з’являться."
+
+msgid "Adding {}"
+msgstr "Додавання: {}"
+
+msgid "Adding {} · {} of {}"
+msgstr "Додавання: {} · {} з {}"
+
+msgid "Added: {}"
+msgstr "Додано: {}"
+
+msgid "Already there: {}"
+msgstr "Уже є: {}"
+
+msgid "Stopped before the rest"
+msgstr "Зупинено перед рештою"
+
+msgid "Not all of them: {}"
+msgstr "Не всі: {}"
+
+msgid "Put “{}” in another album"
+msgstr "Покласти «{}» в інший альбом"
+
+msgid "It keeps its own photos. The other album shows them too."
+msgstr "Він збереже власні фотографії. Інший альбом теж їх показуватиме."
+
+msgid "“{}” holds what's found here now"
+msgstr "«{}» містить те, що зараз тут знайдено"
+
+msgid "Keep this as an album"
+msgstr "Зберегти це як альбом"
+
+msgid "New photos that fit come into it by themselves."
+msgstr "Нові фотографії, що підходять, потрапляють до нього самі."
+
+msgid "Rename this album"
+msgstr "Перейменувати цей альбом"
+
+msgid "A new album in “{}”"
+msgstr "Новий альбом у «{}»"
+
+msgid "A new album"
+msgstr "Новий альбом"
+
+msgid "Pick photos for it afterwards. A photo can be in several albums, and stays in its folder."
+msgstr "Потім виберіть до нього фотографії. Фотографія може бути в кількох альбомах і залишається у своїй теці."
+
+msgid "Type a name first."
+msgstr "Спершу введіть назву."
+
+msgid "There's an album called that already."
+msgstr "Альбом із такою назвою вже є."
+
+msgid "“{}” is with your albums"
+msgstr "«{}» тепер серед ваших альбомів"
+
+msgid "“{}” is on the Albums page again"
+msgstr "«{}» знову на сторінці «Альбоми»"
+
+msgid "“{}” is in “{}” now"
+msgstr "«{}» тепер у «{}»"
+
+msgid "Favourites"
+msgstr "Улюблене"
+
+msgid "Everything in it"
+msgstr "Усе, що всередині"
+
+msgid "FILLS ITSELF"
+msgstr "ЗАПОВНЮЄТЬСЯ САМ"
+
+msgid "Photos is set to stay offline"
+msgstr "Photos має залишатися офлайн"
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr "Щоб додати обліковий запис, вимкніть «Залишатися офлайн» у «Параметрах»."
+
+msgid "Add an account"
+msgstr "Додати обліковий запис"
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Ви входите в браузері, на сторінці самої служби. Photos ніколи не бачить вашого пароля, а ваші фотографії залишаються на своїх місцях."
+
+msgid "That isn't the address of a server."
+msgstr "Це не адреса сервера."
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr "У браузері відкриється сторінка входу. Потім поверніться сюди: далі все піде саме."
+
+msgid "Open the page again"
+msgstr "Відкрити сторінку ще раз"
+
+msgid "Where is your Nextcloud?"
+msgstr "Де ваш Nextcloud?"
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr "Введіть його адресу або скопіюйте її з браузера, коли там відкрито ваші файли."
+
+msgid "Next"
+msgstr "Далі"
+
+msgid "Looking for your server…"
+msgstr "Пошук вашого сервера…"
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr "{} показує сертифікат, який створив сам або за який не ручається ніхто з відомих цьому комп’ютеру. На домашніх серверах так буває часто."
+
+msgid "The certificate of {} has run out."
+msgstr "Термін дії сертифіката {} минув."
+
+msgid "The certificate of {} is for another address."
+msgstr "Сертифікат {} видано для іншої адреси."
+
+msgid "The certificate of {} can't be trusted."
+msgstr "Сертифікату {} не можна довіряти."
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr "{} Те саме ви побачили б, якби хтось підслуховував. Продовжуйте, лише якщо це відбиток вашого сервера:\n\n{}"
+
+msgid "Is this your server?"
+msgstr "Це ваш сервер?"
+
+msgid "Yes, connect"
+msgstr "Так, підключити"
+
+msgid "Another address"
+msgstr "Інша адреса"
+
+msgid "That connection isn't private"
+msgstr "Це з’єднання не захищене"
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr "Адреса починається з http://, тому інші в тій самій мережі могли б побачити ваші фотографії та скористатися вашим входом. Продовжуйте, лише якщо сервер стоїть у вас удома або ви підключаєтеся до нього через VPN."
+
+msgid "Connect anyway"
+msgstr "Усе одно підключити"
+
+msgid "Sign in to your Nextcloud"
+msgstr "Вхід до вашого Nextcloud"
+
+msgid "That took too long. Try again."
+msgstr "Це тривало надто довго. Спробуйте ще раз."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "Це не можна зберегти на цьому комп’ютері: {}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr "Теку {} пропущено, щоб тут нічого не було двічі. Показати її можна в «Параметрах»."
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr "На вашому сервері немає кошика. Те, що ви там видаляєте, Photos зберігає на цьому комп’ютері 30 днів, тож це можна скасувати."
+
+msgid "Your photos appear as they're found."
+msgstr "Ваші фотографії з’являються, щойно їх знайдено."
+
+msgid "Connected"
+msgstr "Підключено"
+
+msgid "Sign in to OneDrive"
+msgstr "Вхід до OneDrive"
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr "Photos входить за допомогою безплатної програми OneDrive Client for Linux. Вона потрібна лише для входу: нічого не синхронізує й не копіює для Photos."
+
+msgid "One more program is needed"
+msgstr "Потрібна ще одна програма"
+
+msgid "How to get it"
+msgstr "Як її отримати"
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr "Та, що на цьому комп’ютері, застаріла ({}): потрібна версія 2.5 або новіша."
+
+msgid "Signing in didn't work"
+msgstr "Не вдалося ввійти"
+
+msgid "That account is here already"
+msgstr "Цей обліковий запис уже тут"
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr "Він є в DriveDeck, і Photos показує його фотографії."
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr "Не вдалося почати вхід: {}"
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr "Після входу в браузері залишиться порожня сторінка. Скопіюйте всю адресу цієї сторінки та вставте її сюди."
+
+msgid "The address of the empty page"
+msgstr "Адреса порожньої сторінки"
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive не відповів."
+
+msgid "Personal"
+msgstr "Особистий"
+
+msgid "Work or school"
+msgstr "Робочий або навчальний"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr "Його фотографії тут більше не показуватимуться. Там нічого не буде видалено. Ваші альбоми, імена й улюблене залишаться та повернуться, коли ви підключите його знову."
+
+msgid "DriveDeck goes on using it."
+msgstr "DriveDeck і далі користуватиметься ним."
+
+msgid "Disconnect {}?"
+msgstr "Відключити {}?"
+
+msgid "Disconnect"
+msgstr "Відключити"
+
+msgid "Fetching what it needs, {} % of 755 MB"
+msgstr "Завантаження потрібного, {}% із 755 МБ"
+
+msgid "Looking at your photos, 1 to go"
+msgstr "Перегляд ваших фотографій, залишилася 1"
+
+msgid "Looking at your photos, {} to go"
+msgstr "Перегляд ваших фотографій, залишилося {}"
+
+msgid "Waiting till it's plugged in"
+msgstr "Чекає на підключення до живлення"
+
+msgid "That couldn't be saved"
+msgstr "Не вдалося це зберегти"
+
+msgid "Looking through your photos…"
+msgstr "Перегляд ваших фотографій…"
+
+msgid "Comparing what they look like… {} of {}"
+msgstr "Порівняння вигляду… {} з {}"
+
+msgid "Comparing files of the same size…"
+msgstr "Порівняння файлів однакового розміру…"
+
+msgid "No duplicates found"
+msgstr "Дублікатів не знайдено"
+
+msgid "{n} photo is here more than once"
+msgid_plural "{n} photos are here more than once"
+msgstr[0] "{n} фотографія є тут більше ніж один раз"
+msgstr[1] "{n} фотографії є тут більше ніж один раз"
+msgstr[2] "{n} фотографій є тут більше ніж один раз"
+
+msgid "Looking for duplicates stopped: {}"
+msgstr "Пошук дублікатів зупинився: {}"
+
+msgid "{} · {} EACH"
+msgstr "{} · КОЖНА {}"
+
+msgid "In {}"
+msgstr "У: {}"
+
+msgid "One of them has to stay. Untick another one first"
+msgstr "Одна з них має залишитися. Спершу зніміть позначку з іншої"
+
+msgid "Some are left for you to decide: favourites, photos in albums, and ones that are just as good"
+msgstr "Щодо деяких вирішуєте ви: улюблені, фотографії в альбомах і ті, що так само добрі"
+
+msgid "Some are left for you to decide: favourites, and photos in albums"
+msgstr "Щодо деяких вирішуєте ви: улюблені та фотографії в альбомах"
+
+msgid " The best one of each stays."
+msgstr " З кожної групи залишається найкраща."
+
+msgid " One of each stays."
+msgstr " З кожної групи залишається одна."
+
+msgid " These only look the same: an edited or cropped photo can be among them, so look through them first."
+msgstr " Ці лише виглядають однаково: серед них може бути відредагована або кадрована фотографія, тому спершу перегляньте їх."
+
+msgid " For {} of them, the one that stays is in another account."
+msgstr " Для {} з них та, що залишається, є в іншому обліковому записі."
+
+msgid " That's as many as go at a time, because OneDrive stops when too many files are gone at once. The others stay ticked."
+msgstr " Більше за один раз не можна, бо OneDrive зупиняється, коли зникає забагато файлів одночасно. Решта залишаються позначеними."
+
+msgid "Delete this duplicate?"
+msgstr "Видалити цей дублікат?"
+
+msgid "Delete this {n} duplicate?"
+msgid_plural "Delete these {n} duplicates?"
+msgstr[0] "Видалити {n} дублікат?"
+msgstr[1] "Видалити ці {n} дублікати?"
+msgstr[2] "Видалити ці {n} дублікатів?"
+
+msgid "That's on this computer already"
+msgstr "Це вже є на цьому комп’ютері"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr "DriveDeck не зберігає цей обліковий запис на цьому комп’ютері. Скористайтеся натомість «Зберегти копію»"
+
+msgid "Those are in different accounts. Keep each account's photos by themselves."
+msgstr "Вони в різних облікових записах. Залишайте фотографії кожного облікового запису окремо."
+
+msgid "this photo"
+msgstr "це фото"
+
+msgid "this video"
+msgstr "це відео"
+
+msgid "Keep {} on this computer"
+msgstr "Залишити {} на цьому комп’ютері"
+
+msgid "This moves {} to that folder, on OneDrive and on all your devices."
+msgstr "Це перемістить {} до цієї теки, в OneDrive та на всіх ваших пристроях."
+
+msgid "That folder is on this computer already, so it comes by itself the next time OneDrive syncs."
+msgstr "Ця тека вже є на цьому комп’ютері, тож це з’явиться саме під час наступної синхронізації OneDrive."
+
+msgid "It's inside a folder that's on this computer already, so OneDrive has nothing to check again."
+msgstr "Вона всередині теки, яка вже є на цьому комп’ютері, тож OneDrive не потрібно нічого перевіряти знову."
+
+msgid "That folder is on this computer already, so OneDrive has nothing to check again."
+msgstr "Ця тека вже є на цьому комп’ютері, тож OneDrive не потрібно нічого перевіряти знову."
+
+msgid "The whole folder comes to this computer and stays: {} ({}), and anything else in it."
+msgstr "Уся тека з’явиться на цьому комп’ютері й залишиться тут: {} ({}) і все інше, що в ній є."
+
+msgid "The whole folder comes to this computer and stays, with everything in it."
+msgstr "Уся тека з усім, що в ній є, з’явиться на цьому комп’ютері й залишиться тут."
+
+msgid "This may take some time. When a folder is added, OneDrive checks everything again, and with a lot of files that's slow. You can keep using your computer. It's faster to pick a folder that's on this computer already, or to make a new one inside it."
+msgstr "Це може зайняти певний час. Коли додається тека, OneDrive перевіряє все знову, а якщо файлів багато, це повільно. Комп’ютером можна користуватися далі. Швидше вибрати теку, яка вже є на цьому комп’ютері, або створити в ній нову."
+
+msgid "This account has folder rules of its own. Add the folder in DriveDeck, under Folders."
+msgstr "Цей обліковий запис має власні правила тек. Додайте теку в DriveDeck, у розділі «Теки»."
+
+msgid "“Stay offline” is on. Turn it off in Options to keep photos here."
+msgstr "Увімкнено «Залишатися офлайн». Вимкніть це в «Параметрах», щоб зберігати фотографії тут."
+
+msgid "It comes to this computer the next time OneDrive syncs"
+msgstr "З’явиться на цьому комп’ютері під час наступної синхронізації OneDrive"
+
+msgid "OneDrive is checking everything now. The folder comes to this computer after that"
+msgstr "OneDrive зараз усе перевіряє. Після цього тека з’явиться на цьому комп’ютері"
+
+msgid "This needs a newer DriveDeck. Update DriveDeck and try again, or pick a folder that's on this computer already."
+msgstr "Для цього потрібна новіша версія DriveDeck. Оновіть DriveDeck і спробуйте ще раз або виберіть теку, яка вже є на цьому комп’ютері."
+
+msgid "OneDrive is busy or not up to date. Try again when DriveDeck says it's up to date."
+msgstr "OneDrive зайнятий або не синхронізований. Спробуйте ще раз, коли DriveDeck покаже, що все актуально."
+
+msgid "Files that aren't on OneDrive are in that folder on this computer. Add the folder in DriveDeck, under Folders: it shows first what happens to them."
+msgstr "У цій теці на цьому комп’ютері є файли, яких немає в OneDrive. Додайте теку в DriveDeck, у розділі «Теки»: спершу буде показано, що з ними станеться."
+
+msgid "There isn't enough room on this computer for that folder."
+msgstr "На цьому комп’ютері недостатньо місця для цієї теки."
+
+msgid "The drive with your OneDrive folder isn't connected."
+msgstr "Диск із вашою текою OneDrive не підключено."
+
+msgid "Open a photo or video"
+msgstr "Відкрити фотографію або відео"
+
+msgid "Not in your library"
+msgstr "Не у вашій бібліотеці"
+
+msgid "This photo can't be read."
+msgstr "Цю фотографію не вдається прочитати."
+
+msgid "Saved as {}"
+msgstr "Збережено як {}"
+
+msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr "Щоб бачити вулиці, увімкніть «Показувати вулиці на карті» в «Параметрах»"
+
+msgid "Stars taken away"
+msgstr "Зірочки прибрано"
+
+msgid "Stars taken away from {}"
+msgstr "Зірочки прибрано: {}"
+
+msgid "Tagged “{}” already"
+msgstr "Тег «{}» уже є"
+
+msgid "{} tagged “{}”"
+msgstr "{} позначено тегом «{}»"
+
+msgid "“{}” taken away from {}"
+msgstr "Тег «{}» прибрано: {}"
+
+msgid "The private place closed by itself"
+msgstr "Приватне місце закрилося саме"
+
+msgid "That didn't work: a photo that's new has to be read first"
+msgstr "Не вдалося: нову фотографію спершу треба зчитати"
+
+msgid "Hidden. It's in the private place, on the Albums page"
+msgstr "Сховано. Воно в приватному місці, на сторінці «Альбоми»"
+
+msgid "{} hidden. They're in the private place, on the Albums page"
+msgstr "Сховано: {}. Вони в приватному місці, на сторінці «Альбоми»"
+
+msgid "It's with your other photos again"
+msgstr "Знову серед інших ваших фотографій"
+
+msgid "{} are with your other photos again"
+msgstr "Знову серед інших ваших фотографій: {}"
+
+msgid "At least 4 characters"
+msgstr "Щонайменше 4 символи"
+
+msgid "The two aren't the same"
+msgstr "Паролі не збігаються"
+
+msgid "Your library can't be read just now. Try again in a moment"
+msgstr "Зараз не вдається прочитати вашу бібліотеку. Спробуйте ще раз за мить"
+
+msgid "That's not it"
+msgstr "Неправильний пароль"
+
+msgid "The password is changed"
+msgstr "Пароль змінено"
+
+msgid "Text copied"
+msgstr "Текст скопійовано"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Завантаження потрібного, {}% із 52 МБ"
+
+msgid "Reading your photos, {} to go"
+msgstr "Читання ваших фотографій, залишилося {}"
+
+msgid "Save a copy of {}"
+msgstr "Зберегти копію: {}"
+
+msgid "Where to save copies"
+msgstr "Куди зберегти копії"
+
+msgid "The folder picker didn't open: {}"
+msgstr "Вибір теки не відкрився: {}"
+
+msgid "The last copies are still being saved. One moment."
+msgstr "Останні копії ще зберігаються. Зачекайте хвилинку."
+
+msgid "Nothing was saved"
+msgstr "Нічого не збережено"
+
+msgid "{} copy saved in “{}”"
+msgid_plural "{} copies saved in “{}”"
+msgstr[0] "{} копію збережено в «{}»"
+msgstr[1] "{} копії збережено в «{}»"
+msgstr[2] "{} копій збережено в «{}»"
+
+msgid "The copies of HDR photos aren't HDR any more; the originals still are."
+msgstr "Копії фотографій HDR уже не HDR, а оригінали залишаються HDR."
+
+msgid "{} of {}"
+msgstr "{} з {}"
+
+msgid "RAW + JPEG"
+msgstr "RAW + JPEG"
+
+msgid "{n} shot"
+msgid_plural "{n} shots"
+msgstr[0] "{n} кадр"
+msgstr[1] "{n} кадри"
+msgstr[2] "{n} кадрів"
+
+msgid "This one is shown for the stack now"
+msgstr "Тепер ця фотографія представляє стос"
+
+msgid "They're shown apart now"
+msgstr "Тепер вони показані окремо"
+
+msgid "Delete the other one?"
+msgstr "Видалити іншу?"
+
+msgid "Keep this one and delete the other {}?"
+msgstr "Залишити цю, а інші ({}) видалити?"
+
+msgid "Photos {} is ready. It's there the next time you open Photos"
+msgstr "Photos {} готова. Вона з’явиться, коли ви відкриєте Photos наступного разу"
+
+msgid "It couldn't be removed: {}"
+msgstr "Не вдалося прибрати: {}"
+
+msgid "the list of places"
+msgstr "список місць"
+
+msgid "The last change is still being saved. Try again in a moment."
+msgstr "Остання зміна ще зберігається. Спробуйте ще раз за мить."
+
+msgid "Something went wrong with that file. Nothing more was done."
+msgstr "З цим файлом щось пішло не так. Більше нічого не зроблено."
+
+msgid "Your settings couldn't be read, so Photos starts fresh. The old ones are in {}"
+msgstr "Не вдалося прочитати ваші налаштування, тому Photos починає спочатку. Старі лежать у {}"
+
+msgid "Photos stays offline, in case you wanted that: you can change it in Options."
+msgstr "Photos залишається офлайн, якщо ви так хотіли: це можна змінити в «Параметрах»."
+
+msgid "Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine."
+msgstr "Ваші альбоми та улюблене було пошкоджено, тож вони такі, як приблизно день тому. З фотографіями все гаразд."
+
+msgid "The list of your photos was damaged, so it's being made again. Your photos are fine."
+msgstr "Список ваших фотографій було пошкоджено, тож він створюється заново. З фотографіями все гаразд."
+
+msgid "No picture taken: {}"
+msgstr "Знімок не зроблено: {}"
+
+msgid "Put away until tomorrow. Options can switch it off for good"
+msgstr "Сховано до завтра. У «Параметрах» це можна вимкнути назавжди"
+
+msgid "The folder {} doesn't sync to this PC, so nothing is shared yet. Add it in DriveDeck, under Folders"
+msgstr "Тека {} не синхронізується з цим комп’ютером, тож іще нічого не передається. Додайте її в DriveDeck, у розділі «Теки»"
+
+msgid "This PC's results are taken out of OneDrive again"
+msgstr "Результати цього комп’ютера знову прибрано з OneDrive"
+
+msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
+msgstr "Деякі результати цього комп’ютера зараз недоступні. Їх буде прибрано з OneDrive, щойно це стане можливо"
+
+msgid "Where was this taken?"
+msgstr "Де це знято?"
+
+msgid "Where were these {} taken?"
+msgstr "Де знято ці фотографії ({})?"
+
+msgid "It's saved in the photo, so other apps see it too."
+msgstr "Зберігається у фотографії, тож його бачать й інші програми."
+
+msgid "This kind of file can't hold it yet, so only Photos will know."
+msgstr "Файл такого типу ще не може його зберігати, тож знатиме лише Photos."
+
+msgid "These kinds of files can't hold it yet, so only Photos will know."
+msgstr "Файли таких типів ще не можуть його зберігати, тож знатиме лише Photos."
+
+msgid "It's saved in the photos, so other apps see it too. Videos and a few other kinds can't hold it yet: for those only Photos will know."
+msgstr "Зберігається у фотографіях, тож його бачать й інші програми. Відео та ще кілька типів поки не можуть його зберігати: для них знатиме лише Photos."
+
+msgid "Type a town, or paste coordinates from a map. {}"
+msgstr "Введіть місто або вставте координати з карти. {}"
+
+msgid "It replaces the location that's there now."
+msgstr "Замінить місце, яке там є зараз."
+
+msgid "Pick a place from the list."
+msgstr "Виберіть місце зі списку."
+
+msgid "Photos from the private place are in it too, and would be shared as well."
+msgstr "Там є й фотографії з приватного місця, і їх теж буде видно за посиланням."
+
+msgid "Copying doesn't work on this desktop yet. Select the line and press Ctrl C."
+msgstr "Копіювання в цьому середовищі ще не працює. Виділіть рядок і натисніть Ctrl C."
+
+msgid "Copied. Paste it in a terminal with Ctrl Shift V"
+msgstr "Скопійовано. Вставте в термінал за допомогою Ctrl Shift V"
+
+msgid "Copying doesn't work on this desktop yet. Select the link and press Ctrl C."
+msgstr "Копіювання в цьому середовищі ще не працює. Виділіть посилання й натисніть Ctrl C."
+
+msgid "Link copied. Paste it in a message"
+msgstr "Посилання скопійовано. Вставте його в повідомлення"
+
+msgid "{n} link copied. Paste it in a message"
+msgid_plural "{n} links copied. Paste them in a message"
+msgstr[0] "Скопійовано {n} посилання. Вставте в повідомлення"
+msgstr[1] "Скопійовано {n} посилання. Вставте їх у повідомлення"
+msgstr[2] "Скопійовано {n} посилань. Вставте їх у повідомлення"
+
+msgid "{} taken out of “{}”. Nothing was deleted"
+msgstr "Вийнято {} з «{}». Нічого не видалено"
+
+msgid "The album “{}” is gone. Its photos are where they were"
+msgstr "Альбому «{}» більше немає. Його фотографії там, де й були"
+
+msgid "Everyone is being sorted again. The names you gave are kept"
+msgstr "Усіх буде розсортовано заново. Дані вами імена збережуться"
+
+msgid "Turn People off?"
+msgstr "Вимкнути «Люди»?"
+
+msgid "Photos then forgets every face and every name you gave. Your photos aren't touched. This can't be undone."
+msgstr "Photos тоді забуде кожне обличчя й кожне дане вами ім’я. Фотографії залишаться недоторканими. Це не можна скасувати."
+
+msgid "Left out of People"
+msgstr "Не показується в «Людях»"
+
+msgid "Shown in People again"
+msgstr "Знову показується в «Людях»"
+
+msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
+msgstr "Напишіть, що пішло не так. Тоді на GitHub відкриється новий звіт із цим текстом, який ви прочитаєте й надішлете:\n\n{}"
+
+msgid "Say in a few words what went wrong."
+msgstr "Напишіть кількома словами, що пішло не так."
+
+msgid "This is {}"
+msgstr "Це {}"
+
+msgid "Not {}: {} taken out"
+msgstr "Це не {}. Вийнято: {}"
+
+msgid "Some have changed since they were compared, so they stayed. Look again"
+msgstr "Деякі змінилися після порівняння, тому залишилися. Перегляньте ще раз"
+
+msgid "There's already a file with that name in this folder."
+msgstr "У цій теці вже є файл із такою назвою."
+
+msgid "It's back as it was"
+msgstr "Усе знову, як було"
+
+msgid "Add a folder to Photos"
+msgstr "Додати теку до Photos"
+
+msgid "Leave a folder out of Photos"
+msgstr "Не показувати теку в Photos"
+
+msgid "The photos in {} that aren't in a subfolder are left out. You can bring them back in Options"
+msgstr "Фотографії в {}, що не в підтеці, не показуються. Повернути їх можна в «Параметрах»"
+
+msgid "{} is left out of Photos. You can bring it back in Options"
+msgstr "Тека {} не показується в Photos. Повернути її можна в «Параметрах»"
+
+msgid "{} are left out of Photos. You can bring them back in Options"
+msgstr "Не показується в Photos: {}. Повернути їх можна в «Параметрах»"
+
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} тека"
+msgstr[1] "{n} теки"
+msgstr[2] "{n} тек"
+
+msgid "This video doesn't say where it was taken. Location may have been off, or it was sent through an app that removes it."
+msgstr "Це відео не каже, де його знято. Можливо, геодані було вимкнено або його надіслано через програму, яка їх прибирає."
+
+msgid "This photo doesn't say where it was taken. The camera may not have had location turned on, or it was removed when the photo was edited or shared."
+msgstr "Ця фотографія не каже, де її знято. Можливо, у камері було вимкнено геодані або їх прибрано під час редагування чи надсилання."
+
+msgid "This photo doesn't say where it was taken, or with which camera. It may be a download or a screenshot, or have been sent through an app that removes those details."
+msgstr "Ця фотографія не каже, де і якою камерою її знято. Можливо, це завантажений файл чи знімок екрана або її надіслано через програму, яка прибирає ці відомості."
+
+msgid "+ {} more"
+msgstr "+ ще {}"
+
+msgid "{} · {} OF {}"
+msgstr "{} · {} З {}"
+
+msgid "On OneDrive"
+msgstr "В OneDrive"
+
+msgid "Only on OneDrive"
+msgstr "Лише в OneDrive"
+
+msgid "On OneDrive and this PC"
+msgstr "В OneDrive і на цьому комп’ютері"
+
+msgid "Only on this PC"
+msgstr "Лише на цьому комп’ютері"
+
+msgid "Not here just now"
+msgstr "Зараз недоступне"
+
+msgid "HDR · ULTRA HDR (GAIN MAP)"
+msgstr "HDR · ULTRA HDR (GAIN MAP)"
+
+msgid "HDR · APPLE GAIN MAP"
+msgstr "HDR · APPLE GAIN MAP"
+
+msgid "HDR · PQ / HLG"
+msgstr "HDR · PQ / HLG"
+
+msgid "HEIC photos"
+msgstr "фотографії HEIC"
+
+msgid "AVIF photos"
+msgstr "фотографії AVIF"
+
+msgid "{} photos and videos"
+msgstr "фото та відео ({})"
+
+msgid "{} can't be shown on this system yet"
+msgstr "У цій системі поки не можна показати: {}"
+
+msgid "FOLDERS"
+msgstr "ТЕКИ"
+
+msgid "{n} FOLDER"
+msgid_plural "{n} FOLDERS"
+msgstr[0] "{n} ТЕКА"
+msgstr[1] "{n} ТЕКИ"
+msgstr[2] "{n} ТЕК"
+
+msgid "TODAY"
+msgstr "СЬОГОДНІ"
+
+msgid "YESTERDAY"
+msgstr "УЧОРА"
+
+msgid "{n} DAY AGO"
+msgid_plural "{n} DAYS AGO"
+msgstr[0] "{n} ДЕНЬ ТОМУ"
+msgstr[1] "{n} ДНІ ТОМУ"
+msgstr[2] "{n} ДНІВ ТОМУ"
+
+msgid "DELETED {}"
+msgstr "ВИДАЛЕНО {}"
+
+msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
+msgstr "«{}» немає в теках, які показує Photos. Додайте відповідну теку в «Параметрах»"
+
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Це є лише в OneDrive, тому файла тут немає"
+
+msgid "no photos yet"
+msgstr "ще немає фотографій"
+
+msgid "It has to be signed in to again"
+msgstr "Потрібно ввійти знову"
+
+msgid "Sign in…"
+msgstr "Увійти…"
+
+msgid "Disconnect…"
+msgstr "Відключити…"
+
+msgid "An account that's gone"
+msgstr "Обліковий запис, якого вже немає"
+
+msgid "only the photos not in a subfolder"
+msgstr "лише фотографії, що не в підтеці"
+
+msgid "only the photos not in a subfolder, in {}"
+msgstr "лише фотографії, що не в підтеці, у {}"
+
+msgid "in {}"
+msgstr "у {}"
+
+msgid "No town called that. Try a bigger one close by."
+msgstr "Міста з такою назвою немає. Спробуйте більше неподалік."
+
+msgid "Same as a photo taken that minute"
+msgstr "Як у фотографії, знятої тієї ж хвилини"
+
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} хвилину"
+msgstr[1] "{n} хвилини"
+msgstr[2] "{n} хвилин"
+
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} годину"
+msgstr[1] "{n} години"
+msgstr[2] "{n} годин"
+
+msgid "Same as a photo taken {} before"
+msgstr "Як у фотографії, знятої на {} раніше"
+
+msgid "Same as a photo taken {} later"
+msgstr "Як у фотографії, знятої на {} пізніше"
+
+msgid "Saving the location…"
+msgstr "Збереження місця…"
+
+msgid "The photo couldn't be changed, so its location stays"
+msgstr "Не вдалося змінити фотографію, тож її місце залишається"
+
+msgid "That's their location already"
+msgstr "Це вже їхнє місце"
+
+msgid "Nothing changed: the photo has a location of its own, or couldn't be changed"
+msgstr "Нічого не змінено: фотографія має власне місце або її не вдалося змінити"
+
+msgid "The photo's own location is back"
+msgstr "Місце з фотографії повернуто"
+
+msgid "Location taken away"
+msgstr "Місце прибрано"
+
+msgid "Location changed"
+msgstr "Місце змінено"
+
+msgid "Location changed for {}"
+msgstr "Місце змінено: {}"
+
+msgid "Location added"
+msgstr "Місце додано"
+
+msgid "Location added to {}"
+msgstr "Місце додано: {}"
+
+msgid "Location added to {}. {} had one of their own"
+msgstr "Місце додано: {}. Власне вже мали: {}"
+
+msgid ". {} couldn't be saved: try those again"
+msgstr ". Не вдалося зберегти: {}. Спробуйте з ними ще раз"
+
+msgid ". For {} only Photos knows it for now, as the file couldn't be changed: add it once more later"
+msgstr ". Поки про нього знає лише Photos ({}), бо файл не вдалося змінити: додайте його пізніше ще раз"
+
+msgid ". Only Photos knows it: the file can't hold it"
+msgstr ". Про нього знає лише Photos: файл не може його зберігати"
+
+msgid ". Only Photos knows it: the files can't hold it"
+msgstr ". Про нього знає лише Photos: файли не можуть його зберігати"
+
+msgid ". For {} of them only Photos knows it"
+msgstr ". Для {} з них про нього знає лише Photos"
+
+msgid "these {}"
+msgstr "ці {}"
+
+msgid "these {} photos and videos"
+msgstr "ці фото та відео ({})"
+
+msgid "That would be {} links. Pick {} or fewer, or share their folder."
+msgstr "Це було б посилань: {}. Виберіть не більше ніж {} або поділіться їхньою текою."
+
+msgid "Share {}?"
+msgstr "Поділитися: {}?"
+
+msgid "It didn't answer."
+msgstr "Відповіді немає."
+
+msgid "No link was made. {}"
+msgstr "Посилання не створено. {}"
+
+msgid "The link was made. Share it again to see it"
+msgstr "Посилання створено. Поділіться ще раз, щоб його побачити"
+
+msgid "Your link is ready"
+msgstr "Ваше посилання готове"
+
+msgid "Your {n} link is ready"
+msgid_plural "Your {n} links are ready"
+msgstr[0] "Ваше {n} посилання готове"
+msgstr[1] "Ваші {n} посилання готові"
+msgstr[2] "Ваші {n} посилань готові"
+
+msgid "Copying doesn't work on this desktop yet"
+msgstr "Копіювання в цьому середовищі ще не працює"
+
+msgid "These are only on OneDrive. Use “Save a copy” to get them"
+msgstr "Вони лише в OneDrive. Скористайтеся «Зберегти копію», щоб їх отримати"
+
+msgid "File copied. Paste it in a folder"
+msgstr "Файл скопійовано. Вставте його в теку"
+
+msgid "{n} file copied. Paste it in a folder"
+msgid_plural "{n} files copied. Paste them in a folder"
+msgstr[0] "Скопійовано {n} файл. Вставте в теку"
+msgstr[1] "Скопійовано {n} файли. Вставте їх у теку"
+msgstr[2] "Скопійовано {n} файлів. Вставте їх у теку"
+
+msgid "Copying…"
+msgstr "Копіювання…"
+
+msgid "Copied at full size, {} × {}"
+msgstr "Скопійовано в повному розмірі, {} × {}"
+
+msgid "This photo can't be read, so it wasn't copied"
+msgstr "Цю фотографію не вдається прочитати, тому її не скопійовано"
+
+msgid "Add {} to an album"
+msgstr "Додати {} до альбому"
+
+msgid "Tag {}"
+msgstr "Тег для {}"
+
+msgid "That's a lot at once. Pick fewer than 900 to delete: a Live Photo counts as two."
+msgstr "Це багато за один раз. Виберіть для видалення менше ніж 900: Live Photo рахується за дві."
+
+msgid "That's a lot at once. Pick fewer than 900 to delete."
+msgstr "Це багато за один раз. Виберіть для видалення менше ніж 900."
+
+msgid "Delete {}?"
+msgstr "Видалити {}?"
+
+msgid "Rename {}"
+msgstr "Перейменувати {}"
+
+msgid "Those are in different accounts. Move each account's photos by themselves."
+msgstr "Вони в різних облікових записах. Переміщуйте фотографії кожного облікового запису окремо."
+
+msgid "Move {} to…"
+msgstr "Перемістити {} до…"
+
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr "Те, що є в кількох облікових записах, буде видалено з усіх: {}."
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr "Те, що є лише на сервері без кошика, після видалення там зберігається на цьому комп’ютері ще 30 днів. Це можна скасувати."
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
+msgstr "Те, що є лише в OneDrive, потрапить до кошика OneDrive, де зберігатиметься приблизно місяць. Це можна скасувати."
+
+msgid "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
+msgstr "Те, що є лише в OneDrive, потрапить до кошика OneDrive. Щоб повернути, відкрийте кошик на сайті OneDrive."
+
+msgid "This PC keeps deleted files in its trash. You can undo this."
+msgstr "Цей комп’ютер зберігає видалені файли в кошику. Це можна скасувати."
+
+msgid "They go to this PC's trash. This account's sync settings don't send deletions to OneDrive, so they stay there. You can undo this."
+msgstr "Їх буде переміщено до кошика цього комп’ютера. Налаштування синхронізації цього облікового запису не передають видалення до OneDrive, тож там вони залишаться. Це можна скасувати."
+
+msgid "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
+msgstr "Це видаляє з усіх пристроїв: OneDrive зберігає видалені файли у своєму кошику приблизно місяць, а цей комп’ютер у своєму. Це можна скасувати."
+
+msgid "The moving part of this photo isn't there any more"
+msgstr "Рухомої частини цієї фотографії вже немає"
+
+msgid "That can't be saved just now. Try again in a moment."
+msgstr "Зараз це не можна зберегти. Спробуйте ще раз за мить."
+
+msgid "The copy isn't HDR any more; the original still is."
+msgstr "Копія вже не HDR, а оригінал залишається HDR."
+
+msgid "It isn't HDR any more; “Back to the original” brings that back."
+msgstr "Це вже не HDR; «Повернути оригінал» поверне HDR."
+
+msgid "The copy has 8 bits a colour; the original still has 16."
+msgstr "Копія має 8 бітів на колір, а оригінал і далі 16."
+
+msgid "It has 8 bits a colour now; “Back to the original” brings 16 back."
+msgstr "Тепер 8 бітів на колір; «Повернути оригінал» поверне 16."
+
+msgid "The copy has no short video in it; the original still does."
+msgstr "У копії немає короткого відео, а в оригіналі воно є."
+
+msgid "Its short video isn't in it any more; “Back to the original” brings it back."
+msgstr "Короткого відео в ній уже немає; «Повернути оригінал» його поверне."
+
+msgid "Private"
+msgstr "Приватне"
+
+msgid "Receipts"
+msgstr "Чеки"
+
+msgid "On the map"
+msgstr "На карті"
+
+msgid "this person"
+msgstr "ця людина"
+
+msgid "LOOKING FOR PEOPLE AND PETS, {} PHOTO TO GO"
+msgid_plural "LOOKING FOR PEOPLE AND PETS, {} PHOTOS TO GO"
+msgstr[0] "ПОШУК ЛЮДЕЙ І ТВАРИН, ЗАЛИШИЛОСЯ {} ФОТО"
+msgstr[1] "ПОШУК ЛЮДЕЙ І ТВАРИН, ЗАЛИШИЛОСЯ {} ФОТО"
+msgstr[2] "ПОШУК ЛЮДЕЙ І ТВАРИН, ЗАЛИШИЛОСЯ {} ФОТО"
+
+msgid "WAITING UNTIL THIS PC IS PLUGGED IN"
+msgstr "ЧЕКАЄ, ДОКИ ЦЕЙ КОМП’ЮТЕР ПІДКЛЮЧАТЬ ДО ЖИВЛЕННЯ"
+
+msgid "{} PERSON"
+msgid_plural "{} PEOPLE"
+msgstr[0] "{} ЛЮДИНА"
+msgstr[1] "{} ЛЮДИНИ"
+msgstr[2] "{} ЛЮДЕЙ"
+
+msgid "{} PET"
+msgid_plural "{} PETS"
+msgstr[0] "{} ТВАРИНА"
+msgstr[1] "{} ТВАРИНИ"
+msgstr[2] "{} ТВАРИН"
+
+msgid "Another name"
+msgstr "Інше ім’я"
+
+msgid "Who is this?"
+msgstr "Хто це?"
+
+msgid "If it's someone with a name already, pick them: their photos go together."
+msgstr "Якщо це хтось, хто вже має ім’я, виберіть цю людину: фотографії буде зібрано разом."
+
+msgid "People is off. Every face and name is forgotten"
+msgstr "«Люди» вимкнено. Усі обличчя та імена забуто"
+
+msgid "Some of it couldn't be removed: {}"
+msgstr "Частину не вдалося прибрати: {}"
+
+msgid "Added to your favourites"
+msgstr "Додано до улюбленого"
+
+msgid "{} added to your favourites"
+msgstr "Додано до улюбленого: {}"
+
+msgid "Not a favourite any more"
+msgstr "Більше не в улюбленому"
+
+msgid "{} taken out of your favourites"
+msgstr "Вийнято з улюбленого: {}"
+
+msgid "Already in “{}”"
+msgstr "Уже є в «{}»"
+
+msgid "{} added to “{}”"
+msgstr "Додано {} до «{}»"
+
+msgid "Deleted"
+msgstr "Видалено"
+
+msgid "{} deleted"
+msgstr "Видалено: {}"
+
+msgid "Renamed"
+msgstr "Перейменовано"
+
+msgid "Moved"
+msgstr "Переміщено"
+
+msgid "Saved"
+msgstr "Збережено"
+
+msgid "{} moved"
+msgstr "Переміщено: {}"
+
+msgid ". Not all of them: {}"
+msgstr ". Не всі: {}"
+
+msgid "Taken out again: {}"
+msgstr "Знову прибрано: {}"
+
+msgid "{} are back where they were"
+msgstr "Знову на своїх місцях: {}"
+
+msgid "{} couldn't be put back: {}"
+msgstr "Не вдалося повернути ({}): {}"
+
+msgid "On this day, {n} year ago"
+msgid_plural "On this day, {n} years ago"
+msgstr[0] "Цього дня {n} рік тому"
+msgstr[1] "Цього дня {n} роки тому"
+msgstr[2] "Цього дня {n} років тому"
+
+msgid "{n} year ago"
+msgid_plural "{n} years ago"
+msgstr[0] "{n} рік тому"
+msgstr[1] "{n} роки тому"
+msgstr[2] "{n} років тому"
+
+msgid "Trip: {}"
+msgstr "Подорож: {}"
+
+msgid "{} through the years"
+msgstr "{} крізь роки"
+
+msgid "Back in {}"
+msgstr "Знову тут: {}"
+
+msgid "A big day"
+msgstr "Важливий день"
+
+msgid "{} in earlier years"
+msgstr "{} у минулі роки"
+
+msgid "Your favourites of {}"
+msgstr "Ваше улюблене за {} рік"
+
+msgid "MEMORIES"
+msgstr "СПОГАДИ"
+
+msgid "ON THIS DAY"
+msgstr "ЦЬОГО ДНЯ"
+
+msgid "AROUND THIS DAY"
+msgstr "БЛИЗЬКО ЦЬОГО ДНЯ"
+
+msgid "On this day"
+msgstr "Цього дня"
+
+msgid "{} and up"
+msgstr "{} і більше"
+
+msgid "Every account and folder"
+msgstr "Усі облікові записи й теки"
+
+msgid "Find duplicates…"
+msgstr "Знайти дублікати…"
+
+msgid "{} THIS MONTH"
+msgstr "{} ЦЬОГО МІСЯЦЯ"
+
+msgid "{} FOUND"
+msgstr "ЗНАЙДЕНО: {}"
+
+msgid "Where are your photos?"
+msgstr "Де ваші фотографії?"
+
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr "У теці на цьому комп’ютері, в OneDrive або у вашому власному Nextcloud. Вони залишаться на своїх місцях."
+
+msgid "Looking for your photos…"
+msgstr "Пошук ваших фотографій…"
+
+msgid "They appear here as they're found."
+msgstr "Вони з’являються тут, щойно їх знайдено."
+
+msgid "No videos here"
+msgstr "Тут немає відео"
+
+msgid "No photos here"
+msgstr "Тут немає фотографій"
+
+msgid "Click “All” to see everything again."
+msgstr "Натисніть «Усі», щоб знову бачити все."
+
+msgid "Nothing found for “{}”"
+msgstr "За запитом «{}» нічого не знайдено"
+
+msgid "Try a place, part of a file or folder name, a month, a year or a camera."
+msgstr "Спробуйте місце, частину назви файла чи теки, місяць, рік або камеру."
+
+msgid "Nothing matches the filter"
+msgstr "Ніщо не відповідає фільтру"
+
+msgid "Change the filter, or press ✕ beside it."
+msgstr "Змініть фільтр або натисніть ✕ поруч із ним."
+
+msgid "No favourites yet"
+msgstr "В улюбленому поки порожньо"
+
+msgid "Press F on a photo you love, or click its heart. They're kept together here."
+msgstr "Натисніть F на фотографії, яку любите, або клацніть її сердечко. Тут вони всі разом."
+
+msgid "The photos of this person aren't in the accounts and folders shown now."
+msgstr "Фотографій цієї людини немає в показаних зараз облікових записах і теках."
+
+msgid "Nothing in the private place"
+msgstr "У приватному місці нічого немає"
+
+msgid "Right-click a photo and choose “Hide in the private place”."
+msgstr "Клацніть фотографію правою кнопкою й виберіть «Сховати в приватному місці»."
+
+msgid "This album is empty"
+msgstr "Цей альбом порожній"
+
+msgid "In Moments, pick photos and click “Album” in the bar that comes up."
+msgstr "У «Моментах» виберіть фотографії та натисніть «Альбом» на панелі, що з’явиться."
+
+msgid "No photos found"
+msgstr "Фотографій не знайдено"
+
+msgid "Photos and videos in the accounts and folders you chose in Options show here."
+msgstr "Тут показуються фотографії та відео з облікових записів і тек, вибраних у «Параметрах»."
+
+msgid "The file isn't there any more."
+msgstr "Файла там уже немає."
+
+msgid "This PC doesn't allow changing it."
+msgstr "Цей комп’ютер не дозволяє його змінювати."
+
+msgid "The drive is full."
+msgstr "Диск заповнено."
+
+msgid "The library doesn't have this photo yet."
+msgstr "У бібліотеці ще немає цієї фотографії."
+
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr "Змінилися б лише великі й малі літери, а багато комп’ютерів їх не розрізняють. Змініть ще щось."
+
+msgid "The photo was changed again since then, so it was left as it is."
+msgstr "Відтоді фотографію знову змінено, тож її залишено як є."
+
+msgid "The library doesn't have it."
+msgstr "У бібліотеці цього немає."
+
+msgid "The original couldn't be kept."
+msgstr "Не вдалося зберегти оригінал."
+
+msgid "The file changed meanwhile. Try again."
+msgstr "Файл тим часом змінився. Спробуйте ще раз."
+
+msgid "Photos doesn't have the original of this photo."
+msgstr "Photos не має оригіналу цієї фотографії."
+
+msgid "OneDrive's recycle bin doesn't have it any more."
+msgstr "У кошику OneDrive цього вже немає."
+
+msgid "not there yet"
+msgstr "ще немає"
+
+msgid "not there"
+msgstr "немає"
+
+msgid "This photo can't be read, so it can't be edited."
+msgstr "Цю фотографію не вдається прочитати, тож її не можна редагувати."
+
+msgid "That didn't work. Try a smaller part of it."
+msgstr "Не вдалося. Спробуйте меншу частину."
+
+msgid "Photos with a sky you like"
+msgstr "Фотографії з небом, яке вам подобається"
+
+msgid "There's nothing to improve in this one."
+msgstr "Тут немає чого покращувати."
+
+msgid "the eraser"
+msgstr "гумка"
+
+msgid "the strong eraser"
+msgstr "сильна гумка"
+
+msgid "suggesting crops"
+msgstr "пропозиції кадрування"
+
+msgid "the search"
+msgstr "пошук"
+
+msgid "The files couldn't be prepared: {}"
+msgstr "Не вдалося підготувати файли: {}"
+
+msgid "The files can't be used: {}"
+msgstr "Файли не можна використати: {}"
+
+msgid "Vivid"
+msgstr "Яскравий"
+
+msgid "Warm"
+msgstr "Теплий"
+
+msgid "Cool"
+msgstr "Холодний"
+
+msgid "Fade"
+msgstr "Вицвілий"
+
+msgid "Film"
+msgstr "Плівка"
+
+msgid "Mono"
+msgstr "Моно"
+
+msgid "Noir"
+msgstr "Нуар"
+
+msgid "Sepia"
+msgstr "Сепія"
+
+msgid "{n} thing removed"
+msgid_plural "{n} things removed"
+msgstr[0] "Прибрано {n} річ"
+msgstr[1] "Прибрано {n} речі"
+msgstr[2] "Прибрано {n} речей"
+
+msgid "New sky"
+msgstr "Нове небо"
+
+msgid "{} filter"
+msgstr "Фільтр {}"
+
+msgid "{} filter {}%"
+msgstr "Фільтр {} {}%"
+
+msgid "{n} drawing"
+msgid_plural "{n} drawings"
+msgstr[0] "{n} малюнок"
+msgstr[1] "{n} малюнки"
+msgstr[2] "{n} малюнків"
+
+msgid "Mirrored"
+msgstr "Віддзеркалено"
+
+msgid "Turned {}°"
+msgstr "Обернуто на {}°"
+
+msgid "Straightened {}°"
+msgstr "Вирівняно на {}°"
+
+msgid "Cropped"
+msgstr "Кадровано"
+
+msgid "The face files can't be used: {}"
+msgstr "Файли для облич не можна використати: {}"
+
+msgid "The files couldn't be saved: {}"
+msgstr "Не вдалося зберегти файли: {}"
+
+msgid "Photos is set to stay offline, and {} needs some files once. Turn that off in Options for a minute, then try again."
+msgstr "Photos має залишатися офлайн, але для цього один раз потрібно кілька файлів: {}. Вимкніть це ненадовго в «Параметрах» і спробуйте ще раз."
+
+msgid "The download didn't work. Check the connection and try again."
+msgstr "Завантаження не вдалося. Перевірте з’єднання та спробуйте ще раз."
+
+msgid "The download stopped halfway. Try again."
+msgstr "Завантаження зупинилося на півдорозі. Спробуйте ще раз."
+
+msgid "What was downloaded isn't what it should be, so it wasn't used."
+msgstr "Завантажено не те, що потрібно, тож це не використано."
+
+msgid "This video can't be played yet: your system is missing mpv, a free player."
+msgstr "Це відео ще не можна відтворити: у вашій системі немає mpv, безплатного програвача."
+
+msgid "The files for cats and dogs can't be used: {}"
+msgstr "Файли для котів і собак не можна використати: {}"
+
+msgid "This photo's notes can't be changed safely."
+msgstr "Відомості в цій фотографії не можна безпечно змінити."
+
+msgid "There's too little clear sky in that photo."
+msgstr "На тій фотографії замало чистого неба."
+
+msgid "The file isn't there. The drive it's on may not be connected."
+msgstr "Файла немає. Можливо, диск, на якому він лежить, не підключено."
+
+msgid "This photo can't be shown yet: your system is missing the part that opens this kind."
+msgstr "Цю фотографію ще не можна показати: у вашій системі немає компонента, що відкриває такий тип."
+
+msgid "This photo can't be read. The file may be damaged, or not all of it is here yet."
+msgstr "Цю фотографію не вдається прочитати. Можливо, файл пошкоджено або він ще не весь тут."
+
+msgid "it can't be read"
+msgstr "не вдається прочитати"
+
+msgid "A newer DriveDeck Photos made your albums. Update Photos to open them."
+msgstr "Ваші альбоми створила новіша версія DriveDeck Photos. Оновіть Photos, щоб відкрити їх."
+
+msgid "HEIC photos need one more thing"
+msgstr "Фотографіям HEIC потрібна ще одна річ"
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "У форматі HEIC зберігають фотографії iPhone. Багато систем Linux не мають компонента, який їх відкриває, через його ліцензію. Його можна додати безплатно."
+
+msgid "AVIF photos need one more thing"
+msgstr "Фотографіям AVIF потрібна ще одна річ"
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "У вашій системі ще немає компонента, який відкриває ці фотографії. Його можна додати безплатно."
+
+msgid "Videos need one more thing"
+msgstr "Для відео потрібна ще одна річ"
+
+msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
+msgstr "Photos відтворює відео за допомогою mpv, безплатного програвача, якого у вашій системі ще немає."
+
+msgid "In your system's software app, install mpv. Then open Photos again."
+msgstr "У програмі встановлення застосунків вашої системи встановіть mpv. Потім знову відкрийте Photos."
+
+msgid "In your system's software app, install libheif and libde265. Then open Photos again."
+msgstr "У програмі встановлення застосунків вашої системи встановіть libheif і libde265. Потім знову відкрийте Photos."
+
+msgid "Copy this line, paste it in a terminal and press Enter. Then restart the computer."
+msgstr "Скопіюйте цей рядок, вставте його в термінал і натисніть Enter. Потім перезавантажте комп’ютер."
+
+msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
+msgstr "Скопіюйте цей рядок, вставте його в термінал і натисніть Enter. Буде запитано ваш пароль. Потім закрийте Photos і відкрийте знову."
+
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr "Сервер Nextcloud надіслав неочікувану відповідь. Спробуйте ще раз пізніше."
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr "Цим із вами ділиться хтось інший, тож видалити це тут не можна."
+
+msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
+msgstr "Це є лише в OneDrive, а «Залишатися офлайн» увімкнено. Вимкніть це в «Параметрах», щоб побачити."
+
+msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
+msgstr "Microsoft не дозволяє програмам робити це в цьому обліковому записі. Це є в кошику на сайті OneDrive."
+
+msgid "This photo was changed on OneDrive meanwhile, so it stays as it is there."
+msgstr "Тим часом цю фотографію змінено в OneDrive, тож вона залишається такою, як там."
+
+msgid "The moving part of this photo can't be played"
+msgstr "Рухому частину цієї фотографії не вдається відтворити"
+
+msgid "This video can't be played. It may be damaged."
+msgstr "Це відео не вдається відтворити. Можливо, його пошкоджено."
+
+msgid "This video can't be shown on this screen."
+msgstr "Це відео не можна показати на цьому екрані."
+
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr "Поділитися посиланням можна лише тим, що є в одному з ваших облікових записів."
+
+msgid "That file's name can't be read."
+msgstr "Не вдається прочитати назву цього файлу."
+
+msgid "That's the whole account. Share a folder inside it instead."
+msgstr "Це весь обліковий запис. Натомість поділіться текою в ньому."
+
+msgid "Anyone who has the link can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Кожен, хто має посилання, бачитиме все в {}, зокрема й додане пізніше. Змінювати це не можна."
+
+msgid "Anyone who has the link can see {}. They can't change it."
+msgstr "Кожен, хто має посилання, бачитиме {}. Змінювати це не можна."
+
+msgid "People in your organization who have the link can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Люди з вашої організації, які мають посилання, бачитимуть усе в {}, зокрема й додане пізніше. Змінювати це не можна."
+
+msgid "People in your organization who have the link can see {}. They can't change it."
+msgstr "Люди з вашої організації, які мають посилання, бачитимуть {}. Змінювати це не можна."
+
+msgid "Anyone who has the link, or only people in your organization for a work or school account, can see everything in {}, also what's added to it later. They can't change it."
+msgstr "Кожен, хто має посилання (для робочого або навчального облікового запису лише люди з вашої організації), бачитиме все в {}, зокрема й додане пізніше. Змінювати це не можна."
+
+msgid "Anyone who has the link, or only people in your organization for a work or school account, can see {}. They can't change it."
+msgstr "Кожен, хто має посилання (для робочого або навчального облікового запису лише люди з вашої організації), бачитиме {}. Змінювати це не можна."
+
+msgid "Photos can hold where they were taken. That goes along."
+msgstr "У фотографіях може бути записано, де їх знято. Це передається разом із ними."
+
+msgid "It holds the place where it was taken. That goes along."
+msgstr "Там записано, де це знято. Це передається разом."
+
+msgid "{n} of them holds the place where it was taken. That goes along."
+msgid_plural "{n} of them hold the place where they were taken. That goes along."
+msgstr[0] "У {n} з них записано, де це знято. Це передається разом."
+msgstr[1] "У {n} з них записано, де їх знято. Це передається разом."
+msgstr[2] "У {n} з них записано, де їх знято. Це передається разом."
+
+msgid "Photos is set to stay offline. A link needs OneDrive: you can allow it in Options."
+msgstr "Photos має залишатися офлайн. Для посилання потрібен OneDrive: дозволити це можна в «Параметрах»."
+
+msgid "No link for “{}”: {}"
+msgstr "Немає посилання на «{}»: {}"
+
+msgid "Anyone with it can look, not change anything."
+msgstr "Кожен, хто його має, може переглядати, але не може нічого змінити."
+
+msgid "Anyone with them can look, not change anything."
+msgstr "Кожен, хто їх має, може переглядати, але не може нічого змінити."
+
+msgid "People in your organization with it can look, not change anything."
+msgstr "Люди з вашої організації, які його мають, можуть переглядати, але не можуть нічого змінити."
+
+msgid "People in your organization with them can look, not change anything."
+msgstr "Люди з вашої організації, які їх мають, можуть переглядати, але не можуть нічого змінити."
+
+msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
+msgstr "Кожен, хто їх має (для робочих або навчальних лише люди з вашої організації), може переглядати, але не може нічого змінити."
+
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr "Припинити спільний доступ можна на сайті вашого Nextcloud кнопкою спільного доступу поруч."
+
+msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
+msgstr "Припинити спільний доступ можна на сайті OneDrive: клацніть там правою кнопкою й виберіть «Керувати доступом»."
+
+msgid "It isn't a file."
+msgstr "Це не файл."
+
+msgid "The file changed while it was being moved."
+msgstr "Файл змінився під час переміщення."
+
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr "Назва не може містити цих знаків: \" * : < > ? / \\ |"
+
+msgid "A name can't start or end with a space or a dot."
+msgstr "Назва не може починатися або закінчуватися пробілом чи крапкою."
+
+msgid "That name is too long."
+msgstr "Ця назва задовга."
+
+msgid "That name can't be used."
+msgstr "Цю назву не можна використати."
+
+msgid "That isn't in the synced folder."
+msgstr "Це не в синхронізованій теці."
+
+msgid "This service can't do that."
+msgstr "Ця служба цього не вміє."
+
+msgid "Pick a folder with photos in it."
+msgstr "Виберіть теку, у якій є фотографії."
+
+msgid "That folder's name can't be read."
+msgstr "Назву цієї теки не вдається прочитати."
+
+msgid "That folder is in Photos already, in {}."
+msgstr "Ця тека вже є в Photos, у {}."
+
+msgid "Photos doesn't show that folder, so there's nothing to leave out."
+msgstr "Photos не показує цю теку, тож пропускати нічого."
+
+msgid "The folder {} isn't there. Is its drive connected?"
+msgstr "Теки {} немає. Чи підключено її диск?"
+
+msgid "Photos is set to stay offline."
+msgstr "Photos має залишатися офлайн."
+
+msgid "This copy of Photos is updated by where it came from."
+msgstr "Ця копія Photos оновлюється звідти, звідки її встановлено."
+
+msgid "There's no newer version just now."
+msgstr "Новішої версії зараз немає."
+
+msgid "It's being updated already."
+msgstr "Оновлення вже триває."
+
+msgid "This version has no file for this PC."
+msgstr "Ця версія не має файла для цього комп’ютера."
+
+msgid "It couldn't be saved: {}"
+msgstr "Не вдалося зберегти: {}"
+
+msgid "The system couldn't install it. The download page has it too."
+msgstr "Система не змогла це встановити. Воно є й на сторінці завантаження."
+
+msgid "The new version doesn't start on this PC, so this one stays."
+msgstr "Нова версія не запускається на цьому комп’ютері, тож залишається ця."
+
+msgid "January"
+msgstr "Січень"
+
+msgid "February"
+msgstr "Лютий"
+
+msgid "March"
+msgstr "Березень"
+
+msgid "April"
+msgstr "Квітень"
+
+msgid "May"
+msgstr "Травень"
+
+msgid "June"
+msgstr "Червень"
+
+msgid "July"
+msgstr "Липень"
+
+msgid "August"
+msgstr "Серпень"
+
+msgid "September"
+msgstr "Вересень"
+
+msgid "October"
+msgstr "Жовтень"
+
+msgid "November"
+msgstr "Листопад"
+
+msgid "December"
+msgstr "Грудень"
+
+msgid "Jan"
+msgstr "січ."
+
+msgid "Feb"
+msgstr "лют."
+
+msgid "Mar"
+msgstr "бер."
+
+msgid "Apr"
+msgstr "квіт."
+
+msgid "May."
+msgstr "трав."
+
+msgid "Jun"
+msgstr "черв."
+
+msgid "Jul"
+msgstr "лип."
+
+msgid "Aug"
+msgstr "серп."
+
+msgid "Sep"
+msgstr "вер."
+
+msgid "Oct"
+msgstr "жовт."
+
+msgid "Nov"
+msgstr "лист."
+
+msgid "Dec"
+msgstr "груд."
+
+msgid "Mon"
+msgstr "пн"
+
+msgid "Tue"
+msgstr "вт"
+
+msgid "Wed"
+msgstr "ср"
+
+msgid "Thu"
+msgstr "чт"
+
+msgid "Fri"
+msgstr "пт"
+
+msgid "Sat"
+msgstr "сб"
+
+msgid "Sun"
+msgstr "нд"
+
+msgid "Monday"
+msgstr "Понеділок"
+
+msgid "Tuesday"
+msgstr "Вівторок"
+
+msgid "Wednesday"
+msgstr "Середа"
+
+msgid "Thursday"
+msgstr "Четвер"
+
+msgid "Friday"
+msgstr "П’ятниця"
+
+msgid "Saturday"
+msgstr "Субота"
+
+msgid "Sunday"
+msgstr "Неділя"
+
+msgid "{month} {y}"
+msgstr "{month} {y}"
+
+msgid "{m} {y}"
+msgstr "{m} {y}"
+
+msgid "{d} {m}"
+msgstr "{d} {m}"
+
+msgid "{d} {m} {y}"
+msgstr "{d} {m} {y}"
+
+msgid "{weekday} {date}"
+msgstr "{weekday}, {date}"
+
+msgid "video videos (all the words someone may type to find videos)"
+msgstr "відео відеоролик ролик ролики фільм фільми кліп кліпи"
+
+msgid "photo photos picture pictures (all the words someone may type to find photos)"
+msgstr "фото фотографія фотографії світлина світлини знімок знімки картинка картинки"
+
+msgid "{} photo"
+msgid_plural "{} photos"
+msgstr[0] "{} фото"
+msgstr[1] "{} фото"
+msgstr[2] "{} фото"
+
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} відео"
+msgstr[1] "{} відео"
+msgstr[2] "{} відео"

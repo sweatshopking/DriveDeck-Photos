@@ -1,23 +1,206 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! OneDrive, through DriveDeck's accounts: the files from the account's synced folder; Microsoft
-//! Graph (recycle bin, versions, online-only items) comes with deleting and editing.
+//! OneDrive: DriveDeck's accounts, with the files of their synced folders, and those someone signed in to
+//! here, without DriveDeck: nothing of these is kept on this computer. An account that's in both is one
+//! account, DriveDeck's, and either of them can sign out without the other noticing.
 
 use drivedeck_core::tr;
-use std::path::Path;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use drivedeck_core::core::{ClientConfig, app_dir};
 
 use super::sources::Source;
 
-/// DriveDeck's accounts, as its settings list them (read only: Photos never writes them).
+/// Every account: DriveDeck's, then those of Photos alone that aren't one of these.
 pub fn accounts() -> Vec<Source> {
+    let mut all = drivedecks();
+    let drives = drives();
+    let there: Vec<&String> = all
+        .iter()
+        .filter(|a| !a.hidden)
+        .filter_map(|a| drives.get(&a.id))
+        .collect();
+    let own: Vec<Source> = own()
+        .into_iter()
+        .filter(|a| drives.get(&a.id).is_none_or(|d| !there.contains(&d)))
+        .collect();
+    all.extend(own);
+    all
+}
+
+/// DriveDeck's accounts, as its settings list them (read only: Photos never writes them).
+pub fn drivedecks() -> Vec<Source> {
     accounts_in(&app_dir().join("settings.json"))
+}
+
+// ---- signed in to here ----
+
+/// Where the accounts of Photos alone are, each in a folder of its own.
+fn own_dir() -> PathBuf {
+    drivedeck_core::core::config_home().join("drivedeck-photos/onedrive")
+}
+
+/// Is that one of them?
+pub fn is_own(id: &str) -> bool {
+    Path::new(id).starts_with(own_dir())
+}
+
+fn own() -> Vec<Source> {
+    let mut all: Vec<Source> = std::fs::read_dir(own_dir())
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|d| d.path().join("refresh_token").exists())
+        .filter_map(|d| {
+            let id = d.path().to_str()?.to_string();
+            Some(Source {
+                name: match about(&id)["name"].as_str() {
+                    Some(n) if !n.is_empty() => n.to_string(),
+                    _ => shown_name(Path::new("onedrive"), None, Some(&kind(&id))),
+                },
+                root: super::empty_place(&id),
+                id,
+                skip: Vec::new(),
+                hidden: false,
+            })
+        })
+        .collect();
+    all.sort_by(|a, b| a.id.cmp(&b.id));
+    all
+}
+
+fn about(id: &str) -> serde_json::Value {
+    std::fs::read_to_string(Path::new(id).join("about.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default()
+}
+
+/// What it is, once someone signed in: "personal" or "business", and whose.
+pub fn set_about(id: &str, kind: &str, name: &str) -> std::io::Result<()> {
+    let all = serde_json::json!({"kind": kind, "name": name}).to_string();
+    drivedeck_core::core::atomic_write(&Path::new(id).join("about.json"), all.as_bytes())
+        .map(|_| ())
+}
+
+/// A new folder for someone who's about to sign in. The client is told of a folder for its files, for
+/// it always has one: an empty one of Photos' own, in which nothing ever syncs.
+pub fn new_own() -> std::io::Result<PathBuf> {
+    let dir = (1..)
+        .map(|n| own_dir().join(n.to_string()))
+        .find(|d| !d.join("refresh_token").exists())
+        .expect("there's always another number");
+    let _ = std::fs::remove_dir_all(&dir);
+    drivedeck_core::core::create_private_dir(&dir)?;
+    let place = super::empty_place(&dir.to_string_lossy());
+    std::fs::create_dir_all(&place)?;
+    std::fs::write(
+        dir.join("config"),
+        format!("sync_dir = \"{}\"\n", place.display()),
+    )?;
+    Ok(dir)
+}
+
+/// Takes one of Photos alone off this computer.
+pub fn forget_own(id: &str) {
+    if is_own(id) {
+        let _ = std::fs::remove_dir_all(id);
+        let _ = std::fs::remove_dir(super::empty_place(id));
+        note_drive(id, None);
+    }
+}
+
+// ---- which is which ----
+
+static DRIVES: Mutex<()> = Mutex::new(());
+
+fn drives_file() -> PathBuf {
+    drivedeck_core::core::data_home().join("drivedeck-photos/drives.json")
+}
+
+/// The number of each account's top folder at Microsoft, once it's known: the same one is the same drive.
+fn drives() -> BTreeMap<String, String> {
+    std::fs::read_to_string(drives_file())
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default()
+}
+
+/// Notes which drive an account is. Says whether that's news.
+pub fn note_drive(id: &str, top: Option<&str>) -> bool {
+    let _one = DRIVES.lock().unwrap_or_else(|e| e.into_inner());
+    let mut all = drives();
+    let new = match top {
+        Some(t) => all.insert(id.into(), t.into()).as_deref() != Some(t),
+        None => all.remove(id).is_some(),
+    };
+    if new {
+        let text = serde_json::to_string(&all).unwrap_or_default();
+        if let Some(d) = drives_file().parent() {
+            let _ = std::fs::create_dir_all(d);
+        }
+        let _ = drivedeck_core::core::atomic_write(&drives_file(), text.as_bytes());
+    }
+    new
+}
+
+pub fn drive_of(id: &str) -> Option<String> {
+    drives().remove(id)
+}
+
+pub fn knows_drive(id: &str) -> bool {
+    drives().contains_key(id)
+}
+
+/// Another account of Photos alone with this drive.
+pub fn own_with(drive: &str, but: &str) -> Option<String> {
+    let mut all = drives().into_iter();
+    all.find(|(id, d)| d == drive && id != but && is_own(id) && Path::new(id).is_dir())
+        .map(|a| a.0)
+}
+
+/// Other names the same drive had here: (before, now). What's yours goes along.
+pub fn renamed(now: &[Source]) -> Vec<(String, String)> {
+    renamed_in(&drives(), now)
+}
+
+fn renamed_in(drives: &BTreeMap<String, String>, now: &[Source]) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for a in now {
+        let Some(d) = drives.get(&a.id) else { continue };
+        for (other, o) in drives {
+            if o == d && *other != a.id && !now.iter().any(|n| n.id == *other) {
+                out.push((other.clone(), a.id.clone()));
+            }
+        }
+    }
+    out
+}
+
+/// The folder with the sign-in for an account: its own, else that of the same one in the other app.
+pub fn sign_in_of(id: &str) -> Option<PathBuf> {
+    let has = |p: &Path| p.join("refresh_token").exists();
+    let at = PathBuf::from(id);
+    if has(&at) {
+        return Some(at);
+    }
+    let drives = drives();
+    let mine = drives.get(id)?;
+    drives
+        .iter()
+        .filter(|(o, d)| *d == mine && *o != id)
+        .map(|(o, _)| PathBuf::from(o))
+        .find(|p| has(p))
 }
 
 /// "personal", "business" or "sharepoint", as DriveDeck knows an account; "" if it doesn't yet.
 pub fn kind(id: &str) -> String {
+    if is_own(id) {
+        return about(id)["kind"].as_str().unwrap_or_default().to_string();
+    }
     std::fs::read_to_string(app_dir().join("settings.json"))
         .ok()
         .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
@@ -117,6 +300,31 @@ mod tests {
             .collect();
         fs::remove_file(&f).unwrap();
         assert_eq!(ids, ["/c/onedrive"]);
+    }
+
+    #[test]
+    fn one_drive_in_both_apps_is_one_account() {
+        // (only the parts that need no home folder: what's the same is told by the drive)
+        let s = |id: &str| Source {
+            id: id.into(),
+            name: String::new(),
+            root: "/none".into(),
+            skip: Vec::new(),
+            hidden: false,
+        };
+        let drives = BTreeMap::from(
+            [("/a", "D1"), ("/own/1", "D1"), ("/b", "D2")].map(|(a, b)| (a.into(), b.into())),
+        );
+        assert_eq!(
+            renamed_in(&drives, &[s("/a"), s("/b")]),
+            [("/own/1".to_string(), "/a".to_string())]
+        );
+        assert_eq!(
+            renamed_in(&drives, &[s("/own/1"), s("/b")]),
+            [("/a".to_string(), "/own/1".to_string())]
+        );
+        // (both are there: neither is the other's old name)
+        assert!(renamed_in(&drives, &[s("/a"), s("/own/1")]).is_empty());
     }
 
     #[test]

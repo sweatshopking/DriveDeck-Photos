@@ -24,8 +24,8 @@ Recommends:     xdg-desktop-portal
 
 %description
 A photo library, viewer and editor for the photos and videos you keep in the
-cloud and on your computer. Works with the same accounts as DriveDeck, and
-with any folder you add.
+cloud and on your computer. Works with OneDrive, your own Nextcloud, and
+any folder you add.
 
 %install
 cp -a %{stage}/. %{buildroot}/

@@ -35,6 +35,9 @@ msgstr "다른 폴더…"
 msgid "Add a folder…"
 msgstr "폴더 추가…"
 
+msgid "Add an account…"
+msgstr "계정 추가…"
+
 msgid "Options"
 msgstr "옵션"
 
@@ -405,8 +408,8 @@ msgstr "계정"
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
 msgstr "계정을 끄면 그 사진이 여기에 나오지 않습니다. 파일과 동기화는 그대로입니다."
 
-msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr "OneDrive 계정이 없지만 없어도 됩니다. 아래에서 아무 폴더나 추가하세요. 계정은 DriveDeck에서 가져옵니다."
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr "계정이 없지만 없어도 됩니다. 아래에서 아무 폴더나 추가할 수도 있습니다."
 
 msgid "Other folders on this PC"
 msgstr "이 PC의 다른 폴더"
@@ -539,6 +542,24 @@ msgstr "켜짐. 끄면 755MB가 비워집니다"
 
 msgid "Fetches 755 MB once, then never goes online"
 msgstr "755MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
+
+msgid "Find photos by the words in them"
+msgstr "사진 속 글자로 찾기"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "켜짐. 끄면 52MB가 비워집니다"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "간판, 영수증, 화면 캡처를 읽습니다. 52MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
+
+msgid "Search photos that are only online too"
+msgstr "온라인에만 있는 사진도 찾기"
+
+msgid "Waits while Photos stays offline"
+msgstr "사진 앱이 오프라인인 동안 기다립니다"
+
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "OneDrive에서 작은 이미지를 한 번씩 받습니다. 데이터 통신 연결은 쓰지 않습니다"
 
 msgid "Take things out of photos"
 msgstr "사진에서 물체 지우기"
@@ -788,6 +809,9 @@ msgstr "사진으로 돌아가기"
 
 msgid "Back to the original"
 msgstr "원본으로 되돌리기"
+
+msgid "Copy the text in it"
+msgstr "사진 속 글자 복사"
 
 msgid "Change the location…"
 msgstr "위치 변경…"
@@ -1379,7 +1403,7 @@ msgid "Looking for more…"
 msgstr "더 찾는 중…"
 
 msgid "One that isn't in Photos…"
-msgstr "Photos에 없는 사진…"
+msgstr "사진 앱에 없는 사진…"
 
 msgid "Looking for skies in your photos…"
 msgstr "사진에서 하늘을 찾는 중…"
@@ -1435,8 +1459,8 @@ msgstr "그 안에 사진이나 동영상이 없습니다"
 msgid "Photos are being added now. Add more when that's done"
 msgstr "지금 사진을 추가하고 있습니다. 끝난 뒤에 더 추가하세요"
 
-msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
-msgstr "먼저 DriveDeck에서 OneDrive를 설정하거나 옵션에서 폴더를 추가하세요"
+msgid "Add an account or a folder in Options first"
+msgstr "먼저 옵션에서 계정이나 폴더를 추가하세요"
 
 msgid "That didn't work: {}"
 msgstr "잘되지 않았습니다: {}"
@@ -1540,6 +1564,147 @@ msgstr "안에 있는 모든 것"
 msgid "FILLS ITSELF"
 msgstr "저절로 채워짐"
 
+msgid "Photos is set to stay offline"
+msgstr "사진 앱이 오프라인으로 유지되도록 설정되어 있습니다"
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr "계정을 추가하려면 옵션에서 ‘오프라인 유지’를 끄세요."
+
+msgid "Add an account"
+msgstr "계정 추가"
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "브라우저에서 해당 서비스의 페이지로 로그인합니다. 사진 앱은 암호를 절대 보지 않으며, 사진은 지금 있는 곳에 그대로 있습니다."
+
+msgid "That isn't the address of a server."
+msgstr "서버 주소가 아닙니다."
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr "브라우저에서 로그인 페이지가 열립니다. 끝나면 여기로 돌아오세요. 나머지는 저절로 진행됩니다."
+
+msgid "Open the page again"
+msgstr "페이지 다시 열기"
+
+msgid "Where is your Nextcloud?"
+msgstr "Nextcloud가 어디에 있나요?"
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr "주소를 입력하거나, 브라우저에서 파일을 연 상태에서 주소를 복사하세요."
+
+msgid "Next"
+msgstr "다음"
+
+msgid "Looking for your server…"
+msgstr "서버를 찾는 중…"
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr "{}의 인증서는 서버가 직접 만들었거나, 이 컴퓨터가 아는 곳에서 보증하지 않은 것입니다. 집에 있는 서버는 그런 경우가 많습니다."
+
+msgid "The certificate of {} has run out."
+msgstr "{}의 인증서가 만료되었습니다."
+
+msgid "The certificate of {} is for another address."
+msgstr "{}의 인증서는 다른 주소의 것입니다."
+
+msgid "The certificate of {} can't be trusted."
+msgstr "{}의 인증서를 신뢰할 수 없습니다."
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr "{} 누군가 엿듣고 있을 때도 이렇게 보입니다. 아래가 내 서버의 지문일 때만 계속하세요:\n\n{}"
+
+msgid "Is this your server?"
+msgstr "내 서버가 맞나요?"
+
+msgid "Yes, connect"
+msgstr "예, 연결합니다"
+
+msgid "Another address"
+msgstr "다른 주소"
+
+msgid "That connection isn't private"
+msgstr "안전하지 않은 연결입니다"
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr "주소가 http://로 시작하므로 같은 네트워크의 다른 사람이 사진을 보거나 로그인 정보를 쓸 수 있습니다. 서버가 집에 있거나 VPN으로 접속할 때만 계속하세요."
+
+msgid "Connect anyway"
+msgstr "그래도 연결"
+
+msgid "Sign in to your Nextcloud"
+msgstr "Nextcloud에 로그인"
+
+msgid "That took too long. Try again."
+msgstr "너무 오래 걸렸습니다. 다시 시도하세요."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "이 컴퓨터에 보관할 수 없습니다: {}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr "같은 것이 두 번 나오지 않도록 {} 폴더를 제외했습니다. 옵션에서 표시할 수 있습니다."
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr "서버에 휴지통이 없습니다. 거기서 삭제한 것은 사진 앱이 이 컴퓨터에 30일 동안 보관하므로 실행 취소할 수 있습니다."
+
+msgid "Your photos appear as they're found."
+msgstr "사진은 찾는 대로 나타납니다."
+
+msgid "Connected"
+msgstr "연결됨"
+
+msgid "Sign in to OneDrive"
+msgstr "OneDrive에 로그인"
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr "사진 앱은 무료 프로그램인 OneDrive Client for Linux로 로그인합니다. 로그인에만 쓰이며, 사진 앱을 위해 동기화하거나 복사하지 않습니다."
+
+msgid "One more program is needed"
+msgstr "프로그램이 하나 더 필요합니다"
+
+msgid "How to get it"
+msgstr "받는 방법"
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr "이 컴퓨터에 있는 것은 너무 오래되었습니다({}). 버전 2.5 이상이어야 합니다."
+
+msgid "Signing in didn't work"
+msgstr "로그인하지 못했습니다"
+
+msgid "That account is here already"
+msgstr "그 계정은 이미 여기에 있습니다"
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr "DriveDeck에 있으며, 사진 앱이 그 사진을 보여 줍니다."
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr "로그인을 시작할 수 없습니다: {}"
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr "로그인하면 브라우저가 마지막에 빈 페이지로 이동합니다. 그 페이지의 전체 주소를 복사해 여기에 붙여 넣으세요."
+
+msgid "The address of the empty page"
+msgstr "빈 페이지의 주소"
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive가 응답하지 않습니다."
+
+msgid "Personal"
+msgstr "개인"
+
+msgid "Work or school"
+msgstr "회사 또는 학교"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr "이제 그 사진이 여기에 표시되지 않습니다. 그쪽에서는 아무것도 삭제되지 않습니다. 앨범, 이름, 즐겨찾기는 남아 있으며 다시 연결하면 돌아옵니다."
+
+msgid "DriveDeck goes on using it."
+msgstr "DriveDeck은 계속 사용합니다."
+
+msgid "Disconnect {}?"
+msgstr "{} 연결을 해제할까요?"
+
+msgid "Disconnect"
+msgstr "연결 해제"
+
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "필요한 것을 가져오는 중, 755MB 중 {}%"
 
@@ -1613,6 +1778,9 @@ msgstr[0] "중복 {n}개를 삭제할까요?"
 
 msgid "That's on this computer already"
 msgstr "이미 이 컴퓨터에 있습니다"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr "DriveDeck은 그 계정을 이 컴퓨터에 보관하지 않습니다. 대신 ‘사본 저장’을 사용하세요"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "서로 다른 계정에 있습니다. 계정별로 따로 보관하세요."
@@ -1737,6 +1905,15 @@ msgstr "암호가 맞지 않습니다"
 msgid "The password is changed"
 msgstr "암호를 변경했습니다"
 
+msgid "Text copied"
+msgstr "글자를 복사했습니다"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "필요한 것을 가져오는 중, 52MB 중 {}%"
+
+msgid "Reading your photos, {} to go"
+msgstr "사진을 읽는 중, {}장 남음"
+
 msgid "Save a copy of {}"
 msgstr "{}의 사본 저장"
 
@@ -1822,9 +1999,6 @@ msgstr "이 PC의 결과를 OneDrive에서 다시 지웠습니다"
 
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "이 PC의 결과 일부에 지금은 접근할 수 없습니다. 접근할 수 있게 되면 OneDrive에서 제거합니다"
-
-msgid "This one is only on OneDrive, so there's no file of it here"
-msgstr "이 항목은 OneDrive에만 있어서 여기에는 파일이 없습니다"
 
 msgid "Where was this taken?"
 msgstr "어디서 찍었나요?"
@@ -2007,8 +2181,20 @@ msgstr "{} 삭제됨"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "“{}”은(는) 사진 앱이 표시하는 폴더에 없습니다. 옵션에서 폴더를 추가하세요"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "이 항목은 OneDrive에만 있어서 여기에는 파일이 없습니다"
+
 msgid "no photos yet"
 msgstr "아직 사진 없음"
+
+msgid "It has to be signed in to again"
+msgstr "다시 로그인해야 합니다"
+
+msgid "Sign in…"
+msgstr "로그인…"
+
+msgid "Disconnect…"
+msgstr "연결 해제…"
 
 msgid "An account that's gone"
 msgstr "없어진 계정"
@@ -2102,8 +2288,8 @@ msgstr "링크가 {}개가 됩니다. {}개 이하로 고르거나 폴더를 공
 msgid "Share {}?"
 msgstr "{} 공유할까요?"
 
-msgid "OneDrive didn't answer."
-msgstr "OneDrive가 응답하지 않습니다."
+msgid "It didn't answer."
+msgstr "응답이 없습니다."
 
 msgid "No link was made. {}"
 msgstr "링크를 만들지 못했습니다. {}"
@@ -2164,6 +2350,12 @@ msgstr "서로 다른 계정에 있습니다. 계정마다 따로 옮기세요."
 msgid "Move {} to…"
 msgstr "{} 옮길 곳…"
 
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr "여러 계정에 있는 것은 모든 계정에서 삭제됩니다: {}."
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr "휴지통이 없는 서버에만 있는 것은 거기서 삭제한 뒤 30일 동안 이 컴퓨터에 보관됩니다. 실행 취소할 수 있습니다."
+
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "OneDrive에만 있는 항목은 OneDrive 휴지통으로 이동하며 약 한 달 동안 보관됩니다. 실행 취소할 수 있습니다."
 
@@ -2205,6 +2397,9 @@ msgstr "짧은 동영상이 더 이상 들어 있지 않습니다. “원본으�
 
 msgid "Private"
 msgstr "비공개"
+
+msgid "Receipts"
+msgstr "영수증"
 
 msgid "On the map"
 msgstr "지도에 있음"
@@ -2346,8 +2541,8 @@ msgstr "{} 찾음"
 msgid "Where are your photos?"
 msgstr "사진이 어디에 있나요?"
 
-msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr "사진이 든 폴더를 추가하세요. 사진은 그 자리에 그대로 있고, 이 컴퓨터 밖으로 나가는 것은 없습니다."
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr "이 컴퓨터의 폴더, OneDrive 또는 내 Nextcloud에 있나요? 사진은 지금 있는 곳에 그대로 있습니다."
 
 msgid "Looking for your photos…"
 msgstr "사진을 찾는 중…"
@@ -2415,8 +2610,8 @@ msgstr "드라이브가 가득 찼습니다."
 msgid "The library doesn't have this photo yet."
 msgstr "이 사진은 아직 라이브러리에 없습니다."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "OneDrive는 대문자와 소문자를 같게 봅니다. 다른 부분도 바꾸세요."
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr "대소문자만 바뀌는데, 많은 컴퓨터가 이를 구별하지 못합니다. 다른 부분도 바꾸세요."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "그 뒤에 사진이 또 바뀌어 그대로 두었습니다."
@@ -2600,11 +2795,14 @@ msgstr "이 줄을 복사해 터미널에 붙여 넣고 Enter를 누르세요. �
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "이 줄을 복사해 터미널에 붙여 넣고 Enter를 누르세요. 암호를 묻습니다. 그런 다음 사진 앱을 닫고 다시 여세요."
 
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr "Nextcloud 서버에서 예상치 못한 응답을 보냈습니다. 나중에 다시 시도하세요."
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr "다른 사람이 공유한 것이라 여기서 삭제할 수 없습니다."
+
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "이 항목은 OneDrive에만 있고 ‘오프라인 유지’이(가) 켜져 있습니다. 보려면 옵션에서 끄세요."
-
-msgid "It can't be kept on this computer: {}"
-msgstr "이 컴퓨터에 보관할 수 없습니다: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "이 계정에서는 Microsoft가 앱의 이 작업을 허용하지 않습니다. OneDrive 웹사이트의 휴지통에 있습니다."
@@ -2621,11 +2819,11 @@ msgstr "이 동영상은 재생할 수 없습니다. 손상됐을 수 있습니�
 msgid "This video can't be shown on this screen."
 msgstr "이 동영상은 이 화면에 표시할 수 없습니다."
 
-msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr "OneDrive 계정에 있는 것만 링크로 공유할 수 있습니다."
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr "내 계정 중 하나에 있는 것만 링크로 공유할 수 있습니다."
 
-msgid "OneDrive can't use that file's name."
-msgstr "OneDrive에서 그 파일 이름을 쓸 수 없습니다."
+msgid "That file's name can't be read."
+msgstr "그 파일의 이름을 읽을 수 없습니다."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "그것은 계정 전체입니다. 대신 안에 있는 폴더를 공유하세요."
@@ -2679,6 +2877,9 @@ msgstr "링크가 있는 조직 내 사용자는 볼 수만 있고 바꿀 수는
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
 msgstr "링크가 있는 사람(회사나 학교의 것은 조직 내 사용자만)은 볼 수만 있고 바꿀 수는 없습니다."
 
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr "공유는 Nextcloud 웹사이트에서 항목 옆의 공유 버튼으로 멈출 수 있습니다."
+
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "공유는 OneDrive 웹사이트에서 멈출 수 있습니다. 그곳에서 마우스 오른쪽 버튼으로 클릭하고 ‘액세스 관리’를 고르세요."
 
@@ -2688,8 +2889,8 @@ msgstr "파일이 아닙니다."
 msgid "The file changed while it was being moved."
 msgstr "옮기는 동안 파일이 바뀌었습니다."
 
-msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr "OneDrive는 이름에 다음 기호를 허용하지 않습니다: \" * : < > ? / \\ |"
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr "이름에 다음 기호를 쓸 수 없습니다: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "이름은 공백이나 점으로 시작하거나 끝날 수 없습니다."
@@ -2697,20 +2898,14 @@ msgstr "이름은 공백이나 점으로 시작하거나 끝날 수 없습니다
 msgid "That name is too long."
 msgstr "이름이 너무 깁니다."
 
-msgid "OneDrive keeps that name for itself."
-msgstr "그 이름은 OneDrive가 쓰고 있습니다."
+msgid "That name can't be used."
+msgstr "그 이름은 쓸 수 없습니다."
 
 msgid "That isn't in the synced folder."
 msgstr "동기화된 폴더 안에 없습니다."
 
 msgid "This service can't do that."
 msgstr "이 서비스에서는 할 수 없습니다."
-
-msgid "Personal"
-msgstr "개인"
-
-msgid "Work or school"
-msgstr "회사 또는 학교"
 
 msgid "Pick a folder with photos in it."
 msgstr "사진이 든 폴더를 고르세요."
@@ -2893,36 +3088,3 @@ msgstr[0] "사진 {}장"
 msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "동영상 {}개"
-
-msgid "Find photos by the words in them"
-msgstr "사진 속 글자로 찾기"
-
-msgid "On. Turning it off frees 52 MB"
-msgstr "켜짐. 끄면 52MB가 비워집니다"
-
-msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
-msgstr "간판, 영수증, 스크린샷을 읽습니다. 52MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
-
-msgid "Search photos that are only online too"
-msgstr "온라인에만 있는 사진도 찾기"
-
-msgid "Waits while Photos stays offline"
-msgstr "Photos가 오프라인인 동안 기다립니다"
-
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "새 기능. OneDrive에서 각 사진의 작은 이미지를 한 번씩 받습니다. 데이터 통신 연결에서는 받지 않습니다"
-
-msgid "Fetching what it needs, {} % of 52 MB"
-msgstr "필요한 파일을 받는 중, 52MB 중 {} %"
-
-msgid "Reading your photos, {} to go"
-msgstr "사진을 읽는 중, {}장 남음"
-
-msgid "Receipts"
-msgstr "영수증"
-
-msgid "Copy the text in it"
-msgstr "사진 속 글자 복사"
-
-msgid "Text copied"
-msgstr "글자를 복사했습니다"

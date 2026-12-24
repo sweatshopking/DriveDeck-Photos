@@ -7,7 +7,12 @@ DriveDeck. This says what's there, and what may come later.
 - **Two repositories, one shared core.** `drivedeck-core` (in the DriveDeck repository) has what both apps need:
   accounts, Microsoft Graph, sharing, translations. Photos' heavier parts (video, maps, database) never reach DriveDeck.
 - **Storage is one layer** (`src/storage/`): what a service can do is asked of it, and the screens only offer that.
-  OneDrive works through DriveDeck's sync folder, and through Graph for what's only online.
+  OneDrive works through DriveDeck's sync folder, and through Graph for what's only online. It can also be signed in to
+  from Photos alone (`src/app/connect.rs`); the same drive in both apps is one account.
+- **Nextcloud** (`src/online/nextcloud.rs`, and `nextcloud.rs` in the core) is told to the library in the same words as
+  OneDrive, so lists, changes and undo are the same code. A look reads only folders whose ETag changed. Hearts are merged
+  three ways with the favourites there. The same photo in two services is found by `library/twins.rs`: the window leaves
+  one of them out (`State::doubles`), and what's yours is kept the same for both. `tools/nextcloud-server.sh` runs it all against a real server.
 - **The library** (`src/library/`) is one SQLite file that a scan can always build again. What you choose yourself
   (favourites, albums, names, places, the private place) is in `yours.sqlite` beside it, with a copy of the day before.
 - **Nothing is removed for good** by Photos itself, and nothing goes online that isn't needed or wasn't turned on.
@@ -18,14 +23,14 @@ colours outside sRGB as they were meant, video, folders, albums (also ones that 
 keywords too), favourites, people and pets, search by what's in the photos, memories, duplicates, stacks, photos that
 move, slideshow, a file from anywhere just looked at (`src/app/loose.rs`: nothing about it is kept), a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place
 (it closes by itself), the recycle bin, sharing links, copies in other sizes, photos that are only online, sync of all
-this between your computers, updates by itself, 12 languages. DriveDeck offers to install Photos once there's a release,
+this between your computers, updates by itself, 16 languages. DriveDeck offers to install Photos once there's a release,
 and shows once, in pictures, what it does.
 
 ## Later, not started
 - **Editing with AI, what's left** (the rest is in: see below). The sky finder that was planned, EoMT-S (MIT, 96 MB),
   is only on Hugging Face and hasn't been tried yet: worth it only if it beats the small one on the photos that one gets
   wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1.
-- **Nextcloud** as a second service: files over WebDAV, its own trash and versions. Low priority.
+- **Nextcloud, what's left:** keeping its folders on this computer, versions, tags, and sync between computers through it.
 
 ## Editing that thinks along (built)
 All of it on this PC, each a step that can be taken away again.
@@ -80,7 +85,8 @@ known colours come out within a few percent, turned, zoomed, paused, and in full
 ## The first release, in this order
 1. **DriveDeck 1.8.0.** Its main has everything. On the day: the date in its metainfo file, merge
    `claude/release-1.8.0`, and tag `v1.8.0`. It says nothing about Photos until Photos is out.
-2. **The world's list of places**, published as the release `places-1` (`places-world.ddp`). Its sum has to be the one in
+2. **The world's list of places**, published as the release `places-1` (`places-world.ddp`), and as a *pre-release*: an
+   ordinary one could be taken for the newest version of Photos, by GitHub and so by both apps. Its sum has to be the one in
    `src/app/updates.rs`. A newly made one (`tools/make-places.py --world FILE`) has another sum: that goes in there.
 3. **Tried on real computers:** two that share their results, GNOME, and X11.
 4. **Photos 0.1.0.** On the day: the date in the metainfo file, merge `claude/release-0.1.0`, and tag `v0.1.0`. GitHub

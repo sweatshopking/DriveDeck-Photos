@@ -1,15 +1,66 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! One storage layer, several services (OneDrive, then Nextcloud and Google Photos). Each provider
-//! says what it can do (`caps`), and the screens offer only that.
+//! One storage layer, several services (OneDrive and Nextcloud). Each provider says what it can do
+//! (`caps`), and the screens offer only that.
 
 pub mod files;
+pub mod nextcloud;
 pub mod onedrive;
 pub mod sources;
 
 use drivedeck_core::tr;
 use std::path::PathBuf;
+
+/// Every account there is, turned on in Photos or not: DriveDeck's, and those on Nextcloud servers.
+pub fn accounts() -> Vec<sources::Source> {
+    let mut all = onedrive::accounts();
+    all.extend(nextcloud::accounts());
+    all
+}
+
+/// Where the files of an account that isn't kept on this computer would be. Nothing ever is.
+pub fn empty_place(account: &str) -> PathBuf {
+    empty_places().join(format!("{:x}", md5::compute(account)))
+}
+
+fn empty_places() -> PathBuf {
+    drivedeck_core::core::data_home().join("drivedeck-photos/online-only")
+}
+
+/// Is that such a place? (Nothing in it means nothing: its photos are only online.)
+pub fn only_online(root: &std::path::Path) -> bool {
+    root.starts_with(empty_places())
+}
+
+/// A text that speaks of OneDrive, said of the service this account is with.
+pub fn said_of(account: &str, text: String) -> String {
+    match drivedeck_core::nextcloud::is_id(account) {
+        true => drivedeck_core::nextcloud::named(&text),
+        false => text,
+    }
+}
+
+/// The same for several accounts: each service's own when they're with one, and both names when not.
+pub fn said_of_all<'a>(accounts: impl IntoIterator<Item = &'a str>, text: String) -> String {
+    let (mut own, mut microsoft) = (false, false);
+    for a in accounts
+        .into_iter()
+        .filter(|a| sources::added_folder(a).is_none())
+    {
+        let is = drivedeck_core::nextcloud::is_id(a);
+        own |= is;
+        microsoft |= !is;
+    }
+    match (own, microsoft) {
+        (true, false) => drivedeck_core::nextcloud::named(&text),
+        // (as one word: it's read, and bent, like the second)
+        (true, true) => {
+            drivedeck_core::nextcloud::named(&text).replace("Nextcloud", "OneDrive/Nextcloud")
+        }
+        _ => text,
+    }
+}
 
 /// What a service can do. The screens offer only what the current one can.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
