@@ -78,6 +78,8 @@ struct Editing {
     seeking: bool,
     /// What improves its light, once that's been asked for.
     auto: Option<Light>,
+    /// And how it was before that.
+    before_auto: Light,
     /// The skies to choose from.
     skies: Vec<PathBuf>,
 }
@@ -144,6 +146,22 @@ impl Editing {
             };
             a == as_auto && a != Light::default()
         })
+    }
+
+    /// Makes it that, or as it was before when it's that already.
+    fn improve(&mut self, to: Light) {
+        let now = self.edit.light;
+        let to = if self.improved() {
+            self.before_auto
+        } else {
+            self.before_auto = now;
+            to
+        };
+        self.edit.light = Light {
+            sharpness: now.sharpness,
+            vignette: now.vignette,
+            ..to
+        };
     }
 
     /// A point of the picture on screen, in the photo itself.
@@ -343,6 +361,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             sky: None,
             seeking: false,
             auto: None,
+            before_auto: Light::default(),
             skies: Vec::new(),
         };
         show(&e, ui);
@@ -982,13 +1001,9 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             if let Some(p) = &e.photo {
                 let to = *e.auto.get_or_insert_with(|| edit::auto(p));
                 fine = to == Light::default();
-                // (pressed again: as it was)
-                let improved = e.improved();
-                e.edit.light = Light {
-                    sharpness: e.edit.light.sharpness,
-                    vignette: e.edit.light.vignette,
-                    ..if improved { Light::default() } else { to }
-                };
+                if !fine {
+                    e.improve(to);
+                }
             }
         });
         if fine {

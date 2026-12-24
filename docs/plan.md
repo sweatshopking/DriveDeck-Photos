@@ -28,7 +28,7 @@ and shows once, in pictures, what it does.
   wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1.
 - **Nextcloud** as a second service: files over WebDAV, its own trash and versions. Low priority.
 
-## Editing that thinks along (built, on its own branch)
+## Editing that thinks along (built)
 All of it on this PC, each a step that can be taken away again.
 - **Improve it for me** moves the sliders, with no AI: light, contrast, colour, and a tint that lies over everything. A
   photo that's fine gets a little of it too, or the button would seem broken; pressed again, it's as it was. Tried on 173
@@ -39,11 +39,10 @@ All of it on this PC, each a step that can be taken away again.
   4 older cores. The model's numbers come from the file its users have shared since 2022; `tools/make-eraser.py` writes how they go together and compares
   the result with the original (the same to 5 in a million). It runs on tract 0.23, which is twice as quick with it (4.4 s
   on 4 older cores); faces, pets, and the search stay with 0.22 until they've been measured with the newer one.
-- **The strong eraser**, on its own branch until it's been tried on real photos: Moebius (0.2 billion numbers, HUSTVL
-  License 1.0), 1.24 GB fetched once if somebody wants it. It draws what could have been there in 13 steps, on the
-  processor: 2.4 GB of memory and about 3 minutes on 4 older cores, none of the graphics card. So far only its maths has
-  been checked (the same network with made-up numbers, within 0.002 of ONNX Runtime): the real files couldn't be
-  fetched where it was built. If it isn't clearly better than LaMa on big things, it goes.
+- **The strong eraser**, for big things: Moebius (0.2 billion numbers, HUSTVL License 1.0), 1.24 GB fetched once if somebody
+  wants it. It draws what could have been there in 13 steps, on the processor: 2.4 GB of memory and about 3 minutes on
+  4 older cores, none of the graphics card. Its maths is checked against ONNX Runtime with made-up numbers (the same
+  within 0.002); how good it looks was tried on a real PC, and it stays.
 - **Suggested crops**, up to three, and how far the photo leans: from what draws the eye (colour, light, detail, and the
   horizon), with no download, and from the faces, animals, and things that two of People's models find (20 MB). On those
   173 photos, 166 got a suggestion; people who fill the photo are the rest. Whole heads and bodies stay in, there's room in the way someone looks, nobody is cut in half.
