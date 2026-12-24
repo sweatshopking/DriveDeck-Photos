@@ -1172,7 +1172,7 @@ export component PhotosWindow inherits Window {
             { id: 11, icon: @image-url("icons/restore.svg"), text: @tr("Back to the original"), away: !root.v-edited },
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C" },
             { id: 4, icon: @image-url("icons/file.svg"), text: @tr("Copy file") },
-            { id: 27, icon: @image-url("icons/edit.svg"), text: @tr("Copy the text in it"), away: !root.v-text },
+            { id: 27, icon: @image-url("icons/text.svg"), text: @tr("Copy the text in it"), away: !root.v-text },
             { id: 25, icon: @image-url("icons/save.svg"), text: @tr("Save a copy…"), keys: "Ctrl S" },
             { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.v-far },
             { id: 16, icon: @image-url("icons/link.svg"), text: @tr("Share a link…") },
@@ -1259,7 +1259,7 @@ export component PhotosWindow inherits Window {
             { line: true, away: root.menu-folder-here || root.folders.length < 3 },
             { id: 6, text: @tr("Move to the front"), away: root.menu-folder < 2 || root.folders[root.menu-folder - 1].here },
             { id: 7, text: @tr("Move earlier"), away: root.menu-folder < 2 || root.folders[root.menu-folder - 1].here },
-            { id: 8, text: @tr("Move later"), away: root.menu-folder < 1 || root.menu-folder >= root.folders.length - 1 },
+            { id: 8, text: @tr("Move later"), away: root.menu-folder < 1 || root.menu-folder-here || root.menu-folder >= root.folders.length - 1 },
             { line: true, away: root.menu-folder-here },
             { id: 3, icon: @image-url("icons/delete.svg"), text: @tr("Delete the album"), red: true, away: root.menu-folder-here },
         ];

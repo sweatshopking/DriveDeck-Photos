@@ -168,10 +168,14 @@ impl Round {
                     loop {
                         let i = next.fetch_add(1, Ordering::Relaxed);
                         let Some((t, file)) = todo.get(i) else { break };
-                        while self.on() && waits(t.online) {
-                            std::thread::sleep(Duration::from_secs(1));
+                        let mut now = true;
+                        while self.on() && now && waits(t.online) {
+                            // (something new may be here already: that doesn't wait for the connection)
+                            now = !(t.online && self.of.again.load(Ordering::SeqCst));
+                            std::thread::sleep(Duration::from_millis(if now { 1000 } else { 0 }));
                         }
-                        if !self.on() || send.send((i, look(file))).is_err() {
+                        let one = now.then(|| look(file)).flatten();
+                        if !self.on() || send.send((i, one)).is_err() {
                             break;
                         }
                     }

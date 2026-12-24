@@ -87,20 +87,32 @@ pub fn online_too() -> bool {
 }
 
 fn from_online(file: &Path, big: Option<u32>) -> Glance {
+    // (accounts that can't be reached, or want to be signed in to again: not asked for each photo)
+    static LOST: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
+    let lost = || LOST.lock().unwrap_or_else(|e| e.into_inner());
     let Some(far) = online::far(file).filter(|_| online_too()) else {
         return Glance::Later;
     };
+    lost().retain(|l| l.1.elapsed() < Duration::from_secs(60));
+    if lost().iter().any(|l| l.0 == far.account) {
+        return Glance::Later;
+    }
     for _ in 0..3 {
         match online::glimpse(&far, big) {
             Ok(i) => return i.map_or(Glance::Never, Glance::Is),
             // (asked to wait: this one too, or it would only be looked at the next time)
             Err(e) if matches!(e.status, 429 | 503) => {
                 let from = Instant::now();
-                while online::busy() && from.elapsed() < Duration::from_secs(120) {
+                while online_too() && online::busy() && from.elapsed() < Duration::from_secs(120) {
                     std::thread::sleep(Duration::from_millis(500));
                 }
             }
-            Err(_) => break,
+            Err(e) => {
+                if matches!(e.status, 0 | 401 | 403) {
+                    lost().push((far.account, Instant::now()));
+                }
+                break;
+            }
         }
     }
     Glance::Later

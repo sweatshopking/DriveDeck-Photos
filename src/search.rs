@@ -84,7 +84,7 @@ mod tests {
         for w in ["et", "2", "oor", "year", "aution x", "犬"] {
             assert!(!reads(t, w), "{w}");
         }
-        assert!(reads("spaceislost", "island") == false && reads("spaceislost", "islost"));
+        assert!(!reads("spaceislost", "island") && reads("spaceislost", "islost"));
     }
 
     #[test]

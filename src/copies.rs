@@ -186,7 +186,7 @@ pub fn find(
         let far = by(&far, stop, |o| Ok(o.online.clone().unwrap_or_default()), 1)?;
         if far.iter().any(|(sum, _)| !sum.is_empty()) {
             // (what's online can't be read here: only its service's own sum tells, never how it looks)
-            let mut lots: Vec<(String, Vec<&One>)> = by(&here, stop, |o| sum_of(o), 1)?;
+            let mut lots: Vec<(String, Vec<&One>)> = by(&here, stop, sum_of, 1)?;
             for (sum, v) in far.into_iter().filter(|f| !f.0.is_empty()) {
                 match lots.iter_mut().find(|l| l.0 == sum) {
                     Some(l) => l.1.extend(v),

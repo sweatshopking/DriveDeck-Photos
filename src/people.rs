@@ -185,7 +185,9 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
                     while same() && on_battery() {
                         std::thread::sleep(Duration::from_secs(2));
                     }
-                    while same() && t.online && crate::glance::holds() {
+                    // (something new may be here already: that doesn't wait for the connection)
+                    let new = || AGAIN.load(Ordering::SeqCst);
+                    while same() && !new() && t.online && crate::glance::holds() {
                         std::thread::sleep(Duration::from_secs(1));
                     }
                     while same() && HOLD.load(Ordering::SeqCst) > 0 {
@@ -194,7 +196,9 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
                     if !same() {
                         break;
                     }
-                    if send.send((i, look_at(finder, file))).is_err() {
+                    let later = t.online && new() && crate::glance::holds();
+                    let seen = (!later).then(|| look_at(finder, file)).flatten();
+                    if send.send((i, seen)).is_err() {
                         break;
                     }
                 }

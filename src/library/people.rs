@@ -159,8 +159,8 @@ impl Library {
         )
     }
 
-    /// Those that a table of what was found has nothing of, or something old: the newest first. One
-    /// that's private is never fetched for this.
+    /// Those that a table of what was found has nothing of, or something old: the newest first, and
+    /// what's here before what has to be fetched. One that's private is never fetched for this.
     pub(super) fn not_done(
         &self,
         table: &str,
@@ -174,7 +174,7 @@ impl Library {
                  LEFT JOIN main.{table} t ON t.item = i.id
                  WHERE (i.video = 0 OR ?1) AND (i.online = 0 OR ?2)
                      AND (t.item IS NULL OR t.version <> ?3 OR t.modified <> i.modified)
-                 ORDER BY COALESCE(i.taken, i.modified) DESC"
+                 ORDER BY i.online, COALESCE(i.taken, i.modified) DESC"
             ))?
             .query_map(params![of.videos, of.online, version], |r| {
                 Ok(ToLook {
