@@ -155,8 +155,21 @@ pub fn knows_drive(id: &str) -> bool {
     drives().contains_key(id)
 }
 
+/// Someone signed in, in a folder of its own, to an account of Photos alone that was here before: that
+/// one gets the sign-in, and the folder goes. Gives which one it is.
+pub fn signed_in_again(dir: &Path, drive: &str) -> std::io::Result<Option<String>> {
+    let id = dir.to_string_lossy();
+    let Some(old) = own_with(drive, &id) else {
+        return Ok(None);
+    };
+    let token = |d: &Path| d.join("refresh_token");
+    std::fs::rename(token(dir), token(Path::new(&old)))?;
+    forget_own(&id);
+    Ok(Some(old))
+}
+
 /// Another account of Photos alone with this drive.
-pub fn own_with(drive: &str, but: &str) -> Option<String> {
+fn own_with(drive: &str, but: &str) -> Option<String> {
     let mut all = drives().into_iter();
     all.find(|(id, d)| d == drive && id != but && is_own(id) && Path::new(id).is_dir())
         .map(|a| a.0)

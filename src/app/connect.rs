@@ -106,7 +106,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
     });
     q.on_pick(|i| {
         with(|_, ui| match i {
-            0 => onedrive_now(ui, None),
+            0 => onedrive_now(ui),
             _ => ask_address(ui, String::new()),
         });
     });
@@ -116,7 +116,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
     q.on_do_other(|| {
         with(|_, ui| match at() {
             At::Sure(..) => ask_address(ui, String::new()),
-            At::NoClient => onedrive_now(ui, None),
+            At::NoClient => onedrive_now(ui),
             At::Browser(page) => {
                 std::thread::spawn(move || crate::desktop::open_link(&page));
             }
@@ -409,8 +409,7 @@ fn connected(me: u64, id: &str, more: Vec<String>) {
 
 // ---- OneDrive ----
 
-/// `again`: an account of Photos alone that Microsoft wants signed in to once more.
-fn onedrive_now(ui: &PhotosWindow, again: Option<String>) {
+fn onedrive_now(ui: &PhotosWindow) {
     let me = another_try();
     set_at(At::Choosing);
     let title = tr!("Sign in to OneDrive");
@@ -451,8 +450,9 @@ fn onedrive_now(ui: &PhotosWindow, again: Option<String>) {
             };
             tell(me, At::NoClient, p);
         };
-        let new = again.is_none();
-        let dir = match again.map_or_else(onedrive::new_own, |d| Ok(PathBuf::from(d))) {
+        // (also when it's one that has to sign in again: called off, that one is as it was; and should it
+        // be somebody else this time, theirs isn't taken for its photos)
+        let dir = match onedrive::new_own() {
             Ok(d) => d,
             Err(e) => return failed(tr!("It can't be kept on this computer: {}", e)),
         };
@@ -462,24 +462,20 @@ fn onedrive_now(ui: &PhotosWindow, again: Option<String>) {
         match done {
             Some(Ok(())) => {}
             other => {
-                if new {
-                    onedrive::forget_own(&id);
-                }
+                onedrive::forget_own(&id);
                 if let Some(Err(why)) = other {
                     failed(why);
                 }
                 return;
             }
         }
-        match know(&dir) {
-            Ok(()) => {}
+        let id = match know(&dir) {
+            Ok(id) => id,
             Err(why) => {
-                if new {
-                    onedrive::forget_own(&id);
-                }
+                onedrive::forget_own(&id);
                 return failed(why);
             }
-        }
+        };
         // (the same one may be here already, from DriveDeck or from before)
         let now = storage::accounts();
         if now.iter().any(|a| a.id == id) {
@@ -547,8 +543,8 @@ fn browser_sign_in(me: u64, client: &Path, dir: &Path, title: &str) -> Option<Re
     }
 }
 
-/// Finds out whose account it is, and whether it's one that's here already.
-fn know(dir: &Path) -> Result<(), String> {
+/// Finds out whose account it is, and whether it's one that's here already. Gives which one.
+fn know(dir: &Path) -> Result<String, String> {
     let id = dir.to_string_lossy().into_owned();
     let top = |at: &Path| -> Result<(graph::Token, String), String> {
         let t = graph::token(at)?;
@@ -579,14 +575,8 @@ fn know(dir: &Path) -> Result<(), String> {
         }
     }
     // (signed in to once more, as a new one: the one from before gets it)
-    if let Some(old) = onedrive::own_with(&drive, &id) {
-        std::fs::rename(
-            dir.join("refresh_token"),
-            Path::new(&old).join("refresh_token"),
-        )
-        .map_err(|e| e.to_string())?;
-        onedrive::forget_own(&id);
-        return Ok(());
+    if let Some(old) = onedrive::signed_in_again(dir, &drive).map_err(|e| e.to_string())? {
+        return Ok(old);
     }
     // (two of a kind are told apart by whose they are)
     let named = |k: &str| match k {
@@ -599,7 +589,7 @@ fn know(dir: &Path) -> Result<(), String> {
     let name = whose.filter(|_| taken).unwrap_or("");
     onedrive::set_about(&id, kind, name).map_err(|e| e.to_string())?;
     onedrive::note_drive(&id, Some(&drive));
-    Ok(())
+    Ok(id)
 }
 
 // ---- off again ----
@@ -614,7 +604,7 @@ pub(super) fn more(ui: &PhotosWindow, id: String) {
     if crate::online::refused(&id) {
         return match nc::account(&id) {
             Some(a) => look_up(ui, a.server.clone(), a.certificate.clone(), true),
-            None => onedrive_now(ui, Some(id)),
+            None => onedrive_now(ui),
         };
     }
     another_try();
