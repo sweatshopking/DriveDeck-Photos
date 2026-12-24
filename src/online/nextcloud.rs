@@ -1005,7 +1005,7 @@ static MORE: Condvar = Condvar::new();
 
 const FETCHERS: usize = 4;
 
-fn previews_wait() -> bool {
+pub fn previews_wait() -> bool {
     lock(&QUEUE).as_ref().is_some_and(|q| !q.now.is_empty())
 }
 
@@ -1132,11 +1132,26 @@ pub fn preview(f: &Far) -> Result<PathBuf, No> {
             .ok_or_else(|| no(404))?
             .thumbnail(WIDE, WIDE)
     };
+    keep(&file, &jpeg(&img)?)?;
+    Ok(file)
+}
+
+/// A picture of it `wide` pixels long, which isn't kept: the server's, or made here when it has none.
+pub fn bigger(f: &Far, wide: u32) -> Result<Vec<u8>, No> {
+    match ask(&f.account, &mut |a| a.preview(&f.id, wide, super::PREVIEW)) {
+        Err(e) if matches!(e.status, 400 | 404 | 415 | 500) && !f.video && f.size <= SMALL => {}
+        r => return r,
+    }
+    let at = whole_file(f, &mut |_| true)?.ok_or_else(stopped)?;
+    let img = thumbs::decode(&at).ok_or_else(|| no(404))?;
+    jpeg(&img.thumbnail(wide, wide))
+}
+
+fn jpeg(img: &image::DynamicImage) -> Result<Vec<u8>, No> {
     let mut out = Vec::new();
     let mut to = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 88);
     to.encode_image(&img.to_rgb8()).map_err(|_| no(404))?;
-    keep(&file, &out)?;
-    Ok(file)
+    Ok(out)
 }
 
 // ---- whole files ----

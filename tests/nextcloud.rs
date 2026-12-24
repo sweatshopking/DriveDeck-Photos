@@ -583,6 +583,11 @@ fn what_it_cant_draw() {
         let small = online::preview(&f).map_err(|e| format!("{name}: {} {}", e.status, e.words));
         let small = image::open(small.unwrap()).unwrap();
         println!("{name}: {} x {}", small.width(), small.height());
+        if name != "clip.mp4" {
+            // (what the search for words reads)
+            let big = online::glimpse(&f, Some(online::BIG)).unwrap().expect(name);
+            assert!(big.width().max(big.height()) >= small.width());
+        }
     }
     let f = online::far(&t.source.root.join(t.path("clip.mp4"))).unwrap();
     let at = online::stream(&f).unwrap();

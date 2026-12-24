@@ -725,6 +725,7 @@ pub fn glimpse(f: &Far, big: Option<u32>) -> Result<Option<image::DynamicImage>,
     drop(now);
     let _place = Place;
     let got = match big {
+        Some(big) if nextcloud::is(&f.account) => nextcloud::bigger(f, big),
         None => preview(f).and_then(|p| std::fs::read(p).map_err(unkept)),
         Some(big) => left_alone().and_then(|()| {
             ask(&f.account, &mut |t| {
@@ -744,7 +745,8 @@ pub fn glimpse(f: &Far, big: Option<u32>) -> Result<Option<image::DynamicImage>,
 /// tell of, or that isn't as it was, isn't in it.
 pub fn sums(them: &[Far]) -> HashMap<String, String> {
     let mut accounts: HashMap<&str, Vec<&Far>> = HashMap::new();
-    for f in them {
+    // (a Nextcloud server tells of none that could be compared)
+    for f in them.iter().filter(|f| !nextcloud::is(&f.account)) {
         accounts.entry(&f.account).or_default().push(f);
     }
     let mut out = HashMap::new();
@@ -771,7 +773,7 @@ pub fn sums(them: &[Far]) -> HashMap<String, String> {
 
 /// Is something on screen still waited for, or does Microsoft want to be left alone?
 pub fn busy() -> bool {
-    !quiet().is_zero() || previews_wait()
+    !quiet().is_zero() || previews_wait() || nextcloud::previews_wait()
 }
 
 /// Only if it was fetched already.
