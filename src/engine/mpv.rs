@@ -141,6 +141,8 @@ pub enum Event {
     Size(u32, u32, u32),
     /// Its light goes above white.
     Hdr(bool),
+    /// How bright its brightest is, as the file says: how many times white.
+    Peak(f64),
     Failed,
 }
 
@@ -248,7 +250,7 @@ impl Mpv {
         stop: Arc<std::sync::atomic::AtomicBool>,
         tell: impl Fn(Event),
     ) {
-        let watched: [(&CStr, c_int); 8] = [
+        let watched: [(&CStr, c_int); 9] = [
             (c"time-pos", 5),
             (c"duration", 5),
             (c"pause", 3),
@@ -258,6 +260,7 @@ impl Mpv {
             // (as the file says it: also where mpv is told to leave it, in memory)
             (c"video-dec-params/rotate", 4),
             (c"video-params/gamma", 1),
+            (c"video-params/sig-peak", 5),
         ];
         for (i, (name, format)) in watched.iter().enumerate() {
             // SAFETY: a name that lives on, and a documented format.
@@ -300,6 +303,7 @@ impl Mpv {
                         3 => tell(Event::Paused(flag)),
                         4 => tell(Event::Ended(flag)),
                         8 => tell(Event::Hdr(flag)),
+                        9 => tell(Event::Peak(number)),
                         n => {
                             let v = u32::try_from(whole).unwrap_or(0);
                             match n {

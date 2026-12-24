@@ -3235,8 +3235,9 @@ fn light_again(s: &State, ui: &PhotosWindow) {
     let Some((it, path)) = viewed(s) else {
         return;
     };
+    // (a video's light is the desktop's to fit)
     if it.video {
-        return crate::player::screen_changed(ui);
+        return;
     }
     let shine = shines(ui, it);
     if shine.room.is_none() && !shine.wide {

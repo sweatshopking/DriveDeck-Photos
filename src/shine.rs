@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! HDR videos that shine: as with photos (see `bright`), on a layer of their own right under the
-//! window, which leaves a hole there. mpv draws each picture on the graphics card, 10 bits a colour,
-//! as bright as this screen goes, on a thread and in an OpenGL of its own; the window isn't drawn
-//! again for it. Anywhere else, and for ordinary videos, `player` draws them into the window.
+//! window, which leaves a hole there. mpv draws each picture on the graphics card, 10 bits a colour, on
+//! a thread and in an OpenGL of its own; the window isn't drawn again for it. The light goes to the
+//! desktop as it is in the video, with a word on how bright it gets: the desktop knows the screen, and
+//! leaves what isn't too bright for it alone (mpv would dim everything a little to make room).
+//! Anywhere else, and for ordinary videos, `player` draws them into the window.
 
 use std::cell::RefCell;
 use std::ffi::CStr;
@@ -33,10 +35,17 @@ use wayland_protocols::wp::color_management::v1::client::{
 
 use crate::app::PhotosWindow;
 use crate::bright::{self, Layer, Place};
+use crate::engine::hdr::WHITE;
 use crate::engine::mpv::{Mpv, Picture};
 
 /// The biggest it's drawn, on either side.
 const MOST: u32 = 8192;
+/// How bright a video gets that doesn't say, or says something no camera or studio does: in nits.
+const USUAL: u32 = 1000;
+
+/// How much brighter than white the screen has to go for it. (Below that, mpv's own way of making an
+/// ordinary video of it looks better.)
+const WORTH: f32 = 1.25;
 
 /// What the window and the player ask of the thread that draws.
 #[derive(Default)]
@@ -122,11 +131,11 @@ pub fn start(
     ready: impl Fn(bool) + Send + 'static,
     no: impl FnOnce() + Send + 'static,
 ) -> Option<Arc<Shared>> {
-    let top = bright::top(ui);
-    let light = bright::meaning(ui, top)?;
+    bright::room(ui).filter(|r| *r >= WORTH)?;
+    let light = bright::meaning(ui, USUAL)?;
     let (layer, connection) = bright::layer(ui)?;
     let shared = Arc::new(Shared::default());
-    shared.lock().light = Some((top, light));
+    shared.lock().light = Some((USUAL, light));
     let (sub, on) = (layer.layer.clone(), shared.clone());
     let thread = std::thread::Builder::new().name("shine".into());
     let thread = thread
@@ -159,10 +168,10 @@ pub fn start(
     Some(shared)
 }
 
-/// The screen changed, or how bright it is.
-pub fn screen(ui: &PhotosWindow, shared: &Shared) {
-    let top = bright::top(ui);
-    if shared.lock().light.as_ref().is_some_and(|(t, _)| *t == top) {
+/// How bright it gets, as many times white as the file says.
+pub fn peak(ui: &PhotosWindow, shared: &Shared, times: f64) {
+    let top = nits(times);
+    if shared.lock().light.as_ref().is_none_or(|(t, _)| *t == top) {
         return;
     }
     if let Some(l) = bright::meaning(ui, top) {
@@ -171,6 +180,16 @@ pub fn screen(ui: &PhotosWindow, shared: &Shared) {
                 old.destroy();
             }
         });
+    }
+}
+
+/// (in steps, as for photos)
+fn nits(times: f64) -> u32 {
+    let n = times * f64::from(WHITE);
+    if n > 250.0 && n <= 4100.0 {
+        ((n / 100.0).round() * 100.0) as u32
+    } else {
+        USUAL
     }
 }
 
@@ -303,15 +322,15 @@ impl Now<'_> {
             return false;
         }
         self.light = Some(to);
-        let peak = to.map_or("auto".into(), |t| t.to_string());
-        let (curve, colours) = match to {
-            Some(_) => ("pq", "bt.2020"),
-            None => ("auto", "auto"),
+        // (10000: nothing is toned down here)
+        let (curve, colours, peak) = match to {
+            Some(_) => ("pq", "bt.2020", "10000"),
+            None => ("auto", "auto", "auto"),
         };
         for (what, how) in [
             ("target-trc", curve),
             ("target-prim", colours),
-            ("target-peak", &peak),
+            ("target-peak", peak),
         ] {
             self.mpv.command(&["set", what, how]);
         }
@@ -621,6 +640,16 @@ unsafe fn drawer(gl: &glow::Context) -> Option<(glow::Program, Option<glow::Unif
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_a_video_says_of_its_light_is_taken_if_it_can_be() {
+        assert_eq!(nits(1000.0 / 203.0), 1000);
+        assert_eq!(nits(4000.0 / 203.0), 4000);
+        assert_eq!(nits(600.0 / 203.0), 600);
+        for odd in [0.0, 1.0, 10_000.0 / 203.0, f64::NAN, f64::INFINITY] {
+            assert_eq!(nits(odd), USUAL, "{odd}");
+        }
+    }
 
     #[test]
     fn it_is_drawn_as_big_as_it_is_seen_and_no_bigger() {
