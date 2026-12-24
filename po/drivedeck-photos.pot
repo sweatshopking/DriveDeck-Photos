@@ -1353,6 +1353,42 @@ msgstr ""
 msgid "Saving copies"
 msgstr ""
 
+msgid "Whose sky?"
+msgstr ""
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr ""
+
+msgid "With a sky"
+msgstr ""
+
+msgid "All photos"
+msgstr ""
+
+msgid "Looking for more…"
+msgstr ""
+
+msgid "One that isn't in Photos…"
+msgstr ""
+
+msgid "Looking for skies in your photos…"
+msgstr ""
+
+msgid "There are no photos here yet."
+msgstr ""
+
+msgid "No photo with enough clear sky was found."
+msgstr ""
+
+msgid "You can also pick from all your photos."
+msgstr ""
+
+msgid "Photo {}"
+msgstr ""
+
+msgid "Taking its sky…"
+msgstr ""
+
 msgid "The one before"
 msgstr ""
 

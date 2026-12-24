@@ -1362,6 +1362,42 @@ msgstr "Uit: in de kopie staat geen locatie. Video's houden die van hen"
 msgid "Saving copies"
 msgstr "Kopieën worden opgeslagen"
 
+msgid "Whose sky?"
+msgstr "De lucht van welke foto?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Kies een foto. De lucht ervan komt in de foto die je bewerkt en blijft bewaard voor andere."
+
+msgid "With a sky"
+msgstr "Met een lucht"
+
+msgid "All photos"
+msgstr "Alle foto's"
+
+msgid "Looking for more…"
+msgstr "Zoekt verder…"
+
+msgid "One that isn't in Photos…"
+msgstr "Eén die niet in Photos staat…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Zoekt naar luchten in je foto's…"
+
+msgid "There are no photos here yet."
+msgstr "Hier zijn nog geen foto's."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Geen foto met genoeg open lucht gevonden."
+
+msgid "You can also pick from all your photos."
+msgstr "Je kunt ook uit al je foto's kiezen."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Neemt de lucht…"
+
 msgid "The one before"
 msgstr "De vorige"
 

@@ -856,8 +856,8 @@ fn look_for_sky(e: &mut Editing, ui: &PhotosWindow) {
     });
 }
 
-/// The skies to choose from, each with a small picture.
-fn show_skies(ui: &PhotosWindow) {
+/// The skies to choose from, each with a small picture. `take`: one that goes into the photo then.
+fn show_skies(ui: &PhotosWindow, take: Option<PathBuf>) {
     let w = ui.as_weak();
     std::thread::spawn(move || {
         let all: Vec<_> = sky::kept(&sky::folder())
@@ -878,7 +878,12 @@ fn show_skies(ui: &PhotosWindow) {
                 .unzip();
             let g = ui.global::<E>();
             g.set_skies(ModelRc::new(VecModel::from(tiles)));
+            let i = take.and_then(|t| files.iter().position(|f| *f == t));
             with(&ui, |e| e.skies = files);
+            if let Some(i) = i {
+                let nth = PICKED.fetch_add(1, Ordering::Relaxed) + 1;
+                take_sky(&ui, i, nth);
+            }
         });
     });
 }
@@ -924,27 +929,63 @@ fn take_sky(ui: &PhotosWindow, i: usize, nth: u64) {
     });
 }
 
-/// Asks for photos, and keeps the sky of each.
-fn add_skies(ui: &PhotosWindow) {
+/// Keeps the sky of a photo, wherever that is, and puts it in the one that's open. `done`: how that
+/// went (why not); it says whether it's still wanted.
+pub fn keep_sky(
+    ui: &PhotosWindow,
+    file: PathBuf,
+    done: impl FnOnce(&PhotosWindow, Option<String>) -> bool + Send + 'static,
+) {
+    let opened = OPENED.load(Ordering::Relaxed);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let made = std::panic::catch_unwind(|| {
+            let file = crate::online::here(&file)?;
+            sky::keep(&sky::folder(), &file, &*sky_finder()?)
+        });
+        let made = made.unwrap_or_else(|_| Err(tr!("This photo can't be read.")));
+        if OPENED.load(Ordering::Relaxed) == 0 {
+            let_go();
+        }
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if OPENED.load(Ordering::Relaxed) != opened {
+                return;
+            }
+            let (new, why) = match made {
+                Ok(p) => (Some(p), None),
+                Err(e) => (None, Some(e)),
+            };
+            let wanted = done(&ui, why);
+            if new.is_some() {
+                show_skies(&ui, new.filter(|_| wanted));
+            }
+        });
+    });
+}
+
+/// Asks for photos that aren't in Photos, keeps the sky of each, and puts in the last one.
+pub fn add_skies(ui: &PhotosWindow) {
     let g = ui.global::<E>();
     if g.get_adding_sky() {
         return;
     }
     g.set_adding_sky(true);
     g.set_problem("".into());
+    let opened = OPENED.load(Ordering::Relaxed);
     let w = ui.as_weak();
     std::thread::spawn(move || {
         let title = tr!("Photos with a sky you like");
         let picked = crate::desktop::pick_photos(&title, &tr!("Photos"), &tr!("All files"));
         let picked = picked.map_err(|_| tr!("The folder picker couldn't be opened."));
         let done = std::panic::catch_unwind(|| {
-            let mut why = None;
+            let (mut why, mut last) = (None, None);
             for p in picked? {
-                if let Err(e) = sky::keep(&sky::folder(), &p, &*sky_finder()?) {
-                    why = Some(e);
+                match sky::keep(&sky::folder(), &p, &*sky_finder()?) {
+                    Ok(p) => last = Some(p),
+                    Err(e) => why = Some(e),
                 }
             }
-            why.map_or(Ok(()), Err)
+            Ok((why, last))
         });
         let done = done.unwrap_or_else(|_| Err(tr!("This photo can't be read.")));
         if OPENED.load(Ordering::Relaxed) == 0 {
@@ -953,10 +994,12 @@ fn add_skies(ui: &PhotosWindow) {
         let _ = w.upgrade_in_event_loop(move |ui| {
             let g = ui.global::<E>();
             g.set_adding_sky(false);
-            if let Err(why) = done {
+            let (why, last) = done.unwrap_or_else(|e| (Some(e), None));
+            let same = OPENED.load(Ordering::Relaxed) == opened;
+            if let Some(why) = why.filter(|_| same) {
                 g.set_problem(why.into());
             }
-            show_skies(&ui);
+            show_skies(&ui, last.filter(|_| same));
         });
     });
 }
@@ -1220,7 +1263,7 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
     on!(on_tool_changed, |ui| {
         with(ui, |_| {});
         if ui.global::<E>().get_tool() == 5 {
-            show_skies(ui);
+            show_skies(ui, None);
         }
     });
     on!(on_take_sky, |ui, i| {
@@ -1231,7 +1274,6 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             take_sky(ui, i as usize, nth);
         }
     });
-    on!(on_add_sky, |ui| add_skies(ui));
     on!(on_forget_sky, |ui, i| {
         let file = NOW.with(|n| n.borrow().as_ref()?.skies.get(i as usize).cloned());
         // (only Photos' own copy of it: the photo it's from stays as it is)
@@ -1239,7 +1281,7 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             let why = tr!("It couldn't be removed: {}", e);
             ui.global::<E>().set_problem(why.into());
         }
-        show_skies(ui);
+        show_skies(ui, None);
     });
     on!(on_turn_sky, |ui| change(ui, true, |e| {
         if let Some(s) = &mut e.edit.sky {

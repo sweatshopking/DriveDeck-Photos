@@ -1362,6 +1362,42 @@ msgstr "Desativado: a cópia não tem local. Os vídeos mantêm o deles"
 msgid "Saving copies"
 msgstr "Salvando cópias"
 
+msgid "Whose sky?"
+msgstr "O céu de qual foto?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Escolha uma foto. O céu dela vai para a que você está editando e fica guardado para outras."
+
+msgid "With a sky"
+msgstr "Com céu"
+
+msgid "All photos"
+msgstr "Todas as fotos"
+
+msgid "Looking for more…"
+msgstr "Procurando mais…"
+
+msgid "One that isn't in Photos…"
+msgstr "Uma que não está no Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Procurando céus nas suas fotos…"
+
+msgid "There are no photos here yet."
+msgstr "Ainda não há fotos aqui."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Nenhuma foto com céu livre suficiente foi encontrada."
+
+msgid "You can also pick from all your photos."
+msgstr "Você também pode escolher entre todas as suas fotos."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Pegando o céu…"
+
 msgid "The one before"
 msgstr "A anterior"
 

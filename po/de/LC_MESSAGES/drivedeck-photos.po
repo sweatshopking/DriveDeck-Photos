@@ -1356,6 +1356,42 @@ msgstr "Aus: In der Kopie steht kein Ort. Videos behalten ihren"
 msgid "Saving copies"
 msgstr "Kopien werden gespeichert"
 
+msgid "Whose sky?"
+msgstr "Wessen Himmel?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Wähle ein Foto. Sein Himmel kommt in das, das du bearbeitest, und bleibt für andere erhalten."
+
+msgid "With a sky"
+msgstr "Mit Himmel"
+
+msgid "All photos"
+msgstr "Alle Fotos"
+
+msgid "Looking for more…"
+msgstr "Suche weitere…"
+
+msgid "One that isn't in Photos…"
+msgstr "Eins, das nicht in Photos ist…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Suche nach Himmel in deinen Fotos…"
+
+msgid "There are no photos here yet."
+msgstr "Hier sind noch keine Fotos."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Kein Foto mit genug klarem Himmel gefunden."
+
+msgid "You can also pick from all your photos."
+msgstr "Du kannst auch aus allen Fotos wählen."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Nimmt den Himmel…"
+
 msgid "The one before"
 msgstr "Zum vorigen"
 

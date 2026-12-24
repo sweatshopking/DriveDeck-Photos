@@ -1360,6 +1360,42 @@ msgstr "オフ: コピーに位置情報は入りません。動画には残り�
 msgid "Saving copies"
 msgstr "コピーを保存しています"
 
+msgid "Whose sky?"
+msgstr "どの写真の空?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "写真を選ぶと、その空が編集中の写真に入ります。ほかの写真でも使えるように残ります。"
+
+msgid "With a sky"
+msgstr "空のある写真"
+
+msgid "All photos"
+msgstr "すべての写真"
+
+msgid "Looking for more…"
+msgstr "さらに探しています…"
+
+msgid "One that isn't in Photos…"
+msgstr "Photosにない写真…"
+
+msgid "Looking for skies in your photos…"
+msgstr "写真の中の空を探しています…"
+
+msgid "There are no photos here yet."
+msgstr "ここにはまだ写真がありません。"
+
+msgid "No photo with enough clear sky was found."
+msgstr "十分に空が見える写真は見つかりませんでした。"
+
+msgid "You can also pick from all your photos."
+msgstr "すべての写真から選ぶこともできます。"
+
+msgid "Photo {}"
+msgstr "写真 {}"
+
+msgid "Taking its sky…"
+msgstr "空を取り出しています…"
+
 msgid "The one before"
 msgstr "前へ"
 

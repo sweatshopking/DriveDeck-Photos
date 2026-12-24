@@ -11,6 +11,7 @@ import { P, FaceTile, PeopleStart } from "people.slint";
 import { G } from "updates.slint";
 import { C, Twin, Lot, CopiesPage } from "copies.slint";
 import { S, Slideshow } from "slideshow.slint";
+import { Q, SkyTile, SkyPage } from "skies.slint";
 import { H, F, PrivateAsk } from "private.slint";
 import { M, MapPage, Pinned } from "map.slint";
 import { A } from "albums.slint";
@@ -18,7 +19,7 @@ import { W, SaveCopies, Saving } from "save.slint";
 import { J, KeepHere, KeepRow } from "keep.slint";
 import { N, DropHere, Adding } from "add.slint";
 import { K, Stars, Tags, TagRow } from "marks.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -1119,6 +1120,8 @@ export component PhotosWindow inherits Window {
     function edit-photo() { if root.v-can-edit { root.edit(root.viewed-id); } }
     public function editor-closed() { root.editing = false; keys.focus(); }
     if root.editing: Arrive { from-y: 0px; time: 160ms; width: root.width; height: root.height; Editor { width: 100%; height: 100%; backdrop: root.view-backdrop; } }
+    if root.editing && Q.on: Arrive { from-y: 0px; time: 160ms; width: root.width; height: root.height; SkyPage { width: 100%; height: 100%; } }
+    changed editing => { if !root.editing && Q.on { Q.close(); } }
 
     // ---------------- the right-click menus ----------------
     property <int> menu: 0;     // 0 none, 1 a photo, 2 the filter, 3 a folder, 4 the opened photo

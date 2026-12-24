@@ -30,6 +30,18 @@ pub(super) struct Private {
     timer: slint::Timer,
 }
 
+impl Private {
+    /// Every photo that isn't in there, whether it's open or not. `all`: what's seen now.
+    pub fn outside<'a>(&'a self, all: &'a [Item]) -> &'a [Item] {
+        if self.open { &self.aside } else { all }
+    }
+
+    #[cfg(test)]
+    pub fn for_a_test(&mut self, aside: Vec<Item>) {
+        (self.open, self.aside) = (true, aside);
+    }
+}
+
 /// What it can be set to: so many minutes, or never.
 const MINUTES: [u32; 5] = [1, 5, 15, 60, 0];
 const USUAL: u32 = 5;

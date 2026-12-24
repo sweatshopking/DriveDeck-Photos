@@ -203,6 +203,7 @@ mod map_page;
 mod marks;
 mod private_place;
 mod save_copies;
+mod sky_page;
 mod slideshow;
 mod stacked;
 mod updates;
@@ -221,6 +222,7 @@ struct State {
     done: Vec<Change>,
     /// The Duplicates page; and the lot of it that's being looked at in the viewer.
     copies: copies_page::Page,
+    skies: sky_page::Page,
     lot: Option<HashSet<i64>>,
     /// The videos of Live Photos, by their photo: they aren't shown apart.
     live: HashMap<i64, Item>,
@@ -637,6 +639,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             offered: Vec::new(),
             done: Vec::new(),
             copies: copies_page::Page::default(),
+            skies: sky_page::Page::default(),
             keep: None,
             added_to: None,
             lot: None,
@@ -837,6 +840,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     copies_page::connect(&ui);
+    sky_page::connect(&ui);
     stacked::connect(&ui);
     slideshow::connect(&ui);
     map_page::connect(&ui);
@@ -6939,6 +6943,7 @@ fn evict(s: &mut State, view_h: f32) {
         )
         .collect();
     let mut keep: HashSet<i64> = keep.union(&s.copies.near).copied().collect();
+    keep.extend(&s.skies.near);
     // (thrown out while the map shows them, they'd come and go without end)
     if s.view == 5 {
         keep.extend(&s.atlas.near);
@@ -7577,6 +7582,7 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
                 show_faces_here(s, ui, id);
             }
             copies_page::pictures(s, ui);
+            sky_page::pictures(s, ui);
         });
     });
 }

@@ -46,7 +46,9 @@ All of it on this PC, each a step that can be taken away again.
 - **Suggested crops**, up to three, and how far the photo leans: from what draws the eye (colour, light, detail, and the
   horizon), with no download, and from the faces, animals, and things that two of People's models find (20 MB). On those
   173 photos, 166 got a suggestion; people who fill the photo are the rest. Whole heads and bodies stay in, there's room in the way someone looks, nobody is cut in half.
-- **Another sky** from a photo of one's own. A 2 MB model finds the sky (a U²-Net, MIT, in the app itself): on 50 photos it
+- **Another sky** from a photo of one's own, picked from the photos in Photos: those with a sky come first, looked for with
+  the same model on a smaller picture (4 times quicker, the same answer for 168 of 173 photos). Nothing from the private
+  place is offered. A 2 MB model finds the sky (a U²-Net, MIT, in the app itself): on 50 photos it
   missed one sky in a corner, and took a garden far out of focus for one. The edges are worked out at full size, and the
   old sky is taken out of them first.
 

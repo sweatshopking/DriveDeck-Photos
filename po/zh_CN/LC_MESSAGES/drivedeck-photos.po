@@ -1360,6 +1360,42 @@ msgstr "已关闭：副本中不含位置。视频会保留位置"
 msgid "Saving copies"
 msgstr "正在保存副本"
 
+msgid "Whose sky?"
+msgstr "用哪张照片的天空？"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "选择一张照片。它的天空会放进正在编辑的照片，并保留供其他照片使用。"
+
+msgid "With a sky"
+msgstr "有天空的"
+
+msgid "All photos"
+msgstr "所有照片"
+
+msgid "Looking for more…"
+msgstr "正在查找更多…"
+
+msgid "One that isn't in Photos…"
+msgstr "不在 Photos 中的照片…"
+
+msgid "Looking for skies in your photos…"
+msgstr "正在你的照片中查找天空…"
+
+msgid "There are no photos here yet."
+msgstr "这里还没有照片。"
+
+msgid "No photo with enough clear sky was found."
+msgstr "没有找到天空足够开阔的照片。"
+
+msgid "You can also pick from all your photos."
+msgstr "也可以从所有照片中选择。"
+
+msgid "Photo {}"
+msgstr "照片 {}"
+
+msgid "Taking its sky…"
+msgstr "正在提取天空…"
+
 msgid "The one before"
 msgstr "上一张"
 

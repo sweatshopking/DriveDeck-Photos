@@ -1362,6 +1362,42 @@ msgstr "Disattivo: la copia non contiene la posizione. I video mantengono la lor
 msgid "Saving copies"
 msgstr "Salvataggio delle copie"
 
+msgid "Whose sky?"
+msgstr "Il cielo di quale foto?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Scegli una foto. Il suo cielo va in quella che stai modificando e resta per altre."
+
+msgid "With a sky"
+msgstr "Con il cielo"
+
+msgid "All photos"
+msgstr "Tutte le foto"
+
+msgid "Looking for more…"
+msgstr "Ne cerco altre…"
+
+msgid "One that isn't in Photos…"
+msgstr "Una che non è in Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Cerco cieli nelle tue foto…"
+
+msgid "There are no photos here yet."
+msgstr "Qui non ci sono ancora foto."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Nessuna foto con abbastanza cielo libero."
+
+msgid "You can also pick from all your photos."
+msgstr "Puoi anche scegliere tra tutte le tue foto."
+
+msgid "Photo {}"
+msgstr "Foto {}"
+
+msgid "Taking its sky…"
+msgstr "Prendo il suo cielo…"
+
 msgid "The one before"
 msgstr "La precedente"
 

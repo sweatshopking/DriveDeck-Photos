@@ -1360,6 +1360,42 @@ msgstr "꺼짐: 사본에 위치가 들어가지 않음. 동영상에는 그대�
 msgid "Saving copies"
 msgstr "사본을 저장하는 중"
 
+msgid "Whose sky?"
+msgstr "어떤 사진의 하늘?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "사진을 고르세요. 그 하늘이 편집 중인 사진에 들어가고, 다른 사진에도 쓸 수 있게 보관됩니다."
+
+msgid "With a sky"
+msgstr "하늘이 있는 사진"
+
+msgid "All photos"
+msgstr "모든 사진"
+
+msgid "Looking for more…"
+msgstr "더 찾는 중…"
+
+msgid "One that isn't in Photos…"
+msgstr "Photos에 없는 사진…"
+
+msgid "Looking for skies in your photos…"
+msgstr "사진에서 하늘을 찾는 중…"
+
+msgid "There are no photos here yet."
+msgstr "아직 사진이 없습니다."
+
+msgid "No photo with enough clear sky was found."
+msgstr "하늘이 충분히 보이는 사진을 찾지 못했습니다."
+
+msgid "You can also pick from all your photos."
+msgstr "모든 사진에서 고를 수도 있습니다."
+
+msgid "Photo {}"
+msgstr "사진 {}"
+
+msgid "Taking its sky…"
+msgstr "하늘을 가져오는 중…"
+
 msgid "The one before"
 msgstr "이전"
 

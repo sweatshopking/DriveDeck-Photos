@@ -1364,6 +1364,42 @@ msgstr "Выключено: в копии нет места съёмки. В в�
 msgid "Saving copies"
 msgstr "Сохранение копий"
 
+msgid "Whose sky?"
+msgstr "Небо с какого фото?"
+
+msgid "Pick a photo. Its sky goes into the one you're editing, and is kept for others."
+msgstr "Выберите фото. Его небо попадёт в то, которое вы правите, и сохранится для других."
+
+msgid "With a sky"
+msgstr "С небом"
+
+msgid "All photos"
+msgstr "Все фото"
+
+msgid "Looking for more…"
+msgstr "Ищу ещё…"
+
+msgid "One that isn't in Photos…"
+msgstr "Фото не из Photos…"
+
+msgid "Looking for skies in your photos…"
+msgstr "Ищу небо на ваших фото…"
+
+msgid "There are no photos here yet."
+msgstr "Здесь пока нет фото."
+
+msgid "No photo with enough clear sky was found."
+msgstr "Фото с достаточно открытым небом не найдено."
+
+msgid "You can also pick from all your photos."
+msgstr "Можно выбрать и из всех фото."
+
+msgid "Photo {}"
+msgstr "Фото {}"
+
+msgid "Taking its sky…"
+msgstr "Берём небо…"
+
 msgid "The one before"
 msgstr "Предыдущее"
 

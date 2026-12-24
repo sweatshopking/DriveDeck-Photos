@@ -1,0 +1,69 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Picks the photo whose sky goes into the one being edited, from the photos in Photos.
+
+import { T, Icon, PushButton, Link, Pick } from "parts.slint";
+
+export struct SkyTile { id: int, n: int, img: image, loaded: bool }
+
+export global Q {
+    in property <bool> on;
+    in property <bool> every;              // every photo, not only those with a sky
+    in property <[SkyTile]> tiles;         // those near the screen; `n`: which place in the list
+    in property <int> count;               // how many there are in the list
+    in property <bool> looking;            // for more with a sky
+    in property <int> busy;                // the one whose sky is being taken
+    in property <string> problem;
+    in property <string> month;            // of the first ones on screen
+    callback open(); callback close(); callback list(bool); callback pick(int); callback file();
+    callback seen(length, length, int, length);   // what part of the list is on screen, how many go in a row, and how tall one is
+}
+
+export component SkyPage inherits Rectangle {
+    background: #0b0c0e;
+    property <length> pad: max(32px, (root.width - 1400px) / 2);
+    // (nothing under it takes clicks)
+    TouchArea { scroll-event(e) => { return accept; } }
+    Text { x: root.pad; y: 28px; text: @tr("Whose sky?"); font-size: 36px; font-weight: 600; color: T.ink; letter-spacing: -0.6px; }
+    Text { x: root.pad; y: 78px; width: root.width - 2 * root.pad - 160px; wrap: word-wrap; font-size: 13px; color: Q.problem != "" ? T.danger : T.dim;
+        text: Q.problem != "" ? Q.problem : @tr("Pick a photo. Its sky goes into the one you're editing, and is kept for others."); }
+    PushButton { x: root.width - root.pad - self.width; y: 32px; text: @tr("Cancel"); clicked => { Q.close(); } }
+    Rectangle { x: root.pad; y: 112px; height: 38px; width: lists.preferred-width; border-radius: 10px; background: #ffffff0d;
+        lists := HorizontalLayout { padding: 3px; spacing: 3px;
+            Pick { text: @tr("With a sky"); on: !Q.every; clicked => { flick.content-y = 0; Q.list(false); keys.focus(); } }
+            Pick { text: @tr("All photos"); on: Q.every; clicked => { flick.content-y = 0; Q.list(true); keys.focus(); } } } }
+    Text { x: root.pad + lists.preferred-width + 18px; y: 112px; height: 38px; vertical-alignment: center; font-size: 13px; color: T.dim;
+        text: Q.looking && !Q.every ? (Q.month == "" ? @tr("Looking for more…") : Q.month + "  ·  " + @tr("Looking for more…")) : Q.month; }
+    Link { x: root.width - root.pad - self.width; y: 123px; text: @tr("One that isn't in Photos…"); clicked => { Q.file(); } }
+    if Q.count == 0: VerticalLayout { x: root.pad; y: root.height * 0.42; width: root.width - 2 * root.pad; alignment: start; spacing: 10px;
+        Text { text: Q.looking && !Q.every ? @tr("Looking for skies in your photos…") : Q.every ? @tr("There are no photos here yet.") : @tr("No photo with enough clear sky was found."); font-size: 20px; color: T.ink; horizontal-alignment: center; }
+        if !Q.every: Text { text: @tr("You can also pick from all your photos."); font-size: 13px; color: T.dim; horizontal-alignment: center; } }
+    flick := Flickable { x: root.pad; y: 166px; width: root.width - 2 * root.pad + 12px; height: root.height - 166px;
+        property <int> cols: max(2, floor((self.width - 12px) / 220px));
+        property <length> cell: (self.width - 12px) / self.cols;
+        property <length> tall: self.cell * 0.72;
+        content-height: ceil(Q.count / self.cols) * self.tall + 40px;
+        changed content-height => { self.content-y = min(0px, max(self.content-y, self.height - self.content-height)); self.tell(); }
+        function tell() { Q.seen(-self.content-y, self.height, self.cols, self.tall); }
+        changed content-y => { self.tell(); } changed height => { self.tell(); } changed cols => { self.tell(); } changed tall => { self.tell(); } init => { self.tell(); }
+        Rectangle { width: parent.width; height: flick.content-height;
+            for t in Q.tiles: Rectangle { x: mod(t.n, flick.cols) * flick.cell; y: floor(t.n / flick.cols) * flick.tall; width: flick.cell - 10px; height: flick.tall - 10px; border-radius: 10px; clip: true; background: T.tile;
+                accessible-role: button; accessible-label: @tr("Photo {}", t.n + 1); accessible-action-default => { Q.pick(t.id); }
+                if t.loaded: Image { width: 100%; height: 100%; source: t.img; image-fit: cover; opacity: Q.busy != 0 && Q.busy != t.id ? 0.4 : 1; }
+                if Q.busy == t.id: Rectangle { background: #0b0c0ea0; Text { width: 100%; height: 100%; text: @tr("Taking its sky…"); font-size: 13px; font-weight: 600; color: T.ink; horizontal-alignment: center; vertical-alignment: center; } }
+                Rectangle { border-radius: 10px; border-width: ta.has-hover || Q.busy == t.id ? 2.5px : 0px; border-color: T.accent; }
+                ta := TouchArea { mouse-cursor: pointer; clicked => { Q.pick(t.id); keys.focus(); } } }
+        } }
+    keys := FocusScope { width: 0px; height: 0px;
+        key-pressed(e) => {
+            if e.text == Key.Escape { Q.close(); }
+            else if e.text == Key.PageDown || e.text == " " { flick.content-y = max(flick.content-y - flick.height * 0.9, min(0px, flick.height - flick.content-height)); }
+            else if e.text == Key.PageUp { flick.content-y = min(0px, flick.content-y + flick.height * 0.9); }
+            else if e.text == Key.Home { flick.content-y = 0; }
+            else if e.text == Key.End { flick.content-y = min(0px, flick.height - flick.content-height); }
+            return accept;
+        }
+    }
+    init => { keys.focus(); }
+}
