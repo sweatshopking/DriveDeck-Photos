@@ -115,6 +115,10 @@ ALTER TABLE yours.people ADD COLUMN uid TEXT;
 -- photos deleted in Photos: they weren't moved, so what's yours isn't handed to one just like it
 CREATE TABLE yours.deleted (file INTEGER PRIMARY KEY) WITHOUT ROWID;
 ",
+    "
+-- photos that look like receipts, and aren't: you took them out
+CREATE TABLE yours.no_receipts (file INTEGER PRIMARY KEY);
+",
 ];
 
 /// Behind the path of a deleted photo when another one has its name now. (No file is called so.)
@@ -271,6 +275,7 @@ impl Library {
             tx.execute_batch(&format!("PRAGMA yours.user_version = {}", i + 1))?;
             tx.commit()?;
         }
+        self.db.execute_batch(super::read::FORGET_PRIVATE)?;
         Ok(self)
     }
 
@@ -618,7 +623,23 @@ impl Library {
     }
 
     /// `table`: one of the tables that only say which files.
-    fn flag(&self, table: &str, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
+    /// The same goes for the same photo in another account.
+    pub(super) fn flag(&self, table: &str, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
+        let all = self.copies(items)?;
+        let mut changed = self.flag_these(table, &all, on)?;
+        if all.len() > items.len() {
+            let asked: HashSet<i64> = items.iter().copied().collect();
+            changed.retain(|i| asked.contains(i));
+        }
+        Ok(changed)
+    }
+
+    pub(super) fn flag_these(
+        &self,
+        table: &str,
+        items: &[i64],
+        on: bool,
+    ) -> rusqlite::Result<Vec<i64>> {
         self.batch(|_| {
             let mut changed = Vec::new();
             for &item in items {

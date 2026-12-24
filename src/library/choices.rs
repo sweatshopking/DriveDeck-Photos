@@ -1310,7 +1310,7 @@ mod tests {
             self.lib.hearts().unwrap().len()
         }
         fn face(&self, path: &str, who: usize) {
-            let all = self.lib.to_look(99).unwrap();
+            let all = self.lib.to_look(false).unwrap();
             let t = all.iter().find(|t| t.path == path).unwrap();
             let mut like = vec![0.0; faces::LONG];
             like[who] = 1.0;

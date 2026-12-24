@@ -436,6 +436,130 @@ fn others_and_trouble() {
     assert!(t.is_there("1.jpg"));
 }
 
+/// The same photos in a folder here and on the server: one photo, whatever is done to it.
+#[test]
+#[ignore]
+fn in_two_places() {
+    let t = begin();
+    let here = drivedeck_core::core::data_home().join("Synced");
+    std::fs::create_dir_all(here.join("Trip")).unwrap();
+    let source = Source {
+        id: format!("folder:{}", here.display()),
+        name: "Synced".into(),
+        root: here.clone(),
+        skip: Vec::new(),
+        hidden: false,
+    };
+    t.there.make_folder(&t.path("Trip")).unwrap();
+    for n in 0..3u8 {
+        let name = format!("Trip/{n}.jpg");
+        t.put(&name, n);
+        std::fs::write(here.join(&name), picture(n)).unwrap();
+        let when = std::time::UNIX_EPOCH + Duration::from_secs(DAY as u64 + u64::from(n));
+        let f = std::fs::File::options()
+            .write(true)
+            .open(here.join(&name))
+            .unwrap();
+        f.set_modified(when).unwrap();
+    }
+    // (another one of that name)
+    t.put("0.jpg", 9);
+    let of_folder = |n: u8| Target {
+        account: source.id.clone(),
+        root: here.clone(),
+        path: format!("Trip/{n}.jpg"),
+    };
+    let scan = || {
+        drivedeck_photos::library::scan::scan(&t.lib, &source, &mut || {}).unwrap();
+    };
+    scan();
+    let mut far = t.source.clone();
+    far.skip = vec!["OneDrive/".into()];
+    online::watch(&t.file, std::slice::from_ref(&far), || {});
+    t.until("the list never came", &|| {
+        t.lib.cloud_done(&far.id).unwrap() && t.id("0.jpg").is_some()
+    });
+    // (as the window does it whenever it reads the library)
+    let shown = || {
+        let mut all = t.lib.timeline().unwrap();
+        let top = format!("{}/", t.top);
+        all.retain(|i| i.account == source.id || i.path.starts_with(&top));
+        let twins = drivedeck_photos::library::twins::find(&all);
+        t.lib.twins_agree(&twins, &all).unwrap();
+        all.retain(|i| !twins.contains_key(&i.id));
+        let mut out: Vec<String> = all.into_iter().map(|i| i.path).collect();
+        out.sort();
+        out
+    };
+    let one_each: Vec<String> = [
+        format!("{}/0.jpg", t.top),
+        "Trip/0.jpg".into(),
+        "Trip/1.jpg".into(),
+        "Trip/2.jpg".into(),
+    ]
+    .into();
+    let sorted = |mut v: Vec<String>| {
+        v.sort();
+        v
+    };
+    assert_eq!(shown(), sorted(one_each.clone()));
+
+    // ---- a heart goes both ways ----
+    let id = |n: u8| t.lib.id_of(&source.id, &format!("Trip/{n}.jpg")).unwrap();
+    t.lib.set_hearts(&[id(1).unwrap()], true).unwrap();
+    t.until("a heart here is a favourite there", &|| {
+        t.hearted_there("Trip/1.jpg")
+    });
+    t.there.set_favourite(&t.path("Trip/2.jpg"), true).unwrap();
+    t.again("and a favourite there is one here", &|| {
+        let hearts = t.lib.hearts().unwrap();
+        hearts.contains(&id(2).unwrap())
+    });
+    // private in both, and the server isn't told anything
+    t.lib.set_private(&[id(0).unwrap()], true).unwrap();
+    t.lib.set_hearts(&[id(0).unwrap()], true).unwrap();
+    assert!(
+        t.lib
+            .private()
+            .unwrap()
+            .contains(&t.id("Trip/0.jpg").unwrap())
+    );
+    online::look_again();
+    std::thread::sleep(Duration::from_secs(4));
+    assert!(!t.hearted_there("Trip/0.jpg"));
+
+    // ---- deleted once, gone from both, and back in both ----
+    let both = |n: u8| vec![(of_folder(n), t.at(&format!("Trip/{n}.jpg")))];
+    let gone = ok(changes::delete_both(
+        &t.lib,
+        vec![of_folder(1)],
+        both(1),
+        &t.trash,
+    ));
+    assert!(!here.join("Trip/1.jpg").exists() && !t.is_there("Trip/1.jpg"));
+    let left: Vec<String> = one_each
+        .iter()
+        .filter(|p| *p != "Trip/1.jpg")
+        .cloned()
+        .collect();
+    assert_eq!(shown(), sorted(left));
+    t.undo(gone);
+    assert!(here.join("Trip/1.jpg").exists() && t.is_there("Trip/1.jpg"));
+    assert_eq!(shown(), sorted(one_each.clone()));
+    assert!(t.hearted("Trip/1.jpg"));
+    // whatever keeps the two alike was quicker: nothing to complain about
+    t.there.delete(&t.path("Trip/2.jpg"), "").unwrap();
+    let gone = ok(changes::delete_both(
+        &t.lib,
+        vec![of_folder(2)],
+        both(2),
+        &t.trash,
+    ));
+    assert!(t.id("Trip/2.jpg").is_none() && !here.join("Trip/2.jpg").exists());
+    t.undo(gone);
+    assert!(here.join("Trip/2.jpg").exists());
+}
+
 /// Pictures of what servers mostly can't draw, and a video that's played without fetching it.
 #[test]
 #[ignore]

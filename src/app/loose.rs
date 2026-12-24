@@ -227,15 +227,18 @@ pub(super) fn in_timeline(
     account: &str,
     rel: &str,
 ) -> Option<usize> {
-    let is = |i: &Item| i.account == account && i.path == rel;
-    let at = s.items.iter().position(is);
+    let is = |s: &State, i: &Item| {
+        let mut all = everywhere(s, i);
+        all.any(|c| c.account == account && c.path == rel)
+    };
+    let at = s.items.iter().position(|i| is(s, i));
     // (the others are aside while the private place is open: it closes for them)
-    if at.is_some() || !s.all.iter().chain(&s.private.aside).any(is) {
+    if at.is_some() || !s.all.iter().chain(&s.private.aside).any(|i| is(s, i)) {
         return at;
     }
     (s.filter, s.album, s.person, s.only_here) = (None, None, None, false);
     from_the_top(s, ui);
-    s.items.iter().position(is)
+    s.items.iter().position(|i| is(s, i))
 }
 
 /// The editor on it. Its original stays as it is: there's nowhere to say what it was before.

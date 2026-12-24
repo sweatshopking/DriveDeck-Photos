@@ -52,6 +52,8 @@ pub enum Change {
     Marked(crate::library::marks::Before),
     /// Photos were put in an album, or taken out of it.
     Album(i64, Vec<i64>, bool),
+    /// Photos aren't receipts, or are again.
+    NoReceipts(Vec<i64>, bool),
     /// Photos went into the private place, or out of it.
     Private(Vec<i64>, bool),
     /// Photos of a stack that were taken apart.
@@ -74,7 +76,10 @@ impl Change {
             Change::Added(v, far) => v.len() + far.len(),
             Change::Moved(v) => v.len(),
             Change::MovedOnline(v, far) => v.len() + far.len(),
-            Change::Hearts(v, _) | Change::Private(v, _) | Change::Album(_, v, _) => v.len(),
+            Change::Hearts(v, _)
+            | Change::NoReceipts(v, _)
+            | Change::Private(v, _)
+            | Change::Album(_, v, _) => v.len(),
             Change::Places(v, _) => v.len(),
             Change::Marked(b) => b.stars.len() + b.tags.len(),
             Change::Made(_)
@@ -88,7 +93,7 @@ impl Change {
         }
     }
 
-    /// As people count them: a Live Photo and its video are one.
+    /// As people count them: a Live Photo and its video are one, and so is a photo in two accounts.
     pub fn things(&self) -> usize {
         let paths: Vec<&Target> = match self {
             Change::Deleted(v) => v.iter().map(|x| &x.0).collect(),
@@ -116,10 +121,17 @@ impl Change {
             .filter(|t| !video(t))
             .map(|t| name(t))
             .collect();
-        let theirs = paths
+        // (and the same one in two accounts is one: as many of a name as the account with most of them has)
+        let mut of: std::collections::HashMap<String, std::collections::HashMap<&str, usize>> =
+            std::collections::HashMap::new();
+        for t in paths
             .iter()
-            .filter(|t| video(t) && photos.contains(&name(t)));
-        paths.len() - theirs.count()
+            .filter(|t| !(video(t) && photos.contains(&name(t))))
+        {
+            let file = t.path.rsplit('/').next().unwrap_or_default().to_lowercase();
+            *(of.entry(file).or_default()).entry(&t.account).or_default() += 1;
+        }
+        of.values().filter_map(|a| a.values().max()).sum()
     }
 
     pub fn is_empty(&self) -> bool {
@@ -201,6 +213,59 @@ fn apart(lib: &Library, targets: Vec<Target>) -> (Vec<Target>, Vec<(Target, Far)
 fn one(lib: &Library, t: &Target) -> (Option<Target>, Option<(Target, Far)>) {
     let (mut here, mut far) = apart(lib, vec![t.clone()]);
     (here.pop(), far.pop())
+}
+
+/// Deletes photos, and those that are the same in another account: `twins`, each with the one it's the same
+/// as. One whose first copy couldn't be deleted stays too.
+pub fn delete_both(
+    lib: &Library,
+    targets: Vec<Target>,
+    twins: Vec<(Target, Target)>,
+    trash: &std::path::Path,
+) -> Outcome {
+    let (first, why) = delete_all(lib, targets, trash);
+    let mut more = Vec::new();
+    for (of, t) in twins {
+        if matches!(lib.id_of(&of.account, &of.path), Ok(Some(_))) {
+            continue;
+        }
+        // (it was the very same file, or whatever keeps the two alike was quicker)
+        let gone = t.root.is_dir()
+            && !t.root.join(&t.path).exists()
+            && matches!(lib.far(&t.account, &t.path), Ok(None));
+        if gone {
+            let _ = lib.deleted(&t.account, &t.path);
+        } else {
+            more.push(t);
+        }
+    }
+    let (here, far) = apart(lib, more);
+    let far = far
+        .into_iter()
+        .filter(|(t, f)| {
+            let there = crate::online::is_there(f);
+            if !there {
+                let _ = lib.cloud_news(&t.account, &[News::Gone(f.id.clone())]);
+                let _ = lib.deleted(&t.account, &t.path);
+            }
+            there
+        })
+        .map(|(t, _)| t);
+    let (then, other) = delete_all(lib, here.into_iter().chain(far).collect(), trash);
+    let parts = |c: Change| match c {
+        Change::Deleted(v) => (v, Vec::new()),
+        Change::DeletedOnline(v, far) => (v, far),
+        _ => unreachable!("deleting is Deleted"),
+    };
+    let ((mut here, mut far), (h, f)) = (parts(first), parts(then));
+    here.extend(h);
+    far.extend(f);
+    let change = if far.is_empty() {
+        Change::Deleted(here)
+    } else {
+        Change::DeletedOnline(here, far)
+    };
+    (change, why.or(other))
 }
 
 /// Deletes photos, those that are here and those that are only online.
@@ -1433,6 +1498,13 @@ pub fn undo(
             Err(e) => {
                 problem = Some(e.to_string());
                 Change::Hearts(ids, on)
+            }
+        },
+        Change::NoReceipts(ids, not) => match lib.no_receipts(&ids, !not) {
+            Ok(_) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::NoReceipts(ids, not)
             }
         },
         Change::Album(album, ids, in_it) => match lib.set_in_album(album, &ids, !in_it) {

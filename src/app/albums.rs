@@ -324,8 +324,10 @@ fn shift(s: &mut State, ui: &PhotosWindow, i: usize, by: i32) {
         .iter()
         .skip(1)
         .filter_map(|f| f.prefix.parse().ok())
+        .filter(|id| *id > 0)
         .collect();
-    let Some(from) = i.checked_sub(1).filter(|f| *f < ids.len()) else {
+    let id = s.shelves.get(i).and_then(|f| f.prefix.parse().ok());
+    let Some(from) = id.and_then(|id: i64| ids.iter().position(|x| *x == id)) else {
         return;
     };
     let to = match by {
@@ -354,24 +356,27 @@ pub(super) fn fitting<'a>(s: &'a State, r: &Rule) -> Vec<&'a Item> {
         .iter()
         .filter(|i| {
             r.folder.as_ref().is_none_or(|(acc, prefix)| {
-                &i.account == acc
-                    && i.path
-                        .strip_prefix(prefix.as_str())
-                        .is_some_and(|rest| !(r.only_here && rest.contains('/')))
+                everywhere(s, i).any(|c| {
+                    &c.account == acc
+                        && c.path
+                            .strip_prefix(prefix.as_str())
+                            .is_some_and(|rest| !(r.only_here && rest.contains('/')))
+                })
             })
         })
         .filter(|i| person.is_none_or(|p| p.is_some_and(|p| p.contains(&i.id))))
         .filter(|i| r.kind == 0 || (r.kind == 2) == i.video)
-        .filter(|i| r.only.as_ref().is_none_or(|a| *a == i.account))
+        .filter(|i| {
+            let is = |a: &String| everywhere(s, i).any(|c| *a == c.account);
+            r.only.as_ref().is_none_or(is)
+        })
         .filter(|i| r.stars == 0 || s.marks.stars.get(&i.id).is_some_and(|n| *n >= r.stars))
         // (what's not read yet doesn't hide anything: it's looked at again then)
         .filter(|i| {
             words.is_empty()
                 || s.texts.is_empty()
                 || by_look.contains(&i.id)
-                || s.texts
-                    .get(&i.id)
-                    .is_some_and(|t| crate::search::matches(t, &words))
+                || reading_page::fits(s, i.id, &words)
         })
         .collect()
 }
@@ -439,6 +444,11 @@ pub(super) fn shelves(s: &mut State) {
         0 => shelf(0, &tr!("Favourites"), &s.hearts, true).0,
         id => shelf(id, &tr!("Everything in it"), &photos_of(s, id), true).0,
     };
+    // (nothing of yours, so it's neither renamed nor moved)
+    let receipts = Some(s.reading.receipts())
+        .filter(|r| inside == 0 && !r.is_empty())
+        .map(|r| shelf(ON_RECEIPTS, &album_name(s, ON_RECEIPTS), r, true).0)
+        .filter(|r| r.photos > 0);
     let mut all: Vec<_> = s
         .albums
         .iter()
@@ -453,6 +463,7 @@ pub(super) fn shelves(s: &mut State) {
         _ => {}
     }
     s.shelves = std::iter::once(first)
+        .chain(receipts)
         .chain(all.into_iter().map(|((e, _), _)| e))
         .collect();
 }

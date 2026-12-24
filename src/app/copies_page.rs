@@ -197,6 +197,31 @@ fn start(s: &mut State, ui: &PhotosWindow) {
     });
 }
 
+/// Asks what those that are only online add up to, where there's another one of that size.
+fn with_sums(mut all: Vec<One>) -> Vec<One> {
+    let mut sizes: HashMap<u64, usize> = HashMap::new();
+    for o in &all {
+        *sizes.entry(o.size).or_default() += 1;
+    }
+    let far = |o: &One| {
+        let twice = o.online.is_some() && o.size > 0 && sizes[&o.size] > 1;
+        twice.then(|| crate::online::far(&o.file)).flatten()
+    };
+    let far: HashMap<i64, crate::library::cloud::Far> =
+        all.iter().filter_map(|o| Some((o.id, far(o)?))).collect();
+    if far.is_empty() {
+        return all;
+    }
+    let them: Vec<_> = far.values().cloned().collect();
+    let sums = crate::online::sums(&them);
+    for o in &mut all {
+        if let Some(sum) = far.get(&o.id).and_then(|f| sums.get(&f.id)) {
+            o.online = Some(sum.clone());
+        }
+    }
+    all
+}
+
 fn compare(
     shown: &HashSet<i64>,
     roots: &HashMap<String, PathBuf>,
@@ -204,22 +229,26 @@ fn compare(
     let words = |e: rusqlite::Error| e.to_string();
     let lib = Library::open(&library_file()).map_err(words)?;
     let all: Vec<One> = lib
-        .to_compare()
+        .to_compare(crate::glance::online_too())
         .map_err(words)?
         .into_iter()
         .filter(|r| shown.contains(&r.0))
-        .filter_map(|(id, account, path, video, size, modified, across)| {
-            Some(One {
-                file: roots.get(&account)?.join(path),
-                id,
-                account,
-                video,
-                size,
-                modified,
-                across,
-            })
-        })
+        .filter_map(
+            |(id, account, path, video, size, modified, across, online)| {
+                Some(One {
+                    online: online.then(String::new),
+                    file: roots.get(&account)?.join(path),
+                    id,
+                    account,
+                    video,
+                    size,
+                    modified,
+                    across,
+                })
+            },
+        )
         .collect();
+    let all = with_sums(all);
     let files: HashMap<i64, (u64, i64)> =
         all.iter().map(|o| (o.id, (o.size, o.modified))).collect();
     let known = Mutex::new(lib.compared().map_err(words)?);
@@ -603,7 +632,7 @@ fn ask_delete(s: &mut State, ui: &PhotosWindow) {
         return;
     }
     let these = those(&s.all, &ids);
-    let mut text = where_deleted_go(&these, &s.roots);
+    let mut text = where_deleted_go(s, &these);
     let going: HashSet<i64> = ids.iter().copied().collect();
     let went = |id: &i64| going.contains(id);
     let of: Vec<&Group> = s

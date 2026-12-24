@@ -245,7 +245,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
                         }
                         .into(),
                     );
-                    let text = where_deleted_go(&those(&s.all, &others), &s.roots);
+                    let text = where_deleted_go(s, &those(&s.all, &others));
                     ui.set_ask_text(text.into());
                     ui.set_ask_error("".into());
                     ui.set_ask_name("".into());

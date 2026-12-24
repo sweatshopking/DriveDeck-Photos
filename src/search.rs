@@ -43,21 +43,49 @@ pub fn words(query: &str) -> Vec<String> {
 
 /// Whether every word is in the item's text.
 pub fn matches(text: &str, words: &[String]) -> bool {
-    words.iter().all(|w| {
-        // ("photos" and "videos" find the same as "photo" and "video")
-        let w = match w.as_str() {
-            "photos" => "photo",
-            "pictures" if !text.contains("pictures") => "picture",
-            "videos" => "video",
-            w => w,
-        };
-        text.contains(w)
+    words.iter().all(|w| has(text, w))
+}
+
+/// Whether a word is in it.
+pub fn has(text: &str, word: &str) -> bool {
+    // ("photos" and "videos" find the same as "photo" and "video")
+    let w = match word {
+        "photos" => "photo",
+        "pictures" if !text.contains("pictures") => "picture",
+        "videos" => "video",
+        w => w,
+    };
+    text.contains(w)
+}
+
+/// Whether a photo has this word written in it. Short ones count where a word begins ("art" isn't in
+/// "cart"); long ones anywhere, as the space before one is easily missed.
+pub fn reads(written: &str, word: &str) -> bool {
+    if word.chars().count() > 4 || word.starts_with(crate::receipt::unspaced) {
+        return written.contains(word);
+    }
+    written.match_indices(word).any(|(at, _)| {
+        let before = written[..at].chars().next_back();
+        // (a number goes on: "12" isn't in "2012", but it is in "$12")
+        !before.is_some_and(char::is_alphanumeric)
     })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn whats_written_is_found_where_words_begin() {
+        let t = "caution\nwet floor $12\nallyear round\n本日休業";
+        for w in ["caution", "wet", "flo", "12", "year r", "休業", "allyear"] {
+            assert!(reads(t, w), "{w}");
+        }
+        for w in ["et", "2", "oor", "year", "aution x", "犬"] {
+            assert!(!reads(t, w), "{w}");
+        }
+        assert!(!reads("spaceislost", "island") && reads("spaceislost", "islost"));
+    }
 
     #[test]
     fn finds_by_name_folder_date_camera_and_kind() {

@@ -46,6 +46,14 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 
 fn token(account: &str, fresh: bool) -> Result<Token, No> {
     static TOKENS: Mutex<Option<HashMap<String, Token>>> = Mutex::new(None);
+    // (a test's made-up server)
+    if cfg!(test) && account.starts_with("http://127.0.0.1:") {
+        return Ok(Token {
+            access: "made up".into(),
+            expires: Instant::now() + Duration::from_secs(9),
+            graph: account.into(),
+        });
+    }
     let mut all = lock(&TOKENS);
     let all = all.get_or_insert_default();
     if let Some(t) = all.get(account)
@@ -134,6 +142,18 @@ fn quiet() -> Duration {
     lock(&QUIET).map_or(Duration::ZERO, |q| {
         q.saturating_duration_since(Instant::now())
     })
+}
+
+/// Not now, while it does.
+fn left_alone() -> Result<(), No> {
+    match quiet() {
+        Duration::ZERO => Ok(()),
+        left => Err(No {
+            status: 429,
+            wait: Some(left),
+            words: String::new(),
+        }),
+    }
 }
 
 // ---- the list ----
@@ -598,6 +618,9 @@ pub fn far(path: &Path) -> Option<Far> {
 }
 
 fn cache() -> PathBuf {
+    if cfg!(test) {
+        return std::env::temp_dir().join(format!("ddp-online-{}", std::process::id()));
+    }
     drivedeck_core::core::cache_home().join("drivedeck-photos/online")
 }
 
@@ -668,20 +691,87 @@ pub fn preview(f: &Far) -> Result<PathBuf, No> {
         used(&file);
         return Ok(file);
     }
-    let left = quiet();
-    if !left.is_zero() {
-        return Err(No {
-            status: 429,
-            wait: Some(left),
-            words: String::new(),
-        });
-    }
+    left_alone()?;
     let got = ask(&f.account, &mut |t| {
         let url = format!("{}/thumbnails/0/large/content", item(t, f));
         cloud::bytes(t, &url, PREVIEW)
     })?;
     keep(&file, &got)?;
     Ok(file)
+}
+
+/// How big a picture is asked for where a preview is too small, to read what's written in it.
+pub const BIG: u32 = 1600;
+
+/// What a search looks at of a photo that's only online: its preview, or a picture `big` pixels
+/// long, which isn't kept. None: OneDrive has none of it.
+pub fn glimpse(f: &Far, big: Option<u32>) -> Result<Option<image::DynamicImage>, No> {
+    // (it's in no hurry: a few at a time, however many searches there are)
+    static AT_ONCE: Mutex<usize> = Mutex::new(0);
+    static FREE: Condvar = Condvar::new();
+    const FEW: usize = 3;
+    struct Place;
+    impl Drop for Place {
+        fn drop(&mut self) {
+            *lock(&AT_ONCE) -= 1;
+            FREE.notify_one();
+        }
+    }
+    let mut now = lock(&AT_ONCE);
+    while *now >= FEW {
+        now = FREE.wait(now).unwrap_or_else(|e| e.into_inner());
+    }
+    *now += 1;
+    drop(now);
+    let _place = Place;
+    let got = match big {
+        None => preview(f).and_then(|p| std::fs::read(p).map_err(unkept)),
+        Some(big) => left_alone().and_then(|()| {
+            ask(&f.account, &mut |t| {
+                let url = format!("{}/thumbnails/0/c{big}x{big}/content", item(t, f));
+                cloud::bytes(t, &url, PREVIEW)
+            })
+        }),
+    };
+    match got {
+        Ok(b) => Ok(image::load_from_memory(&b).ok()),
+        Err(e) if matches!(e.status, 400 | 404 | 406) => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+/// What OneDrive says the content of these adds up to, as it is now (`sum_of`). One that it doesn't
+/// tell of, or that isn't as it was, isn't in it.
+pub fn sums(them: &[Far]) -> HashMap<String, String> {
+    let mut accounts: HashMap<&str, Vec<&Far>> = HashMap::new();
+    for f in them {
+        accounts.entry(&f.account).or_default().push(f);
+    }
+    let mut out = HashMap::new();
+    for (account, them) in accounts {
+        for some in them.chunks(20) {
+            let got = left_alone().and_then(|()| {
+                ask(account, &mut |t| {
+                    let url = |f: &&Far| format!("{}?$select=id,size,file", item(t, f));
+                    cloud::batch(t, &some.iter().map(url).collect::<Vec<_>>())
+                })
+            });
+            // (no connection, or it's asked too much: without them, nothing is claimed)
+            let Ok(got) = got else { break };
+            for (f, (status, v)) in some.iter().zip(got) {
+                let sum = v["file"]["hashes"]["quickXorHash"].as_str();
+                if let (200, Some(sum), true) = (status, sum, v["size"] == f.size) {
+                    out.insert(f.id.clone(), sum.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Is something on screen still waited for, or does Microsoft want to be left alone?
+pub fn busy() -> bool {
+    !quiet().is_zero() || previews_wait()
 }
 
 /// Only if it was fetched already.
@@ -1217,6 +1307,11 @@ pub fn picture_in_bin(f: &Far, path: &Path) -> Option<PathBuf> {
     file.or_else(|| crate::engine::thumbs::left_of(path, f.modified))
 }
 
+/// Is it still there? (When that can't be asked: as far as is known.)
+pub fn is_there(f: &Far) -> bool {
+    !matches!(same_there(f), Err(e) if e.status == 404)
+}
+
 /// Puts it in the service's own recycle bin. Its preview stays, for the Recycle bin page.
 pub fn delete(f: &Far) -> Result<(), No> {
     if nextcloud::is(&f.account) {
@@ -1481,7 +1576,7 @@ pub struct There {
     pub name: String,
     pub size: u64,
     pub modified: i64,
-    /// What OneDrive makes of its content (`quick_xor`).
+    /// What OneDrive makes of its content (`sum_of`).
     pub hash: Option<String>,
 }
 
@@ -1566,7 +1661,7 @@ pub fn already_there<'a>(
             Some(h) => {
                 let mine = mine.get_or_insert_with(|| {
                     let f = std::fs::File::open(file);
-                    f.and_then(|mut f| quick_xor(&mut f)).ok()
+                    f.and_then(|mut f| sum_of(&mut f)).ok()
                 });
                 mine.as_ref() == Some(h)
             }
@@ -1577,7 +1672,7 @@ pub fn already_there<'a>(
 
 /// OneDrive's own sum of a file's content (quickXorHash): each byte is put in 11 bits further on, round
 /// and round in 160 bits, and then how long it is.
-fn quick_xor(from: &mut dyn std::io::Read) -> std::io::Result<String> {
+pub fn sum_of(from: &mut dyn std::io::Read) -> std::io::Result<String> {
     let (mut sums, mut long, mut piece) = ([0u8; 160], 0u64, vec![0; 160 << 10]);
     loop {
         let n = from.read(&mut piece)?;
@@ -1951,7 +2046,7 @@ mod tests {
 
     #[test]
     fn the_sum_is_the_one_onedrive_makes() {
-        let sum = |b: &[u8]| quick_xor(&mut &b[..]).unwrap();
+        let sum = |b: &[u8]| sum_of(&mut &b[..]).unwrap();
         assert_eq!(sum(b""), "AAAAAAAAAAAAAAAAAAAAAAAAAAA=");
         assert_eq!(sum(&[0x4a]), "SgAAAAAAAAAAAAAAAQAAAAAAAAA=");
         assert_eq!(sum(&[0xb5, 0xb4]), "taAFAAAAAAAAAAAAAgAAAAAAAAA=");
@@ -1989,7 +2084,7 @@ mod tests {
             name: name.into(),
             size: 4,
             modified: 100,
-            hash: hash.map(|h| quick_xor(&mut &h[..]).unwrap()),
+            hash: hash.map(|h| sum_of(&mut &h[..]).unwrap()),
         };
         let is = |t: There, when: i64| already_there(&[t], "Scan.tif", &f, 4, when).is_some();
         assert!(!is(there("Scan 1.tif", Some(b"else")), 100));
@@ -2128,5 +2223,147 @@ mod tests {
         assert!(!d.path().join("old").exists(), "with its folder");
         assert!(d.path().join("mid/p.jpg").exists() && d.path().join("new/p.jpg").exists());
         assert!(!left.exists() && d.path().join("coming.new").exists());
+    }
+
+    /// Answers as OneDrive would, by the name of what's asked for. Hands over each question.
+    fn made_up(answers: impl Fn(&str, &str) -> (u16, Vec<u8>) + Send + 'static) -> (String, Asked) {
+        use std::io::{BufRead, Read, Write};
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", server.local_addr().unwrap());
+        let (tell, asked) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for c in server.incoming() {
+                let mut c = std::io::BufReader::new(c.unwrap());
+                let (mut first, mut long) = (String::new(), 0);
+                c.read_line(&mut first).unwrap();
+                loop {
+                    let mut l = String::new();
+                    c.read_line(&mut l).unwrap();
+                    let l = l.trim().to_lowercase();
+                    if let Some(n) = l.strip_prefix("content-length:") {
+                        long = n.trim().parse().unwrap();
+                    }
+                    if l.is_empty() {
+                        break;
+                    }
+                }
+                let mut body = vec![0; long];
+                c.read_exact(&mut body).unwrap();
+                let body = String::from_utf8(body).unwrap();
+                let (status, answer) = answers(&first, &body);
+                let _ = tell.send((first, body));
+                let head = format!(
+                    "HTTP/1.1 {status} x\r\nRetry-After: 1\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    answer.len()
+                );
+                let c = c.get_mut();
+                c.write_all(head.as_bytes()).unwrap();
+                c.write_all(&answer).unwrap();
+            }
+        });
+        (at, asked)
+    }
+    type Asked = std::sync::mpsc::Receiver<(String, String)>;
+
+    /// One test: how long OneDrive wants to be left alone counts for all of Photos.
+    #[test]
+    fn searches_only_read_and_live_with_every_answer() {
+        use crate::glance::{Glance, fetched};
+        let mut photo = Vec::new();
+        image::RgbImage::new(8, 6)
+            .write_to(
+                &mut std::io::Cursor::new(&mut photo),
+                image::ImageFormat::Png,
+            )
+            .unwrap();
+        let tired = std::sync::atomic::AtomicUsize::new(0);
+        let (at, asked) = made_up(move |line, body| {
+            let is = |name: &str| line.contains(&format!("/items/{name}/"));
+            if line.contains("$batch") {
+                let v: Value = serde_json::from_str(body).unwrap();
+                let one = |r: &Value| {
+                    let url = r["url"].as_str().unwrap();
+                    let sum = json!({"hashes": {"quickXorHash": "sum"}});
+                    let (status, body) = match url {
+                        u if u.contains("same") => (200, json!({"size": 7, "file": sum})),
+                        u if u.contains("changed") => (200, json!({"size": 8, "file": sum})),
+                        u if u.contains("silent") => (200, json!({"size": 7, "file": {}})),
+                        _ => (404, json!({"error": {}})),
+                    };
+                    json!({"id": r["id"], "status": status, "body": body})
+                };
+                let all: Vec<Value> = v["requests"].as_array().unwrap().iter().map(one).collect();
+                return (200, json!({"responses": all}).to_string().into_bytes());
+            }
+            match () {
+                () if is("fine") => (200, photo.clone()),
+                () if is("junk") => (200, b"<html>".to_vec()),
+                () if is("gone") => (404, b"{}".to_vec()),
+                () if is("down") => (500, b"oh".to_vec()),
+                () if is("out") => (401, b"{}".to_vec()),
+                // (too much was asked: once, then it's fine)
+                () => match tired.fetch_add(1, Ordering::Relaxed) {
+                    0 => (429, b"{}".to_vec()),
+                    _ => (200, photo.clone()),
+                },
+            }
+        });
+        let far = |id: &str| Far {
+            account: at.clone(),
+            id: id.into(),
+            name: "a.jpg".into(),
+            size: 7,
+            modified: 1,
+            video: false,
+        };
+        crate::glance::set(true);
+        for big in [None, Some(BIG)] {
+            let look = |id: &str| fetched(far(id), big);
+            assert!(matches!(look("fine"), Glance::Is(i) if i.width() == 8));
+            assert!(matches!(look("junk"), Glance::Never));
+            assert!(matches!(look("gone"), Glance::Never));
+            assert!(matches!(look("down"), Glance::Later));
+        }
+        // its preview is kept, and isn't asked for again
+        let before = asked.try_iter().count();
+        assert_eq!(before, 8);
+        assert!(matches!(fetched(far("fine"), None), Glance::Is(_)));
+        assert_eq!(asked.try_iter().count(), 0);
+        // what adds up: only where it's as it was, and OneDrive says so
+        let them = ["same", "changed", "silent", "gone"].map(far);
+        let got = sums(&them);
+        assert_eq!(got, HashMap::from([("same".into(), "sum".into())]));
+        // asked to wait: it does, and nothing else is asked meanwhile
+        let from = Instant::now();
+        let no = glimpse(&far("busy"), Some(BIG)).unwrap_err();
+        assert_eq!(no.status, 429);
+        assert!(busy());
+        assert_eq!(glimpse(&far("fine2"), None).unwrap_err().status, 429);
+        assert!(sums(&them).is_empty());
+        let all: Vec<_> = asked.try_iter().collect();
+        assert_eq!(all.len(), 2, "the sums, and the one that was too much");
+        assert!(matches!(fetched(far("busy"), Some(BIG)), Glance::Is(_)));
+        assert!(from.elapsed() > Duration::from_millis(700));
+        // it only ever reads
+        for (line, body) in &all {
+            if line.starts_with("POST /$batch ") {
+                let v: Value = serde_json::from_str(body).unwrap();
+                let mut them = v["requests"].as_array().unwrap().iter();
+                assert!(them.all(|r| r["method"] == "GET"));
+            } else {
+                assert!(line.starts_with("GET "), "{line}");
+            }
+        }
+        // signed out: not asked for each photo
+        assert!(matches!(fetched(far("out"), None), Glance::Later));
+        let n = asked.try_iter().count();
+        assert!(matches!(fetched(far("fine3"), None), Glance::Later));
+        assert!(n <= 3 && asked.try_iter().count() == 0);
+        // no connection
+        let mut nowhere = far("fine");
+        nowhere.account = "http://127.0.0.1:1".into();
+        assert!(matches!(fetched(nowhere, Some(BIG)), Glance::Later));
+        crate::glance::set(false);
+        let _ = std::fs::remove_dir_all(cache());
     }
 }

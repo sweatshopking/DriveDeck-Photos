@@ -145,7 +145,7 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
         tell(News::Found);
     }
     let todo: Vec<(ToLook, PathBuf)> = lib
-        .to_look(usize::MAX >> 1)
+        .to_look(crate::glance::online_too())
         .map_err(no)?
         .into_iter()
         .filter_map(|t| {
@@ -180,10 +180,15 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
                 stand_back();
                 loop {
                     let i = next.fetch_add(1, Ordering::Relaxed);
-                    let Some((_, file)) = todo.get(i) else { break };
+                    let Some((t, file)) = todo.get(i) else { break };
                     let same = || on(run) && !CHANGED.load(Ordering::SeqCst);
                     while same() && on_battery() {
                         std::thread::sleep(Duration::from_secs(2));
+                    }
+                    // (something new may be here already: that doesn't wait for the connection)
+                    let new = || AGAIN.load(Ordering::SeqCst);
+                    while same() && !new() && t.online && crate::glance::holds() {
+                        std::thread::sleep(Duration::from_secs(1));
                     }
                     while same() && HOLD.load(Ordering::SeqCst) > 0 {
                         std::thread::sleep(Duration::from_millis(50));
@@ -191,7 +196,9 @@ fn look(library: &Path, run: u64, tell: &(impl Fn(News) + Send)) -> Result<(), S
                     if !same() {
                         break;
                     }
-                    if send.send((i, look_at(finder, file))).is_err() {
+                    let later = t.online && new() && crate::glance::holds();
+                    let seen = (!later).then(|| look_at(finder, file)).flatten();
+                    if send.send((i, seen)).is_err() {
                         break;
                     }
                 }
@@ -255,30 +262,16 @@ fn look_at((faces, pets): &(faces::Finder, pets::Finder), file: &Path) -> Option
     // (its own room: what's on screen never waits for this)
     static ROOM: thumbs::Room = thumbs::Room::new(50_000_000);
     let _place = ROOM.for_photo(file);
-    // (a damaged photo that trips the decoder counts as one that can't be read)
-    let img = thumbs::decode(file);
-    // (nor can it be opened before what it needs is installed)
-    let later = || crate::need::kind(file).is_some_and(|k| !crate::need::works(k));
-    if img.is_none() && (!file.exists() || later()) {
-        return None;
-    }
-    let small = |i: image::DynamicImage| {
-        if i.width().max(i.height()) > crate::engine::faces::LOOK {
-            i.thumbnail(crate::engine::faces::LOOK, crate::engine::faces::LOOK)
-                .to_rgb8()
-        } else {
-            i.to_rgb8()
-        }
-    };
-    Some(
-        img.map(|i| {
-            let i = small(i);
-            let mut all = faces.faces(&i).unwrap_or_default();
-            all.extend(pets.pets(&i).unwrap_or_default());
-            all
-        })
-        .unwrap_or_default(),
-    )
+    crate::glance::whole(file).look(Vec::new(), |i| {
+        let most = crate::engine::faces::LOOK;
+        let i = match i.width().max(i.height()) > most {
+            true => i.thumbnail(most, most).to_rgb8(),
+            false => i.to_rgb8(),
+        };
+        let mut all = faces.faces(&i).unwrap_or_default();
+        all.extend(pets.pets(&i).unwrap_or_default());
+        all
+    })
 }
 
 /// Everything else goes first.

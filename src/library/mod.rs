@@ -11,9 +11,11 @@ pub mod compared;
 pub mod marks;
 pub mod nextcloud;
 pub mod people;
+pub mod read;
 pub mod results;
 pub mod scan;
 pub mod seen;
+pub mod twins;
 pub mod yours;
 
 use std::path::Path;
@@ -242,6 +244,16 @@ ALTER TABLE cloud_held ADD COLUMN seen_modified INTEGER;
 -- where it was when it was deleted: a folder above it may get another name since
 ALTER TABLE cloud_bin ADD COLUMN path TEXT;
 ", "
+-- the words in a photo (library/read.rs), as it was then. told: how it was told whether it's a receipt
+CREATE TABLE texts (
+    item INTEGER PRIMARY KEY,
+    version INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    lines TEXT NOT NULL,
+    told INTEGER NOT NULL,
+    receipt INTEGER NOT NULL
+);
+", "
 -- Nextcloud: how a folder was when all in it was read; the favourites both sides agreed on ('' says that
 -- they were joined once); and which photos without a date were asked for it
 CREATE TABLE cloud_etags (account TEXT NOT NULL, id TEXT NOT NULL, etag TEXT NOT NULL,
@@ -250,6 +262,9 @@ CREATE TABLE cloud_hearts (account TEXT NOT NULL, id TEXT NOT NULL,
     PRIMARY KEY (account, id)) WITHOUT ROWID;
 CREATE TABLE cloud_read (account TEXT NOT NULL, id TEXT NOT NULL, size INTEGER NOT NULL, modified INTEGER NOT NULL,
     PRIMARY KEY (account, id)) WITHOUT ROWID;
+-- photos that are the same as another one, in another account (library/twins.rs)
+CREATE TABLE twins (item INTEGER PRIMARY KEY, of INTEGER NOT NULL);
+CREATE INDEX twins_of ON twins (of);
 "];
 
 /// What a spot is called, as kept.
@@ -275,6 +290,8 @@ pub struct Item {
     pub path: String,
     pub video: bool,
     pub size: u64,
+    /// When the file was changed last.
+    pub modified: i64,
     pub when: i64,
     pub width: Option<u32>,
     pub height: Option<u32>,
@@ -628,6 +645,7 @@ impl Library {
                     path: r.get(2)?,
                     video: r.get(3)?,
                     size: r.get(4)?,
+                    modified: r.get(10)?,
                     when: match r.get::<_, Option<i64>>(5)? {
                         Some(t) => t,
                         None => here(r.get(10)?),

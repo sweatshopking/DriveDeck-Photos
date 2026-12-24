@@ -1300,7 +1300,12 @@ pub fn call_back(f: &Far) -> Result<Value, No> {
         Err(e) if whole_server(&e) => return Err(e),
         Err(_) => Vec::new(),
     };
-    let e = if let Some(b) = bin.iter().find(|b| b.id == f.id) {
+    let binned = bin.iter().find(|b| b.id == f.id);
+    // (whatever keeps this folder like another one has put it back already)
+    let back = binned.and_then(|b| patiently(&f.account, &mut |a, _| a.one(&b.from)).ok());
+    let e = if let Some(e) = back.filter(|e| like(e, f)) {
+        e
+    } else if let Some(b) = binned {
         patiently(&f.account, &mut |a, before| match a.bring_back(b) {
             Err(e) if e.status == 404 && before => Ok(()),
             r => r,
