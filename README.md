@@ -9,8 +9,17 @@ A photo library, viewer, and editor for the Linux desktop, for the photos you ke
 and in any folder on your computer, all in one timeline. Photos that are only online show up with the others, without
 downloading them all first.
 
-It works by itself, or beside [DriveDeck](https://github.com/sweatshopking/DriveDeck) with the same OneDrive accounts.
+It works by itself, or beside [DriveDeck](https://github.com/sweatshopking/DriveDeck), the app that syncs OneDrive on Linux, with the same OneDrive accounts.
 Search, faces, and editing run on your own computer.
+
+**It speaks 16 languages,** and picks yours from your system by itself:
+
+| | | | |
+|---|---|---|---|
+| 🇩🇪 Deutsch | 🇪🇸 Español | 🇫🇷 Français | 🇮🇹 Italiano |
+| 🇧🇷 Português (Brasil) | 🇳🇱 Nederlands | 🇯🇵 日本語 | 🇨🇳 简体中文 |
+| 🇷🇺 Русский | 🇹🇷 Türkçe | 🇰🇷 한국어 | 🇵🇱 Polski |
+| 🇨🇿 Čeština | 🇺🇦 Українська | 🇸🇪 Svenska | 🇬🇧 English |
 
 It's the first publicly released version, and while I've done testing, the files in your cloud are your real photos: please keep a backup of what matters. Not made by
 or affiliated with Microsoft or Nextcloud.
@@ -81,9 +90,6 @@ made up.)
   at a time.
 
 **Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, the RAW files of the usual cameras, and nearly every video.
-
-**Sixteen languages:** English, Chinese (simplified), Czech, Dutch, French, German, Italian, Japanese, Korean, Polish,
-Portuguese (Brazil), Russian, Spanish, Swedish, Turkish, and Ukrainian.
 
 **Updates itself:** it asks GitHub once a day for a newer version. Options switches that off, or keeps Photos offline.
 
