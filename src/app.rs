@@ -196,6 +196,7 @@ enum Lies {
 
 mod add_photos;
 mod albums;
+mod connect;
 mod content_page;
 mod copies_page;
 mod keep_here;
@@ -852,6 +853,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     content_page::connect(&ui);
     marks::connect(&ui);
     albums::connect(&ui);
+    connect::connect(&ui);
     keep_here::connect(&ui);
     add_photos::connect(&ui);
     save_copies::connect(&ui);
@@ -1119,11 +1121,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 && let Some(root) = s.roots.get(&it.account)
             {
                 if it.online {
-                    ui.set_note_undo(false);
-                    ui.set_note(
-                        tr!("This one is only on OneDrive, so there's no file of it here").into(),
-                    );
-                    return;
+                    return only_there(ui, &it.account);
                 }
                 let path = root.join(&it.path);
                 std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
@@ -1176,10 +1174,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| copy(s, ui, id, true));
     });
     ui.on_folder_in_files(|i| {
-        with(|s, _| {
+        with(|s, ui| {
             if let Some(f) = s.folders.get(i as usize)
                 && let Some(root) = s.roots.get(&f.account)
             {
+                if crate::storage::only_online(root) {
+                    return only_there(ui, &f.account);
+                }
                 // (joined piece by piece: no "/" left at the end)
                 let path: PathBuf = root.join(&f.prefix).components().collect();
                 std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
@@ -1976,6 +1977,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             None
         });
     });
+    ui.on_option_account_more(|i| {
+        let id = OPTIONS.with(|o| o.borrow().0.get(i as usize).cloned());
+        if let Some(id) = id {
+            with(|_, ui| connect::more(ui, id));
+        }
+    });
     ui.on_option_remove_folder(|i| {
         change_sources(|st, _| {
             let id = OPTIONS.with(|o| o.borrow().1.get(i as usize).cloned())?;
@@ -2736,10 +2743,11 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .into(),
     );
     ui.set_v_far(it.online);
+    ui.set_v_service(i32::from(drivedeck_core::nextcloud::is_id(&it.account)));
     // (what has to be asked of the drive comes a moment later: one that sleeps takes seconds)
     ui.set_v_where_kept(
         if s.synced.contains(&it.account) {
-            tr!("On OneDrive")
+            crate::storage::said_of(&it.account, tr!("On OneDrive"))
         } else {
             String::new()
         }
@@ -2776,7 +2784,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
             // (with several accounts: which one)
             let top = match s.names.get(&it.account) {
                 Some(n) if s.names.len() > 1 || !s.synced.contains(&it.account) => n.as_str(),
-                _ => "OneDrive",
+                _ => &crate::storage::said_of(&it.account, "OneDrive".into()),
             };
             if folder.is_empty() {
                 top.to_string()
@@ -2802,6 +2810,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         moves_by_itself(ui, opened);
     }
     let (video, synced) = (it.video, s.synced.contains(&it.account));
+    let account = it.account.clone();
     let original = quick(|l| l.original(it.id)).flatten();
     if !video {
         read_photo(path.clone(), opened, 2560, shines(ui, &it));
@@ -2825,13 +2834,16 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
                     return;
                 }
                 ui.set_v_where_kept(
-                    match (synced, there) {
-                        _ if online => tr!("Only on OneDrive"),
-                        (true, true) => tr!("On OneDrive and this PC"),
-                        (true, false) => tr!("On OneDrive"),
-                        (false, true) => tr!("Only on this PC"),
-                        (false, false) => tr!("Not here just now"),
-                    }
+                    crate::storage::said_of(
+                        &account,
+                        match (synced, there) {
+                            _ if online => tr!("Only on OneDrive"),
+                            (true, true) => tr!("On OneDrive and this PC"),
+                            (true, false) => tr!("On OneDrive"),
+                            (false, true) => tr!("Only on this PC"),
+                            (false, false) => tr!("Not here just now"),
+                        },
+                    )
                     .into(),
                 );
                 // (it may have turned out meanwhile that it can't be read)
@@ -3986,7 +3998,7 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
     }
 }
 
-/// The OneDrive accounts in Photos, by name.
+/// The accounts in Photos (OneDrive and Nextcloud), by name.
 fn onedrives(s: &State) -> Vec<(String, String)> {
     sources_by_name(s)
         .into_iter()
@@ -3996,13 +4008,16 @@ fn onedrives(s: &State) -> Vec<(String, String)> {
 
 /// An account's recycle bin on the web. (Work and school ones are asked where theirs is.)
 fn bin_page(account: &str) -> String {
-    use drivedeck_core::{core::ClientConfig, graph};
-    let at = std::path::Path::new(account);
-    let drive = ClientConfig::load(at)
+    use drivedeck_core::{core::ClientConfig, graph, nextcloud};
+    if let Some(a) = nextcloud::account(account) {
+        return a.bin_page();
+    }
+    let drive = ClientConfig::load(std::path::Path::new(account))
         .get("drive_id")
         .filter(|d| !d.is_empty())
         .map(|d| d.to_string());
-    graph::token(at)
+    let at = crate::storage::onedrive::sign_in_of(account).unwrap_or_else(|| account.into());
+    graph::token(&at)
         .and_then(|t| graph::web_page(&t, drive.as_deref(), graph::WebPage::RecycleBin))
         .unwrap_or_else(|_| "https://onedrive.live.com/?v=recyclebin".into())
 }
@@ -4127,7 +4142,8 @@ fn show_bin(s: &mut State, ui: &PhotosWindow) {
             says.extend(b.when.map(|w| tr!("DELETED {}", ago(w, now))));
             if let Lies::Online(_, folder, _) = &b.lies {
                 says.extend(folder.map(|f| words::counted(f.photos as u64, f.videos as u64)));
-                says.push("ONEDRIVE".into());
+                let on = crate::storage::said_of(&b.account, "OneDrive".into());
+                says.push(on.to_uppercase());
             }
             Folder {
                 name: name_in(&b.path).into(),
@@ -4314,14 +4330,67 @@ fn scan_in_background(mut sources: Vec<Source>, mut noticed: bool) {
     });
 }
 
+/// Nothing here for the file manager to show.
+fn only_there(ui: &PhotosWindow, account: &str) {
+    let text = tr!("This one is only on OneDrive, so there's no file of it here");
+    ui.set_note_undo(false);
+    ui.set_note(crate::storage::said_of(account, text).into());
+}
+
+/// Does DriveDeck keep folders of this account on this computer?
+fn keeps(account: &str) -> bool {
+    sources::added_folder(account).is_none() && !connect::is_ours(account)
+}
+
+/// An account that's shown under another name than before (it's in DriveDeck now too, or isn't any more) has
+/// all that's yours, and what was left out of it.
+fn same_ones(sources: &[Source]) {
+    for a in sources {
+        if let Some(n) = drivedeck_core::nextcloud::account(&a.id) {
+            // (DriveDeck then leaves it when it signs out itself)
+            n.used_by("photos", true);
+        }
+    }
+    let renamed = crate::storage::onedrive::renamed(&crate::storage::accounts());
+    if renamed.is_empty() {
+        return;
+    }
+    let mut st = crate::settings::load();
+    let before = st.clone();
+    let lib = Library::open(&library_file());
+    for (was, now) in renamed {
+        if let Ok(l) = &lib
+            && let Err(e) = l.account_is_now(&was, &now)
+        {
+            eprintln!("accounts: {e}");
+            continue;
+        }
+        for (a, _) in st.left_out.iter_mut().filter(|l| l.0 == was) {
+            a.clone_from(&now);
+        }
+        crate::storage::onedrive::note_drive(&was, None);
+        // (the sign-in of the one that isn't shown is still good, and still known)
+        if crate::storage::onedrive::is_own(&was) {
+            crate::storage::onedrive::note_drive(
+                &was,
+                crate::storage::onedrive::drive_of(&now).as_deref(),
+            );
+        }
+    }
+    if st != before {
+        crate::settings::save(&st);
+    }
+}
+
 /// Shows these accounts and folders from now on, and brings the library up to date with them.
 fn use_sources(sources: Vec<Source>) {
-    with(|s, _| {
+    same_ones(&sources);
+    with(|s, ui| {
         let of = |s: &Source| s.id.clone();
         s.names = sources.iter().map(|a| (of(a), a.name.clone())).collect();
         s.roots = sources.iter().map(|a| (of(a), a.root.clone())).collect();
         s.skip = sources.iter().map(|a| (of(a), a.skip.clone())).collect();
-        let accounts = crate::storage::onedrive::accounts();
+        let accounts = crate::storage::accounts();
         s.synced = sources
             .iter()
             .filter(|a| {
@@ -4331,12 +4400,36 @@ fn use_sources(sources: Vec<Source>) {
             .map(of)
             .collect();
         s.scanning = !sources.is_empty();
+        let on = |own: bool| {
+            sources.iter().any(|a| {
+                sources::added_folder(&a.id).is_none()
+                    && drivedeck_core::nextcloud::is_id(&a.id) == own
+            })
+        };
+        ui.global::<U>().set_which(match (on(true), on(false)) {
+            (true, false) => 1,
+            (true, true) => 2,
+            _ => 0,
+        });
+        ui.set_keeps(sources.iter().any(|a| keeps(&a.id)));
     });
     load();
     crate::online::watch(&library_file(), &sources, || {
         // (what another computer chose for the photos that just came is taken in)
         crate::results::due();
-        let _ = slint::invoke_from_event_loop(load);
+        let twice = crate::online::may_be_twice();
+        let _ = slint::invoke_from_event_loop(move || {
+            if twice {
+                let now = sources::current();
+                let same = with(|s, _| {
+                    now.iter().all(|a| s.roots.contains_key(&a.id)) && now.len() == s.roots.len()
+                });
+                if same == Some(false) {
+                    return use_sources(now);
+                }
+            }
+            load();
+        });
     });
     let all = sources.clone();
     crate::watch::start(&sources, move || {
@@ -4359,7 +4452,7 @@ thread_local! {
 
 /// Changes what Photos looks at. `how` can say why it didn't work.
 fn change_sources(how: impl FnOnce(&mut crate::settings::Settings, &[Source]) -> Option<String>) {
-    let accounts = crate::storage::onedrive::accounts();
+    let accounts = crate::storage::accounts();
     let mut st = crate::settings::load();
     let before = st.clone();
     let problem = how(&mut st, &accounts);
@@ -4411,7 +4504,7 @@ fn short_path(p: &std::path::Path) -> String {
 fn show_options(s: &State, ui: &PhotosWindow) {
     ui.global::<P>().set_on(s.people_on);
     let st = crate::settings::load();
-    let accounts = crate::storage::onedrive::accounts();
+    let accounts = crate::storage::accounts();
     let count = |s: &State, id: &str| {
         let (mut p, mut v) = (0, 0);
         for i in s.all.iter().filter(|i| i.account == id) {
@@ -4430,7 +4523,15 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             Some(c) => c.to_string(),
             None => String::new(),
         };
-        [short_path(root), what]
+        let at = if crate::online::refused(id) {
+            tr!("It has to be signed in to again")
+        } else if crate::storage::only_online(root) {
+            let server = drivedeck_core::nextcloud::account(id).map(|a| a.host().to_string());
+            server.unwrap_or_else(|| tr!("Only on OneDrive"))
+        } else {
+            short_path(root)
+        };
+        [at, what]
             .into_iter()
             .filter(|t| !t.is_empty())
             .collect::<Vec<_>>()
@@ -4444,6 +4545,11 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             name: a.name.as_str().into(),
             detail: detail(&a.root, &a.id).into(),
             on: !st.accounts_off.contains(&a.id),
+            more: match connect::is_ours(&a.id) {
+                true if crate::online::refused(&a.id) => tr!("Sign in…").into(),
+                true => tr!("Disconnect…").into(),
+                false => Default::default(),
+            },
         });
     }
     for f in &st.folders {
@@ -4453,6 +4559,7 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             // (inside something else that's shown: counted there)
             detail: detail(&a.root, &a.id).into(),
             on: true,
+            ..OptionRow::default()
         });
         ids.1.push(a.id);
     }
@@ -4474,7 +4581,7 @@ fn show_options(s: &State, ui: &PhotosWindow) {
         rows[2].push(OptionRow {
             name: name.into(),
             detail: detail.into(),
-            on: false,
+            ..OptionRow::default()
         });
         ids.2.push((id.clone(), f.clone()));
     }
@@ -4869,7 +4976,7 @@ fn ready_to_share(
         );
         return ui.set_note(text.into());
     }
-    match share::spots(files, &crate::storage::onedrive::accounts()) {
+    match share::spots(files, &crate::storage::accounts()) {
         Err(why) => ui.set_note(why.into()),
         Ok(spots) => {
             ui.set_ask_title(tr!("Share {}?", what).into());
@@ -4893,7 +5000,7 @@ fn shared(
 ) {
     ui.set_busy(false);
     if made.is_empty() {
-        let why = problem.unwrap_or_else(|| tr!("OneDrive didn't answer."));
+        let why = problem.unwrap_or_else(|| tr!("It didn't answer."));
         // (it was closed meanwhile)
         if ui.get_ask() != 9 || s.share != of {
             ui.set_note_undo(false);
@@ -4911,7 +5018,7 @@ fn shared(
         1 => tr!("Your link is ready").into(),
         n => tr!("Your {n} link is ready" | "Your {n} links are ready" % n).into(),
     });
-    ui.set_ask_text(crate::share::after(&made).into());
+    ui.set_ask_text(crate::share::after(of, &made).into());
     ui.set_ask_error(problem.unwrap_or_default().into());
     s.links = made.into_iter().map(|m| m.0).collect();
     ui.set_ask_links(s.links.join("\n").into());
@@ -4939,8 +5046,14 @@ fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
     };
     if files || video || found.len() > 1 {
         let n = found.len();
-        if those(&s.all, &ids).iter().any(|i| i.online) {
-            ui.set_note(tr!("These are only on OneDrive. Use “Save a copy” to get them").into());
+        let far: Vec<&Item> = those(&s.all, &ids)
+            .into_iter()
+            .filter(|i| i.online)
+            .collect();
+        if !far.is_empty() {
+            let text = tr!("These are only on OneDrive. Use “Save a copy” to get them");
+            let accounts = far.iter().map(|i| i.account.as_str());
+            ui.set_note(crate::storage::said_of_all(accounts, text).into());
             return;
         }
         clipboard.copy(Content::Files(found.into_iter().map(|f| f.0).collect()));
@@ -5062,7 +5175,12 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
         let back = online
             .iter()
             .all(|i| crate::online::can_restore(&i.account));
-        let mut text = if back {
+        let accounts = || online.iter().map(|i| i.account.as_str());
+        let mut text = if accounts().any(crate::online::nextcloud::keeps_no_deleted) {
+            tr!(
+                "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+            )
+        } else if back {
             tr!(
                 "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
             )
@@ -5071,12 +5189,13 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
                 "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
             )
         };
+        text = crate::storage::said_of_all(accounts(), text);
         if !here.is_empty() {
             text = format!("{text} {}", where_deleted_go(&here, roots));
         }
         return text;
     }
-    let all = crate::storage::onedrive::accounts();
+    let all = crate::storage::accounts();
     // (a folder added by hand may still be in an account's synced folder)
     let synced: HashSet<String> = items
         .iter()
@@ -5097,7 +5216,7 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
             .is_some_and(|v| v == "true")
     };
     // (accounts that only download, or keep what's deleted here)
-    if synced
+    let text = if synced
         .iter()
         .any(|a| on(a, "download_only") || (on(a, "upload_only") && on(a, "no_remote_delete")))
     {
@@ -5108,7 +5227,8 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
         tr!(
             "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
         )
-    }
+    };
+    crate::storage::said_of_all(synced.iter().map(String::as_str), text)
 }
 
 /// The account's folders with what's typed in their name, and that as a new one if it isn't there.
@@ -6882,7 +7002,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         (
             tr!("Where are your photos?"),
             tr!(
-                "Add the folder they're in. They stay where they are, and nothing leaves this computer."
+                "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
             ),
         )
     } else if !s.loaded {

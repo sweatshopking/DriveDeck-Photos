@@ -191,8 +191,12 @@ impl Library {
     pub fn forget_cloud(&self, account: &str) -> rusqlite::Result<()> {
         self.db
             .execute("DELETE FROM clouds WHERE account = ?1", [account])?;
-        self.db
-            .execute("DELETE FROM cloud WHERE account = ?1", [account])?;
+        for table in ["cloud", "cloud_etags", "cloud_read"] {
+            self.db.execute(
+                &format!("DELETE FROM {table} WHERE account = ?1"),
+                [account],
+            )?;
+        }
         Ok(())
     }
 
@@ -294,7 +298,7 @@ impl Library {
     }
 
     /// Where one of the list is, by its folders' names now.
-    fn cloud_path(&self, account: &str, id: &str) -> rusqlite::Result<Option<String>> {
+    pub fn cloud_path(&self, account: &str, id: &str) -> rusqlite::Result<Option<String>> {
         let Some((_, top)) = self.cloud_from(account)? else {
             return Ok(None);
         };

@@ -35,6 +35,9 @@ msgstr "其他文件夹…"
 msgid "Add a folder…"
 msgstr "添加文件夹…"
 
+msgid "Add an account…"
+msgstr ""
+
 msgid "Options"
 msgstr "选项"
 
@@ -405,8 +408,8 @@ msgstr "帐户"
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
 msgstr "关闭某个帐户后，这里不再显示其照片。它的文件和同步保持不变。"
 
-msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr "没有 OneDrive 帐户，也不需要：在下方添加任意文件夹即可。帐户来自 DriveDeck。"
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr ""
 
 msgid "Other folders on this PC"
 msgstr "这台电脑上的其他文件夹"
@@ -1435,8 +1438,8 @@ msgstr "里面没有照片或视频"
 msgid "Photos are being added now. Add more when that's done"
 msgstr "正在添加照片。完成后再添加更多"
 
-msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
-msgstr "请先在 DriveDeck 中设置 OneDrive，或在“选项”中添加文件夹"
+msgid "Add an account or a folder in Options first"
+msgstr ""
 
 msgid "That didn't work: {}"
 msgstr "未能完成：{}"
@@ -1540,6 +1543,147 @@ msgstr "其中的所有内容"
 msgid "FILLS ITSELF"
 msgstr "自动填充"
 
+msgid "Photos is set to stay offline"
+msgstr ""
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr ""
+
+msgid "Add an account"
+msgstr ""
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr ""
+
+msgid "That isn't the address of a server."
+msgstr ""
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr ""
+
+msgid "Open the page again"
+msgstr ""
+
+msgid "Where is your Nextcloud?"
+msgstr ""
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Looking for your server…"
+msgstr ""
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr ""
+
+msgid "The certificate of {} has run out."
+msgstr ""
+
+msgid "The certificate of {} is for another address."
+msgstr ""
+
+msgid "The certificate of {} can't be trusted."
+msgstr ""
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr ""
+
+msgid "Is this your server?"
+msgstr ""
+
+msgid "Yes, connect"
+msgstr ""
+
+msgid "Another address"
+msgstr ""
+
+msgid "That connection isn't private"
+msgstr ""
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr ""
+
+msgid "Connect anyway"
+msgstr ""
+
+msgid "Sign in to your Nextcloud"
+msgstr ""
+
+msgid "That took too long. Try again."
+msgstr ""
+
+msgid "It can't be kept on this computer: {}"
+msgstr "无法保存在此电脑上：{}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr ""
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr ""
+
+msgid "Your photos appear as they're found."
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Sign in to OneDrive"
+msgstr ""
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr ""
+
+msgid "One more program is needed"
+msgstr ""
+
+msgid "How to get it"
+msgstr ""
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr ""
+
+msgid "Signing in didn't work"
+msgstr ""
+
+msgid "That account is here already"
+msgstr ""
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr ""
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr ""
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr ""
+
+msgid "The address of the empty page"
+msgstr ""
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive 没有响应。"
+
+msgid "Personal"
+msgstr "个人"
+
+msgid "Work or school"
+msgstr "工作或学校"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr ""
+
+msgid "DriveDeck goes on using it."
+msgstr ""
+
+msgid "Disconnect {}?"
+msgstr ""
+
+msgid "Disconnect"
+msgstr ""
+
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "正在获取所需内容，755 MB 的 {}%"
 
@@ -1613,6 +1757,9 @@ msgstr[0] "要删除这 {n} 个重复项吗？"
 
 msgid "That's on this computer already"
 msgstr "它已在此电脑上"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr ""
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "它们在不同的帐户中。请分别保留每个帐户的照片。"
@@ -1823,9 +1970,6 @@ msgstr "这台电脑的结果已从 OneDrive 中移除"
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "这台电脑的部分结果目前无法访问。一旦可以访问，就会从 OneDrive 中移除"
 
-msgid "This one is only on OneDrive, so there's no file of it here"
-msgstr "此项仅在 OneDrive 上，因此这里没有它的文件"
-
 msgid "Where was this taken?"
 msgstr "这是在哪里拍的？"
 
@@ -2007,8 +2151,20 @@ msgstr "{}删除"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "“{}”不在“照片”显示的文件夹中。请在“选项”中添加其文件夹"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "此项仅在 OneDrive 上，因此这里没有它的文件"
+
 msgid "no photos yet"
 msgstr "还没有照片"
+
+msgid "It has to be signed in to again"
+msgstr ""
+
+msgid "Sign in…"
+msgstr ""
+
+msgid "Disconnect…"
+msgstr ""
 
 msgid "An account that's gone"
 msgstr "已不存在的帐户"
@@ -2102,8 +2258,8 @@ msgstr "这会产生 {} 个链接。请选择不超过 {} 个，或分享其文�
 msgid "Share {}?"
 msgstr "要分享{}吗？"
 
-msgid "OneDrive didn't answer."
-msgstr "OneDrive 没有响应。"
+msgid "It didn't answer."
+msgstr ""
 
 msgid "No link was made. {}"
 msgstr "没有创建链接。{}"
@@ -2163,6 +2319,9 @@ msgstr "它们在不同的帐户中。请分别移动每个帐户的照片。"
 
 msgid "Move {} to…"
 msgstr "将{}移动到…"
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr ""
 
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "仅在 OneDrive 上的项目会移到 OneDrive 回收站，保留约一个月。你可以撤消此操作。"
@@ -2346,8 +2505,8 @@ msgstr "找到 {}"
 msgid "Where are your photos?"
 msgstr "你的照片在哪里？"
 
-msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr "添加照片所在的文件夹。照片会留在原处，没有任何内容会离开这台电脑。"
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr ""
 
 msgid "Looking for your photos…"
 msgstr "正在查找你的照片…"
@@ -2415,8 +2574,8 @@ msgstr "磁盘已满。"
 msgid "The library doesn't have this photo yet."
 msgstr "图库中还没有这张照片。"
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "对 OneDrive 来说，大小写字母是一样的：请再改动其他地方。"
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr ""
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "此后照片又发生了变化，因此保持原样。"
@@ -2600,11 +2759,14 @@ msgstr "复制这一行，粘贴到终端中并按回车键，然后重新启动
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "复制这一行，粘贴到终端中并按回车键。需要输入密码。然后关闭“照片”并重新打开。"
 
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr ""
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr ""
+
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "此项仅在 OneDrive 上，而“保持离线”已开启。请在选项中关闭后查看。"
-
-msgid "It can't be kept on this computer: {}"
-msgstr "无法保存在此电脑上：{}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "Microsoft 不允许应用在此帐户中执行该操作。它在 OneDrive 网站的回收站中。"
@@ -2621,11 +2783,11 @@ msgstr "无法播放此视频。它可能已损坏。"
 msgid "This video can't be shown on this screen."
 msgstr "此视频无法在此屏幕上显示。"
 
-msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr "只有你的 OneDrive 帐户中的内容才能用链接分享。"
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr ""
 
-msgid "OneDrive can't use that file's name."
-msgstr "OneDrive 无法使用该文件的名称。"
+msgid "That file's name can't be read."
+msgstr ""
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "那是整个帐户。请改为分享其中的某个文件夹。"
@@ -2679,6 +2841,9 @@ msgstr "组织中拥有这些链接的人员可以查看，但不能更改。"
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
 msgstr "任何拥有这些链接的人（工作或学校帐户则仅限组织中的人员）都可以查看，但不能更改。"
 
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr ""
+
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "可以在 OneDrive 网站上停止分享：在那里右键单击它，然后选择“管理访问权限”。"
 
@@ -2688,8 +2853,8 @@ msgstr "它不是文件。"
 msgid "The file changed while it was being moved."
 msgstr "文件在移动过程中发生了变化。"
 
-msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr "OneDrive 的名称中不允许使用这些符号：\" * : < > ? / \\ |"
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr ""
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "名称不能以空格或句点开头或结尾。"
@@ -2697,20 +2862,14 @@ msgstr "名称不能以空格或句点开头或结尾。"
 msgid "That name is too long."
 msgstr "名称太长。"
 
-msgid "OneDrive keeps that name for itself."
-msgstr "OneDrive 保留了该名称。"
+msgid "That name can't be used."
+msgstr ""
 
 msgid "That isn't in the synced folder."
 msgstr "它不在同步的文件夹中。"
 
 msgid "This service can't do that."
 msgstr "此服务无法做到。"
-
-msgid "Personal"
-msgstr "个人"
-
-msgid "Work or school"
-msgstr "工作或学校"
 
 msgid "Pick a folder with photos in it."
 msgstr "请选择含有照片的文件夹。"

@@ -270,6 +270,8 @@ def serve(top, port):
             if self.headers.get("Authorization") != "Bearer pretend":
                 return self.out(401, {})
             path = path.removeprefix("/v1.0/me/drive")
+            if path == "":
+                return self.out(200, {"id": "pretend", "driveType": "personal", "owner": {"user": {"displayName": "Pretend Person"}}})
             if path == "/root/delta":
                 if q.get("token", "").startswith("later"):
                     # (of a folder that's deleted, only that it is)

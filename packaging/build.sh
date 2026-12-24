@@ -105,8 +105,8 @@ Recommends: libmpv2 | libmpv1, libheif-plugin-libde265 | libheif1 (<< 1.17), lib
 Homepage: https://github.com/sweatshopking/DriveDeck-Photos
 Description: DriveDeck Photos: see, find and edit the photos you keep in the cloud
  A photo library, viewer and editor for the photos and videos you keep in the
- cloud and on your computer. Works with the same accounts as DriveDeck, and with
- any folder you add.
+ cloud and on your computer. Works with OneDrive, your own Nextcloud, and any
+ folder you add.
 EOF
     dpkg-deb --root-owner-group --build "$stage" "$DIST/${APP}_${VERSION}_${DEB_ARCH}.deb" >/dev/null
     dpkg-deb --info "$DIST/${APP}_${VERSION}_${DEB_ARCH}.deb" | sed -n '/Depends/p'

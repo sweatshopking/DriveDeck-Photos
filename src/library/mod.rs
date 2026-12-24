@@ -9,6 +9,7 @@ pub mod choices;
 pub mod cloud;
 pub mod compared;
 pub mod marks;
+pub mod nextcloud;
 pub mod people;
 pub mod results;
 pub mod scan;
@@ -240,6 +241,15 @@ ALTER TABLE cloud_held ADD COLUMN seen_modified INTEGER;
 ", "
 -- where it was when it was deleted: a folder above it may get another name since
 ALTER TABLE cloud_bin ADD COLUMN path TEXT;
+", "
+-- Nextcloud: how a folder was when all in it was read; the favourites both sides agreed on ('' says that
+-- they were joined once); and which photos without a date were asked for it
+CREATE TABLE cloud_etags (account TEXT NOT NULL, id TEXT NOT NULL, etag TEXT NOT NULL,
+    PRIMARY KEY (account, id)) WITHOUT ROWID;
+CREATE TABLE cloud_hearts (account TEXT NOT NULL, id TEXT NOT NULL,
+    PRIMARY KEY (account, id)) WITHOUT ROWID;
+CREATE TABLE cloud_read (account TEXT NOT NULL, id TEXT NOT NULL, size INTEGER NOT NULL, modified INTEGER NOT NULL,
+    PRIMARY KEY (account, id)) WITHOUT ROWID;
 "];
 
 /// What a spot is called, as kept.

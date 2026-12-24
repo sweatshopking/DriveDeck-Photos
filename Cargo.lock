@@ -1213,11 +1213,15 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "drivedeck-core"
 version = "1.8.0"
-source = "git+https://github.com/sweatshopking/DriveDeck?rev=7d3c571df021ab72aa72086d898a115cddbea321#7d3c571df021ab72aa72086d898a115cddbea321"
+source = "git+https://github.com/sweatshopking/DriveDeck?rev=9f120bdccad690e4028d563fa805ec6d92a97306#9f120bdccad690e4028d563fa805ec6d92a97306"
 dependencies = [
  "libc",
+ "quick-xml",
+ "ring",
+ "rustls",
  "serde_json",
  "ureq",
+ "webpki-roots",
 ]
 
 [[package]]
@@ -4695,6 +4699,7 @@ dependencies = [
  "aws-lc-rs",
  "log",
  "once_cell",
+ "ring",
  "rustls-pki-types",
  "rustls-webpki",
  "subtle",

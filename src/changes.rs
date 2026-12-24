@@ -664,9 +664,10 @@ pub fn rename(lib: &Library, target: Target, stem: &str) -> Outcome {
     if f.name == name {
         return (Change::Moved(Vec::new()), None);
     }
-    if f.name.to_lowercase() == name.to_lowercase() {
+    let own = drivedeck_core::nextcloud::is_id(&f.account);
+    if !own && f.name.to_lowercase() == name.to_lowercase() {
         return nothing(tr!(
-            "To OneDrive, capital and small letters are the same: change something else too."
+            "Only capitals would change, and many computers don't tell those apart. Change something else too."
         ));
     }
     let Ok(Some(now)) = lib.cloud_one(&f.account, &f.id) else {
@@ -1254,7 +1255,10 @@ pub fn undo(
                             let _ = lib.not_in_cloud_bin(&t.account, &f.id);
                         }
                         problem.get_or_insert(if lost {
-                            tr!("OneDrive's recycle bin doesn't have it any more.")
+                            crate::storage::said_of(
+                                &f.account,
+                                tr!("OneDrive's recycle bin doesn't have it any more."),
+                            )
                         } else {
                             e.words
                         });

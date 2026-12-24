@@ -7,7 +7,11 @@ DriveDeck. This says what's there, and what may come later.
 - **Two repositories, one shared core.** `drivedeck-core` (in the DriveDeck repository) has what both apps need:
   accounts, Microsoft Graph, sharing, translations. Photos' heavier parts (video, maps, database) never reach DriveDeck.
 - **Storage is one layer** (`src/storage/`): what a service can do is asked of it, and the screens only offer that.
-  OneDrive works through DriveDeck's sync folder, and through Graph for what's only online.
+  OneDrive works through DriveDeck's sync folder, and through Graph for what's only online. It can also be signed in to
+  from Photos alone (`src/app/connect.rs`); the same drive in both apps is one account.
+- **Nextcloud** (`src/online/nextcloud.rs`, and `nextcloud.rs` in the core) is told to the library in the same words as
+  OneDrive, so lists, changes and undo are the same code. A look reads only folders whose ETag changed. Hearts are merged
+  three ways with the favourites there. `tools/nextcloud-server.sh` runs it all against a real server.
 - **The library** (`src/library/`) is one SQLite file that a scan can always build again. What you choose yourself
   (favourites, albums, names, places, the private place) is in `yours.sqlite` beside it, with a copy of the day before.
 - **Nothing is removed for good** by Photos itself, and nothing goes online that isn't needed or wasn't turned on.
@@ -25,7 +29,7 @@ and shows once, in pictures, what it does.
 - **Editing with AI, what's left** (the rest is in: see below). The sky finder that was planned, EoMT-S (MIT, 96 MB),
   is only on Hugging Face and hasn't been tried yet: worth it only if it beats the small one on the photos that one gets
   wrong. Ready-made skies: a few from Poly Haven (CC0). Tapping on a thing to select it: Segment Anything 2.1.
-- **Nextcloud** as a second service: files over WebDAV, its own trash and versions. Low priority.
+- **Nextcloud, what's left:** keeping its folders on this computer, versions, tags, and sync between computers through it.
 
 ## Editing that thinks along (built)
 All of it on this PC, each a step that can be taken away again.

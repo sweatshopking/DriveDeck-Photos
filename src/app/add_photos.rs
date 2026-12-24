@@ -128,7 +128,7 @@ pub(super) fn begin(paths: Vec<PathBuf>, at: Option<(String, String)>) {
         return;
     }
     std::thread::spawn(move || {
-        let known: Vec<PathBuf> = crate::storage::onedrive::accounts()
+        let known: Vec<PathBuf> = crate::storage::accounts()
             .into_iter()
             .filter_map(|a| a.root.canonicalize().ok())
             .collect();
@@ -142,7 +142,11 @@ pub(super) fn begin(paths: Vec<PathBuf>, at: Option<(String, String)>) {
                     return say(
                         ui,
                         if found.there > 0 {
-                            tr!("Those are in OneDrive already")
+                            let accounts = s.synced.iter().map(String::as_str);
+                            crate::storage::said_of_all(
+                                accounts,
+                                tr!("Those are in OneDrive already"),
+                            )
                         } else {
                             tr!("There are no photos or videos in that")
                         },
@@ -254,10 +258,7 @@ fn ask_where(s: &mut State, ui: &PhotosWindow, found: Found, at: Option<(String,
     let Some((account, folder)) =
         at.or_else(|| places.first().map(|p| (p.0.clone(), String::new())))
     else {
-        return say(
-            ui,
-            tr!("Set up OneDrive in DriveDeck first, or add a folder in Options"),
-        );
+        return say(ui, tr!("Add an account or a folder in Options first"));
     };
     let local = sources::added_folder(&account).is_some();
     let adding = Adding {
@@ -280,7 +281,9 @@ fn ask_where(s: &mut State, ui: &PhotosWindow, found: Found, at: Option<(String,
             if !adding.local {
                 let lib = Library::open(&library_file()).map_err(|e| e.to_string())?;
                 folders.extend(lib.cloud_folders(&account).map_err(|e| e.to_string())?);
-                rules = read_sync_list(Path::new(&account)).map_err(|e| e.to_string())?;
+                if keeps(&account) {
+                    rules = read_sync_list(Path::new(&account)).map_err(|e| e.to_string())?;
+                }
             }
             let usual = || {
                 let pictures = |f: &&String| f.eq_ignore_ascii_case("Pictures");
@@ -343,7 +346,10 @@ pub(super) fn tell(plan: &Plan, a: &Adding, picked: &str, ui: &PhotosWindow) {
             return j.set_error(tr!("The drive with that folder isn't connected.").into());
         }
         about.push(if a.synced {
-            tr!("They're copied into that folder on this computer, and OneDrive uploads them from there.")
+            crate::storage::said_of(
+                &plan.account,
+                tr!("They're copied into that folder on this computer, and OneDrive uploads them from there."),
+            )
         } else {
             tr!("They're copied into that folder.")
         });
@@ -354,7 +360,10 @@ pub(super) fn tell(plan: &Plan, a: &Adding, picked: &str, ui: &PhotosWindow) {
                     .into(),
             );
         }
-        about.push(tr!("They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."));
+        about.push(crate::storage::said_of(
+            &plan.account,
+            tr!("They're uploaded straight to OneDrive. That folder isn't kept on this computer, so they take up no room here."),
+        ));
     }
     about.push(tr!("The files you're adding stay where they are, too."));
     let f = &a.found;
@@ -365,10 +374,11 @@ pub(super) fn tell(plan: &Plan, a: &Adding, picked: &str, ui: &PhotosWindow) {
         ));
     }
     if f.there > 0 {
-        about.push(tr!(
+        let text = tr!(
             "Left out, because they're in OneDrive already: {}.",
             words::grouped(f.there)
-        ));
+        );
+        about.push(crate::storage::said_of(&plan.account, text));
     }
     let inside = [picked, "x"].join("/");
     if sources::is_out(&a.skip, inside.trim_start_matches('/')) {

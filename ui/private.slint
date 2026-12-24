@@ -4,6 +4,7 @@
 // The private place's password: asked for, or chosen the first time.
 
 import { T, PushButton } from "parts.slint";
+import { U } from "connect.slint";
 
 export global H {
     in-out property <int> asks;             // 0 nothing, 1 the password, 2 a new one
@@ -39,7 +40,7 @@ export component PrivateAsk inherits Rectangle {
         l := VerticalLayout { padding: 26px; spacing: 14px;
             Text { text: H.asks == 1 ? @tr("The private place") : H.there ? @tr("A new password") : @tr("A password for the private place"); font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
             if H.asks == 2: Text { font-size: 14px; color: T.dim; wrap: word-wrap;
-                text: @tr("Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."); }
+                text: U.said(@tr("Photos in there are nowhere else in Photos. The files stay as they are: they still sync, and anyone who opens your folders or OneDrive can see them. Other apps can too."), U.which); }
             first := Secret { hint: H.asks == 1 ? @tr("Password") : @tr("New password"); accepted => { root.go(); } escaped => { root.closed(); } init => { self.take(); } }
             again := Secret { visible: H.asks == 2; height: H.asks == 2 ? 42px : 0px; hint: @tr("Once more"); accepted => { root.go(); } escaped => { root.closed(); } }
             if H.error != "": Text { text: H.error; font-size: 13px; color: T.danger; wrap: word-wrap; }
