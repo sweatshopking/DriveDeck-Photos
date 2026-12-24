@@ -36,7 +36,7 @@ msgid "Add a folder…"
 msgstr "Добавить папку…"
 
 msgid "Add an account…"
-msgstr ""
+msgstr "Добавить учётную запись…"
 
 msgid "Options"
 msgstr "Параметры"
@@ -411,7 +411,7 @@ msgid "Turn off an account to keep its photos out of here. Its files and its syn
 msgstr "Выключите учётную запись, чтобы не видеть здесь её фотографии. Её файлы и синхронизация останутся как есть."
 
 msgid "No accounts, and none needed: you can also add any folder below."
-msgstr ""
+msgstr "Учётных записей нет, и они не обязательны: ниже можно добавить любую папку."
 
 msgid "Other folders on this PC"
 msgstr "Другие папки на этом ПК"
@@ -1464,7 +1464,7 @@ msgid "Photos are being added now. Add more when that's done"
 msgstr "Сейчас уже добавляются фото. Добавьте ещё, когда это закончится"
 
 msgid "Add an account or a folder in Options first"
-msgstr ""
+msgstr "Сначала добавьте учётную запись или папку в параметрах"
 
 msgid "That didn't work: {}"
 msgstr "Не получилось: {}"
@@ -1569,124 +1569,124 @@ msgid "FILLS ITSELF"
 msgstr "ПОПОЛНЯЕТСЯ САМ"
 
 msgid "Photos is set to stay offline"
-msgstr ""
+msgstr "Photos настроено не выходить в сеть"
 
 msgid "Turn off “Stay offline” in Options to add an account."
-msgstr ""
+msgstr "Чтобы добавить учётную запись, выключите в параметрах «Не выходить в сеть»."
 
 msgid "Add an account"
-msgstr ""
+msgstr "Добавить учётную запись"
 
 msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr ""
+msgstr "Вы входите в браузере, на странице самой службы. Photos никогда не видит ваш пароль, а фотографии остаются на своих местах."
 
 msgid "That isn't the address of a server."
-msgstr ""
+msgstr "Это не адрес сервера."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
-msgstr ""
+msgstr "В браузере откроется страница входа. Потом вернитесь сюда: дальше всё пойдёт само."
 
 msgid "Open the page again"
-msgstr ""
+msgstr "Открыть страницу ещё раз"
 
 msgid "Where is your Nextcloud?"
-msgstr ""
+msgstr "Где находится ваш Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
-msgstr ""
+msgstr "Введите адрес или скопируйте его из браузера, когда там открыты ваши файлы."
 
 msgid "Next"
-msgstr ""
+msgstr "Далее"
 
 msgid "Looking for your server…"
-msgstr ""
+msgstr "Поиск вашего сервера…"
 
 msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
-msgstr ""
+msgstr "{} показывает сертификат, который создал сам или за который не ручается никто из известных этому компьютеру. У домашних серверов так бывает часто."
 
 msgid "The certificate of {} has run out."
-msgstr ""
+msgstr "Срок действия сертификата {} истёк."
 
 msgid "The certificate of {} is for another address."
-msgstr ""
+msgstr "Сертификат {} выдан для другого адреса."
 
 msgid "The certificate of {} can't be trusted."
-msgstr ""
+msgstr "Сертификату {} нельзя доверять."
 
 msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
-msgstr ""
+msgstr "{} То же самое вы увидели бы, если бы вас кто-то прослушивал. Продолжайте, только если это отпечаток вашего сервера:\n\n{}"
 
 msgid "Is this your server?"
-msgstr ""
+msgstr "Это ваш сервер?"
 
 msgid "Yes, connect"
-msgstr ""
+msgstr "Да, подключить"
 
 msgid "Another address"
-msgstr ""
+msgstr "Другой адрес"
 
 msgid "That connection isn't private"
-msgstr ""
+msgstr "Это соединение не защищено"
 
 msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
-msgstr ""
+msgstr "Адрес начинается с http://, поэтому другие люди в той же сети могут увидеть ваши фотографии и воспользоваться вашим входом. Продолжайте, только если сервер стоит у вас дома или вы подключаетесь к нему через VPN."
 
 msgid "Connect anyway"
-msgstr ""
+msgstr "Всё равно подключить"
 
 msgid "Sign in to your Nextcloud"
-msgstr ""
+msgstr "Вход в ваш Nextcloud"
 
 msgid "That took too long. Try again."
-msgstr ""
+msgstr "Это заняло слишком много времени. Попробуйте ещё раз."
 
 msgid "It can't be kept on this computer: {}"
 msgstr "Не удаётся сохранить на этом компьютере: {}"
 
 msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
-msgstr ""
+msgstr "Папка {} не показывается, чтобы ничего не было дважды. Включить её можно в параметрах."
 
 msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
-msgstr ""
+msgstr "На вашем сервере нет корзины. То, что вы там удаляете, Photos хранит на этом компьютере 30 дней, так что удаление можно отменить."
 
 msgid "Your photos appear as they're found."
-msgstr ""
+msgstr "Фотографии появляются по мере нахождения."
 
 msgid "Connected"
-msgstr ""
+msgstr "Подключено"
 
 msgid "Sign in to OneDrive"
-msgstr ""
+msgstr "Вход в OneDrive"
 
 msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
-msgstr ""
+msgstr "Photos выполняет вход с помощью бесплатной программы OneDrive Client for Linux. Она нужна только для входа: для Photos она ничего не синхронизирует и не копирует."
 
 msgid "One more program is needed"
-msgstr ""
+msgstr "Нужна ещё одна программа"
 
 msgid "How to get it"
-msgstr ""
+msgstr "Как её получить"
 
 msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
-msgstr ""
+msgstr "Версия на этом компьютере слишком старая ({}): нужна 2.5 или новее."
 
 msgid "Signing in didn't work"
-msgstr ""
+msgstr "Войти не удалось"
 
 msgid "That account is here already"
-msgstr ""
+msgstr "Эта учётная запись уже здесь"
 
 msgid "DriveDeck has it, and Photos shows its photos."
-msgstr ""
+msgstr "Она есть в DriveDeck, и Photos показывает её фотографии."
 
 msgid "Couldn't start the sign-in process: {}"
-msgstr ""
+msgstr "Не удалось начать вход: {}"
 
 msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
-msgstr ""
+msgstr "После входа в браузере откроется пустая страница. Скопируйте её адрес целиком и вставьте сюда."
 
 msgid "The address of the empty page"
-msgstr ""
+msgstr "Адрес пустой страницы"
 
 msgid "OneDrive didn't answer."
 msgstr "OneDrive не отвечает."
@@ -1698,16 +1698,16 @@ msgid "Work or school"
 msgstr "Работа или учёба"
 
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
-msgstr ""
+msgstr "Её фотографии здесь больше не показываются. Там ничего не удаляется. Ваши альбомы, имена и избранное сохраняются и вернутся, когда вы подключите её снова."
 
 msgid "DriveDeck goes on using it."
-msgstr ""
+msgstr "DriveDeck продолжает её использовать."
 
 msgid "Disconnect {}?"
-msgstr ""
+msgstr "Отключить {}?"
 
 msgid "Disconnect"
-msgstr ""
+msgstr "Отключить"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Загрузка нужного, {} % из 755 МБ"
@@ -1788,7 +1788,7 @@ msgid "That's on this computer already"
 msgstr "Это уже на этом компьютере"
 
 msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
-msgstr ""
+msgstr "DriveDeck не хранит эту учётную запись на этом компьютере. Используйте «Сохранить копию»"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "Они в разных учётных записях. Сохраняйте фото каждой учётной записи отдельно."
@@ -2208,13 +2208,13 @@ msgid "no photos yet"
 msgstr "пока нет фото"
 
 msgid "It has to be signed in to again"
-msgstr ""
+msgstr "Нужно войти снова"
 
 msgid "Sign in…"
-msgstr ""
+msgstr "Войти…"
 
 msgid "Disconnect…"
-msgstr ""
+msgstr "Отключить…"
 
 msgid "An account that's gone"
 msgstr "Учётная запись, которой уже нет"
@@ -2313,7 +2313,7 @@ msgid "Share {}?"
 msgstr "Поделиться: {}?"
 
 msgid "It didn't answer."
-msgstr ""
+msgstr "Ответа нет."
 
 msgid "No link was made. {}"
 msgstr "Ссылка не создана. {}"
@@ -2379,10 +2379,10 @@ msgid "Move {} to…"
 msgstr "Переместить {} в…"
 
 msgid "What's in more than one account is deleted from all of them: {}."
-msgstr ""
+msgstr "То, что есть в нескольких учётных записях, удаляется из всех: {}."
 
 msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
-msgstr ""
+msgstr "То, что есть только на сервере без корзины, хранится на этом компьютере ещё 30 дней после удаления там. Это можно отменить."
 
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "То, что есть только в OneDrive, попадает в корзину OneDrive и хранится там около месяца. Это можно отменить."
@@ -2580,7 +2580,7 @@ msgid "Where are your photos?"
 msgstr "Где ваши фотографии?"
 
 msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
-msgstr ""
+msgstr "В папке на этом компьютере, в OneDrive или на вашем собственном Nextcloud. Они останутся на своих местах."
 
 msgid "Looking for your photos…"
 msgstr "Поиск ваших фотографий…"
@@ -2649,7 +2649,7 @@ msgid "The library doesn't have this photo yet."
 msgstr "В библиотеке этого фото пока нет."
 
 msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
-msgstr ""
+msgstr "Изменятся только заглавные буквы, а многие компьютеры их не различают. Измените ещё что-нибудь."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "С тех пор фото снова изменилось, поэтому оно оставлено как есть."
@@ -2838,10 +2838,10 @@ msgid "Copy this line, paste it in a terminal and press Enter. It asks for your 
 msgstr "Скопируйте эту строку, вставьте в терминал и нажмите Enter. Понадобится ваш пароль. Затем закройте «Фото» и откройте снова."
 
 msgid "The Nextcloud server sent an unexpected reply. Try again later."
-msgstr ""
+msgstr "Сервер Nextcloud прислал неожиданный ответ. Повторите попытку позже."
 
 msgid "Someone else shares it with you, so it can't be deleted here."
-msgstr ""
+msgstr "Этим с вами делится кто-то другой, поэтому удалить это здесь нельзя."
 
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "Это есть только в OneDrive, а «Не выходить в сеть» включено. Выключите в параметрах, чтобы увидеть."
@@ -2862,10 +2862,10 @@ msgid "This video can't be shown on this screen."
 msgstr "Это видео нельзя показать на этом экране."
 
 msgid "Only what's in one of your accounts can be shared with a link."
-msgstr ""
+msgstr "Поделиться ссылкой можно только тем, что есть в одной из ваших учётных записей."
 
 msgid "That file's name can't be read."
-msgstr ""
+msgstr "Имя этого файла не читается."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "Это вся учётная запись. Лучше поделитесь папкой внутри неё."
@@ -2922,7 +2922,7 @@ msgid "Anyone, or people in your organization for the work or school ones, with 
 msgstr "Любой, у кого они есть (для рабочих и учебных записей только пользователи вашей организации), может смотреть, но не менять."
 
 msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
-msgstr ""
+msgstr "Прекратить общий доступ можно на сайте вашего Nextcloud, кнопкой общего доступа рядом."
 
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "Прекратить общий доступ можно на сайте OneDrive: щёлкните там правой кнопкой и выберите «Управление доступом»."
@@ -2934,7 +2934,7 @@ msgid "The file changed while it was being moved."
 msgstr "Файл изменился во время перемещения."
 
 msgid "A name can't have any of these: \" * : < > ? / \\ |"
-msgstr ""
+msgstr "В имени не может быть этих знаков: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "Имя не может начинаться или заканчиваться пробелом или точкой."
@@ -2943,7 +2943,7 @@ msgid "That name is too long."
 msgstr "Это имя слишком длинное."
 
 msgid "That name can't be used."
-msgstr ""
+msgstr "Это имя нельзя использовать."
 
 msgid "That isn't in the synced folder."
 msgstr "Этого нет в синхронизируемой папке."

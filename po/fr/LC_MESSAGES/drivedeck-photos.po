@@ -36,7 +36,7 @@ msgid "Add a folder…"
 msgstr "Ajouter un dossier…"
 
 msgid "Add an account…"
-msgstr ""
+msgstr "Ajouter un compte…"
 
 msgid "Options"
 msgstr "Options"
@@ -410,7 +410,7 @@ msgid "Turn off an account to keep its photos out of here. Its files and its syn
 msgstr "Désactivez un compte pour ne plus voir ses photos ici. Ses fichiers et sa synchronisation restent comme ils sont."
 
 msgid "No accounts, and none needed: you can also add any folder below."
-msgstr ""
+msgstr "Aucun compte, et ce n'est pas nécessaire : vous pouvez aussi ajouter n'importe quel dossier ci-dessous."
 
 msgid "Other folders on this PC"
 msgstr "Autres dossiers sur ce PC"
@@ -1462,7 +1462,7 @@ msgid "Photos are being added now. Add more when that's done"
 msgstr "Des photos sont en cours d'ajout. Ajoutez-en d'autres quand ce sera fini"
 
 msgid "Add an account or a folder in Options first"
-msgstr ""
+msgstr "Ajoutez d'abord un compte ou un dossier dans Options"
 
 msgid "That didn't work: {}"
 msgstr "Cela n'a pas marché : {}"
@@ -1567,124 +1567,124 @@ msgid "FILLS ITSELF"
 msgstr "SE REMPLIT SEUL"
 
 msgid "Photos is set to stay offline"
-msgstr ""
+msgstr "Photos est réglé pour rester hors ligne"
 
 msgid "Turn off “Stay offline” in Options to add an account."
-msgstr ""
+msgstr "Désactivez « Rester hors ligne » dans Options pour ajouter un compte."
 
 msgid "Add an account"
-msgstr ""
+msgstr "Ajouter un compte"
 
 msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr ""
+msgstr "Vous vous connectez sur la page du service, dans votre navigateur. Photos ne voit jamais votre mot de passe, et vos photos restent où elles sont."
 
 msgid "That isn't the address of a server."
-msgstr ""
+msgstr "Ce n'est pas l'adresse d'un serveur."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
-msgstr ""
+msgstr "Votre navigateur ouvre la page où vous vous connectez. Revenez ici ensuite : la suite se fait toute seule."
 
 msgid "Open the page again"
-msgstr ""
+msgstr "Rouvrir la page"
 
 msgid "Where is your Nextcloud?"
-msgstr ""
+msgstr "Où est votre Nextcloud ?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
-msgstr ""
+msgstr "Tapez son adresse, ou copiez-la depuis votre navigateur quand vos fichiers y sont ouverts."
 
 msgid "Next"
-msgstr ""
+msgstr "Suivant"
 
 msgid "Looking for your server…"
-msgstr ""
+msgstr "Recherche de votre serveur…"
 
 msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
-msgstr ""
+msgstr "{} présente un certificat qu'il a créé lui-même, ou que personne de connu de cet ordinateur ne garantit. C'est le cas de beaucoup de serveurs à la maison."
 
 msgid "The certificate of {} has run out."
-msgstr ""
+msgstr "Le certificat de {} a expiré."
 
 msgid "The certificate of {} is for another address."
-msgstr ""
+msgstr "Le certificat de {} est pour une autre adresse."
 
 msgid "The certificate of {} can't be trusted."
-msgstr ""
+msgstr "Le certificat de {} n'est pas fiable."
 
 msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
-msgstr ""
+msgstr "{} C'est aussi ce que vous verriez si quelqu'un écoutait. Ne continuez que si ceci est l'empreinte de votre serveur :\n\n{}"
 
 msgid "Is this your server?"
-msgstr ""
+msgstr "Est-ce votre serveur ?"
 
 msgid "Yes, connect"
-msgstr ""
+msgstr "Oui, connecter"
 
 msgid "Another address"
-msgstr ""
+msgstr "Autre adresse"
 
 msgid "That connection isn't private"
-msgstr ""
+msgstr "Cette connexion n'est pas privée"
 
 msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
-msgstr ""
+msgstr "L'adresse commence par http://, donc d'autres personnes sur le même réseau pourraient voir vos photos et utiliser votre connexion. Ne continuez que si le serveur est chez vous, ou si vous y accédez par un VPN."
 
 msgid "Connect anyway"
-msgstr ""
+msgstr "Connecter quand même"
 
 msgid "Sign in to your Nextcloud"
-msgstr ""
+msgstr "Se connecter à votre Nextcloud"
 
 msgid "That took too long. Try again."
-msgstr ""
+msgstr "Cela a pris trop de temps. Réessayez."
 
 msgid "It can't be kept on this computer: {}"
 msgstr "Impossible de la garder sur cet ordinateur : {}"
 
 msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
-msgstr ""
+msgstr "Le dossier {} a été laissé de côté pour que rien ne soit ici en double. Vous pouvez l'afficher dans Options."
 
 msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
-msgstr ""
+msgstr "Votre serveur n'a pas de corbeille. Photos garde 30 jours sur cet ordinateur ce que vous y supprimez, pour que vous puissiez encore annuler."
 
 msgid "Your photos appear as they're found."
-msgstr ""
+msgstr "Vos photos apparaissent au fur et à mesure."
 
 msgid "Connected"
-msgstr ""
+msgstr "Connecté"
 
 msgid "Sign in to OneDrive"
-msgstr ""
+msgstr "Se connecter à OneDrive"
 
 msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
-msgstr ""
+msgstr "Photos se connecte avec un programme gratuit, OneDrive Client for Linux. Il sert seulement à se connecter : il ne synchronise et ne copie rien pour Photos."
 
 msgid "One more program is needed"
-msgstr ""
+msgstr "Il faut un programme de plus"
 
 msgid "How to get it"
-msgstr ""
+msgstr "Comment l'obtenir"
 
 msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
-msgstr ""
+msgstr "Celui de cet ordinateur est trop ancien ({}) : il faut la version 2.5 ou plus récente."
 
 msgid "Signing in didn't work"
-msgstr ""
+msgstr "La connexion n'a pas marché"
 
 msgid "That account is here already"
-msgstr ""
+msgstr "Ce compte est déjà ici"
 
 msgid "DriveDeck has it, and Photos shows its photos."
-msgstr ""
+msgstr "DriveDeck l'a déjà, et Photos affiche ses photos."
 
 msgid "Couldn't start the sign-in process: {}"
-msgstr ""
+msgstr "Impossible de lancer la connexion : {}"
 
 msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
-msgstr ""
+msgstr "Après la connexion, votre navigateur finit sur une page vide. Copiez l'adresse complète de cette page et collez-la ici."
 
 msgid "The address of the empty page"
-msgstr ""
+msgstr "L'adresse de la page vide"
 
 msgid "OneDrive didn't answer."
 msgstr "OneDrive n'a pas répondu."
@@ -1696,16 +1696,16 @@ msgid "Work or school"
 msgstr "Travail ou école"
 
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
-msgstr ""
+msgstr "Ses photos ne sont plus affichées ici. Rien n'est supprimé là-bas. Vos albums, noms et favoris restent, et reviennent quand vous le reconnectez."
 
 msgid "DriveDeck goes on using it."
-msgstr ""
+msgstr "DriveDeck continue de l'utiliser."
 
 msgid "Disconnect {}?"
-msgstr ""
+msgstr "Déconnecter {} ?"
 
 msgid "Disconnect"
-msgstr ""
+msgstr "Déconnecter"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Récupération du nécessaire, {} % de 755 Mo"
@@ -1784,7 +1784,7 @@ msgid "That's on this computer already"
 msgstr "C'est déjà sur cet ordinateur"
 
 msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
-msgstr ""
+msgstr "DriveDeck ne garde pas ce compte sur cet ordinateur. Utilisez plutôt « Enregistrer une copie »"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "Elles sont dans des comptes différents. Gardez les photos de chaque compte séparément."
@@ -2198,13 +2198,13 @@ msgid "no photos yet"
 msgstr "pas encore de photos"
 
 msgid "It has to be signed in to again"
-msgstr ""
+msgstr "Il faut s'y reconnecter"
 
 msgid "Sign in…"
-msgstr ""
+msgstr "Se connecter…"
 
 msgid "Disconnect…"
-msgstr ""
+msgstr "Déconnecter…"
 
 msgid "An account that's gone"
 msgstr "Un compte qui n'existe plus"
@@ -2301,7 +2301,7 @@ msgid "Share {}?"
 msgstr "Partager {} ?"
 
 msgid "It didn't answer."
-msgstr ""
+msgstr "Pas de réponse."
 
 msgid "No link was made. {}"
 msgstr "Aucun lien n'a été créé. {}"
@@ -2365,10 +2365,10 @@ msgid "Move {} to…"
 msgstr "Déplacer {} vers…"
 
 msgid "What's in more than one account is deleted from all of them: {}."
-msgstr ""
+msgstr "Ce qui est dans plusieurs comptes est supprimé de tous : {}."
 
 msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
-msgstr ""
+msgstr "Ce qui est seulement sur un serveur sans corbeille est gardé 30 jours sur cet ordinateur après sa suppression là-bas. Vous pouvez annuler."
 
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "Ce qui est seulement sur OneDrive va dans la corbeille de OneDrive, qui le garde environ un mois. Vous pouvez annuler."
@@ -2561,7 +2561,7 @@ msgid "Where are your photos?"
 msgstr "Où sont vos photos ?"
 
 msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
-msgstr ""
+msgstr "Dans un dossier de cet ordinateur, sur OneDrive ou sur votre propre Nextcloud. Elles restent où elles sont."
 
 msgid "Looking for your photos…"
 msgstr "Recherche de vos photos…"
@@ -2630,7 +2630,7 @@ msgid "The library doesn't have this photo yet."
 msgstr "La bibliothèque n'a pas encore cette photo."
 
 msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
-msgstr ""
+msgstr "Seules les majuscules changeraient, et beaucoup d'ordinateurs ne font pas la différence. Changez aussi autre chose."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "La photo a encore changé depuis, elle a donc été laissée telle quelle."
@@ -2817,10 +2817,10 @@ msgid "Copy this line, paste it in a terminal and press Enter. It asks for your 
 msgstr "Copiez cette ligne, collez-la dans un terminal et appuyez sur Entrée. Votre mot de passe sera demandé. Puis fermez Photos et rouvrez-le."
 
 msgid "The Nextcloud server sent an unexpected reply. Try again later."
-msgstr ""
+msgstr "Le serveur Nextcloud a envoyé une réponse inattendue. Réessayez plus tard."
 
 msgid "Someone else shares it with you, so it can't be deleted here."
-msgstr ""
+msgstr "Quelqu'un d'autre le partage avec vous, il ne peut donc pas être supprimé ici."
 
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "Celle-ci est seulement sur OneDrive, et « Rester hors ligne » est activé. Désactivez-le dans Options pour la voir."
@@ -2841,10 +2841,10 @@ msgid "This video can't be shown on this screen."
 msgstr "Cette vidéo ne peut pas être affichée sur cet écran."
 
 msgid "Only what's in one of your accounts can be shared with a link."
-msgstr ""
+msgstr "Seul ce qui est dans un de vos comptes peut être partagé par un lien."
 
 msgid "That file's name can't be read."
-msgstr ""
+msgstr "Le nom de ce fichier est illisible."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "C'est le compte entier. Partagez plutôt un dossier qu'il contient."
@@ -2900,7 +2900,7 @@ msgid "Anyone, or people in your organization for the work or school ones, with 
 msgstr "Toute personne qui les a (ou, pour les comptes professionnels ou scolaires, celles de votre organisation) peut regarder, sans rien modifier."
 
 msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
-msgstr ""
+msgstr "Vous pouvez arrêter le partage sur le site de votre Nextcloud, avec le bouton de partage à côté."
 
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "Vous pouvez arrêter le partage sur le site de OneDrive : faites-y un clic droit dessus et choisissez Gérer l'accès."
@@ -2912,7 +2912,7 @@ msgid "The file changed while it was being moved."
 msgstr "Le fichier a changé pendant son déplacement."
 
 msgid "A name can't have any of these: \" * : < > ? / \\ |"
-msgstr ""
+msgstr "Un nom ne peut contenir aucun de ces signes : \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "Un nom ne peut pas commencer ou finir par une espace ou un point."
@@ -2921,7 +2921,7 @@ msgid "That name is too long."
 msgstr "Ce nom est trop long."
 
 msgid "That name can't be used."
-msgstr ""
+msgstr "Ce nom ne peut pas être utilisé."
 
 msgid "That isn't in the synced folder."
 msgstr "Ce n'est pas dans le dossier synchronisé."

@@ -36,7 +36,7 @@ msgid "Add a folder…"
 msgstr "フォルダーを追加…"
 
 msgid "Add an account…"
-msgstr ""
+msgstr "アカウントを追加…"
 
 msgid "Options"
 msgstr "オプション"
@@ -409,7 +409,7 @@ msgid "Turn off an account to keep its photos out of here. Its files and its syn
 msgstr "アカウントをオフにすると、その写真はここに表示されません。ファイルと同期はそのままです。"
 
 msgid "No accounts, and none needed: you can also add any folder below."
-msgstr ""
+msgstr "アカウントはなく、なくてもかまいません。下で好きなフォルダーを追加することもできます。"
 
 msgid "Other folders on this PC"
 msgstr "このPCのその他のフォルダー"
@@ -1460,7 +1460,7 @@ msgid "Photos are being added now. Add more when that's done"
 msgstr "今、写真を追加しています。終わってからもう一度追加してください"
 
 msgid "Add an account or a folder in Options first"
-msgstr ""
+msgstr "先にオプションでアカウントかフォルダーを追加してください"
 
 msgid "That didn't work: {}"
 msgstr "うまくいきませんでした: {}"
@@ -1565,124 +1565,124 @@ msgid "FILLS ITSELF"
 msgstr "自動で追加"
 
 msgid "Photos is set to stay offline"
-msgstr ""
+msgstr "Photosはオフラインのままに設定されています"
 
 msgid "Turn off “Stay offline” in Options to add an account."
-msgstr ""
+msgstr "アカウントを追加するには、オプションで「オフラインのままにする」をオフにしてください。"
 
 msgid "Add an account"
-msgstr ""
+msgstr "アカウントを追加"
 
 msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr ""
+msgstr "ブラウザーで、そのサービスのページからサインインします。Photosがパスワードを見ることはなく、写真は今の場所のままです。"
 
 msgid "That isn't the address of a server."
-msgstr ""
+msgstr "それはサーバーのアドレスではありません。"
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
-msgstr ""
+msgstr "ブラウザーでサインインのページが開きます。終わったらここに戻ってください。続きは自動で進みます。"
 
 msgid "Open the page again"
-msgstr ""
+msgstr "ページをもう一度開く"
 
 msgid "Where is your Nextcloud?"
-msgstr ""
+msgstr "Nextcloudはどこにありますか？"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
-msgstr ""
+msgstr "アドレスを入力するか、ブラウザーでファイルを開いているときにコピーしてください。"
 
 msgid "Next"
-msgstr ""
+msgstr "次へ"
 
 msgid "Looking for your server…"
-msgstr ""
+msgstr "サーバーを探しています…"
 
 msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
-msgstr ""
+msgstr "{}の証明書は、サーバーが自分で作ったものか、このコンピューターが知っている相手に保証されていないものです。家庭のサーバーではよくあることです。"
 
 msgid "The certificate of {} has run out."
-msgstr ""
+msgstr "{}の証明書は期限が切れています。"
 
 msgid "The certificate of {} is for another address."
-msgstr ""
+msgstr "{}の証明書は別のアドレスのものです。"
 
 msgid "The certificate of {} can't be trusted."
-msgstr ""
+msgstr "{}の証明書は信頼できません。"
 
 msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
-msgstr ""
+msgstr "{} だれかが盗み見ているときにも同じ表示になります。次がご自分のサーバーのフィンガープリントである場合だけ続けてください:\n\n{}"
 
 msgid "Is this your server?"
-msgstr ""
+msgstr "これはあなたのサーバーですか？"
 
 msgid "Yes, connect"
-msgstr ""
+msgstr "はい、接続します"
 
 msgid "Another address"
-msgstr ""
+msgstr "別のアドレス"
 
 msgid "That connection isn't private"
-msgstr ""
+msgstr "この接続は保護されていません"
 
 msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
-msgstr ""
+msgstr "アドレスがhttp://で始まっているため、同じネットワークのほかの人が写真を見たり、サインインを使ったりできてしまいます。サーバーが自宅にあるか、VPNで接続している場合だけ続けてください。"
 
 msgid "Connect anyway"
-msgstr ""
+msgstr "それでも接続する"
 
 msgid "Sign in to your Nextcloud"
-msgstr ""
+msgstr "Nextcloudにサインイン"
 
 msgid "That took too long. Try again."
-msgstr ""
+msgstr "時間がかかりすぎました。もう一度お試しください。"
 
 msgid "It can't be kept on this computer: {}"
 msgstr "このコンピューターに保存できません: {}"
 
 msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
-msgstr ""
+msgstr "同じものが二重にならないよう、フォルダー{}は除外しました。オプションで表示できます。"
 
 msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
-msgstr ""
+msgstr "このサーバーにはごみ箱がありません。そこで削除したものはPhotosがこのコンピューターに30日間保管するので、元に戻せます。"
 
 msgid "Your photos appear as they're found."
-msgstr ""
+msgstr "写真は見つかったものから表示されます。"
 
 msgid "Connected"
-msgstr ""
+msgstr "接続しました"
 
 msgid "Sign in to OneDrive"
-msgstr ""
+msgstr "OneDriveにサインイン"
 
 msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
-msgstr ""
+msgstr "Photosは無料のプログラム「OneDrive Client for Linux」を使ってサインインします。サインインに使うだけで、Photosのために同期やコピーをすることはありません。"
 
 msgid "One more program is needed"
-msgstr ""
+msgstr "もう1つプログラムが必要です"
 
 msgid "How to get it"
-msgstr ""
+msgstr "入手方法"
 
 msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
-msgstr ""
+msgstr "このコンピューターにあるものは古すぎます ({})。バージョン2.5以降が必要です。"
 
 msgid "Signing in didn't work"
-msgstr ""
+msgstr "サインインできませんでした"
 
 msgid "That account is here already"
-msgstr ""
+msgstr "そのアカウントはすでにここにあります"
 
 msgid "DriveDeck has it, and Photos shows its photos."
-msgstr ""
+msgstr "DriveDeckにあり、Photosはその写真を表示しています。"
 
 msgid "Couldn't start the sign-in process: {}"
-msgstr ""
+msgstr "サインインを開始できませんでした: {}"
 
 msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
-msgstr ""
+msgstr "サインインすると、ブラウザーは最後に空白のページになります。そのページのアドレス全体をコピーして、ここに貼り付けてください。"
 
 msgid "The address of the empty page"
-msgstr ""
+msgstr "空白のページのアドレス"
 
 msgid "OneDrive didn't answer."
 msgstr "OneDriveから応答がありません。"
@@ -1694,16 +1694,16 @@ msgid "Work or school"
 msgstr "職場または学校"
 
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
-msgstr ""
+msgstr "その写真はここに表示されなくなります。向こうでは何も削除されません。アルバム、名前、お気に入りは残り、もう一度接続すると戻ります。"
 
 msgid "DriveDeck goes on using it."
-msgstr ""
+msgstr "DriveDeckは引き続き使います。"
 
 msgid "Disconnect {}?"
-msgstr ""
+msgstr "{}の接続を解除しますか？"
 
 msgid "Disconnect"
-msgstr ""
+msgstr "接続を解除"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "必要なものを取得しています（755 MBの{}%）"
@@ -1780,7 +1780,7 @@ msgid "That's on this computer already"
 msgstr "すでにこのコンピューターにあります"
 
 msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
-msgstr ""
+msgstr "DriveDeckはそのアカウントをこのコンピューターに保存していません。代わりに「コピーを保存」を使ってください"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "別々のアカウントにあります。アカウントごとに保存してください。"
@@ -2188,13 +2188,13 @@ msgid "no photos yet"
 msgstr "まだ写真がありません"
 
 msgid "It has to be signed in to again"
-msgstr ""
+msgstr "もう一度サインインが必要です"
 
 msgid "Sign in…"
-msgstr ""
+msgstr "サインイン…"
 
 msgid "Disconnect…"
-msgstr ""
+msgstr "接続を解除…"
 
 msgid "An account that's gone"
 msgstr "なくなったアカウント"
@@ -2289,7 +2289,7 @@ msgid "Share {}?"
 msgstr "{}を共有しますか？"
 
 msgid "It didn't answer."
-msgstr ""
+msgstr "応答がありません。"
 
 msgid "No link was made. {}"
 msgstr "リンクは作成されませんでした。{}"
@@ -2351,10 +2351,10 @@ msgid "Move {} to…"
 msgstr "{}の移動先…"
 
 msgid "What's in more than one account is deleted from all of them: {}."
-msgstr ""
+msgstr "複数のアカウントにあるものは、そのすべてから削除されます: {}。"
 
 msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
-msgstr ""
+msgstr "ごみ箱のないサーバーにしかないものは、そこで削除してから30日間このコンピューターに保管されます。元に戻すことができます。"
 
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "OneDriveにしかないものはOneDriveのごみ箱に入り、約1か月間保管されます。元に戻すことができます。"
@@ -2542,7 +2542,7 @@ msgid "Where are your photos?"
 msgstr "写真はどこにありますか？"
 
 msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
-msgstr ""
+msgstr "このコンピューターのフォルダー、OneDrive、またはご自分のNextcloudに。写真は今の場所のままです。"
 
 msgid "Looking for your photos…"
 msgstr "写真を探しています…"
@@ -2611,7 +2611,7 @@ msgid "The library doesn't have this photo yet."
 msgstr "この写真はまだライブラリにありません。"
 
 msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
-msgstr ""
+msgstr "変わるのは大文字と小文字だけで、それを区別しないコンピューターが多くあります。ほかの部分も変えてください。"
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "その後に写真がまた変わったため、そのままにしました。"
@@ -2796,10 +2796,10 @@ msgid "Copy this line, paste it in a terminal and press Enter. It asks for your 
 msgstr "この行をコピーして端末に貼り付け、Enterを押してください。パスワードを求められます。そのあと「写真」を閉じて開き直してください。"
 
 msgid "The Nextcloud server sent an unexpected reply. Try again later."
-msgstr ""
+msgstr "Nextcloudサーバーから予期しない応答がありました。しばらくしてからもう一度お試しください。"
 
 msgid "Someone else shares it with you, so it can't be deleted here."
-msgstr ""
+msgstr "ほかの人が共有しているものなので、ここでは削除できません。"
 
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "これはOneDriveにしかなく、「オフラインのままにする」がオンになっています。表示するにはオプションでオフにしてください。"
@@ -2820,10 +2820,10 @@ msgid "This video can't be shown on this screen."
 msgstr "この動画はこの画面では表示できません。"
 
 msgid "Only what's in one of your accounts can be shared with a link."
-msgstr ""
+msgstr "リンクで共有できるのは、どれかのアカウントにあるものだけです。"
 
 msgid "That file's name can't be read."
-msgstr ""
+msgstr "そのファイルの名前を読み取れません。"
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "それはアカウント全体です。中のフォルダーを共有してください。"
@@ -2878,7 +2878,7 @@ msgid "Anyone, or people in your organization for the work or school ones, with 
 msgstr "リンクを知っている人（職場や学校のものは組織内の人だけ）は見ることだけできます。変更はできません。"
 
 msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
-msgstr ""
+msgstr "共有はNextcloudのウェブサイトで、横にある共有ボタンから停止できます。"
 
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "共有はOneDriveのウェブサイトで停止できます。そこで右クリックして「アクセス許可の管理」を選んでください。"
@@ -2890,7 +2890,7 @@ msgid "The file changed while it was being moved."
 msgstr "移動中にファイルが変わりました。"
 
 msgid "A name can't have any of these: \" * : < > ? / \\ |"
-msgstr ""
+msgstr "名前には次の記号を使えません: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "名前の最初と最後に空白や点は使えません。"
@@ -2899,7 +2899,7 @@ msgid "That name is too long."
 msgstr "名前が長すぎます。"
 
 msgid "That name can't be used."
-msgstr ""
+msgstr "その名前は使えません。"
 
 msgid "That isn't in the synced folder."
 msgstr "同期しているフォルダーの中にありません。"

@@ -36,7 +36,7 @@ msgid "Add a folder…"
 msgstr "Map toevoegen…"
 
 msgid "Add an account…"
-msgstr ""
+msgstr "Account toevoegen…"
 
 msgid "Options"
 msgstr "Opties"
@@ -410,7 +410,7 @@ msgid "Turn off an account to keep its photos out of here. Its files and its syn
 msgstr "Zet een account uit om de foto's ervan hier niet te zien. De bestanden en de synchronisatie blijven zoals ze zijn."
 
 msgid "No accounts, and none needed: you can also add any folder below."
-msgstr ""
+msgstr "Geen accounts, en die zijn ook niet nodig: je kunt hieronder ook elke map toevoegen."
 
 msgid "Other folders on this PC"
 msgstr "Andere mappen op deze pc"
@@ -1462,7 +1462,7 @@ msgid "Photos are being added now. Add more when that's done"
 msgstr "Er worden nu foto's toegevoegd. Voeg meer toe als dat klaar is"
 
 msgid "Add an account or a folder in Options first"
-msgstr ""
+msgstr "Voeg eerst een account of een map toe bij Opties"
 
 msgid "That didn't work: {}"
 msgstr "Dat lukte niet: {}"
@@ -1567,124 +1567,124 @@ msgid "FILLS ITSELF"
 msgstr "VULT ZICHZELF"
 
 msgid "Photos is set to stay offline"
-msgstr ""
+msgstr "Photos is ingesteld om offline te blijven"
 
 msgid "Turn off “Stay offline” in Options to add an account."
-msgstr ""
+msgstr "Zet ‘Offline blijven’ uit bij Opties om een account toe te voegen."
 
 msgid "Add an account"
-msgstr ""
+msgstr "Account toevoegen"
 
 msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr ""
+msgstr "Je logt in op de pagina van de dienst zelf, in je browser. Photos ziet je wachtwoord nooit, en je foto's blijven waar ze zijn."
 
 msgid "That isn't the address of a server."
-msgstr ""
+msgstr "Dat is niet het adres van een server."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
-msgstr ""
+msgstr "Je browser opent de pagina waar je inlogt. Kom daarna hier terug: het gaat vanzelf verder."
 
 msgid "Open the page again"
-msgstr ""
+msgstr "Pagina opnieuw openen"
 
 msgid "Where is your Nextcloud?"
-msgstr ""
+msgstr "Waar is je Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
-msgstr ""
+msgstr "Typ het adres, of kopieer het uit je browser terwijl je bestanden daar open zijn."
 
 msgid "Next"
-msgstr ""
+msgstr "Volgende"
 
 msgid "Looking for your server…"
-msgstr ""
+msgstr "Je server wordt gezocht…"
 
 msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
-msgstr ""
+msgstr "{} toont een certificaat dat hij zelf heeft gemaakt, of waar niemand die deze computer kent voor instaat. Dat is bij veel servers thuis zo."
 
 msgid "The certificate of {} has run out."
-msgstr ""
+msgstr "Het certificaat van {} is verlopen."
 
 msgid "The certificate of {} is for another address."
-msgstr ""
+msgstr "Het certificaat van {} is voor een ander adres."
 
 msgid "The certificate of {} can't be trusted."
-msgstr ""
+msgstr "Het certificaat van {} is niet te vertrouwen."
 
 msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
-msgstr ""
+msgstr "{} Dit is ook wat je zou zien als iemand meeluistert. Ga alleen door als dit de vingerafdruk van je server is:\n\n{}"
 
 msgid "Is this your server?"
-msgstr ""
+msgstr "Is dit je server?"
 
 msgid "Yes, connect"
-msgstr ""
+msgstr "Ja, verbinden"
 
 msgid "Another address"
-msgstr ""
+msgstr "Ander adres"
 
 msgid "That connection isn't private"
-msgstr ""
+msgstr "Die verbinding is niet privé"
 
 msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
-msgstr ""
+msgstr "Het adres begint met http://, dus anderen op hetzelfde netwerk kunnen je foto's zien en je aanmelding gebruiken. Ga alleen door als de server bij je thuis staat of als je hem via een VPN bereikt."
 
 msgid "Connect anyway"
-msgstr ""
+msgstr "Toch verbinden"
 
 msgid "Sign in to your Nextcloud"
-msgstr ""
+msgstr "Inloggen bij je Nextcloud"
 
 msgid "That took too long. Try again."
-msgstr ""
+msgstr "Dat duurde te lang. Probeer het opnieuw."
 
 msgid "It can't be kept on this computer: {}"
 msgstr "Hij kan niet op deze computer worden bewaard: {}"
 
 msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
-msgstr ""
+msgstr "De map {} is weggelaten, zodat hier niets dubbel staat. Je kunt hem bij Opties laten tonen."
 
 msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
-msgstr ""
+msgstr "Je server heeft geen prullenbak. Photos bewaart wat je daar verwijdert 30 dagen op deze computer, zodat je het nog ongedaan kunt maken."
 
 msgid "Your photos appear as they're found."
-msgstr ""
+msgstr "Je foto's verschijnen zodra ze gevonden zijn."
 
 msgid "Connected"
-msgstr ""
+msgstr "Verbonden"
 
 msgid "Sign in to OneDrive"
-msgstr ""
+msgstr "Inloggen bij OneDrive"
 
 msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
-msgstr ""
+msgstr "Photos logt in met een gratis programma, de OneDrive Client for Linux. Het logt alleen in: het synchroniseert of kopieert niets voor Photos."
 
 msgid "One more program is needed"
-msgstr ""
+msgstr "Er is nog een programma nodig"
 
 msgid "How to get it"
-msgstr ""
+msgstr "Zo kom je eraan"
 
 msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
-msgstr ""
+msgstr "Dat op deze computer is te oud ({}): het moet versie 2.5 of nieuwer zijn."
 
 msgid "Signing in didn't work"
-msgstr ""
+msgstr "Inloggen is niet gelukt"
 
 msgid "That account is here already"
-msgstr ""
+msgstr "Dat account staat hier al"
 
 msgid "DriveDeck has it, and Photos shows its photos."
-msgstr ""
+msgstr "DriveDeck heeft het, en Photos toont de foto's ervan."
 
 msgid "Couldn't start the sign-in process: {}"
-msgstr ""
+msgstr "Het inloggen kon niet worden gestart: {}"
 
 msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
-msgstr ""
+msgstr "Na het inloggen komt je browser op een lege pagina uit. Kopieer het hele adres van die pagina en plak het hier."
 
 msgid "The address of the empty page"
-msgstr ""
+msgstr "Het adres van de lege pagina"
 
 msgid "OneDrive didn't answer."
 msgstr "OneDrive gaf geen antwoord."
@@ -1696,16 +1696,16 @@ msgid "Work or school"
 msgstr "Werk of school"
 
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
-msgstr ""
+msgstr "De foto's ervan worden hier niet meer getoond. Daar wordt niets verwijderd. Je albums, namen en favorieten blijven, en zijn terug als je het weer verbindt."
 
 msgid "DriveDeck goes on using it."
-msgstr ""
+msgstr "DriveDeck blijft het gebruiken."
 
 msgid "Disconnect {}?"
-msgstr ""
+msgstr "{} loskoppelen?"
 
 msgid "Disconnect"
-msgstr ""
+msgstr "Loskoppelen"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Ophalen wat nodig is, {}% van 755 MB"
@@ -1784,7 +1784,7 @@ msgid "That's on this computer already"
 msgstr "Dat staat al op deze computer"
 
 msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
-msgstr ""
+msgstr "DriveDeck bewaart dat account niet op deze computer. Gebruik in plaats daarvan ‘Kopie opslaan’"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "Die staan in verschillende accounts. Bewaar de foto's van elk account apart."
@@ -2198,13 +2198,13 @@ msgid "no photos yet"
 msgstr "nog geen foto's"
 
 msgid "It has to be signed in to again"
-msgstr ""
+msgstr "Je moet er opnieuw inloggen"
 
 msgid "Sign in…"
-msgstr ""
+msgstr "Inloggen…"
 
 msgid "Disconnect…"
-msgstr ""
+msgstr "Loskoppelen…"
 
 msgid "An account that's gone"
 msgstr "Een account dat er niet meer is"
@@ -2301,7 +2301,7 @@ msgid "Share {}?"
 msgstr "{} delen?"
 
 msgid "It didn't answer."
-msgstr ""
+msgstr "Er kwam geen antwoord."
 
 msgid "No link was made. {}"
 msgstr "Er is geen koppeling gemaakt. {}"
@@ -2365,10 +2365,10 @@ msgid "Move {} to…"
 msgstr "{} verplaatsen naar…"
 
 msgid "What's in more than one account is deleted from all of them: {}."
-msgstr ""
+msgstr "Wat in meer dan één account staat, wordt uit allemaal verwijderd: {}."
 
 msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
-msgstr ""
+msgstr "Wat alleen op een server zonder prullenbak staat, blijft nog 30 dagen op deze computer nadat je het daar verwijdert. Je kunt dit ongedaan maken."
 
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "Wat alleen op OneDrive staat, gaat naar de prullenbak van OneDrive, die het ongeveer een maand bewaart. Je kunt dit ongedaan maken."
@@ -2561,7 +2561,7 @@ msgid "Where are your photos?"
 msgstr "Waar zijn je foto's?"
 
 msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
-msgstr ""
+msgstr "In een map op deze computer, op OneDrive of op je eigen Nextcloud. Ze blijven waar ze zijn."
 
 msgid "Looking for your photos…"
 msgstr "Je foto's worden gezocht…"
@@ -2630,7 +2630,7 @@ msgid "The library doesn't have this photo yet."
 msgstr "De bibliotheek heeft deze foto nog niet."
 
 msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
-msgstr ""
+msgstr "Alleen hoofdletters zouden veranderen, en veel computers zien dat verschil niet. Verander ook iets anders."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "De foto is sindsdien weer gewijzigd en is dus gelaten zoals hij is."
@@ -2817,10 +2817,10 @@ msgid "Copy this line, paste it in a terminal and press Enter. It asks for your 
 msgstr "Kopieer deze regel, plak hem in een terminal en druk op Enter. Er wordt om je wachtwoord gevraagd. Sluit Foto's daarna en open het opnieuw."
 
 msgid "The Nextcloud server sent an unexpected reply. Try again later."
-msgstr ""
+msgstr "De Nextcloud-server gaf een onverwacht antwoord. Probeer het later opnieuw."
 
 msgid "Someone else shares it with you, so it can't be deleted here."
-msgstr ""
+msgstr "Iemand anders deelt het met je, dus het kan hier niet worden verwijderd."
 
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "Deze staat alleen op OneDrive en ‘Offline blijven’ staat aan. Zet dat uit bij Opties om hem te zien."
@@ -2841,10 +2841,10 @@ msgid "This video can't be shown on this screen."
 msgstr "Deze video kan niet op dit scherm worden getoond."
 
 msgid "Only what's in one of your accounts can be shared with a link."
-msgstr ""
+msgstr "Alleen wat in een van je accounts staat, kan met een koppeling worden gedeeld."
 
 msgid "That file's name can't be read."
-msgstr ""
+msgstr "De naam van dat bestand is niet te lezen."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "Dat is het hele account. Deel liever een map erin."
@@ -2900,7 +2900,7 @@ msgid "Anyone, or people in your organization for the work or school ones, with 
 msgstr "Wie ze heeft (bij werk- of schoolaccounts alleen personen in je organisatie) kan kijken, niets wijzigen."
 
 msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
-msgstr ""
+msgstr "Je kunt stoppen met delen op de website van je Nextcloud, met de deelknop ernaast."
 
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "Je kunt stoppen met delen op de website van OneDrive: klik er daar met rechts op en kies Toegang beheren."
@@ -2912,7 +2912,7 @@ msgid "The file changed while it was being moved."
 msgstr "Het bestand veranderde tijdens het verplaatsen."
 
 msgid "A name can't have any of these: \" * : < > ? / \\ |"
-msgstr ""
+msgstr "Deze tekens kunnen niet in een naam: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "Een naam mag niet met een spatie of punt beginnen of eindigen."
@@ -2921,7 +2921,7 @@ msgid "That name is too long."
 msgstr "Die naam is te lang."
 
 msgid "That name can't be used."
-msgstr ""
+msgstr "Die naam kan niet worden gebruikt."
 
 msgid "That isn't in the synced folder."
 msgstr "Dat staat niet in de gesynchroniseerde map."
