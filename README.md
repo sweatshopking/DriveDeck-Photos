@@ -1,10 +1,24 @@
 # DriveDeck Photos
 
-> 🚧 **Under construction.** Nothing here is ready to use yet. There are no downloads or releases so far.
-> Watch the repo if you'd like to know when the first test version is out.
+[**⬇ Download the latest version**](https://github.com/sweatshopking/DriveDeck-Photos/releases/latest)
+· `.deb` · `.rpm` · AppImage · x86-64 and ARM. If you have DriveDeck, it can install Photos for you, in its App settings.
+
+![All your photos by month](docs/screenshots/months.jpg)
 
 A photo library, viewer and editor for the Linux desktop, for the photos you keep in the cloud. It is an optional
 companion to [DriveDeck](https://github.com/sweatshopking/DriveDeck), and it works with the same accounts.
+
+It's a first version, and the files in your OneDrive are your real photos: please keep a backup of what matters. Not made
+by or affiliated with Microsoft.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/map.jpg" alt="The map of all your photos"></td>
+    <td><img src="docs/screenshots/edit.jpg" alt="Editing a photo"></td>
+  </tr>
+</table>
+
+(The photos in these pictures are drawn by a script.)
 
 ## What it does
 

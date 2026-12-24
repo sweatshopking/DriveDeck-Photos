@@ -26,5 +26,26 @@
   <developer id="io.github.sweatshopking">
     <name>sweatshopking</name>
   </developer>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/sweatshopking/DriveDeck-Photos/main/docs/screenshots/months.jpg</image>
+      <caption>All your photos by month</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/sweatshopking/DriveDeck-Photos/main/docs/screenshots/map.jpg</image>
+      <caption>A map of all your photos</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/sweatshopking/DriveDeck-Photos/main/docs/screenshots/search.jpg</image>
+      <caption>Found by place</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/sweatshopking/DriveDeck-Photos/main/docs/screenshots/edit.jpg</image>
+      <caption>Editing, with the original kept</caption>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-31"/>
+  </releases>
 </component>
