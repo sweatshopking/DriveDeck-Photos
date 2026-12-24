@@ -203,6 +203,7 @@ mod loose;
 mod map_page;
 mod marks;
 mod private_place;
+mod reading_page;
 mod save_copies;
 mod sky_page;
 mod slideshow;
@@ -234,6 +235,7 @@ struct State {
     atlas: map_page::Atlas,
     private: private_place::Private,
     content: content_page::Content,
+    reading: reading_page::Reading,
     page: albums::Page,
     /// Stars and tags; and the filter: with as many stars or more (0: any).
     marks: crate::library::marks::Marks,
@@ -651,6 +653,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             atlas: map_page::Atlas::default(),
             private: private_place::Private::default(),
             content: content_page::Content::new(crate::settings::load().content),
+            reading: reading_page::Reading::new(crate::settings::load().reading),
             page: albums::Page::new(crate::settings::load().album_order as u8),
             marks: Default::default(),
             stars: 0,
@@ -850,6 +853,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     map_page::connect(&ui);
     private_place::connect(&ui);
     content_page::connect(&ui);
+    reading_page::connect(&ui);
     marks::connect(&ui);
     albums::connect(&ui);
     keep_here::connect(&ui);
@@ -1067,7 +1071,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             // (out of an album: back to the albums)
             match s.album.take() {
-                Some(a) if a >= 0 || a == ON_PRIVATE => s.view = 1,
+                Some(a) if a >= 0 || a == ON_PRIVATE || a == ON_RECEIPTS => s.view = 1,
                 Some(ON_THE_MAP) => {
                     s.view = 5;
                     map_page::look(s);
@@ -1568,6 +1572,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             }
             let ids = about(s, ui, i64::from(id));
             let name = album_name(s, a);
+            let receipts = a == ON_RECEIPTS;
             mark(
                 s,
                 ui,
@@ -1578,7 +1583,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                         name
                     )
                 },
-                |l| Ok(Change::Album(a, l.set_in_album(a, &ids, false)?, false)),
+                |l| {
+                    Ok(match receipts {
+                        true => Change::NoReceipts(l.no_receipts(&ids, true)?, true),
+                        false => Change::Album(a, l.set_in_album(a, &ids, false)?, false),
+                    })
+                },
             );
         });
     });
@@ -2736,6 +2746,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .into(),
     );
     ui.set_v_far(it.online);
+    ui.set_v_text(reading_page::says(s, it.id));
     // (what has to be asked of the drive comes a moment later: one that sleeps takes seconds)
     ui.set_v_where_kept(
         if s.synced.contains(&it.account) {
@@ -3464,6 +3475,7 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
         show(s, ui);
         find_people(s);
         content_page::look(s);
+        reading_page::look(s);
         copies_page::still_there(s, ui);
         open_asked(s, ui);
     }
@@ -3745,6 +3757,7 @@ fn apply_filter(s: &mut State) {
         Some(0) => Some(s.hearts.clone()),
         Some(ON_THIS_DAY) => Some(s.memory_open.items.clone()),
         Some(ON_THE_MAP) => Some(s.atlas.inside.clone()),
+        Some(ON_RECEIPTS) => Some(s.reading.receipts().clone()),
         Some(a) => Some(albums::photos_of(s, a)),
     };
     s.items = albums::fitting(s, &rule)
@@ -5465,6 +5478,7 @@ fn album_name(s: &State, id: i64) -> String {
         0 => tr!("Favourites"),
         ON_THIS_DAY => s.memory_open.name.clone(),
         ON_PRIVATE => tr!("Private"),
+        ON_RECEIPTS => tr!("Receipts"),
         ON_THE_MAP => {
             let mut towns: HashMap<&str, usize> = HashMap::new();
             for t in s.atlas.inside.iter().filter_map(|i| s.towns.get(i)) {
@@ -5940,6 +5954,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
         s.marks = l.marks().unwrap_or(std::mem::take(&mut s.marks));
         s.albums = l.albums().unwrap_or(std::mem::take(&mut s.albums));
     }
+    reading_page::marks_changed(s);
     // (a year's favourites, and which photo is on a card)
     memories_again(s, ui);
     albums::shelves(s);
@@ -6340,6 +6355,8 @@ const ON_THIS_DAY: i64 = -2;
 const ON_THE_MAP: i64 = -3;
 /// And the private place, while it's open.
 const ON_PRIVATE: i64 = -4;
+/// The receipts among them, when the words in photos are read. (-5: `albums::FILLS_ITSELF`)
+const ON_RECEIPTS: i64 = -6;
 /// How much room the row of memories takes above the timeline.
 const MEMORIES: f32 = 216.0;
 

@@ -2893,3 +2893,36 @@ msgstr[0] "写真{}枚"
 msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "動画{}本"
+
+msgid "Find photos by the words in them"
+msgstr "写真の中の文字で探す"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "オン。オフにすると52 MB空きます"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "看板、レシート、スクリーンショットを読みます。一度だけ52 MBを取得し、その後はオンラインに接続しません"
+
+msgid "Search photos that are only online too"
+msgstr "オンラインだけにある写真も探す"
+
+msgid "Waits while Photos stays offline"
+msgstr "「写真」がオフラインの間は待ちます"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "新機能。OneDriveからそれぞれの小さな画像を一度だけ取得します。従量制の接続では取得しません"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "必要なものを取得しています（52 MBの{}%）"
+
+msgid "Reading your photos, {} to go"
+msgstr "写真を読んでいます。残り{}枚"
+
+msgid "Receipts"
+msgstr "レシート"
+
+msgid "Copy the text in it"
+msgstr "中の文字をコピー"
+
+msgid "Text copied"
+msgstr "文字をコピーしました"

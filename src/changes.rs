@@ -52,6 +52,8 @@ pub enum Change {
     Marked(crate::library::marks::Before),
     /// Photos were put in an album, or taken out of it.
     Album(i64, Vec<i64>, bool),
+    /// Photos aren't receipts, or are again.
+    NoReceipts(Vec<i64>, bool),
     /// Photos went into the private place, or out of it.
     Private(Vec<i64>, bool),
     /// Photos of a stack that were taken apart.
@@ -74,7 +76,10 @@ impl Change {
             Change::Added(v, far) => v.len() + far.len(),
             Change::Moved(v) => v.len(),
             Change::MovedOnline(v, far) => v.len() + far.len(),
-            Change::Hearts(v, _) | Change::Private(v, _) | Change::Album(_, v, _) => v.len(),
+            Change::Hearts(v, _)
+            | Change::NoReceipts(v, _)
+            | Change::Private(v, _)
+            | Change::Album(_, v, _) => v.len(),
             Change::Places(v, _) => v.len(),
             Change::Marked(b) => b.stars.len() + b.tags.len(),
             Change::Made(_)
@@ -1429,6 +1434,13 @@ pub fn undo(
             Err(e) => {
                 problem = Some(e.to_string());
                 Change::Hearts(ids, on)
+            }
+        },
+        Change::NoReceipts(ids, not) => match lib.no_receipts(&ids, !not) {
+            Ok(_) => Change::Moved(Vec::new()),
+            Err(e) => {
+                problem = Some(e.to_string());
+                Change::NoReceipts(ids, not)
             }
         },
         Change::Album(album, ids, in_it) => match lib.set_in_album(album, &ids, !in_it) {

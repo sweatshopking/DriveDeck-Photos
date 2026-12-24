@@ -30,6 +30,7 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
   > COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
   > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - `assets/models/eraser.onnx`: how LaMa (Apache 2.0, see below) is put together, without its numbers.
+- `assets/models/letters*.gz`: the letters the readers of words in photos know, from PaddleOCR (Apache 2.0).
 - Fonts: Familjen Grotesk and IBM Plex Mono (SIL Open Font License 1.1).
 
 ## Fetched when you ask for it
@@ -43,6 +44,9 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
   (https://huggingface.co/simonw/Moebius-ONNX).
 - Suggested crops: YuNet and YOLOX-tiny, as for People.
 - Search by what's in photos: SigLIP 2 base (Apache 2.0, Google).
+- Search by the words in photos: PP-OCRv6 small, and PP-OCRv5 mobile for Cyrillic and Korean (Apache 2.0, PaddlePaddle,
+  https://github.com/PaddlePaddle/PaddleOCR; the last two as made into ONNX by the oar-ocr project,
+  https://github.com/GreatV/oar-ocr).
 
 ## System libraries
 

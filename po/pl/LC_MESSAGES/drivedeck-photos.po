@@ -2941,3 +2941,36 @@ msgid_plural "{} videos"
 msgstr[0] "{} film"
 msgstr[1] "{} filmy"
 msgstr[2] "{} filmów"
+
+msgid "Find photos by the words in them"
+msgstr "Znajduj zdjęcia po słowach, które na nich są"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Włączone. Wyłączenie zwolni 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Czyta szyldy, paragony i zrzuty ekranu. Pobiera raz 52 MB, a potem nigdy nie łączy się z internetem"
+
+msgid "Search photos that are only online too"
+msgstr "Szukaj też w zdjęciach, które są tylko online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Czeka, dopóki Photos pozostaje offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Nowość. Pobiera raz z OneDrive mały podgląd każdego z nich. Nie przez połączenie taryfowe"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Pobieranie tego, co potrzebne, {}% z 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Czytanie Twoich zdjęć, zostało {}"
+
+msgid "Receipts"
+msgstr "Paragony"
+
+msgid "Copy the text in it"
+msgstr "Kopiuj tekst ze zdjęcia"
+
+msgid "Text copied"
+msgstr "Tekst skopiowany"

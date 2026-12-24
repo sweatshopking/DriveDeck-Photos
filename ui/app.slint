@@ -199,7 +199,7 @@ export component PhotosWindow inherits Window {
     callback clear-filter();
     callback bin-seen(length, length, int); in property <int> bin-online; property <bool> bin-sure; in property <[string]> bin-accounts; callback put-back(int); callback bin-link(int);
     // albums: which is open (-1 none, 0 the favourites)
-    in property <int> in-album: -1; in property <bool> v-heart;
+    in property <int> in-album: -1; in property <bool> v-text; callback copy-text(int); in property <bool> v-heart;
     callback heart(int); callback out-of-album(int); callback ask-album(int); callback do-album(string);
     callback ask-album-name(int); callback do-album-name(string); callback delete-album(int);
     // right-click menus: which photo or folder it's about, then what was chosen
@@ -309,7 +309,7 @@ export component PhotosWindow inherits Window {
     in property <image> soft-old; in property <image> soft-new;
     callback soften(bool);                  // draws one of them: the page as it is now, as the new one or the old
     pure function place-of(v: int) -> int { return v == 3 ? 2 : v == 5 ? 3 : v == 2 ? 4 : v == 4 ? 5 : v; }      // the headings from left to right
-    property <int> heading: root.view == 0 && (root.in-album >= 0 || root.in-album == -4) ? 1 : root.view == 0 && root.in-album == -3 ? 5 : root.view == 0 && P.inside ? 3 : root.view;
+    property <int> heading: root.view == 0 && (root.in-album >= 0 || root.in-album == -4 || root.in-album == -6) ? 1 : root.view == 0 && root.in-album == -3 ? 5 : root.view == 0 && P.inside ? 3 : root.view;
     property <int> heading-now: root.turn == 1 ? root.turn-to : root.heading;
     public function turn-page(v: int) {
         if T.calm || (v == root.heading && root.turn == 0) { root.tab-clicked(v); return; }
@@ -728,7 +728,7 @@ export component PhotosWindow inherits Window {
         HorizontalLayout { x: 170px; y: 11px; spacing: 2px;
             Act { icon: @image-url("icons/heart.svg"); label: @tr("Favourite"); clicked => { root.heart(-1); } }
             Act { icon: @image-url("icons/album-add.svg"); label: @tr("Album"); clicked => { root.ask-album(-1); } }
-            if root.in-album > 0: Act { icon: @image-url("icons/album.svg"); label: @tr("Take out"); clicked => { root.out-of-album(-1); } }
+            if root.in-album > 0 || root.in-album == -6: Act { icon: @image-url("icons/album.svg"); label: @tr("Take out"); clicked => { root.out-of-album(-1); } }
             if P.inside: Act { icon: @image-url("icons/people.svg"); label: @tr("Not them"); clicked => { root.not-them(-1); } }
             Act { icon: @image-url("icons/folder-go.svg"); label: @tr("Move to…"); clicked => { root.ask-move(-1); } }
             Act { icon: @image-url("icons/copy.svg"); label: @tr("Copy"); clicked => { root.copy-photo(-1); } }
@@ -1030,6 +1030,8 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: @tr("Find the people and pets in your photos"); detail: P.on ? @tr("On") : @tr("Fetches 148 MB once, then never goes online"); on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
                     OptionHead { title: @tr("Search"); about: @tr("Type “dog on a beach”, in your language. Your photos are looked at on this PC only."); }
                     OptionLine { name: @tr("Find photos by what's in them"); detail: F.line != "" ? F.line : F.on ? @tr("On. Turning it off frees 755 MB") : @tr("Fetches 755 MB once, then never goes online"); on: F.on; used => { F.turn(); } }
+                    OptionLine { name: @tr("Find photos by the words in them"); detail: F.reads-line != "" ? F.reads-line : F.reads ? @tr("On. Turning it off frees 52 MB") : @tr("Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"); on: F.reads; used => { F.turn-reads(); } }
+                    if root.o-accounts.length > 0: OptionLine { name: @tr("Search photos that are only online too"); detail: root.offline ? @tr("Waits while Photos stays offline") : @tr("New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"); on: F.far; used => { F.turn-far(); } }
                     OptionLine { name: @tr("Take things out of photos"); detail: E.eraser-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.eraser-far * 100)) : E.can-erase ? @tr("On, in the editor. Turning it off frees 206 MB") : @tr("Fetches 206 MB once, then never goes online"); on: E.can-erase || E.eraser-far >= 0; used => { E.get-eraser(); } }
                     if E.can-strong || E.strong-far >= 0: OptionLine { name: @tr("The strong eraser"); detail: E.strong-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.strong-far * 100)) : @tr("On, in the editor. Turning it off frees 1.2 GB"); on: true; used => { E.get-strong(); } }
                     OptionHead { title: @tr("Tidy up"); }
@@ -1151,7 +1153,7 @@ export component PhotosWindow inherits Window {
             { id: 23, icon: @image-url("icons/star.svg"), text: @tr("Stars…"), keys: "1-5" },
             { id: 24, icon: @image-url("icons/tag.svg"), text: @tr("Add a tag…"), keys: "T" },
             { id: 17, icon: @image-url("icons/pin.svg"), text: @tr("Add a location…") },
-            { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.in-album <= 0 },
+            { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.in-album <= 0 && root.in-album != -6 },
             { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: !P.inside },
             { id: 19, icon: @image-url("icons/layers.svg"), text: @tr("Show the stack apart"), away: root.menu-stack < 2 || root.menu-many },
             { line: true },
@@ -1178,6 +1180,7 @@ export component PhotosWindow inherits Window {
             { id: 11, icon: @image-url("icons/restore.svg"), text: @tr("Back to the original"), away: root.v-loose || !root.v-edited },
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C" },
             { id: 4, icon: @image-url("icons/file.svg"), text: @tr("Copy file") },
+            { id: 27, icon: @image-url("icons/text.svg"), text: @tr("Copy the text in it"), away: root.v-loose || !root.v-text },
             { id: 25, icon: @image-url("icons/save.svg"), text: @tr("Save a copy…"), keys: "Ctrl S", away: root.v-loose },
             { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: root.v-loose || !root.v-far },
             { id: 16, icon: @image-url("icons/link.svg"), text: @tr("Share a link…"), away: root.v-loose },
@@ -1187,7 +1190,7 @@ export component PhotosWindow inherits Window {
             { id: 23, icon: @image-url("icons/star.svg"), text: @tr("Stars…"), keys: "1-5", away: root.v-loose },
             { id: 24, icon: @image-url("icons/tag.svg"), text: @tr("Add a tag…"), keys: "T", away: root.v-loose },
             { id: 17, icon: @image-url("icons/pin.svg"), text: root.v-coords != "" ? @tr("Change the location…") : @tr("Add a location…"), away: root.v-loose },
-            { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.v-loose || root.in-album <= 0 },
+            { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.v-loose || (root.in-album <= 0 && root.in-album != -6) },
             { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: root.v-loose || !P.inside },
             { line: true, away: root.v-loose || root.v-stack < 2 },
             { id: 18, icon: @image-url("icons/layers.svg"), text: @tr("Show this one for the stack"), away: root.v-loose || root.v-stack < 2 },
@@ -1224,6 +1227,7 @@ export component PhotosWindow inherits Window {
         else if what == 22 { H.does(id); }
         else if what == 25 { W.ask(id); }
         else if what == 26 { J.ask(id); }
+        else if what == 27 { root.copy-text(id); }
         else if what == 23 { root.stars-of = id; root.show-menu(5, root.menu-x, root.menu-y); }
         else if what == 24 { K.ask-tag(id); }
         else if what >= 18 { root.stack-does(what, id); }
@@ -1261,9 +1265,9 @@ export component PhotosWindow inherits Window {
             { id: 4, icon: @image-url("icons/search.svg"), text: @tr("Change its search"), away: !A.fills[root.menu-folder] || root.menu-folder-here },
             { id: 5, icon: @image-url("icons/folder-go.svg"), text: @tr("Put in another album…"), away: root.menu-folder-here },
             { line: true, away: root.menu-folder-here || root.folders.length < 3 },
-            { id: 6, text: @tr("Move to the front"), away: root.menu-folder < 2 },
-            { id: 7, text: @tr("Move earlier"), away: root.menu-folder < 2 },
-            { id: 8, text: @tr("Move later"), away: root.menu-folder < 1 || root.menu-folder >= root.folders.length - 1 },
+            { id: 6, text: @tr("Move to the front"), away: root.menu-folder < 2 || root.folders[root.menu-folder - 1].here },
+            { id: 7, text: @tr("Move earlier"), away: root.menu-folder < 2 || root.folders[root.menu-folder - 1].here },
+            { id: 8, text: @tr("Move later"), away: root.menu-folder < 1 || root.menu-folder-here || root.menu-folder >= root.folders.length - 1 },
             { line: true, away: root.menu-folder-here },
             { id: 3, icon: @image-url("icons/delete.svg"), text: @tr("Delete the album"), red: true, away: root.menu-folder-here },
         ];

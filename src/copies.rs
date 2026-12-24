@@ -17,6 +17,7 @@ use sha2::{Digest, Sha256};
 
 use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
+use crate::glance::small;
 
 /// A file to compare.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,6 +30,9 @@ pub struct One {
     pub modified: i64,
     /// Its width and height, where known.
     pub across: (u32, u32),
+    /// Only online: what its service says its content adds up to (`online::sum_of` a file here is the
+    /// same for the same content), or "" where it says nothing.
+    pub online: Option<String>,
 }
 
 pub type Sum = [u8; 32];
@@ -178,9 +182,39 @@ pub fn find(
     let mut extra: HashSet<i64> = HashSet::new();
     let mut done = 0;
     for of_size in same {
+        let (here, far): (Vec<&One>, Vec<&One>) = of_size.iter().partition(|o| o.online.is_none());
+        let far = by(&far, stop, |o| Ok(o.online.clone().unwrap_or_default()), 1)?;
+        if far.iter().any(|(sum, _)| !sum.is_empty()) {
+            // (what's online can't be read here: only its service's own sum tells, never how it looks)
+            let mut lots: Vec<(String, Vec<&One>)> = by(&here, stop, sum_of, 1)?;
+            for (sum, v) in far.into_iter().filter(|f| !f.0.is_empty()) {
+                match lots.iter_mut().find(|l| l.0 == sum) {
+                    Some(l) => l.1.extend(v),
+                    None => lots.push((sum, v)),
+                }
+            }
+            for (sum, v) in lots {
+                let v = once_each(v);
+                if v.len() < 2 {
+                    continue;
+                }
+                extra.extend(v[1..].iter().map(|o| o.id));
+                let key = Sha256::digest(format!("online\0{sum}")).into();
+                if !fine.contains(&key) {
+                    out.push(Group {
+                        key,
+                        alike: false,
+                        items: v.into_iter().cloned().collect(),
+                    });
+                }
+            }
+            done += of_size.len();
+            continue;
+        }
+        let of_size = here;
         // (a small part of each, and only of those with the same all of it)
-        for alike in by(&of_size, stop, |o| part(&o.file))? {
-            for (sum, v) in by_sum(&alike, stop, |o| whole_known(o, known))? {
+        for (_, alike) in by(&of_size, stop, |o| part(&o.file), 2)? {
+            for (sum, v) in by(&alike, stop, |o| whole_known(o, known), 2)? {
                 let v = once_each(v);
                 if v.len() < 2 {
                     continue;
@@ -245,16 +279,21 @@ fn once_each(v: Vec<&One>) -> Vec<&One> {
     use std::os::unix::fs::MetadataExt;
     let mut seen = HashSet::new();
     v.into_iter()
-        .filter(|o| std::fs::metadata(&o.file).is_ok_and(|m| seen.insert((m.dev(), m.ino()))))
+        .filter(|o| {
+            o.online.is_some()
+                || std::fs::metadata(&o.file).is_ok_and(|m| seen.insert((m.dev(), m.ino())))
+        })
         .collect()
 }
 
-fn by_sum<'a>(
+/// Those with the same sum together, when there are at least so many.
+fn by<'a, S: Eq + std::hash::Hash>(
     v: &[&'a One],
     stop: &AtomicBool,
-    sum: impl Fn(&One) -> std::io::Result<Sum>,
-) -> Option<Vec<(Sum, Vec<&'a One>)>> {
-    let mut m: HashMap<Sum, Vec<&One>> = HashMap::new();
+    sum: impl Fn(&One) -> std::io::Result<S>,
+    least: usize,
+) -> Option<Vec<(S, Vec<&'a One>)>> {
+    let mut m: HashMap<S, Vec<&One>> = HashMap::new();
     for o in v {
         if stop.load(Ordering::Relaxed) {
             return None;
@@ -264,15 +303,11 @@ fn by_sum<'a>(
             m.entry(s).or_default().push(o);
         }
     }
-    Some(m.into_iter().filter(|(_, v)| v.len() > 1).collect())
+    Some(m.into_iter().filter(|(_, v)| v.len() >= least).collect())
 }
 
-fn by<'a>(
-    v: &[&'a One],
-    stop: &AtomicBool,
-    sum: impl Fn(&One) -> std::io::Result<Sum>,
-) -> Option<Vec<Vec<&'a One>>> {
-    Some(by_sum(v, stop, sum)?.into_iter().map(|g| g.1).collect())
+fn sum_of(o: &One) -> std::io::Result<String> {
+    crate::online::sum_of(&mut File::open(&o.file)?)
 }
 
 /// The start, the middle and the end of a file.
@@ -337,8 +372,14 @@ fn looks(
                     let before = held(known).looks.get(&id).cloned();
                     let look = before.unwrap_or_else(|| {
                         // (one that can't be shown just now is asked again the next time)
-                        let p = thumbs::large(&th, &photos[i].file)?;
-                        let look = Look::of(&image::open(p).ok()?.into_rgb8());
+                        let far = photos[i].online.is_some();
+                        if far && crate::glance::metered() {
+                            return None;
+                        }
+                        let crate::glance::Glance::Is(img) = small(&th, &photos[i].file) else {
+                            return None;
+                        };
+                        let look = Look::of(&img.into_rgb8());
                         let mut k = held(known);
                         k.looks.insert(id, look.clone());
                         k.new_looks.push(id);
@@ -424,6 +465,8 @@ pub fn extra(g: &Group, marks: &dyn Fn(i64) -> HashSet<i64>) -> HashSet<i64> {
         here.sort_by_key(|(o, m)| {
             let name = o.file.file_stem().unwrap_or_default().to_string_lossy();
             (
+                // (the one that's here stays: nothing has to be fetched, and it can be looked into)
+                o.online.is_some(),
                 std::cmp::Reverse(m.len()),
                 named_as_copy(&name),
                 in_passing(&o.file),
@@ -577,6 +620,7 @@ mod tests {
             size: m.len(),
             modified: at.duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64,
             across: (0, 0),
+            online: None,
             file,
         }
     }
@@ -687,6 +731,7 @@ mod tests {
             size,
             modified: id,
             across,
+            online: None,
         };
         let lot = |alike, items| Group {
             key: Default::default(),
@@ -734,6 +779,7 @@ mod tests {
             size: 10,
             modified,
             across: (0, 0),
+            online: None,
         };
         let g = |items: Vec<One>| Group {
             key: [0; 32],
@@ -754,6 +800,15 @@ mod tests {
         // each in an album of its own: neither
         assert!(extra(&two, &|i| HashSet::from([i])).is_empty());
         // one in each account: neither
+        // the same one online: the one here stays, unless that would lose what's yours
+        let far = One {
+            online: Some("sum".into()),
+            ..o(1, "a", "a.jpg", 1)
+        };
+        let lot = g(vec![far, o(2, "a", "copy of a.jpg", 9)]);
+        assert_eq!(extra(&lot, &none), [1].into());
+        let heart = |id| if id == 1 { [0].into() } else { HashSet::new() };
+        assert!(extra(&lot, &heart).is_empty());
         let across = g(vec![o(1, "a", "p.jpg", 5), o(2, "b", "p.jpg", 9)]);
         assert!(extra(&across, &none).is_empty());
         let mut alike = two.clone();
@@ -761,5 +816,52 @@ mod tests {
         assert!(extra(&alike, &none).is_empty());
         assert!(named_as_copy("a - Copy") && named_as_copy("Copy of a") && !named_as_copy("a (b)"));
         assert!(!named_as_copy("Beach (2019)"));
+    }
+
+    #[test]
+    fn online_ones_are_the_same_only_by_their_sum() {
+        let d = tempfile::tempdir().unwrap();
+        let file = |name: &str, text: &str| {
+            let p = d.path().join(name);
+            std::fs::write(&p, text).unwrap();
+            p
+        };
+        let sum = crate::online::sum_of(&mut "same".as_bytes()).unwrap();
+        let far = |id: i64, sum: &str| One {
+            id,
+            account: "a".into(),
+            file: d.path().join(format!("{id}.jpg")),
+            video: true,
+            size: 4,
+            modified: 1,
+            across: (0, 0),
+            online: Some(sum.into()),
+        };
+        let here = |id, name: &str, text: &str| One {
+            size: 4,
+            video: true,
+            ..one(id, "a", file(name, text))
+        };
+        let all = vec![
+            here(1, "x.jpg", "same"),
+            here(2, "y.jpg", "else"),
+            far(3, &sum),
+            far(4, ""),
+            far(5, ""),
+            far(6, "other"),
+        ];
+        let known = Mutex::default();
+        let go = |fine: &HashSet<Sum>| {
+            find(all.clone(), fine, &known, &AtomicBool::new(false), &|_| ()).unwrap()
+        };
+        let found = go(&HashSet::new());
+        assert_eq!(found.len(), 1);
+        let ids: Vec<i64> = found[0].items.iter().map(|o| o.id).collect();
+        assert_eq!(ids, [1, 3]);
+        assert!(!found[0].alike);
+        assert!(
+            go(&[found[0].key].into()).is_empty(),
+            "you said it's no copy"
+        );
     }
 }

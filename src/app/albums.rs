@@ -324,8 +324,10 @@ fn shift(s: &mut State, ui: &PhotosWindow, i: usize, by: i32) {
         .iter()
         .skip(1)
         .filter_map(|f| f.prefix.parse().ok())
+        .filter(|id| *id > 0)
         .collect();
-    let Some(from) = i.checked_sub(1).filter(|f| *f < ids.len()) else {
+    let id = s.shelves.get(i).and_then(|f| f.prefix.parse().ok());
+    let Some(from) = id.and_then(|id: i64| ids.iter().position(|x| *x == id)) else {
         return;
     };
     let to = match by {
@@ -369,9 +371,7 @@ pub(super) fn fitting<'a>(s: &'a State, r: &Rule) -> Vec<&'a Item> {
             words.is_empty()
                 || s.texts.is_empty()
                 || by_look.contains(&i.id)
-                || s.texts
-                    .get(&i.id)
-                    .is_some_and(|t| crate::search::matches(t, &words))
+                || reading_page::fits(s, i.id, &words)
         })
         .collect()
 }
@@ -439,6 +439,11 @@ pub(super) fn shelves(s: &mut State) {
         0 => shelf(0, &tr!("Favourites"), &s.hearts, true).0,
         id => shelf(id, &tr!("Everything in it"), &photos_of(s, id), true).0,
     };
+    // (nothing of yours, so it's neither renamed nor moved)
+    let receipts = Some(s.reading.receipts())
+        .filter(|r| inside == 0 && !r.is_empty())
+        .map(|r| shelf(ON_RECEIPTS, &album_name(s, ON_RECEIPTS), r, true).0)
+        .filter(|r| r.photos > 0);
     let mut all: Vec<_> = s
         .albums
         .iter()
@@ -453,6 +458,7 @@ pub(super) fn shelves(s: &mut State) {
         _ => {}
     }
     s.shelves = std::iter::once(first)
+        .chain(receipts)
         .chain(all.into_iter().map(|((e, _), _)| e))
         .collect();
 }

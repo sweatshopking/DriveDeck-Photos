@@ -5,7 +5,8 @@
 //! what the words themselves find.
 
 use super::*;
-use crate::content::{self, News};
+use crate::content;
+use crate::looker::News;
 use drivedeck_core::tr;
 
 #[derive(Default)]

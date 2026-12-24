@@ -2941,3 +2941,36 @@ msgid_plural "{} videos"
 msgstr[0] "{} video"
 msgstr[1] "{} videa"
 msgstr[2] "{} videí"
+
+msgid "Find photos by the words in them"
+msgstr "Hledat fotky podle slov, která na nich jsou"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Zapnuto. Vypnutím uvolníte 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Čte cedule, účtenky a snímky obrazovky. Jednou stáhne 52 MB a pak se už k internetu nepřipojí"
+
+msgid "Search photos that are only online too"
+msgstr "Hledat i ve fotkách, které jsou jen online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Čeká, dokud Photos zůstává offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Novinka. Z OneDrivu jednou stáhne malý náhled každé z nich. Ne přes měřené připojení"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Stahuje se, co je potřeba, {} % ze 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Čtou se vaše fotky, zbývá {}"
+
+msgid "Receipts"
+msgstr "Účtenky"
+
+msgid "Copy the text in it"
+msgstr "Kopírovat text z fotky"
+
+msgid "Text copied"
+msgstr "Text zkopírován"

@@ -2917,3 +2917,36 @@ msgid "{} video"
 msgid_plural "{} videos"
 msgstr[0] "{} video"
 msgstr[1] "{} videor"
+
+msgid "Find photos by the words in them"
+msgstr "Hitta foton efter orden på dem"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "På. Om du stänger av det frigörs 52 MB"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Läser skyltar, kvitton och skärmbilder. Hämtar 52 MB en gång och går sedan aldrig online"
+
+msgid "Search photos that are only online too"
+msgstr "Sök även i foton som bara finns online"
+
+msgid "Waits while Photos stays offline"
+msgstr "Väntar medan Photos hålls offline"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Nyhet. Hämtar en liten bild av varje från OneDrive, en gång. Inte över en anslutning med datapriser"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Hämtar det som behövs, {} % av 52 MB"
+
+msgid "Reading your photos, {} to go"
+msgstr "Läser dina foton, {} kvar"
+
+msgid "Receipts"
+msgstr "Kvitton"
+
+msgid "Copy the text in it"
+msgstr "Kopiera texten i fotot"
+
+msgid "Text copied"
+msgstr "Texten har kopierats"

@@ -2941,3 +2941,36 @@ msgid_plural "{} videos"
 msgstr[0] "{} відео"
 msgstr[1] "{} відео"
 msgstr[2] "{} відео"
+
+msgid "Find photos by the words in them"
+msgstr "Шукати фотографії за словами на них"
+
+msgid "On. Turning it off frees 52 MB"
+msgstr "Увімкнено. Вимкнення звільнить 52 МБ"
+
+msgid "Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"
+msgstr "Читає вивіски, чеки й знімки екрана. Один раз завантажує 52 МБ, а потім ніколи не виходить в інтернет"
+
+msgid "Search photos that are only online too"
+msgstr "Шукати й серед фотографій, які є лише онлайн"
+
+msgid "Waits while Photos stays offline"
+msgstr "Чекає, доки Photos офлайн"
+
+msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Нове. Один раз завантажує з OneDrive маленьке зображення кожної. Не через лімітне підключення"
+
+msgid "Fetching what it needs, {} % of 52 MB"
+msgstr "Завантаження потрібного, {}% із 52 МБ"
+
+msgid "Reading your photos, {} to go"
+msgstr "Читання ваших фотографій, залишилося {}"
+
+msgid "Receipts"
+msgstr "Чеки"
+
+msgid "Copy the text in it"
+msgstr "Копіювати текст із фотографії"
+
+msgid "Text copied"
+msgstr "Текст скопійовано"

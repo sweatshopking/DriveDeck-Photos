@@ -408,7 +408,9 @@ impl Sky {
                         x as f32
                     };
                     let sx = (nx + across * nk).clamp(0.0, (nw - 1) as f32);
-                    let sy = (ny + y as f32 * nk).clamp(0.0, (nh - 1) as f32);
+                    // (the old one goes on lower in places: there it goes back up, not in streaks)
+                    let (sy, low) = (ny + y as f32 * nk, (nh - 1) as f32);
+                    let sy = if sy > low { 2.0 * low - sy } else { sy }.clamp(0.0, low);
                     let n = near_rgb(new, sx, sy, lin);
                     for c in 0..3 {
                         out[c] = a * n[c] + (1.0 - a) * front[c] * gain[c];
@@ -656,6 +658,29 @@ mod tests {
             i32::from(a[0]) - i32::from(a[2]) > i32::from(b[0]) - i32::from(b[2]),
             "{a:?} {b:?}"
         );
+    }
+
+    #[test]
+    fn where_the_old_sky_goes_on_lower_the_new_one_has_no_streaks() {
+        // (a narrow valley at the left)
+        let low = |u: f32| if u < 0.04 { 0.9 } else { 0.5 };
+        let img = RgbaImage::from_fn(600, 400, |x, y| {
+            if y as f32 / 400.0 > low(x as f32 / 600.0) {
+                Rgba([40, 60, 30, 255])
+            } else {
+                Rgba([110, 150, 220, 255])
+            }
+        });
+        let at = Where(GrayImage::from_fn(SIDE, SIDE, |x, y| {
+            let of = |v: u32| v as f32 / SIDE as f32;
+            Luma([if of(y) > low(of(x)) { 0 } else { 255 }])
+        }));
+        let new = RgbImage::from_fn(300, 150, |_, y| Rgb([100 + y as u8, 120, 60]));
+        let how = with(Sky::new(PathBuf::new(), new, at, None), 0.0);
+        let mut out = img;
+        how.sky.lay(&mut out, true, &how);
+        let (a, b) = (out.get_pixel(5, 270)[0], out.get_pixel(5, 330)[0]);
+        assert!(a.abs_diff(b) > 10, "{a} {b}");
     }
 
     #[test]
