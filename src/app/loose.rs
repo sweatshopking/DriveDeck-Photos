@@ -10,8 +10,14 @@ use super::*;
 use crate::engine::metadata::Metadata;
 use crate::library::scan;
 
+/// The account a file is in, and its path there.
+type InLibrary = (String, String);
+
 pub(super) struct Loose {
     pub file: PathBuf,
+    /// The account it's in and its path there, for one in a folder of Photos that isn't shown there
+    /// now: what's made of a private one has to be private too.
+    of: Option<InLibrary>,
     /// As the viewer knows photos. Its number is 0, which no photo of the library has.
     pub item: Item,
 }
@@ -45,7 +51,7 @@ pub(super) fn choose() {
 }
 
 /// Shows a file on its own.
-pub(super) fn show(ui: &PhotosWindow, file: PathBuf) {
+pub(super) fn show(ui: &PhotosWindow, file: PathBuf, of: Option<InLibrary>) {
     let w = ui.as_weak();
     std::thread::spawn(move || {
         let video = crate::engine::file_types::is_supported_video(&file);
@@ -58,7 +64,7 @@ pub(super) fn show(ui: &PhotosWindow, file: PathBuf) {
             None
         };
         let _ = w.upgrade_in_event_loop(move |_| {
-            with(|s, ui| opened(s, ui, file, video, &about, on_disk, small));
+            with(|s, ui| opened(s, ui, (file, of), video, &about, on_disk, small));
         });
     });
 }
@@ -66,7 +72,7 @@ pub(super) fn show(ui: &PhotosWindow, file: PathBuf) {
 fn opened(
     s: &mut State,
     ui: &PhotosWindow,
-    file: PathBuf,
+    (file, of): (PathBuf, Option<InLibrary>),
     video: bool,
     about: &Metadata,
     on_disk: Option<std::fs::Metadata>,
@@ -120,6 +126,7 @@ fn opened(
     ui.set_strip(ModelRc::default());
     s.loose = Some(Loose {
         file: file.clone(),
+        of,
         item: item.clone(),
     });
     tell_about(s, ui, &item, &d);
@@ -196,7 +203,7 @@ pub(super) fn take_in(s: &State, ui: &PhotosWindow, file: PathBuf, account: Stri
     let known = crate::engine::file_types::is_supported_picture(&file)
         || crate::engine::file_types::is_supported_video(&file);
     let Some(root) = s.roots.get(&account).filter(|_| known && !out).cloned() else {
-        return show(ui, file);
+        return show(ui, file, Some((account, rel)));
     };
     std::thread::spawn(move || {
         let added = Library::open(&library_file())
@@ -207,7 +214,7 @@ pub(super) fn take_in(s: &State, ui: &PhotosWindow, file: PathBuf, account: Stri
         }
         load_then(move |s, ui| match in_timeline(s, ui, &account, &rel) {
             Some(i) => super::open(s, ui, i),
-            None => show(ui, file),
+            None => show(ui, file, Some((account, rel))),
         });
     });
 }
@@ -222,7 +229,8 @@ pub(super) fn in_timeline(
 ) -> Option<usize> {
     let is = |i: &Item| i.account == account && i.path == rel;
     let at = s.items.iter().position(is);
-    if at.is_some() || !s.all.iter().any(is) {
+    // (the others are aside while the private place is open: it closes for them)
+    if at.is_some() || !s.all.iter().chain(&s.private.aside).any(is) {
         return at;
     }
     (s.filter, s.album, s.person, s.only_here) = (None, None, None, false);
@@ -241,9 +249,10 @@ pub(super) fn edit(s: &State, ui: &PhotosWindow) {
 /// Saves what the editor did as a copy beside it, and shows that.
 pub(super) fn save(s: &State, ui: &PhotosWindow, file: PathBuf, edit: Edit) {
     let opened = s.view_gen;
+    let of = s.loose.as_ref().and_then(|l| l.of.clone());
     let w = ui.as_weak();
     std::thread::spawn(move || {
-        let done = carefully(|| -> Result<(PathBuf, String), String> {
+        let done = carefully(|| -> Result<(PathBuf, Option<InLibrary>, String), String> {
             let made = save::finish(&file, &edit)?;
             let (Some(dir), Some(name)) = (file.parent(), file.file_name()) else {
                 return Err(tr!("This photo can't be read."));
@@ -255,14 +264,20 @@ pub(super) fn save(s: &State, ui: &PhotosWindow, file: PathBuf, edit: Edit) {
                 made.ext,
             )
             .map_err(|e| changes::why(&e))?;
-            Ok((dir.join(new), lost(&made, true)))
+            let of = of.map(|(account, rel)| {
+                let to = format!("{}{new}", folder_of(&rel));
+                let l = Library::open(&library_file());
+                let _ = l.and_then(|l| l.private_too(&account, &rel, &to));
+                (account, to)
+            });
+            Ok((dir.join(new), of, lost(&made, true)))
         })
         .and_then(|d| d);
         let _ = w.upgrade_in_event_loop(move |_| {
             with(|s, ui| match done {
                 _ if s.view_gen != opened => {}
                 Err(why) => crate::editor::failed(ui, &why),
-                Ok((new, lost)) => {
+                Ok((new, of, lost)) => {
                     crate::editor::close(ui);
                     let name = new.file_name().unwrap_or_default().to_string_lossy();
                     let mut text = tr!("Saved as {}", name);
@@ -271,7 +286,7 @@ pub(super) fn save(s: &State, ui: &PhotosWindow, file: PathBuf, edit: Edit) {
                     }
                     ui.set_note(text.into());
                     ui.set_note_undo(false);
-                    show(ui, new);
+                    show(ui, new, of);
                 }
             });
         });

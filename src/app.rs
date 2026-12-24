@@ -3485,7 +3485,7 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
     let Some((account, rel)) = place else {
         // (from anywhere else: looked at, and not kept)
         if path.is_file() {
-            loose::show(ui, path);
+            loose::show(ui, path, None);
             s.to_open = None;
         }
         return;

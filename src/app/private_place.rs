@@ -21,7 +21,7 @@ pub(super) struct Private {
     /// Every photo in it.
     pub ids: HashSet<i64>,
     /// While it's open: the others.
-    aside: Vec<Item>,
+    pub aside: Vec<Item>,
     /// To go in there once there's a password.
     waiting: Vec<i64>,
     /// Made in there (an edited copy): they belong there too.
