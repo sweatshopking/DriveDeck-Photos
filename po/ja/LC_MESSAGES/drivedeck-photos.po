@@ -558,8 +558,8 @@ msgstr "オンラインだけにある写真も探す"
 msgid "Waits while Photos stays offline"
 msgstr "「写真」がオフラインの間は待ちます"
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "新機能。OneDriveから小さな画像を一度だけ取得。従量制接続では取得しません"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "OneDriveから小さな画像を一度だけ取得。従量制接続では取得しません"
 
 msgid "Take things out of photos"
 msgstr "写真から物を消す"

@@ -550,7 +550,7 @@ msgstr ""
 msgid "Waits while Photos stays offline"
 msgstr ""
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
 msgstr ""
 
 msgid "Take things out of photos"

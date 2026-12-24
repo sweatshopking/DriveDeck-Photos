@@ -560,8 +560,8 @@ msgstr "Искать и среди фото, которые есть тольк�
 msgid "Waits while Photos stays offline"
 msgstr "Ждёт, пока «Фото» не выходит в сеть"
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Новое. Один раз берёт из OneDrive миниатюру каждого. Не через лимитную сеть"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Один раз берёт из OneDrive миниатюру каждого. Не через лимитную сеть"
 
 msgid "Take things out of photos"
 msgstr "Убирать лишнее с фото"

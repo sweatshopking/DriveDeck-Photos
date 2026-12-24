@@ -558,8 +558,8 @@ msgstr "也搜索仅在线的照片"
 msgid "Waits while Photos stays offline"
 msgstr "“照片”离线期间会等待"
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "新功能。从 OneDrive 为每张照片下载一次小图。不使用按流量计费的网络"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "从 OneDrive 为每张照片下载一次小图。不使用按流量计费的网络"
 
 msgid "Take things out of photos"
 msgstr "去除照片中的物体"

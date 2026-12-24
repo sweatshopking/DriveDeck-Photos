@@ -560,8 +560,8 @@ msgstr "Hledat i ve fotkách, které jsou jen online"
 msgid "Waits while Photos stays offline"
 msgstr "Čeká, dokud Photos zůstává offline"
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Novinka. Z OneDrive jednou stáhne malý náhled každé z nich. Ne přes měřené připojení"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Z OneDrive jednou stáhne malý náhled každé z nich. Ne přes měřené připojení"
 
 msgid "Take things out of photos"
 msgstr "Odstraňovat věci z fotek"

@@ -559,8 +559,8 @@ msgstr "Yalnızca çevrimiçi olan fotoğraflarda da ara"
 msgid "Waits while Photos stays offline"
 msgstr "Fotoğraflar çevrimdışıyken bekler"
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Yeni. Her birinin küçük bir resmini OneDrive’dan bir kez indirir. Kotalı bağlantıda indirmez"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Her birinin küçük bir resmini OneDrive’dan bir kez indirir. Kotalı bağlantıda indirmez"
 
 msgid "Take things out of photos"
 msgstr "Fotoğraflardan nesne kaldırma"

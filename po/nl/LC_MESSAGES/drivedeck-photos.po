@@ -559,8 +559,8 @@ msgstr "Ook zoeken in foto's die alleen online staan"
 msgid "Waits while Photos stays offline"
 msgstr "Wacht zolang Foto's offline blijft"
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Nieuw. Haalt van elke foto één keer een miniatuur uit OneDrive. Niet met een datalimiet"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Haalt van elke foto één keer een miniatuur uit OneDrive. Niet met een datalimiet"
 
 msgid "Take things out of photos"
 msgstr "Dingen uit foto's halen"
