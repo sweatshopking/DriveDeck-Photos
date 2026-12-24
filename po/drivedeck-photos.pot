@@ -334,6 +334,9 @@ msgstr ""
 msgid "PLACE NAMES: GEONAMES"
 msgstr ""
 
+msgid "Show it on the Map page"
+msgstr ""
+
 msgid "Show more of the map"
 msgstr ""
 

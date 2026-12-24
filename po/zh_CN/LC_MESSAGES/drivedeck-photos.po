@@ -342,6 +342,9 @@ msgstr "GEONAMES · © OPENSTREETMAP"
 msgid "PLACE NAMES: GEONAMES"
 msgstr "地名：GEONAMES"
 
+msgid "Show it on the Map page"
+msgstr "在地图页中显示"
+
 msgid "Show more of the map"
 msgstr "显示更大范围"
 

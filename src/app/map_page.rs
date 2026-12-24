@@ -263,6 +263,36 @@ pub(super) fn look_afresh(s: &mut State) {
     look(s);
 }
 
+/// Opens the page at the place of the photo that's being looked at. `streets`: how close those beside
+/// the photo are, when there are any.
+pub(super) fn go_to(
+    s: &mut State,
+    ui: &PhotosWindow,
+    (lat, lon): (f64, f64),
+    streets: Option<u32>,
+) {
+    ui.global::<C>().set_on(false);
+    s.viewing = None;
+    s.view_gen += 1;
+    CURRENT.store(s.view_gen, Ordering::Relaxed);
+    ui.set_viewing(false);
+    ui.set_light(false);
+    crate::player::close(ui);
+    s.view = 5;
+    if s.album.take().is_some() | s.person.take().is_some() {
+        apply_filter(s);
+    }
+    let wide = match s.atlas.size.0 {
+        // (never opened: as wide as the window)
+        w if w <= 1.0 => f64::from(ui.get_win_w()),
+        w => w,
+    };
+    let across = streets.map_or(0.3, |z| wide / crate::map::per_degree(z));
+    s.atlas.eye = Some(Eye { lat, lon, across });
+    look(s);
+    super::show(s, ui);
+}
+
 /// The page was opened, or the library changed: where the photos are, off the window's thread.
 pub(super) fn look(s: &mut State) {
     s.atlas.streets = s.maps && crate::settings::online();

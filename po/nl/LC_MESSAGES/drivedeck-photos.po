@@ -343,6 +343,9 @@ msgstr "GEONAMES · © OPENSTREETMAP"
 msgid "PLACE NAMES: GEONAMES"
 msgstr "PLAATSNAMEN: GEONAMES"
 
+msgid "Show it on the Map page"
+msgstr "Tonen op de kaartpagina"
+
 msgid "Show more of the map"
 msgstr "Meer van de kaart tonen"
 

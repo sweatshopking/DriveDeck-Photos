@@ -342,6 +342,9 @@ msgstr "GEONAMES · © OPENSTREETMAP"
 msgid "PLACE NAMES: GEONAMES"
 msgstr "지명: GEONAMES"
 
+msgid "Show it on the Map page"
+msgstr "지도 페이지에서 보기"
+
 msgid "Show more of the map"
 msgstr "지도 더 넓게 보기"
 

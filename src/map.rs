@@ -117,50 +117,6 @@ fn get(url: &str, file: &Path) -> Result<Option<RgbaImage>, ()> {
     Ok(Some(img))
 }
 
-fn tile(z: u32, x: i64, y: i64) -> Option<RgbaImage> {
-    let file = file_of(z, x, y)?;
-    match kept(&file) {
-        Some((img, true)) => Some(img),
-        // (offline: an older kept tile is still better than none)
-        old => fetch(z, x, y, &file).or(old.map(|o| o.0)),
-    }
-}
-
-/// A `w` × `h` map centred on the place, darkened to sit in the glass. None when no tile could
-/// be had (offline, never fetched).
-pub fn render(lat: f64, lon: f64, z: u32, w: u32, h: u32) -> Option<RgbaImage> {
-    let (cx, cy) = tile_xy(lat, lon, z);
-    let (px, py) = (cx * f64::from(TILE), cy * f64::from(TILE));
-    let (left, top) = (px - f64::from(w) / 2.0, py - f64::from(h) / 2.0);
-    let mut out = RgbaImage::from_pixel(w, h, Rgba([20, 22, 26, 255]));
-    let mut any = false;
-    let (tx0, ty0) = (
-        (left / f64::from(TILE)).floor() as i64,
-        (top / f64::from(TILE)).floor() as i64,
-    );
-    let (tx1, ty1) = (
-        ((left + f64::from(w)) / f64::from(TILE)).floor() as i64,
-        ((top + f64::from(h)) / f64::from(TILE)).floor() as i64,
-    );
-    for ty in ty0..=ty1 {
-        for tx in tx0..=tx1 {
-            if let Some(t) = tile(z, tx, ty) {
-                let (ox, oy) = (
-                    (tx as f64 * f64::from(TILE) - left) as i64,
-                    (ty as f64 * f64::from(TILE) - top) as i64,
-                );
-                imageops::overlay(&mut out, &t, ox, oy);
-                any = true;
-            }
-        }
-    }
-    if !any {
-        return None;
-    }
-    darken(&mut out);
-    Some(out)
-}
-
 /// The dark look: OpenStreetMap's light map turned down and cooled, so it doesn't glare.
 fn darken(img: &mut RgbaImage) {
     for p in img.pixels_mut() {
@@ -290,7 +246,7 @@ mod tests {
         let (x, y) = tile_xy(-36.85, 174.76, 10);
         assert_eq!((x as i64, y as i64), (1009, 624));
         assert!(
-            tile(3, 0, -1).is_none() && tile(3, 0, 8).is_none(),
+            file_of(3, 0, -1).is_none() && file_of(3, 0, 8).is_none(),
             "off the map: nothing fetched"
         );
     }

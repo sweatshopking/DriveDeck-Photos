@@ -343,6 +343,9 @@ msgstr "GEONAMES · © OPENSTREETMAP"
 msgid "PLACE NAMES: GEONAMES"
 msgstr "YER ADLARI: GEONAMES"
 
+msgid "Show it on the Map page"
+msgstr "Harita sayfasında göster"
+
 msgid "Show more of the map"
 msgstr "Haritanın daha fazlasını göster"
 

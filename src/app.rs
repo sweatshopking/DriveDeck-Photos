@@ -347,6 +347,8 @@ struct State {
     place: Option<(f64, f64)>,
     /// Which of `MAP_KM` the little map shows.
     map_step: usize,
+    /// How close its streets are, as OpenStreetMap counts.
+    street_zoom: u32,
     /// The exact place of an opened photo is looked up (off until asked for).
     exact: bool,
 }
@@ -723,6 +725,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             maps: crate::settings::load().maps,
             place: None,
             map_step: 1,
+            street_zoom: STREET_ZOOM,
             exact: crate::settings::load().exact_places,
         })
     });
@@ -1274,18 +1277,47 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let mut st = crate::settings::load();
             st.maps = s.maps;
             crate::settings::save(&st);
+            draw_own_map(s);
             draw_map(s);
             map_page::streets_changed(s, ui);
         });
     });
-    ui.on_map_closer(|closer| {
-        with(|s, _| {
+    let rolled = std::cell::Cell::new(None);
+    ui.on_map_closer(move |closer, wheel| {
+        // (a wheel that's spun, or tells of a step twice: each closeness is seen on the way)
+        let now = std::time::Instant::now();
+        let soon = |t: std::time::Instant| now - t < std::time::Duration::from_millis(80);
+        if wheel && rolled.get().is_some_and(soon) {
+            return;
+        }
+        rolled.set(Some(now));
+        with(|s, ui| {
+            if ui.get_v_has_map() {
+                let z = s.street_zoom;
+                s.street_zoom = if closer {
+                    (z + 1).min(19)
+                } else {
+                    (z - 1).max(3)
+                };
+                if s.street_zoom != z {
+                    draw_map(s);
+                }
+                return;
+            }
             s.map_step = if closer {
                 s.map_step.saturating_sub(1)
             } else {
                 (s.map_step + 1).min(MAP_KM.len() - 1)
             };
             draw_own_map(s);
+        });
+    });
+    ui.on_map_opened(|| {
+        with(|s, ui| {
+            let streets = ui.get_v_has_map().then_some(s.street_zoom);
+            if let Some(at) = s.place.filter(|_| !s.private.open) {
+                map_page::go_to(s, ui, at, streets);
+            }
         });
     });
     with(|s, ui| {
@@ -2050,11 +2082,19 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
 /// How far across the little map can be, in km.
 const MAP_KM: [f64; 5] = [40.0, 120.0, 450.0, 2000.0, 9000.0];
 
+/// Its streets start so close that they can be told apart, with their names: some 500 m across.
+const STREET_ZOOM: u32 = 16;
+/// How big it is in the window: higher with streets.
+const MAP_WIDE: u32 = 296;
+const MAP_HIGH: u32 = 120;
+const STREETS_HIGH: u32 = 190;
+
 /// Draws the app's own map around the photo being viewed: nobody is asked for anything.
 fn draw_own_map(s: &State) {
     let Some((lat, lon)) = s.place else { return };
     let km = MAP_KM[s.map_step];
-    let opened = (s.view_gen, s.map_step, s.place);
+    let high = if s.maps { STREETS_HIGH } else { MAP_HIGH };
+    let opened = (s.view_gen, s.map_step, s.place, s.maps);
     std::thread::spawn(move || {
         // (twice its size in the window, for sharp screens)
         let view = crate::world::View {
@@ -2062,8 +2102,8 @@ fn draw_own_map(s: &State) {
             lon,
             km,
             across: 0.0,
-            w: 592,
-            h: 240,
+            w: MAP_WIDE * 2,
+            h: high * 2,
         };
         let Some(m) = crate::world::render(view) else {
             return;
@@ -2081,7 +2121,7 @@ fn draw_own_map(s: &State) {
             SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(m.as_raw(), m.width(), m.height());
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
-                if (s.view_gen, s.map_step, s.place) == opened {
+                if (s.view_gen, s.map_step, s.place, s.maps) == opened {
                     ui.set_v_map(Image::from_rgba8(buf));
                     let towns: Vec<Town> = towns
                         .into_iter()
@@ -2101,23 +2141,44 @@ fn draw_own_map(s: &State) {
 /// Fetches and shows the streets around the photo being viewed, if they're on. Off, nothing is asked
 /// of the map's server: its tiles would tell it where the photo was taken.
 fn draw_map(s: &State) {
-    let Some((lat, lon)) = s.place.filter(|_| s.maps) else {
+    // (goes up when others are wanted, or none: what's on its way stops)
+    static WANTED: AtomicU64 = AtomicU64::new(0);
+    let turn = WANTED.fetch_add(1, Ordering::AcqRel) + 1;
+    let Some(at) = s.place.filter(|_| s.maps) else {
         return;
     };
-    let opened = s.view_gen;
-    std::thread::spawn(move || {
-        let Some(m) = crate::map::render(lat, lon, 14, 592, 240) else {
+    let (opened, z) = (s.view_gen, s.street_zoom);
+    let on =
+        move || WANTED.load(Ordering::Acquire) == turn && CURRENT.load(Ordering::Relaxed) == opened;
+    // (rushing past photos, or from far to close, asks for nothing on the way)
+    slint::Timer::single_shot(std::time::Duration::from_millis(250), move || {
+        if !on() {
             return;
-        };
-        let buf =
-            SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(m.as_raw(), m.width(), m.height());
-        let _ = slint::invoke_from_event_loop(move || {
-            with(|s, ui| {
-                if s.view_gen == opened && s.maps {
-                    ui.set_v_streets(Image::from_rgba8(buf));
-                    ui.set_v_has_map(true);
-                }
+        }
+        std::thread::spawn(move || {
+            let mut some = false;
+            let show = |img: Option<SharedPixelBuffer<Rgba8Pixel>>| {
+                let _ = slint::invoke_from_event_loop(move || {
+                    with(|s, ui| {
+                        if on() && s.maps {
+                            ui.set_v_has_map(img.is_some());
+                            ui.set_v_streets(img.map(Image::from_rgba8).unwrap_or_default());
+                        }
+                    });
+                });
+            };
+            crate::map::streets(at, z, (MAP_WIDE, STREETS_HIGH), &on, &mut |img| {
+                some = true;
+                show(Some(SharedPixelBuffer::clone_from_slice(
+                    img.as_raw(),
+                    img.width(),
+                    img.height(),
+                )));
             });
+            // (they can't be had: the map inside the app)
+            if !some {
+                show(None);
+            }
         });
     });
 }

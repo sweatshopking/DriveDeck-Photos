@@ -344,6 +344,9 @@ msgstr "GEONAMES · © OPENSTREETMAP"
 msgid "PLACE NAMES: GEONAMES"
 msgstr "НАЗВАНИЯ МЕСТ: GEONAMES"
 
+msgid "Show it on the Map page"
+msgstr "Показать на странице «Карта»"
+
 msgid "Show more of the map"
 msgstr "Показать больше карты"
 
