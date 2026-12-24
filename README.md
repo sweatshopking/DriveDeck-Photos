@@ -70,6 +70,16 @@ made up.)
   your computer. Big videos go on where they were when the internet drops out.
 - **Delete, move, rename, and share:** every change happens in the cloud too. Deleted photos go to the recycle bin, with Undo.
 
+**What it works with**
+- **Folders** on your computer. Nothing else is needed.
+- **OneDrive:** the accounts you have in DriveDeck are there already. Without DriveDeck, use **Add an account** in Options.
+  That needs the free [OneDrive Client for Linux](https://github.com/abraunegg/onedrive) 2.5 or newer, which only signs in:
+  nothing is synced or copied for Photos.
+- **Nextcloud** 33 or newer, also on a server at home. Your favourites are the same in both, and deleted photos go to its
+  recycle bin. Photos in end-to-end encrypted folders can't be shown.
+- A photo that's in both your OneDrive and your Nextcloud shows once. Deleting it deletes both. **Filter** shows one account
+  at a time.
+
 **Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, the RAW files of the usual cameras, and nearly every video.
 
 **Sixteen languages:** English, Chinese (simplified), Czech, Dutch, French, German, Italian, Japanese, Korean, Polish,
@@ -81,7 +91,8 @@ Portuguese (Brazil), Russian, Spanish, Swedish, Turkish, and Ukrainian.
 
 Everything is worked out on your own computer. What People, the searches, and Erase need is downloaded once, when you turn
 them on or first use them. Faces, names, and albums only ever go to your own OneDrive, and only if you turn on **Sync with
-your other computers**: then they all know what one of them found and what you chose, and it's your backup too. The words
+your other computers** (with an account that DriveDeck syncs): then they all know what one of them found and what you
+chose, and it's your backup too. The words
 read in your photos stay on the computer that read them.
 
 ### Forgot the password of the private place?

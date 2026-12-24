@@ -14,7 +14,7 @@ All your photos and videos in one timeline: OneDrive, Nextcloud, and the folders
 - Fedora, openSUSE: the `.rpm`
 - Anything else: the `.AppImage`
 
-If you have DriveDeck 1.8.0, it can install Photos for you, in its App settings.
+If you have DriveDeck 1.8.0, it can install Photos for you, in its App settings, and your OneDrive is there already. Without DriveDeck, signing in to OneDrive needs the free [OneDrive Client for Linux](https://github.com/abraunegg/onedrive) 2.5 or newer. It's made for Nextcloud 33 or newer.
 
 **Good to know:** this is the first version. The newest parts are Nextcloud, OneDrive sign-in without DriveDeck, the words in photos, HDR videos, and searching photos that are only online, which hasn't been tried on a real account yet. If something goes wrong, please [open an issue](https://github.com/sweatshopking/DriveDeck-Photos/issues). What you delete, move, or rename happens in your cloud too, so keep a backup of what matters.
 
