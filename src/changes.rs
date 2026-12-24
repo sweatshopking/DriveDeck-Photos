@@ -992,6 +992,30 @@ fn clear_kept(kept: &std::path::Path) {
     }
 }
 
+/// Keeps a photo as it was, for a month. Gives where.
+fn keep_before(was: &[u8], name: &str, kept: &std::path::Path) -> std::io::Result<PathBuf> {
+    use std::io::Write;
+    std::fs::create_dir_all(kept)?;
+    let name: String = name
+        .chars()
+        .skip(name.chars().count().saturating_sub(60))
+        .collect();
+    let now = chrono::Local::now().format("%Y%m%d-%H%M%S");
+    let mut n = 1;
+    loop {
+        let copy = kept.join(format!("before-{now}-{n}-{name}"));
+        match std::fs::File::create_new(&copy) {
+            Ok(mut f) => {
+                f.write_all(was)?;
+                f.sync_all()?;
+                return Ok(copy);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 /// Writes a place into the photo: a copy of it is kept and checked first, and what's on the drive
 /// afterwards is read again. If that isn't what it should be, the photo is put back. An error of the
 /// kind `InvalidData`: this file can't hold one.
@@ -1000,33 +1024,18 @@ fn write_place(
     at: Option<(f64, f64)>,
     kept: &std::path::Path,
 ) -> std::io::Result<()> {
-    use std::io::{Error, Write};
+    use std::io::Error;
     let was = std::fs::read(file)?;
     let new = crate::engine::place_in::with_place(&was, at)
         .map_err(|e| Error::new(std::io::ErrorKind::InvalidData, e))?;
     if new == was {
         return Ok(());
     }
-    std::fs::create_dir_all(kept)?;
-    let name = file.file_name().unwrap_or_default().to_string_lossy();
-    let name: String = name
-        .chars()
-        .skip(name.chars().count().saturating_sub(60))
-        .collect();
-    let now = chrono::Local::now().format("%Y%m%d-%H%M%S");
-    let mut n = 1;
-    let copy = loop {
-        let copy = kept.join(format!("before-{now}-{n}-{name}"));
-        match std::fs::File::create_new(&copy) {
-            Ok(mut f) => {
-                f.write_all(&was)?;
-                f.sync_all()?;
-                break copy;
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
-            Err(e) => return Err(e),
-        }
-    };
+    let copy = keep_before(
+        &was,
+        &file.file_name().unwrap_or_default().to_string_lossy(),
+        kept,
+    )?;
     // (the copy is right, and the photo is still the one it's of)
     if std::fs::read(&copy)? != was || std::fs::read(file)? != was {
         return Err(Error::other(tr!("The file changed meanwhile. Try again.")));
@@ -1086,12 +1095,14 @@ pub fn tell_places(
     Ok((changed, beside, unsaved))
 }
 
-/// The same for one that's only online, whose version without it stays on OneDrive.
+/// The same for one that's only online, whose version without it stays on OneDrive. (A Nextcloud server
+/// may keep none: a copy stays here then, as for those on this computer.)
 /// Gives what was sent, and OneDrive's answer.
 /// An error of the kind `InvalidData`: this file can't hold one.
 fn write_place_online(
     f: &Far,
     at: Option<(f64, f64)>,
+    kept: &std::path::Path,
 ) -> std::io::Result<(Vec<u8>, serde_json::Value)> {
     use std::io::{Error, ErrorKind};
     let file = crate::online::file(f, &mut |_| true)
@@ -1100,6 +1111,12 @@ fn write_place_online(
     let now = std::fs::read(file)?;
     let new = crate::engine::place_in::with_place(&now, at)
         .map_err(|e| Error::new(ErrorKind::InvalidData, e))?;
+    if drivedeck_core::nextcloud::is_id(&f.account) {
+        let copy = keep_before(&now, &f.name.replace('/', "_"), kept)?;
+        if std::fs::read(copy)? != now {
+            return Err(Error::other(tr!("The original couldn't be kept.")));
+        }
+    }
     let sent =
         crate::online::send_over(f, &new, f.modified + 1).map_err(|e| Error::other(e.words))?;
     Ok((new, sent))
@@ -1172,7 +1189,8 @@ fn tell_some(
         .collect();
     let jobs: Vec<_> = all.iter().zip(&far).collect();
     let sent = together(&jobs, 4, |(o, f)| {
-        f.as_ref().map(|f| write_place_online(f, o.at.or(o.own)))
+        f.as_ref()
+            .map(|f| write_place_online(f, o.at.or(o.own), kept))
     });
     let (mut beside, mut accounts) = (0, std::collections::BTreeSet::new());
     for (((o, mut written), f), sent) in all.into_iter().zip(written).zip(far).zip(sent) {
