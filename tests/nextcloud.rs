@@ -436,6 +436,69 @@ fn others_and_trouble() {
     assert!(t.is_there("1.jpg"));
 }
 
+/// A folder that's shared twice: by itself, and in another one that's shared too. The server lists it in
+/// both places, with the same id.
+#[test]
+#[ignore]
+fn shared_twice() {
+    let t = begin();
+    let server = t.there.server.clone();
+    let who = std::env::var("DDP_OTHER").unwrap();
+    let who = who.split(':').next().unwrap();
+    let trips = format!("Trips-{}", std::process::id());
+    let north = format!("North-{}", std::process::id());
+    let dav = format!("/remote.php/dav/files/{who}/{trips}");
+    let photo = std::env::temp_dir().join(format!("{trips}.jpg"));
+    let put = |path: &str, n: u8| {
+        std::fs::write(&photo, picture(n)).unwrap();
+        let file = photo.to_str().unwrap();
+        other(&server, "PUT", &format!("{dav}/{path}"), &["-T", file]);
+        std::fs::remove_file(&photo).unwrap();
+    };
+    other(&server, "MKCOL", &dav, &[]);
+    other(&server, "MKCOL", &format!("{dav}/{north}"), &[]);
+    put("one.jpg", 1);
+    put(&format!("{north}/two.jpg"), 2);
+    let shares = "/ocs/v2.php/apps/files_sharing/api/v1/shares";
+    let share = |path: &str| {
+        let what = format!("path=/{path}&shareType=0&permissions=31");
+        let with = format!("shareWith={}", t.there.user);
+        let at = format!("{shares}?format=json");
+        let said = other(&server, "POST", &at, &["-d", &what, "-d", &with]);
+        let said: serde_json::Value = serde_json::from_str(&said).unwrap();
+        said["ocs"]["data"]["id"].as_str().unwrap().to_string()
+    };
+    let whole = share(&trips);
+    share(&format!("{trips}/{north}"));
+    let there = |p: &str| t.there.one(p).map(|e| e.id).ok();
+    let (alone, inside) = (north.clone(), format!("{trips}/{north}"));
+    assert!(there(&alone).is_some() && there(&alone) == there(&inside));
+
+    online::watch(&t.file, std::slice::from_ref(&t.source), || {});
+    let id = |p: &str| t.lib.id_of(&t.source.id, p).unwrap();
+    let two = |at: &str| id(&format!("{at}/two.jpg"));
+    let once = || two(&alone).is_some() != two(&inside).is_some();
+    t.until("all of it is read", &|| {
+        t.lib.cloud_done(&t.source.id).unwrap()
+            && id(&format!("{trips}/one.jpg")).is_some()
+            && once()
+    });
+    let first = two(&alone).is_some();
+    // what comes after that still shows, and the photo stays where it was
+    put("three.jpg", 3);
+    put(&format!("{north}/four.jpg"), 4);
+    t.again("news", &|| {
+        let four = |at: &str| id(&format!("{at}/four.jpg")).is_some();
+        id(&format!("{trips}/three.jpg")).is_some() && (four(&alone) || four(&inside))
+    });
+    assert!(once() && two(&alone).is_some() == first);
+    // the folder around it isn't shared any more: the other place has it
+    other(&server, "DELETE", &format!("{shares}/{whole}"), &[]);
+    t.again("one place is left", &|| {
+        id(&format!("{trips}/one.jpg")).is_none() && two(&alone).is_some() && two(&inside).is_none()
+    });
+}
+
 /// The same photos in a folder here and on the server: one photo, whatever is done to it.
 #[test]
 #[ignore]

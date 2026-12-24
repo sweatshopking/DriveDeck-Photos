@@ -369,6 +369,16 @@ impl Library {
         Ok(all)
     }
 
+    /// Is what's at this path private?
+    pub(super) fn is_private(&self, account: &str, path: &str) -> rusqlite::Result<bool> {
+        self.db
+            .prepare_cached(
+                "SELECT EXISTS (SELECT 1 FROM yours.private p JOIN yours.files f ON f.id = p.file
+                 WHERE f.account = ?1 AND f.path = ?2)",
+            )?
+            .query_row([account, path], |r| r.get(0))
+    }
+
     fn private_ever(&self) -> rusqlite::Result<HashSet<(String, String)>> {
         self.db
             .prepare(
