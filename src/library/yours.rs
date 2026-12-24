@@ -579,6 +579,33 @@ impl Library {
             .map(|_| ())
     }
 
+    /// An account has another name here from now on: what's yours goes along. The library reads its photos
+    /// again.
+    pub fn account_is_now(&self, was: &str, now: &str) -> rusqlite::Result<()> {
+        self.forget_account(was)?;
+        self.batch(|l| {
+            l.db.execute("DELETE FROM main.items WHERE account = ?1", [was])?;
+            // (one that both know is as the new one has it, but private stays private)
+            l.db.execute(
+                "INSERT OR IGNORE INTO yours.private (file) SELECT n.id FROM yours.files n
+                 JOIN yours.files o ON o.path = n.path AND o.account = ?1
+                 JOIN yours.private p ON p.file = o.id WHERE n.account = ?2",
+                [was, now],
+            )?;
+            l.db.execute(
+                "INSERT OR IGNORE INTO yours.hearts (file) SELECT n.id FROM yours.files n
+                 JOIN yours.files o ON o.path = n.path AND o.account = ?1
+                 JOIN yours.hearts p ON p.file = o.id WHERE n.account = ?2",
+                [was, now],
+            )?;
+            l.db.execute(
+                "UPDATE OR IGNORE yours.files SET account = ?2 WHERE account = ?1",
+                [was, now],
+            )
+            .map(|_| ())
+        })
+    }
+
     pub fn hearts(&self) -> rusqlite::Result<HashSet<i64>> {
         self.db
             .prepare(
@@ -592,10 +619,27 @@ impl Library {
     /// Says which of them that changed.
     pub fn set_hearts(&self, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
         self.flag("hearts", items, on)
+            .inspect(|_| crate::online::hearts_changed())
     }
 
     /// `table`: one of the tables that only say which files.
+    /// The same goes for the same photo in another account.
     pub(super) fn flag(&self, table: &str, items: &[i64], on: bool) -> rusqlite::Result<Vec<i64>> {
+        let all = self.copies(items)?;
+        let mut changed = self.flag_these(table, &all, on)?;
+        if all.len() > items.len() {
+            let asked: HashSet<i64> = items.iter().copied().collect();
+            changed.retain(|i| asked.contains(i));
+        }
+        Ok(changed)
+    }
+
+    pub(super) fn flag_these(
+        &self,
+        table: &str,
+        items: &[i64],
+        on: bool,
+    ) -> rusqlite::Result<Vec<i64>> {
         self.batch(|_| {
             let mut changed = Vec::new();
             for &item in items {

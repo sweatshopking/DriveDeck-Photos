@@ -196,6 +196,7 @@ enum Lies {
 
 mod add_photos;
 mod albums;
+mod connect;
 mod content_page;
 mod copies_page;
 mod keep_here;
@@ -242,6 +243,8 @@ struct State {
     stars: u8,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
+    /// Those that are the same as one of these, in another account (library/twins.rs).
+    doubles: HashMap<i64, Vec<Item>>,
     items: Vec<Item>,
     view: i32,
     filter: Option<(String, String)>,
@@ -659,6 +662,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             stars: 0,
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
+            doubles: HashMap::new(),
             items: Vec::new(),
             view: 0,
             filter: None,
@@ -856,6 +860,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     reading_page::connect(&ui);
     marks::connect(&ui);
     albums::connect(&ui);
+    connect::connect(&ui);
     keep_here::connect(&ui);
     add_photos::connect(&ui);
     save_copies::connect(&ui);
@@ -965,13 +970,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             let multi = s.names.len() > 1;
             let depth = i as usize; // 0 = FOLDERS, then (an account), then folders
-            let multi = multi
-                && s.all
-                    .iter()
-                    .map(|i| &i.account)
-                    .collect::<std::collections::HashSet<_>>()
-                    .len()
-                    > 1;
+            let multi = multi && several(s);
             if depth == 0 && multi {
                 s.browse = (None, String::new());
             } else {
@@ -1123,11 +1122,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 && let Some(root) = s.roots.get(&it.account)
             {
                 if it.online {
-                    ui.set_note_undo(false);
-                    ui.set_note(
-                        tr!("This one is only on OneDrive, so there's no file of it here").into(),
-                    );
-                    return;
+                    return only_there(ui, &it.account);
                 }
                 let path = root.join(&it.path);
                 std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
@@ -1180,10 +1175,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| copy(s, ui, id, true));
     });
     ui.on_folder_in_files(|i| {
-        with(|s, _| {
+        with(|s, ui| {
             if let Some(f) = s.folders.get(i as usize)
                 && let Some(root) = s.roots.get(&f.account)
             {
+                if crate::storage::only_online(root) {
+                    return only_there(ui, &f.account);
+                }
                 // (joined piece by piece: no "/" left at the end)
                 let path: PathBuf = root.join(&f.prefix).components().collect();
                 std::thread::spawn(move || crate::desktop::show_in_file_manager(&path));
@@ -1774,6 +1772,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let mut targets = targets(s);
             let check = copies_page::to_check(s);
             let mut live = live_of(s);
+            let twins = twins_of(s);
             let stay = check.is_some().then(|| copies_page::videos_that_stay(s));
             change(s, ui, move |lib| {
                 if let Some(stay) = stay {
@@ -1782,7 +1781,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 }
                 let held = check.map_or(0, |c| c.keep_safe(&mut targets));
                 live.add(&mut targets);
-                let (done, problem) = changes::delete_all(lib, targets, &files::home_trash());
+                let twins = twins.of(&targets);
+                let (done, problem) =
+                    changes::delete_both(lib, targets, twins, &files::home_trash());
                 let why = || {
                     tr!("Some have changed since they were compared, so they stayed. Look again")
                 };
@@ -1985,6 +1986,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             }
             None
         });
+    });
+    ui.on_option_account_more(|i| {
+        let id = OPTIONS.with(|o| o.borrow().0.get(i as usize).cloned());
+        if let Some(id) = id {
+            with(|_, ui| connect::more(ui, id));
+        }
     });
     ui.on_option_remove_folder(|i| {
         change_sources(|st, _| {
@@ -2746,11 +2753,16 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .into(),
     );
     ui.set_v_far(it.online);
+    ui.set_v_service(i32::from(drivedeck_core::nextcloud::is_id(&it.account)));
     ui.set_v_text(reading_page::says(s, it.id));
+    let accounts: Vec<String> = everywhere(s, &it).map(|i| i.account.clone()).collect();
+    let synced = accounts.iter().any(|a| s.synced.contains(a));
+    let said =
+        move |text: String| crate::storage::said_of_all(accounts.iter().map(String::as_str), text);
     // (what has to be asked of the drive comes a moment later: one that sleeps takes seconds)
     ui.set_v_where_kept(
-        if s.synced.contains(&it.account) {
-            tr!("On OneDrive")
+        if synced {
+            said(tr!("On OneDrive"))
         } else {
             String::new()
         }
@@ -2771,10 +2783,6 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_v_own(quick(|l| l.own_place(it.id)).flatten().is_some());
     ui.set_v_told(d.latitude.is_some() && quick(|l| l.told_place(it.id)).flatten().is_some());
     tell_about(s, ui, &it, &d);
-    let folder = std::path::Path::new(&it.path)
-        .parent()
-        .map(|p| p.to_string_lossy().into_owned())
-        .unwrap_or_default();
     ui.set_v_file_name(
         std::path::Path::new(&it.path)
             .file_name()
@@ -2784,16 +2792,19 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     );
     ui.set_v_file(
         {
-            // (with several accounts: which one)
-            let top = match s.names.get(&it.account) {
-                Some(n) if s.names.len() > 1 || !s.synced.contains(&it.account) => n.as_str(),
-                _ => "OneDrive",
+            // (with several accounts: which one, or all it's in)
+            let place = |i: &Item| {
+                let top = match s.names.get(&i.account) {
+                    Some(n) if s.names.len() > 1 || !s.synced.contains(&i.account) => n.clone(),
+                    _ => crate::storage::said_of(&i.account, "OneDrive".into()),
+                };
+                match i.path.rsplit_once('/') {
+                    Some((folder, _)) => format!("{top}/{folder}"),
+                    None => top,
+                }
             };
-            if folder.is_empty() {
-                top.to_string()
-            } else {
-                format!("{top}/{folder}")
-            }
+            let all: Vec<String> = everywhere(s, &it).map(place).collect();
+            all.join("\n")
         }
         .into(),
     );
@@ -2812,7 +2823,7 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     if ui.get_v_moves() {
         moves_by_itself(ui, opened);
     }
-    let (video, synced) = (it.video, s.synced.contains(&it.account));
+    let video = it.video;
     let original = quick(|l| l.original(it.id)).flatten();
     if !video {
         read_photo(path.clone(), opened, 2560, shines(ui, &it));
@@ -2836,13 +2847,13 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
                     return;
                 }
                 ui.set_v_where_kept(
-                    match (synced, there) {
+                    said(match (synced, there) {
                         _ if online => tr!("Only on OneDrive"),
                         (true, true) => tr!("On OneDrive and this PC"),
                         (true, false) => tr!("On OneDrive"),
                         (false, true) => tr!("Only on this PC"),
                         (false, false) => tr!("Not here just now"),
-                    }
+                    })
                     .into(),
                 );
                 // (it may have turned out meanwhile that it can't be read)
@@ -3322,7 +3333,8 @@ fn load_then(after: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
         // (busy for a moment: again. Never without knowing which photos are private)
         let read = (0..4).find_map(|n| {
             std::thread::sleep(std::time::Duration::from_millis(n * 300));
-            Read::now().ok()
+            let shown = SHOWN.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            Read::now(&shown).ok()
         });
         let _ = slint::invoke_from_event_loop(move || {
             if KNOWN.load(Ordering::Acquire) != known {
@@ -3349,6 +3361,23 @@ fn load_then(after: impl FnOnce(&mut State, &PhotosWindow) + Send + 'static) {
     });
 }
 
+fn shown_now(s: &State) -> Shown {
+    let skip = |a: &String| s.skip.get(a).cloned().unwrap_or_default();
+    s.roots.keys().map(|a| (a.clone(), skip(a))).collect()
+}
+
+/// Everywhere a photo is: itself, and the same one in other accounts.
+fn everywhere<'a>(s: &'a State, i: &'a Item) -> impl Iterator<Item = &'a Item> {
+    std::iter::once(i).chain(s.doubles.get(&i.id).into_iter().flatten())
+}
+
+/// Do photos of more than one account or folder show?
+fn several(s: &State) -> bool {
+    let mut all = s.all.iter().flat_map(|i| everywhere(s, i));
+    let first = all.next().map(|i| i.account.as_str());
+    all.any(|i| Some(i.account.as_str()) != first)
+}
+
 /// What's read from the library to show it.
 struct Read {
     towns: HashMap<i64, String>,
@@ -3360,11 +3389,29 @@ struct Read {
     stacked: (HashSet<i64>, HashSet<i64>),
     private: HashSet<i64>,
     items: Vec<Item>,
+    doubles: HashMap<i64, i64>,
+}
+
+/// The accounts and folders that are shown, and what's left out of them.
+type Shown = std::collections::BTreeMap<String, Vec<String>>;
+
+/// As they are now, for the threads that read the library.
+static SHOWN: Mutex<Shown> = Mutex::new(Shown::new());
+
+fn is_shown(of: &Shown, i: &Item) -> bool {
+    of.get(&i.account)
+        .is_some_and(|skip| !sources::is_out(skip, &i.path))
 }
 
 impl Read {
-    fn now() -> rusqlite::Result<Self> {
+    fn now(shown: &Shown) -> rusqlite::Result<Self> {
         let l = Library::open(&library_file())?;
+        // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
+        let mut items = l.timeline()?;
+        items.retain(|i| is_shown(shown, i));
+        let doubles = crate::library::twins::find(&items);
+        l.twins_agree(&doubles, &items)?;
+        crate::library::twins::hide(doubles.keys().copied().collect());
         Ok(Read {
             towns: towns(&l),
             placed: placed(&l),
@@ -3373,7 +3420,8 @@ impl Read {
             albums: l.albums()?,
             people: l.people()?,
             stacked: l.stacked()?,
-            items: l.timeline()?,
+            items,
+            doubles,
             // (last: one that was hidden while the others were read is known)
             private: l.private()?,
         })
@@ -3391,6 +3439,7 @@ fn loaded(read: Read) {
         stacked,
         private,
         items,
+        doubles,
     } = read;
     with(|s, ui| {
         s.loaded = true;
@@ -3405,15 +3454,22 @@ fn loaded(read: Read) {
         }
         s.towns = towns;
         s.placed = placed;
-        // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
-        let items: Vec<Item> = items
-            .into_iter()
-            .filter(|i| s.roots.contains_key(&i.account))
-            .filter(|i| {
-                let skip = s.skip.get(&i.account);
-                !skip.is_some_and(|k| sources::is_out(k, &i.path))
-            })
-            .collect();
+        // (what's shown may have changed since it was read)
+        let shown = shown_now(s);
+        let (mut items, mut same) = (items, HashMap::new());
+        items.retain(|i| is_shown(&shown, i));
+        if !doubles.is_empty() {
+            let there: HashSet<i64> = items.iter().map(|i| i.id).collect();
+            let of = |i: &Item| doubles.get(&i.id).filter(|o| there.contains(o));
+            let (twins, rest): (Vec<Item>, Vec<Item>) =
+                items.into_iter().partition(|i| of(i).is_some());
+            for t in twins {
+                let first = doubles[&t.id];
+                same.entry(first).or_insert_with(Vec::new).push(t);
+            }
+            items = rest;
+        }
+        s.doubles = same;
         s.shown = items.iter().map(|i| i.id).collect();
         only_shown(&mut people, &s.shown, &private);
         s.people = people;
@@ -3510,13 +3566,16 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
         } else {
             format!("{rel}/")
         };
-        let any = |i: &Item| i.account == account && i.path.starts_with(&prefix);
+        let any = |i: &Item| {
+            let mut all = everywhere(s, i);
+            all.any(|c| c.account == account && c.path.starts_with(&prefix))
+        };
         if s.all.iter().any(any) {
             s.to_open = None;
             timeline_of(s, ui, account, prefix, false);
         }
     } else if let Some(i) = s.items.iter().position(|i| {
-        let is = |i: &Item| i.account == account && i.path == rel;
+        let is = |i: &Item| everywhere(s, i).any(|c| c.account == account && c.path == rel);
         is(i) || s.live.get(&i.id).is_some_and(is)
     }) {
         s.to_open = None;
@@ -3820,7 +3879,8 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
                     samples: Vec::new(),
                     here: false,
                 };
-                for it in s.all.iter().filter(|i| &i.account == id) {
+                let in_it = |i: &&Item| everywhere(s, i).any(|c| &c.account == id);
+                for it in s.all.iter().filter(in_it) {
                     if it.video {
                         e.videos += 1
                     } else {
@@ -3847,12 +3907,13 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
                 here: true,
             };
             let mut index: HashMap<String, usize> = HashMap::new();
-            for it in s
+            for (it, at) in s
                 .all
                 .iter()
-                .filter(|i| &i.account == acc && i.path.starts_with(prefix.as_str()))
+                .flat_map(|i| everywhere(s, i).map(move |c| (i, c)))
+                .filter(|(_, c)| &c.account == acc && c.path.starts_with(prefix.as_str()))
             {
-                let rest = &it.path[prefix.len()..];
+                let rest = &at.path[prefix.len()..];
                 let e = match rest.split_once('/') {
                     None => &mut here,
                     Some((child, _)) => {
@@ -3898,7 +3959,7 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
     s.folder_picks.retain(|k| there.contains(k));
     let mut crumbs = vec![tr!("FOLDERS")];
     if let Some(a) = &acc
-        && s.all.iter().any(|i| &i.account != a)
+        && several(s)
     {
         crumbs.push(words::caps(s.names.get(a).map_or("", String::as_str)));
     }
@@ -3999,7 +4060,7 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
     }
 }
 
-/// The OneDrive accounts in Photos, by name.
+/// The accounts in Photos (OneDrive and Nextcloud), by name.
 fn onedrives(s: &State) -> Vec<(String, String)> {
     sources_by_name(s)
         .into_iter()
@@ -4009,13 +4070,16 @@ fn onedrives(s: &State) -> Vec<(String, String)> {
 
 /// An account's recycle bin on the web. (Work and school ones are asked where theirs is.)
 fn bin_page(account: &str) -> String {
-    use drivedeck_core::{core::ClientConfig, graph};
-    let at = std::path::Path::new(account);
-    let drive = ClientConfig::load(at)
+    use drivedeck_core::{core::ClientConfig, graph, nextcloud};
+    if let Some(a) = nextcloud::account(account) {
+        return a.bin_page();
+    }
+    let drive = ClientConfig::load(std::path::Path::new(account))
         .get("drive_id")
         .filter(|d| !d.is_empty())
         .map(|d| d.to_string());
-    graph::token(at)
+    let at = crate::storage::onedrive::sign_in_of(account).unwrap_or_else(|| account.into());
+    graph::token(&at)
         .and_then(|t| graph::web_page(&t, drive.as_deref(), graph::WebPage::RecycleBin))
         .unwrap_or_else(|_| "https://onedrive.live.com/?v=recyclebin".into())
 }
@@ -4140,7 +4204,8 @@ fn show_bin(s: &mut State, ui: &PhotosWindow) {
             says.extend(b.when.map(|w| tr!("DELETED {}", ago(w, now))));
             if let Lies::Online(_, folder, _) = &b.lies {
                 says.extend(folder.map(|f| words::counted(f.photos as u64, f.videos as u64)));
-                says.push("ONEDRIVE".into());
+                let on = crate::storage::said_of(&b.account, "OneDrive".into());
+                says.push(on.to_uppercase());
             }
             Folder {
                 name: name_in(&b.path).into(),
@@ -4327,14 +4392,68 @@ fn scan_in_background(mut sources: Vec<Source>, mut noticed: bool) {
     });
 }
 
+/// Nothing here for the file manager to show.
+fn only_there(ui: &PhotosWindow, account: &str) {
+    let text = tr!("This one is only on OneDrive, so there's no file of it here");
+    ui.set_note_undo(false);
+    ui.set_note(crate::storage::said_of(account, text).into());
+}
+
+/// Does DriveDeck keep folders of this account on this computer?
+fn keeps(account: &str) -> bool {
+    sources::added_folder(account).is_none() && !connect::is_ours(account)
+}
+
+/// An account that's shown under another name than before (it's in DriveDeck now too, or isn't any more) has
+/// all that's yours, and what was left out of it.
+fn same_ones(sources: &[Source]) {
+    for a in sources {
+        if let Some(n) = drivedeck_core::nextcloud::account(&a.id) {
+            // (DriveDeck then leaves it when it signs out itself)
+            n.used_by("photos", true);
+        }
+    }
+    let renamed = crate::storage::onedrive::renamed(&crate::storage::accounts());
+    if renamed.is_empty() {
+        return;
+    }
+    let mut st = crate::settings::load();
+    let before = st.clone();
+    let lib = Library::open(&library_file());
+    for (was, now) in renamed {
+        if let Ok(l) = &lib
+            && let Err(e) = l.account_is_now(&was, &now)
+        {
+            eprintln!("accounts: {e}");
+            continue;
+        }
+        for (a, _) in st.left_out.iter_mut().filter(|l| l.0 == was) {
+            a.clone_from(&now);
+        }
+        crate::storage::onedrive::note_drive(&was, None);
+        // (the sign-in of the one that isn't shown is still good, and still known)
+        if crate::storage::onedrive::is_own(&was) {
+            crate::storage::onedrive::note_drive(
+                &was,
+                crate::storage::onedrive::drive_of(&now).as_deref(),
+            );
+        }
+    }
+    if st != before {
+        crate::settings::save(&st);
+    }
+}
+
 /// Shows these accounts and folders from now on, and brings the library up to date with them.
 fn use_sources(sources: Vec<Source>) {
-    with(|s, _| {
+    same_ones(&sources);
+    with(|s, ui| {
         let of = |s: &Source| s.id.clone();
         s.names = sources.iter().map(|a| (of(a), a.name.clone())).collect();
         s.roots = sources.iter().map(|a| (of(a), a.root.clone())).collect();
         s.skip = sources.iter().map(|a| (of(a), a.skip.clone())).collect();
-        let accounts = crate::storage::onedrive::accounts();
+        *SHOWN.lock().unwrap_or_else(|e| e.into_inner()) = shown_now(s);
+        let accounts = crate::storage::accounts();
         s.synced = sources
             .iter()
             .filter(|a| {
@@ -4344,12 +4463,36 @@ fn use_sources(sources: Vec<Source>) {
             .map(of)
             .collect();
         s.scanning = !sources.is_empty();
+        let on = |own: bool| {
+            sources.iter().any(|a| {
+                sources::added_folder(&a.id).is_none()
+                    && drivedeck_core::nextcloud::is_id(&a.id) == own
+            })
+        };
+        ui.global::<U>().set_which(match (on(true), on(false)) {
+            (true, false) => 1,
+            (true, true) => 2,
+            _ => 0,
+        });
+        ui.set_keeps(sources.iter().any(|a| keeps(&a.id)));
     });
     load();
     crate::online::watch(&library_file(), &sources, || {
         // (what another computer chose for the photos that just came is taken in)
         crate::results::due();
-        let _ = slint::invoke_from_event_loop(load);
+        let twice = crate::online::may_be_twice();
+        let _ = slint::invoke_from_event_loop(move || {
+            if twice {
+                let now = sources::current();
+                let same = with(|s, _| {
+                    now.iter().all(|a| s.roots.contains_key(&a.id)) && now.len() == s.roots.len()
+                });
+                if same == Some(false) {
+                    return use_sources(now);
+                }
+            }
+            load();
+        });
     });
     let all = sources.clone();
     crate::watch::start(&sources, move || {
@@ -4372,7 +4515,7 @@ thread_local! {
 
 /// Changes what Photos looks at. `how` can say why it didn't work.
 fn change_sources(how: impl FnOnce(&mut crate::settings::Settings, &[Source]) -> Option<String>) {
-    let accounts = crate::storage::onedrive::accounts();
+    let accounts = crate::storage::accounts();
     let mut st = crate::settings::load();
     let before = st.clone();
     let problem = how(&mut st, &accounts);
@@ -4424,10 +4567,11 @@ fn short_path(p: &std::path::Path) -> String {
 fn show_options(s: &State, ui: &PhotosWindow) {
     ui.global::<P>().set_on(s.people_on);
     let st = crate::settings::load();
-    let accounts = crate::storage::onedrive::accounts();
+    let accounts = crate::storage::accounts();
     let count = |s: &State, id: &str| {
         let (mut p, mut v) = (0, 0);
-        for i in s.all.iter().filter(|i| i.account == id) {
+        let all = s.all.iter().flat_map(|i| everywhere(s, i));
+        for i in all.filter(|i| i.account == id) {
             if i.video { v += 1 } else { p += 1 }
         }
         words::counted(p, v).to_lowercase()
@@ -4443,7 +4587,15 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             Some(c) => c.to_string(),
             None => String::new(),
         };
-        [short_path(root), what]
+        let at = if crate::online::refused(id) {
+            tr!("It has to be signed in to again")
+        } else if crate::storage::only_online(root) {
+            let server = drivedeck_core::nextcloud::account(id).map(|a| a.host().to_string());
+            server.unwrap_or_else(|| tr!("Only on OneDrive"))
+        } else {
+            short_path(root)
+        };
+        [at, what]
             .into_iter()
             .filter(|t| !t.is_empty())
             .collect::<Vec<_>>()
@@ -4457,6 +4609,11 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             name: a.name.as_str().into(),
             detail: detail(&a.root, &a.id).into(),
             on: !st.accounts_off.contains(&a.id),
+            more: match connect::is_ours(&a.id) {
+                true if crate::online::refused(&a.id) => tr!("Sign in…").into(),
+                true => tr!("Disconnect…").into(),
+                false => Default::default(),
+            },
         });
     }
     for f in &st.folders {
@@ -4466,6 +4623,7 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             // (inside something else that's shown: counted there)
             detail: detail(&a.root, &a.id).into(),
             on: true,
+            ..OptionRow::default()
         });
         ids.1.push(a.id);
     }
@@ -4487,7 +4645,7 @@ fn show_options(s: &State, ui: &PhotosWindow) {
         rows[2].push(OptionRow {
             name: name.into(),
             detail: detail.into(),
-            on: false,
+            ..OptionRow::default()
         });
         ids.2.push((id.clone(), f.clone()));
     }
@@ -4882,7 +5040,7 @@ fn ready_to_share(
         );
         return ui.set_note(text.into());
     }
-    match share::spots(files, &crate::storage::onedrive::accounts()) {
+    match share::spots(files, &crate::storage::accounts()) {
         Err(why) => ui.set_note(why.into()),
         Ok(spots) => {
             ui.set_ask_title(tr!("Share {}?", what).into());
@@ -4906,7 +5064,7 @@ fn shared(
 ) {
     ui.set_busy(false);
     if made.is_empty() {
-        let why = problem.unwrap_or_else(|| tr!("OneDrive didn't answer."));
+        let why = problem.unwrap_or_else(|| tr!("It didn't answer."));
         // (it was closed meanwhile)
         if ui.get_ask() != 9 || s.share != of {
             ui.set_note_undo(false);
@@ -4924,7 +5082,7 @@ fn shared(
         1 => tr!("Your link is ready").into(),
         n => tr!("Your {n} link is ready" | "Your {n} links are ready" % n).into(),
     });
-    ui.set_ask_text(crate::share::after(&made).into());
+    ui.set_ask_text(crate::share::after(of, &made).into());
     ui.set_ask_error(problem.unwrap_or_default().into());
     s.links = made.into_iter().map(|m| m.0).collect();
     ui.set_ask_links(s.links.join("\n").into());
@@ -4952,8 +5110,14 @@ fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
     };
     if files || video || found.len() > 1 {
         let n = found.len();
-        if those(&s.all, &ids).iter().any(|i| i.online) {
-            ui.set_note(tr!("These are only on OneDrive. Use “Save a copy” to get them").into());
+        let far: Vec<&Item> = those(&s.all, &ids)
+            .into_iter()
+            .filter(|i| i.online)
+            .collect();
+        if !far.is_empty() {
+            let text = tr!("These are only on OneDrive. Use “Save a copy” to get them");
+            let accounts = far.iter().map(|i| i.account.as_str());
+            ui.set_note(crate::storage::said_of_all(accounts, text).into());
             return;
         }
         clipboard.copy(Content::Files(found.into_iter().map(|f| f.0).collect()));
@@ -5045,7 +5209,7 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
                 );
             }
             ui.set_ask_title(tr!("Delete {}?", what_kind).into());
-            ui.set_ask_text(where_deleted_go(&about, &s.roots).into());
+            ui.set_ask_text(where_deleted_go(s, &about).into());
         }
         2 => {
             let name = one.path.rsplit('/').next().unwrap_or(&one.path);
@@ -5068,14 +5232,39 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
     ui.set_ask(what);
 }
 
+/// What deleting does, wherever these are.
+fn where_deleted_go(s: &State, items: &[&Item]) -> String {
+    let all: Vec<&Item> = items.iter().flat_map(|i| everywhere(s, i)).collect();
+    let text = where_they_go(&all, &s.roots);
+    if all.len() == items.len() {
+        return text;
+    }
+    let two = items.iter().filter(|i| s.doubles.contains_key(&i.id));
+    let names: std::collections::BTreeSet<&str> = two
+        .flat_map(|i| everywhere(s, i))
+        .filter_map(|i| s.names.get(&i.account).map(String::as_str))
+        .collect();
+    let names: Vec<&str> = names.into_iter().collect();
+    let both = tr!(
+        "What's in more than one account is deleted from all of them: {}.",
+        names.join(", ")
+    );
+    format!("{both} {text}")
+}
+
 /// What deleting does, as the accounts' sync is set up.
-fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String {
+fn where_they_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String {
     let (online, here): (Vec<&Item>, Vec<&Item>) = items.iter().partition(|i| i.online);
     if !online.is_empty() {
         let back = online
             .iter()
             .all(|i| crate::online::can_restore(&i.account));
-        let mut text = if back {
+        let accounts = || online.iter().map(|i| i.account.as_str());
+        let mut text = if accounts().any(crate::online::nextcloud::keeps_no_deleted) {
+            tr!(
+                "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+            )
+        } else if back {
             tr!(
                 "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
             )
@@ -5084,12 +5273,13 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
                 "What's only on OneDrive goes to OneDrive's recycle bin. To get it back, open the recycle bin on the OneDrive website."
             )
         };
+        text = crate::storage::said_of_all(accounts(), text);
         if !here.is_empty() {
-            text = format!("{text} {}", where_deleted_go(&here, roots));
+            text = format!("{text} {}", where_they_go(&here, roots));
         }
         return text;
     }
-    let all = crate::storage::onedrive::accounts();
+    let all = crate::storage::accounts();
     // (a folder added by hand may still be in an account's synced folder)
     let synced: HashSet<String> = items
         .iter()
@@ -5110,7 +5300,7 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
             .is_some_and(|v| v == "true")
     };
     // (accounts that only download, or keep what's deleted here)
-    if synced
+    let text = if synced
         .iter()
         .any(|a| on(a, "download_only") || (on(a, "upload_only") && on(a, "no_remote_delete")))
     {
@@ -5121,7 +5311,8 @@ fn where_deleted_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String
         tr!(
             "This deletes from every device: OneDrive keeps deleted files in its recycle bin for about a month, and this PC keeps them in its trash. You can undo this."
         )
-    }
+    };
+    crate::storage::said_of_all(synced.iter().map(String::as_str), text)
 }
 
 /// The account's folders with what's typed in their name, and that as a new one if it isn't there.
@@ -5230,6 +5421,47 @@ impl Live {
     fn add(&self, photos: &mut Vec<Target>) {
         let more: Vec<Target> = photos.iter().filter_map(|t| self.of(t)).collect();
         photos.extend(more);
+    }
+}
+
+/// The same photos (and videos of Live Photos) in other accounts: they're deleted together, or the other
+/// one would show up instead.
+struct Twins(HashMap<(String, String), Vec<Target>>);
+
+fn twins_of(s: &State) -> Twins {
+    let mut out = HashMap::new();
+    if s.doubles.is_empty() {
+        return Twins(out);
+    }
+    let about = those(&s.all, &s.asked_for);
+    let videos = about.iter().filter_map(|i| s.live.get(&i.id));
+    for i in about.iter().copied().chain(videos) {
+        let more: Vec<Target> = (everywhere(s, i).skip(1))
+            .filter_map(|c| {
+                Some(Target {
+                    account: c.account.clone(),
+                    root: s.roots.get(&c.account)?.clone(),
+                    path: c.path.clone(),
+                })
+            })
+            .collect();
+        if !more.is_empty() {
+            out.insert((i.account.clone(), i.path.clone()), more);
+        }
+    }
+    Twins(out)
+}
+
+impl Twins {
+    /// Each with the one it's the same as.
+    fn of(&self, targets: &[Target]) -> Vec<(Target, Target)> {
+        let mut out = Vec::new();
+        for t in targets {
+            let key = (t.account.clone(), t.path.clone());
+            let all = self.0.get(&key).into_iter().flatten();
+            out.extend(all.map(|c| (t.clone(), c.clone())));
+        }
+        out
     }
 }
 
@@ -6899,7 +7131,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         (
             tr!("Where are your photos?"),
             tr!(
-                "Add the folder they're in. They stay where they are, and nothing leaves this computer."
+                "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
             ),
         )
     } else if !s.loaded {

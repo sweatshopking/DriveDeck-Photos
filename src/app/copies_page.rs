@@ -632,7 +632,7 @@ fn ask_delete(s: &mut State, ui: &PhotosWindow) {
         return;
     }
     let these = those(&s.all, &ids);
-    let mut text = where_deleted_go(&these, &s.roots);
+    let mut text = where_deleted_go(s, &these);
     let going: HashSet<i64> = ids.iter().copied().collect();
     let went = |id: &i64| going.contains(id);
     let of: Vec<&Group> = s

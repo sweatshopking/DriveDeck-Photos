@@ -35,6 +35,9 @@ msgstr "En annan mapp…"
 msgid "Add a folder…"
 msgstr "Lägg till en mapp…"
 
+msgid "Add an account…"
+msgstr "Lägg till ett konto…"
+
 msgid "Options"
 msgstr "Alternativ"
 
@@ -406,8 +409,8 @@ msgstr "Konton"
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
 msgstr "Stäng av ett konto för att hålla dess foton borta härifrån. Filerna och synkroniseringen ändras inte."
 
-msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr "Inga OneDrive-konton, och inga behövs: lägg till valfri mapp nedan. Konton kommer från DriveDeck."
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr "Inga konton, och inga behövs: du kan också lägga till vilken mapp som helst nedan."
 
 msgid "Other folders on this PC"
 msgstr "Andra mappar på den här datorn"
@@ -556,8 +559,8 @@ msgstr "Sök även i foton som bara finns online"
 msgid "Waits while Photos stays offline"
 msgstr "Väntar medan Photos hålls offline"
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Nyhet. Hämtar en liten bild av varje från OneDrive, en gång. Inte över uppmätt anslutning"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Hämtar en liten bild av varje från OneDrive, en gång. Inte över uppmätt anslutning"
 
 msgid "Take things out of photos"
 msgstr "Ta bort saker ur foton"
@@ -1458,8 +1461,8 @@ msgstr "Det finns inga foton eller videor där"
 msgid "Photos are being added now. Add more when that's done"
 msgstr "Foton läggs till just nu. Lägg till fler när det är klart"
 
-msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
-msgstr "Ställ först in OneDrive i DriveDeck, eller lägg till en mapp i Alternativ"
+msgid "Add an account or a folder in Options first"
+msgstr "Lägg först till ett konto eller en mapp i Alternativ"
 
 msgid "That didn't work: {}"
 msgstr "Det fungerade inte: {}"
@@ -1563,6 +1566,147 @@ msgstr "Allt i det"
 msgid "FILLS ITSELF"
 msgstr "FYLLS AV SIG SJÄLVT"
 
+msgid "Photos is set to stay offline"
+msgstr "Photos är inställt på att hållas offline"
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr "Stäng av ”Håll offline” i Alternativ för att lägga till ett konto."
+
+msgid "Add an account"
+msgstr "Lägg till ett konto"
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Du loggar in i webbläsaren, på tjänstens egen sida. Photos ser aldrig ditt lösenord, och dina foton stannar där de är."
+
+msgid "That isn't the address of a server."
+msgstr "Det där är inte adressen till en server."
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr "Webbläsaren öppnar sidan där du loggar in. Kom sedan tillbaka hit: resten sker av sig självt."
+
+msgid "Open the page again"
+msgstr "Öppna sidan igen"
+
+msgid "Where is your Nextcloud?"
+msgstr "Var finns din Nextcloud?"
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr "Skriv adressen, eller kopiera den från webbläsaren när du har dina filer öppna där."
+
+msgid "Next"
+msgstr "Nästa"
+
+msgid "Looking for your server…"
+msgstr "Letar efter din server…"
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr "{} visar ett certifikat som den har gjort själv, eller som ingen som den här datorn känner till går i god för. Så är det på många servrar hemma."
+
+msgid "The certificate of {} has run out."
+msgstr "Certifikatet för {} har gått ut."
+
+msgid "The certificate of {} is for another address."
+msgstr "Certifikatet för {} gäller en annan adress."
+
+msgid "The certificate of {} can't be trusted."
+msgstr "Certifikatet för {} går inte att lita på."
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr "{} Så skulle det också se ut om någon avlyssnade dig. Fortsätt bara om det här är din servers fingeravtryck:\n\n{}"
+
+msgid "Is this your server?"
+msgstr "Är det här din server?"
+
+msgid "Yes, connect"
+msgstr "Ja, anslut"
+
+msgid "Another address"
+msgstr "En annan adress"
+
+msgid "That connection isn't private"
+msgstr "Den anslutningen är inte privat"
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr "Adressen börjar med http://, så andra i samma nätverk skulle kunna se dina foton och använda din inloggning. Fortsätt bara om servern står hemma hos dig, eller om du når den via ett VPN."
+
+msgid "Connect anyway"
+msgstr "Anslut ändå"
+
+msgid "Sign in to your Nextcloud"
+msgstr "Logga in på din Nextcloud"
+
+msgid "That took too long. Try again."
+msgstr "Det tog för lång tid. Försök igen."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "Det går inte att behålla på den här datorn: {}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr "Mappen {} har utelämnats, så att inget finns här två gånger. Du kan visa den i Alternativ."
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr "Din server har ingen papperskorg. Det du tar bort där behåller Photos på den här datorn i 30 dagar, så att du ändå kan ångra."
+
+msgid "Your photos appear as they're found."
+msgstr "Dina foton dyker upp allt eftersom de hittas."
+
+msgid "Connected"
+msgstr "Anslutet"
+
+msgid "Sign in to OneDrive"
+msgstr "Logga in på OneDrive"
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr "Photos loggar in med ett gratisprogram, OneDrive Client for Linux. Det sköter bara inloggningen: det synkar eller kopierar inget åt Photos."
+
+msgid "One more program is needed"
+msgstr "Ett program till behövs"
+
+msgid "How to get it"
+msgstr "Så skaffar du det"
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr "Det som finns på den här datorn är för gammalt ({}): det måste vara version 2.5 eller nyare."
+
+msgid "Signing in didn't work"
+msgstr "Det gick inte att logga in"
+
+msgid "That account is here already"
+msgstr "Det kontot finns redan här"
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr "DriveDeck har det, och Photos visar dess foton."
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr "Det gick inte att starta inloggningen: {}"
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr "När du har loggat in hamnar webbläsaren på en tom sida. Kopiera hela adressen till den sidan och klistra in den här."
+
+msgid "The address of the empty page"
+msgstr "Adressen till den tomma sidan"
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive svarade inte."
+
+msgid "Personal"
+msgstr "Personligt"
+
+msgid "Work or school"
+msgstr "Arbete eller skola"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr "Fotona därifrån visas inte här längre. Inget tas bort där. Dina album, namn och favoriter finns kvar, och är tillbaka när du ansluter det igen."
+
+msgid "DriveDeck goes on using it."
+msgstr "DriveDeck fortsätter att använda det."
+
+msgid "Disconnect {}?"
+msgstr "Koppla från {}?"
+
+msgid "Disconnect"
+msgstr "Koppla från"
+
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Hämtar det som behövs, {} % av 755 MB"
 
@@ -1638,6 +1782,9 @@ msgstr[1] "Ta bort de här {n} dubbletterna?"
 
 msgid "That's on this computer already"
 msgstr "Det finns redan på den här datorn"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr "DriveDeck har inte det kontot på den här datorn. Använd ”Spara en kopia” i stället"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "De finns i olika konton. Behåll varje kontos foton för sig."
@@ -1859,9 +2006,6 @@ msgstr "Den här datorns resultat har tagits bort från OneDrive igen"
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "En del av den här datorns resultat går inte att nå just nu. De tas bort från OneDrive så snart det går"
 
-msgid "This one is only on OneDrive, so there's no file of it here"
-msgstr "Det här finns bara på OneDrive, så det finns ingen fil av det här"
-
 msgid "Where was this taken?"
 msgstr "Var togs det här?"
 
@@ -2047,8 +2191,20 @@ msgstr "BORTTAGET {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "”{}” finns inte i mapparna som Photos visar. Lägg till dess mapp i Alternativ"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Det här finns bara på OneDrive, så det finns ingen fil av det här"
+
 msgid "no photos yet"
 msgstr "inga foton än"
+
+msgid "It has to be signed in to again"
+msgstr "Du behöver logga in igen"
+
+msgid "Sign in…"
+msgstr "Logga in…"
+
+msgid "Disconnect…"
+msgstr "Koppla från…"
 
 msgid "An account that's gone"
 msgstr "Ett konto som inte finns kvar"
@@ -2144,8 +2300,8 @@ msgstr "Det skulle bli {} länkar. Välj högst {}, eller dela deras mapp."
 msgid "Share {}?"
 msgstr "Dela {}?"
 
-msgid "OneDrive didn't answer."
-msgstr "OneDrive svarade inte."
+msgid "It didn't answer."
+msgstr "Det kom inget svar."
 
 msgid "No link was made. {}"
 msgstr "Ingen länk skapades. {}"
@@ -2207,6 +2363,12 @@ msgstr "De finns i olika konton. Flytta varje kontos foton för sig."
 
 msgid "Move {} to…"
 msgstr "Flytta {} till…"
+
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr "Det som finns i mer än ett konto tas bort från alla: {}."
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr "Det som bara finns på en server utan papperskorg behålls på den här datorn i 30 dagar efter att du tagit bort det där. Du kan ångra det här."
 
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "Det som bara finns på OneDrive hamnar i OneDrives papperskorg, som behåller det i ungefär en månad. Du kan ångra det här."
@@ -2398,8 +2560,8 @@ msgstr "{} HITTADE"
 msgid "Where are your photos?"
 msgstr "Var finns dina foton?"
 
-msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr "Lägg till mappen de ligger i. De ligger kvar där de är, och inget lämnar den här datorn."
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr "I en mapp på den här datorn, på OneDrive eller på din egen Nextcloud. De stannar där de är."
 
 msgid "Looking for your photos…"
 msgstr "Letar efter dina foton…"
@@ -2467,8 +2629,8 @@ msgstr "Enheten är full."
 msgid "The library doesn't have this photo yet."
 msgstr "Biblioteket har inte det här fotot än."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "För OneDrive är stora och små bokstäver samma sak: ändra något mer."
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr "Bara stora och små bokstäver skulle ändras, och många datorer skiljer inte på dem. Ändra något mer."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "Fotot har ändrats igen sedan dess, så det lämnades som det är."
@@ -2654,11 +2816,14 @@ msgstr "Kopiera den här raden, klistra in den i en terminal och tryck på Enter
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "Kopiera den här raden, klistra in den i en terminal och tryck på Enter. Den frågar efter ditt lösenord. Stäng sedan Photos och öppna det igen."
 
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr "Nextcloud-servern skickade ett oväntat svar. Försök igen senare."
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr "Någon annan delar det med dig, så det går inte att ta bort här."
+
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "Det här finns bara på OneDrive, och ”Håll offline” är på. Stäng av det i Alternativ för att se det."
-
-msgid "It can't be kept on this computer: {}"
-msgstr "Det går inte att behålla på den här datorn: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "Microsoft tillåter inte att appar gör det i det här kontot. Det finns i papperskorgen på OneDrives webbplats."
@@ -2675,11 +2840,11 @@ msgstr "Den här videon kan inte spelas upp. Den kan vara skadad."
 msgid "This video can't be shown on this screen."
 msgstr "Den här videon kan inte visas på den här skärmen."
 
-msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr "Bara det som finns i något av dina OneDrive-konton kan delas med en länk."
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr "Bara det som finns i något av dina konton kan delas med en länk."
 
-msgid "OneDrive can't use that file's name."
-msgstr "OneDrive kan inte använda filens namn."
+msgid "That file's name can't be read."
+msgstr "Det går inte att läsa filens namn."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "Det är hela kontot. Dela en mapp i det i stället."
@@ -2734,6 +2899,9 @@ msgstr "Personer i din organisation som har dem kan titta, men inte ändra någo
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
 msgstr "Alla som har dem (för arbets- eller skolkonton bara personer i din organisation) kan titta, men inte ändra något."
 
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr "Du kan sluta dela på din Nextclouds webbplats, med delningsknappen bredvid."
+
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "Du kan sluta dela på OneDrives webbplats: högerklicka på det där och välj Hantera åtkomst."
 
@@ -2743,8 +2911,8 @@ msgstr "Det är ingen fil."
 msgid "The file changed while it was being moved."
 msgstr "Filen ändrades medan den flyttades."
 
-msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr "OneDrive tillåter inte de här tecknen i ett namn: \" * : < > ? / \\ |"
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr "Ett namn kan inte innehålla något av de här tecknen: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "Ett namn kan inte börja eller sluta med ett mellanslag eller en punkt."
@@ -2752,20 +2920,14 @@ msgstr "Ett namn kan inte börja eller sluta med ett mellanslag eller en punkt."
 msgid "That name is too long."
 msgstr "Namnet är för långt."
 
-msgid "OneDrive keeps that name for itself."
-msgstr "OneDrive behåller det namnet för egen del."
+msgid "That name can't be used."
+msgstr "Det namnet går inte att använda."
 
 msgid "That isn't in the synced folder."
 msgstr "Det finns inte i den synkade mappen."
 
 msgid "This service can't do that."
 msgstr "Den här tjänsten kan inte göra det."
-
-msgid "Personal"
-msgstr "Personligt"
-
-msgid "Work or school"
-msgstr "Arbete eller skola"
 
 msgid "Pick a folder with photos in it."
 msgstr "Välj en mapp med foton i."

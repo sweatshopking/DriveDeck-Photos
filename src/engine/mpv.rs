@@ -164,7 +164,8 @@ impl Drop for Mpv {
 }
 
 fn is_address(file: &str) -> bool {
-    file.starts_with("https://") || cfg!(feature = "shots") && file.starts_with("http://127.0.0.1")
+    // (an open line only for one's own server that has no other: that was said when it was connected)
+    file.starts_with("https://") || file.starts_with("http://")
 }
 
 impl Mpv {
@@ -536,8 +537,13 @@ pub fn still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
 
 fn one_still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
     // (it only fails when the file can't be got at)
-    let seconds = super::movie::from_path(file).map_err(|_| NoStill::NotNow)?;
-    let seconds = seconds.seconds;
+    let seconds = match file.to_str().filter(|f| is_address(f)) {
+        Some(_) => None,
+        None => {
+            let it = super::movie::from_path(file).map_err(|_| NoStill::NotNow)?;
+            it.seconds
+        }
+    };
     let start = seconds.map_or(1.0, |s| (s / 10.0).min(1.5));
     let mpv = Mpv::new(&[
         ("pause", "yes"),

@@ -35,6 +35,9 @@ msgstr "Інша тека…"
 msgid "Add a folder…"
 msgstr "Додати теку…"
 
+msgid "Add an account…"
+msgstr "Додати обліковий запис…"
+
 msgid "Options"
 msgstr "Параметри"
 
@@ -407,8 +410,8 @@ msgstr "Облікові записи"
 msgid "Turn off an account to keep its photos out of here. Its files and its sync stay as they are."
 msgstr "Вимкніть обліковий запис, щоб його фотографій тут не було. Файли й синхронізація залишаться без змін."
 
-msgid "No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."
-msgstr "Облікових записів OneDrive немає, і вони не потрібні: додайте нижче будь-яку теку. Облікові записи надходять із DriveDeck."
+msgid "No accounts, and none needed: you can also add any folder below."
+msgstr "Облікових записів немає, і вони не обов’язкові: нижче можна додати будь-яку теку."
 
 msgid "Other folders on this PC"
 msgstr "Інші теки на цьому комп’ютері"
@@ -557,8 +560,8 @@ msgstr "Шукати й серед фотографій, які є лише он
 msgid "Waits while Photos stays offline"
 msgstr "Чекає, доки Photos офлайн"
 
-msgid "New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"
-msgstr "Нове. Один раз бере з OneDrive мініатюру кожної. Не через лімітне підключення"
+msgid "Fetches a small picture of each from OneDrive, once. Not over a metered connection"
+msgstr "Один раз бере з OneDrive мініатюру кожної. Не через лімітне підключення"
 
 msgid "Take things out of photos"
 msgstr "Прибирати зайве з фотографій"
@@ -1460,8 +1463,8 @@ msgstr "Там немає ні фотографій, ні відео"
 msgid "Photos are being added now. Add more when that's done"
 msgstr "Зараз додаються фотографії. Додайте інші, коли це завершиться"
 
-msgid "Set up OneDrive in DriveDeck first, or add a folder in Options"
-msgstr "Спершу налаштуйте OneDrive в DriveDeck або додайте теку в «Параметрах»"
+msgid "Add an account or a folder in Options first"
+msgstr "Спершу додайте обліковий запис або теку в «Параметрах»"
 
 msgid "That didn't work: {}"
 msgstr "Не вдалося: {}"
@@ -1565,6 +1568,147 @@ msgstr "Усе, що всередині"
 msgid "FILLS ITSELF"
 msgstr "ЗАПОВНЮЄТЬСЯ САМ"
 
+msgid "Photos is set to stay offline"
+msgstr "Photos має залишатися офлайн"
+
+msgid "Turn off “Stay offline” in Options to add an account."
+msgstr "Щоб додати обліковий запис, вимкніть «Залишатися офлайн» у «Параметрах»."
+
+msgid "Add an account"
+msgstr "Додати обліковий запис"
+
+msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Ви входите в браузері, на сторінці самої служби. Photos ніколи не бачить вашого пароля, а ваші фотографії залишаються на своїх місцях."
+
+msgid "That isn't the address of a server."
+msgstr "Це не адреса сервера."
+
+msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
+msgstr "У браузері відкриється сторінка входу. Потім поверніться сюди: далі все піде саме."
+
+msgid "Open the page again"
+msgstr "Відкрити сторінку ще раз"
+
+msgid "Where is your Nextcloud?"
+msgstr "Де ваш Nextcloud?"
+
+msgid "Type its address, or copy it from your browser while your files are open there."
+msgstr "Введіть його адресу або скопіюйте її з браузера, коли там відкрито ваші файли."
+
+msgid "Next"
+msgstr "Далі"
+
+msgid "Looking for your server…"
+msgstr "Пошук вашого сервера…"
+
+msgid "{} shows a certificate that it made itself, or that nobody this computer knows vouches for. Many servers at home do."
+msgstr "{} показує сертифікат, який створив сам або за який не ручається ніхто з відомих цьому комп’ютеру. На домашніх серверах так буває часто."
+
+msgid "The certificate of {} has run out."
+msgstr "Термін дії сертифіката {} минув."
+
+msgid "The certificate of {} is for another address."
+msgstr "Сертифікат {} видано для іншої адреси."
+
+msgid "The certificate of {} can't be trusted."
+msgstr "Сертифікату {} не можна довіряти."
+
+msgid "{} It's also what you'd see if someone were listening in. Only go on if this is your server's fingerprint:\n\n{}"
+msgstr "{} Те саме ви побачили б, якби хтось підслуховував. Продовжуйте, лише якщо це відбиток вашого сервера:\n\n{}"
+
+msgid "Is this your server?"
+msgstr "Це ваш сервер?"
+
+msgid "Yes, connect"
+msgstr "Так, підключити"
+
+msgid "Another address"
+msgstr "Інша адреса"
+
+msgid "That connection isn't private"
+msgstr "Це з’єднання не захищене"
+
+msgid "The address starts with http://, so others on the same network could see your photos and use your sign-in. Only go on if the server is in your own home, or you reach it through a VPN."
+msgstr "Адреса починається з http://, тому інші в тій самій мережі могли б побачити ваші фотографії та скористатися вашим входом. Продовжуйте, лише якщо сервер стоїть у вас удома або ви підключаєтеся до нього через VPN."
+
+msgid "Connect anyway"
+msgstr "Усе одно підключити"
+
+msgid "Sign in to your Nextcloud"
+msgstr "Вхід до вашого Nextcloud"
+
+msgid "That took too long. Try again."
+msgstr "Це тривало надто довго. Спробуйте ще раз."
+
+msgid "It can't be kept on this computer: {}"
+msgstr "Це не можна зберегти на цьому комп’ютері: {}"
+
+msgid "The folder {} was left out, so nothing is here twice. You can show it in Options."
+msgstr "Теку {} пропущено, щоб тут нічого не було двічі. Показати її можна в «Параметрах»."
+
+msgid "Your server has no recycle bin. Photos keeps what you delete there on this computer for 30 days, so you can still undo it."
+msgstr "На вашому сервері немає кошика. Те, що ви там видаляєте, Photos зберігає на цьому комп’ютері 30 днів, тож це можна скасувати."
+
+msgid "Your photos appear as they're found."
+msgstr "Ваші фотографії з’являються, щойно їх знайдено."
+
+msgid "Connected"
+msgstr "Підключено"
+
+msgid "Sign in to OneDrive"
+msgstr "Вхід до OneDrive"
+
+msgid "Photos signs in with a free program, the OneDrive Client for Linux. It only signs in: it doesn't sync or copy anything for Photos."
+msgstr "Photos входить за допомогою безплатної програми OneDrive Client for Linux. Вона потрібна лише для входу: нічого не синхронізує й не копіює для Photos."
+
+msgid "One more program is needed"
+msgstr "Потрібна ще одна програма"
+
+msgid "How to get it"
+msgstr "Як її отримати"
+
+msgid "The one on this computer is too old ({}): it has to be version 2.5 or newer."
+msgstr "Та, що на цьому комп’ютері, застаріла ({}): потрібна версія 2.5 або новіша."
+
+msgid "Signing in didn't work"
+msgstr "Не вдалося ввійти"
+
+msgid "That account is here already"
+msgstr "Цей обліковий запис уже тут"
+
+msgid "DriveDeck has it, and Photos shows its photos."
+msgstr "Він є в DriveDeck, і Photos показує його фотографії."
+
+msgid "Couldn't start the sign-in process: {}"
+msgstr "Не вдалося почати вхід: {}"
+
+msgid "After you sign in, your browser ends on an empty page. Copy the whole address of that page and paste it here."
+msgstr "Після входу в браузері залишиться порожня сторінка. Скопіюйте всю адресу цієї сторінки та вставте її сюди."
+
+msgid "The address of the empty page"
+msgstr "Адреса порожньої сторінки"
+
+msgid "OneDrive didn't answer."
+msgstr "OneDrive не відповів."
+
+msgid "Personal"
+msgstr "Особистий"
+
+msgid "Work or school"
+msgstr "Робочий або навчальний"
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr "Його фотографії тут більше не показуватимуться. Там нічого не буде видалено. Ваші альбоми, імена й улюблене залишаться та повернуться, коли ви підключите його знову."
+
+msgid "DriveDeck goes on using it."
+msgstr "DriveDeck і далі користуватиметься ним."
+
+msgid "Disconnect {}?"
+msgstr "Відключити {}?"
+
+msgid "Disconnect"
+msgstr "Відключити"
+
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Завантаження потрібного, {}% із 755 МБ"
 
@@ -1642,6 +1786,9 @@ msgstr[2] "Видалити ці {n} дублікатів?"
 
 msgid "That's on this computer already"
 msgstr "Це вже є на цьому комп’ютері"
+
+msgid "DriveDeck doesn't keep that account on this computer. Use “Save a copy” instead"
+msgstr "DriveDeck не зберігає цей обліковий запис на цьому комп’ютері. Скористайтеся натомість «Зберегти копію»"
 
 msgid "Those are in different accounts. Keep each account's photos by themselves."
 msgstr "Вони в різних облікових записах. Залишайте фотографії кожного облікового запису окремо."
@@ -1865,9 +2012,6 @@ msgstr "Результати цього комп’ютера знову при�
 msgid "Some of this PC's results can't be reached just now. They're taken out of OneDrive once they can be"
 msgstr "Деякі результати цього комп’ютера зараз недоступні. Їх буде прибрано з OneDrive, щойно це стане можливо"
 
-msgid "This one is only on OneDrive, so there's no file of it here"
-msgstr "Це є лише в OneDrive, тому файла тут немає"
-
 msgid "Where was this taken?"
 msgstr "Де це знято?"
 
@@ -2057,8 +2201,20 @@ msgstr "ВИДАЛЕНО {}"
 msgid "“{}” isn't in the folders Photos shows. Add its folder in Options"
 msgstr "«{}» немає в теках, які показує Photos. Додайте відповідну теку в «Параметрах»"
 
+msgid "This one is only on OneDrive, so there's no file of it here"
+msgstr "Це є лише в OneDrive, тому файла тут немає"
+
 msgid "no photos yet"
 msgstr "ще немає фотографій"
+
+msgid "It has to be signed in to again"
+msgstr "Потрібно ввійти знову"
+
+msgid "Sign in…"
+msgstr "Увійти…"
+
+msgid "Disconnect…"
+msgstr "Відключити…"
 
 msgid "An account that's gone"
 msgstr "Обліковий запис, якого вже немає"
@@ -2156,8 +2312,8 @@ msgstr "Це було б посилань: {}. Виберіть не більш�
 msgid "Share {}?"
 msgstr "Поділитися: {}?"
 
-msgid "OneDrive didn't answer."
-msgstr "OneDrive не відповів."
+msgid "It didn't answer."
+msgstr "Відповіді немає."
 
 msgid "No link was made. {}"
 msgstr "Посилання не створено. {}"
@@ -2221,6 +2377,12 @@ msgstr "Вони в різних облікових записах. Перемі
 
 msgid "Move {} to…"
 msgstr "Перемістити {} до…"
+
+msgid "What's in more than one account is deleted from all of them: {}."
+msgstr "Те, що є в кількох облікових записах, буде видалено з усіх: {}."
+
+msgid "What's only on a server without a recycle bin is kept on this computer for 30 days after you delete it there. You can undo this."
+msgstr "Те, що є лише на сервері без кошика, після видалення там зберігається на цьому комп’ютері ще 30 днів. Це можна скасувати."
 
 msgid "What's only on OneDrive goes to OneDrive's recycle bin, which keeps it for about a month. You can undo this."
 msgstr "Те, що є лише в OneDrive, потрапить до кошика OneDrive, де зберігатиметься приблизно місяць. Це можна скасувати."
@@ -2417,8 +2579,8 @@ msgstr "ЗНАЙДЕНО: {}"
 msgid "Where are your photos?"
 msgstr "Де ваші фотографії?"
 
-msgid "Add the folder they're in. They stay where they are, and nothing leaves this computer."
-msgstr "Додайте теку, у якій вони лежать. Вони залишаться на місці, і ніщо не покине цей комп’ютер."
+msgid "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+msgstr "У теці на цьому комп’ютері, в OneDrive або у вашому власному Nextcloud. Вони залишаться на своїх місцях."
 
 msgid "Looking for your photos…"
 msgstr "Пошук ваших фотографій…"
@@ -2486,8 +2648,8 @@ msgstr "Диск заповнено."
 msgid "The library doesn't have this photo yet."
 msgstr "У бібліотеці ще немає цієї фотографії."
 
-msgid "To OneDrive, capital and small letters are the same: change something else too."
-msgstr "Для OneDrive великі й малі літери однакові: змініть ще щось."
+msgid "Only capitals would change, and many computers don't tell those apart. Change something else too."
+msgstr "Змінилися б лише великі й малі літери, а багато комп’ютерів їх не розрізняють. Змініть ще щось."
 
 msgid "The photo was changed again since then, so it was left as it is."
 msgstr "Відтоді фотографію знову змінено, тож її залишено як є."
@@ -2675,11 +2837,14 @@ msgstr "Скопіюйте цей рядок, вставте його в тер�
 msgid "Copy this line, paste it in a terminal and press Enter. It asks for your password. Then close Photos and open it again."
 msgstr "Скопіюйте цей рядок, вставте його в термінал і натисніть Enter. Буде запитано ваш пароль. Потім закрийте Photos і відкрийте знову."
 
+msgid "The Nextcloud server sent an unexpected reply. Try again later."
+msgstr "Сервер Nextcloud надіслав неочікувану відповідь. Спробуйте ще раз пізніше."
+
+msgid "Someone else shares it with you, so it can't be deleted here."
+msgstr "Цим із вами ділиться хтось інший, тож видалити це тут не можна."
+
 msgid "This one is only on OneDrive, and “Stay offline” is on. Turn it off in Options to see it."
 msgstr "Це є лише в OneDrive, а «Залишатися офлайн» увімкнено. Вимкніть це в «Параметрах», щоб побачити."
-
-msgid "It can't be kept on this computer: {}"
-msgstr "Це не можна зберегти на цьому комп’ютері: {}"
 
 msgid "Microsoft doesn't let apps do that in this account. It's in the recycle bin on the OneDrive website."
 msgstr "Microsoft не дозволяє програмам робити це в цьому обліковому записі. Це є в кошику на сайті OneDrive."
@@ -2696,11 +2861,11 @@ msgstr "Це відео не вдається відтворити. Можлив
 msgid "This video can't be shown on this screen."
 msgstr "Це відео не можна показати на цьому екрані."
 
-msgid "Only what's in one of your OneDrive accounts can be shared with a link."
-msgstr "Поділитися посиланням можна лише тим, що є в одному з ваших облікових записів OneDrive."
+msgid "Only what's in one of your accounts can be shared with a link."
+msgstr "Поділитися посиланням можна лише тим, що є в одному з ваших облікових записів."
 
-msgid "OneDrive can't use that file's name."
-msgstr "OneDrive не може використати назву цього файла."
+msgid "That file's name can't be read."
+msgstr "Не вдається прочитати назву цього файлу."
 
 msgid "That's the whole account. Share a folder inside it instead."
 msgstr "Це весь обліковий запис. Натомість поділіться текою в ньому."
@@ -2756,6 +2921,9 @@ msgstr "Люди з вашої організації, які їх мають, �
 msgid "Anyone, or people in your organization for the work or school ones, with them can look, not change anything."
 msgstr "Кожен, хто їх має (для робочих або навчальних лише люди з вашої організації), може переглядати, але не може нічого змінити."
 
+msgid "You can stop sharing on your Nextcloud's website, with the share button beside it."
+msgstr "Припинити спільний доступ можна на сайті вашого Nextcloud кнопкою спільного доступу поруч."
+
 msgid "You can stop sharing on the OneDrive website: right-click it there and choose Manage access."
 msgstr "Припинити спільний доступ можна на сайті OneDrive: клацніть там правою кнопкою й виберіть «Керувати доступом»."
 
@@ -2765,8 +2933,8 @@ msgstr "Це не файл."
 msgid "The file changed while it was being moved."
 msgstr "Файл змінився під час переміщення."
 
-msgid "OneDrive doesn't allow these in a name: \" * : < > ? / \\ |"
-msgstr "OneDrive не дозволяє в назві такі символи: \" * : < > ? / \\ |"
+msgid "A name can't have any of these: \" * : < > ? / \\ |"
+msgstr "Назва не може містити цих знаків: \" * : < > ? / \\ |"
 
 msgid "A name can't start or end with a space or a dot."
 msgstr "Назва не може починатися або закінчуватися пробілом чи крапкою."
@@ -2774,20 +2942,14 @@ msgstr "Назва не може починатися або закінчува�
 msgid "That name is too long."
 msgstr "Ця назва задовга."
 
-msgid "OneDrive keeps that name for itself."
-msgstr "OneDrive залишає цю назву за собою."
+msgid "That name can't be used."
+msgstr "Цю назву не можна використати."
 
 msgid "That isn't in the synced folder."
 msgstr "Це не в синхронізованій теці."
 
 msgid "This service can't do that."
 msgstr "Ця служба цього не вміє."
-
-msgid "Personal"
-msgstr "Особистий"
-
-msgid "Work or school"
-msgstr "Робочий або навчальний"
 
 msgid "Pick a folder with photos in it."
 msgstr "Виберіть теку, у якій є фотографії."

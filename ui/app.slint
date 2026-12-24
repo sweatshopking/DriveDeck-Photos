@@ -18,8 +18,9 @@ import { A } from "albums.slint";
 import { W, SaveCopies, Saving } from "save.slint";
 import { J, KeepHere, KeepRow } from "keep.slint";
 import { N, DropHere, Adding } from "add.slint";
+import { U, Connect } from "connect.slint";
 import { K, Stars, Tags, TagRow } from "marks.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -31,7 +32,7 @@ export component PhotosWindow inherits Window {
     // what this system can't show yet (1 HEIC, 2 AVIF, 3 videos), and the way to fix it
     in property <[Need]> needs; in property <int> v-need; in property <string> need-note; callback ask-need(int); callback copy-line();
     in property <bool> pictures-there; callback add-pictures();
-    callback options-open(); callback option-account(int, bool); callback option-remove-folder(int); callback option-show-again(int);
+    callback options-open(); callback option-account(int, bool); callback option-account-more(int); in property <bool> keeps; callback option-remove-folder(int); callback option-show-again(int);
     callback option-add-folder(); callback option-leave-out(); callback folder-leave-out(int);       // -1: the picked ones
     in property <int> folders-picked; callback folder-pick(int, bool); callback folders-all(); callback folders-clear();
     function open-options() { root.options-open(); root.options = true; }
@@ -182,6 +183,7 @@ export component PhotosWindow inherits Window {
         if S.on { if close { S.stop(); } return true; }
         if root.menu != 0 { if close { root.end-menu(); } return true; }
         if W.open { if close { root.copies-done(); } return true; }
+        if U.open { if close { U.closed(); } return true; }
         if J.open { if close && !J.busy { root.keep-done(); } return true; }
         if H.asks != 0 { if close { root.private-done(); } return true; }
         if root.ask != 0 { if close { root.end-ask(); } return true; }
@@ -203,7 +205,7 @@ export component PhotosWindow inherits Window {
     callback heart(int); callback out-of-album(int); callback ask-album(int); callback do-album(string);
     callback ask-album-name(int); callback do-album-name(string); callback delete-album(int);
     // right-click menus: which photo or folder it's about, then what was chosen
-    property <int> menu-id; property <bool> menu-far; in property <bool> v-far;     // (only online)
+    property <int> menu-id; property <bool> menu-far; in property <bool> v-far; in property <int> v-service;     // (only online)
     property <int> menu-stack;
     property <bool> menu-picked;
     property <int> menu-folder;
@@ -438,6 +440,7 @@ export component PhotosWindow inherits Window {
         if root.nothing-on: HorizontalLayout { alignment: center; padding-top: 14px; spacing: 10px;
             if root.pictures-there: PushButton { text: @tr("Show my Pictures folder"); main: true; clicked => { root.add-pictures(); } }
             PushButton { text: root.pictures-there ? @tr("Another folder…") : @tr("Add a folder…"); main: !root.pictures-there; clicked => { root.option-add-folder(); } }
+            PushButton { text: @tr("Add an account…"); clicked => { U.begin(); } }
             PushButton { text: @tr("Options"); clicked => { root.open-options(); } } }
     }
 
@@ -542,8 +545,8 @@ export component PhotosWindow inherits Window {
             keep-ta := TouchArea { mouse-cursor: pointer; clicked => { A.keep(); } } }
     }
     if root.view == 4: HorizontalLayout { x: 42px; y: 76px; height: 24px; spacing: 18px; alignment: start;
-        Text { text: root.bin-online > 0 ? @tr("Deleted from this PC or from OneDrive") : @tr("Deleted from your folders on this PC"); font-size: 13px; color: T.dim; vertical-alignment: center; }
-        for l[i] in root.bin-accounts: Link { text: root.bin-accounts.length > 1 ? @tr("{} on the web", l) : @tr("OneDrive's bin on the web"); clicked => { root.bin-link(i); } }
+        Text { text: root.bin-online > 0 ? U.said(@tr("Deleted from this PC or from OneDrive"), U.which) : @tr("Deleted from your folders on this PC"); font-size: 13px; color: T.dim; vertical-alignment: center; }
+        for l[i] in root.bin-accounts: Link { text: root.bin-accounts.length > 1 ? @tr("{} on the web", l) : U.said(@tr("OneDrive's bin on the web"), U.which); clicked => { root.bin-link(i); } }
         Link { text: @tr("This PC's trash"); clicked => { root.bin-link(-1); } } }
     if root.view == 4 && root.folders.length > 1: Rectangle { x: root.width - root.right-w - root.search-w - 24px - self.width; y: 30px; width: all-t.preferred-width + 36px; height: 46px; border-radius: 12px; background: all-ta.has-hover ? #7ee0c333 : #7ee0c31f;
         accessible-role: button; accessible-label: all-t.text; accessible-action-default => { all-ta.clicked(); }
@@ -553,7 +556,7 @@ export component PhotosWindow inherits Window {
         all-ta := TouchArea { mouse-cursor: pointer; clicked => { if root.bin-online > 0 && !root.bin-sure { root.bin-sure = true; } else { root.bin-sure = false; root.put-back(-1); } } } }
     if root.view == 4 && root.folders.length == 0: VerticalLayout { opacity: root.page-shows; x: root.page-x; y: root.height * 0.42; width: root.width; spacing: 10px; alignment: start;
         Text { text: @tr("Nothing here"); font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
-        Text { text: root.bin-accounts.length > 0 ? @tr("Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back.") : @tr("Photos and videos you delete wait here until your PC empties its trash. You can put them back."); font-size: 14px; color: T.dim; horizontal-alignment: center; } }
+        Text { text: root.bin-accounts.length > 0 ? U.said(@tr("Photos and videos you delete wait here until your PC empties its trash. OneDrive keeps them for about a month. You can put them back."), U.which) : @tr("Photos and videos you delete wait here until your PC empties its trash. You can put them back."); font-size: 14px; color: T.dim; horizontal-alignment: center; } }
     if root.view == 3 && P.on: HorizontalLayout { x: 42px; y: 76px; height: 24px; spacing: 18px; alignment: start;
         VerticalLayout { alignment: center; Mono { text: P.line != "" ? P.line : P.count; } }
         if P.hidden > 0: Link { text: P.show-hidden ? @tr("Don't show the {} left out", P.hidden) : @tr("Show the {} left out", P.hidden); clicked => { P.show-them(!P.show-hidden); } }
@@ -860,7 +863,7 @@ export component PhotosWindow inherits Window {
         // a photo that's only online comes in
         if root.v-fetched >= 0 && root.v-problem == "": Rectangle { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h - 52px; width: fetch-t.preferred-width + 32px; height: 36px; border-radius: 18px; background: #000000a6;
             accessible-role: progress-indicator; accessible-label: fetch-t.text; accessible-value-minimum: 0; accessible-value-maximum: 100; accessible-value: round(root.v-fetched * 100);
-            fetch-t := Text { x: 16px; y: 8px; text: @tr("Getting it from OneDrive…"); font-size: 13px; color: T.ink; }
+            fetch-t := Text { x: 16px; y: 8px; text: U.said(@tr("Getting it from OneDrive…"), root.v-service); font-size: 13px; color: T.ink; }
             Rectangle { x: 16px; y: 29px; height: 2px; width: (parent.width - 32px) * root.v-fetched; background: T.accent; border-radius: 1px; } }
         if root.v-problem != "": VerticalLayout { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h / 2 - 70px; width: min(480px, root.box-w - 40px); spacing: 14px; alignment: start;
             HorizontalLayout { alignment: center; Icon { width: 44px; height: 44px; source: @image-url("icons/photo.svg"); tone: #ffffff59; } }
@@ -1004,11 +1007,12 @@ export component PhotosWindow inherits Window {
                 o-l := VerticalLayout { x: 28px; width: parent.width - 56px; alignment: start; padding-bottom: 12px;
                     if root.o-note != "": Rectangle { height: o-n.preferred-height + 20px; border-radius: 10px; background: #ff7a6b24;
                         o-n := Text { x: 14px; y: 10px; width: parent.width - 28px; text: root.o-note; font-size: 13px; color: T.ink; wrap: word-wrap; } }
-                    if root.o-accounts.length > 0 || root.share-results: OptionHead { title: @tr("Sync between your computers"); about: @tr("Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."); }
-                    if root.o-accounts.length > 0 || root.share-results: OptionLine { name: @tr("Sync with your other computers"); detail: @tr("Turn it on in Photos on each of them. It uses the OneDrive folder {}", "Apps/DriveDeck Photos"); on: root.share-results; used => { root.toggle-share-results(); } }
+                    if root.keeps || root.share-results: OptionHead { title: @tr("Sync between your computers"); about: @tr("Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."); }
+                    if root.keeps || root.share-results: OptionLine { name: @tr("Sync with your other computers"); detail: @tr("Turn it on in Photos on each of them. It uses the OneDrive folder {}", "Apps/DriveDeck Photos"); on: root.share-results; used => { root.toggle-share-results(); } }
                     OptionHead { title: @tr("Accounts"); about: @tr("Turn off an account to keep its photos out of here. Its files and its sync stay as they are."); }
-                    if root.o-accounts.length == 0: Text { text: @tr("No OneDrive accounts, and none needed: add any folder below. Accounts come from DriveDeck."); font-size: 14px; color: T.dim; }
-                    for a[i] in root.o-accounts: OptionLine { name: a.name; detail: a.detail; on: a.on; used => { root.option-account(i, !a.on); } }
+                    if root.o-accounts.length == 0: Text { text: @tr("No accounts, and none needed: you can also add any folder below."); font-size: 14px; color: T.dim; }
+                    for a[i] in root.o-accounts: OptionLine { name: a.name; detail: a.detail; on: a.on; more: a.more; used => { root.option-account(i, !a.on); } more-used => { root.option-account-more(i); } }
+                    HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: @tr("Add an account…"); clicked => { U.begin(); } } }
                     OptionHead { title: @tr("Other folders on this PC"); about: @tr("Photos that aren't in an account, or one folder of an account that's turned off."); }
                     for f[i] in root.o-folders: OptionLine { name: f.name; detail: f.detail; action: @tr("Remove"); used => { root.option-remove-folder(i); } }
                     HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: @tr("Add a folder…"); clicked => { root.option-add-folder(); } } }
@@ -1031,7 +1035,7 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: @tr("Search"); about: @tr("Type “dog on a beach”, in your language. Your photos are looked at on this PC only."); }
                     OptionLine { name: @tr("Find photos by what's in them"); detail: F.line != "" ? F.line : F.on ? @tr("On. Turning it off frees 755 MB") : @tr("Fetches 755 MB once, then never goes online"); on: F.on; used => { F.turn(); } }
                     OptionLine { name: @tr("Find photos by the words in them"); detail: F.reads-line != "" ? F.reads-line : F.reads ? @tr("On. Turning it off frees 52 MB") : @tr("Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"); on: F.reads; used => { F.turn-reads(); } }
-                    if root.o-accounts.length > 0: OptionLine { name: @tr("Search photos that are only online too"); detail: root.offline ? @tr("Waits while Photos stays offline") : @tr("New. Fetches a small picture of each from OneDrive, once. Not over a metered connection"); on: F.far; used => { F.turn-far(); } }
+                    if root.o-accounts.length > 0: OptionLine { name: @tr("Search photos that are only online too"); detail: root.offline ? @tr("Waits while Photos stays offline") : U.said(@tr("Fetches a small picture of each from OneDrive, once. Not over a metered connection"), U.which); on: F.far; used => { F.turn-far(); } }
                     OptionLine { name: @tr("Take things out of photos"); detail: E.eraser-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.eraser-far * 100)) : E.can-erase ? @tr("On, in the editor. Turning it off frees 206 MB") : @tr("Fetches 206 MB once, then never goes online"); on: E.can-erase || E.eraser-far >= 0; used => { E.get-eraser(); } }
                     if E.can-strong || E.strong-far >= 0: OptionLine { name: @tr("The strong eraser"); detail: E.strong-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.strong-far * 100)) : @tr("On, in the editor. Turning it off frees 1.2 GB"); on: true; used => { E.get-strong(); } }
                     OptionHead { title: @tr("Tidy up"); }
@@ -1116,7 +1120,9 @@ export component PhotosWindow inherits Window {
     if W.done >= 0: Saving { x: root.width - self.width - 40px; y: root.height - self.height - 84px; }
     public function keep-done() { J.open = false; keys.focus(); }
     if N.over: DropHere { width: root.width; height: root.height; }
+    public function take-keys() { keys.focus(); }
     if J.open: KeepHere { width: root.width; height: root.height; closed => { root.keep-done(); } }
+    if U.open: Connect { width: root.width; height: root.height; }
     if W.open: SaveCopies { width: root.width; height: root.height; closed => { root.copies-done(); } }
     if H.asks != 0: PrivateAsk { width: root.width; height: root.height; closed => { root.private-done(); } }
 
@@ -1145,7 +1151,7 @@ export component PhotosWindow inherits Window {
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C", away: root.menu-many },
             { id: 4, icon: @image-url("icons/file.svg"), text: root.menu-many ? @tr("Copy files") : @tr("Copy file") },
             { id: 25, icon: @image-url("icons/save.svg"), text: root.menu-many ? @tr("Save copies…") : @tr("Save a copy…"), keys: "Ctrl S" },
-            { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.menu-many && !root.menu-far },
+            { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.keeps || (!root.menu-many && !root.menu-far) },
             { id: 16, icon: @image-url("icons/link.svg"), text: root.menu-many ? @tr("Share links…") : @tr("Share a link…") },
             { line: true },
             { id: 12, icon: @image-url("icons/heart.svg"), text: @tr("Favourite"), keys: "F" },
@@ -1182,7 +1188,7 @@ export component PhotosWindow inherits Window {
             { id: 4, icon: @image-url("icons/file.svg"), text: @tr("Copy file") },
             { id: 27, icon: @image-url("icons/text.svg"), text: @tr("Copy the text in it"), away: root.v-loose || !root.v-text },
             { id: 25, icon: @image-url("icons/save.svg"), text: @tr("Save a copy…"), keys: "Ctrl S", away: root.v-loose },
-            { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: root.v-loose || !root.v-far },
+            { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: root.v-loose || !root.keeps || !root.v-far },
             { id: 16, icon: @image-url("icons/link.svg"), text: @tr("Share a link…"), away: root.v-loose },
             { line: true, away: root.v-loose },
             { id: 12, icon: @image-url("icons/heart.svg"), text: @tr("Favourite"), keys: "F", away: root.v-loose },

@@ -186,6 +186,7 @@ impl Library {
                 })
             })?
             .collect::<rusqlite::Result<_>>()?;
+        all.retain(|t| !super::twins::is_hidden(t.item));
         if of.online {
             let private = self.private()?;
             all.retain(|t| !(t.online && private.contains(&t.item)));
