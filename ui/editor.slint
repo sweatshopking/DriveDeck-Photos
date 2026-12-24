@@ -26,7 +26,7 @@ export global E {
     in-out property <bool> comparing;
     in-out property <int> pen; in-out property <int> colour: 1; in-out property <float> thick: 0.35;
     // taking something out: what it needs is there; how far it is with fetching that (below 0: not at it); at work; painted over
-    in property <bool> can-erase; in property <float> eraser-far: -1; in property <bool> erasing; in property <bool> picked;
+    in property <bool> can-erase; in property <float> eraser-far: -1; in property <bool> erasing; in property <bool> settling; in property <bool> picked;
     in-out property <float> brush: 0.4;
     // suggested crops, the same way, and how far the photo leans
     in property <bool> can-suggest; in property <float> ideas-far: -1; in property <bool> looking; in property <[FilterTile]> ideas; in property <float> lean;
@@ -252,8 +252,8 @@ export component Editor inherits Rectangle {
                 changed pressed => { E.comparing = self.pressed; E.compare(self.pressed); } } }
     }
     HorizontalLayout { x: root.width - self.width - 24px; y: 22px; height: 40px; width: self.preferred-width; spacing: 10px;
-        if E.can-replace: PushButton { text: @tr("Save"); enabled: E.steps.length > 0 && !E.saving && !E.erasing; clicked => { E.save(false); } }
-        PushButton { text: E.saving ? @tr("Saving…") : @tr("Save a copy"); main: true; enabled: E.steps.length > 0 && !E.saving && !E.erasing; clicked => { E.save(true); } }
+        if E.can-replace: PushButton { text: @tr("Save"); enabled: E.steps.length > 0 && !E.saving && !E.erasing && !E.settling; clicked => { E.save(false); } }
+        PushButton { text: E.saving ? @tr("Saving…") : @tr("Save a copy"); main: true; enabled: E.steps.length > 0 && !E.saving && !E.erasing && !E.settling; clicked => { E.save(true); } }
     }
 
     // ---- what's been done, each with a way to take it away
@@ -369,16 +369,17 @@ export component Editor inherits Rectangle {
                 Text { text: E.sky-seen == 3 ? @tr("There's no clear sky in this photo.") : E.sky-seen < 2 ? @tr("Looking at the photo…")
                     : E.skies.length == 0 ? @tr("Pick a photo of yours with a sky you like. Its sky is kept here, for this photo and for others.") : @tr("Pick a sky:"); font-size: 13px; color: T.ink; wrap: word-wrap; }
                 if E.sky-seen == 2 && E.skies.length > 0: skg := Rectangle { property <length> cell: (self.width - 20px) / 3; property <int> n: E.skies.length + 1; height: ceil(self.n / 3) * (self.cell * 0.7 + 10px) - 10px;
-                    for i in skg.n: Rectangle { x: mod(i, 3) * (skg.cell + 10px); y: floor(i / 3) * (skg.cell * 0.7 + 10px); width: skg.cell; height: skg.cell * 0.7; border-radius: 10px; clip: true; background: #ffffff14;
+                    for i in skg.n: tile := Rectangle { x: mod(i, 3) * (skg.cell + 10px); y: floor(i / 3) * (skg.cell * 0.7 + 10px); width: skg.cell; height: skg.cell * 0.7; border-radius: 10px; clip: true; background: #ffffff14;
                         property <bool> on: i == 0 ? !E.has-sky : E.sky == i - 1;
                         accessible-role: button; accessible-label: i == 0 ? @tr("As it was") : @tr("Sky {}", i); accessible-action-default => { E.take-sky(i - 1); }
                         if i == 0: Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: @tr("As it was"); font-size: 12px; overflow: elide; color: parent.on ? T.accent : T.ink; }
                         if i > 0: Image { width: 100%; height: 100%; source: E.skies[i - 1]; image-fit: cover; }
                         Rectangle { border-radius: 10px; border-width: parent.on ? 2.5px : 1px; border-color: parent.on ? T.accent : sk-ta.has-hover ? #ffffff80 : #ffffff1a; }
                         sk-ta := TouchArea { mouse-cursor: pointer; clicked => { E.take-sky(i - 1); keys.focus(); } }
-                        if i > 0 && (sk-ta.has-hover || gone-ta.has-hover): Rectangle { x: parent.width - 25px; y: 4px; width: 21px; height: 21px; border-radius: 10.5px; background: #0b0c0ed0;
+                        // (only on the one that's in use: on a touch screen a corner is easily hit)
+                        if i > 0 && tile.on: Rectangle { x: parent.width - 25px; y: 4px; width: 21px; height: 21px; border-radius: 10.5px; background: #0b0c0ed0;
                             Icon { x: 5.5px; y: 5.5px; width: 10px; height: 10px; source: @image-url("icons/close.svg"); tone: gone-ta.has-hover ? T.danger : T.ink; } }
-                        gone-ta := TouchArea { enabled: i > 0; x: parent.width - 27px; y: 0; width: 27px; height: 27px; mouse-cursor: pointer; clicked => { if i > 0 { E.forget-sky(i - 1); } else { E.take-sky(-1); } keys.focus(); } } } }
+                        gone-ta := TouchArea { enabled: i > 0 && tile.on; x: parent.width - 27px; y: 0; width: 27px; height: 27px; mouse-cursor: pointer; clicked => { E.forget-sky(i - 1); keys.focus(); } } } }
                 if E.sky-seen == 2: TextButton { text: E.adding-sky ? @tr("Looking at the photo…") : @tr("Take one from a photo of yours…"); icon: @image-url("icons/add.svg"); enabled: !E.adding-sky; clicked => { E.add-sky(); keys.focus(); } }
                 if E.has-sky: Slide { label: @tr("Match its light"); least: 0; usual: 0.5; value: E.sky-light; set(v, done) => { E.set-sky-light(v, done); } }
                 if E.has-sky: TextButton { text: @tr("Mirror the sky"); icon: @image-url("icons/mirror.svg"); clicked => { E.turn-sky(); keys.focus(); } }
@@ -391,7 +392,7 @@ export component Editor inherits Rectangle {
         key-pressed(e) => {
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { if e.modifiers.shift { E.redo(); } else { E.undo(); } }
             else if e.modifiers.control && (e.text == "y" || e.text == "Y") { E.redo(); }
-            else if e.modifiers.control && (e.text == "s" || e.text == "S") { if E.steps.length > 0 && !E.saving && !E.erasing { E.save(true); } }
+            else if e.modifiers.control && (e.text == "s" || e.text == "S") { if E.steps.length > 0 && !E.saving && !E.erasing && !E.settling { E.save(true); } }
             else if e.text == Key.Return && E.tool == 4 { if E.picked && !E.erasing { E.erase(); } }
             else if e.text == Key.Escape { E.leave(); }
             else if (e.text == "b" || e.text == "B") && !e.repeat && E.steps.length > 0 { E.comparing = true; E.compare(true); }

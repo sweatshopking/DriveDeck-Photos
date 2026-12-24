@@ -604,6 +604,21 @@ mod tests {
     }
 
     #[test]
+    fn a_wide_colour_photo_is_filled_in_its_own_colours() {
+        let p3 = super::super::colours::p3().unwrap();
+        let photo = RgbaImage::from_pixel(700, 600, Rgba([200, 60, 60, 255]));
+        let over = [line(vec![(0.5, 0.5)], 0.1)];
+        let p = erase_with(&photo, Some(&p3), &over, green).unwrap();
+        let (mut own, mut screen) = (photo.clone(), photo.clone());
+        p.put(&mut own, false);
+        p.put(&mut screen, true);
+        // (the same green, in sRGB's numbers: it has less red than sRGB can say)
+        assert!(own.get_pixel(350, 300)[1].abs_diff(200) < 8);
+        assert!(screen.get_pixel(350, 300)[1] > own.get_pixel(350, 300)[1]);
+        assert_eq!(own.get_pixel(10, 10), photo.get_pixel(10, 10));
+    }
+
+    #[test]
     fn what_is_drawn_around_goes_too() {
         let ring: Vec<_> = (0..=40)
             .map(|i| {

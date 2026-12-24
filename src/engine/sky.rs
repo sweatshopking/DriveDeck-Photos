@@ -173,11 +173,11 @@ pub fn keep(dir: &Path, photo: &Path, finder: &Finder) -> Result<PathBuf, String
 /// Another sky for one photo.
 pub struct Sky {
     /// Where it goes.
-    at: Where,
+    pub at: Where,
     /// As sRGB, for the screen.
-    picture: RgbImage,
+    picture: Arc<RgbImage>,
     /// In the photo's own colours. None: they're the same.
-    own: Option<RgbImage>,
+    own: Option<Arc<RgbImage>>,
     /// The file it's kept in.
     pub from: PathBuf,
 }
@@ -254,9 +254,19 @@ impl Sky {
         let own = icc.map(|i| super::colours::from_srgb(picture.clone(), i));
         Self {
             at,
-            own: own.filter(|o| *o != picture),
-            picture,
+            own: own.filter(|o| *o != picture).map(Arc::new),
+            picture: Arc::new(picture),
             from,
+        }
+    }
+
+    /// The same one, when the photo's own sky is somewhere else now: something in it was taken out.
+    pub fn moved(&self, at: Where) -> Self {
+        Self {
+            at,
+            picture: self.picture.clone(),
+            own: self.own.clone(),
+            from: self.from.clone(),
         }
     }
 
@@ -476,7 +486,11 @@ impl Edges {
                 _ => [parts[0][n], parts[1][n], parts[2][n], parts[3][n]],
             })
             .collect();
-        let core = (0..w * h).map(|n| mp[n] > 0.97 && p[n] > 0.95).collect();
+        let mut core: Vec<bool> = (0..w * h).map(|n| mp[n] > 0.97 && p[n] > 0.95).collect();
+        // (only narrow strips of it, between houses)
+        if !core.contains(&true) {
+            core = p.iter().map(|p| *p > 0.8).collect();
+        }
         Self { w, h, rule, core }
     }
 
@@ -614,6 +628,27 @@ mod tests {
             how.sky.lay(&mut out, false, &how);
             assert_eq!(out.dimensions(), (w, h));
         }
+    }
+
+    #[test]
+    fn the_hdr_layer_and_the_photos_own_colours_go_along() {
+        let (img, at) = scene(400, 300);
+        let p3 = super::super::colours::p3().unwrap();
+        let how = with(
+            Sky::new(PathBuf::new(), orange(), at.clone(), Some(&p3)),
+            0.0,
+        );
+        let (mut own, mut screen) = (img.clone(), img);
+        how.sky.lay(&mut own, false, &how);
+        how.sky.lay(&mut screen, true, &how);
+        // (P3 says the same orange with less red)
+        assert!(own.get_pixel(20, 20)[0] < screen.get_pixel(20, 20)[0]);
+        let mut layer = RgbaImage::from_pixel(100, 75, Rgba([200, 200, 200, 255]));
+        how.sky.plain(&mut layer, [3, 3, 3]);
+        assert!(layer.get_pixel(50, 10)[0] < 5 && layer.get_pixel(50, 70)[0] > 195);
+        // somewhere else, with the same picture
+        let moved = how.sky.moved(Where(GrayImage::new(SIDE, SIDE)));
+        assert_ne!(moved.at, at);
     }
 
     #[test]

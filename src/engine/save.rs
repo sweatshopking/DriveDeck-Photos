@@ -1193,6 +1193,25 @@ mod tests {
         let f = finish(&p, &e).unwrap();
         let l = image::load_from_memory(gain_map(&f.bytes).unwrap()).unwrap();
         assert!(l.into_luma8().pixels().all(|p| p[0] < 12));
+        // the same when it's taken out
+        let blue = image::RgbaImage::from_pixel(60, 40, image::Rgba([10, 20, 220, 255]));
+        let e = Edit {
+            gone: vec![std::sync::Arc::new(crate::engine::eraser::Patch {
+                at: (70, 40),
+                of: (200, 120),
+                picture: blue,
+                shown: None,
+                marks: vec![],
+                by: "",
+            })],
+            ..Edit::default()
+        };
+        let f = finish(&p, &e).unwrap();
+        assert!(!f.hdr_lost);
+        let l = image::load_from_memory(gain_map(&f.bytes).unwrap()).unwrap();
+        assert!(l.into_luma8().pixels().all(|p| p[0] < 14));
+        let i = image::load_from_memory(&f.bytes).unwrap().into_rgb8();
+        assert!(i.get_pixel(100, 60)[2] > 190 && i.get_pixel(100, 60)[0] < 40);
     }
 
     #[test]

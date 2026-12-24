@@ -70,15 +70,18 @@ struct Editing {
     ideas: Vec<(Shape, Crop)>,
     /// The photo's own colour profile.
     icc: Option<Vec<u8>>,
-    /// Where its sky is, once that's been looked for: it may have none.
-    sky: Option<Option<Where>>,
+    /// Where its sky is, once that's been looked for (it may have none), and what was gone from
+    /// the photo then.
+    sky: Option<(Vec<Arc<Patch>>, Option<Where>)>,
+    /// It's being looked for.
+    seeking: bool,
     /// The skies to choose from.
     skies: Vec<PathBuf>,
 }
 
-/// How the photo stands in the frame that's cropped: turned, mirrored, straightened, and how many
-/// things are gone from it.
-type Frame = (u8, bool, f32, usize);
+/// How the photo stands in the frame that's cropped: turned, mirrored, straightened, and what's
+/// gone from it.
+type Frame = (u8, bool, f32, Vec<Arc<Patch>>);
 
 thread_local!(static NOW: RefCell<Option<Editing>> = const { RefCell::new(None) });
 
@@ -88,6 +91,7 @@ fn with(ui: &PhotosWindow, f: impl FnOnce(&mut Editing)) {
             f(e);
             show(e, ui);
             suggest(e, ui);
+            look_for_sky(e, ui);
         }
     });
 }
@@ -292,6 +296,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
     g.set_problem("".into());
     g.set_hint("".into());
     g.set_erasing(false);
+    g.set_settling(false);
     g.set_ideas(ModelRc::default());
     g.set_lean(0.0);
     g.set_looking(false);
@@ -318,6 +323,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             ideas: Vec::new(),
             icc: None,
             sky: None,
+            seeking: false,
             skies: Vec::new(),
         };
         show(&e, ui);
@@ -374,7 +380,6 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
                 e.size = size;
                 e.icc = icc;
             });
-            look_for_sky(&ui);
         });
     });
 }
@@ -559,11 +564,12 @@ fn suggest(e: &mut Editing, ui: &PhotosWindow) {
     }
     let Some(photo) = e.photo.clone() else { return };
     let now = &e.edit;
-    let frame = (now.turns, now.mirrored, now.straighten, now.gone.len());
-    if e.framed == Some(frame) {
+    let gone = now.gone.clone();
+    let frame: Frame = (now.turns, now.mirrored, now.straighten, gone);
+    if e.framed.as_ref() == Some(&frame) {
         return;
     }
-    e.framed = Some(frame);
+    e.framed = Some(frame.clone());
     e.ideas.clear();
     g.set_ideas(ModelRc::default());
     g.set_lean(0.0);
@@ -594,7 +600,7 @@ fn suggest(e: &mut Editing, ui: &PhotosWindow) {
             NOW.with(|n| {
                 let mut n = n.borrow_mut();
                 let Some(e) = n.as_mut() else { return };
-                if OPENED.load(Ordering::Relaxed) != opened || e.framed != Some(frame) {
+                if OPENED.load(Ordering::Relaxed) != opened || e.framed.as_ref() != Some(&frame) {
                     return;
                 }
                 let g = ui.global::<E>();
@@ -682,30 +688,35 @@ fn sky_finder() -> Result<Arc<sky::Finder>, String> {
     }
 }
 
-/// Is there a sky in the photo, and where? Once, when it's about the sky.
-fn look_for_sky(ui: &PhotosWindow) {
+/// Is there a sky in the photo, and where? When it's about the sky, and again when something was
+/// taken out: that may have been in front of it.
+fn look_for_sky(e: &mut Editing, ui: &PhotosWindow) {
     let g = ui.global::<E>();
-    if g.get_tool() != 5 {
+    let about = g.get_tool() == 5 || e.edit.sky.is_some();
+    let known = e.sky.as_ref().is_some_and(|(g, _)| *g == e.edit.gone);
+    if !about || known || e.seeking || e.past[e.at] != e.edit {
         return;
     }
-    show_skies(ui);
-    let photo = NOW.with(|n| {
-        let n = n.borrow();
-        let e = n.as_ref()?;
-        e.sky.is_none().then(|| e.photo.clone())?
-    });
-    let Some(photo) = photo else { return };
-    if g.get_sky_seen() == 1 {
-        return;
+    let Some(photo) = e.photo.clone() else { return };
+    e.seeking = true;
+    // (a save now would still have the old edge of the new sky)
+    g.set_settling(e.edit.sky.is_some());
+    if e.sky.is_none() {
+        g.set_sky_seen(1);
     }
-    g.set_sky_seen(1);
+    let gone = e.edit.gone.clone();
     let opened = OPENED.load(Ordering::Relaxed);
     let w = ui.as_weak();
     std::thread::spawn(move || {
         let found = std::panic::catch_unwind(|| {
-            let img = image::DynamicImage::ImageRgba8((*photo).clone()).into_rgb8();
+            let mut img = (*photo).clone();
+            for p in &gone {
+                p.put(&mut img, true);
+            }
+            let img = image::DynamicImage::ImageRgba8(img).into_rgb8();
             sky_finder().ok()?.find(&img)
         });
+        let found = found.ok().flatten();
         if OPENED.load(Ordering::Relaxed) == 0 {
             let_go();
         }
@@ -713,10 +724,23 @@ fn look_for_sky(ui: &PhotosWindow) {
             if OPENED.load(Ordering::Relaxed) != opened {
                 return;
             }
-            let found = found.ok().flatten();
-            ui.global::<E>()
-                .set_sky_seen(if found.is_some() { 2 } else { 3 });
-            with(&ui, |e| e.sky = Some(found));
+            let g = ui.global::<E>();
+            g.set_sky_seen(if found.is_some() { 2 } else { 3 });
+            g.set_settling(false);
+            with(&ui, |e| {
+                e.seeking = false;
+                // (a new sky reaches to where something was, now: that's the same step still)
+                let settled = e.past[e.at] == e.edit;
+                if let (Some(s), Some(at)) = (&mut e.edit.sky, &found)
+                    && settled
+                    && gone == e.edit.gone
+                    && s.sky.at != *at
+                {
+                    s.sky = Arc::new(s.sky.moved(at.clone()));
+                    e.past[e.at] = e.edit.clone();
+                }
+                e.sky = Some((gone, found));
+            });
         });
     });
 }
@@ -727,7 +751,7 @@ fn show_skies(ui: &PhotosWindow) {
     std::thread::spawn(move || {
         let all: Vec<_> = sky::kept(&sky::folder())
             .into_iter()
-            .take(60)
+            .take(30)
             .filter_map(|p| {
                 let img = image::open(&p).ok()?;
                 let t = img.resize_to_fill(180, 120, image::imageops::FilterType::Triangle);
@@ -748,11 +772,14 @@ fn show_skies(ui: &PhotosWindow) {
     });
 }
 
-fn take_sky(ui: &PhotosWindow, i: usize) {
+/// Counts what was picked: of two in a row the last one counts, whichever is read first.
+static PICKED: AtomicU64 = AtomicU64::new(0);
+
+fn take_sky(ui: &PhotosWindow, i: usize, nth: u64) {
     let what = NOW.with(|n| {
         let n = n.borrow();
         let e = n.as_ref()?;
-        let at = e.sky.clone()??;
+        let at = e.sky.clone()?.1?;
         Some((e.skies.get(i)?.clone(), at, e.icc.clone()))
     });
     let Some((file, at, icc)) = what else { return };
@@ -763,10 +790,17 @@ fn take_sky(ui: &PhotosWindow, i: usize) {
             .ok()
             .map(|i| Sky::new(file, i.into_rgb8(), at, icc.as_deref()));
         let _ = w.upgrade_in_event_loop(move |ui| {
-            if let Some(sky) = sky
+            if let Some(mut sky) = sky
                 && OPENED.load(Ordering::Relaxed) == opened
+                && PICKED.load(Ordering::Relaxed) == nth
             {
                 change(&ui, true, |e| {
+                    // (it may have been found anew in the meantime)
+                    if let Some((_, Some(at))) = &e.sky
+                        && *at != sky.at
+                    {
+                        sky = sky.moved(at.clone());
+                    }
                     let now = e.edit.sky.as_ref();
                     e.edit.sky = Some(NewSky {
                         sky: Arc::new(sky),
@@ -1054,13 +1088,16 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
     }));
     on!(on_tool_changed, |ui| {
         with(ui, |_| {});
-        look_for_sky(ui);
+        if ui.global::<E>().get_tool() == 5 {
+            show_skies(ui);
+        }
     });
     on!(on_take_sky, |ui, i| {
+        let nth = PICKED.fetch_add(1, Ordering::Relaxed) + 1;
         if i < 0 {
             change(ui, true, |e| e.edit.sky = None);
         } else {
-            take_sky(ui, i as usize);
+            take_sky(ui, i as usize, nth);
         }
     });
     on!(on_add_sky, |ui| add_skies(ui));
