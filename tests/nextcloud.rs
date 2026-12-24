@@ -459,6 +459,10 @@ fn shared_twice() {
     other(&server, "MKCOL", &format!("{dav}/{north}"), &[]);
     put("one.jpg", 1);
     put(&format!("{north}/two.jpg"), 2);
+    // (enough in it that the folder around it is listed first)
+    for n in 0..60 {
+        put(&format!("{north}/more-{n}.jpg"), n);
+    }
     let shares = "/ocs/v2.php/apps/files_sharing/api/v1/shares";
     let share = |path: &str| {
         let what = format!("path=/{path}&shareType=0&permissions=31");
@@ -497,6 +501,61 @@ fn shared_twice() {
     t.again("one place is left", &|| {
         id(&format!("{trips}/one.jpg")).is_none() && two(&alone).is_some() && two(&inside).is_none()
     });
+}
+
+/// A location written into a photo that's only there, and one photo that someone shares.
+#[test]
+#[ignore]
+fn changed_and_shared() {
+    let t = begin();
+    t.there.make_folder(&t.top).unwrap();
+    t.put("a.jpg", 1);
+    // one photo of someone else's, put in a folder of one's own
+    let server = t.there.server.clone();
+    let who = std::env::var("DDP_OTHER").unwrap();
+    let who = who.split(':').next().unwrap();
+    let name = format!("one-{}.jpg", std::process::id());
+    let photo = std::env::temp_dir().join(&name);
+    std::fs::write(&photo, picture(4)).unwrap();
+    let theirs = format!("/remote.php/dav/files/{who}/{name}");
+    other(&server, "PUT", &theirs, &["-T", photo.to_str().unwrap()]);
+    std::fs::remove_file(&photo).unwrap();
+    let what = format!("path=/{name}&shareType=0&permissions=19");
+    let with = format!("shareWith={}", t.there.user);
+    let shares = "/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json";
+    other(&server, "POST", shares, &["-d", &what, "-d", &with]);
+    let e = t.there.one(&name).unwrap();
+    t.there
+        .move_to(&name, &e.etag, &t.path("theirs.jpg"))
+        .unwrap();
+    online::watch(&t.file, std::slice::from_ref(&t.source), || {});
+    t.until("both are there", &|| {
+        t.lib.cloud_done(&t.source.id).unwrap()
+            && t.id("a.jpg").is_some()
+            && t.id("theirs.jpg").is_some()
+    });
+
+    // ---- a location ----
+    let there = |p: &str| t.there.part(&t.path(p), 0, 1 << 20).unwrap();
+    let kept = t.trash.join("before");
+    let one = vec![(t.at("a.jpg"), Some((-41.0, 174.5)))];
+    let (told, beside, left) = changes::tell_places(&t.lib, one, &kept).unwrap();
+    assert_eq!((told.len(), beside, left.these.len()), (1, 0, 0));
+    assert_ne!(there("a.jpg"), picture(1));
+    let copies: Vec<PathBuf> = std::fs::read_dir(&kept)
+        .unwrap()
+        .map(|f| f.unwrap().path())
+        .collect();
+    assert_eq!(copies.len(), 1, "not every server keeps how it was");
+    assert_eq!(std::fs::read(&copies[0]).unwrap(), picture(1));
+    t.undo(Change::Places(told, kept.clone()));
+
+    // ---- deleted: only taken off this account, or not at all ----
+    let (c, why) = changes::delete_all(&t.lib, vec![t.at("theirs.jpg")], &t.trash);
+    println!("someone else's: {} {why:?}", c.is_empty());
+    let still = other(&server, "PROPFIND", &theirs, &["-H", "Depth: 0"]);
+    assert!(still.contains("getetag"));
+    assert!(c.is_empty() && why.is_some() && t.is_there("theirs.jpg"));
 }
 
 /// The same photos in a folder here and on the server: one photo, whatever is done to it.
