@@ -558,6 +558,28 @@ fn changed_and_shared() {
     assert!(c.is_empty() && why.is_some() && t.is_there("theirs.jpg"));
 }
 
+/// The folder of Nextcloud's own app, on a drive that isn't connected: it isn't made, or that app would find
+/// it empty, and nothing in it is taken for a photo that's only online.
+#[test]
+#[ignore]
+fn on_a_drive_that_isnt_there() {
+    let mut t = begin();
+    t.there.make_folder(&t.top).unwrap();
+    t.put("a.jpg", 1);
+    let drive = drivedeck_core::core::data_home().join("drive");
+    t.source.root = drive.join("Nextcloud");
+    online::watch(&t.file, std::slice::from_ref(&t.source), || {});
+    t.until("the list is there", &|| {
+        t.lib.cloud_done(&t.source.id).unwrap()
+    });
+    std::thread::sleep(Duration::from_secs(1));
+    assert!(!drive.exists(), "it was made");
+    assert_eq!(t.id("a.jpg"), None);
+    // connected again
+    std::fs::create_dir_all(&t.source.root).unwrap();
+    t.again("the photo is there", &|| t.id("a.jpg").is_some());
+}
+
 /// The same photos in a folder here and on the server: one photo, whatever is done to it.
 #[test]
 #[ignore]
