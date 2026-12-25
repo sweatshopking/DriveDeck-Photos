@@ -1,6 +1,6 @@
 [package]
 name = "drivedeck-photos"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "DriveDeck Photos: a photo library, viewer and editor for your cloud photos"
 license = "GPL-3.0-or-later"

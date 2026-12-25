@@ -21,7 +21,7 @@ Search, faces, and editing run on your own computer.
 | 🇷🇺 Русский | 🇹🇷 Türkçe | 🇰🇷 한국어 | 🇵🇱 Polski |
 | 🇨🇿 Čeština | 🇺🇦 Українська | 🇸🇪 Svenska | 🇬🇧 English |
 
-It's the first publicly released version, and while I've done testing, the files in your cloud are your real photos: please keep a backup of what matters. Not made by
+It's still new, and while I've done testing, the files in your cloud are your real photos: please keep a backup of what matters. Not made by
 or affiliated with Microsoft or Nextcloud.
 
 <table>
@@ -108,7 +108,7 @@ in the app; it doesn't encrypt them.)
 
 ## New, and not tried widely yet
 
-This is the first publicly released version, tried on a few computers so far. Newest of all, and most likely to have a rough edge: Nextcloud,
+DriveDeck Photos is still new, and tried on a few computers so far. Newest of all, and most likely to have a rough edge: Nextcloud,
 signing in to OneDrive without DriveDeck, the words in photos, the searches of photos that are only online, and HDR videos.
 The searches of online-only photos haven't been tried on a real account yet.
 If something goes wrong, please [tell me](https://github.com/sweatshopking/DriveDeck-Photos/issues): Options has *Report a
