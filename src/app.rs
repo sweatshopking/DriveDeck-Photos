@@ -7733,6 +7733,30 @@ fn backdrop(s: &mut State, ui: &PhotosWindow) {
 /// A scene is being drawn.
 static DRAWING: AtomicBool = AtomicBool::new(false);
 
+/// What a worker found for a tile.
+enum Preview {
+    Here(RgbaImage),
+    Online(Far),
+    /// It couldn't be had just now.
+    Later,
+    /// It can't be read.
+    Never,
+}
+
+fn preview_of(th: &Thumbnailer, id: i64, path: &std::path::Path) -> Preview {
+    if id < people::FACES {
+        // (cut from a photo, which may be online)
+        return people::cover(id, path).map_or(Preview::Later, Preview::Here);
+    }
+    if !path.exists() {
+        // (its drive isn't there: it may be in a moment)
+        return crate::online::far(path).map_or(Preview::Later, Preview::Online);
+    }
+    thumbs::large(th, path)
+        .and_then(|p| image::open(p).ok())
+        .map_or(Preview::Never, |i| Preview::Here(i.to_rgba8()))
+}
+
 fn start_workers(queue: &Queue) {
     let n = std::thread::available_parallelism()
         .map(|n| n.get())
@@ -7753,24 +7777,12 @@ fn start_workers(queue: &Queue) {
                         q = cv.wait(q).unwrap();
                     }
                 };
-                let img = if id < people::FACES {
-                    people::cover(id, &path)
-                } else if !path.exists()
-                    && let Some(far) = crate::online::far(&path)
-                {
+                match preview_of(&th, id, &path) {
+                    Preview::Here(img) => preview_ready(id, img),
                     // (fetched by others: slow ones don't keep what's here waiting)
-                    crate::online::want(id, far);
-                    continue;
-                } else {
-                    thumbs::large(&th, &path)
-                        .and_then(|p| image::open(p).ok())
-                        .map(|i| i.to_rgba8())
-                };
-                if let Some(img) = img {
-                    preview_ready(id, img);
-                } else if id < people::FACES {
-                    // (cut from a photo that's online, and it couldn't be had just now)
-                    preview_later(id, std::time::Duration::from_secs(20));
+                    Preview::Online(far) => crate::online::want(id, far),
+                    Preview::Later => preview_later(id, std::time::Duration::from_secs(20)),
+                    Preview::Never => {}
                 }
             }
         });
@@ -7897,6 +7909,21 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_photo_whose_drive_is_away_is_asked_for_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let th = Thumbnailer::build(&dir.path().join("thumbnails"));
+        let file = dir.path().join("Stick/a.png");
+        let of = || preview_of(&th, 1, &file);
+        assert!(matches!(of(), Preview::Later));
+        std::fs::create_dir(dir.path().join("Stick")).unwrap();
+        RgbaImage::new(40, 30).save(&file).unwrap();
+        assert!(matches!(of(), Preview::Here(_)));
+        // (one that can't be read is no use asking for)
+        std::fs::write(&file, "not a picture").unwrap();
+        assert!(matches!(of(), Preview::Never));
+    }
 
     #[test]
     fn enter_takes_the_one_that_was_typed() {
