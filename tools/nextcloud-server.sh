@@ -20,6 +20,11 @@ if ! "$D" inspect $NAME >/dev/null 2>&1; then
   occ config:system:set skeletondirectory --value= >/dev/null
   for who in josephine kate; do
     "$D" exec -u www-data -e OC_PASS=made-up-$who-1 $NAME php occ user:add --password-from-env $who
+    # (somebody's very first two deletions at once can trip SQLite, and the server then keeps its lock on that photo:
+    # so each has deleted something already)
+    at=http://127.0.0.1:$PORT/remote.php/dav/files/$who/first.txt
+    curl -sf --noproxy '*' -u $who:made-up-$who-1 -T Cargo.toml "$at"
+    curl -sf --noproxy '*' -u $who:made-up-$who-1 -X DELETE "$at"
   done
 fi
 rm -rf "$T"; mkdir -p "$T/config/drivedeck/nextcloud/test"; chmod 700 "$T/config/drivedeck/nextcloud"
