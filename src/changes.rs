@@ -270,7 +270,14 @@ pub fn delete_both(
 
 /// Deletes photos, those that are here and those that are only online.
 pub fn delete_all(lib: &Library, targets: Vec<Target>, trash: &std::path::Path) -> Outcome {
-    let (here, far) = apart(lib, targets);
+    let (here, mut far) = apart(lib, targets);
+    // (those of one name far from each other: they can't be deleted at the same moment)
+    let mut nth = std::collections::HashMap::new();
+    far.sort_by_cached_key(|(_, f)| {
+        let n = nth.entry(f.name.clone()).or_insert(0);
+        *n += 1;
+        *n
+    });
     let gone = together(&far, 4, |(_, f)| crate::online::delete(f));
     let (mut done, mut away, mut problem) = (Vec::new(), Vec::new(), None);
     for ((t, f), gone) in far.into_iter().zip(gone) {

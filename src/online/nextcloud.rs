@@ -1373,6 +1373,48 @@ static BIN_WORKS: Mutex<Vec<(String, Kind)>> = Mutex::new(Vec::new());
 /// of the room there is.
 const FITS: u64 = 100 << 20;
 
+/// Files of one name don't go to the recycle bin within one second: the server files them there by name and
+/// second, and throws away the one that's there under both already.
+struct BinTurn(String);
+
+/// When the server answered last, by name. None: it's being asked.
+static BINNED: Mutex<Option<HashMap<String, Option<Instant>>>> = Mutex::new(None);
+
+impl BinTurn {
+    /// (from one answer to the next question, so that the server's clock shows another second)
+    const APART: Duration = Duration::from_millis(1100);
+
+    /// Waits while one of that name is being deleted, or only just was. Held until the server has answered.
+    fn of(name: &str) -> Self {
+        loop {
+            let left = {
+                let mut all = lock(&BINNED);
+                let all = all.get_or_insert_default();
+                let left = match all.get(name) {
+                    None => Duration::ZERO,
+                    Some(None) => Duration::from_millis(50),
+                    Some(Some(at)) => Self::APART.saturating_sub(at.elapsed()),
+                };
+                if left.is_zero() {
+                    all.insert(name.into(), None);
+                    return Self(name.into());
+                }
+                left
+            };
+            std::thread::sleep(left);
+        }
+    }
+}
+
+impl Drop for BinTurn {
+    fn drop(&mut self) {
+        let mut all = lock(&BINNED);
+        let all = all.get_or_insert_default();
+        all.retain(|_, at| at.is_none_or(|t| t.elapsed() < Self::APART));
+        all.insert(std::mem::take(&mut self.0), Some(Instant::now()));
+    }
+}
+
 /// Deletes it there. It can always be got back: from the server's recycle bin, or from a copy that's made
 /// here first when it isn't certain that the server keeps it.
 pub fn delete(f: &Far) -> Result<(), No> {
@@ -1396,6 +1438,7 @@ pub fn delete(f: &Far) -> Result<(), No> {
     if !sure {
         keep_copy(f, &e.path, &copy)?;
     }
+    let turn = BinTurn::of(e.name());
     let done = patiently(
         &f.account,
         &mut |a, before| match a.delete(&e.path, &e.etag) {
@@ -1404,6 +1447,7 @@ pub fn delete(f: &Far) -> Result<(), No> {
             r => r,
         },
     );
+    drop(turn);
     if let Err(e) = done {
         if !sure {
             let _ = std::fs::remove_dir_all(&copy);
@@ -1735,6 +1779,33 @@ mod tests {
             })) if id == "7" && parent == "1" => p,
             _ => panic!("not a photo"),
         }
+    }
+
+    #[test]
+    fn files_of_one_name_are_deleted_a_second_apart() {
+        let from = Instant::now();
+        // (when each was asked for and answered)
+        let ask = |name: &str| {
+            let _turn = BinTurn::of(name);
+            let asked = from.elapsed();
+            std::thread::sleep(Duration::from_millis(30));
+            (asked, from.elapsed())
+        };
+        let (mut same, others) = std::thread::scope(|s| {
+            let same = [(); 3].map(|()| s.spawn(|| ask("turn.jpg")));
+            let others = ["turn.mov", "Turn.jpg"].map(|n| s.spawn(move || ask(n)));
+            (
+                same.map(|t| t.join().unwrap()),
+                others.map(|t| t.join().unwrap()),
+            )
+        });
+        same.sort();
+        assert!(
+            same.windows(2)
+                .all(|w| w[1].0 - w[0].1 >= Duration::from_secs(1)),
+            "{same:?}"
+        );
+        assert!(others.iter().all(|o| o.0 < Duration::from_secs(1)));
     }
 
     #[test]

@@ -558,6 +558,63 @@ fn changed_and_shared() {
     assert!(c.is_empty() && why.is_some() && t.is_there("theirs.jpg"));
 }
 
+/// Photos of the same name in several folders, deleted together, some with their Live Photo's video: the
+/// server's recycle bin keeps only one of a name for each second, and every one of them has to come back.
+#[test]
+#[ignore]
+fn of_one_name() {
+    let t = begin();
+    let clip = std::fs::read(std::env::var("DDP_CLIP").unwrap()).unwrap();
+    // (the first time Photos doesn't know yet whether the bin works, the second time it does)
+    let rounds = ["one", "two"].map(|r| -> Vec<(String, Vec<u8>)> {
+        (0..6u8)
+            .flat_map(|n| {
+                let at = format!("{r}/{n}/IMG_0001");
+                [
+                    (format!("{at}.jpg"), picture(n)),
+                    (format!("{at}.mov"), [&clip[..], &[n]].concat()),
+                ]
+            })
+            .collect()
+    });
+    for (p, bytes) in rounds.iter().flatten() {
+        let p = t.path(p);
+        t.there.make_folder(p.rsplit_once('/').unwrap().0).unwrap();
+        t.there.put(&p, bytes, Over::Nothing, DAY).unwrap();
+    }
+    online::watch(&t.file, std::slice::from_ref(&t.source), || {});
+    t.until("all are there", &|| {
+        t.lib.cloud_done(&t.source.id).unwrap()
+            && rounds.iter().flatten().all(|(p, _)| t.id(p).is_some())
+    });
+    for these in &rounds {
+        let all = these.iter().map(|(p, _)| t.at(p)).collect();
+        let from = Instant::now();
+        let gone = ok(changes::delete_all(&t.lib, all, &t.trash));
+        let bin = t.there.in_bin().unwrap();
+        let in_bin = |p: &str| bin.iter().any(|b| b.from == t.path(p));
+        let kept = these.iter().filter(|(p, _)| in_bin(p)).count();
+        println!("{kept} of {} in the bin, {:?}", these.len(), from.elapsed());
+        let (_, left) = changes::undo(&t.lib, gone, &t.trash);
+        let back = |p: &str, bytes: &[u8]| {
+            t.there
+                .part(&t.path(p), 0, 1 << 24)
+                .is_ok_and(|b| b == bytes)
+        };
+        let lost: Vec<&str> = these
+            .iter()
+            .filter(|(p, b)| !back(p, b))
+            .map(|(p, _)| p.as_str())
+            .collect();
+        assert!(
+            lost.is_empty(),
+            "gone for good: {lost:?} {:?}",
+            left.map(|l| l.1)
+        );
+        assert_eq!(kept, these.len());
+    }
+}
+
 /// The folder of Nextcloud's own app, on a drive that isn't connected: it isn't made, or that app would find
 /// it empty, and nothing in it is taken for a photo that's only online.
 #[test]
