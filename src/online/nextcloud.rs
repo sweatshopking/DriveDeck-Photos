@@ -778,7 +778,16 @@ impl Walk<'_> {
         let (lib, id) = (self.lib, &self.a.id);
         let missing: HashSet<&String> = self.missing.iter().collect();
         let mut both = HashSet::new();
-        for (parent, n) in std::mem::take(&mut self.elsewhere) {
+        let elsewhere = std::mem::take(&mut self.elsewhere);
+        // (the folder it's in now, of each that isn't where it was)
+        let moved: HashMap<String, String> = elsewhere
+            .iter()
+            .filter_map(|(parent, n)| match n {
+                News::Is(c) if missing.contains(&c.id) => Some((c.id.clone(), parent.clone())),
+                _ => None,
+            })
+            .collect();
+        for (parent, n) in elsewhere {
             let News::Is(c) = &n else { continue };
             let stays = match lib.cloud_parent(id, &c.id)? {
                 Some(at) if at != parent && !missing.contains(&c.id) => {
@@ -786,7 +795,7 @@ impl Walk<'_> {
                         Some(_) => c.name.clone(),
                         None => format!("{}/", c.name),
                     };
-                    self.is_still(&at, &name, &missing)?
+                    self.is_still(&c.id, &at, &name, &moved)?
                 }
                 _ => false,
             };
@@ -805,32 +814,42 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// Is this folder of the list still where the list has it, and what's called `name` in it shown?
+    /// Does the folder that the list has this one in still lead to the top, and is what's called `name` in
+    /// it shown? `moved`: where folders went that aren't where the list has them.
     fn is_still(
         &self,
+        one: &str,
         folder: &str,
         name: &str,
-        missing: &HashSet<&String>,
+        moved: &HashMap<String, String>,
     ) -> rusqlite::Result<bool> {
         let (lib, id) = (self.lib, &self.a.id);
         let top = lib.cloud_from(id)?.map(|t| t.1).unwrap_or_default();
-        let mut at = folder.to_string();
         let path = match lib.cloud_path(id, folder)? {
             Some(p) => format!("{p}/{name}"),
-            None if at == top => name.to_string(),
+            None if folder == top => name.to_string(),
             // (something above it went before this look)
             None => return Ok(false),
         };
-        while at != top {
-            if missing.contains(&at) && !self.seen.contains(&at) {
+        let mut at = folder.to_string();
+        // (as many as `cloud_path` goes through)
+        for _ in 0..200 {
+            if at == top {
+                return Ok(!sources::is_out(&self.a.skip, &path));
+            }
+            // (its folder went into itself: it isn't in there any more, though that couldn't be read)
+            if at == one {
                 return Ok(false);
             }
-            let Some(up) = lib.cloud_parent(id, &at)? else {
-                return Ok(false);
+            let up = match moved.get(&at) {
+                Some(up) => Some(up.clone()),
+                None if self.missing.contains(&at) => None,
+                None => lib.cloud_parent(id, &at)?,
             };
+            let Some(up) = up else { return Ok(false) };
             at = up;
         }
-        Ok(!sources::is_out(&self.a.skip, &path))
+        Ok(false)
     }
 
     /// What isn't where it was: in another folder, in the recycle bin, or gone.
@@ -1851,9 +1870,14 @@ mod tests {
         let mut jobs = vec![job(top)];
         let mut order = Vec::new();
         while let Some(j) = jobs.pop() {
-            let (me, inside) = server.iter().find(|f| f.0.path == j.path).unwrap();
             order.push(j.path.clone());
-            jobs.extend(w.take(&j, me.clone(), inside.clone()).unwrap());
+            // (one that isn't there couldn't be read)
+            match server.iter().find(|f| f.0.path == j.path) {
+                Some((me, inside)) => {
+                    jobs.extend(w.take(&j, me.clone(), inside.clone()).unwrap());
+                }
+                None => w.nodes.get_mut(&j.id).unwrap().whole = false,
+            }
             w.done(j.id).unwrap();
         }
         assert!(w.nodes.is_empty(), "every folder was finished");
@@ -1955,5 +1979,36 @@ mod tests {
             &server("3", &[("8", "b.jpg"), ("7", "c.jpg")], &[]),
         );
         assert_eq!(at("7").as_deref(), Some("One/c.jpg"));
+    }
+
+    #[test]
+    fn a_folder_that_couldnt_be_read_is_never_put_into_itself() {
+        let lib = Library::in_memory().unwrap();
+        lib.set_cloud_from(A, "0", "1", false).unwrap();
+        let e = |id: &str, path: &str, n: &str| listed(id, path, &format!("{id}{n}"));
+        let before = vec![
+            (e("1", "/", "1"), vec![e("2", "Out/", "1")]),
+            (e("2", "Out/", "1"), vec![e("3", "Out/In/", "1")]),
+            (e("3", "Out/In/", "1"), vec![e("4", "Out/In/a.jpg", "1")]),
+        ];
+        walked(&lib, &[], &before);
+        // now it's the other way round, and the server doesn't say what's left in the one inside
+        let mut after = vec![
+            (e("1", "/", "2"), vec![e("3", "In/", "2")]),
+            (
+                e("3", "In/", "2"),
+                vec![e("4", "In/a.jpg", "1"), e("2", "In/Out/", "2")],
+            ),
+        ];
+        let at = |id: &str| lib.cloud_path(A, id).unwrap();
+        for _ in 0..3 {
+            walked(&lib, &[], &after);
+            assert_eq!(at("4").as_deref(), Some("In/a.jpg"));
+            assert_eq!(at("2").as_deref(), Some("In/Out"));
+        }
+        after.push((e("2", "In/Out/", "2"), Vec::new()));
+        walked(&lib, &[], &after);
+        assert_eq!(at("4").as_deref(), Some("In/a.jpg"));
+        assert_eq!(lib.folder_marks(A).unwrap().len(), 3, "all is known again");
     }
 }
