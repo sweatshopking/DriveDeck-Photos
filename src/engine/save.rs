@@ -660,14 +660,16 @@ fn camera_notes(path: &Path, (w, h): (u32, u32)) -> Option<Vec<u8>> {
         .read_from_container(&mut std::io::BufReader::new(f))
         .or_else(|e| e.distill_partial_result(|_| {}))
         .ok()?;
-    // (of a TIFF that's the whole file, picture and all: only the notes themselves then)
-    let mut raw = match std::fs::File::open(path).and_then(|f| is_tiff(&f)).ok()? {
-        true => super::raw::kept(&exif)?,
-        false => exif.buf().to_vec(),
+    let fits = |mut raw: Vec<u8>| {
+        clean(&mut raw, w, h)?;
+        // (what a JPEG part has room for)
+        (raw.len() < 65000).then_some(raw)
     };
-    clean(&mut raw, w, h)?;
-    // (what a JPEG part has room for)
-    (raw.len() < 65000).then_some(raw)
+    // (of a TIFF that's the whole file, picture and all: only the notes themselves then)
+    let tiff = std::fs::File::open(path).and_then(|f| is_tiff(&f)).ok()?;
+    let as_they_are = (!tiff).then(|| fits(exif.buf().to_vec())).flatten();
+    // (too big, or put together in a way that can't be made safe: what counts of them, written anew)
+    as_they_are.or_else(|| fits(super::raw::kept(&exif)?))
 }
 
 fn is_tiff(mut f: &std::fs::File) -> std::io::Result<bool> {
@@ -681,13 +683,19 @@ fn clean(raw: &mut Vec<u8>, w: u32, h: u32) -> Option<()> {
     let main = t.long(4)? as usize;
     let mut set: Vec<(Entry, u32)> = Vec::new();
     let mut blank: Vec<(usize, usize)> = Vec::new();
+    // (where what they say is)
+    let mut used: Vec<(usize, usize)> = Vec::new();
     for e in t.entries(main) {
+        used.push((e.data, e.bytes()));
         match e.tag {
             0x0112 => set.push((e, 1)),
             0x0100 => set.push((e, w)),
             0x0101 => set.push((e, h)),
             0x8769 => {
-                for e in t.entries(t.long(e.at + 8)? as usize) {
+                let inside = t.long(e.at + 8)? as usize;
+                used.push((inside, 2));
+                for e in t.entries(inside) {
+                    used.push((e.data, e.bytes()));
                     match e.tag {
                         0xa002 => set.push((e, w)),
                         0xa003 => set.push((e, h)),
@@ -701,6 +709,13 @@ fn clean(raw: &mut Vec<u8>, w: u32, h: u32) -> Option<()> {
     }
     // the preview: a second list, after the first
     let end = main + 2 + t.entries(main).len() * 12;
+    // (some programs forget to say whether there is one: something else is there then)
+    if used
+        .iter()
+        .any(|(at, long)| *at < end + 4 && at.saturating_add(*long) > end)
+    {
+        return None;
+    }
     let next = t.long(end)? as usize;
     let mut preview = Vec::new();
     if next > 0 {
@@ -1047,6 +1062,52 @@ mod tests {
         );
         assert!(e.get_field(exif::Tag::Make, exif::In::PRIMARY).is_some());
         assert!(!holds(&words(&[]).unwrap_or_default(), b"x"));
+    }
+
+    #[test]
+    fn oddly_written_notes_still_say_when_it_was_taken() {
+        let when = b"2026:12:14 06:42:10\0";
+        // (after the list not a word on whether there's a second one: right there it goes on)
+        let mut odd = b"II\x2a\0\x08\0\0\0".to_vec();
+        odd.extend(1u16.to_le_bytes());
+        le(&mut odd, 0x8769, 4, 1, 42);
+        odd.extend(when);
+        assert_eq!(odd.len(), 42);
+        odd.extend(1u16.to_le_bytes());
+        le(&mut odd, 0x9003, 2, 20, 22);
+        // (or it ends there)
+        let mut ends = b"II\x2a\0\x2c\0\0\0".to_vec();
+        ends.extend(when);
+        ends.extend([0; 2]);
+        ends.extend(1u16.to_le_bytes());
+        le(&mut ends, 0x9003, 2, 20, 8);
+        assert_eq!(ends.len(), 44);
+        ends.extend(1u16.to_le_bytes());
+        le(&mut ends, 0x8769, 4, 1, 30);
+        // (the preview is said to be further than there is)
+        let mut far = b"II\x2a\0\x08\0\0\0\x02\0".to_vec();
+        le(&mut far, 0x010f, 2, 4, u32::from_le_bytes(*b"Cam\0"));
+        le(&mut far, 0x8769, 4, 1, 58);
+        far.extend(76u32.to_le_bytes());
+        assert_eq!(far.len(), 38);
+        far.extend(when);
+        far.extend(1u16.to_le_bytes());
+        le(&mut far, 0x9003, 2, 20, 38);
+        far.extend([0; 4]);
+        assert_eq!(far.len(), 76);
+        far.extend(2u16.to_le_bytes());
+        le(&mut far, 0x0111, 4, 2, 9_000_000);
+        le(&mut far, 0x0117, 4, 2, 9_000_000);
+        far.extend([0; 4]);
+        for (name, notes) in [("goes on", odd), ("ends", ends), ("too far", far)] {
+            let all = [EXIF, &notes].concat();
+            let (_d, p) = file("a.jpg", &jpeg(100, 60, &[(0xe1, all)]));
+            let taken = |p: &Path| metadata::from_path(p).unwrap().taken_local;
+            let was = taken(&p);
+            assert!(was.is_some(), "{name}");
+            std::fs::write(&p, finish(&p, &half()).unwrap().bytes).unwrap();
+            assert_eq!(taken(&p), was, "{name}");
+        }
     }
 
     #[test]
