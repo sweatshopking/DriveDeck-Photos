@@ -811,7 +811,12 @@ impl Walk<'_> {
             }
         }
         self.waiting.retain(|(id, _)| !both.contains(id));
-        Ok(())
+        // (met somewhere, and nothing was said of it there: it's no photo any more)
+        let other: Vec<News> = (self.missing.iter())
+            .filter(|m| self.seen.contains(*m) && !moved.contains_key(*m))
+            .map(|m| News::Other(m.clone()))
+            .collect();
+        lib.cloud_news(id, &other)
     }
 
     /// Does the folder that the list has this one in still lead to the top, and is what's called `name` in
@@ -2010,5 +2015,29 @@ mod tests {
         walked(&lib, &[], &after);
         assert_eq!(at("4").as_deref(), Some("In/a.jpg"));
         assert_eq!(lib.folder_marks(A).unwrap().len(), 3, "all is known again");
+    }
+
+    #[test]
+    fn what_is_no_photo_any_more_goes_also_when_it_moved() {
+        let lib = Library::in_memory().unwrap();
+        lib.set_cloud_from(A, "0", "1", false).unwrap();
+        let e = |id: &str, path: &str, n: &str| listed(id, path, &format!("{id}{n}"));
+        let server = |n: &str, one: Vec<Entry>, two: Vec<Entry>| {
+            vec![
+                (e("1", "/", n), vec![e("2", "One/", n), e("3", "Two/", n)]),
+                (e("2", "One/", n), one),
+                (e("3", "Two/", n), two),
+            ]
+        };
+        walked(
+            &lib,
+            &[],
+            &server("1", vec![e("7", "One/a.jpg", "")], Vec::new()),
+        );
+        assert_eq!(lib.cloud_names(A, "2").unwrap(), ["a.jpg"]);
+        let mut other = e("7", "Two/a.jpg.bak", "");
+        other.mime = "application/octet-stream".into();
+        walked(&lib, &[], &server("2", Vec::new(), vec![other]));
+        assert!(lib.cloud_names(A, "2").unwrap().is_empty());
     }
 }
