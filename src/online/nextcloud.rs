@@ -321,9 +321,10 @@ struct Job {
     path: String,
 }
 
-/// A folder whose content is being read, and the one it's in.
+/// A folder whose content is being read, and the ones it's in: what someone shares can be in two places,
+/// by itself and in a folder that's shared too, with the same id in both.
 struct Node {
-    up: Option<String>,
+    ups: Vec<String>,
     etag: String,
     /// So many in it, and itself, are still to be read.
     left: usize,
@@ -422,7 +423,11 @@ pub fn look(
     if nc::account(&a.id).is_none() {
         return Ok(());
     }
-    let _ = std::fs::create_dir_all(&a.root);
+    // (a folder of Nextcloud's own app is never made here: on a drive that isn't connected just now, that
+    // app would find it empty)
+    if crate::storage::only_online(&a.root) {
+        let _ = std::fs::create_dir_all(&a.root);
+    }
     let join = |top: &str, whole: bool| -> Result<(), String> {
         // (the drive with the folder of Nextcloud's own app isn't connected: what's in there would look
         // as if it weren't on this computer)
@@ -442,6 +447,9 @@ pub fn look(
         Some((when, t)) if *t == top.id => when.parse().unwrap_or(0),
         _ => {
             lib.forget_cloud(&a.id).map_err(sql)?;
+            if from.is_some() {
+                lib.new_ids(&a.id).map_err(sql)?;
+            }
             lib.set_cloud_from(&a.id, "0", &top.id, false)
                 .map_err(sql)?;
             0
@@ -458,16 +466,7 @@ pub fn look(
             && !(thorough && e.kind == Kind::External)
     };
     if !same(&top) || thorough {
-        let mut walk = Walk {
-            lib,
-            a,
-            changed,
-            nodes: HashMap::new(),
-            seen: HashSet::new(),
-            missing: Vec::new(),
-            waiting: Vec::new(),
-            same: &same,
-        };
+        let mut walk = Walk::new(lib, a, changed, &same);
         walk.all(&top, round, &join)?;
         let when = if thorough { now } else { last };
         lib.set_cloud_from(&a.id, &when.to_string(), &top.id, true)
@@ -506,7 +505,37 @@ struct Walk<'a> {
     missing: Vec<String>,
     /// Marks of folders that something is missing from.
     waiting: Vec<(String, String)>,
+    /// Folders that are read already: was all of it, and does something in it wait?
+    read: HashMap<String, (bool, bool)>,
+    /// The folders that each one was met in.
+    above: HashMap<String, Vec<String>>,
+    /// Met in this folder, while the library has it in another one: it goes there once it's known that it
+    /// isn't in the other one any more.
+    elsewhere: Vec<(String, News)>,
     same: &'a dyn Fn(&Entry) -> bool,
+}
+
+impl<'a> Walk<'a> {
+    fn new(
+        lib: &'a Library,
+        a: &'a Source,
+        changed: &'a (dyn Fn() + Sync),
+        same: &'a dyn Fn(&Entry) -> bool,
+    ) -> Self {
+        Walk {
+            lib,
+            a,
+            changed,
+            nodes: HashMap::new(),
+            seen: HashSet::new(),
+            missing: Vec::new(),
+            waiting: Vec::new(),
+            read: HashMap::new(),
+            above: HashMap::new(),
+            elsewhere: Vec::new(),
+            same,
+        }
+    }
 }
 
 type Got = (Job, Result<(Entry, Vec<Entry>), No>);
@@ -544,6 +573,15 @@ impl Walk<'_> {
                     }
                 });
             }
+            // (whatever comes of it, nobody waits for ever for another folder)
+            struct End<'a>(&'a (Mutex<(Vec<Job>, bool)>, Condvar));
+            impl Drop for End<'_> {
+                fn drop(&mut self) {
+                    lock(&self.0.0).1 = true;
+                    self.0.1.notify_all();
+                }
+            }
+            let _end = End(&jobs);
             let put = |new: Vec<Job>| {
                 lock(&jobs.0).0.extend(new);
                 jobs.1.notify_all();
@@ -552,7 +590,7 @@ impl Walk<'_> {
                 self.nodes.insert(
                     top.id.clone(),
                     Node {
-                        up: None,
+                        ups: Vec::new(),
                         etag: top.etag.clone(),
                         left: 1,
                         whole: true,
@@ -591,12 +629,7 @@ impl Walk<'_> {
                 }
                 Ok(())
             };
-            let done = go();
-            lock(&jobs.0).1 = true;
-            jobs.1.notify_all();
-            // (what's on its way still is heard of: nobody waits for ever)
-            drop(hear);
-            done
+            go()
         })?;
         self.find_missing(round)
     }
@@ -620,10 +653,11 @@ impl Walk<'_> {
         let before: HashSet<&str> = known.iter().map(|k| k.0.as_str()).collect();
         let (mut here, mut away) = (HashSet::new(), HashSet::new());
         let (mut found, mut new) = (Vec::new(), Vec::new());
+        let (mut whole, mut waits) = (true, false);
         for e in &inside {
             let name = e.name();
             if e.away {
-                node.whole = false;
+                whole = false;
                 away.insert(name.to_string());
                 continue;
             }
@@ -632,21 +666,29 @@ impl Walk<'_> {
                 continue;
             }
             here.insert(e.id.as_str());
-            if !e.folder {
-                match news(&told(e, &job.id)) {
-                    Some(News::Other(o)) if !before.contains(o.as_str()) => {}
-                    Some(mut n) => {
-                        as_known(lib, id, &mut n);
-                        found.push(n);
-                    }
-                    None => {}
+            let news = match news(&told(e, &job.id)) {
+                Some(News::Other(o)) if !before.contains(o.as_str()) => None,
+                Some(mut n) => {
+                    as_known(lib, id, &mut n);
+                    Some(n)
                 }
+                None => None,
+            };
+            if let Some(n) = news {
+                let is_new = matches!(n, News::Is(_)) && !before.contains(e.id.as_str());
+                if is_new && lib.cloud_parent(id, &e.id)?.is_some() {
+                    waits = true;
+                    self.elsewhere.push((job.id.clone(), n));
+                } else {
+                    found.push(n);
+                }
+            }
+            if !e.folder {
                 continue;
             }
-            found.extend(news(&told(e, &job.id)));
             if sources::is_out(&self.a.skip, &format!("{}/", e.path)) {
                 // (it's read should it be shown again, for which this one has to be looked at)
-                node.whole = false;
+                whole = false;
             } else if !(self.same)(e) {
                 new.push(e);
             }
@@ -656,47 +698,60 @@ impl Walk<'_> {
             .filter(|(i, name, _)| !here.contains(i.as_str()) && !away.contains(name))
             .map(|k| k.0.clone())
             .collect();
-        node.waits |= !gone.is_empty();
-        node.left += new.len();
+        waits |= !gone.is_empty();
         lib.cloud_news(id, &found)?;
         self.seen.extend(here.into_iter().map(String::from));
         self.missing.extend(gone);
         // (the last one is read first)
         new.sort_by_key(|e| (likely(e.name()), std::cmp::Reverse(e.path.clone())));
-        Ok(new
-            .into_iter()
-            .map(|e| {
-                self.nodes.insert(
-                    e.id.clone(),
-                    Node {
-                        up: Some(job.id.clone()),
-                        etag: e.etag.clone(),
-                        left: 1,
-                        whole: true,
-                        waits: false,
-                    },
-                );
-                Job {
+        let (mut left, mut jobs) = (0, Vec::new());
+        for e in new {
+            let above = self.above.entry(e.id.clone()).or_default();
+            above.push(job.id.clone());
+            // (it was met in another folder before: it's read once, and both hear of it)
+            if let Some(n) = self.nodes.get_mut(&e.id) {
+                n.ups.push(job.id.clone());
+                left += 1;
+            } else if let Some(r) = self.read.get(&e.id) {
+                whole &= r.0;
+                waits |= r.1;
+            } else {
+                let node = Node {
+                    ups: vec![job.id.clone()],
+                    etag: e.etag.clone(),
+                    left: 1,
+                    whole: true,
+                    waits: false,
+                };
+                self.nodes.insert(e.id.clone(), node);
+                left += 1;
+                jobs.push(Job {
                     id: e.id.clone(),
                     path: e.path.clone(),
-                }
-            })
-            .collect())
+                });
+            }
+        }
+        let node = self.nodes.get_mut(&job.id).expect("asked for");
+        node.whole &= whole;
+        node.waits |= waits;
+        node.left += left;
+        Ok(jobs)
     }
 
     /// One more of a folder's was read. When that's all of it, how it is now is remembered, and it's one
-    /// more of the folder it's in.
+    /// more of the folders it's in.
     fn done(&mut self, id: String) -> rusqlite::Result<()> {
-        let mut at = Some(id);
-        while let Some(id) = at.take() {
+        let mut all = vec![id];
+        while let Some(id) = all.pop() {
             let Some(n) = self.nodes.get_mut(&id) else {
-                break;
+                continue;
             };
             n.left -= 1;
             if n.left > 0 {
-                break;
+                continue;
             }
             let n = self.nodes.remove(&id).expect("just seen");
+            self.read.insert(id.clone(), (n.whole, n.waits));
             if n.whole && !n.etag.is_empty() {
                 let mark = (id, n.etag);
                 if n.waits {
@@ -705,19 +760,106 @@ impl Walk<'_> {
                     self.lib.set_folder_marks(&self.a.id, &[mark])?;
                 }
             }
-            if let Some(u) = n.up
-                && let Some(p) = self.nodes.get_mut(&u)
-            {
-                p.whole &= n.whole;
-                p.waits |= n.waits;
-                at = Some(u);
+            for up in n.ups {
+                if let Some(p) = self.nodes.get_mut(&up) {
+                    p.whole &= n.whole;
+                    p.waits |= n.waits;
+                    all.push(up);
+                }
             }
         }
         Ok(())
     }
 
+    /// What was met in another folder than the library has it in: moved there, or in both. In both, it
+    /// stays where it is, and the folders of the other place are read each time: when only that one is
+    /// left, nothing else would say so.
+    fn settle(&mut self) -> rusqlite::Result<()> {
+        let (lib, id) = (self.lib, &self.a.id);
+        let missing: HashSet<&String> = self.missing.iter().collect();
+        let mut both = HashSet::new();
+        let elsewhere = std::mem::take(&mut self.elsewhere);
+        // (the folder it's in now, of each that isn't where it was)
+        let moved: HashMap<String, String> = elsewhere
+            .iter()
+            .filter_map(|(parent, n)| match n {
+                News::Is(c) if missing.contains(&c.id) => Some((c.id.clone(), parent.clone())),
+                _ => None,
+            })
+            .collect();
+        for (parent, n) in elsewhere {
+            let News::Is(c) = &n else { continue };
+            let stays = match lib.cloud_parent(id, &c.id)? {
+                Some(at) if at != parent && !missing.contains(&c.id) => {
+                    let name = match c.photo {
+                        Some(_) => c.name.clone(),
+                        None => format!("{}/", c.name),
+                    };
+                    self.is_still(&c.id, &at, &name, &moved)?
+                }
+                _ => false,
+            };
+            if !stays {
+                lib.cloud_news(id, &[n])?;
+                continue;
+            }
+            let mut ups = vec![parent];
+            while let Some(up) = ups.pop() {
+                if both.insert(up.clone()) {
+                    ups.extend(self.above.get(&up).into_iter().flatten().cloned());
+                }
+            }
+        }
+        self.waiting.retain(|(id, _)| !both.contains(id));
+        // (met somewhere, and nothing was said of it there: it's no photo any more)
+        let other: Vec<News> = (self.missing.iter())
+            .filter(|m| self.seen.contains(*m) && !moved.contains_key(*m))
+            .map(|m| News::Other(m.clone()))
+            .collect();
+        lib.cloud_news(id, &other)
+    }
+
+    /// Does the folder that the list has this one in still lead to the top, and is what's called `name` in
+    /// it shown? `moved`: where folders went that aren't where the list has them.
+    fn is_still(
+        &self,
+        one: &str,
+        folder: &str,
+        name: &str,
+        moved: &HashMap<String, String>,
+    ) -> rusqlite::Result<bool> {
+        let (lib, id) = (self.lib, &self.a.id);
+        let top = lib.cloud_from(id)?.map(|t| t.1).unwrap_or_default();
+        let path = match lib.cloud_path(id, folder)? {
+            Some(p) => format!("{p}/{name}"),
+            None if folder == top => name.to_string(),
+            // (something above it went before this look)
+            None => return Ok(false),
+        };
+        let mut at = folder.to_string();
+        // (as many as `cloud_path` goes through)
+        for _ in 0..200 {
+            if at == top {
+                return Ok(!sources::is_out(&self.a.skip, &path));
+            }
+            // (its folder went into itself: it isn't in there any more, though that couldn't be read)
+            if at == one {
+                return Ok(false);
+            }
+            let up = match moved.get(&at) {
+                Some(up) => Some(up.clone()),
+                None if self.missing.contains(&at) => None,
+                None => lib.cloud_parent(id, &at)?,
+            };
+            let Some(up) = up else { return Ok(false) };
+            at = up;
+        }
+        Ok(false)
+    }
+
     /// What isn't where it was: in another folder, in the recycle bin, or gone.
     fn find_missing(&mut self, round: u64) -> Result<(), String> {
+        self.settle().map_err(|e| e.to_string())?;
         self.missing.retain(|m| !self.seen.contains(m));
         let id = &self.a.id;
         let mut all_known = true;
@@ -1231,6 +1373,48 @@ static BIN_WORKS: Mutex<Vec<(String, Kind)>> = Mutex::new(Vec::new());
 /// of the room there is.
 const FITS: u64 = 100 << 20;
 
+/// Files of one name don't go to the recycle bin within one second: the server files them there by name and
+/// second, and throws away the one that's there under both already.
+struct BinTurn(String);
+
+/// When the server answered last, by name. None: it's being asked.
+static BINNED: Mutex<Option<HashMap<String, Option<Instant>>>> = Mutex::new(None);
+
+impl BinTurn {
+    /// (from one answer to the next question, so that the server's clock shows another second)
+    const APART: Duration = Duration::from_millis(1100);
+
+    /// Waits while one of that name is being deleted, or only just was. Held until the server has answered.
+    fn of(name: &str) -> Self {
+        loop {
+            let left = {
+                let mut all = lock(&BINNED);
+                let all = all.get_or_insert_default();
+                let left = match all.get(name) {
+                    None => Duration::ZERO,
+                    Some(None) => Duration::from_millis(50),
+                    Some(Some(at)) => Self::APART.saturating_sub(at.elapsed()),
+                };
+                if left.is_zero() {
+                    all.insert(name.into(), None);
+                    return Self(name.into());
+                }
+                left
+            };
+            std::thread::sleep(left);
+        }
+    }
+}
+
+impl Drop for BinTurn {
+    fn drop(&mut self) {
+        let mut all = lock(&BINNED);
+        let all = all.get_or_insert_default();
+        all.retain(|_, at| at.is_none_or(|t| t.elapsed() < Self::APART));
+        all.insert(std::mem::take(&mut self.0), Some(Instant::now()));
+    }
+}
+
 /// Deletes it there. It can always be got back: from the server's recycle bin, or from a copy that's made
 /// here first when it isn't certain that the server keeps it.
 pub fn delete(f: &Far) -> Result<(), No> {
@@ -1254,6 +1438,7 @@ pub fn delete(f: &Far) -> Result<(), No> {
     if !sure {
         keep_copy(f, &e.path, &copy)?;
     }
+    let turn = BinTurn::of(e.name());
     let done = patiently(
         &f.account,
         &mut |a, before| match a.delete(&e.path, &e.etag) {
@@ -1262,6 +1447,7 @@ pub fn delete(f: &Far) -> Result<(), No> {
             r => r,
         },
     );
+    drop(turn);
     if let Err(e) = done {
         if !sure {
             let _ = std::fs::remove_dir_all(&copy);
@@ -1596,6 +1782,33 @@ mod tests {
     }
 
     #[test]
+    fn files_of_one_name_are_deleted_a_second_apart() {
+        let from = Instant::now();
+        // (when each was asked for and answered)
+        let ask = |name: &str| {
+            let _turn = BinTurn::of(name);
+            let asked = from.elapsed();
+            std::thread::sleep(Duration::from_millis(30));
+            (asked, from.elapsed())
+        };
+        let (mut same, others) = std::thread::scope(|s| {
+            let same = [(); 3].map(|()| s.spawn(|| ask("turn.jpg")));
+            let others = ["turn.mov", "Turn.jpg"].map(|n| s.spawn(move || ask(n)));
+            (
+                same.map(|t| t.join().unwrap()),
+                others.map(|t| t.join().unwrap()),
+            )
+        });
+        same.sort();
+        assert!(
+            same.windows(2)
+                .all(|w| w[1].0 - w[0].1 >= Duration::from_secs(1)),
+            "{same:?}"
+        );
+        assert!(others.iter().all(|o| o.0 < Duration::from_secs(1)));
+    }
+
+    #[test]
     fn a_photo_is_told_as_onedrive_would() {
         let p = photo(&entry(
             "a.jpg",
@@ -1685,5 +1898,217 @@ mod tests {
         assert_eq!(heart(false, false, true, false), Some(true), "given here");
         assert_eq!(heart(false, false, false, true), Some(true), "given there");
         assert_eq!(heart(false, true, false, false), None, "both did the same");
+    }
+
+    const A: &str = "nextcloud:a@b";
+
+    /// A folder (its path ends with "/") or a photo, as the server lists it.
+    fn listed(id: &str, path: &str, etag: &str) -> Entry {
+        let folder = path.ends_with('/');
+        Entry {
+            id: id.into(),
+            path: path.trim_end_matches('/').into(),
+            folder,
+            size: 12,
+            modified: 1_600_000_000,
+            etag: etag.into(),
+            mime: if folder { "" } else { "image/jpeg" }.into(),
+            ..Entry::default()
+        }
+    }
+
+    /// One whole look at a made-up server: each folder's id and path, its mark, and what's in it. Gives
+    /// which folders were read, in what order.
+    fn walked(lib: &Library, skip: &[&str], server: &[(Entry, Vec<Entry>)]) -> Vec<String> {
+        let a = Source {
+            id: A.into(),
+            name: String::new(),
+            root: "/nowhere".into(),
+            skip: skip.iter().map(|s| s.to_string()).collect(),
+            hidden: false,
+        };
+        let marks = lib.folder_marks(A).unwrap();
+        let same = |e: &Entry| marks.get(&e.id) == Some(&e.etag);
+        let mut w = Walk::new(lib, &a, &|| (), &same);
+        let top = &server[0].0;
+        let node = Node {
+            ups: Vec::new(),
+            etag: top.etag.clone(),
+            left: 1,
+            whole: true,
+            waits: false,
+        };
+        w.nodes.insert(top.id.clone(), node);
+        let job = |e: &Entry| Job {
+            id: e.id.clone(),
+            path: e.path.clone(),
+        };
+        let mut jobs = vec![job(top)];
+        let mut order = Vec::new();
+        while let Some(j) = jobs.pop() {
+            order.push(j.path.clone());
+            // (one that isn't there couldn't be read)
+            match server.iter().find(|f| f.0.path == j.path) {
+                Some((me, inside)) => {
+                    jobs.extend(w.take(&j, me.clone(), inside.clone()).unwrap());
+                }
+                None => w.nodes.get_mut(&j.id).unwrap().whole = false,
+            }
+            w.done(j.id).unwrap();
+        }
+        assert!(w.nodes.is_empty(), "every folder was finished");
+        w.settle().unwrap();
+        // (as when none of them could be found anywhere else)
+        let lost = w.missing.iter().filter(|m| !w.seen.contains(*m));
+        let lost: Vec<News> = lost.map(|m| News::Other(m.clone())).collect();
+        lib.cloud_news(A, &lost).unwrap();
+        lib.set_folder_marks(A, &w.waiting).unwrap();
+        order
+    }
+
+    #[test]
+    fn a_folder_that_is_in_two_places_is_read_once_and_stays_in_one() {
+        let lib = Library::in_memory().unwrap();
+        lib.set_cloud_from(A, "0", "1", false).unwrap();
+        let at = |id: &str| lib.cloud_path(A, id).unwrap();
+        // North is shared with you, and so is Trips, which it's in
+        let north = |path: &str, etag: &str| {
+            let me = listed("3", &format!("{path}/"), etag);
+            (me, vec![listed("4", &format!("{path}/a.jpg"), "p")])
+        };
+        let server = |n: &str| {
+            let e = |id, path, etag: &str| listed(id, path, &format!("{etag}{n}"));
+            vec![
+                (
+                    e("1", "/", "top"),
+                    vec![e("3", "North/", "n"), e("2", "Trips/", "t")],
+                ),
+                (
+                    e("2", "Trips/", "t"),
+                    vec![e("3", "Trips/North/", "n"), e("5", "Trips/b.jpg", "b")],
+                ),
+                north("North", &format!("n{n}")),
+                north("Trips/North", &format!("n{n}")),
+            ]
+        };
+        let read = walked(&lib, &[], &server("1"));
+        assert_eq!(read.iter().filter(|r| r.ends_with("North")).count(), 1);
+        let first = at("4").unwrap();
+        assert!(at("5").is_some());
+        assert_eq!(lib.folder_marks(A).unwrap().get("3").unwrap(), "n1");
+        // it stays where it was shown first, however often it's looked at
+        for n in ["1", "2", "2", "3"] {
+            walked(&lib, &[], &server(n));
+            assert_eq!(at("4").unwrap(), first);
+        }
+        // one of the two places is gone, and nothing else changed: the other one shows it
+        let mut left = server("3");
+        let gone = if first.starts_with("Trips") {
+            "Trips"
+        } else {
+            "North"
+        };
+        left[0].1.retain(|e| e.path != gone);
+        left[0].0.etag = "top4".into();
+        walked(&lib, &[], &left);
+        let other = at("4").unwrap();
+        assert_ne!(other, first);
+        assert!(!other.starts_with(&format!("{gone}/")));
+    }
+
+    #[test]
+    fn what_moved_is_where_it_went() {
+        let lib = Library::in_memory().unwrap();
+        lib.set_cloud_from(A, "0", "1", false).unwrap();
+        let server = |n: &str, one: &[(&str, &str)], two: &[(&str, &str)]| {
+            let e = |id: &str, path: &str| listed(id, path, &format!("{id}{n}"));
+            let inside = |f: &str, all: &[(&str, &str)]| -> Vec<Entry> {
+                let path = |p: &str| format!("{f}/{p}");
+                all.iter().map(|(id, p)| e(id, &path(p))).collect()
+            };
+            vec![
+                (e("1", "/"), vec![e("2", "One/"), e("3", "Two/")]),
+                (e("2", "One/"), inside("One", one)),
+                (e("3", "Two/"), inside("Two", two)),
+            ]
+        };
+        let at = |id: &str| lib.cloud_path(A, id).unwrap();
+        walked(
+            &lib,
+            &[],
+            &server("1", &[("7", "a.jpg")], &[("8", "b.jpg")]),
+        );
+        assert_eq!(at("7").as_deref(), Some("One/a.jpg"));
+        // to each other's folder, whichever is read first
+        walked(
+            &lib,
+            &[],
+            &server("2", &[("8", "b.jpg")], &[("7", "c.jpg")]),
+        );
+        assert_eq!(at("7").as_deref(), Some("Two/c.jpg"));
+        assert_eq!(at("8").as_deref(), Some("One/b.jpg"));
+        assert_eq!(lib.folder_marks(A).unwrap().len(), 3, "all is known again");
+        // out of a folder that's left out of Photos, and so isn't read
+        walked(
+            &lib,
+            &["Two/"],
+            &server("3", &[("8", "b.jpg"), ("7", "c.jpg")], &[]),
+        );
+        assert_eq!(at("7").as_deref(), Some("One/c.jpg"));
+    }
+
+    #[test]
+    fn a_folder_that_couldnt_be_read_is_never_put_into_itself() {
+        let lib = Library::in_memory().unwrap();
+        lib.set_cloud_from(A, "0", "1", false).unwrap();
+        let e = |id: &str, path: &str, n: &str| listed(id, path, &format!("{id}{n}"));
+        let before = vec![
+            (e("1", "/", "1"), vec![e("2", "Out/", "1")]),
+            (e("2", "Out/", "1"), vec![e("3", "Out/In/", "1")]),
+            (e("3", "Out/In/", "1"), vec![e("4", "Out/In/a.jpg", "1")]),
+        ];
+        walked(&lib, &[], &before);
+        // now it's the other way round, and the server doesn't say what's left in the one inside
+        let mut after = vec![
+            (e("1", "/", "2"), vec![e("3", "In/", "2")]),
+            (
+                e("3", "In/", "2"),
+                vec![e("4", "In/a.jpg", "1"), e("2", "In/Out/", "2")],
+            ),
+        ];
+        let at = |id: &str| lib.cloud_path(A, id).unwrap();
+        for _ in 0..3 {
+            walked(&lib, &[], &after);
+            assert_eq!(at("4").as_deref(), Some("In/a.jpg"));
+            assert_eq!(at("2").as_deref(), Some("In/Out"));
+        }
+        after.push((e("2", "In/Out/", "2"), Vec::new()));
+        walked(&lib, &[], &after);
+        assert_eq!(at("4").as_deref(), Some("In/a.jpg"));
+        assert_eq!(lib.folder_marks(A).unwrap().len(), 3, "all is known again");
+    }
+
+    #[test]
+    fn what_is_no_photo_any_more_goes_also_when_it_moved() {
+        let lib = Library::in_memory().unwrap();
+        lib.set_cloud_from(A, "0", "1", false).unwrap();
+        let e = |id: &str, path: &str, n: &str| listed(id, path, &format!("{id}{n}"));
+        let server = |n: &str, one: Vec<Entry>, two: Vec<Entry>| {
+            vec![
+                (e("1", "/", n), vec![e("2", "One/", n), e("3", "Two/", n)]),
+                (e("2", "One/", n), one),
+                (e("3", "Two/", n), two),
+            ]
+        };
+        walked(
+            &lib,
+            &[],
+            &server("1", vec![e("7", "One/a.jpg", "")], Vec::new()),
+        );
+        assert_eq!(lib.cloud_names(A, "2").unwrap(), ["a.jpg"]);
+        let mut other = e("7", "Two/a.jpg.bak", "");
+        other.mime = "application/octet-stream".into();
+        walked(&lib, &[], &server("2", Vec::new(), vec![other]));
+        assert!(lib.cloud_names(A, "2").unwrap().is_empty());
     }
 }

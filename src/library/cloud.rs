@@ -200,6 +200,18 @@ impl Library {
         Ok(())
     }
 
+    /// The server is another one, or was set up anew: nothing there has the id it had.
+    pub fn new_ids(&self, account: &str) -> rusqlite::Result<()> {
+        self.batch(|l| {
+            l.db.execute(
+                "UPDATE items SET remote_id = NULL WHERE account = ?1 AND online = 1",
+                [account],
+            )?;
+            l.db.execute("DELETE FROM cloud_hearts WHERE account = ?1", [account])
+                .map(|_| ())
+        })
+    }
+
     pub fn cloud_news(&self, account: &str, news: &[News]) -> rusqlite::Result<()> {
         self.batch(|l| {
             l.db.prepare_cached("DELETE FROM cloud_bin WHERE gone < ?1")?
@@ -637,12 +649,27 @@ impl Library {
             // (also when two changed names, or one took the name another had. A new one in the place
             // of one that's gone is taken for it: other apps save a photo that way, and a private
             // one must stay private)
+            // (a Nextcloud server that was set up anew counts its files from the start: the same id at
+            // another place is the same photo only if it's like it, or if nothing is where that one was)
+            let own_ids = !drivedeck_core::nextcloud::is_id(account);
+            let listed: HashSet<&str> = photos.iter().map(|p| p.0.as_str()).collect();
+            let like = |path: &str, c: &Cloud| {
+                known.get(path).map(|k| (k.2, k.3)) == c.photo.as_ref().map(|p| (p.size, p.modified))
+            };
+            let mut unsure = HashSet::new();
             let moved: Vec<(String, String)> = photos
                 .iter()
                 .filter(|(path, _)| known.get(path).is_none_or(|k| k.0))
                 .filter_map(|(path, p)| {
-                    let from = was.get(p.id.as_str())?;
-                    (from != path).then(|| (from.to_string(), path.clone()))
+                    let from = was.get(p.id.as_str()).filter(|f| *f != path)?;
+                    if !own_ids && listed.contains(from) && !like(from, p) {
+                        // (should it be that one after all, moved and changed since: private too)
+                        if !like(path, p) && l.is_private(account, from).unwrap_or(true) {
+                            unsure.insert(path.clone());
+                        }
+                        return None;
+                    }
+                    Some((from.to_string(), path.clone()))
                 })
                 .collect();
             // (all of them out of the way first)
@@ -731,6 +758,7 @@ impl Library {
                     [account, path],
                 )?;
                 if private
+                    || unsure.contains(path)
                     || new
                         && told
                             .get(&choices::veiled(path))

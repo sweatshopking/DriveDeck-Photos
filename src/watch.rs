@@ -19,6 +19,8 @@ use crate::storage::sources::Source;
 const QUIET: Duration = Duration::from_secs(3);
 /// Though not longer than this, when they keep coming.
 const LONGEST: Duration = Duration::from_secs(60);
+/// How often it's looked whether a folder that isn't there (its drive isn't) has come.
+const AGAIN: Duration = Duration::from_secs(10);
 
 /// The running one ends when this is dropped.
 static STOP: Mutex<Option<PipeWriter>> = Mutex::new(None);
@@ -38,7 +40,7 @@ pub fn start(sources: &[Source], changed: impl Fn() -> bool + Send + 'static) {
     let sources = sources.to_vec();
     std::thread::spawn(move || {
         if let Some(mut w) = Watch::new(sources) {
-            w.run(ended.as_raw_fd(), QUIET, LONGEST, &changed);
+            w.run(ended.as_raw_fd(), [QUIET, LONGEST, AGAIN], &changed);
         }
     });
 }
@@ -48,6 +50,13 @@ struct Watch {
     sources: Vec<Source>,
     /// Each watched folder: which source's, and where.
     folders: HashMap<i32, (usize, PathBuf)>,
+    /// The sources that aren't there just now: nothing is told of those.
+    away: Vec<usize>,
+}
+
+/// Nothing there, or only the empty folder a drive will be in.
+fn is_away(root: &Path) -> bool {
+    std::fs::read_dir(root).map_or(true, |mut d| d.next().is_none())
 }
 
 impl Watch {
@@ -61,9 +70,13 @@ impl Watch {
             file: fd.into(),
             sources,
             folders: HashMap::new(),
+            away: Vec::new(),
         };
         for n in 0..w.sources.len() {
             let root = w.sources[n].root.clone();
+            if is_away(&root) {
+                w.away.push(n);
+            }
             w.add(n, &root);
         }
         Some(w)
@@ -109,7 +122,25 @@ impl Watch {
         }
     }
 
-    fn run(&mut self, ended: i32, quiet: Duration, longest: Duration, changed: &dyn Fn() -> bool) {
+    /// Watches those that have come since. Has one?
+    fn came(&mut self) -> bool {
+        let sources = &self.sources;
+        let here: Vec<usize> = (self.away)
+            .extract_if(.., |n| !is_away(&sources[*n].root))
+            .collect();
+        for n in &here {
+            let root = self.sources[*n].root.clone();
+            self.add(*n, &root);
+        }
+        !here.is_empty()
+    }
+
+    fn run(
+        &mut self,
+        ended: i32,
+        [quiet, longest, again]: [Duration; 3],
+        changed: &dyn Fn() -> bool,
+    ) {
         // since when something waits to be looked at, and when the last of it came
         let mut waits: Option<(Instant, Instant)> = None;
         loop {
@@ -118,6 +149,10 @@ impl Watch {
                 let until = (last + quiet).min(first + longest);
                 until.saturating_duration_since(now)
             });
+            let left = match self.away.is_empty() {
+                true => left,
+                false => Some(left.map_or(again, |l| l.min(again))),
+            };
             let mut on = [ended, self.file.as_raw_fd()].map(|fd| libc::pollfd {
                 fd,
                 events: libc::POLLIN,
@@ -132,7 +167,8 @@ impl Watch {
             if n > 0 && on[0].revents != 0 {
                 return;
             }
-            if n > 0 && on[1].revents != 0 && self.told() {
+            let told = n > 0 && on[1].revents != 0 && self.told();
+            if self.came() || told {
                 let now = Instant::now();
                 waits = Some((waits.map_or(now, |w| w.0), now));
             }
@@ -171,7 +207,13 @@ impl Watch {
                     continue;
                 }
                 if what & libc::IN_IGNORED != 0 {
-                    self.folders.remove(&id);
+                    // (its drive was taken out, or the folder deleted)
+                    if let Some((k, folder)) = self.folders.remove(&id)
+                        && folder == self.sources[k].root
+                        && !self.away.contains(&k)
+                    {
+                        self.away.push(k);
+                    }
                     continue;
                 }
                 if name.is_empty() || name.starts_with(b".") {
@@ -225,7 +267,7 @@ mod tests {
         let t = std::thread::spawn(move || {
             // (busy the first time: asked again)
             let busy = std::cell::Cell::new(true);
-            w.run(ended.as_raw_fd(), ms(100), ms(1000), &|| {
+            w.run(ended.as_raw_fd(), [ms(100), ms(1000), ms(50)], &|| {
                 say.send(()).unwrap();
                 !busy.replace(false)
             });
@@ -246,6 +288,41 @@ mod tests {
         assert!(soon(), "moved");
         std::fs::remove_file(root.join("e.mp4")).unwrap();
         assert!(soon(), "gone");
+        drop(ends);
+        t.join().unwrap();
+    }
+
+    #[test]
+    fn a_drive_that_comes_later_is_noticed() {
+        let dir = tempfile::tempdir().unwrap();
+        // one that isn't there at all, and the empty folder that another drive will be in
+        let roots = [dir.path().join("Stick/Photos"), dir.path().join("Disk")];
+        std::fs::create_dir(&roots[1]).unwrap();
+        let sources = roots.iter().map(|r| Source::added(&r.to_string_lossy()));
+        let (say, told) = channel();
+        let (ended, ends) = std::io::pipe().unwrap();
+        let mut w = Watch::new(sources.collect()).unwrap();
+        let ms = Duration::from_millis;
+        let t = std::thread::spawn(move || {
+            w.run(ended.as_raw_fd(), [ms(100), ms(1000), ms(50)], &|| {
+                say.send(()).unwrap();
+                true
+            });
+        });
+        let soon = || told.recv_timeout(ms(3000)).is_ok();
+        let never = || told.recv_timeout(ms(400)).is_err();
+        assert!(never(), "nothing has come");
+        for root in roots {
+            std::fs::create_dir_all(root.join("Trips")).unwrap();
+            assert!(soon() && never(), "it's there, and that's said once");
+            std::fs::write(root.join("Trips/a.jpg"), "a").unwrap();
+            assert!(soon() && never(), "and it's watched");
+            std::fs::remove_dir_all(&root).unwrap();
+            while told.recv_timeout(ms(400)).is_ok() {}
+            std::fs::create_dir_all(root.join("Trips")).unwrap();
+            assert!(soon(), "out, and in again");
+            while told.recv_timeout(ms(400)).is_ok() {}
+        }
         drop(ends);
         t.join().unwrap();
     }

@@ -436,6 +436,207 @@ fn others_and_trouble() {
     assert!(t.is_there("1.jpg"));
 }
 
+/// A folder that's shared twice: by itself, and in another one that's shared too. The server lists it in
+/// both places, with the same id.
+#[test]
+#[ignore]
+fn shared_twice() {
+    let t = begin();
+    let server = t.there.server.clone();
+    let who = std::env::var("DDP_OTHER").unwrap();
+    let who = who.split(':').next().unwrap();
+    let trips = format!("Trips-{}", std::process::id());
+    let north = format!("North-{}", std::process::id());
+    let dav = format!("/remote.php/dav/files/{who}/{trips}");
+    let photo = std::env::temp_dir().join(format!("{trips}.jpg"));
+    let put = |path: &str, n: u8| {
+        std::fs::write(&photo, picture(n)).unwrap();
+        let file = photo.to_str().unwrap();
+        other(&server, "PUT", &format!("{dav}/{path}"), &["-T", file]);
+        std::fs::remove_file(&photo).unwrap();
+    };
+    other(&server, "MKCOL", &dav, &[]);
+    other(&server, "MKCOL", &format!("{dav}/{north}"), &[]);
+    put("one.jpg", 1);
+    put(&format!("{north}/two.jpg"), 2);
+    // (enough in it that the folder around it is listed first)
+    for n in 0..60 {
+        put(&format!("{north}/more-{n}.jpg"), n);
+    }
+    let shares = "/ocs/v2.php/apps/files_sharing/api/v1/shares";
+    let share = |path: &str| {
+        let what = format!("path=/{path}&shareType=0&permissions=31");
+        let with = format!("shareWith={}", t.there.user);
+        let at = format!("{shares}?format=json");
+        let said = other(&server, "POST", &at, &["-d", &what, "-d", &with]);
+        let said: serde_json::Value = serde_json::from_str(&said).unwrap();
+        said["ocs"]["data"]["id"].as_str().unwrap().to_string()
+    };
+    let whole = share(&trips);
+    share(&format!("{trips}/{north}"));
+    let there = |p: &str| t.there.one(p).map(|e| e.id).ok();
+    let (alone, inside) = (north.clone(), format!("{trips}/{north}"));
+    assert!(there(&alone).is_some() && there(&alone) == there(&inside));
+
+    online::watch(&t.file, std::slice::from_ref(&t.source), || {});
+    let id = |p: &str| t.lib.id_of(&t.source.id, p).unwrap();
+    let two = |at: &str| id(&format!("{at}/two.jpg"));
+    let once = || two(&alone).is_some() != two(&inside).is_some();
+    t.until("all of it is read", &|| {
+        t.lib.cloud_done(&t.source.id).unwrap()
+            && id(&format!("{trips}/one.jpg")).is_some()
+            && once()
+    });
+    let first = two(&alone).is_some();
+    // what comes after that still shows, and the photo stays where it was
+    put("three.jpg", 3);
+    put(&format!("{north}/four.jpg"), 4);
+    t.again("news", &|| {
+        let four = |at: &str| id(&format!("{at}/four.jpg")).is_some();
+        id(&format!("{trips}/three.jpg")).is_some() && (four(&alone) || four(&inside))
+    });
+    assert!(once() && two(&alone).is_some() == first);
+    // the folder around it isn't shared any more: the other place has it
+    other(&server, "DELETE", &format!("{shares}/{whole}"), &[]);
+    t.again("one place is left", &|| {
+        id(&format!("{trips}/one.jpg")).is_none() && two(&alone).is_some() && two(&inside).is_none()
+    });
+}
+
+/// A location written into a photo that's only there, and one photo that someone shares.
+#[test]
+#[ignore]
+fn changed_and_shared() {
+    let t = begin();
+    t.there.make_folder(&t.top).unwrap();
+    t.put("a.jpg", 1);
+    // one photo of someone else's, put in a folder of one's own
+    let server = t.there.server.clone();
+    let who = std::env::var("DDP_OTHER").unwrap();
+    let who = who.split(':').next().unwrap();
+    let name = format!("one-{}.jpg", std::process::id());
+    let photo = std::env::temp_dir().join(&name);
+    std::fs::write(&photo, picture(4)).unwrap();
+    let theirs = format!("/remote.php/dav/files/{who}/{name}");
+    other(&server, "PUT", &theirs, &["-T", photo.to_str().unwrap()]);
+    std::fs::remove_file(&photo).unwrap();
+    let what = format!("path=/{name}&shareType=0&permissions=19");
+    let with = format!("shareWith={}", t.there.user);
+    let shares = "/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json";
+    other(&server, "POST", shares, &["-d", &what, "-d", &with]);
+    let e = t.there.one(&name).unwrap();
+    t.there
+        .move_to(&name, &e.etag, &t.path("theirs.jpg"))
+        .unwrap();
+    online::watch(&t.file, std::slice::from_ref(&t.source), || {});
+    t.until("both are there", &|| {
+        t.lib.cloud_done(&t.source.id).unwrap()
+            && t.id("a.jpg").is_some()
+            && t.id("theirs.jpg").is_some()
+    });
+
+    // ---- a location ----
+    let there = |p: &str| t.there.part(&t.path(p), 0, 1 << 20).unwrap();
+    let kept = t.trash.join("before");
+    let one = vec![(t.at("a.jpg"), Some((-41.0, 174.5)))];
+    let (told, beside, left) = changes::tell_places(&t.lib, one, &kept).unwrap();
+    assert_eq!((told.len(), beside, left.these.len()), (1, 0, 0));
+    assert_ne!(there("a.jpg"), picture(1));
+    let copies: Vec<PathBuf> = std::fs::read_dir(&kept)
+        .unwrap()
+        .map(|f| f.unwrap().path())
+        .collect();
+    assert_eq!(copies.len(), 1, "not every server keeps how it was");
+    assert_eq!(std::fs::read(&copies[0]).unwrap(), picture(1));
+    t.undo(Change::Places(told, kept.clone()));
+
+    // ---- deleted: only taken off this account, or not at all ----
+    let (c, why) = changes::delete_all(&t.lib, vec![t.at("theirs.jpg")], &t.trash);
+    println!("someone else's: {} {why:?}", c.is_empty());
+    let still = other(&server, "PROPFIND", &theirs, &["-H", "Depth: 0"]);
+    assert!(still.contains("getetag"));
+    assert!(c.is_empty() && why.is_some() && t.is_there("theirs.jpg"));
+}
+
+/// Photos of the same name in several folders, deleted together, some with their Live Photo's video: the
+/// server's recycle bin keeps only one of a name for each second, and every one of them has to come back.
+#[test]
+#[ignore]
+fn of_one_name() {
+    let t = begin();
+    let clip = std::fs::read(std::env::var("DDP_CLIP").unwrap()).unwrap();
+    // (the first time Photos doesn't know yet whether the bin works, the second time it does)
+    let rounds = ["one", "two"].map(|r| -> Vec<(String, Vec<u8>)> {
+        (0..6u8)
+            .flat_map(|n| {
+                let at = format!("{r}/{n}/IMG_0001");
+                [
+                    (format!("{at}.jpg"), picture(n)),
+                    (format!("{at}.mov"), [&clip[..], &[n]].concat()),
+                ]
+            })
+            .collect()
+    });
+    for (p, bytes) in rounds.iter().flatten() {
+        let p = t.path(p);
+        t.there.make_folder(p.rsplit_once('/').unwrap().0).unwrap();
+        t.there.put(&p, bytes, Over::Nothing, DAY).unwrap();
+    }
+    online::watch(&t.file, std::slice::from_ref(&t.source), || {});
+    t.until("all are there", &|| {
+        t.lib.cloud_done(&t.source.id).unwrap()
+            && rounds.iter().flatten().all(|(p, _)| t.id(p).is_some())
+    });
+    for these in &rounds {
+        let all = these.iter().map(|(p, _)| t.at(p)).collect();
+        let from = Instant::now();
+        let gone = ok(changes::delete_all(&t.lib, all, &t.trash));
+        let bin = t.there.in_bin().unwrap();
+        let in_bin = |p: &str| bin.iter().any(|b| b.from == t.path(p));
+        let kept = these.iter().filter(|(p, _)| in_bin(p)).count();
+        println!("{kept} of {} in the bin, {:?}", these.len(), from.elapsed());
+        let (_, left) = changes::undo(&t.lib, gone, &t.trash);
+        let back = |p: &str, bytes: &[u8]| {
+            t.there
+                .part(&t.path(p), 0, 1 << 24)
+                .is_ok_and(|b| b == bytes)
+        };
+        let lost: Vec<&str> = these
+            .iter()
+            .filter(|(p, b)| !back(p, b))
+            .map(|(p, _)| p.as_str())
+            .collect();
+        assert!(
+            lost.is_empty(),
+            "gone for good: {lost:?} {:?}",
+            left.map(|l| l.1)
+        );
+        assert_eq!(kept, these.len());
+    }
+}
+
+/// The folder of Nextcloud's own app, on a drive that isn't connected: it isn't made, or that app would find
+/// it empty, and nothing in it is taken for a photo that's only online.
+#[test]
+#[ignore]
+fn on_a_drive_that_isnt_there() {
+    let mut t = begin();
+    t.there.make_folder(&t.top).unwrap();
+    t.put("a.jpg", 1);
+    let drive = drivedeck_core::core::data_home().join("drive");
+    t.source.root = drive.join("Nextcloud");
+    online::watch(&t.file, std::slice::from_ref(&t.source), || {});
+    t.until("the list is there", &|| {
+        t.lib.cloud_done(&t.source.id).unwrap()
+    });
+    std::thread::sleep(Duration::from_secs(1));
+    assert!(!drive.exists(), "it was made");
+    assert_eq!(t.id("a.jpg"), None);
+    // connected again
+    std::fs::create_dir_all(&t.source.root).unwrap();
+    t.again("the photo is there", &|| t.id("a.jpg").is_some());
+}
+
 /// The same photos in a folder here and on the server: one photo, whatever is done to it.
 #[test]
 #[ignore]

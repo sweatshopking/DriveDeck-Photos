@@ -85,6 +85,9 @@ fn token(account: &str, fresh: bool) -> Result<Token, No> {
     drop(refused);
     let t = t?;
     all.insert(account.into(), t.clone());
+    if let Err(e) = crate::storage::onedrive::renew(&at) {
+        eprintln!("online: the sign-in stays the one it was: {e}");
+    }
     Ok(t)
 }
 

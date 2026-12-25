@@ -9,6 +9,7 @@ use drivedeck_core::tr;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::time::Duration;
 
 use drivedeck_core::core::{ClientConfig, app_dir};
 
@@ -91,9 +92,10 @@ pub fn set_about(id: &str, kind: &str, name: &str) -> std::io::Result<()> {
 pub fn new_own() -> std::io::Result<PathBuf> {
     let dir = (1..)
         .map(|n| own_dir().join(n.to_string()))
-        .find(|d| !d.join("refresh_token").exists())
+        // (one that lost its sign-in has its photos in the library still, and one that was just called off
+        // may be about to go)
+        .find(|d| !d.exists() && !knows_drive(&d.to_string_lossy()))
         .expect("there's always another number");
-    let _ = std::fs::remove_dir_all(&dir);
     drivedeck_core::core::create_private_dir(&dir)?;
     let place = super::empty_place(&dir.to_string_lossy());
     std::fs::create_dir_all(&place)?;
@@ -102,6 +104,56 @@ pub fn new_own() -> std::io::Result<PathBuf> {
         format!("sync_dir = \"{}\"\n", place.display()),
     )?;
     Ok(dir)
+}
+
+/// Microsoft takes a sign-in for 90 days, and gives a new one each time it's used. The client keeps
+/// those of DriveDeck's accounts new. Nobody does that for one of Photos alone, so it's done here, once a
+/// week when it's used. (It didn't work: the one there is goes on, and it's tried again the next time.)
+pub fn renew(id: &Path) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
+    const WEEK: Duration = Duration::from_secs(7 * 24 * 60 * 60);
+    let file = id.join("refresh_token");
+    if !is_own(&id.to_string_lossy())
+        || std::fs::metadata(&file)?
+            .modified()?
+            .elapsed()
+            .unwrap_or_default()
+            < WEEK
+    {
+        return Ok(false);
+    }
+    let was = std::fs::read_to_string(&file)?;
+    #[allow(unused_mut)]
+    let mut host = "https://login.microsoftonline.com".to_string();
+    #[cfg(feature = "shots")]
+    if let Ok(fake) = std::env::var("LODG_TEST_MICROSOFT") {
+        host = fake;
+    }
+    // (as the client asks, and `graph::token`, which only ever reads it)
+    let mut answer = ureq::post(format!("{host}/common/oauth2/v2.0/token"))
+        .config()
+        .timeout_global(Some(Duration::from_secs(30)))
+        .build()
+        .send_form([
+            ("client_id", "d50ca740-c83f-4d1b-b616-12c519384f0c"),
+            ("grant_type", "refresh_token"),
+            ("refresh_token", was.trim()),
+            (
+                "redirect_uri",
+                &format!("{host}/common/oauth2/nativeclient"),
+            ),
+            (
+                "scope",
+                "Files.ReadWrite Files.ReadWrite.All Sites.ReadWrite.All offline_access",
+            ),
+        ])?;
+    let answer: serde_json::Value = answer.body_mut().read_json()?;
+    let new = answer["refresh_token"].as_str().unwrap_or_default().trim();
+    // (someone may have signed in again meanwhile)
+    if new.is_empty() || std::fs::read_to_string(&file)? != was {
+        return Ok(false);
+    }
+    drivedeck_core::core::atomic_write(&file, new.as_bytes())?;
+    Ok(true)
 }
 
 /// Takes one of Photos alone off this computer.
@@ -155,8 +207,21 @@ pub fn knows_drive(id: &str) -> bool {
     drives().contains_key(id)
 }
 
+/// Someone signed in, in a folder of its own, to an account of Photos alone that was here before: that
+/// one gets the sign-in, and the folder goes. Gives which one it is.
+pub fn signed_in_again(dir: &Path, drive: &str) -> std::io::Result<Option<String>> {
+    let id = dir.to_string_lossy();
+    let Some(old) = own_with(drive, &id) else {
+        return Ok(None);
+    };
+    let token = |d: &Path| d.join("refresh_token");
+    std::fs::rename(token(dir), token(Path::new(&old)))?;
+    forget_own(&id);
+    Ok(Some(old))
+}
+
 /// Another account of Photos alone with this drive.
-pub fn own_with(drive: &str, but: &str) -> Option<String> {
+fn own_with(drive: &str, but: &str) -> Option<String> {
     let mut all = drives().into_iter();
     all.find(|(id, d)| d == drive && id != but && is_own(id) && Path::new(id).is_dir())
         .map(|a| a.0)

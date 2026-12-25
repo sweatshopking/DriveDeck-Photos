@@ -203,6 +203,8 @@ mod keep_here;
 mod loose;
 mod map_page;
 mod marks;
+#[cfg(test)]
+mod pretend;
 mod private_place;
 mod reading_page;
 mod save_copies;
@@ -361,6 +363,115 @@ struct State {
     street_zoom: u32,
     /// The exact place of an opened photo is looked up (off until asked for).
     exact: bool,
+}
+
+impl State {
+    /// As it is when Photos opens. `to_open`: what it was opened with.
+    fn new(to_open: Option<PathBuf>, queue: Queue) -> Self {
+        State {
+            to_open,
+            asked_for: Vec::new(),
+            share: Vec::new(),
+            links: Vec::new(),
+            offered: Vec::new(),
+            done: Vec::new(),
+            copies: copies_page::Page::default(),
+            skies: sky_page::Page::default(),
+            keep: None,
+            added_to: None,
+            lot: None,
+            live: HashMap::new(),
+            show: slideshow::Show::default(),
+            atlas: map_page::Atlas::default(),
+            private: private_place::Private::default(),
+            content: content_page::Content::new(crate::settings::load().content),
+            reading: reading_page::Reading::new(crate::settings::load().reading),
+            page: albums::Page::new(crate::settings::load().album_order as u8),
+            marks: Default::default(),
+            stars: 0,
+            stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
+            all: Vec::new(),
+            doubles: HashMap::new(),
+            items: Vec::new(),
+            view: 0,
+            filter: None,
+            only_here: false,
+            people_on: crate::settings::load().people,
+            people: Vec::new(),
+            person: None,
+            faces: Vec::new(),
+            faces_here: Vec::new(),
+            faces_wait: false,
+            shown: HashSet::new(),
+            hidden_too: false,
+            album: None,
+            albums: Vec::new(),
+            hearts: HashSet::new(),
+            shelves: Vec::new(),
+            bin: Vec::new(),
+            bin_page: Rc::default(),
+            bin_screen: (0.0, 1000.0, 5),
+            bin_near: HashSet::new(),
+            synced: HashSet::new(),
+            scale: 0,
+            groups: Vec::new(),
+            kind: 0,
+            only: None,
+            query: String::new(),
+            texts: HashMap::new(),
+            towns: HashMap::new(),
+            browse: (None, String::new()),
+            folder_picks: HashSet::new(),
+            folder_last: None,
+            folders_before: None,
+            folders: Vec::new(),
+            names: HashMap::new(),
+            roots: HashMap::new(),
+            skip: HashMap::new(),
+            layout: Layout::default(),
+            width: 0.0,
+            scroll: 0.0,
+            selected: HashSet::new(),
+            picked_last: None,
+            images: HashMap::new(),
+            small: HashMap::new(),
+            asked: HashSet::new(),
+            loose: None,
+            queue,
+            months: Vec::new(),
+            memories: Vec::new(),
+            memory_open: Default::default(),
+            memories_gen: 0,
+            shared: std::time::Instant::now(),
+            memories_busy: false,
+            placed: HashMap::new(),
+            memory_items: HashMap::new(),
+            memories_exact: false,
+            today: Local::now().date_naive(),
+            memories_on: memories_wanted(),
+            scanning: false,
+            loaded: false,
+            viewing: None,
+            history: Default::default(),
+            stepped: None,
+            // (checks: DDP_GLASS=glass, glow or dark overrides the setting without touching it)
+            ground: std::env::var("DDP_GLASS")
+                .ok()
+                .and_then(|v| Background::parse(&v))
+                .unwrap_or_else(|| crate::settings::load().background),
+            row: row_height(crate::settings::load().row.unwrap_or(layout::TARGET)),
+            blur: None,
+            clipboard: None,
+            wheel: Wheel::default(),
+            blur_possible: false,
+            view_gen: 0,
+            maps: crate::settings::load().maps,
+            place: None,
+            map_step: 1,
+            street_zoom: STREET_ZOOM,
+            exact: crate::settings::load().exact_places,
+        }
+    }
 }
 
 thread_local! {
@@ -638,111 +749,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let queue: Queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
     start_workers(&queue);
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
-    STATE.with(|s| {
-        *s.borrow_mut() = Some(State {
-            to_open: asked.map(|p| p.canonicalize().unwrap_or(p)),
-            asked_for: Vec::new(),
-            share: Vec::new(),
-            links: Vec::new(),
-            offered: Vec::new(),
-            done: Vec::new(),
-            copies: copies_page::Page::default(),
-            skies: sky_page::Page::default(),
-            keep: None,
-            added_to: None,
-            lot: None,
-            live: HashMap::new(),
-            show: slideshow::Show::default(),
-            atlas: map_page::Atlas::default(),
-            private: private_place::Private::default(),
-            content: content_page::Content::new(crate::settings::load().content),
-            reading: reading_page::Reading::new(crate::settings::load().reading),
-            page: albums::Page::new(crate::settings::load().album_order as u8),
-            marks: Default::default(),
-            stars: 0,
-            stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
-            all: Vec::new(),
-            doubles: HashMap::new(),
-            items: Vec::new(),
-            view: 0,
-            filter: None,
-            only_here: false,
-            people_on: crate::settings::load().people,
-            people: Vec::new(),
-            person: None,
-            faces: Vec::new(),
-            faces_here: Vec::new(),
-            faces_wait: false,
-            shown: HashSet::new(),
-            hidden_too: false,
-            album: None,
-            albums: Vec::new(),
-            hearts: HashSet::new(),
-            shelves: Vec::new(),
-            bin: Vec::new(),
-            bin_page: Rc::default(),
-            bin_screen: (0.0, 1000.0, 5),
-            bin_near: HashSet::new(),
-            synced: HashSet::new(),
-            scale: 0,
-            groups: Vec::new(),
-            kind: 0,
-            only: None,
-            query: String::new(),
-            texts: HashMap::new(),
-            towns: HashMap::new(),
-            browse: (None, String::new()),
-            folder_picks: HashSet::new(),
-            folder_last: None,
-            folders_before: None,
-            folders: Vec::new(),
-            names: HashMap::new(),
-            roots: HashMap::new(),
-            skip: HashMap::new(),
-            layout: Layout::default(),
-            width: 0.0,
-            scroll: 0.0,
-            selected: HashSet::new(),
-            picked_last: None,
-            images: HashMap::new(),
-            small: HashMap::new(),
-            asked: HashSet::new(),
-            loose: None,
-            queue,
-            months: Vec::new(),
-            memories: Vec::new(),
-            memory_open: Default::default(),
-            memories_gen: 0,
-            shared: std::time::Instant::now(),
-            memories_busy: false,
-            placed: HashMap::new(),
-            memory_items: HashMap::new(),
-            memories_exact: false,
-            today: Local::now().date_naive(),
-            memories_on: memories_wanted(),
-            scanning: false,
-            loaded: false,
-            viewing: None,
-            history: Default::default(),
-            stepped: None,
-            // (checks: DDP_GLASS=glass, glow or dark overrides the setting without touching it)
-            ground: std::env::var("DDP_GLASS")
-                .ok()
-                .and_then(|v| Background::parse(&v))
-                .unwrap_or_else(|| crate::settings::load().background),
-            row: row_height(crate::settings::load().row.unwrap_or(layout::TARGET)),
-            blur: None,
-            clipboard: None,
-            wheel: Wheel::default(),
-            blur_possible: false,
-            view_gen: 0,
-            maps: crate::settings::load().maps,
-            place: None,
-            map_step: 1,
-            street_zoom: STREET_ZOOM,
-            exact: crate::settings::load().exact_places,
-        })
-    });
+    let asked = asked.map(|p| p.canonicalize().unwrap_or(p));
+    STATE.with(|s| *s.borrow_mut() = Some(State::new(asked, queue)));
 
     ui.on_resized(|w| {
         with(|s, ui| {
@@ -7725,6 +7733,30 @@ fn backdrop(s: &mut State, ui: &PhotosWindow) {
 /// A scene is being drawn.
 static DRAWING: AtomicBool = AtomicBool::new(false);
 
+/// What a worker found for a tile.
+enum Preview {
+    Here(RgbaImage),
+    Online(Far),
+    /// It couldn't be had just now.
+    Later,
+    /// It can't be read.
+    Never,
+}
+
+fn preview_of(th: &Thumbnailer, id: i64, path: &std::path::Path) -> Preview {
+    if id < people::FACES {
+        // (cut from a photo, which may be online)
+        return people::cover(id, path).map_or(Preview::Later, Preview::Here);
+    }
+    if !path.exists() {
+        // (its drive isn't there: it may be in a moment)
+        return crate::online::far(path).map_or(Preview::Later, Preview::Online);
+    }
+    thumbs::large(th, path)
+        .and_then(|p| image::open(p).ok())
+        .map_or(Preview::Never, |i| Preview::Here(i.to_rgba8()))
+}
+
 fn start_workers(queue: &Queue) {
     let n = std::thread::available_parallelism()
         .map(|n| n.get())
@@ -7745,24 +7777,12 @@ fn start_workers(queue: &Queue) {
                         q = cv.wait(q).unwrap();
                     }
                 };
-                let img = if id < people::FACES {
-                    people::cover(id, &path)
-                } else if !path.exists()
-                    && let Some(far) = crate::online::far(&path)
-                {
+                match preview_of(&th, id, &path) {
+                    Preview::Here(img) => preview_ready(id, img),
                     // (fetched by others: slow ones don't keep what's here waiting)
-                    crate::online::want(id, far);
-                    continue;
-                } else {
-                    thumbs::large(&th, &path)
-                        .and_then(|p| image::open(p).ok())
-                        .map(|i| i.to_rgba8())
-                };
-                if let Some(img) = img {
-                    preview_ready(id, img);
-                } else if id < people::FACES {
-                    // (cut from a photo that's online, and it couldn't be had just now)
-                    preview_later(id, std::time::Duration::from_secs(20));
+                    Preview::Online(far) => crate::online::want(id, far),
+                    Preview::Later => preview_later(id, std::time::Duration::from_secs(20)),
+                    Preview::Never => {}
                 }
             }
         });
@@ -7889,6 +7909,21 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_photo_whose_drive_is_away_is_asked_for_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let th = Thumbnailer::build(&dir.path().join("thumbnails"));
+        let file = dir.path().join("Stick/a.png");
+        let of = || preview_of(&th, 1, &file);
+        assert!(matches!(of(), Preview::Later));
+        std::fs::create_dir(dir.path().join("Stick")).unwrap();
+        RgbaImage::new(40, 30).save(&file).unwrap();
+        assert!(matches!(of(), Preview::Here(_)));
+        // (one that can't be read is no use asking for)
+        std::fs::write(&file, "not a picture").unwrap();
+        assert!(matches!(of(), Preview::Never));
+    }
 
     #[test]
     fn enter_takes_the_one_that_was_typed() {

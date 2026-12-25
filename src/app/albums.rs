@@ -415,6 +415,8 @@ pub(super) fn shelves(s: &mut State) {
     if !alive.contains(&s.page.inside) {
         s.page.inside = 0;
     }
+    // (looking through every photo for every album would be slow: only through its own)
+    let place: HashMap<i64, usize> = s.all.iter().enumerate().map(|(n, i)| (i.id, n)).collect();
     let shelf = |id: i64, name: &str, of: &HashSet<i64>, here: bool| {
         let mut e = FolderEntry {
             account: String::new(),
@@ -426,7 +428,9 @@ pub(super) fn shelves(s: &mut State) {
             here,
         };
         let mut newest = i64::MIN;
-        for i in s.all.iter().filter(|i| of.contains(&i.id)) {
+        let mut its: Vec<usize> = of.iter().filter_map(|id| place.get(id).copied()).collect();
+        its.sort_unstable();
+        for i in its.into_iter().map(|n| &s.all[n]) {
             newest = newest.max(i.when);
             if i.video {
                 e.videos += 1;
@@ -540,5 +544,39 @@ pub(super) fn number(s: &State) -> i32 {
         None => -1,
         Some(a) if s.albums.iter().any(|x| x.id == a && x.rule.is_some()) => FILLS_ITSELF,
         Some(a) => a as i32,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_shelf_counts_its_photos_and_shows_the_newest() {
+        let mut s = State::new(None, Default::default());
+        s.view = 1;
+        s.all = (0..9)
+            .rev()
+            .map(|id| Item {
+                id,
+                when: id,
+                video: id == 7,
+                ..Item::default()
+            })
+            .collect();
+        // (one of them isn't there any more)
+        s.albums = vec![Album {
+            id: 5,
+            name: "Trip".into(),
+            items: HashSet::from([1, 2, 6, 7, 8, 99]),
+            ..Album::default()
+        }];
+        shelves(&mut s);
+        let trip = s.shelves.last().unwrap();
+        assert_eq!(
+            (trip.name.as_str(), trip.photos, trip.videos),
+            ("Trip", 4, 1)
+        );
+        assert_eq!(trip.samples, [8, 7, 6]);
     }
 }

@@ -20,6 +20,11 @@ if ! "$D" inspect $NAME >/dev/null 2>&1; then
   occ config:system:set skeletondirectory --value= >/dev/null
   for who in josephine kate; do
     "$D" exec -u www-data -e OC_PASS=made-up-$who-1 $NAME php occ user:add --password-from-env $who
+    # (somebody's very first two deletions at once can trip SQLite, and the server then keeps its lock on that photo:
+    # so each has deleted something already)
+    at=http://127.0.0.1:$PORT/remote.php/dav/files/$who/first.txt
+    curl -sf --noproxy '*' -u $who:made-up-$who-1 -T Cargo.toml "$at"
+    curl -sf --noproxy '*' -u $who:made-up-$who-1 -X DELETE "$at"
   done
 fi
 rm -rf "$T"; mkdir -p "$T/config/drivedeck/nextcloud/test"; chmod 700 "$T/config/drivedeck/nextcloud"
@@ -38,6 +43,6 @@ ffmpeg -v error -y -f lavfi -i testsrc=s=1280x720:d=4 -pix_fmt yuv420p -movflags
 export NO_PROXY='*' no_proxy='*' XDG_CONFIG_HOME="$T/config" DDP_DATED="$T/dated.jpg" DDP_CLIP="$T/clip.mp4" \
   DDP_OTHER=kate:made-up-kate-1 DDP_OCC="$D exec -u www-data $NAME php occ"
 # (each looks at a library of its own: one after the other, in processes of their own)
-for t in all_of_it in_two_places others_and_trouble what_it_cant_draw how_long; do
+for t in all_of_it in_two_places on_a_drive_that_isnt_there others_and_trouble shared_twice changed_and_shared of_one_name what_it_cant_draw how_long; do
   XDG_DATA_HOME="$T/$t/data" XDG_CACHE_HOME="$T/$t/cache" cargo test -q --test nextcloud -- --ignored --nocapture $t
 done

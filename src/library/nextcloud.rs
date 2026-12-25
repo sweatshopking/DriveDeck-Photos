@@ -51,6 +51,14 @@ impl Library {
             .collect()
     }
 
+    /// The folder that the list has one in.
+    pub fn cloud_parent(&self, account: &str, id: &str) -> rusqlite::Result<Option<String>> {
+        self.db
+            .prepare_cached("SELECT parent FROM cloud WHERE account = ?1 AND id = ?2")?
+            .query_row([account, id], |r| r.get(0))
+            .optional()
+    }
+
     /// Which one of the list has this path.
     pub fn cloud_id(&self, account: &str, path: &str) -> rusqlite::Result<Option<String>> {
         let Some((_, mut at)) = self.cloud_from(account)? else {
@@ -126,13 +134,7 @@ impl Library {
         let Some(item) = self.id_of(account, &path)? else {
             return Ok(None);
         };
-        let private: bool = self
-            .db
-            .prepare_cached(
-                "SELECT EXISTS (SELECT 1 FROM yours.private p JOIN yours.files f ON f.id = p.file
-                 WHERE f.account = ?1 AND f.path = ?2)",
-            )?
-            .query_row([account, &path], |r| r.get(0))?;
+        let private = self.is_private(account, &path)?;
         Ok((!private).then_some((path, item)))
     }
 
@@ -274,6 +276,88 @@ mod tests {
         assert_eq!(l.cloud_id(A, "").unwrap().as_deref(), Some("1"));
         assert_eq!(l.cloud_id(A, "Trips/no.jpg").unwrap(), None);
         assert_eq!(l.cloud_inside(A, "2").unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_server_that_counts_anew_doesnt_mix_photos_up() {
+        let like = |id: &str, name: &str, size: u64| {
+            News::Is(Cloud {
+                id: id.into(),
+                parent: "1".into(),
+                name: name.into(),
+                photo: Some(Photo {
+                    size,
+                    modified: 1_700_000_000,
+                    ..Photo::default()
+                }),
+            })
+        };
+        let begin = |private: &str| {
+            let l = Library::in_memory().unwrap();
+            l.set_cloud_from(A, "", "1", true).unwrap();
+            let all = [
+                like("7", "a.jpg", 5),
+                like("8", "b.jpg", 6),
+                like("9", "c.jpg", 7),
+            ];
+            l.cloud_news(A, &all).unwrap();
+            l.join_cloud(A, "1", Path::new("/nowhere"), &[], true)
+                .unwrap();
+            let a = l.id_of(A, "a.jpg").unwrap().unwrap();
+            l.set_hearts(&[a], true).unwrap();
+            let p = l.id_of(A, private).unwrap().unwrap();
+            l.set_private(&[p], true).unwrap();
+            l
+        };
+        let again = |l: &Library, all: &[News]| {
+            l.cloud_news(A, all).unwrap();
+            l.join_cloud(A, "1", Path::new("/nowhere"), &[], true)
+                .unwrap();
+        };
+        let is = |l: &Library, p: &str| {
+            let id = l.id_of(A, p).unwrap().unwrap();
+            let private = l.private().unwrap().contains(&id);
+            (l.hearts().unwrap().contains(&id), private)
+        };
+        // the same three photos, with each other's ids
+        let turned = [
+            like("8", "a.jpg", 5),
+            like("9", "b.jpg", 6),
+            like("7", "c.jpg", 7),
+        ];
+        let l = begin("b.jpg");
+        again(&l, &turned);
+        assert_eq!(is(&l, "a.jpg"), (true, false));
+        assert_eq!(is(&l, "b.jpg"), (false, true));
+        assert_eq!(is(&l, "c.jpg"), (false, false));
+        // when it's seen to be another server, nothing goes by the ids at all
+        let l = begin("b.jpg");
+        l.agree_on_heart(A, "7", true).unwrap();
+        l.hearts_joined(A).unwrap();
+        l.forget_cloud(A).unwrap();
+        l.new_ids(A).unwrap();
+        l.set_cloud_from(A, "", "1", true).unwrap();
+        again(&l, &[like("7", "b.jpg", 6), like("8", "a.jpg", 5)]);
+        assert_eq!(
+            (is(&l, "a.jpg"), is(&l, "b.jpg")),
+            ((true, false), (false, true))
+        );
+        assert_eq!(l.agreed_hearts(A).unwrap(), None);
+        // two that really changed names: each keeps what's yours
+        let l = begin("b.jpg");
+        again(&l, &[like("7", "b.jpg", 5), like("8", "a.jpg", 6)]);
+        assert_eq!(
+            (is(&l, "a.jpg"), is(&l, "b.jpg")),
+            ((false, true), (true, false))
+        );
+        // moved and changed at once: nothing is left where it was
+        let l = begin("a.jpg");
+        again(&l, &[like("7", "d.jpg", 50)]);
+        assert_eq!(is(&l, "d.jpg"), (true, true));
+        // that, and another photo has its name since: it can't be told, so it's private in both places
+        let l = begin("a.jpg");
+        again(&l, &[like("7", "d.jpg", 50), like("10", "a.jpg", 60)]);
+        assert!(is(&l, "d.jpg").1 && is(&l, "a.jpg").1);
     }
 
     #[test]

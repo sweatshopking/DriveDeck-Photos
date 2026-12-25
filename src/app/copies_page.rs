@@ -43,7 +43,24 @@ pub(super) struct Check {
 impl Check {
     /// Leaves only what may still go; says how many were held back.
     pub fn keep_safe(&self, targets: &mut Vec<Target>) -> usize {
-        let may = copies::may_go(&self.groups, &self.ticked);
+        // (those that are only online: what they add up to is asked once more, all at once)
+        let some = |g: &&Group| g.items.iter().any(|o| self.ticked.contains(&o.id));
+        let far: HashMap<i64, crate::library::cloud::Far> = (self.groups.iter().filter(some))
+            .flat_map(|g| g.items.iter().filter(|o| o.online.is_some()))
+            .filter_map(|o| Some((o.id, crate::online::far(&o.file)?)))
+            .collect();
+        let sums = crate::online::sums(&far.values().cloned().collect::<Vec<_>>());
+        let as_it_was = |o: &One, stays: bool| {
+            let known = far.get(&o.id);
+            let Some(f) = known.filter(|f| (f.size, f.modified) == (o.size, o.modified)) else {
+                return false;
+            };
+            match o.online.as_deref() {
+                Some("") | None => !stays || crate::online::same_there(f).is_ok(),
+                Some(sum) => sums.get(&f.id).is_some_and(|s| s == sum),
+            }
+        };
+        let may = copies::may_go(&self.groups, &self.ticked, &as_it_was);
         let before = targets.len();
         targets.retain(|t| may.contains(&t.root.join(&t.path)));
         before - targets.len()
