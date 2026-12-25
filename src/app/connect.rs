@@ -654,3 +654,123 @@ fn take_off(ui: &PhotosWindow, id: String) {
         let _ = slint::invoke_from_event_loop(load);
     });
 }
+
+#[cfg(all(test, feature = "shots"))]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::Instant;
+
+    /// A client as it is where no browser can hand the sign-in back: it asks for the address of the page.
+    const CLIENT: &str = r#"#!/bin/sh
+case "$1" in --version) echo "onedrive v2.5.11"; exit;; esac
+echo 'Go to https://login.microsoftonline.com/common/authorize?x=1 now'
+echo 'Paste redirect URI here: '
+read a
+case "$a" in *code=bad*) echo invalid_grant;; *) echo "$a" > "$2/refresh_token";; esac
+"#;
+
+    /// Run by tools/test-online.sh, which starts the pretend OneDrive, in folders of its own.
+    #[test]
+    #[ignore]
+    fn signs_in_to_onedrive_and_again_and_as_somebody_else() {
+        let top = PathBuf::from(std::env::var("DDP_PRETEND").expect("run tools/test-online.sh"));
+        let fake = std::env::var("LODG_TEST_MICROSOFT").unwrap();
+        assert!(fake.starts_with("http://127.0.0.1:"));
+        let client = top.join("onedrive");
+        std::fs::write(&client, CLIENT).unwrap();
+        std::fs::set_permissions(&client, std::fs::Permissions::from_mode(0o700)).unwrap();
+        // SAFETY: the only test in this process, and nothing runs beside it yet.
+        unsafe { std::env::set_var("DRIVEDECK_CLIENT", &client) };
+        assert!(storage::accounts().is_empty(), "folders of its own");
+
+        let ui = pretend::window(true);
+        connect(&ui);
+        let q = ui.global::<U>();
+        let until = |what: &str, done: &dyn Fn() -> bool| {
+            let from = Instant::now();
+            while !done() {
+                let at = (q.get_title(), q.get_text(), q.get_error());
+                assert!(from.elapsed() < Duration::from_secs(20), "{what}: {at:?}");
+                std::thread::sleep(Duration::from_millis(20));
+                pretend::turn();
+            }
+        };
+        let asked = || {
+            q.invoke_begin();
+            assert!(q.get_open() && q.get_choices().row_count() == 2);
+            q.invoke_pick(0);
+            assert!(q.get_waits());
+            until("asks for the address", &|| !q.get_field().is_empty());
+        };
+        let ids = || -> Vec<String> { storage::accounts().into_iter().map(|a| a.id).collect() };
+        let token =
+            |id: &str| std::fs::read_to_string(Path::new(id).join("refresh_token")).unwrap();
+        let folders = || {
+            let all = std::fs::read_dir(
+                drivedeck_core::core::config_home().join("drivedeck-photos/onedrive"),
+            );
+            all.map_or(0, |d| d.count())
+        };
+
+        // called off, and one that Microsoft doesn't take: nothing of them stays
+        asked();
+        q.invoke_closed();
+        assert!(!q.get_open());
+        until("the folder goes", &|| folders() == 0);
+        asked();
+        q.invoke_go("https://login.microsoftonline.com/".into());
+        until("says that's not it", &|| !q.get_error().is_empty());
+        q.invoke_go("https://login.microsoftonline.com/?code=bad".into());
+        until("says it didn't work", &|| {
+            q.get_title() == tr!("Signing in didn't work").as_str()
+        });
+        until("the folder goes", &|| folders() == 0);
+        assert!(ids().is_empty());
+
+        // called off, and straight away once more: the first one takes nothing from the second
+        let connected = || until("connected", &|| q.get_title() == tr!("Connected").as_str());
+        asked();
+        q.invoke_closed();
+        asked();
+        std::thread::sleep(Duration::from_secs(1));
+        q.invoke_go("https://login.microsoftonline.com/?code=first".into());
+        // signed in, and its photos come
+        connected();
+        let first = ids();
+        assert_eq!(first.len(), 1);
+        until("its photos come", &|| {
+            with(|s, _| s.all.iter().any(|i| i.account == first[0])) == Some(true)
+        });
+        q.invoke_closed();
+
+        // its sign-in is made new now and then, or Microsoft would want another one after 90 days
+        let at = Path::new(&first[0]);
+        assert!(!onedrive::renew(at).unwrap(), "it's new");
+        let file = std::fs::File::options()
+            .write(true)
+            .open(at.join("refresh_token"));
+        let old = std::time::SystemTime::now() - Duration::from_secs(8 * 24 * 60 * 60);
+        file.unwrap().set_modified(old).unwrap();
+        assert!(onedrive::renew(at).unwrap());
+        assert!(token(&first[0]).ends_with("first, renewed"));
+        assert!(!onedrive::renew(at).unwrap());
+
+        // the same one again: still one account, with the new sign-in
+        asked();
+        q.invoke_go("https://login.microsoftonline.com/?code=again".into());
+        connected();
+        assert_eq!(ids(), first);
+        assert!(token(&first[0]).contains("again"));
+        assert_eq!(folders(), 1);
+
+        // somebody else: an account and a name of its own, and the first one is as it was
+        asked();
+        q.invoke_go("https://login.microsoftonline.com/?code=other".into());
+        connected();
+        let both = storage::accounts();
+        assert_eq!(both.len(), 2);
+        assert_ne!(both[0].name, both[1].name);
+        assert!(token(&first[0]).contains("again"));
+    }
+}

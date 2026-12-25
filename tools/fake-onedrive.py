@@ -150,10 +150,13 @@ def serve(top, port):
                 (top / "cloud-bin" / m[1]).rename(of(m[1]))
                 happened.append(m[1])
                 return self.out(200, about(of(m[1])))
-            self.out(200, {"access_token": "pretend", "expires_in": 3600})
+            # (each use of a sign-in gives a new one; one with "other" in it is somebody else's)
+            was = urllib.parse.parse_qs(sent.decode()).get("refresh_token", [""])[0]
+            who = "pretend other" if "other" in was else "pretend"
+            self.out(200, {"access_token": who, "expires_in": 3600, "refresh_token": was + ", renewed"})
 
         def allowed(self):
-            return self.headers.get("Authorization") == "Bearer pretend"
+            return self.headers.get("Authorization") in ("Bearer pretend", "Bearer pretend other")
 
         def do_PATCH(self):
             v = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -225,7 +228,7 @@ def serve(top, port):
             if self.path.startswith("/up/"):
                 return self.out(204 if sessions.pop(self.path[4:], None) else 404, b"")
             m = re.fullmatch(r"/v1.0/me/drive/items/([^/]+)", urllib.parse.unquote(self.path))
-            if self.headers.get("Authorization") != "Bearer pretend" or not m or not of(m[1]).exists():
+            if not self.allowed() or not m or not of(m[1]).exists():
                 return self.out(404, {})
             (top / "cloud-bin").mkdir(exist_ok=True)
             of(m[1]).rename(top / "cloud-bin" / m[1])
@@ -267,7 +270,7 @@ def serve(top, port):
                 return self.out(200, b, "application/octet-stream", Accept_Ranges="bytes")
             if path.startswith("/thumb/") and not self.headers.get("Authorization"):
                 return self.preview(of(path[7:]))
-            if self.headers.get("Authorization") != "Bearer pretend":
+            if not self.allowed():
                 return self.out(401, {})
             path = path.removeprefix("/v1.0/me/drive")
             if path == "":
@@ -287,7 +290,8 @@ def serve(top, port):
             if path == "/special/photos":
                 return self.out(200, about(cloud / "Pictures"))
             if path == "/root":
-                return self.out(200, about(cloud))
+                other = self.headers.get("Authorization") == "Bearer pretend other"
+                return self.out(200, about(cloud) | ({"id": "root!1"} if other else {}))
             if path.startswith("/special/"):
                 return self.out(404, {})
             m = re.fullmatch(r"/root:/(.+):", path)
