@@ -292,8 +292,11 @@ fn wait(s: &mut State, ui: &PhotosWindow) {
 /// A video of the slideshow came to its end (or couldn't be played).
 pub(super) fn video_ended() {
     with(|s, ui| {
-        if ui.global::<S>().get_on() && std::mem::take(&mut s.show.plays) {
-            if s.show.ids.len() > 1 {
+        let g = ui.global::<S>();
+        if g.get_on() && std::mem::take(&mut s.show.plays) {
+            if !g.get_running() {
+                // (stepped to while it waits: it goes on waiting, at this one)
+            } else if s.show.ids.len() > 1 {
                 step(s, ui, 1);
             } else {
                 s.show.round = true;
