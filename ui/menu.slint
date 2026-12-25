@@ -18,13 +18,12 @@ export component GlassMenu inherits Rectangle {
     callback picked(int); callback closed();
     property <int> current: -1;
     property <bool> shown: false;
-    // (never more than three to pass by in a row)
-    pure function at(n: int) -> int { return mod(n + 4 * root.rows.length, root.rows.length); }
-    pure function stops(n: int) -> bool { return !root.rows[root.at(n)].line && !root.rows[root.at(n)].away; }
-    function step(from: int, by: int) {
-        root.current = root.at(root.stops(from + by) ? from + by : root.stops(from + 2 * by) ? from + 2 * by : root.stops(from + 3 * by) ? from + 3 * by : from + 4 * by);
-    }
-    function pick(i: int) { if i >= 0 && !root.rows[i].line { root.picked(root.rows[i].id); } }
+    pure function at(n: int) -> int { return mod(n + root.rows.length, root.rows.length); }
+    // passes by what isn't there: up to 32 in a row, and no menu has more
+    function pass(by: int) { if root.rows[root.current].line || root.rows[root.current].away { root.current = root.at(root.current + by); } }
+    function pass8(by: int) { root.pass(by); root.pass(by); root.pass(by); root.pass(by); root.pass(by); root.pass(by); root.pass(by); root.pass(by); }
+    function step(from: int, by: int) { root.current = root.at(from + by); root.pass8(by); root.pass8(by); root.pass8(by); root.pass8(by); }
+    function pick(i: int) { if i >= 0 && !root.rows[i].line && !root.rows[i].away { root.picked(root.rows[i].id); } }
     init => { root.shown = true; }
 
     TouchArea {

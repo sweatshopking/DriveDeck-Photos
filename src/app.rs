@@ -203,6 +203,8 @@ mod keep_here;
 mod loose;
 mod map_page;
 mod marks;
+#[cfg(test)]
+mod pretend;
 mod private_place;
 mod reading_page;
 mod save_copies;
