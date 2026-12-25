@@ -305,3 +305,23 @@ pub(super) fn video_ended() {
         }
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_video_that_ends_while_it_waits_stays_where_it_is() {
+        let ui = pretend::window(false);
+        let g = ui.global::<S>();
+        g.set_on(true);
+        g.set_running(false);
+        with(|s, _| {
+            s.show.ids = vec![1, 2];
+            s.show.plays = true;
+        });
+        video_ended();
+        let now = with(|s, _| (s.show.at, s.show.turn, s.show.plays));
+        assert_eq!(now, Some((0, 0, false)));
+    }
+}
