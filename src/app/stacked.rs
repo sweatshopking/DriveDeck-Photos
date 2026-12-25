@@ -63,9 +63,14 @@ pub(super) fn restack(s: &mut State) {
     }
 }
 
-/// The timeline shows each stack as one photo now.
+/// The timeline shows each stack as one photo now. (Not among those with stars: the one that has them
+/// needn't be the one that stands for the others.)
 fn folded(s: &State) -> bool {
-    s.album.is_none() && s.person.is_none() && s.query.trim().is_empty() && s.lot.is_none()
+    s.album.is_none()
+        && s.person.is_none()
+        && s.stars == 0
+        && s.query.trim().is_empty()
+        && s.lot.is_none()
 }
 
 /// Leaves one of each stack.
@@ -256,4 +261,39 @@ pub(super) fn connect(ui: &PhotosWindow) {
             }
         });
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_photo_with_stars_is_shown_when_those_are_asked_for() {
+        let shot = |id: i64| Item {
+            id,
+            path: format!("{id}.jpg"),
+            when: 1000 + id / 2,
+            dated: true,
+            model: Some("Camera".into()),
+            ..Item::default()
+        };
+        let mut s = State::new(None, Default::default());
+        s.stacks = Stacks::new(true);
+        s.all = [4, 3, 2, 1].map(shot).to_vec();
+        restack(&mut s);
+        let shown = |s: &mut State| {
+            apply_filter(s);
+            s.items.iter().map(|i| i.id).collect::<Vec<_>>()
+        };
+        assert_eq!(shown(&mut s), [1], "a burst is one photo");
+        assert_eq!((count(&s, 1), whole(&s, vec![1]).len()), (4, 4));
+        // the third of them is the good one
+        s.marks.stars.insert(3, 5);
+        s.stars = 5;
+        assert_eq!(shown(&mut s), [3]);
+        // (and what's done to it is done to it alone)
+        assert_eq!((count(&s, 3), whole(&s, vec![3])), (0, vec![3]));
+        s.stars = 0;
+        assert_eq!(shown(&mut s), [1]);
+    }
 }
