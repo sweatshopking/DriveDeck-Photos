@@ -121,6 +121,11 @@ Place names come from [GeoNames](https://www.geonames.org) (CC BY 4.0) and are w
 exact places when you turn them on, are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
 Everything else it's built with is in [packaging/THIRD-PARTY.md](packaging/THIRD-PARTY.md).
 
+## Support
+
+DriveDeck Photos is free, and always will be. If you'd like to say thanks anyway, you can
+[buy me a coffee](https://buymeacoffee.com/sweatshopking).
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
