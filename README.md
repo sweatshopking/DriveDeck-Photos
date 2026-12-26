@@ -3,6 +3,8 @@
 [**⬇ Download the latest version**](https://github.com/sweatshopking/DriveDeck-Photos/releases/latest)
 · `.deb` · `.rpm` · AppImage · x86-64 and ARM. If you have DriveDeck, it can install Photos for you, in its App settings.
 
+Free, always. If you'd like to say thanks, you can [buy me a coffee](https://buymeacoffee.com/sweatshopking).
+
 ![All your photos by month](docs/screenshots/months.jpg)
 
 A photo library, viewer, and editor for the Linux desktop, for the photos you keep in the cloud: in OneDrive, in Nextcloud,
@@ -120,11 +122,6 @@ The map inside the app is made with [Natural Earth](https://www.naturalearthdata
 Place names come from [GeoNames](https://www.geonames.org) (CC BY 4.0) and are worked out on your computer. Street maps, and
 exact places when you turn them on, are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
 Everything else it's built with is in [packaging/THIRD-PARTY.md](packaging/THIRD-PARTY.md).
-
-## Support
-
-DriveDeck Photos is free, and always will be. If you'd like to say thanks anyway, you can
-[buy me a coffee](https://buymeacoffee.com/sweatshopking).
 
 ## License
 
