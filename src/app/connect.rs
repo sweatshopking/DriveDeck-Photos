@@ -145,6 +145,11 @@ fn choose(ui: &PhotosWindow) {
             },
         );
     }
+    if !storage::ONEDRIVE_SIGN_IN {
+        // (nothing to choose from)
+        ui.global::<U>().set_typed(Default::default());
+        return ask_address(ui, String::new());
+    }
     set_at(At::Choosing);
     ui.global::<U>().set_typed(Default::default());
     show(

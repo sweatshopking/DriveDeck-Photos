@@ -23,9 +23,8 @@ pub struct Kept {
 impl Kept {
     /// Slow on purpose: not for the window's thread.
     pub fn new(password: &str) -> std::io::Result<Self> {
-        use std::io::Read;
         let mut salt = vec![0; 16];
-        std::fs::File::open("/dev/urandom")?.read_exact(&mut salt)?;
+        getrandom::fill(&mut salt).map_err(std::io::Error::other)?;
         Ok(Kept {
             sum: stretch(password.as_bytes(), &salt, ROUNDS).to_vec(),
             rounds: ROUNDS,

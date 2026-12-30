@@ -78,7 +78,7 @@ All of it on this PC, each a step that can be taken away again.
 - `src/looker.rs` is the round through the photos that searches by content and by words share.
 ## HDR videos (built)
 On a layer right under the window, as HDR photos, drawn by mpv on the graphics card with 10 bits a colour, on a thread of
-its own (`src/shine.rs`). It's for Wayland desktops with room above white (KDE, GNOME); everywhere else, or if anything
+its own (`src/shine/`). It's for Wayland desktops with room above white (KDE, GNOME); everywhere else, or if anything
 about it fails, a video is toned into the window as before. Tried on GNOME 50 and KWin 6.6 without a real HDR screen:
 known colours come out within a few percent, turned, zoomed, paused, and in full screen.
 

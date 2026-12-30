@@ -4,6 +4,9 @@
 //! DriveDeck Photos. `drivedeck-photos --scan` brings the library up to date without a window and says
 //! what it found; `drivedeck-photos <photo or folder>` opens that.
 
+// (no black window beside Photos' own; what's asked for on a command line is said there: `say_there`)
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 use drivedeck_photos::{library, storage};
 use storage::Storage;
 
@@ -11,11 +14,26 @@ fn library_file() -> std::path::PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/library.db")
 }
 
+/// A program with a window has nowhere to write to on Windows: this gives it the command line it was
+/// started from, if it was. (Where the answer goes into a file or another program, it has that already.)
+#[cfg(windows)]
+fn say_there() {
+    use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
+    // SAFETY: nothing else runs yet; without a command line it only says so
+    unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
+}
+
+#[cfg(not(windows))]
+fn say_there() {}
+
 fn main() {
     // SAFETY: nothing else runs yet
     unsafe { drivedeck_core::core::forget_other_appimage() };
     drivedeck_photos::words::start();
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a.starts_with("--")) {
+        say_there();
+    }
     if args.first().is_some_and(|a| a == "--version") {
         println!("DriveDeck Photos {}", env!("CARGO_PKG_VERSION"));
         return;

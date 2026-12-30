@@ -298,10 +298,16 @@ fn all_of_it() {
 /// Runs occ on the test server, as its owner would.
 fn occ(args: &str) {
     let occ = std::env::var("DDP_OCC").expect("how to run occ on the test server");
-    let done = std::process::Command::new("sh")
-        .args(["-c", &format!("{occ} {args}")])
-        .output()
-        .unwrap();
+    let all = format!("{occ} {args}");
+    #[cfg(not(windows))]
+    let done = std::process::Command::new("sh").args(["-c", &all]).output();
+    #[cfg(windows)]
+    let done = {
+        use std::os::windows::process::CommandExt;
+        let mut cmd = std::process::Command::new("cmd");
+        cmd.raw_arg("/C ").raw_arg(&all).output()
+    };
+    let done = done.unwrap();
     assert!(done.status.success(), "{args}: {done:?}");
 }
 
@@ -411,7 +417,7 @@ fn others_and_trouble() {
 
     // ---- a full server ----
     let user = t.there.user.clone();
-    occ(&format!("user:setting {user} files quota '1 KB'"));
+    occ(&format!("user:setting {user} files quota 1KB"));
     let first = changes::save_over(&t.lib, t.at("0.jpg"), &picture(8), &kept);
     let second = changes::save_copy(&t.lib, t.at("0.jpg"), &picture(8), "jpg");
     occ(&format!("user:setting {user} files quota none"));

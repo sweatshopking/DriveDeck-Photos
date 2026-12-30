@@ -965,6 +965,39 @@ impl Library {
             .optional()
     }
 
+    /// The photo with this path as it's listed online, whether it's here too or not.
+    pub fn listed(&self, account: &str, path: &str) -> rusqlite::Result<Option<Far>> {
+        let Some((_, mut parent)) = self.cloud_from(account)? else {
+            return Ok(None);
+        };
+        let mut find = self.db.prepare_cached(
+            "SELECT id, photo, size, modified, video FROM cloud WHERE account = ?1 AND parent = ?2 AND name = ?3",
+        )?;
+        let names: Vec<&str> = path.split('/').collect();
+        for (n, name) in names.iter().enumerate() {
+            let last = n + 1 == names.len();
+            let found = find
+                .query_row([account, &parent, name], |r| {
+                    let far = Far {
+                        account: account.into(),
+                        id: r.get(0)?,
+                        name: (*name).into(),
+                        size: r.get::<_, i64>(2)?.max(0) as u64,
+                        modified: r.get(3)?,
+                        video: r.get(4)?,
+                    };
+                    Ok((r.get::<_, bool>(1)?, far))
+                })
+                .optional()?;
+            match found {
+                Some((photo, far)) if last => return Ok(photo.then_some(far)),
+                Some((_, far)) => parent = far.id,
+                None => return Ok(None),
+            }
+        }
+        Ok(None)
+    }
+
     /// The photo with this path, when it's only online.
     pub fn far(&self, account: &str, path: &str) -> rusqlite::Result<Option<Far>> {
         self.db

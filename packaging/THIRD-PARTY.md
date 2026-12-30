@@ -5,6 +5,15 @@
 DriveDeck Photos is built from the Rust crates listed in `Cargo.lock`, under their own licenses, all compatible with
 the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes from Fotema (GPL-3.0-or-later).
 
+The list of certificate authorities the web trusts comes from Mozilla, through the crate `webpki-roots`. It's data under the
+Community Data License Agreement - Permissive, version 2.0: https://cdla.dev/permissive-2-0/
+
+## Libraries that come along on Windows
+
+The folder `lib` has libheif, libde265, LibRaw and mpv's library with FFmpeg in it, each under its own licence, all compatible with the GPL-3.0. They're built
+from source by `packaging/windows-libs/build.sh`. `lib/BUNDLED-LIBRARIES.txt` says what exactly is in them and where it's from, the folder
+`licences` has the licences, and the exact sources are beside each release. On Linux, Photos uses the system's.
+
 ## In the app
 
 - Maps: Natural Earth (public domain).

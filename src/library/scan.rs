@@ -34,6 +34,7 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
     let kept = [store.skipped(), &unread].concat();
     let maybe = keep_private(lib, account, &entries, &kept).map_err(|e| e.to_string())?;
     let mut seen = HashSet::with_capacity(entries.len());
+    let mut undated: Vec<(&Entry, u32)> = Vec::new();
     // (saved every few hundred files, so the timeline fills in while a first scan runs)
     for chunk in entries.chunks(500) {
         // (read first and written after, all at once: the library is never held while files are read)
@@ -50,11 +51,15 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
                 Some(p) => read(p, e.video),
                 None => Ok(Metadata::default()),
             };
+            let unread_yet = read.is_err();
             match read {
                 Ok(m) => found.push((e, m, metadata::VERSION, known.is_none())),
                 // (couldn't be read just now: what was known stays, and the next scan tries again)
                 Err(_) if known.is_some() => {}
                 Err(_) => found.push((e, Metadata::default(), 0, true)),
+            }
+            if unread_yet {
+                undated.push((e, known.map_or(0, |k| k.2)));
             }
         }
         if found.is_empty() {
@@ -93,7 +98,68 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
         .batch(|lib| lib.forget_except(account, &seen, &kept))
         .map_err(|e| e.to_string())?;
     lib.follow(account).map_err(|e| e.to_string())?;
+    date_those_online(lib, account, &undated, saved)?;
     Ok(counts)
+}
+
+/// What's only online can't be read, but its day may be known all the same: asked for once everything is shown, as it
+/// takes a moment for each. The library remembers how often it was asked, as the version of what was read: less than any
+/// real one, so it's read properly once it's here.
+#[cfg(windows)]
+fn date_those_online(
+    lib: &Library,
+    account: &str,
+    those: &[(&Entry, u32)],
+    saved: &mut dyn FnMut(),
+) -> Result<(), String> {
+    const OFTEN: u32 = 3;
+    const DATED: u32 = 4;
+    const { assert!(DATED < metadata::VERSION) };
+    let ask: Vec<_> = (those.iter())
+        .filter(|(e, asked)| *asked < OFTEN && !e.video)
+        .filter_map(|(e, asked)| Some((*e, *asked, e.local.as_deref()?)))
+        .filter(|(.., file)| crate::storage::files::is_online_only(file))
+        .collect();
+    for some in ask.chunks(100) {
+        let found: Vec<_> = some
+            .iter()
+            .map(|(e, asked, file)| {
+                let taken_local = crate::engine::only_online::taken(file);
+                let version = if taken_local.is_some() {
+                    DATED
+                } else {
+                    asked + 1
+                };
+                let about = Metadata {
+                    taken_local,
+                    ..Metadata::default()
+                };
+                (*e, about, version)
+            })
+            .collect();
+        lib.batch(|lib| {
+            found.iter().try_for_each(|(e, m, version)| {
+                let (id, version) = (e.remote_id.as_deref(), *version);
+                lib.put(
+                    account, &e.path, e.video, e.size, e.modified, id, m, version,
+                )
+                .map(|_| ())
+            })
+        })
+        .map_err(|e| e.to_string())?;
+        saved();
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn date_those_online(
+    _: &Library,
+    _: &str,
+    _: &[(&Entry, u32)],
+    _: &mut dyn FnMut(),
+) -> Result<(), String> {
+    Ok(())
 }
 
 /// Private photos that another app moved or renamed are private in their new place before anything
@@ -151,6 +217,8 @@ fn keep_private(
 
 /// What a file says of itself. (One so damaged that it trips the reader up doesn't end the scan.)
 pub fn read(file: &std::path::Path, video: bool) -> std::io::Result<Metadata> {
+    // (it would be fetched for that: it's read once it's here)
+    crate::storage::files::only_if_here(file)?;
     let how = if video {
         movie::from_path
     } else {

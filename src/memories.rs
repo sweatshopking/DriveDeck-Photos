@@ -167,7 +167,7 @@ fn middle(days: &HashMap<Cell, (usize, f64, f64)>) -> Option<(f64, f64)> {
         .max_by_key(|(s, c)| (s.0, *c))?
         .0;
     // (a handful of days says nothing about where home is)
-    (best.0 >= 8).then(|| (best.1 / best.0 as f64, best.2 / best.0 as f64))
+    (best.0 >= 8).then_some((best.1 / best.0 as f64, best.2 / best.0 as f64))
 }
 
 impl Homes {

@@ -130,7 +130,8 @@ pub(super) fn begin(paths: Vec<PathBuf>, at: Option<(String, String)>) {
     std::thread::spawn(move || {
         let known: Vec<PathBuf> = crate::storage::accounts()
             .into_iter()
-            .filter_map(|a| a.root.canonicalize().ok())
+            .filter(|a| a.root.exists())
+            .map(|a| crate::storage::real(&a.root))
             .collect();
         let found = gather(&paths, &known);
         let _ = slint::invoke_from_event_loop(move || {
@@ -177,7 +178,7 @@ fn gather(paths: &[PathBuf], known: &[PathBuf]) -> Found {
         let Ok(m) = std::fs::metadata(file) else {
             return;
         };
-        let real = file.canonicalize().unwrap_or_else(|_| file.to_path_buf());
+        let real = crate::storage::real(file);
         if known.iter().any(|k| real.starts_with(k)) {
             f.there += 1;
             return;
@@ -489,13 +490,26 @@ mod tests {
 
     #[test]
     fn what_is_found_to_add() {
+        // (a name OneDrive doesn't take; Windows doesn't either)
+        #[cfg(not(windows))]
+        macro_rules! odd {
+            () => {
+                "100: x"
+            };
+        }
+        #[cfg(windows)]
+        macro_rules! odd {
+            () => {
+                "100- x"
+            };
+        }
         let top = std::env::temp_dir().join(format!("ddp-add-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&top);
         for f in [
             "one.jpg",
             "DCIM/a.JPG",
-            "DCIM/100: x/b.mp4",
-            "DCIM/100: x/notes.txt",
+            concat!("DCIM/", odd!(), "/b.mp4"),
+            concat!("DCIM/", odd!(), "/notes.txt"),
             "DCIM/.thumbs/c.jpg",
             "OneDrive/d.jpg",
         ] {
@@ -503,7 +517,7 @@ mod tests {
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, "12").unwrap();
         }
-        let known = [top.join("OneDrive").canonicalize().unwrap()];
+        let known = [crate::storage::real(&top.join("OneDrive"))];
         let paths = ["one.jpg", "DCIM", "OneDrive", "gone.jpg"].map(|p| top.join(p));
         let f = gather(&paths, &known);
         let mut dirs: Vec<&str> = f.new.iter().map(|n| n.dir.as_str()).collect();
