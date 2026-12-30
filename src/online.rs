@@ -614,7 +614,9 @@ pub fn far(path: &Path) -> Option<Far> {
             .iter()
             .filter(|(_, root)| path.starts_with(root))
             .max_by_key(|(_, root)| root.components().count())?;
-        let rel = path.strip_prefix(root).ok()?.to_str()?.to_string();
+        let rel = path.strip_prefix(root).ok()?;
+        rel.to_str()?;
+        let rel = crate::storage::key(rel);
         (a.clone(), rel)
     };
     quick(|l| l.far(&account, &rel)).flatten()
@@ -628,14 +630,10 @@ fn cache() -> PathBuf {
 }
 
 fn folder(f: &Far, what: &str) -> std::io::Result<PathBuf> {
-    use std::os::unix::fs::DirBuilderExt;
     let dir = cache()
         .join(what)
         .join(format!("{:x}", md5::compute(&f.account)));
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&dir)?;
+    drivedeck_core::core::create_private_dir(&dir)?;
     Ok(dir)
 }
 
@@ -661,9 +659,7 @@ fn item(t: &Token, f: &Far) -> String {
 }
 
 fn used(p: &Path) {
-    if let Ok(f) = std::fs::File::open(p) {
-        let _ = f.set_modified(SystemTime::now());
-    }
+    let _ = crate::storage::files::set_date(p, SystemTime::now());
 }
 
 fn preview_file(f: &Far) -> Result<PathBuf, No> {
@@ -1209,12 +1205,8 @@ fn fetch() {
 
 /// Where its whole file is kept once it was fetched.
 fn whole(f: &Far) -> std::io::Result<PathBuf> {
-    use std::os::unix::fs::DirBuilderExt;
     let dir = folder(f, "files")?.join(mark(f));
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&dir)?;
+    drivedeck_core::core::create_private_dir(&dir)?;
     Ok(dir.join(&f.name))
 }
 
@@ -2215,15 +2207,13 @@ mod tests {
             let dir = d.path().join(name);
             std::fs::create_dir(&dir).unwrap();
             std::fs::write(dir.join("p.jpg"), [0; 100]).unwrap();
-            let f = std::fs::File::open(dir.join("p.jpg")).unwrap();
-            f.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(n as u64 * 100 + 100))
-                .unwrap();
+            let when = SystemTime::UNIX_EPOCH + Duration::from_secs(n as u64 * 100 + 100);
+            crate::storage::files::set_date(&dir.join("p.jpg"), when).unwrap();
         }
         std::fs::write(d.path().join("coming.new"), [0; 10]).unwrap();
         let left = d.path().join("x.0.new");
         std::fs::write(&left, [0; 10]).unwrap();
-        let f = std::fs::File::open(&left).unwrap();
-        f.set_modified(SystemTime::UNIX_EPOCH).unwrap();
+        crate::storage::files::set_date(&left, SystemTime::UNIX_EPOCH).unwrap();
         trim(d.path(), 200);
         assert!(!d.path().join("old").exists(), "with its folder");
         assert!(d.path().join("mid/p.jpg").exists() && d.path().join("new/p.jpg").exists());

@@ -29,6 +29,9 @@ msgstr "Yarına kadar gizle"
 msgid "Show my Pictures folder"
 msgstr "Resimler klasörümü göster"
 
+msgid "Show my OneDrive folder"
+msgstr "OneDrive klasörümü göster"
+
 msgid "Another folder…"
 msgstr "Başka klasör…"
 
@@ -2800,6 +2803,12 @@ msgstr "Sisteminizde bu fotoğrafları açan parça henüz yok. Eklemesi ücrets
 
 msgid "Videos need one more thing"
 msgstr "Videolar için bir şey daha gerekiyor"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "Bu bilgisayardaki bir klasörde ya da OneDrive’da. Oldukları yerde kalırlar."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Windows için Photos bunları henüz gösteremiyor. Klasörlerinizde olduğu gibi kalırlar."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Fotoğraflar videoları, sisteminizde henüz olmayan ücretsiz oynatıcı mpv ile oynatır."

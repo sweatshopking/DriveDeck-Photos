@@ -8,6 +8,7 @@
 
 use drivedeck_core::tr;
 use std::io::Read;
+#[cfg(unix)]
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -50,13 +51,36 @@ fn which(tool: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path)
         .map(|d| d.join(tool))
-        .find(|p| {
-            std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
-        })
+        .find(|p| std::fs::metadata(p).is_ok_and(|m| m.is_file() && runs(&m)))
+}
+
+#[cfg(unix)]
+fn runs(m: &std::fs::Metadata) -> bool {
+    m.permissions().mode() & 0o111 != 0
+}
+
+#[cfg(windows)]
+fn runs(_: &std::fs::Metadata) -> bool {
+    true
+}
+
+/// Who may read, change and start a file. (On Windows its folder says so.)
+#[cfg(unix)]
+fn allow(p: &Path, mode: u32) -> std::io::Result<()> {
+    std::fs::set_permissions(p, std::fs::Permissions::from_mode(mode))
+}
+
+#[cfg(windows)]
+fn allow(_: &Path, _: u32) -> std::io::Result<()> {
+    Ok(())
 }
 
 /// None: it isn't Photos' to update.
 pub fn way() -> Option<Way> {
+    // (there's no installer yet: docs/port-plan.md, 6.4)
+    if cfg!(windows) {
+        return None;
+    }
     if let Some(a) = std::env::var_os("APPIMAGE") {
         return Some(Way::AppImage(a.into()));
     }
@@ -332,7 +356,7 @@ fn install(way: &Way, release: &Release) -> Result<bool, String> {
             let dir = cache_home().join("drivedeck-photos/update");
             let no = |e: std::io::Error| tr!("It couldn't be saved: {}", e);
             std::fs::create_dir_all(&dir).map_err(no)?;
-            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).map_err(no)?;
+            allow(&dir, 0o700).map_err(no)?;
             let file = dir.join(&name);
             keep(body(())?, &file, &sum, 0o644)?;
             let all = drivedeck_core::package::as_root(how, &file, &sum);
@@ -362,10 +386,11 @@ fn keep(from: impl Read, to: &Path, sum: &str, mode: u32) -> Result<(), String> 
         tr!("It couldn't be saved: {}", e)
     };
     let _ = std::fs::remove_file(to);
-    let mut out = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
+    let mut new = std::fs::OpenOptions::new();
+    new.write(true).create_new(true);
+    #[cfg(unix)]
+    new.mode(0o600);
+    let mut out = new
         .open(to)
         .map_err(|e| tr!("It couldn't be saved: {}", e))?;
     let mut from = from.take(MOST);
@@ -387,7 +412,7 @@ fn keep(from: impl Read, to: &Path, sum: &str, mode: u32) -> Result<(), String> 
         ));
     }
     out.sync_all().map_err(no)?;
-    std::fs::set_permissions(to, std::fs::Permissions::from_mode(mode)).map_err(no)
+    allow(to, mode).map_err(no)
 }
 
 /// Puts a new file in the place of one, in one step, once it has been tried: whatever goes wrong,
@@ -491,10 +516,7 @@ mod tests {
         assert!(due(&f));
         std::fs::write(&f, "").unwrap();
         assert!(!due(&f));
-        let set = |t| {
-            let f = std::fs::File::open(&f).unwrap();
-            f.set_modified(t).unwrap();
-        };
+        let set = |t| crate::storage::files::set_date(&f, t).unwrap();
         let now = std::time::SystemTime::now();
         set(now - DAY - Duration::from_secs(5));
         assert!(due(&f));
@@ -502,6 +524,8 @@ mod tests {
         assert!(due(&f), "the clock was wrong then");
     }
 
+    // (its programs are shell scripts)
+    #[cfg(unix)]
     #[test]
     fn only_what_is_right_and_works_takes_its_place() {
         let d = tempfile::tempdir().unwrap();

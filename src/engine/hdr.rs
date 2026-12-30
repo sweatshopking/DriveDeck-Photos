@@ -179,7 +179,7 @@ fn apple_numbers(n: &[u8]) -> Option<f32> {
             if short(at)? == tag && short(at + 2)? == 10 {
                 let to = usize::try_from(long(at + 8)?).ok()?;
                 let (a, b) = (long(to)?, long(to.checked_add(4)?)?);
-                return (b != 0).then(|| a as f32 / b as f32);
+                return (b != 0).then_some(a as f32 / b as f32);
             }
         }
         None
@@ -313,7 +313,7 @@ fn gain_in_iso(d: &[u8]) -> Option<Gain> {
             None => four()?,
         };
         let n = if signed { n as i32 as f32 } else { n as f32 };
-        (below != 0).then(|| n / below as f32)
+        (below != 0).then_some(n / below as f32)
     };
     let room = (number(false)?, number(false)?);
     let mut g = Gain {

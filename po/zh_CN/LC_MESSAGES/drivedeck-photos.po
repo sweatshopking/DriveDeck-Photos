@@ -29,6 +29,9 @@ msgstr "隐藏到明天"
 msgid "Show my Pictures folder"
 msgstr "显示我的“图片”文件夹"
 
+msgid "Show my OneDrive folder"
+msgstr "显示我的 OneDrive 文件夹"
+
 msgid "Another folder…"
 msgstr "其他文件夹…"
 
@@ -2779,6 +2782,12 @@ msgstr "你的系统还没有打开这些照片的组件，可免费添加。"
 
 msgid "Videos need one more thing"
 msgstr "视频还需要一样东西"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "在这台电脑的文件夹中，或 OneDrive 上。它们会留在原处。"
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Windows 版 Photos 目前还无法显示它们。它们会原样保留在你的文件夹中。"
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "“照片”使用免费播放器 mpv 播放视频，你的系统上还没有它。"

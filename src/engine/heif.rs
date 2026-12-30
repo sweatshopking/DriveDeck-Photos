@@ -4,8 +4,7 @@
 //! HEIC, HEIF and AVIF through the system's libheif, looked for when one is first opened: Photos
 //! starts without it, and any version there will do. (What's used is in all of them since 1.0.)
 
-use std::ffi::{CStr, CString, c_char, c_int, c_void};
-use std::os::unix::ffi::OsStrExt;
+use std::ffi::{CStr, c_char, c_int, c_void};
 use std::path::Path;
 use std::sync::Mutex;
 
@@ -150,7 +149,7 @@ struct Opened {
 }
 
 fn open(l: &Lib, path: &Path) -> Option<Opened> {
-    let name = CString::new(path.as_os_str().as_bytes()).ok()?;
+    let name = super::c_path(path)?;
     // SAFETY: every pointer is the library's own and is checked before it's used
     unsafe {
         let ctx = Held((l.new)(), l.free);

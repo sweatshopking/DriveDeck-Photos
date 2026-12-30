@@ -267,6 +267,7 @@ mod tests {
         assert!(full_png(&f).is_none(), "gone: nothing, no crash");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn reads_heic_through_libheif() {
         use libheif_rs::{

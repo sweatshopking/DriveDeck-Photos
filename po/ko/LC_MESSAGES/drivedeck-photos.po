@@ -29,6 +29,9 @@ msgstr "내일까지 숨기기"
 msgid "Show my Pictures folder"
 msgstr "내 사진 폴더 보기"
 
+msgid "Show my OneDrive folder"
+msgstr "내 OneDrive 폴더 표시"
+
 msgid "Another folder…"
 msgstr "다른 폴더…"
 
@@ -2779,6 +2782,12 @@ msgstr "이 사진을 여는 구성 요소가 시스템에 아직 없습니다. 
 
 msgid "Videos need one more thing"
 msgstr "동영상에는 한 가지가 더 필요합니다"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "이 컴퓨터의 폴더 또는 OneDrive에 있나요? 사진은 지금 있는 곳에 그대로 있습니다."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Windows용 Photos에서는 아직 표시할 수 없습니다. 파일은 폴더에 그대로 남아 있습니다."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "사진 앱은 무료 플레이어 mpv로 동영상을 재생하는데, 시스템에 아직 없습니다."

@@ -31,7 +31,7 @@ export component PhotosWindow inherits Window {
     in property <bool> offline; callback toggle-offline();
     // what this system can't show yet (1 HEIC, 2 AVIF, 3 videos), and the way to fix it
     in property <[Need]> needs; in property <int> v-need; in property <string> need-note; callback ask-need(int); callback copy-line();
-    in property <bool> pictures-there; callback add-pictures();
+    in property <bool> pictures-there; callback add-pictures(); in property <bool> onedrive-there; callback add-onedrive(); in property <bool> accounts-offered: true;
     callback options-open(); callback option-account(int, bool); callback option-account-more(int); in property <bool> keeps; callback option-remove-folder(int); callback option-show-again(int);
     callback option-add-folder(); callback option-leave-out(); callback folder-leave-out(int);       // -1: the picked ones
     in property <int> folders-picked; callback folder-pick(int, bool); callback folders-all(); callback folders-clear();
@@ -438,9 +438,10 @@ export component PhotosWindow inherits Window {
         Text { text: root.empty-title; font-size: 26px; font-weight: 600; color: T.ink; horizontal-alignment: center; }
         Text { text: root.empty-text; font-size: 15px; color: T.dim; horizontal-alignment: center; wrap: word-wrap; }
         if root.nothing-on: HorizontalLayout { alignment: center; padding-top: 14px; spacing: 10px;
-            if root.pictures-there: PushButton { text: @tr("Show my Pictures folder"); main: true; clicked => { root.add-pictures(); } }
+            if root.onedrive-there: PushButton { text: @tr("Show my OneDrive folder"); main: true; clicked => { root.add-onedrive(); } }
+            if root.pictures-there: PushButton { text: @tr("Show my Pictures folder"); main: !root.onedrive-there; clicked => { root.add-pictures(); } }
             PushButton { text: root.pictures-there ? @tr("Another folder…") : @tr("Add a folder…"); main: !root.pictures-there; clicked => { root.option-add-folder(); } }
-            PushButton { text: @tr("Add an account…"); clicked => { U.begin(); } }
+            if root.accounts-offered: PushButton { text: @tr("Add an account…"); clicked => { U.begin(); } }
             PushButton { text: @tr("Options"); clicked => { root.open-options(); } } }
     }
 
@@ -1012,10 +1013,12 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: @tr("Accounts"); about: @tr("Turn off an account to keep its photos out of here. Its files and its sync stay as they are."); }
                     if root.o-accounts.length == 0: Text { text: @tr("No accounts, and none needed: you can also add any folder below."); font-size: 14px; color: T.dim; }
                     for a[i] in root.o-accounts: OptionLine { name: a.name; detail: a.detail; on: a.on; more: a.more; used => { root.option-account(i, !a.on); } more-used => { root.option-account-more(i); } }
-                    HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: @tr("Add an account…"); clicked => { U.begin(); } } }
+                    if root.accounts-offered: HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: @tr("Add an account…"); clicked => { U.begin(); } } }
                     OptionHead { title: @tr("Other folders on this PC"); about: @tr("Photos that aren't in an account, or one folder of an account that's turned off."); }
                     for f[i] in root.o-folders: OptionLine { name: f.name; detail: f.detail; action: @tr("Remove"); used => { root.option-remove-folder(i); } }
-                    HorizontalLayout { alignment: start; padding-top: 10px; PushButton { text: @tr("Add a folder…"); clicked => { root.option-add-folder(); } } }
+                    HorizontalLayout { alignment: start; padding-top: 10px; spacing: 10px;
+                        if root.onedrive-there: PushButton { text: @tr("Show my OneDrive folder"); main: true; clicked => { root.add-onedrive(); } }
+                        PushButton { text: @tr("Add a folder…"); clicked => { root.option-add-folder(); } } }
                     OptionHead { title: @tr("Left out"); about: @tr("Folders Photos doesn't show. You can also right-click a folder in Folders and choose “Leave out of Photos”."); }
                     // (a long list is one line till it's opened)
                     if root.o-left-out.length > 2: OptionLine { name: @tr("{} folders left out", root.o-left-out.length); action: root.left-open ? @tr("Hide the list") : @tr("Show the list"); used => { root.left-open = !root.left-open; } }

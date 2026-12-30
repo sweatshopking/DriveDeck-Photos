@@ -7,60 +7,56 @@
 
 use drivedeck_core::tr;
 use std::io::{Error, ErrorKind, Read, Result, Write};
-use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Component, Path, PathBuf};
 
-use drivedeck_core::core::{data_home, rename_noreplace};
+use drivedeck_core::core::rename_noreplace;
 
-/// A file in the trash, and where it was.
-#[derive(Debug, Clone)]
-pub struct Trashed {
-    pub original: PathBuf,
-    pub file: PathBuf,
-    info: PathBuf,
+#[cfg(target_os = "linux")]
+#[path = "bin_linux.rs"]
+mod bin;
+#[cfg(windows)]
+#[path = "bin_windows.rs"]
+mod bin;
+use bin::same_notes;
+pub use bin::{Trashed, home_trash, restore, trash, trashed};
+
+/// Gives a file another date. (It has to be opened for writing: on Windows nothing less will do.)
+pub fn set_date(file: &Path, when: std::time::SystemTime) -> Result<()> {
+    std::fs::File::options()
+        .write(true)
+        .open(file)?
+        .set_modified(when)
 }
 
-/// The desktop's own trash.
-pub fn home_trash() -> PathBuf {
-    data_home().join("Trash")
-}
-
-fn device(p: &Path) -> Result<u64> {
-    Ok(std::fs::symlink_metadata(p)?.dev())
-}
-
-/// The top folder of the drive a file is on.
-fn drive_top(file: &Path) -> Result<PathBuf> {
-    let dev = device(file)?;
-    let mut top = file.parent().unwrap_or(file).to_path_buf();
-    while let Some(up) = top.parent() {
-        if device(up)? != dev {
-            break;
-        }
-        top = up.to_path_buf();
+/// Which file on the disk this is, whatever way leads to it: two names of one file say the same.
+pub fn which(file: &Path) -> Option<(u64, u64)> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let m = std::fs::metadata(file).ok()?;
+        Some((m.dev(), m.ino()))
     }
-    Ok(top)
-}
-
-fn private_dir(p: &Path) -> Result<()> {
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(p)
-}
-
-/// As the trash's notes want a path: everything but plain characters as %XX.
-fn escaped(p: &Path) -> String {
-    use std::os::unix::ffi::OsStrExt;
-    let mut out = String::new();
-    for &b in p.as_os_str().as_bytes() {
-        if b.is_ascii_alphanumeric() || b"/-_.~".contains(&b) {
-            out.push(b as char);
-        } else {
-            out.push_str(&format!("%{b:02X}"));
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use std::os::windows::io::AsRawHandle;
+        use windows_sys::Win32::Storage::FileSystem::{
+            BY_HANDLE_FILE_INFORMATION, FILE_FLAG_BACKUP_SEMANTICS, GetFileInformationByHandle,
+        };
+        // (opened to ask about it, not to read it: nothing is fetched for that)
+        let f = std::fs::File::options()
+            .access_mode(0)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+            .open(file)
+            .ok()?;
+        let mut i = BY_HANDLE_FILE_INFORMATION::default();
+        // SAFETY: an open file, and a place of our own for the answer
+        if unsafe { GetFileInformationByHandle(f.as_raw_handle(), &mut i) } == 0 {
+            return None;
         }
+        let number = u64::from(i.nFileIndexHigh) << 32 | u64::from(i.nFileIndexLow);
+        Some((u64::from(i.dwVolumeSerialNumber), number))
     }
-    out
 }
 
 /// "a.jpg" -> "a (2).jpg".
@@ -72,79 +68,6 @@ pub fn numbered(name: &str, n: usize) -> String {
     }
 }
 
-/// Puts one file in the trash (freedesktop.org's rules, so every file manager can bring it back).
-/// `root`: the synced folder. A trash inside it would only be synced too, so then, and when the
-/// drive can't have one, the file goes to the home folder's trash.
-pub fn trash(file: &Path, root: &Path, home: &Path) -> Result<Trashed> {
-    if !std::fs::symlink_metadata(file)?.is_file() {
-        return Err(Error::new(ErrorKind::InvalidInput, tr!("It isn't a file.")));
-    }
-    private_dir(home)?;
-    if device(home)? == device(file)? {
-        return put_in(file, home, file);
-    }
-    let top = drive_top(file)?;
-    // SAFETY: only asks who is running this
-    let own = top.join(format!(".Trash-{}", unsafe { libc::getuid() }));
-    if !own.starts_with(root) && private_dir(&own).is_ok() {
-        let from = file.strip_prefix(&top).unwrap_or(file);
-        return put_in(file, &own, from);
-    }
-    put_in(file, home, file)
-}
-
-fn put_in(file: &Path, trash: &Path, noted: &Path) -> Result<Trashed> {
-    let (files, infos) = (trash.join("files"), trash.join("info"));
-    private_dir(&files)?;
-    private_dir(&infos)?;
-    let name = file
-        .file_name()
-        .and_then(|n| n.to_str())
-        .ok_or(ErrorKind::InvalidInput)?;
-    let note = format!(
-        "[Trash Info]\nPath={}\nDeletionDate={}\n",
-        escaped(noted),
-        chrono::Local::now().format("%Y-%m-%dT%H:%M:%S")
-    );
-    // (with its number and ".trashinfo" it still has to be a name a drive takes; the note has all of it)
-    let short = shorter(name, 230);
-    for n in 1..10_000 {
-        let name = if n == 1 {
-            short.clone()
-        } else {
-            numbered(&short, n)
-        };
-        let info = infos.join(format!("{name}.trashinfo"));
-        // (making the note claims the name, as the rules say)
-        let mut f = match std::fs::File::create_new(&info) {
-            Ok(f) => f,
-            Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(e),
-        };
-        let to = files.join(&name);
-        let done = f
-            .write_all(note.as_bytes())
-            .and_then(|()| f.sync_all())
-            .and_then(|()| carry(file, &to));
-        match done {
-            Ok(()) => {
-                return Ok(Trashed {
-                    original: file.to_path_buf(),
-                    file: to,
-                    info,
-                });
-            }
-            Err(e) => {
-                let _ = std::fs::remove_file(&info);
-                if e.kind() != ErrorKind::AlreadyExists {
-                    return Err(e);
-                }
-            }
-        }
-    }
-    Err(ErrorKind::AlreadyExists.into())
-}
-
 /// Moves a file without ever replacing one. To another drive: copied, checked, and only then
 /// taken away from where it was.
 fn carry(from: &Path, to: &Path) -> Result<()> {
@@ -152,6 +75,7 @@ fn carry(from: &Path, to: &Path) -> Result<()> {
         Err(e) if e.kind() == ErrorKind::CrossesDevices => {}
         // (network drives and some Windows ones can't promise that: a second name for the file,
         // which never replaces one either, then the first name taken away; else a copy)
+        #[cfg(unix)]
         Err(e)
             if matches!(
                 e.raw_os_error(),
@@ -188,17 +112,6 @@ fn carry(from: &Path, to: &Path) -> Result<()> {
         let _ = std::fs::remove_file(to);
     }
     done
-}
-
-/// Brings a file back from the trash. If something else has its place by now, that stays, and
-/// the file comes back beside it as "name (2)". Says where it is.
-/// `name`: what it's called there now. None: as it was.
-pub fn restore(t: &Trashed, name: Option<&str>) -> Result<PathBuf> {
-    let dir = t.original.parent().ok_or(ErrorKind::InvalidInput)?;
-    std::fs::create_dir_all(dir)?;
-    let to = place(&t.file, dir, name.unwrap_or(name_of(&t.original)?))?;
-    let _ = std::fs::remove_file(&t.info);
-    Ok(to)
 }
 
 fn name_of(p: &Path) -> Result<&str> {
@@ -333,80 +246,6 @@ fn join(dir: &str, name: &str) -> String {
     }
 }
 
-/// "%20" and the like as they were.
-fn unescaped(s: &str) -> PathBuf {
-    use std::os::unix::ffi::OsStringExt;
-    let b = s.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        let two = s
-            .get(i + 1..i + 3)
-            .filter(|_| b[i] == b'%')
-            .and_then(|h| u8::from_str_radix(h, 16).ok());
-        out.push(two.unwrap_or(b[i]));
-        i += if two.is_some() { 3 } else { 1 };
-    }
-    std::ffi::OsString::from_vec(out).into()
-}
-
-/// The files in this PC's trash that were in one of these folders, the latest deleted first, each
-/// with when that was (as the clock here showed it).
-pub fn trashed(roots: &[PathBuf], home: &Path) -> Vec<(Trashed, Option<chrono::NaiveDateTime>)> {
-    let mut places = vec![(home.to_path_buf(), PathBuf::from("/"))];
-    for r in roots {
-        // (a folder on another drive has its trash there)
-        if let Ok(top) = drive_top(&r.join("x")).or_else(|_| drive_top(r)) {
-            // SAFETY: only asks who is running this
-            let own = top.join(format!(".Trash-{}", unsafe { libc::getuid() }));
-            if !places.iter().any(|p| p.0 == own) {
-                places.push((own, top));
-            }
-        }
-    }
-    let mut out = Vec::new();
-    for (trash, top) in places {
-        for e in std::fs::read_dir(trash.join("info"))
-            .into_iter()
-            .flatten()
-            .flatten()
-        {
-            let info = e.path();
-            let (Some(name), Ok(note)) = (
-                info.file_stem().map(|n| trash.join("files").join(n)),
-                std::fs::read_to_string(&info),
-            ) else {
-                continue;
-            };
-            let line = |k: &str| note.lines().find_map(|l| l.strip_prefix(k));
-            let Some(original) = line("Path=").map(|p| top.join(unescaped(p))) else {
-                continue;
-            };
-            let ours = roots.iter().any(|r| original.starts_with(r));
-            // (a path that climbs out again isn't one a trash writes)
-            let odd = original
-                .components()
-                .any(|c| matches!(c, std::path::Component::ParentDir));
-            if !ours || odd || !std::fs::symlink_metadata(&name).is_ok_and(|m| m.is_file()) {
-                continue;
-            }
-            let when = line("DeletionDate=").and_then(|d| {
-                chrono::NaiveDateTime::parse_from_str(d.trim(), "%Y-%m-%dT%H:%M:%S").ok()
-            });
-            out.push((
-                Trashed {
-                    original,
-                    file: name,
-                    info,
-                },
-                when,
-            ));
-        }
-    }
-    out.sort_by_key(|t| std::cmp::Reverse(t.1));
-    out
-}
-
 /// Writes a file's new content beside it first, under a name the sync client passes by.
 fn written(dir: &Path, bytes: &[u8]) -> Result<PathBuf> {
     written_from(dir, &mut &bytes[..])
@@ -451,31 +290,6 @@ pub fn write_beside(root: &Path, rel: &str, bytes: &[u8], ext: &str) -> Result<S
         rel.rsplit_once('/').map_or("", |(d, _)| d),
         name_of(&done?)?,
     ))
-}
-
-/// The stars, tags and comments file managers keep beside a file's content go along to another one.
-/// (As far as its drive can keep them.)
-fn same_notes(from: &std::fs::File, to: &std::fs::File) {
-    use std::os::fd::AsRawFd;
-    let (from, to) = (from.as_raw_fd(), to.as_raw_fd());
-    let mut names = vec![0u8; 64 << 10];
-    // SAFETY: (all of these) the buffer is ours and as long as said, and both files are open
-    let n = unsafe { libc::flistxattr(from, names.as_mut_ptr().cast(), names.len()) };
-    names.truncate(usize::try_from(n).unwrap_or(0));
-    for name in names.split_inclusive(|b| *b == 0) {
-        let Ok(name) = std::ffi::CStr::from_bytes_with_nul(name) else {
-            continue;
-        };
-        if !name.to_bytes().starts_with(b"user.") {
-            continue;
-        }
-        let mut value = vec![0u8; 64 << 10];
-        let n =
-            unsafe { libc::fgetxattr(from, name.as_ptr(), value.as_mut_ptr().cast(), value.len()) };
-        if let Ok(n) = usize::try_from(n) {
-            unsafe { libc::fsetxattr(to, name.as_ptr(), value.as_ptr().cast(), n, 0) };
-        }
-    }
 }
 
 /// Puts new content in a file's place, all at once: it's never half written.
@@ -663,7 +477,7 @@ pub fn add(
         let _ = std::fs::remove_file(&tmp);
     }
     let Some(at) = done? else { return Ok(None) };
-    let dir = to.strip_prefix(root).unwrap_or(&to).to_string_lossy();
+    let dir = super::key(to.strip_prefix(root).unwrap_or(&to));
     Ok(Some(join(&dir, name_of(&at)?)))
 }
 
@@ -681,11 +495,7 @@ pub fn move_to(root: &Path, rel: &str, dir: &str, name: Option<&str>) -> Result<
         }
         real_case(root, inside(root, dir)?)
     };
-    let dir = &to
-        .strip_prefix(root)
-        .unwrap_or(&to)
-        .to_string_lossy()
-        .into_owned();
+    let dir = &super::key(to.strip_prefix(root).unwrap_or(&to));
     // (a file that's gone must not leave a new, empty folder behind)
     std::fs::symlink_metadata(&from)?;
     if from.parent() == Some(&to) {
@@ -742,7 +552,8 @@ fn real_case(root: &Path, dir: PathBuf) -> PathBuf {
     let mut at = root.to_path_buf();
     for part in dir.strip_prefix(root).unwrap_or(&dir).components() {
         let part = part.as_os_str().to_string_lossy();
-        let there = (!at.join(&*part).exists())
+        // (Windows finds "Trips" by "trips" too: there the names have to be looked at)
+        let there = (cfg!(windows) || !at.join(&*part).exists())
             .then(|| std::fs::read_dir(&at).ok())
             .flatten()
             .and_then(|d| {
@@ -786,6 +597,7 @@ mod tests {
         fn root(&self) -> PathBuf {
             self.0.join("root")
         }
+        #[cfg(target_os = "linux")]
         fn trash(&self) -> PathBuf {
             self.0.join("Trash")
         }
@@ -804,6 +616,18 @@ mod tests {
         }
     }
 
+    /// A way to a folder from somewhere else. (On Windows a junction, which everybody may make.)
+    fn link(to: &Path, at: &Path) {
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(to, at).unwrap();
+        #[cfg(windows)]
+        {
+            let mut c = std::process::Command::new("cmd");
+            c.args(["/C", "mklink", "/J"]).arg(at).arg(to);
+            assert!(c.output().unwrap().status.success());
+        }
+    }
+
     #[test]
     fn a_copy_of_a_very_long_name_can_be_saved() {
         let d = tempfile::tempdir().unwrap();
@@ -817,6 +641,7 @@ mod tests {
         assert_eq!(edited_name("a (edited)", "png"), "a (edited).png");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn a_very_long_name_can_be_deleted_and_comes_back() {
         let d = tempfile::tempdir().unwrap();
@@ -835,6 +660,7 @@ mod tests {
         assert!(f.exists());
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn what_file_managers_note_stays_with_the_file() {
         use std::os::unix::ffi::OsStrExt;
@@ -905,6 +731,7 @@ mod tests {
         assert!(bad_name(&long).is_none() && long.ends_with("é.jpg"));
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn deleted_files_come_back_as_they_were() {
         let d = Dir::new("trash");
@@ -931,6 +758,7 @@ mod tests {
         assert!(trash(&d.root().join("gone.jpg"), &d.root(), &d.trash()).is_err());
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn the_folder_going_away_does_not_stop_undo() {
         let d = Dir::new("folder");
@@ -991,7 +819,7 @@ mod tests {
             "New/Deep/a.jpg"
         );
         assert_eq!(move_to(&r, "New/Deep/a.jpg", "", None).unwrap(), "a.jpg");
-        std::os::unix::fs::symlink(&d.0, r.join("out")).unwrap();
+        link(&d.0, &r.join("out"));
         for bad in ["..", "../x", "out", "out/x", "a|b", "Trips/../.."] {
             assert!(move_to(&r, "a.jpg", bad, None).is_err(), "{bad}");
         }
@@ -999,13 +827,15 @@ mod tests {
         assert_eq!(d.read("a.jpg"), "top");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn across_drives_it_is_copied_checked_then_moved() {
         let d = Dir::new("drives");
         // (another drive on every Linux desktop; skipped where it's the same one)
         let shm = Path::new("/dev/shm").join(format!("ddp-files-{}", std::process::id()));
         let _ = fs::remove_dir_all(&shm);
-        if fs::create_dir(&shm).is_err() || device(&shm).unwrap() == device(&d.0).unwrap() {
+        if fs::create_dir(&shm).is_err() || bin::device(&shm).unwrap() == bin::device(&d.0).unwrap()
+        {
             let _ = fs::remove_dir_all(&shm);
             return;
         }
@@ -1027,6 +857,7 @@ mod tests {
         fs::remove_dir_all(&shm).unwrap();
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn the_trash_is_listed_and_put_back() {
         let d = tempfile::tempdir().unwrap();

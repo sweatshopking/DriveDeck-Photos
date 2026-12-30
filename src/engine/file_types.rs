@@ -37,6 +37,15 @@ pub fn is_supported_picture(path: &Path) -> bool {
     false
 }
 
+/// Every ending that's shown, for the choice of files.
+#[cfg(windows)]
+pub fn all() -> impl Iterator<Item = &'static str> {
+    let two = PICTURES_SUFFIXES
+        .into_iter()
+        .chain(RAW_SUFFIXES.iter().copied());
+    two.chain(VIDEO_SUFFIXES.iter().copied())
+}
+
 /// Every camera maker's own.
 const RAW_SUFFIXES: &[&str] = &[
     "dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "sr2", "srf", "raf", "orf", "rw2", "rwl",

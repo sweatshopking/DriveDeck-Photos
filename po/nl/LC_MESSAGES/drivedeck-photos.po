@@ -29,6 +29,9 @@ msgstr "Verbergen tot morgen"
 msgid "Show my Pictures folder"
 msgstr "Mijn map Afbeeldingen tonen"
 
+msgid "Show my OneDrive folder"
+msgstr "Mijn OneDrive-map tonen"
+
 msgid "Another folder…"
 msgstr "Andere map…"
 
@@ -2800,6 +2803,12 @@ msgstr "Je systeem heeft het onderdeel dat deze foto's opent nog niet. Toevoegen
 
 msgid "Videos need one more thing"
 msgstr "Video's hebben nog één ding nodig"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "In een map op deze computer of op OneDrive. Ze blijven waar ze zijn."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Photos voor Windows kan deze nog niet tonen. Ze blijven in je mappen zoals ze zijn."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Foto's speelt video's af met mpv, een gratis speler die nog niet op je systeem staat."

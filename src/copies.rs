@@ -276,13 +276,10 @@ fn key_of(v: &[&One]) -> Sum {
 
 /// One file seen in two places (a link, a folder inside another one) isn't two.
 fn once_each(v: Vec<&One>) -> Vec<&One> {
-    use std::os::unix::fs::MetadataExt;
+    use crate::storage::files::which;
     let mut seen = HashSet::new();
     v.into_iter()
-        .filter(|o| {
-            o.online.is_some()
-                || std::fs::metadata(&o.file).is_ok_and(|m| seen.insert((m.dev(), m.ino())))
-        })
+        .filter(|o| o.online.is_some() || which(&o.file).is_some_and(|w| seen.insert(w)))
         .collect()
 }
 

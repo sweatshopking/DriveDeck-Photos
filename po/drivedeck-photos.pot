@@ -20,6 +20,9 @@ msgstr ""
 msgid "Show my Pictures folder"
 msgstr ""
 
+msgid "Show my OneDrive folder"
+msgstr ""
+
 msgid "Another folder…"
 msgstr ""
 
@@ -2790,6 +2793,12 @@ msgid "Your system doesn't have the part that opens these photos yet. It's free 
 msgstr ""
 
 msgid "Videos need one more thing"
+msgstr ""
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr ""
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
 msgstr ""
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."

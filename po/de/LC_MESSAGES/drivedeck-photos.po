@@ -23,6 +23,9 @@ msgstr "Bis morgen ausblenden"
 msgid "Show my Pictures folder"
 msgstr "Meinen Bilder-Ordner anzeigen"
 
+msgid "Show my OneDrive folder"
+msgstr "Meinen OneDrive-Ordner anzeigen"
+
 msgid "Another folder…"
 msgstr "Anderer Ordner …"
 
@@ -2794,6 +2797,12 @@ msgstr "Deinem System fehlt noch der Teil, der diese Fotos öffnet. Er lässt si
 
 msgid "Videos need one more thing"
 msgstr "Videos brauchen noch etwas"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "In einem Ordner auf diesem Computer oder auf OneDrive. Sie bleiben, wo sie sind."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Photos für Windows kann diese noch nicht anzeigen. In deinen Ordnern bleiben sie, wie sie sind."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Fotos spielt Videos mit mpv ab, einem kostenlosen Abspielprogramm, das auf deinem System noch fehlt."

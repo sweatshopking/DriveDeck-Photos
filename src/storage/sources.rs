@@ -7,7 +7,7 @@
 use drivedeck_core::tr;
 use std::path::{Path, PathBuf};
 
-use super::{Caps, Entry, Result, Storage};
+use super::{Caps, Entry, Result, Storage, real};
 use crate::engine::file_types;
 use crate::settings::Settings;
 
@@ -71,14 +71,9 @@ pub fn added_folder(id: &str) -> Option<&str> {
     id.strip_prefix(ADDED)
 }
 
-/// With links followed, so two ways to one folder are the same.
-fn real(p: &Path) -> PathBuf {
-    p.canonicalize().unwrap_or_else(|_| p.to_path_buf())
-}
-
 /// "Trips/North" -> "Trips/North/"; the top folder is "".
 fn as_prefix(p: &Path) -> String {
-    let s = p.to_string_lossy();
+    let s = super::key(p);
     if s.is_empty() {
         String::new()
     } else {
@@ -133,6 +128,11 @@ pub fn chosen(settings: &Settings, accounts: &[Source]) -> Vec<Source> {
         out.push(a);
     }
     out
+}
+
+/// Whether a folder's photos show already.
+pub fn shows(settings: &Settings, accounts: &[Source], folder: &Path) -> bool {
+    chosen(settings, accounts).iter().any(|s| s.covers(folder))
 }
 
 /// What Photos looks at now.
@@ -239,13 +239,22 @@ pub fn leave_out_path(
 }
 
 /// The account whose sync sees a folder, turned on in Photos or not: deleting there deletes on
-/// OneDrive too.
+/// OneDrive too. (For one that only the system's own OneDrive program knows, a name that's no account's.)
 pub fn synced_by(root: &Path, accounts: &[Source]) -> Option<String> {
+    synced_in(root, accounts, &super::onedrive::synced_folders())
+}
+
+fn synced_in(
+    root: &Path,
+    accounts: &[Source],
+    others: &[super::onedrive::Synced],
+) -> Option<String> {
     let root = real(root);
-    accounts
-        .iter()
-        .find(|a| root.starts_with(real(&a.root)))
-        .map(|a| a.id.clone())
+    let account = accounts.iter().find(|a| root.starts_with(real(&a.root)));
+    account.map(|a| a.id.clone()).or_else(|| {
+        let other = others.iter().find(|s| root.starts_with(real(&s.root)));
+        other.map(|s| format!("onedrive:{}", s.name))
+    })
 }
 
 impl Storage for Source {
@@ -318,11 +327,12 @@ impl Storage for Source {
                 continue;
             };
             // (the folder's own photos may be left out while its subfolders aren't)
-            if rel.to_str().is_some_and(|r| self.skips(r)) {
+            let rel = super::key(rel);
+            if self.skips(&rel) {
                 continue;
             }
             let Ok(meta) = e.metadata() else {
-                unread.push(rel.to_string_lossy().into_owned());
+                unread.push(rel);
                 continue;
             };
             let modified = meta
@@ -332,7 +342,7 @@ impl Storage for Source {
                 .map(|d| d.as_secs() as i64)
                 .unwrap_or(0);
             visit(Entry {
-                path: rel.to_string_lossy().into_owned(),
+                path: rel,
                 size: meta.len(),
                 modified,
                 local: Some(p.to_path_buf()),
@@ -357,6 +367,39 @@ mod tests {
     }
     use std::fs;
 
+    /// On Windows, OneDrive's own program has the folder, and no account of Photos' is about it.
+    #[test]
+    fn a_folder_onedrive_syncs_is_known_as_one() {
+        let d = tempfile::tempdir().unwrap();
+        let t = real(d.path());
+        for f in ["OneDrive/Bilder/Trips", "Cards"] {
+            fs::create_dir_all(t.join(f)).unwrap();
+        }
+        let others = [crate::storage::onedrive::Synced {
+            name: "Personal".into(),
+            root: t.join("OneDrive"),
+        }];
+        let by = |f: &str| synced_in(&t.join(f), &[], &others);
+        assert_eq!(by("OneDrive").as_deref(), Some("onedrive:Personal"));
+        assert_eq!(
+            by("OneDrive/Bilder/Trips").as_deref(),
+            Some("onedrive:Personal")
+        );
+        assert_eq!((by("Cards"), by("")), (None, None));
+
+        // the whole of it and Pictures in it: each photo once
+        fs::write(t.join("OneDrive/Bilder/Trips/a.jpg"), "x").unwrap();
+        let mut s = Settings::default();
+        add_folder(&mut s, &[], &t.join("OneDrive/Bilder")).unwrap();
+        add_folder(&mut s, &[], &t.join("OneDrive")).unwrap();
+        let mut seen = Vec::new();
+        for src in chosen(&s, &[]) {
+            src.list(&mut |e| seen.push(e.path)).unwrap();
+        }
+        assert_eq!(seen, ["Bilder/Trips/a.jpg"]);
+        assert!(shows(&s, &[], &t.join("OneDrive")) && !shows(&s, &[], &t.join("Cards")));
+    }
+
     #[test]
     fn accounts_and_folders_come_and_go() {
         let t = std::env::temp_dir().join(format!("ddp-sources-{}", std::process::id()));
@@ -365,7 +408,7 @@ mod tests {
             fs::create_dir_all(t.join(d)).unwrap();
             fs::write(t.join(d).join("a.jpg"), "x").unwrap();
         }
-        let t = t.canonicalize().unwrap();
+        let t = real(&t);
         let acc = |id: &str, dir: &str| Source {
             id: id.into(),
             name: dir.into(),
@@ -386,7 +429,8 @@ mod tests {
                             .parent()
                             .unwrap()
                             .display()
-                            .to_string(),
+                            .to_string()
+                            .replace('\\', "/"),
                     );
                 })
                 .unwrap();

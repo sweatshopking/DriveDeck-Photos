@@ -29,6 +29,9 @@ msgstr "Ocultar hasta mañana"
 msgid "Show my Pictures folder"
 msgstr "Mostrar mi carpeta Imágenes"
 
+msgid "Show my OneDrive folder"
+msgstr "Mostrar mi carpeta de OneDrive"
+
 msgid "Another folder…"
 msgstr "Otra carpeta…"
 
@@ -2800,6 +2803,12 @@ msgstr "Tu sistema aún no tiene la pieza que abre estas fotos. Añadirla es gra
 
 msgid "Videos need one more thing"
 msgstr "A los vídeos les falta una cosa"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "En una carpeta de este equipo o en OneDrive. Se quedan donde están."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Photos para Windows aún no puede mostrarlos. Se quedan en tus carpetas tal como están."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Fotos reproduce los vídeos con mpv, un reproductor gratuito que aún no está en tu sistema."

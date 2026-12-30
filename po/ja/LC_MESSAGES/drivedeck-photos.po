@@ -29,6 +29,9 @@ msgstr "明日まで隠す"
 msgid "Show my Pictures folder"
 msgstr "自分のピクチャフォルダーを表示"
 
+msgid "Show my OneDrive folder"
+msgstr "OneDrive フォルダーを表示"
+
 msgid "Another folder…"
 msgstr "別のフォルダー…"
 
@@ -2779,6 +2782,12 @@ msgstr "この写真を開く部品がシステムにまだありません。無
 
 msgid "Videos need one more thing"
 msgstr "動画にはあと1つ必要です"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "このコンピューターのフォルダー、または OneDrive に。写真は今の場所のままです。"
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Windows 版の Photos ではまだ表示できません。ファイルはフォルダーにそのまま残ります。"
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "「写真」は無料のプレーヤーmpvで動画を再生しますが、システムにまだ入っていません。"

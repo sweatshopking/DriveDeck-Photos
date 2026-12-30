@@ -275,15 +275,36 @@ fn look_at((faces, pets): &(faces::Finder, pets::Finder), file: &Path) -> Option
 }
 
 /// Everything else goes first.
+#[cfg(windows)]
+pub(crate) fn stand_back() {
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_IDLE,
+    };
+    // SAFETY: only changes this thread's own place in the line
+    unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_IDLE) };
+}
+
+/// Everything else goes first.
+#[cfg(target_os = "linux")]
 pub(crate) fn stand_back() {
     // SAFETY: only changes this thread's own place in the line (on Linux "0" is the thread)
     unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, 19) };
 }
 
+#[cfg(target_os = "linux")]
 fn on_battery() -> bool {
     battery_in(Path::new("/sys/class/power_supply"))
 }
 
+#[cfg(windows)]
+fn on_battery() -> bool {
+    use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+    let mut now = SYSTEM_POWER_STATUS::default();
+    // SAFETY: it fills in what's ours. (0: not plugged in; a PC without a battery says 1 or 255)
+    unsafe { GetSystemPowerStatus(&mut now) != 0 && now.ACLineStatus == 0 }
+}
+
+#[cfg(target_os = "linux")]
 fn battery_in(supplies: &Path) -> bool {
     let read = |p: &Path, n: &str| std::fs::read_to_string(p.join(n)).unwrap_or_default();
     let (mut plugged, mut battery) = (false, false);
@@ -406,6 +427,7 @@ pub fn forget(library: &Path) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn only_a_pc_with_a_battery_runs_on_it() {
         let d = tempfile::tempdir().unwrap();

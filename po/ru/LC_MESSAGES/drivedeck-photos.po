@@ -29,6 +29,9 @@ msgstr "Скрыть до завтра"
 msgid "Show my Pictures folder"
 msgstr "Показать мою папку «Изображения»"
 
+msgid "Show my OneDrive folder"
+msgstr "Показать мою папку OneDrive"
+
 msgid "Another folder…"
 msgstr "Другая папка…"
 
@@ -2821,6 +2824,12 @@ msgstr "В вашей системе пока нет части, которая 
 
 msgid "Videos need one more thing"
 msgstr "Для видео нужно ещё кое-что"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "В папке на этом компьютере или в OneDrive. Они останутся на своих местах."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Photos для Windows пока не может их показать. Они остаются в ваших папках без изменений."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "«Фото» воспроизводит видео с помощью mpv, бесплатного проигрывателя, которого в вашей системе пока нет."

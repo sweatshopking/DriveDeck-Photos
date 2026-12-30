@@ -29,6 +29,9 @@ msgstr "Schovat do zítřka"
 msgid "Show my Pictures folder"
 msgstr "Zobrazit moji složku Obrázky"
 
+msgid "Show my OneDrive folder"
+msgstr "Zobrazit moji složku OneDrive"
+
 msgid "Another folder…"
 msgstr "Jiná složka…"
 
@@ -2821,6 +2824,12 @@ msgstr "V systému zatím není součást, která tyto fotky otevírá. Lze ji z
 
 msgid "Videos need one more thing"
 msgstr "Videa potřebují ještě jednu věc"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "Ve složce v tomto počítači nebo na OneDrive. Zůstanou tam, kde jsou."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Photos pro Windows je zatím neumí zobrazit. Ve vašich složkách zůstávají tak, jak jsou."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Photos přehrává videa pomocí mpv, přehrávače zdarma, který v systému zatím není."

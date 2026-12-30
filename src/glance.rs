@@ -139,18 +139,24 @@ pub fn metered() -> bool {
     {
         return is;
     }
+    #[cfg(target_os = "linux")]
     let ask = || -> zbus::Result<u32> {
         let bus = zbus::blocking::Connection::system()?;
         let at = "org.freedesktop.NetworkManager";
         let all = zbus::blocking::Proxy::new(&bus, at, "/org/freedesktop/NetworkManager", at)?;
         all.get_property("Metered")
     };
+    #[cfg(target_os = "linux")]
     let is = ask().is_ok_and(is_metered);
+    // (it's only asked for what comes from an account, and there are none yet: docs/port-plan.md, 6.2)
+    #[cfg(windows)]
+    let is = false;
     *last = Some((Instant::now(), is));
     is
 }
 
 /// 1 is yes, and 3 is a guess that it is.
+#[cfg(any(target_os = "linux", test))]
 fn is_metered(said: u32) -> bool {
     matches!(said, 1 | 3)
 }

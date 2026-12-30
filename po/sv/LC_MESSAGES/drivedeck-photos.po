@@ -29,6 +29,9 @@ msgstr "Göm till i morgon"
 msgid "Show my Pictures folder"
 msgstr "Visa min mapp Bilder"
 
+msgid "Show my OneDrive folder"
+msgstr "Visa min OneDrive-mapp"
+
 msgid "Another folder…"
 msgstr "En annan mapp…"
 
@@ -2800,6 +2803,12 @@ msgstr "Systemet har inte delen som öppnar de här fotona än. Den är gratis a
 
 msgid "Videos need one more thing"
 msgstr "Videor behöver en sak till"
+
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "I en mapp på den här datorn eller på OneDrive. De stannar där de är."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Photos för Windows kan inte visa dem än. De ligger kvar i dina mappar som de är."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Photos spelar upp videor med mpv, en gratis spelare som inte finns på systemet än."

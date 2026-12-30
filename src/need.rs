@@ -65,6 +65,23 @@ pub struct Help {
     pub command: String,
 }
 
+#[cfg(windows)]
+pub fn help(kind: Kind) -> Help {
+    // (what's needed will come with Photos itself there: docs/port-plan.md, stage 4)
+    Help {
+        title: match kind {
+            Kind::Heic => tr!("HEIC photos need one more thing"),
+            Kind::Avif => tr!("AVIF photos need one more thing"),
+            Kind::Video => tr!("Videos need one more thing"),
+        },
+        text: tr!(
+            "Photos for Windows can't show these yet. They stay in your folders as they are."
+        ),
+        command: String::new(),
+    }
+}
+
+#[cfg(not(windows))]
 pub fn help(kind: Kind) -> Help {
     let os = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
     let fixed = Path::new("/run/ostree-booted").exists();
@@ -118,6 +135,8 @@ pub fn help(kind: Kind) -> Help {
 
 /// `fixed`: a system whose own files don't change while it runs (Silverblue, Bazzite).
 /// `split`: Debian's libheif comes in parts.
+#[cfg(any(not(windows), test))]
+#[cfg(any(not(windows), test))]
 fn command(os_release: &str, kind: Kind, fixed: bool, split: bool) -> String {
     let of = |key: &str| {
         os_release

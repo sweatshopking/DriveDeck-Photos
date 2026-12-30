@@ -712,6 +712,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             .map_err(|e| slint::PlatformError::Other(tr!("No picture taken: {}", e)))?
     };
     let ui = PhotosWindow::new()?;
+    ui.set_accounts_offered(crate::storage::NEXTCLOUD || crate::storage::ONEDRIVE_SIGN_IN);
     words::window();
     // (once there is a window: before, there is nothing to tell it to)
     if let Err(e) = slint::set_xdg_app_id(APP_ID) {
@@ -749,7 +750,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let queue: Queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
     start_workers(&queue);
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
-    let asked = asked.map(|p| p.canonicalize().unwrap_or(p));
+    let asked = asked.map(|p| crate::storage::real(&p));
     STATE.with(|s| *s.borrow_mut() = Some(State::new(asked, queue)));
 
     ui.on_resized(|w| {
@@ -1365,7 +1366,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_bin_link(|i| {
         with(|s, _| {
             if i < 0 {
-                std::thread::spawn(|| crate::desktop::open_link("trash:/"));
+                std::thread::spawn(crate::desktop::open_bin);
                 return;
             }
             let mut on: Vec<String> = onedrives(s).into_iter().map(|o| o.0).collect();
@@ -1530,6 +1531,20 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             };
             let _ = slint::invoke_from_event_loop(move || {
                 change_sources(|st, accounts| sources::add_folder(st, accounts, &dir).err());
+            });
+        });
+    });
+    ui.on_add_onedrive(|| {
+        std::thread::spawn(|| {
+            let all = crate::storage::onedrive::synced_folders();
+            let _ = slint::invoke_from_event_loop(move || {
+                change_sources(|st, accounts| {
+                    let add = |s: &crate::storage::onedrive::Synced| {
+                        sources::add_folder(st, accounts, &s.root).err()
+                    };
+                    // (each that isn't there yet; what went wrong with the last one is said)
+                    all.iter().filter_map(add).last()
+                });
             });
         });
     });
@@ -3555,7 +3570,7 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
         .roots
         .iter()
         .filter_map(|(a, r)| {
-            let real = r.canonicalize().unwrap_or_else(|_| r.clone());
+            let real = crate::storage::real(r);
             Some((a.clone(), path.strip_prefix(real).ok()?.to_path_buf()))
         })
         .min_by_key(|p| p.1.as_os_str().len());
@@ -4118,7 +4133,7 @@ fn look_in_bin(s: &State) {
                     .find(|r| trashed.original.starts_with(&r.1))?
                     .clone();
                 let path = trashed.original.strip_prefix(&root).ok()?;
-                let path = path.to_string_lossy().into_owned();
+                let path = crate::storage::key(path);
                 if private.contains(&(account.clone(), path.clone())) {
                     return None;
                 }
@@ -4564,6 +4579,10 @@ fn pick(
 
 /// "/home/me/Pictures" -> "~/Pictures".
 fn short_path(p: &std::path::Path) -> String {
+    // (nobody on Windows knows "~")
+    if cfg!(windows) {
+        return p.display().to_string();
+    }
     let home = std::env::var_os("HOME").map(PathBuf::from);
     match home.as_ref().and_then(|h| p.strip_prefix(h).ok()) {
         Some(rest) if !rest.as_os_str().is_empty() => format!("~/{}", rest.display()),
@@ -4571,11 +4590,19 @@ fn short_path(p: &std::path::Path) -> String {
     }
 }
 
+/// OneDrive's own program keeps a folder here that Photos doesn't show yet.
+fn onedrive_waits(st: &crate::settings::Settings, accounts: &[Source]) -> bool {
+    crate::storage::onedrive::synced_folders()
+        .iter()
+        .any(|f| !sources::shows(st, accounts, &f.root))
+}
+
 /// Fills in the lists in Options.
 fn show_options(s: &State, ui: &PhotosWindow) {
     ui.global::<P>().set_on(s.people_on);
     let st = crate::settings::load();
     let accounts = crate::storage::accounts();
+    ui.set_onedrive_there(onedrive_waits(&st, &accounts));
     let count = |s: &State, id: &str| {
         let (mut p, mut v) = (0, 0);
         let all = s.all.iter().flat_map(|i| everywhere(s, i));
@@ -5289,13 +5316,17 @@ fn where_they_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String {
     }
     let all = crate::storage::accounts();
     // (a folder added by hand may still be in an account's synced folder)
+    // (or only a part of it is: so each photo's own folder is asked about, once)
     let synced: HashSet<String> = items
         .iter()
-        .map(|i| i.account.as_str())
+        .map(|i| {
+            let dir = i.path.rsplit_once('/').map_or("", |(d, _)| d);
+            (i.account.as_str(), dir)
+        })
         .collect::<HashSet<_>>()
         .into_iter()
-        .filter_map(|id| match sources::added_folder(id) {
-            Some(_) => sources::synced_by(roots.get(id)?, &all),
+        .filter_map(|(id, dir)| match sources::added_folder(id) {
+            Some(_) => sources::synced_by(&roots.get(id)?.join(dir), &all),
             None => Some(id.to_string()),
         })
         .collect();
@@ -5575,9 +5606,7 @@ fn play_motion(s: &State, ui: &PhotosWindow, unasked: bool) {
                 }
                 match video {
                     Some(v) => {
-                        use std::os::fd::AsRawFd;
-                        let at = PathBuf::from(format!("/proc/self/fd/{}", v.as_raw_fd()));
-                        crate::player::open_motion(ui, at, Some(v), unasked);
+                        crate::player::open_motion(ui, v.path(), Some(v), unasked);
                     }
                     None if unasked => {}
                     None => {
@@ -7138,9 +7167,14 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     let (title, text) = if s.roots.is_empty() {
         (
             tr!("Where are your photos?"),
-            tr!(
-                "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
-            ),
+            match crate::storage::NEXTCLOUD {
+                true => tr!(
+                    "In a folder on this computer, on OneDrive, or on your own Nextcloud. They stay where they are."
+                ),
+                false => {
+                    tr!("In a folder on this computer, or on OneDrive. They stay where they are.")
+                }
+            },
         )
     } else if !s.loaded {
         // (it's there in a moment: no words that come and go)
@@ -7200,6 +7234,10 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     ui.set_nothing_on(s.roots.is_empty());
     if s.roots.is_empty() {
         ui.set_pictures_there(crate::desktop::pictures().is_some());
+        ui.set_onedrive_there(onedrive_waits(
+            &crate::settings::load(),
+            &crate::storage::accounts(),
+        ));
     }
     ui.set_empty_title(title.into());
     ui.set_empty_text(text.into());
