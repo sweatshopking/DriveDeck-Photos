@@ -29,6 +29,9 @@ msgstr "Сховати до завтра"
 msgid "Show my Pictures folder"
 msgstr "Показати мою теку «Зображення»"
 
+msgid "Show my OneDrive folder"
+msgstr "Показати мою теку OneDrive"
+
 msgid "Another folder…"
 msgstr "Інша тека…"
 
@@ -619,6 +622,9 @@ msgstr "Сяйво або Темне. Скло з’являється саме,
 
 msgid "Help"
 msgstr "Довідка"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Встановлюється Photos {}. Це вікно закриється й саме відкриється знову"
 
 msgid "Photos {} is out"
 msgstr "Доступна Photos {}"
@@ -2822,6 +2828,9 @@ msgstr "У вашій системі ще немає компонента, як�
 msgid "Videos need one more thing"
 msgstr "Для відео потрібна ще одна річ"
 
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "Photos містить те, що відкриває такі файли, але тут цього бракує. Встановіть Photos ще раз."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Photos відтворює відео за допомогою mpv, безплатного програвача, якого у вашій системі ще немає."
 
@@ -2929,6 +2938,18 @@ msgstr "Припинити спільний доступ можна на сай�
 
 msgid "It isn't a file."
 msgstr "Це не файл."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Файл не видалено: на цьому диску немає кошика або файл для нього завеликий."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Файл є лише онлайн, тому звідси він не видаляється: його не можна було б повернути. Видаліть його у Провіднику."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Файл відкрито в іншій програмі. Спробуйте ще раз за мить."
+
+msgid "It couldn't be deleted."
+msgstr "Не вдалося видалити."
 
 msgid "The file changed while it was being moved."
 msgstr "Файл змінився під час переміщення."

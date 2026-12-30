@@ -1,7 +1,7 @@
 # DriveDeck Photos
 
 [**⬇ Download the latest version**](https://github.com/sweatshopking/DriveDeck-Photos/releases/latest)
-· `.deb` · `.rpm` · AppImage · x86-64 and ARM. If you have DriveDeck, it can install Photos for you, in its App settings.
+· Linux: `.deb` · `.rpm` · AppImage · Windows 10 and 11: `-setup.exe` · each for x86-64 and ARM. If you have DriveDeck, it can install Photos for you, in its App settings.
 
 Free, always. If you'd like to say thanks, you can [buy me a coffee](https://buymeacoffee.com/sweatshopking).
 
@@ -92,6 +92,19 @@ made up.)
   at a time.
 
 **Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, the RAW files of the usual cameras, and nearly every video.
+
+### On Windows
+
+New, and only tried on a few machines so far. Two things are different from Linux:
+
+- **OneDrive:** Windows' own OneDrive program syncs your photos already. Photos finds its folder by itself and shows what's in it, so there's
+  nothing to sign in to. Photos that are only online show with a small picture and their day, and are only downloaded when you open them.
+  The map, People, and the searches in photos leave them out until then.
+- **Deleted photos** go to Windows' Recycle Bin.
+
+HDR on screens that can show it isn't there yet. The installer needs no administrator. Windows may warn that it doesn't know who made it, as it isn't
+signed: **More info**, then **Run anyway**. It goes into your own folders, and taking it away in Windows' settings leaves your photos, library, and
+settings alone. The file ending in `aarch64-setup.exe` is for PCs with an ARM processor, such as those with a Snapdragon.
 
 **Updates itself:** it asks GitHub once a day for a newer version. Options switches that off, or keeps Photos offline.
 

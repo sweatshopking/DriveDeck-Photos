@@ -8,8 +8,15 @@ use crate::need::{Kind, works};
 
 /// What goes along, one thing a line.
 pub fn details() -> String {
-    let os = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
     let env = |n: &str| std::env::var(n).unwrap_or_else(|_| "unknown".into());
+    let (system, desktop) = match cfg!(windows) {
+        true => (windows(), "Windows".into()),
+        false => {
+            let os = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
+            let desktop = ["XDG_CURRENT_DESKTOP", "XDG_SESSION_TYPE"].map(env);
+            (system(&os), desktop.join(", "))
+        }
+    };
     let yes = |there: bool| if there { "yes" } else { "no" };
     let package = if std::env::var_os("APPIMAGE").is_some() {
         " (AppImage)"
@@ -17,14 +24,31 @@ pub fn details() -> String {
         ""
     };
     format!(
-        "DriveDeck Photos {}{package}\nSystem: {}\nDesktop: {}, {}\nHEIC photos: {}, videos: {}",
+        "DriveDeck Photos {}{package}\nSystem: {}\nDesktop: {}\nHEIC photos: {}, videos: {}",
         env!("CARGO_PKG_VERSION"),
-        system(&os),
-        env("XDG_CURRENT_DESKTOP"),
-        env("XDG_SESSION_TYPE"),
+        system,
+        desktop,
         yes(works(Kind::Heic)),
         yes(works(Kind::Video)),
     )
+}
+
+/// "Windows 10.0.22631": 22000 and more is what's called Windows 11.
+#[cfg(windows)]
+fn windows() -> String {
+    let at = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+    let build = windows_registry::LOCAL_MACHINE
+        .open(at)
+        .and_then(|k| k.get_string("CurrentBuildNumber"));
+    match build {
+        Ok(b) if b.bytes().all(|c| c.is_ascii_digit()) => format!("Windows 10.0.{b}"),
+        _ => "Windows".into(),
+    }
+}
+
+#[cfg(not(windows))]
+fn windows() -> String {
+    String::new()
 }
 
 fn system(os_release: &str) -> String {
@@ -58,7 +82,7 @@ mod tests {
     fn a_report_has_the_system_and_nothing_of_the_user() {
         assert_eq!(system("ID=x\nPRETTY_NAME=\"Fedora 43\"\n"), "Fedora 43");
         let d = details();
-        for private in ["HOME", "USER"] {
+        for private in ["HOME", "USER", "USERPROFILE", "USERNAME", "COMPUTERNAME"] {
             if let Ok(v) = std::env::var(private) {
                 assert!(!d.contains(&v), "{private}");
             }

@@ -1,0 +1,50 @@
+# What Photos is built from has to be compatible with the GPL-3.0 (docs/port-plan.md, "Licence rules").
+#   cargo deny --all-features check licenses sources
+# Something new that isn't on the list stops the build. Look into it by hand, and write down why it's fine.
+
+[graph]
+all-features = true
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-gnullvm",
+    "x86_64-pc-windows-msvc",
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+unused-allowed-license = "allow"
+allow = [
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0", # Boost: the FSF lists it as compatible
+    "ISC",
+    "Zlib",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "MPL-2.0",
+    "LGPL-2.1-only",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-only",
+    "LGPL-3.0-or-later",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+]
+
+# The list of certificate authorities the web trusts (Mozilla's). It's data under a permissive licence whose one condition is
+# that its text goes along (packaging/THIRD-PARTY.md). The FSF doesn't list it, so it's allowed for this package only.
+[[licenses.exceptions]]
+crate = "webpki-roots"
+allow = ["CDLA-Permissive-2.0"]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = ["https://github.com/sweatshopking/DriveDeck"]

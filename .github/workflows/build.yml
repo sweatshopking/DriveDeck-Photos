@@ -11,6 +11,21 @@ permissions:
   contents: read
 
 jobs:
+  # Everything Photos is built from has to be compatible with the GPL-3.0: deny.toml says what is.
+  licenses:
+    runs-on: ubuntu-24.04
+    env:
+      DENY: cargo-deny-0.22.3-x86_64-unknown-linux-musl
+      SUM: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the licences
+        run: |
+          curl -fsSLO "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/$DENY.tar.gz"
+          echo "$SUM  $DENY.tar.gz" | sha256sum -c
+          tar -xzf "$DENY.tar.gz"
+          "$DENY/cargo-deny" --locked --all-features check licenses sources
+
   test:
     runs-on: ubuntu-24.04
     steps:
@@ -24,7 +39,67 @@ jobs:
       - name: Format, lint and test
         run: |
           rustup component add rustfmt clippy
-          cargo fmt --check
+          cargo fmt --all --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+  # What opens HEIC, videos and RAW on Windows, from its own sources. (Built again only when the script changes.)
+  windows-libs:
+    strategy:
+      matrix:
+        arch: [x86_64, aarch64]
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    steps:
+      - name: Install what the script needs
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends bash ca-certificates curl gcc git libc6-dev make nasm patch perl pkg-config python3 python3-venv xz-utils
+      - uses: actions/checkout@v7
+      - id: kept
+        uses: actions/cache@v5
+        with:
+          path: /var/tmp/ddp-windows-libs/out-${{ matrix.arch }}
+          key: windows-libs-${{ matrix.arch }}-${{ hashFiles('packaging/windows-libs/build.sh') }}
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: ARCH=${{ matrix.arch }} packaging/windows-libs/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-libs-${{ matrix.arch }}
+          path: /var/tmp/ddp-windows-libs/out-${{ matrix.arch }}
+
+  # Windows, built so that it needs no runtime of Microsoft's (docs/port-plan.md)
+  check-windows:
+    needs: windows-libs
+    runs-on: windows-latest
+    env:
+      LLVM: llvm-mingw-20261215-ucrt-x86_64
+      SUM: 3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797
+      CARGO_BUILD_TARGET: x86_64-pc-windows-gnullvm
+      CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER: x86_64-w64-mingw32-clang
+      CC_x86_64_pc_windows_gnullvm: x86_64-w64-mingw32-clang
+      CXX_x86_64_pc_windows_gnullvm: x86_64-w64-mingw32-clang++
+      AR_x86_64_pc_windows_gnullvm: llvm-ar
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the compiler
+        run: |
+          curl -fsSLO "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$LLVM.zip"
+          echo "$SUM  $LLVM.zip" | sha256sum -c
+          7z x "$LLVM.zip" -o"$RUNNER_TEMP" >/dev/null
+          cygpath -w "$RUNNER_TEMP/$LLVM/bin" >> "$GITHUB_PATH"
+          rustup target add x86_64-pc-windows-gnullvm
+          rustup component add clippy
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-libs-x86_64
+          path: windows-libs
+      - name: Lint and test
+        run: |
+          export DDP_LIBS="$(cygpath -w "$PWD/windows-libs/lib")" PATH="$PWD/windows-libs/test:$PATH"
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
 
@@ -90,11 +165,69 @@ jobs:
           name: smoke-${{ matrix.kind }}-${{ matrix.runner }}
           path: dist/smoke-*.png
 
+  # The installers for Windows: for x64 and for ARM processors, both made on x64.
+  package-windows:
+    needs: [check-windows, windows-libs]
+    strategy:
+      matrix:
+        arch: [x86_64, aarch64]
+    runs-on: windows-latest
+    env:
+      DDP_TOOLS: D:\ddp-tools
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the tools
+        run: |
+          export DDP_TOOLS=$(cygpath -u "$DDP_TOOLS")
+          tools/windows/setup.sh
+          . tools/windows/env.sh
+          rustup target add ${{ matrix.arch }}-pc-windows-gnullvm
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-libs-${{ matrix.arch }}
+          path: windows-libs
+      - name: Build
+        run: |
+          export DDP_TOOLS=$(cygpath -u "$DDP_TOOLS") DDP_WINDOWS_LIBS=$PWD/windows-libs
+          packaging/windows/build.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages-windows-${{ matrix.arch }}
+          path: dist/*
+
+  # On machines that have none of the tools. (The one for x64 also has to run on Windows 11 with an ARM processor.)
+  smoke-test-windows:
+    needs: package-windows
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, arch: x86_64 }
+          - { runner: windows-11-arm, arch: aarch64 }
+          - { runner: windows-11-arm, arch: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages-windows-${{ matrix.arch }}
+          path: dist
+      - shell: powershell
+        run: packaging\windows\smoke-test.ps1 -Setup (Get-ChildItem dist\*-setup.exe).FullName -Out dist\smoke-${{ matrix.arch }}-on-${{ matrix.runner }}.png
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-windows-${{ matrix.arch }}-on-${{ matrix.runner }}
+          path: dist/smoke-*.png
+
   # Only for a tag like v0.1.0. DriveDeck and Photos itself look for SHA256SUMS.txt and check what
   # they download against it.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: smoke-test
+    needs: [smoke-test, smoke-test-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write

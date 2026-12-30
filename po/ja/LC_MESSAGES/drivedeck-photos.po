@@ -29,6 +29,9 @@ msgstr "明日まで隠す"
 msgid "Show my Pictures folder"
 msgstr "自分のピクチャフォルダーを表示"
 
+msgid "Show my OneDrive folder"
+msgstr "OneDrive フォルダーを表示"
+
 msgid "Another folder…"
 msgstr "別のフォルダー…"
 
@@ -617,6 +620,9 @@ msgstr "グロー、ダーク。デスクトップのぼかし効果がオンの
 
 msgid "Help"
 msgstr "ヘルプ"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "「写真」{} をインストールしています。このウィンドウは閉じて、自動的にまた開きます"
 
 msgid "Photos {} is out"
 msgstr "「写真」{} が出ました"
@@ -2780,6 +2786,9 @@ msgstr "この写真を開く部品がシステムにまだありません。無
 msgid "Videos need one more thing"
 msgstr "動画にはあと1つ必要です"
 
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "これらを開くための部品は「写真」に付属していますが、ここにはありません。「写真」をもう一度インストールしてください。"
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "「写真」は無料のプレーヤーmpvで動画を再生しますが、システムにまだ入っていません。"
 
@@ -2885,6 +2894,18 @@ msgstr "共有はOneDriveのウェブサイトで停止できます。そこで�
 
 msgid "It isn't a file."
 msgstr "ファイルではありません。"
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "削除されませんでした。このドライブにはごみ箱がないか、ファイルが大きすぎてごみ箱に入りません。"
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "オンラインにしかないため、ここからは削除されません。元に戻せなくなるためです。エクスプローラーで削除してください。"
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "ほかのプログラムがこのファイルを開いています。しばらくしてからもう一度お試しください。"
+
+msgid "It couldn't be deleted."
+msgstr "削除できませんでした。"
 
 msgid "The file changed while it was being moved."
 msgstr "移動中にファイルが変わりました。"

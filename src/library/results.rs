@@ -95,7 +95,11 @@ impl Shared<'_> {
         // (a name OneDrive's client leaves alone)
         let near = self.parts.join(format!("~{name}.tmp"));
         std::fs::copy(from, &near)?;
-        std::fs::File::open(&near)?.sync_all()?;
+        // (opened for writing: Windows only sees to it for one that may write)
+        std::fs::File::options()
+            .write(true)
+            .open(&near)?
+            .sync_all()?;
         std::fs::rename(&near, self.parts.join(name)).inspect_err(|_| {
             let _ = std::fs::remove_file(&near);
         })

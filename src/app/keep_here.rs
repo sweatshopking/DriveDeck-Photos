@@ -398,7 +398,11 @@ fn coming(is_here: bool) -> String {
 
 /// Where DriveDeck is, if it's one that can add folders.
 fn program() -> Option<PathBuf> {
-    let home = std::env::var_os("HOME").map(PathBuf::from)?;
+    // (there's no DriveDeck for Windows: OneDrive's own program is there)
+    if cfg!(windows) {
+        return None;
+    }
+    let home = drivedeck_core::core::home();
     let path = std::env::var_os("PATH").unwrap_or_default();
     let mut all: Vec<PathBuf> = std::env::split_paths(&path)
         .map(|d| d.join("drivedeck"))

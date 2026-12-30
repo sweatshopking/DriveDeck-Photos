@@ -98,9 +98,8 @@ fn find() -> Option<Lib> {
         // (it reads numbers the C way, whatever the language)
         libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
         // (1: Ubuntu 22.04's and Debian 11's; what's used here is the same in both)
-        let l = ["libmpv.so.2", "libmpv.so.1"]
-            .iter()
-            .find_map(|n| libloading::Library::new(n).ok())?;
+        let names = ["libmpv.so.2", "libmpv.so.1"].map(String::from);
+        let l = super::lib_file::open(&names, "libmpv-2.dll")?;
         macro_rules! get {
             ($n:literal) => {
                 *l.get(concat!($n, "\0").as_bytes()).ok()?
@@ -218,7 +217,6 @@ impl Mpv {
     }
 
     pub fn play(&self, file: &Path) {
-        use std::os::unix::ffi::OsStrExt;
         // (an address of a video that's only online: only ever from `online::stream`)
         if let Some(url) = file.to_str().filter(|f| is_address(f)) {
             if let (Ok(load), Ok(url)) = (CString::new("loadfile"), CString::new(url)) {
@@ -228,8 +226,7 @@ impl Mpv {
         }
         // (a whole path, from its "/": it's never taken for an address or an option)
         let path = std::path::absolute(file).unwrap_or_else(|_| file.to_path_buf());
-        let path = CString::new(path.as_os_str().as_bytes());
-        if let (Ok(load), Ok(f)) = (CString::new("loadfile"), path) {
+        if let (Ok(load), Some(f)) = (CString::new("loadfile"), super::c_path(&path)) {
             self.run(&[load, f]);
         }
     }

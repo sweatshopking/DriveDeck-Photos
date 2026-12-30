@@ -749,7 +749,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let queue: Queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
     start_workers(&queue);
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
-    let asked = asked.map(|p| p.canonicalize().unwrap_or(p));
+    let asked = asked.map(|p| crate::storage::real(&p));
     STATE.with(|s| *s.borrow_mut() = Some(State::new(asked, queue)));
 
     ui.on_resized(|w| {
@@ -1365,7 +1365,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_bin_link(|i| {
         with(|s, _| {
             if i < 0 {
-                std::thread::spawn(|| crate::desktop::open_link("trash:/"));
+                std::thread::spawn(crate::desktop::open_bin);
                 return;
             }
             let mut on: Vec<String> = onedrives(s).into_iter().map(|o| o.0).collect();
@@ -1530,6 +1530,20 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             };
             let _ = slint::invoke_from_event_loop(move || {
                 change_sources(|st, accounts| sources::add_folder(st, accounts, &dir).err());
+            });
+        });
+    });
+    ui.on_add_onedrive(|| {
+        std::thread::spawn(|| {
+            let all = crate::storage::onedrive::synced_folders();
+            let _ = slint::invoke_from_event_loop(move || {
+                change_sources(|st, accounts| {
+                    let add = |s: &crate::storage::onedrive::Synced| {
+                        sources::add_folder(st, accounts, &s.root).err()
+                    };
+                    // (each that isn't there yet; what went wrong with the last one is said)
+                    all.iter().filter_map(add).last()
+                });
             });
         });
     });
@@ -2091,9 +2105,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 }
                 if let Some(c) = &mut s.clipboard {
                     c.tend();
-                    let n = ui.global::<N>();
-                    if n.get_over() != c.over() {
-                        n.set_over(c.over());
+                    // (on Windows the window itself hears of it)
+                    #[cfg(not(windows))]
+                    {
+                        let n = ui.global::<N>();
+                        if n.get_over() != c.over() {
+                            n.set_over(c.over());
+                        }
                     }
                     if let Some(files) = c.came() {
                         add_photos::begin(files, None);
@@ -3555,7 +3573,7 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
         .roots
         .iter()
         .filter_map(|(a, r)| {
-            let real = r.canonicalize().unwrap_or_else(|_| r.clone());
+            let real = crate::storage::real(r);
             Some((a.clone(), path.strip_prefix(real).ok()?.to_path_buf()))
         })
         .min_by_key(|p| p.1.as_os_str().len());
@@ -4118,7 +4136,7 @@ fn look_in_bin(s: &State) {
                     .find(|r| trashed.original.starts_with(&r.1))?
                     .clone();
                 let path = trashed.original.strip_prefix(&root).ok()?;
-                let path = path.to_string_lossy().into_owned();
+                let path = crate::storage::key(path);
                 if private.contains(&(account.clone(), path.clone())) {
                     return None;
                 }
@@ -4564,6 +4582,10 @@ fn pick(
 
 /// "/home/me/Pictures" -> "~/Pictures".
 fn short_path(p: &std::path::Path) -> String {
+    // (nobody on Windows knows "~")
+    if cfg!(windows) {
+        return p.display().to_string();
+    }
     let home = std::env::var_os("HOME").map(PathBuf::from);
     match home.as_ref().and_then(|h| p.strip_prefix(h).ok()) {
         Some(rest) if !rest.as_os_str().is_empty() => format!("~/{}", rest.display()),
@@ -4571,11 +4593,19 @@ fn short_path(p: &std::path::Path) -> String {
     }
 }
 
+/// OneDrive's own program keeps a folder here that Photos doesn't show yet.
+fn onedrive_waits(st: &crate::settings::Settings, accounts: &[Source]) -> bool {
+    crate::storage::onedrive::synced_folders()
+        .iter()
+        .any(|f| !sources::shows(st, accounts, &f.root))
+}
+
 /// Fills in the lists in Options.
 fn show_options(s: &State, ui: &PhotosWindow) {
     ui.global::<P>().set_on(s.people_on);
     let st = crate::settings::load();
     let accounts = crate::storage::accounts();
+    ui.set_onedrive_there(onedrive_waits(&st, &accounts));
     let count = |s: &State, id: &str| {
         let (mut p, mut v) = (0, 0);
         let all = s.all.iter().flat_map(|i| everywhere(s, i));
@@ -5289,13 +5319,17 @@ fn where_they_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String {
     }
     let all = crate::storage::accounts();
     // (a folder added by hand may still be in an account's synced folder)
+    // (or only a part of it is: so each photo's own folder is asked about, once)
     let synced: HashSet<String> = items
         .iter()
-        .map(|i| i.account.as_str())
+        .map(|i| {
+            let dir = i.path.rsplit_once('/').map_or("", |(d, _)| d);
+            (i.account.as_str(), dir)
+        })
         .collect::<HashSet<_>>()
         .into_iter()
-        .filter_map(|id| match sources::added_folder(id) {
-            Some(_) => sources::synced_by(roots.get(id)?, &all),
+        .filter_map(|(id, dir)| match sources::added_folder(id) {
+            Some(_) => sources::synced_by(&roots.get(id)?.join(dir), &all),
             None => Some(id.to_string()),
         })
         .collect();
@@ -5503,6 +5537,10 @@ pub(crate) fn moved_through() {
 /// Plays a video over the picture from where it is, here or online, if it's still `wanted` by then.
 fn motion_from(file: PathBuf, unasked: bool, wanted: impl Fn(&State) -> bool + Send + 'static) {
     std::thread::spawn(move || {
+        // (nobody asked for it, so it isn't fetched)
+        if unasked && files::is_online_only(&file) {
+            return;
+        }
         let from = if file.exists() {
             Ok(file)
         } else {
@@ -5575,9 +5613,7 @@ fn play_motion(s: &State, ui: &PhotosWindow, unasked: bool) {
                 }
                 match video {
                     Some(v) => {
-                        use std::os::fd::AsRawFd;
-                        let at = PathBuf::from(format!("/proc/self/fd/{}", v.as_raw_fd()));
-                        crate::player::open_motion(ui, at, Some(v), unasked);
+                        crate::player::open_motion(ui, v.path(), Some(v), unasked);
                     }
                     None if unasked => {}
                     None => {
@@ -7200,6 +7236,10 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     ui.set_nothing_on(s.roots.is_empty());
     if s.roots.is_empty() {
         ui.set_pictures_there(crate::desktop::pictures().is_some());
+        ui.set_onedrive_there(onedrive_waits(
+            &crate::settings::load(),
+            &crate::storage::accounts(),
+        ));
     }
     ui.set_empty_title(title.into());
     ui.set_empty_text(text.into());
@@ -7737,6 +7777,9 @@ static DRAWING: AtomicBool = AtomicBool::new(false);
 enum Preview {
     Here(RgbaImage),
     Online(Far),
+    /// It's on its way.
+    #[cfg(windows)]
+    Soon,
     /// It couldn't be had just now.
     Later,
     /// It can't be read.
@@ -7752,9 +7795,31 @@ fn preview_of(th: &Thumbnailer, id: i64, path: &std::path::Path) -> Preview {
         // (its drive isn't there: it may be in a moment)
         return crate::online::far(path).map_or(Preview::Later, Preview::Online);
     }
-    thumbs::large(th, path)
-        .and_then(|p| image::open(p).ok())
-        .map_or(Preview::Never, |i| Preview::Here(i.to_rgba8()))
+    let small = thumbs::large(th, path).and_then(|p| image::open(p).ok());
+    match small {
+        Some(i) => Preview::Here(i.to_rgba8()),
+        // (it has one once it's here)
+        None if files::is_online_only(path) => preview_online_only(path),
+        None => Preview::Never,
+    }
+}
+
+/// Of a file that's in its folder but only online. In one that Nextcloud's own app keeps, the server has a picture of
+/// it; for others Windows is asked. The file itself isn't read.
+fn preview_online_only(path: &std::path::Path) -> Preview {
+    if let Some(far) = crate::online::listed(path) {
+        return Preview::Online(far);
+    }
+    #[cfg(windows)]
+    {
+        use crate::engine::only_online::{Picture, picture};
+        match picture(path, 512) {
+            Picture::Is(i) => return Preview::Here(i),
+            Picture::Soon => return Preview::Soon,
+            Picture::None => {}
+        }
+    }
+    Preview::Later
 }
 
 fn start_workers(queue: &Queue) {
@@ -7782,6 +7847,8 @@ fn start_workers(queue: &Queue) {
                     // (fetched by others: slow ones don't keep what's here waiting)
                     Preview::Online(far) => crate::online::want(id, far),
                     Preview::Later => preview_later(id, std::time::Duration::from_secs(20)),
+                    #[cfg(windows)]
+                    Preview::Soon => preview_later(id, std::time::Duration::from_secs(3)),
                     Preview::Never => {}
                 }
             }
