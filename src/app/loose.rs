@@ -36,7 +36,7 @@ pub(super) fn choose() {
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| match picked {
                 Ok(Some(p)) => {
-                    s.to_open = Some(p.canonicalize().unwrap_or(p));
+                    s.to_open = Some(crate::storage::real(&p));
                     open_asked(s, ui);
                 }
                 Ok(None) => {}

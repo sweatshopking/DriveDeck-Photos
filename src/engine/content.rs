@@ -7,7 +7,6 @@
 //! less (measured 2026-12-22 on 1,000 public photos), so it's the half-precision one.
 
 use drivedeck_core::tr;
-use std::os::unix::fs::FileExt;
 use std::path::Path;
 
 use image::RgbImage;
@@ -230,7 +229,7 @@ impl Reads {
         let mut one = vec![0u8; LONG * 2];
         for id in &ids {
             let at = u64::try_from(*id).ok()? * one.len() as u64;
-            self.table.read_exact_at(&mut one, at).ok()?;
+            super::read_part(&self.table, &mut one, at).ok()?;
             rows.extend(full(&one));
         }
         let ids = tract_ndarray::Array2::from_shape_vec((1, PIECES), ids).ok()?;

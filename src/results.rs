@@ -32,7 +32,6 @@ static ONE: Mutex<()> = Mutex::new(());
 
 /// This computer's name in the shared folder: made up once, and it says nothing about it.
 fn me() -> std::io::Result<String> {
-    use std::io::Read;
     let file = drivedeck_core::core::data_home().join("drivedeck-photos/computer");
     let good = |t: &str| t.len() == 12 && t.bytes().all(|b| b.is_ascii_hexdigit());
     if let Ok(t) = std::fs::read_to_string(&file)
@@ -41,7 +40,7 @@ fn me() -> std::io::Result<String> {
         return Ok(t.trim().to_string());
     }
     let mut b = [0u8; 6];
-    std::fs::File::open("/dev/urandom")?.read_exact(&mut b)?;
+    getrandom::fill(&mut b).map_err(std::io::Error::other)?;
     let new: String = b.iter().map(|b| format!("{b:02x}")).collect();
     if let Some(d) = file.parent() {
         std::fs::create_dir_all(d)?;

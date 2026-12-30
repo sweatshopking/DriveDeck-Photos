@@ -5,6 +5,9 @@
 DriveDeck Photos is built from the Rust crates listed in `Cargo.lock`, under their own licenses, all compatible with
 the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes from Fotema (GPL-3.0-or-later).
 
+The list of certificate authorities the web trusts comes from Mozilla, through the crate `webpki-roots`. It's data under the
+Community Data License Agreement - Permissive, version 2.0: https://cdla.dev/permissive-2-0/
+
 ## In the app
 
 - Maps: Natural Earth (public domain).

@@ -10,13 +10,43 @@ pub mod onedrive;
 pub mod sources;
 
 use drivedeck_core::tr;
-use std::path::PathBuf;
+use std::path::{Component, Path, PathBuf};
+
+/// Whether an account on a Nextcloud server can be added. (Not on Windows yet: docs/port-plan.md, stage 5.)
+pub const NEXTCLOUD: bool = cfg!(not(windows));
+/// Whether someone can sign in to OneDrive here. (Not on Windows: its own program syncs the folder.)
+pub const ONEDRIVE_SIGN_IN: bool = cfg!(not(windows));
 
 /// Every account there is, turned on in Photos or not: DriveDeck's, and those on Nextcloud servers.
 pub fn accounts() -> Vec<sources::Source> {
     let mut all = onedrive::accounts();
     all.extend(nextcloud::accounts());
     all
+}
+
+/// A path inside an account or folder as the library calls it: with "/" between folders on every
+/// system. (Whatever isn't a plain name in it is left out: the ones that come here have none.)
+pub fn key(rel: &Path) -> String {
+    let mut out = String::new();
+    for c in rel.components() {
+        if let Component::Normal(c) = c {
+            if !out.is_empty() {
+                out.push('/');
+            }
+            out.push_str(&c.to_string_lossy());
+        }
+    }
+    out
+}
+
+/// With links followed, so two ways to one folder are the same; as it is when it isn't there. (Windows'
+/// own answer starts with "\\?\", which no other path does: it's taken off where it isn't needed.)
+pub fn real(p: &Path) -> PathBuf {
+    #[cfg(windows)]
+    let real = dunce::canonicalize(p);
+    #[cfg(not(windows))]
+    let real = p.canonicalize();
+    real.unwrap_or_else(|_| p.to_path_buf())
 }
 
 /// Where the files of an account that isn't kept on this computer would be. Nothing ever is.
@@ -29,7 +59,7 @@ fn empty_places() -> PathBuf {
 }
 
 /// Is that such a place? (Nothing in it means nothing: its photos are only online.)
-pub fn only_online(root: &std::path::Path) -> bool {
+pub fn only_online(root: &Path) -> bool {
     root.starts_with(empty_places())
 }
 
@@ -144,5 +174,33 @@ pub trait Storage: Send + Sync {
     /// Into the service's recycle bin: never removed for good here.
     fn delete(&self, _entry: &Entry) -> Result<()> {
         Err(Error::Unsupported)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keys_have_slashes_everywhere() {
+        let p = Path::new("Trips").join("Été 50%").join("a.jpg");
+        assert_eq!(key(&p), "Trips/Été 50%/a.jpg");
+        assert_eq!(key(Path::new("a.jpg")), "a.jpg");
+        assert_eq!(key(Path::new("")), "");
+        assert_eq!(key(Path::new("Trips/")), "Trips");
+        // (and one of these leads to the same file again)
+        assert_eq!(Path::new("/x").join(key(&p)), Path::new("/x").join(&p));
+    }
+
+    #[test]
+    fn a_real_path_is_one_like_others() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir(d.path().join("Zoë")).unwrap();
+        let r = real(&d.path().join("Zoë"));
+        assert!(r.is_dir() && r.is_absolute());
+        assert!(!r.to_string_lossy().starts_with(r"\\?\"), "{}", r.display());
+        assert_eq!(real(&r), r);
+        let gone = d.path().join("gone");
+        assert_eq!(real(&gone), gone);
     }
 }

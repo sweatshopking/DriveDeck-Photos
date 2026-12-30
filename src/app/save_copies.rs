@@ -69,17 +69,12 @@ pub(super) fn connect(ui: &PhotosWindow) {
 }
 
 fn folder() -> PathBuf {
-    let home = || {
-        std::env::var_os("HOME")
-            .map(PathBuf::from)
-            .unwrap_or_default()
-    };
     crate::settings::load()
         .copy_folder
         .map(PathBuf::from)
         .filter(|p| p.is_dir())
         .or_else(crate::desktop::downloads)
-        .unwrap_or_else(home)
+        .unwrap_or_else(drivedeck_core::core::home)
 }
 
 fn name_of(p: &std::path::Path) -> String {

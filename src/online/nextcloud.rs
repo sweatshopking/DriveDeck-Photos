@@ -1469,13 +1469,8 @@ pub fn delete(f: &Far) -> Result<(), No> {
 }
 
 fn keep_copy(f: &Far, path: &str, to: &Path) -> Result<(), No> {
-    use std::os::unix::fs::DirBuilderExt;
     let _ = std::fs::remove_dir_all(to);
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(to)
-        .map_err(unkept)?;
+    drivedeck_core::core::create_private_dir(to).map_err(unkept)?;
     let done = whole_file(f, &mut |_| true)
         .and_then(|w| w.ok_or_else(stopped))
         .and_then(|w| {

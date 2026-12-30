@@ -29,6 +29,9 @@ msgstr "Nascondi fino a domani"
 msgid "Show my Pictures folder"
 msgstr "Mostra la mia cartella Immagini"
 
+msgid "Show my OneDrive folder"
+msgstr "Mostra la mia cartella OneDrive"
+
 msgid "Another folder…"
 msgstr "Altra cartella…"
 
@@ -2801,6 +2804,12 @@ msgstr "Il tuo sistema non ha ancora il pezzo che apre queste foto. Aggiungerlo 
 msgid "Videos need one more thing"
 msgstr "Ai video serve ancora una cosa"
 
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "In una cartella su questo computer o su OneDrive. Restano dove sono."
+
+msgid "Photos for Windows can't show these yet. They stay in your folders as they are."
+msgstr "Photos per Windows non può ancora mostrarli. Restano nelle tue cartelle così come sono."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Foto riproduce i video con mpv, un lettore gratuito che non è ancora sul tuo sistema."
 
@@ -2907,6 +2916,18 @@ msgstr "Puoi smettere di condividere sul sito di OneDrive: lì fai clic destro e
 
 msgid "It isn't a file."
 msgstr "Non è un file."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Non è stato eliminato: questa unità non ha un cestino, oppure il file è troppo grande per il cestino."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "È solo online, quindi non viene eliminato da qui: non si potrebbe recuperare. Eliminalo in Esplora file."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Un altro programma ha aperto il file. Riprova tra un momento."
+
+msgid "It couldn't be deleted."
+msgstr "Non è stato possibile eliminarlo."
 
 msgid "The file changed while it was being moved."
 msgstr "Il file è cambiato mentre veniva spostato."

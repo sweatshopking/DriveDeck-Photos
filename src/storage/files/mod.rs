@@ -7,60 +7,112 @@
 
 use drivedeck_core::tr;
 use std::io::{Error, ErrorKind, Read, Result, Write};
-use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Component, Path, PathBuf};
 
-use drivedeck_core::core::{data_home, rename_noreplace};
+use drivedeck_core::core::rename_noreplace;
 
-/// A file in the trash, and where it was.
-#[derive(Debug, Clone)]
-pub struct Trashed {
-    pub original: PathBuf,
-    pub file: PathBuf,
-    info: PathBuf,
+#[cfg(target_os = "linux")]
+#[path = "bin_linux.rs"]
+mod bin;
+#[cfg(windows)]
+#[path = "bin_windows.rs"]
+mod bin;
+use bin::same_notes;
+pub use bin::{Trashed, home_trash, restore, trash, trashed};
+
+/// Gives a file another date. (It has to be opened for writing: on Windows nothing less will do.)
+pub fn set_date(file: &Path, when: std::time::SystemTime) -> Result<()> {
+    std::fs::File::options()
+        .write(true)
+        .open(file)?
+        .set_modified(when)
 }
 
-/// The desktop's own trash.
-pub fn home_trash() -> PathBuf {
-    data_home().join("Trash")
-}
-
-fn device(p: &Path) -> Result<u64> {
-    Ok(std::fs::symlink_metadata(p)?.dev())
-}
-
-/// The top folder of the drive a file is on.
-fn drive_top(file: &Path) -> Result<PathBuf> {
-    let dev = device(file)?;
-    let mut top = file.parent().unwrap_or(file).to_path_buf();
-    while let Some(up) = top.parent() {
-        if device(up)? != dev {
-            break;
-        }
-        top = up.to_path_buf();
+/// Which file on the disk this is, whatever way leads to it: two names of one file say the same.
+pub fn which(file: &Path) -> Option<(u64, u64)> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let m = std::fs::metadata(file).ok()?;
+        Some((m.dev(), m.ino()))
     }
-    Ok(top)
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use std::os::windows::io::AsRawHandle;
+        use windows_sys::Win32::Storage::FileSystem::{
+            BY_HANDLE_FILE_INFORMATION, FILE_FLAG_BACKUP_SEMANTICS, GetFileInformationByHandle,
+        };
+        // (opened to ask about it, not to read it: nothing is fetched for that)
+        let f = std::fs::File::options()
+            .access_mode(0)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+            .open(file)
+            .ok()?;
+        let mut i = BY_HANDLE_FILE_INFORMATION::default();
+        // SAFETY: an open file, and a place of our own for the answer
+        if unsafe { GetFileInformationByHandle(f.as_raw_handle(), &mut i) } == 0 {
+            return None;
+        }
+        let number = u64::from(i.nFileIndexHigh) << 32 | u64::from(i.nFileIndexLow);
+        Some((u64::from(i.dwVolumeSerialNumber), number))
+    }
 }
 
-fn private_dir(p: &Path) -> Result<()> {
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(p)
+/// Whether a file is listed here, but what's in it is only online: OneDrive's own program on Windows
+/// shows every file that way, and fetches one when somebody reads it. So nothing may read it unasked.
+pub fn is_online_only(file: &Path) -> bool {
+    std::fs::symlink_metadata(file).is_ok_and(|m| is_placeholder(&m))
 }
 
-/// As the trash's notes want a path: everything but plain characters as %XX.
-fn escaped(p: &Path) -> String {
-    use std::os::unix::ffi::OsStrExt;
-    let mut out = String::new();
-    for &b in p.as_os_str().as_bytes() {
-        if b.is_ascii_alphanumeric() || b"/-_.~".contains(&b) {
-            out.push(b as char);
-        } else {
-            out.push_str(&format!("%{b:02X}"));
+/// (It's to be fetched when it's read, when it's opened, or it lies on something slow and far.)
+#[cfg(windows)]
+fn is_placeholder(m: &std::fs::Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_ATTRIBUTE_OFFLINE, FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, FILE_ATTRIBUTE_RECALL_ON_OPEN,
+    };
+    const AWAY: u32 = FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS
+        | FILE_ATTRIBUTE_RECALL_ON_OPEN
+        | FILE_ATTRIBUTE_OFFLINE;
+    m.file_attributes() & AWAY != 0
+}
+
+/// (On Linux what's only online isn't in the folder at all.)
+#[cfg(not(windows))]
+fn is_placeholder(_: &std::fs::Metadata) -> bool {
+    false
+}
+
+/// For work that nobody asked for: an error when reading this file would have it fetched.
+pub fn only_if_here(file: &Path) -> Result<()> {
+    match is_online_only(file) {
+        true => Err(ErrorKind::WouldBlock.into()),
+        false => Ok(()),
+    }
+}
+
+/// Does something with a file that another program may have open just now (OneDrive's, while it uploads
+/// it): on Windows that's tried again for a moment. If it stays so, the error says it in plain words.
+fn patiently<T>(mut what: impl FnMut() -> Result<T>) -> Result<T> {
+    // (ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION; and ERROR_ACCESS_DENIED for a file that's being replaced)
+    let busy = |e: &Error| cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33 | 5));
+    for _ in 0..20 {
+        match what() {
+            Err(e) if busy(&e) => std::thread::sleep(std::time::Duration::from_millis(100)),
+            done => return done,
         }
     }
-    out
+    what().map_err(|e| match e.raw_os_error() {
+        Some(32 | 33) if cfg!(windows) => in_use(),
+        _ => e,
+    })
+}
+
+fn in_use() -> Error {
+    Error::other(tr!(
+        "Another program has the file open. Try again in a moment."
+    ))
 }
 
 /// "a.jpg" -> "a (2).jpg".
@@ -72,86 +124,14 @@ pub fn numbered(name: &str, n: usize) -> String {
     }
 }
 
-/// Puts one file in the trash (freedesktop.org's rules, so every file manager can bring it back).
-/// `root`: the synced folder. A trash inside it would only be synced too, so then, and when the
-/// drive can't have one, the file goes to the home folder's trash.
-pub fn trash(file: &Path, root: &Path, home: &Path) -> Result<Trashed> {
-    if !std::fs::symlink_metadata(file)?.is_file() {
-        return Err(Error::new(ErrorKind::InvalidInput, tr!("It isn't a file.")));
-    }
-    private_dir(home)?;
-    if device(home)? == device(file)? {
-        return put_in(file, home, file);
-    }
-    let top = drive_top(file)?;
-    // SAFETY: only asks who is running this
-    let own = top.join(format!(".Trash-{}", unsafe { libc::getuid() }));
-    if !own.starts_with(root) && private_dir(&own).is_ok() {
-        let from = file.strip_prefix(&top).unwrap_or(file);
-        return put_in(file, &own, from);
-    }
-    put_in(file, home, file)
-}
-
-fn put_in(file: &Path, trash: &Path, noted: &Path) -> Result<Trashed> {
-    let (files, infos) = (trash.join("files"), trash.join("info"));
-    private_dir(&files)?;
-    private_dir(&infos)?;
-    let name = file
-        .file_name()
-        .and_then(|n| n.to_str())
-        .ok_or(ErrorKind::InvalidInput)?;
-    let note = format!(
-        "[Trash Info]\nPath={}\nDeletionDate={}\n",
-        escaped(noted),
-        chrono::Local::now().format("%Y-%m-%dT%H:%M:%S")
-    );
-    // (with its number and ".trashinfo" it still has to be a name a drive takes; the note has all of it)
-    let short = shorter(name, 230);
-    for n in 1..10_000 {
-        let name = if n == 1 {
-            short.clone()
-        } else {
-            numbered(&short, n)
-        };
-        let info = infos.join(format!("{name}.trashinfo"));
-        // (making the note claims the name, as the rules say)
-        let mut f = match std::fs::File::create_new(&info) {
-            Ok(f) => f,
-            Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(e),
-        };
-        let to = files.join(&name);
-        let done = f
-            .write_all(note.as_bytes())
-            .and_then(|()| f.sync_all())
-            .and_then(|()| carry(file, &to));
-        match done {
-            Ok(()) => {
-                return Ok(Trashed {
-                    original: file.to_path_buf(),
-                    file: to,
-                    info,
-                });
-            }
-            Err(e) => {
-                let _ = std::fs::remove_file(&info);
-                if e.kind() != ErrorKind::AlreadyExists {
-                    return Err(e);
-                }
-            }
-        }
-    }
-    Err(ErrorKind::AlreadyExists.into())
-}
-
 /// Moves a file without ever replacing one. To another drive: copied, checked, and only then
 /// taken away from where it was.
 fn carry(from: &Path, to: &Path) -> Result<()> {
-    match rename_noreplace(from, to) {
+    match patiently(|| rename_noreplace(from, to)) {
         Err(e) if e.kind() == ErrorKind::CrossesDevices => {}
         // (network drives and some Windows ones can't promise that: a second name for the file,
         // which never replaces one either, then the first name taken away; else a copy)
+        #[cfg(unix)]
         Err(e)
             if matches!(
                 e.raw_os_error(),
@@ -188,17 +168,6 @@ fn carry(from: &Path, to: &Path) -> Result<()> {
         let _ = std::fs::remove_file(to);
     }
     done
-}
-
-/// Brings a file back from the trash. If something else has its place by now, that stays, and
-/// the file comes back beside it as "name (2)". Says where it is.
-/// `name`: what it's called there now. None: as it was.
-pub fn restore(t: &Trashed, name: Option<&str>) -> Result<PathBuf> {
-    let dir = t.original.parent().ok_or(ErrorKind::InvalidInput)?;
-    std::fs::create_dir_all(dir)?;
-    let to = place(&t.file, dir, name.unwrap_or(name_of(&t.original)?))?;
-    let _ = std::fs::remove_file(&t.info);
-    Ok(to)
 }
 
 fn name_of(p: &Path) -> Result<&str> {
@@ -333,80 +302,6 @@ fn join(dir: &str, name: &str) -> String {
     }
 }
 
-/// "%20" and the like as they were.
-fn unescaped(s: &str) -> PathBuf {
-    use std::os::unix::ffi::OsStringExt;
-    let b = s.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        let two = s
-            .get(i + 1..i + 3)
-            .filter(|_| b[i] == b'%')
-            .and_then(|h| u8::from_str_radix(h, 16).ok());
-        out.push(two.unwrap_or(b[i]));
-        i += if two.is_some() { 3 } else { 1 };
-    }
-    std::ffi::OsString::from_vec(out).into()
-}
-
-/// The files in this PC's trash that were in one of these folders, the latest deleted first, each
-/// with when that was (as the clock here showed it).
-pub fn trashed(roots: &[PathBuf], home: &Path) -> Vec<(Trashed, Option<chrono::NaiveDateTime>)> {
-    let mut places = vec![(home.to_path_buf(), PathBuf::from("/"))];
-    for r in roots {
-        // (a folder on another drive has its trash there)
-        if let Ok(top) = drive_top(&r.join("x")).or_else(|_| drive_top(r)) {
-            // SAFETY: only asks who is running this
-            let own = top.join(format!(".Trash-{}", unsafe { libc::getuid() }));
-            if !places.iter().any(|p| p.0 == own) {
-                places.push((own, top));
-            }
-        }
-    }
-    let mut out = Vec::new();
-    for (trash, top) in places {
-        for e in std::fs::read_dir(trash.join("info"))
-            .into_iter()
-            .flatten()
-            .flatten()
-        {
-            let info = e.path();
-            let (Some(name), Ok(note)) = (
-                info.file_stem().map(|n| trash.join("files").join(n)),
-                std::fs::read_to_string(&info),
-            ) else {
-                continue;
-            };
-            let line = |k: &str| note.lines().find_map(|l| l.strip_prefix(k));
-            let Some(original) = line("Path=").map(|p| top.join(unescaped(p))) else {
-                continue;
-            };
-            let ours = roots.iter().any(|r| original.starts_with(r));
-            // (a path that climbs out again isn't one a trash writes)
-            let odd = original
-                .components()
-                .any(|c| matches!(c, std::path::Component::ParentDir));
-            if !ours || odd || !std::fs::symlink_metadata(&name).is_ok_and(|m| m.is_file()) {
-                continue;
-            }
-            let when = line("DeletionDate=").and_then(|d| {
-                chrono::NaiveDateTime::parse_from_str(d.trim(), "%Y-%m-%dT%H:%M:%S").ok()
-            });
-            out.push((
-                Trashed {
-                    original,
-                    file: name,
-                    info,
-                },
-                when,
-            ));
-        }
-    }
-    out.sort_by_key(|t| std::cmp::Reverse(t.1));
-    out
-}
-
 /// Writes a file's new content beside it first, under a name the sync client passes by.
 fn written(dir: &Path, bytes: &[u8]) -> Result<PathBuf> {
     written_from(dir, &mut &bytes[..])
@@ -453,31 +348,6 @@ pub fn write_beside(root: &Path, rel: &str, bytes: &[u8], ext: &str) -> Result<S
     ))
 }
 
-/// The stars, tags and comments file managers keep beside a file's content go along to another one.
-/// (As far as its drive can keep them.)
-fn same_notes(from: &std::fs::File, to: &std::fs::File) {
-    use std::os::fd::AsRawFd;
-    let (from, to) = (from.as_raw_fd(), to.as_raw_fd());
-    let mut names = vec![0u8; 64 << 10];
-    // SAFETY: (all of these) the buffer is ours and as long as said, and both files are open
-    let n = unsafe { libc::flistxattr(from, names.as_mut_ptr().cast(), names.len()) };
-    names.truncate(usize::try_from(n).unwrap_or(0));
-    for name in names.split_inclusive(|b| *b == 0) {
-        let Ok(name) = std::ffi::CStr::from_bytes_with_nul(name) else {
-            continue;
-        };
-        if !name.to_bytes().starts_with(b"user.") {
-            continue;
-        }
-        let mut value = vec![0u8; 64 << 10];
-        let n =
-            unsafe { libc::fgetxattr(from, name.as_ptr(), value.as_mut_ptr().cast(), value.len()) };
-        if let Ok(n) = usize::try_from(n) {
-            unsafe { libc::fsetxattr(to, name.as_ptr(), value.as_ptr().cast(), n, 0) };
-        }
-    }
-}
-
 /// Puts new content in a file's place, all at once: it's never half written.
 pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
     let old = std::fs::symlink_metadata(file)?;
@@ -500,7 +370,7 @@ pub fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
         if (now.len(), now.modified()?) != (old.len(), old.modified()?) {
             return Err(Error::other(tr!("The file changed meanwhile. Try again.")));
         }
-        std::fs::rename(&tmp, file)
+        patiently(|| std::fs::rename(&tmp, file))
     });
     if done.is_err() {
         let _ = std::fs::remove_file(&tmp);
@@ -663,7 +533,7 @@ pub fn add(
         let _ = std::fs::remove_file(&tmp);
     }
     let Some(at) = done? else { return Ok(None) };
-    let dir = to.strip_prefix(root).unwrap_or(&to).to_string_lossy();
+    let dir = super::key(to.strip_prefix(root).unwrap_or(&to));
     Ok(Some(join(&dir, name_of(&at)?)))
 }
 
@@ -681,11 +551,7 @@ pub fn move_to(root: &Path, rel: &str, dir: &str, name: Option<&str>) -> Result<
         }
         real_case(root, inside(root, dir)?)
     };
-    let dir = &to
-        .strip_prefix(root)
-        .unwrap_or(&to)
-        .to_string_lossy()
-        .into_owned();
+    let dir = &super::key(to.strip_prefix(root).unwrap_or(&to));
     // (a file that's gone must not leave a new, empty folder behind)
     std::fs::symlink_metadata(&from)?;
     if from.parent() == Some(&to) {
@@ -742,7 +608,8 @@ fn real_case(root: &Path, dir: PathBuf) -> PathBuf {
     let mut at = root.to_path_buf();
     for part in dir.strip_prefix(root).unwrap_or(&dir).components() {
         let part = part.as_os_str().to_string_lossy();
-        let there = (!at.join(&*part).exists())
+        // (Windows finds "Trips" by "trips" too: there the names have to be looked at)
+        let there = (cfg!(windows) || !at.join(&*part).exists())
             .then(|| std::fs::read_dir(&at).ok())
             .flatten()
             .and_then(|d| {
@@ -770,7 +637,7 @@ pub fn put_back(root: &Path, now: &str, before: &str) -> Result<String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::fs;
 
@@ -786,6 +653,7 @@ mod tests {
         fn root(&self) -> PathBuf {
             self.0.join("root")
         }
+        #[cfg(target_os = "linux")]
         fn trash(&self) -> PathBuf {
             self.0.join("Trash")
         }
@@ -804,6 +672,169 @@ mod tests {
         }
     }
 
+    /// A way to a folder from somewhere else. (On Windows a junction, which everybody may make.)
+    fn link(to: &Path, at: &Path) {
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(to, at).unwrap();
+        #[cfg(windows)]
+        {
+            let mut c = std::process::Command::new("cmd");
+            c.args(["/C", "mklink", "/J"]).arg(at).arg(to);
+            assert!(c.output().unwrap().status.success());
+        }
+    }
+
+    /// Marks a file as one that's only online, as far as anybody can: Windows keeps the other marks to itself.
+    #[cfg(windows)]
+    pub(crate) fn make_online_only(f: &Path) {
+        use windows_sys::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_OFFLINE, SetFileAttributesW};
+        let path = drivedeck_core::core::wide(f).unwrap();
+        // SAFETY: a path that ends in a zero
+        assert!(unsafe { SetFileAttributesW(path.as_ptr(), FILE_ATTRIBUTE_OFFLINE) } != 0);
+        assert!(is_online_only(f));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_deleted_photo_comes_back() {
+        let d = Dir::new("bin");
+        let a = d.put("Trips/Zoë 日本 100%.jpg", "one");
+        let changed = fs::metadata(&a).unwrap().modified().unwrap();
+        let t = trash(&a, &d.root(), &home_trash()).unwrap();
+        assert!(!a.exists() && t.original == a);
+        assert_eq!(fs::read_to_string(&t.file).unwrap(), "one");
+        // another of the same name, deleted a moment later: both are there
+        d.put("Trips/Zoë 日本 100%.jpg", "two");
+        let u = trash(&a, &d.root(), &home_trash()).unwrap();
+        assert_ne!(t.file, u.file);
+        let listed = trashed(&[d.root()], &home_trash());
+        assert_eq!(listed.len(), 2);
+        assert!(
+            listed
+                .iter()
+                .all(|(t, when)| t.original == a && when.is_some())
+        );
+        assert!(trashed(&[d.0.join("elsewhere")], &home_trash()).is_empty());
+
+        assert_eq!(restore(&t, None).unwrap(), a);
+        assert_eq!(d.read("Trips/Zoë 日本 100%.jpg"), "one");
+        assert_eq!(fs::metadata(&a).unwrap().modified().unwrap(), changed);
+        // its place is taken now: it comes back beside
+        let at = restore(&u, None).unwrap();
+        assert!(at.ends_with("Zoë 日本 100% (2).jpg"));
+        assert_eq!(d.read("Trips/Zoë 日本 100%.jpg"), "one", "not written over");
+        assert!(restore(&t, None).is_err(), "only once");
+        assert!(trashed(&[d.root()], &home_trash()).is_empty());
+        assert!(trash(&d.root().join("Trips"), &d.root(), &home_trash()).is_err());
+        assert!(trash(&d.root().join("gone.jpg"), &d.root(), &home_trash()).is_err());
+    }
+
+    #[cfg(windows)]
+    /// A folder can be reached in two ways, and what's deleted there comes back all the same.
+    #[test]
+    fn a_photo_in_a_linked_folder_comes_back() {
+        let d = Dir::new("linked");
+        let (real, link) = (d.0.join("real"), d.0.join("link"));
+        fs::create_dir_all(&real).unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        // (this kind of link needs no administrator)
+        #[cfg(windows)]
+        std::process::Command::new("cmd")
+            .args(["/C", "mklink", "/J"])
+            .args([&link, &real])
+            .output()
+            .unwrap();
+        let file = link.join("a.jpg");
+        fs::write(&file, b"mine").unwrap();
+        let t = trash(&file, &link, &d.0.join("trash")).unwrap();
+        assert!(!file.exists() && !real.join("a.jpg").exists());
+        #[cfg(windows)]
+        {
+            let all = trashed(std::slice::from_ref(&link), &d.0);
+            assert!(all.len() == 1 && all[0].0.original == file);
+        }
+        assert_eq!(restore(&t, None).unwrap(), file);
+        assert_eq!(fs::read(real.join("a.jpg")).unwrap(), b"mine");
+    }
+
+    #[test]
+    fn many_at_once_are_not_taken_for_each_other() {
+        let d = Dir::new("many");
+        for i in 0..12 {
+            fs::create_dir_all(d.root().join(format!("{i}"))).unwrap();
+            d.put(&format!("{i}/a.jpg"), &format!("{i}"));
+        }
+        let all: Vec<_> = std::thread::scope(|s| {
+            let one = |i: usize| {
+                let f = d.root().join(format!("{i}/a.jpg"));
+                s.spawn(move || (i, trash(&f, Path::new(""), &home_trash()).unwrap()))
+            };
+            let all: Vec<_> = (0..12).map(one).collect();
+            all.into_iter().map(|t| t.join().unwrap()).collect()
+        });
+        for (i, t) in all {
+            assert_eq!(
+                restore(&t, None).unwrap(),
+                d.root().join(format!("{i}/a.jpg"))
+            );
+            assert_eq!(d.read(&format!("{i}/a.jpg")), format!("{i}"));
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn one_thats_only_online_is_left_alone() {
+        let d = Dir::new("online");
+        let a = d.put("a.jpg", "one");
+        assert!(!is_online_only(&a) && only_if_here(&a).is_ok());
+        make_online_only(&a);
+        assert!(only_if_here(&a).is_err());
+        // (it couldn't be brought back)
+        let e = trash(&a, &d.root(), &home_trash()).unwrap_err();
+        assert!(e.to_string().contains("only online") && a.exists());
+        // another name doesn't have it fetched: it's still what it was
+        assert_eq!(rename(&d.root(), "a.jpg", "b.jpg").unwrap(), "b.jpg");
+        assert_eq!(
+            move_to(&d.root(), "b.jpg", "Trips", None).unwrap(),
+            "Trips/b.jpg"
+        );
+        assert!(is_online_only(&d.root().join("Trips/b.jpg")));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_in_use_stays_as_it_is() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let d = Dir::new("busy");
+        let a = d.put("a.jpg", "one");
+        // (as a program that lets nobody else change it)
+        let busy = fs::File::options()
+            .read(true)
+            .share_mode(1)
+            .open(&a)
+            .unwrap();
+        let e = write_over(&a, b"two").unwrap_err();
+        assert_eq!(d.read("a.jpg"), "one", "{e}");
+        let e = rename(&d.root(), "a.jpg", "b.jpg").unwrap_err();
+        assert!(e.to_string().contains("Another program"), "{e}");
+        let e = trash(&a, &d.root(), &home_trash()).unwrap_err();
+        assert!(a.exists(), "{e}");
+        assert_eq!(
+            fs::read_dir(d.root()).unwrap().count(),
+            2,
+            "nothing is left beside it"
+        );
+        // it's let go of a moment later: that's waited for
+        let t = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            drop(busy);
+        });
+        write_over(&a, b"two").unwrap();
+        assert_eq!(d.read("a.jpg"), "two");
+        t.join().unwrap();
+    }
+
     #[test]
     fn a_copy_of_a_very_long_name_can_be_saved() {
         let d = tempfile::tempdir().unwrap();
@@ -817,6 +848,7 @@ mod tests {
         assert_eq!(edited_name("a (edited)", "png"), "a (edited).png");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn a_very_long_name_can_be_deleted_and_comes_back() {
         let d = tempfile::tempdir().unwrap();
@@ -835,6 +867,7 @@ mod tests {
         assert!(f.exists());
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn what_file_managers_note_stays_with_the_file() {
         use std::os::unix::ffi::OsStrExt;
@@ -905,6 +938,7 @@ mod tests {
         assert!(bad_name(&long).is_none() && long.ends_with("é.jpg"));
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn deleted_files_come_back_as_they_were() {
         let d = Dir::new("trash");
@@ -931,6 +965,7 @@ mod tests {
         assert!(trash(&d.root().join("gone.jpg"), &d.root(), &d.trash()).is_err());
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn the_folder_going_away_does_not_stop_undo() {
         let d = Dir::new("folder");
@@ -991,7 +1026,7 @@ mod tests {
             "New/Deep/a.jpg"
         );
         assert_eq!(move_to(&r, "New/Deep/a.jpg", "", None).unwrap(), "a.jpg");
-        std::os::unix::fs::symlink(&d.0, r.join("out")).unwrap();
+        link(&d.0, &r.join("out"));
         for bad in ["..", "../x", "out", "out/x", "a|b", "Trips/../.."] {
             assert!(move_to(&r, "a.jpg", bad, None).is_err(), "{bad}");
         }
@@ -999,13 +1034,15 @@ mod tests {
         assert_eq!(d.read("a.jpg"), "top");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn across_drives_it_is_copied_checked_then_moved() {
         let d = Dir::new("drives");
         // (another drive on every Linux desktop; skipped where it's the same one)
         let shm = Path::new("/dev/shm").join(format!("ddp-files-{}", std::process::id()));
         let _ = fs::remove_dir_all(&shm);
-        if fs::create_dir(&shm).is_err() || device(&shm).unwrap() == device(&d.0).unwrap() {
+        if fs::create_dir(&shm).is_err() || bin::device(&shm).unwrap() == bin::device(&d.0).unwrap()
+        {
             let _ = fs::remove_dir_all(&shm);
             return;
         }
@@ -1027,6 +1064,7 @@ mod tests {
         fs::remove_dir_all(&shm).unwrap();
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn the_trash_is_listed_and_put_back() {
         let d = tempfile::tempdir().unwrap();

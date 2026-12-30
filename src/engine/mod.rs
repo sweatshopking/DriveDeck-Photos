@@ -36,3 +36,47 @@ mod texture;
 pub mod thumbnailify;
 pub mod thumbs;
 pub mod words;
+
+/// A path as the libraries that are loaded want it: its own bytes, and on Windows as UTF-8.
+pub(crate) fn c_path(p: &std::path::Path) -> Option<std::ffi::CString> {
+    #[cfg(unix)]
+    let bytes = std::os::unix::ffi::OsStrExt::as_bytes(p.as_os_str());
+    #[cfg(windows)]
+    let bytes = p.to_str()?.as_bytes();
+    std::ffi::CString::new(bytes).ok()
+}
+
+/// Reads a part of a file from wherever it is, whoever else reads it at the same time.
+pub(crate) fn read_part(f: &std::fs::File, buf: &mut [u8], at: u64) -> std::io::Result<()> {
+    #[cfg(unix)]
+    return std::os::unix::fs::FileExt::read_exact_at(f, buf, at);
+    #[cfg(windows)]
+    {
+        let mut far = 0;
+        while far < buf.len() {
+            match std::os::windows::fs::FileExt::seek_read(f, &mut buf[far..], at + far as u64) {
+                Ok(0) => return Err(std::io::ErrorKind::UnexpectedEof.into()),
+                Ok(n) => far += n,
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_part_of_a_file_is_read_whole_or_not_at_all() {
+        let mut f = tempfile::tempfile().unwrap();
+        std::io::Write::write_all(&mut f, b"0123456789").unwrap();
+        let mut b = [0; 4];
+        super::read_part(&f, &mut b, 6).unwrap();
+        assert_eq!(&b, b"6789");
+        super::read_part(&f, &mut b, 1).unwrap();
+        assert_eq!(&b, b"1234");
+        let e = super::read_part(&f, &mut b, 7).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::UnexpectedEof);
+    }
+}

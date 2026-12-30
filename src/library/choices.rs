@@ -174,16 +174,18 @@ fn first_time(now: i64) -> i64 {
 
 /// An account as every computer calls it: its settings folder without whose home it's in.
 fn anywhere(account: &str) -> String {
-    let home = std::env::var("HOME").unwrap_or_default();
+    let home = drivedeck_core::core::home().to_string_lossy().into_owned();
     match account.strip_prefix(&home) {
-        Some(rest) if !home.is_empty() && rest.starts_with('/') => format!("~{rest}"),
+        Some(rest) if !home.is_empty() && rest.starts_with(std::path::MAIN_SEPARATOR) => {
+            format!("~{rest}")
+        }
         _ => account.into(),
     }
 }
 
 fn at_home(account: &str) -> String {
     match account.strip_prefix('~') {
-        Some(rest) => format!("{}{rest}", std::env::var("HOME").unwrap_or_default()),
+        Some(rest) => format!("{}{rest}", drivedeck_core::core::home().display()),
         None => account.into(),
     }
 }

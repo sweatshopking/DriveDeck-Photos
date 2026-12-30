@@ -17,6 +17,7 @@ use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
 use crate::library::cloud::Far;
 use crate::online;
+use crate::storage::files;
 
 /// What came of it.
 pub enum Glance {
@@ -43,7 +44,7 @@ pub fn small(th: &Thumbnailer, file: &Path) -> Glance {
     if !file.exists() {
         return from_online(file, None);
     }
-    if lacks(file) {
+    if lacks(file) || files::is_online_only(file) {
         return Glance::Later;
     }
     match thumbs::large(th, file).and_then(|f| image::open(f).ok()) {
@@ -58,6 +59,9 @@ pub fn small(th: &Thumbnailer, file: &Path) -> Glance {
 pub fn whole(file: &Path) -> Glance {
     if !file.exists() {
         return from_online(file, None);
+    }
+    if files::is_online_only(file) {
+        return Glance::Later;
     }
     // (a damaged photo that trips the decoder counts as one that can't be shown)
     match thumbs::decode(file) {
@@ -139,18 +143,24 @@ pub fn metered() -> bool {
     {
         return is;
     }
+    #[cfg(target_os = "linux")]
     let ask = || -> zbus::Result<u32> {
         let bus = zbus::blocking::Connection::system()?;
         let at = "org.freedesktop.NetworkManager";
         let all = zbus::blocking::Proxy::new(&bus, at, "/org/freedesktop/NetworkManager", at)?;
         all.get_property("Metered")
     };
+    #[cfg(target_os = "linux")]
     let is = ask().is_ok_and(is_metered);
+    // (it's only asked for what comes from an account, and there are none yet: docs/port-plan.md, 6.2)
+    #[cfg(windows)]
+    let is = false;
     *last = Some((Instant::now(), is));
     is
 }
 
 /// 1 is yes, and 3 is a guess that it is.
+#[cfg(any(target_os = "linux", test))]
 fn is_metered(said: u32) -> bool {
     matches!(said, 1 | 3)
 }
@@ -158,6 +168,33 @@ fn is_metered(said: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// OneDrive's own program would fetch it: that's only done for somebody who opens it.
+    #[cfg(windows)]
+    #[test]
+    fn a_placeholder_is_never_read() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("a.jpg");
+        image::RgbImage::new(900, 600).save(&f).unwrap();
+        let th = Thumbnailer::build(&d.path().join("cache"));
+        crate::storage::files::tests::make_online_only(&f);
+        assert!(matches!(small(&th, &f), Glance::Later));
+        assert!(matches!(whole(&f), Glance::Later));
+        assert!(
+            thumbs::large(&th, &f).is_none() && !th.is_failed(&f),
+            "tried again later"
+        );
+        assert!(crate::library::scan::read(&f, false).is_err());
+        assert!(crate::copies::tests::sums(&f).iter().all(|ok| !ok));
+        // it's here now (the mark goes when somebody opened it): all of it works
+        let mut c = std::process::Command::new("attrib");
+        assert!(c.arg("-o").arg(&f).status().unwrap().success());
+        assert!(matches!(whole(&f), Glance::Is(_)) && thumbs::large(&th, &f).is_some());
+        assert!(crate::library::scan::read(&f, false).is_ok());
+        // and a small picture that was made before is still shown
+        crate::storage::files::tests::make_online_only(&f);
+        assert!(thumbs::large(&th, &f).is_some());
+    }
 
     #[test]
     fn a_photo_that_isnt_here_is_looked_at_another_time() {
