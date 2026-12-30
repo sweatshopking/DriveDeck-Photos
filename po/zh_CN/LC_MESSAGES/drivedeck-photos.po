@@ -29,6 +29,9 @@ msgstr "隐藏到明天"
 msgid "Show my Pictures folder"
 msgstr "显示我的“图片”文件夹"
 
+msgid "Show my OneDrive folder"
+msgstr "显示我的 OneDrive 文件夹"
+
 msgid "Another folder…"
 msgstr "其他文件夹…"
 
@@ -2780,6 +2783,12 @@ msgstr "你的系统还没有打开这些照片的组件，可免费添加。"
 msgid "Videos need one more thing"
 msgstr "视频还需要一样东西"
 
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "在这台电脑的文件夹中，或 OneDrive 上。它们会留在原处。"
+
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "“照片”自带打开这些文件所需的组件，但这里缺少它。请重新安装“照片”。"
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "“照片”使用免费播放器 mpv 播放视频，你的系统上还没有它。"
 
@@ -2885,6 +2894,18 @@ msgstr "可以在 OneDrive 网站上停止分享：在那里右键单击它，�
 
 msgid "It isn't a file."
 msgstr "它不是文件。"
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "未删除：此驱动器没有回收站，或者文件太大，回收站放不下。"
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "它仅在线上，因此不会从这里删除：否则无法恢复。请在资源管理器中删除。"
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "另一个程序正在使用该文件。请稍后再试。"
+
+msgid "It couldn't be deleted."
+msgstr "无法删除。"
 
 msgid "The file changed while it was being moved."
 msgstr "文件在移动过程中发生了变化。"

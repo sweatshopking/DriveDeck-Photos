@@ -151,6 +151,8 @@ fn keep_private(
 
 /// What a file says of itself. (One so damaged that it trips the reader up doesn't end the scan.)
 pub fn read(file: &std::path::Path, video: bool) -> std::io::Result<Metadata> {
+    // (it would be fetched for that: it's read once it's here)
+    crate::storage::files::only_if_here(file)?;
     let how = if video {
         movie::from_path
     } else {

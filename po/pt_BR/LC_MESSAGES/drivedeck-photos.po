@@ -29,6 +29,9 @@ msgstr "Ocultar até amanhã"
 msgid "Show my Pictures folder"
 msgstr "Mostrar minha pasta Imagens"
 
+msgid "Show my OneDrive folder"
+msgstr "Mostrar minha pasta do OneDrive"
+
 msgid "Another folder…"
 msgstr "Outra pasta…"
 
@@ -2801,6 +2804,12 @@ msgstr "Seu sistema ainda não tem a peça que abre estas fotos. Adicionar é gr
 msgid "Videos need one more thing"
 msgstr "Os vídeos precisam de mais uma coisa"
 
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "Em uma pasta deste computador ou no OneDrive. Elas ficam onde estão."
+
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "O Fotos inclui o que abre estes arquivos, mas aqui isso está faltando. Instale o Fotos de novo."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "O Fotos reproduz vídeos com o mpv, um reprodutor gratuito que ainda não está no seu sistema."
 
@@ -2907,6 +2916,18 @@ msgstr "Você pode parar de compartilhar no site do OneDrive: clique lá com o b
 
 msgid "It isn't a file."
 msgstr "Não é um arquivo."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Não foi excluído: esta unidade não tem lixeira ou o arquivo é grande demais para ela."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Está apenas on-line, por isso não é excluído daqui: não seria possível recuperá-lo. Exclua-o no Explorador."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Outro programa está com o arquivo aberto. Tente de novo daqui a pouco."
+
+msgid "It couldn't be deleted."
+msgstr "Não foi possível excluir."
 
 msgid "The file changed while it was being moved."
 msgstr "O arquivo mudou enquanto era movido."

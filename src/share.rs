@@ -31,7 +31,8 @@ pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String
     // (one that's only online isn't on the disk: as much of its path as there is)
     let real = |p: &Path| {
         p.ancestors()
-            .find_map(|up| Some(up.canonicalize().ok()?.join(p.strip_prefix(up).ok()?)))
+            .find(|up| up.exists())
+            .and_then(|up| Some(crate::storage::real(up).join(p.strip_prefix(up).ok()?)))
             .map_or_else(|| p.to_path_buf(), |f| f.components().collect())
     };
     files
@@ -54,10 +55,8 @@ pub fn spots(files: &[PathBuf], accounts: &[Source]) -> Result<Vec<Spot>, String
                 .ok_or(tr!(
                     "Only what's in one of your accounts can be shared with a link."
                 ))?;
-            let rel = rel
-                .to_str()
-                .ok_or(tr!("That file's name can't be read."))?
-                .to_string();
+            rel.to_str().ok_or(tr!("That file's name can't be read."))?;
+            let rel = crate::storage::key(&rel);
             if rel.is_empty() {
                 // (that link would show everything there is)
                 return Err(tr!(

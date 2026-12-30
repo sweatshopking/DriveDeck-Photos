@@ -29,6 +29,9 @@ msgstr "Yarına kadar gizle"
 msgid "Show my Pictures folder"
 msgstr "Resimler klasörümü göster"
 
+msgid "Show my OneDrive folder"
+msgstr "OneDrive klasörümü göster"
+
 msgid "Another folder…"
 msgstr "Başka klasör…"
 
@@ -2801,6 +2804,12 @@ msgstr "Sisteminizde bu fotoğrafları açan parça henüz yok. Eklemesi ücrets
 msgid "Videos need one more thing"
 msgstr "Videolar için bir şey daha gerekiyor"
 
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "Bu bilgisayardaki bir klasörde ya da OneDrive’da. Oldukları yerde kalırlar."
+
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "Fotoğraflar bunları açan parçayla birlikte gelir, ama burada o parça eksik. Fotoğraflar’ı yeniden yükleyin."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Fotoğraflar videoları, sisteminizde henüz olmayan ücretsiz oynatıcı mpv ile oynatır."
 
@@ -2907,6 +2916,18 @@ msgstr "Paylaşımı OneDrive web sitesinde durdurabilirsiniz: orada sağ tıkla
 
 msgid "It isn't a file."
 msgstr "Bu bir dosya değil."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Silinmedi: bu sürücünün geri dönüşüm kutusu yok veya dosya kutu için çok büyük."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Yalnızca çevrimiçi olduğu için buradan silinmez: geri getirilemezdi. Dosya Gezgini'nde silin."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Dosya başka bir programda açık. Biraz sonra yeniden deneyin."
+
+msgid "It couldn't be deleted."
+msgstr "Silinemedi."
 
 msgid "The file changed while it was being moved."
 msgstr "Dosya taşınırken değişti."

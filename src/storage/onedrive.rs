@@ -37,6 +37,60 @@ pub fn drivedecks() -> Vec<Source> {
     accounts_in(&app_dir().join("settings.json"))
 }
 
+// ---- OneDrive's own program, on Windows ----
+
+/// A folder that OneDrive's own program keeps the same as online: Photos has no account for it, and
+/// needs none.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Synced {
+    pub name: String,
+    pub root: PathBuf,
+}
+
+/// Those on this computer. (On Linux it's DriveDeck that knows them: they're accounts.)
+#[cfg(not(windows))]
+pub fn synced_folders() -> Vec<Synced> {
+    Vec::new()
+}
+
+/// What OneDrive notes of an account: its key, its folder, and its name.
+#[cfg(any(windows, test))]
+type Noted = (String, Option<String>, Option<String>);
+
+#[cfg(windows)]
+pub fn synced_folders() -> Vec<Synced> {
+    let said = || -> windows_registry::Result<Vec<Noted>> {
+        let all = windows_registry::CURRENT_USER.open(r"Software\Microsoft\OneDrive\Accounts")?;
+        let one = |key: String| {
+            let of = |what: &str| all.open(&key).and_then(|k| k.get_string(what)).ok();
+            (of("UserFolder"), of("DisplayName"), key)
+        };
+        Ok(all
+            .keys()?
+            .map(one)
+            .map(|(at, name, key)| (key, at, name))
+            .collect())
+    };
+    synced_in(said().unwrap_or_default())
+}
+
+/// From what's noted of each account. (Some keys are there with no folder: nobody signed in.)
+#[cfg(any(windows, test))]
+fn synced_in(all: Vec<Noted>) -> Vec<Synced> {
+    let mut out: Vec<Synced> = Vec::new();
+    for (key, at, name) in all {
+        let Some(root) = at.filter(|a| !a.trim().is_empty()).map(PathBuf::from) else {
+            continue;
+        };
+        if !root.is_absolute() || !root.is_dir() || out.iter().any(|s| s.root == root) {
+            continue;
+        }
+        let name = name.filter(|n| !n.trim().is_empty()).unwrap_or(key);
+        out.push(Synced { name, root });
+    }
+    out
+}
+
 // ---- signed in to here ----
 
 /// Where the accounts of Photos alone are, each in a folder of its own.
@@ -344,6 +398,28 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn a_key_without_a_folder_is_passed_by() {
+        let d = tempfile::tempdir().unwrap();
+        let at = |n: &str| {
+            fs::create_dir_all(d.path().join(n)).unwrap();
+            Some(d.path().join(n).to_string_lossy().into_owned())
+        };
+        let (mine, work) = (at("OneDrive"), at("OneDrive - Contoso"));
+        let gone = Some(d.path().join("gone").to_string_lossy().into_owned());
+        let found = synced_in(vec![
+            ("Business1".into(), None, None),
+            ("Personal".into(), mine.clone(), Some(" ".into())),
+            ("Business2".into(), work, Some("Contoso".into())),
+            ("Business3".into(), gone, Some("Old".into())),
+            ("Business4".into(), Some("not/whole".into()), None),
+            ("Again".into(), mine, None),
+        ]);
+        let names: Vec<&str> = found.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, ["Personal", "Contoso"]);
+        assert!(found[0].root.ends_with("OneDrive"));
+    }
+
+    #[test]
     fn accounts_have_names_people_know_and_hidden_ones_stay_hidden() {
         let n = |dir: &str, name, kind| shown_name(Path::new(dir), name, kind);
         assert_eq!(n("/c/onedrive", Some("Family"), Some("personal")), "Family");
@@ -418,8 +494,8 @@ mod tests {
         fs::write(
             &settings,
             format!(
-                r#"{{"accounts": {{"{}": {{"name": "Personal"}}}}}}"#,
-                conf.display()
+                r#"{{"accounts": {{{}: {{"name": "Personal"}}}}}}"#,
+                serde_json::json!(conf.to_string_lossy())
             ),
         )
         .unwrap();

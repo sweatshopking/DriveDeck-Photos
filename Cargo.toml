@@ -9,9 +9,9 @@ repository = "https://github.com/sweatshopking/DriveDeck-Photos"
 publish = false
 
 [dependencies]
-# accounts, Microsoft Graph, Nextcloud, and translations, shared with DriveDeck: its version 1.8.0 and the Nextcloud part
-# (To try a change there: cargo build --config 'patch."https://github.com/sweatshopking/DriveDeck".drivedeck-core.path="../drivedeck/crates/drivedeck-core"')
-drivedeck-core = { git = "https://github.com/sweatshopking/DriveDeck", rev = "fdc83e1ab2cfffe9e8f69d1c3a982bee359fa8a5" }
+# accounts, Microsoft Graph, Nextcloud, and translations, shared with DriveDeck: its version 1.8.0, the Nextcloud part, and what Windows needs
+# (To try a change there: cargo build --config 'patch."https://github.com/sweatshopking/DriveDeck".drivedeck-core.path="../DriveDeck/crates/drivedeck-core"')
+drivedeck-core = { git = "https://github.com/sweatshopking/DriveDeck", rev = "3050eae03950ada64b549c246565a9960c040e76" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
 # draws the map inside the app (in the build already, through the window toolkit)
 tiny-skia = "0.12"
@@ -23,6 +23,8 @@ moxcms = "0.8"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
 kamadak-exif = "0.6.1"
 libc = "0.2"
+# the salt of the private place's password, and a name for this computer (in the build already)
+getrandom = "0.4"
 # mpv's library and libheif (HEIC, AVIF), looked for when they're needed (already in the build, through the window toolkit)
 libloading = "0.8"
 # videos drawn on the graphics card (already in the build, through the window toolkit)
@@ -47,9 +49,11 @@ tract-cores = { package = "tract-linalg", version = "0.23.12", features = ["mult
 # (reads its files; already in the build, through it)
 prost = "0.11"
 walkdir = "2.5"
+slint = { version = "1.18.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2", "raw-window-handle-06", "unstable-winit-030"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
 # "Show in the file manager" (already in the build, through the window toolkit)
 zbus = "5.19"
-slint = { version = "1.18.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2", "raw-window-handle-06", "unstable-winit-030"] }
 # the blur behind the window (all already in the build, through the window toolkit)
 raw-window-handle = "0.6"
 glutin = { version = "0.32", default-features = false, features = ["egl", "wayland"] }
@@ -58,17 +62,33 @@ wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 # (the same for KDE before it spoke the shared standard)
 wayland-protocols-plasma = { version = "0.3", features = ["client"] }
-
 # copying on X11 (already in the build, through the window toolkit)
 x11rb = "0.13"
+
+[target.'cfg(windows)'.dependencies]
+# where files really are, without the "\\?\" Windows puts before it
+dunce = "1"
+# photos that come and go in the shown folders
+notify = { version = "9", default-features = false }
+# the Recycle Bin: this version never deletes anything for good
+trash = { version = "5.4.2", default-features = false, features = ["coinit_apartmentthreaded"] }
+# the pickers for folders and files
+rfd = { version = "0.18", default-features = false }
+# which folders OneDrive syncs
+windows-registry = "0.101"
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Console", "Win32_System_Power", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [features]
 # pictures of the window for checks (tools/shot.sh only; never in a release)
 shots = ["drivedeck-core/test-driver"]
 
-[dev-dependencies]
+[target.'cfg(target_os = "linux")'.dev-dependencies]
 # makes the HEIC photos the tests read (what Ubuntu 24.04 has is enough)
 libheif-rs = { version = "2", default-features = false, features = ["v1_17"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+# makes files that are only online, as OneDrive does (tests/online_only.rs)
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_CloudFilters", "Win32_Storage_FileSystem", "Win32_System_CorrelationVector"] }
 
 [build-dependencies]
 slint-build = "1.18.1"

@@ -29,6 +29,9 @@ msgstr "Göm till i morgon"
 msgid "Show my Pictures folder"
 msgstr "Visa min mapp Bilder"
 
+msgid "Show my OneDrive folder"
+msgstr "Visa min OneDrive-mapp"
+
 msgid "Another folder…"
 msgstr "En annan mapp…"
 
@@ -2801,6 +2804,12 @@ msgstr "Systemet har inte delen som öppnar de här fotona än. Den är gratis a
 msgid "Videos need one more thing"
 msgstr "Videor behöver en sak till"
 
+msgid "In a folder on this computer, or on OneDrive. They stay where they are."
+msgstr "I en mapp på den här datorn eller på OneDrive. De stannar där de är."
+
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "Photos har med sig det som öppnar dessa, men det saknas här. Installera Photos igen."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Photos spelar upp videor med mpv, en gratis spelare som inte finns på systemet än."
 
@@ -2907,6 +2916,18 @@ msgstr "Du kan sluta dela på OneDrives webbplats: högerklicka på det där och
 
 msgid "It isn't a file."
 msgstr "Det är ingen fil."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Den togs inte bort: den här enheten har ingen papperskorg, eller så är filen för stor för den."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Den finns bara online och tas därför inte bort härifrån: den skulle inte gå att få tillbaka. Ta bort den i Utforskaren."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Ett annat program har filen öppen. Försök igen om en stund."
+
+msgid "It couldn't be deleted."
+msgstr "Det gick inte att ta bort."
 
 msgid "The file changed while it was being moved."
 msgstr "Filen ändrades medan den flyttades."
