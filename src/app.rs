@@ -207,6 +207,7 @@ mod marks;
 mod pretend;
 mod private_place;
 mod reading_page;
+mod ribbon;
 mod save_copies;
 mod sky_page;
 mod slideshow;
@@ -808,41 +809,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             show(s, ui);
         });
     });
-    ui.on_ribbon_clicked(|y| {
-        with(|s, ui| {
-            let at = ribbon_at(ui, y, s.months.len());
-            let top = scroll_for(&month_tops(s), at, most_scroll(s, ui));
-            go_to(s, ui, top);
-        });
-    });
     ui.on_wheel_step(|delta| {
         with(|s, ui| {
             let page = ui.get_win_height() - ui.get_grid_top();
             s.wheel.pixels(delta, std::time::Instant::now(), page)
         })
         .unwrap_or(0.0)
-    });
-    ui.on_ribbon_step(|delta| {
-        with(|s, ui| {
-            let by = s.wheel.months(delta, std::time::Instant::now());
-            if by != 0 {
-                let to = months_on(&month_tops(s), s.scroll, by).min(most_scroll(s, ui));
-                go_to(s, ui, to);
-            }
-        });
-    });
-    let w = ui.as_weak();
-    ui.on_ribbon_month(move |y| {
-        // (asked for while drawing: never when the state is in use)
-        STATE
-            .with(|s| {
-                let s = s.try_borrow().ok()?;
-                let s = s.as_ref()?;
-                let i = ribbon_at(&w.upgrade()?, y, s.months.len()) as usize;
-                s.months.get(i).map(|m| month_short(m.0))
-            })
-            .unwrap_or_default()
-            .into()
     });
     ui.on_scale_clicked(|v| {
         with(|s, ui| {
@@ -859,6 +831,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     copies_page::connect(&ui);
+    ribbon::connect(&ui);
     sky_page::connect(&ui);
     stacked::connect(&ui);
     slideshow::connect(&ui);
@@ -7114,7 +7087,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
                 .join(" · ");
             ui.set_subtitle(subtitle.into());
             ui.set_lens(month_short(k).into());
-            ribbon(s, ui, mi);
+            ribbon::show(s, ui, mi);
         }
         None => {
             ui.set_month(tr!("Photos").into());
@@ -7135,6 +7108,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         ui.set_month(what.into());
         ui.set_year("".into());
         ui.set_subtitle(words::counted(p, v).into());
+        ribbon::show_stacks(s, ui);
     }
 
     let (title, text) = if s.roots.is_empty() {
@@ -7321,68 +7295,6 @@ impl Wheel {
     }
 }
 
-/// Where the timeline goes for so many months on from here, or back.
-fn months_on(tops: &[f32], from: f32, by: i32) -> f32 {
-    let n = by.unsigned_abs() as usize;
-    if by > 0 {
-        let next = tops.partition_point(|t| *t <= from + 1.0);
-        tops.get(next + n - 1).copied().unwrap_or(f32::MAX)
-    } else {
-        // (up goes to the start of this month first, then to the ones before)
-        let before = tops.partition_point(|t| *t < from - 1.0);
-        before.checked_sub(n).map_or(0.0, |i| tops[i])
-    }
-}
-
-/// Where the ribbon's marks start, from the window's top, and how far down they go.
-fn ribbon_span(ui: &PhotosWindow) -> (f32, f32) {
-    let top = ui.get_grid_top() + 24.0;
-    (top, (ui.get_win_height() - top - 60.0).max(100.0))
-}
-
-/// Which month a point on the ribbon is at (2.5: halfway between the third and fourth marks).
-/// `y`: from the timeline's top, as the pointer has it.
-fn ribbon_at(ui: &PhotosWindow, y: f32, months: usize) -> f32 {
-    let (top, h) = ribbon_span(ui);
-    on_mark((y + ui.get_grid_top() - top) / h, h, months)
-}
-
-/// `along`: part of the ribbon's height. A few pixels beside a mark count as on it.
-fn on_mark(along: f32, h: f32, months: usize) -> f32 {
-    let gaps = months.saturating_sub(1) as f32;
-    let at = along.clamp(0.0, 1.0) * gaps;
-    let near = (5.0 * gaps / h).min(0.3);
-    if (at - at.round()).abs() <= near {
-        at.round()
-    } else {
-        at
-    }
-}
-
-/// How far down the timeline each month starts.
-fn month_tops(s: &State) -> Vec<f32> {
-    s.months
-        .iter()
-        .map(|m| {
-            let i = s.layout.tiles.partition_point(|t| t.index < m.3);
-            let y = s.layout.tiles.get(i).map_or(0.0, |t| t.y);
-            // (the very first one: all the way up)
-            if m.3 == 0 { 0.0 } else { (y - 30.0).max(0.0) }
-        })
-        .collect()
-}
-
-/// Where to scroll for a point on the ribbon: between two marks, that far between the months.
-fn scroll_for(tops: &[f32], at: f32, most: f32) -> f32 {
-    let i = at.max(0.0) as usize;
-    let Some(&a) = tops.get(i) else { return 0.0 };
-    // (the last mark is the end of the timeline)
-    if i + 1 >= tops.len() {
-        return if i == 0 { a.min(most) } else { most };
-    }
-    (a + (tops[i + 1] - a) * at.fract()).min(most)
-}
-
 fn most_scroll(s: &State, ui: &PhotosWindow) -> f32 {
     (s.layout.height + 140.0 - (ui.get_win_height() - ui.get_grid_top())).max(0.0)
 }
@@ -7396,48 +7308,6 @@ fn go_to(s: &mut State, ui: &PhotosWindow, top: f32) {
 /// "Dec 2026".
 fn month_short(key: i32) -> String {
     words::short_month_year(key.rem_euclid(12) as u32, key.div_euclid(12))
-}
-
-/// The time ribbon: a mark per month (longer = more photos), years labelled, newest at the top.
-fn ribbon(s: &State, ui: &PhotosWindow, here: usize) {
-    let (top, h) = ribbon_span(ui);
-    let n = s.months.len().max(2) as f32 - 1.0;
-    let most = s.months.iter().map(|m| m.1 + m.2).max().unwrap_or(1).max(1) as f32;
-    let mut last_year = None;
-    let mut last_label_y = f32::NEG_INFINITY;
-    let bars: Vec<Bar> = s
-        .months
-        .iter()
-        .enumerate()
-        .map(|(i, m)| {
-            let year = m.0.div_euclid(12);
-            let y = top + h * i as f32 / n;
-            // (a year's label only where there's room for it: never on top of the one before)
-            let label = if last_year != Some(year) && y - last_label_y >= 26.0 {
-                last_label_y = y;
-                year.to_string()
-            } else {
-                String::new()
-            };
-            last_year = Some(year);
-            Bar {
-                y,
-                w: 8.0 + 22.0 * ((m.1 + m.2) as f32).ln_1p() / most.ln_1p(),
-                year: label.into(),
-                here: i == here,
-            }
-        })
-        .collect();
-    let mut bars = bars;
-    let lens_y = bars.get(here).map(|b| b.y - 13.0).unwrap_or(131.0);
-    // (the date beside the ribbon would cover a year this close to it)
-    for b in &mut bars {
-        if (b.y - 13.0 - lens_y).abs() < 22.0 {
-            b.year = "".into();
-        }
-    }
-    ui.set_lens_y(lens_y);
-    ui.set_bars(ModelRc::new(VecModel::from(bars)));
 }
 
 thread_local! {
@@ -7623,7 +7493,7 @@ fn soft_page(s: &State, ui: &PhotosWindow) -> RgbaImage {
         } else {
             (0.0, 16.0, 272.0, 176.0)
         };
-        let cols = (((w - gx - 20.0) / each_w).floor() as usize).max(1);
+        let cols = ui.get_stacks_cols().max(1) as usize;
         for (i, f) in slint::Model::iter(&ui.get_folders()).enumerate() {
             let y = 20.0 + ui.get_stacks_y() + (i / cols) as f32 * each_h + dy;
             if y > h {
@@ -7958,41 +7828,6 @@ mod tests {
             "turned round: slow again"
         );
         assert_eq!(w.pixels(-3.3, at(1770), 900.0), 0.0, "a touchpad");
-    }
-
-    #[test]
-    fn the_wheel_steps_through_months() {
-        let start = std::time::Instant::now();
-        let mut w = Wheel::default();
-        assert_eq!(w.months(-60.0, start), 1);
-        let later = start + std::time::Duration::from_secs(1);
-        let mut fine = Wheel::default();
-        let n: i32 = (0..8).map(|_| fine.months(-7.5, later)).sum();
-        assert!((1..=2).contains(&n), "eight eighths: {n}");
-        let tops = [0.0, 100.0, 400.0, 1000.0];
-        assert_eq!(months_on(&tops, 0.0, 1), 100.0);
-        assert_eq!(months_on(&tops, 0.0, 3), 1000.0);
-        assert_eq!(months_on(&tops, 0.0, 9), f32::MAX);
-        assert_eq!(months_on(&tops, 450.0, -1), 400.0);
-        assert_eq!(months_on(&tops, 400.0, -1), 100.0);
-        assert_eq!(months_on(&tops, 400.0, -9), 0.0);
-    }
-
-    #[test]
-    fn the_ribbon_goes_where_it_is_clicked() {
-        let tops = [0.0, 100.0, 400.0, 1000.0];
-        let to = |at| scroll_for(&tops, at, 1200.0);
-        assert_eq!(to(0.0), 0.0, "the top is the top");
-        assert_eq!((to(1.0), to(2.0)), (100.0, 400.0));
-        assert_eq!(to(1.5), 250.0, "between two marks");
-        assert_eq!(to(3.0), 1200.0, "and the end the end");
-        assert_eq!(scroll_for(&tops, 2.0, 300.0), 300.0);
-        assert_eq!(on_mark(0.334, 900.0, 4), 1.0, "nearly on the mark is on it");
-        assert_eq!(on_mark(0.5, 900.0, 4), 1.5);
-        assert_eq!(on_mark(7.0, 900.0, 4), 3.0);
-        assert_eq!(on_mark(0.5, 900.0, 0), 0.0);
-        assert_eq!(scroll_for(&[], 1.0, 50.0), 0.0);
-        assert_eq!(scroll_for(&[0.0], 0.0, 50.0), 0.0);
     }
 
     #[test]

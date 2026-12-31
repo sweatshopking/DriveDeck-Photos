@@ -3,7 +3,7 @@
 //
 // DriveDeck Photos' window.
 import { Palette } from "std-widgets.slint";
-import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive, Around, MemoryCard } from "parts.slint";
+import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive, Around, MemoryCard, ScrollBar } from "parts.slint";
 import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
@@ -156,11 +156,14 @@ export component PhotosWindow inherits Window {
         if delta == 0px { return false; }
         root.wheel-by = root.wheel-step(delta);
         if root.wheel-by == 0px { return false; }
-        // (turned round: stop there, rather than finish the way it was going)
-        if (root.wheel-by > 0px) != (root.wheel-to > root.wheel-last) { root.wheel-to = root.wheel-last; }
-        root.wheel-to += root.wheel-by;
-        root.wheel-sum = root.wheel-to;
+        root.glide(root.wheel-by);
         return true;
+    }
+    function glide(by: length) {
+        // (turned round: stop there, rather than finish the way it was going)
+        if (by > 0px) != (root.wheel-to > root.wheel-last) { root.wheel-to = root.wheel-last; }
+        root.wheel-to += by;
+        root.wheel-sum = root.wheel-to;
     }
     property <length> wheel-by: 0px;
     pure callback ribbon-month(length) -> string;
@@ -176,7 +179,12 @@ export component PhotosWindow inherits Window {
     // Moments: 0 every photo, 1 a stack for each month, 2 for each year
     in property <int> scale: 0; callback scale-clicked(int);
     property <bool> stacks: root.view != 0 || root.scale != 0;
+    property <bool> ribbon: root.view == 0;
     in-out property <length> stacks-y <=> stack-flick.content-y;
+    // (for the ribbon beside them, and the scene behind)
+    out property <int> stacks-cols: stack-flick.cols; out property <length> stacks-tall: stack-flick.each-h; out property <length> stacks-seen: stack-flick.height;
+    out property <length> stacks-most: max(0px, stack-flick.content-height - stack-flick.height);
+    callback stacks-moved();
     callback travel(bool);      // back (true) or forward
     // closes what's open on top of the page; true: there was something, so that was all
     public function close-top(close: bool) -> bool {
@@ -451,13 +459,14 @@ export component PhotosWindow inherits Window {
     Timer { interval: 110ms; running: root.turn == 1; triggered => { root.tab-clicked(root.turn-to); root.soften(true); root.turn = 2; } }
     Timer { interval: 12ms; running: root.turn == 2; triggered => { root.turn = 3; } }
     Timer { interval: 300ms; running: root.turn == 3; triggered => { root.turn = 0; } }
+    // (as many beside each other as end before the ribbon's years, where there is a ribbon)
     stack-flick := Flickable {
         visible: root.stacks && root.view != 5; opacity: root.page-shows;
-        x: root.grid-x + root.page-x; y: root.grid-top + 20px; width: root.width - root.grid-x; height: root.height - root.grid-top - 20px;
+        x: root.grid-x + root.page-x; y: root.grid-top + 20px; width: root.width - root.grid-x - (root.ribbon ? 58px : 0px); height: root.height - root.grid-top - 20px;
         out property <length> each-w: root.view == 3 ? 176px : 296px; out property <length> each-h: root.view == 3 ? 212px : 280px;
         out property <int> cols: max(1, floor((self.width - 20px) / self.each-w));
         content-height: (floor((root.folders.length + self.cols - 1) / self.cols)) * self.each-h + 60px;
-        function tell() { if root.view == 4 { root.bin-seen(-self.content-y, self.height, self.cols); } }
+        function tell() { if root.view == 4 { root.bin-seen(-self.content-y, self.height, self.cols); } if root.ribbon { root.stacks-moved(); } }
         changed content-y => { self.tell(); } changed height => { self.tell(); } changed cols => { self.tell(); }
         property <int> which: root.view; changed which => { self.tell(); }
         TouchArea { x: 0; y: 0; width: stack-flick.width; height: max(stack-flick.content-height, stack-flick.height);
@@ -675,22 +684,28 @@ export component PhotosWindow inherits Window {
             Icon { source: @image-url("icons/close.svg"); width: 18px; height: 18px; tone: clear-ta.has-hover ? T.ink : T.dim; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
             clear-ta := TouchArea { mouse-cursor: pointer; clicked => { root.end-search(); } } } }
 
-    // the time ribbon: how many photos each month, years marked; the lens shows where you are
-    Rectangle { visible: !root.stacks; x: root.width - 70px; y: root.grid-top; width: 1px; height: root.height - root.grid-top - 36px; background: #ffffff14; }
+    // the time ribbon: how many photos each month (or year, in Years), years marked; the lens shows where you are
+    Rectangle { visible: root.ribbon; x: root.width - 70px; y: root.grid-top; width: 1px; height: root.height - root.grid-top - 36px; background: #ffffff14; }
     for b in root.bars: Rectangle {
-        visible: !root.stacks;
+        visible: root.ribbon;
         x: root.width - 64px; y: b.y; width: b.w; height: 3px; border-radius: 1px; background: b.here ? T.accent : #ffffff3d;
-        if b.year != "": Mono { x: -42px; y: -6px; text: b.year; color: T.faint; font-size: 10px; }
+        if b.year != "": Mono { x: root.stacks ? -38px : -42px; y: -6px; text: b.year; color: T.faint; font-size: 10px; }
     }
-    // click or drag to go there; the wheel goes a month at a time, more when spun fast
-    ribbon-ta := TouchArea { enabled: !root.stacks && !root.viewing;
-        x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top; mouse-cursor: pointer;
+    // click or drag to go there; the wheel goes a month at a time (a row of stacks), more when spun fast
+    ribbon-ta := TouchArea { enabled: root.ribbon && !root.viewing;
+        x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top; mouse-cursor: root.stacks && root.stacks-most == 0px ? default : pointer;
         pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { keys.focus(); root.ribbon-clicked(self.mouse-y); } }
         moved => { root.ribbon-clicked(self.mouse-y); }
         scroll-event(e) => { if e.delta-y != 0 { root.ribbon-step(e.delta-y); } return accept; }
     }
-    if root.lens != "" && !root.stacks && !(ribbon-ta.has-hover && !ribbon-ta.pressed): Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 164px; y: root.lens-y; width: 86px; height: 28px; border-radius: 14px;
+    if root.lens != "" && root.ribbon && !(ribbon-ta.has-hover && !ribbon-ta.pressed): Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 164px; y: root.lens-y; width: 86px; height: 28px; border-radius: 14px;
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.lens; color: T.ink; font-size: 13px; font-weight: 600; } }
+
+    // people, albums, folders and the Recycle bin have no ribbon: a plain bar
+    ScrollBar { x: root.width - self.width; y: root.grid-top + 8px; height: root.height - root.grid-top - 16px; opacity: root.page-shows;
+        on: root.view != 0 && root.view != 5 && !root.viewing && !(root.view == 3 && !P.on);
+        seen: stack-flick.height; all: stack-flick.content-height; at <=> stack-flick.content-y;
+        pressed => { keys.focus(); } wheel(d) => { return root.wheel(d); } }
 
     // how much at once, and the filter
     // (beside the search box; in a row of their own under the heading where the window is too narrow
@@ -751,7 +766,7 @@ export component PhotosWindow inherits Window {
         Act { x: 334px; y: 11px; icon: @image-url("icons/close.svg"); label: @tr("Clear"); clicked => { root.folders-clear(); } }
     }
     // the month under the pointer
-    if ribbon-ta.has-hover && !ribbon-ta.pressed && !root.stacks: Rectangle { x: root.width - 164px; width: 86px; height: 28px; border-radius: 14px; background: T.accent;
+    if ribbon-ta.has-hover && !ribbon-ta.pressed && root.ribbon: Rectangle { x: root.width - 164px; width: 86px; height: 28px; border-radius: 14px; background: T.accent;
         y: max(root.grid-top, min(root.height - 34px, ribbon-ta.y + ribbon-ta.mouse-y - 14px));
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.ribbon-month(ribbon-ta.mouse-y); color: #0b0c0e; font-size: 13px; font-weight: 600; } }
 
@@ -872,6 +887,7 @@ export component PhotosWindow inherits Window {
         // right: the facts, as a camera would print them
         Frost { visible: !root.cinema; x: root.width - 364px; y: 22px; width: 340px; height: root.height - 44px - 100px; viewer: true; backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             // (a small window: the facts scroll)
+            ScrollBar { z: 1; x: parent.width - self.width; y: 14px; height: parent.height - 28px; seen: facts-room.height; all: facts-room.content-height; at <=> facts-room.content-y; }
             facts-room := Flickable { width: parent.width; height: parent.height; content-width: self.width; content-height: max(self.height, facts.preferred-height + 40px);
             facts := VerticalLayout { x: 22px; y: 20px; width: 296px; height: self.preferred-height; spacing: 14px; alignment: start;
                 Text { text: @tr("Details"); font-size: 17px; font-weight: 600; color: T.ink; }
@@ -997,14 +1013,19 @@ export component PhotosWindow inherits Window {
     if root.options: Arrive { from-y: 0px; time: 130ms; width: root.width; height: root.height; background: #000000a6;
         TouchArea { clicked => { root.end-options(); } scroll-event(e) => { return accept; } }
         FocusScope { width: 0px; height: 0px; init => { self.focus(); }
-            key-pressed(e) => { if e.text == Key.Escape { root.end-options(); } return accept; } }
+            key-pressed(e) => {
+                if e.text == Key.Escape { root.end-options(); }
+                else if e.text == Key.UpArrow { o-bar.glide(T.key-step); } else if e.text == Key.DownArrow { o-bar.glide(-T.key-step); }
+                return accept;
+            } }
         Rectangle { width: min(680px, parent.width - 40px); height: min(o-l.preferred-height + 86px, parent.height - 60px); x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
             border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
             TouchArea { }
             Text { x: 28px; y: 24px; text: @tr("Options"); font-size: 24px; font-weight: 600; color: T.ink; }
             PushButton { x: parent.width - self.width - 24px; y: 20px; text: @tr("Done"); main: true; clicked => { root.end-options(); } }
-            Flickable { x: 0; y: 70px; width: parent.width; height: parent.height - 86px; content-height: o-l.preferred-height;
-                o-l := VerticalLayout { x: 28px; width: parent.width - 56px; alignment: start; padding-bottom: 12px;
+            o-bar := ScrollBar { x: parent.width - self.width - 2px; y: 70px; height: parent.height - 86px; seen: o-flick.height; all: o-flick.content-height; at <=> o-flick.content-y; }
+            o-flick := Flickable { x: 0; y: 70px; width: parent.width - 18px; height: parent.height - 86px; content-height: o-l.preferred-height;
+                o-l := VerticalLayout { x: 28px; width: parent.width - 38px; alignment: start; padding-bottom: 12px;
                     if root.o-note != "": Rectangle { height: o-n.preferred-height + 20px; border-radius: 10px; background: #ff7a6b24;
                         o-n := Text { x: 14px; y: 10px; width: parent.width - 28px; text: root.o-note; font-size: 13px; color: T.ink; wrap: word-wrap; } }
                     if root.keeps || root.share-results: OptionHead { title: @tr("Sync between your computers"); about: @tr("Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."); }
@@ -1089,7 +1110,8 @@ export component PhotosWindow inherits Window {
                             edited => { if root.ask == 3 || root.ask == 4 || root.ask == 6 || root.ask == 11 || root.ask >= 13 { root.folder-typed(self.text); } }
                             accepted => { if root.ask == 11 && root.ask-folders.length > 0 { root.do-place(root.ask-folders[0]); } if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 6 { root.do-person(self.text); } if root.ask == 8 { root.do-report(self.text); } if root.ask == 4 || root.ask >= 13 { if root.ask-new != "" { root.choose(root.ask-new); } else if root.ask-folders.length > 0 { root.choose(root.ask-folders[0]); } } } } }
                     if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 11 ? @tr("A town, like Seattle") : root.ask == 8 ? @tr("What went wrong?") : root.ask == 6 ? @tr("Their name") : root.ask == 5 ? @tr("Its name") : root.ask == 13 ? @tr("Find a tag, or type a new one") : root.ask == 4 || root.ask == 14 ? @tr("Find an album, or type a new one") : @tr("Find a folder, or type a new one"); font-size: 15px; color: T.faint; } }
-                if root.ask == 3 || root.ask == 4 || ((root.ask == 6 || root.ask == 11) && root.ask-folders.length > 0) || (root.ask >= 13 && (root.ask-new != "" || root.ask-folders.length > 0)): Flickable { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px); content-height: folder-l.preferred-height;
+                if root.ask == 3 || root.ask == 4 || ((root.ask == 6 || root.ask == 11) && root.ask-folders.length > 0) || (root.ask >= 13 && (root.ask-new != "" || root.ask-folders.length > 0)): Rectangle { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px);
+                  folder-f := Flickable { width: parent.width - 14px; height: parent.height; x: 0; content-height: folder-l.preferred-height;
                     folder-l := VerticalLayout { alignment: start;
                         if root.ask-new != "": Rectangle { height: 38px; border-radius: 8px; background: new-ta.has-hover ? #ffffff1a : transparent;
                             accessible-role: button; accessible-label: @tr("Make {}", root.ask-new); accessible-action-default => { root.choose(root.ask-new); }
@@ -1099,6 +1121,7 @@ export component PhotosWindow inherits Window {
                             accessible-role: button; accessible-label: f == "" ? (root.ask == 14 ? @tr("None, just the Albums page") : @tr("The top folder")) : f; accessible-action-default => { root.choose(f); }
                             Text { x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center; text: f == "" ? (root.ask == 14 ? @tr("None, just the Albums page") : @tr("The top folder")) : f; font-size: 14px; color: T.ink; overflow: elide; }
                             f-ta := TouchArea { mouse-cursor: pointer; clicked => { root.choose(f); } } } } }
+                  ScrollBar { x: parent.width - self.width; seen: folder-f.height; all: folder-f.content-height; at <=> folder-f.content-y; height: parent.height; } }
                 if root.ask == 10 || (root.ask == 12 && root.ask-links != ""): Rectangle { height: min(150px, links-t.preferred-height + 22px); border-radius: 10px; background: #0b0c0e; border-width: 1px; border-color: #ffffff29; clip: true;
                     links-t := TextInput { x: 14px; y: 11px; width: parent.width - 28px; read-only: true; single-line: false; wrap: word-wrap; text: root.ask-links; font-size: 13px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink; accessible-label: root.ask == 12 ? @tr("The line to copy") : @tr("The link"); } }
                 if root.ask-error != "": Text { text: root.ask-error; font-size: 13px; color: T.danger; wrap: word-wrap; }
@@ -1342,7 +1365,11 @@ export component PhotosWindow inherits Window {
             if e.modifiers.control && (e.text == "s" || e.text == "S") && (root.viewing || (root.selected > 0 && !C.on)) { if !e.repeat { W.ask(root.viewing ? root.viewed-id : -1); } return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
             // (the photos under the duplicates page hear nothing)
-            if C.on && !root.viewing { if e.text == Key.Escape { C.close(); } return accept; }
+            if C.on && !root.viewing {
+                if e.text == Key.Escape { C.close(); }
+                else if e.text == Key.UpArrow || e.text == Key.DownArrow { C.keyed += e.text == Key.UpArrow ? T.key-step : -T.key-step; }
+                return accept;
+            }
             if e.text == Key.Delete && (root.viewing || root.selected > 0) { root.ask-delete(root.viewing ? root.viewed-id : -1); return accept; }
             if (e.text == "f" || e.text == "F") && !e.modifiers.control && !e.repeat && (root.viewing || root.selected > 0) { root.heart(root.viewing ? root.viewed-id : -1); return accept; }
             if (e.text == "a" || e.text == "A") && !e.modifiers.control && (root.viewing || root.selected > 0) { root.ask-album(root.viewing ? root.viewed-id : -1); return accept; }
@@ -1378,6 +1405,8 @@ export component PhotosWindow inherits Window {
             if e.modifiers.control && (e.text == "k" || e.text == "K" || e.text == "f" || e.text == "F") { search-in.focus(); search-in.select-all(); return accept; }
             if e.modifiers.control && (e.text == "a" || e.text == "A") && !root.stacks { root.select-all(); return accept; }
             if e.modifiers.control && (e.text == "a" || e.text == "A") && root.view == 2 { root.folders-all(); return accept; }
+            // (the map has nothing to scroll)
+            if (e.text == Key.UpArrow || e.text == Key.DownArrow) && root.view != 5 && !e.modifiers.control && !e.modifiers.alt { root.glide(e.text == Key.UpArrow ? T.key-step : -T.key-step); return accept; }
             if e.text == Key.Escape && root.view == 2 && root.folders-picked > 0 { root.folders-clear(); return accept; }
             if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }
             if e.text == Key.Escape && search-in.text != "" { root.end-search(); return accept; }
