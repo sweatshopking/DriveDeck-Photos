@@ -23,6 +23,9 @@ msgstr "停止"
 msgid "Select"
 msgstr "選択"
 
+msgid "Not in a subfolder"
+msgstr "サブフォルダーに入っていないもの"
+
 msgid "Put away until tomorrow"
 msgstr "明日まで隠す"
 
@@ -40,15 +43,6 @@ msgstr "アカウントを追加…"
 
 msgid "Options"
 msgstr "オプション"
-
-msgid "Not in a subfolder"
-msgstr "サブフォルダーに入っていないもの"
-
-msgid "What you can do with them"
-msgstr "これらの写真でできること"
-
-msgid "NOTHING YET"
-msgstr "まだありません"
 
 msgid "No folders with photos here."
 msgstr "ここには写真の入ったフォルダーがありません。"
@@ -780,8 +774,8 @@ msgstr "保存されないもの"
 msgid "Your photos, small pictures of them, and the words read in them."
 msgstr "写真そのもの、その縮小画像、写真から読み取った文字。"
 
-msgid "Where it is"
-msgstr "再生位置"
+msgid "Where the files are"
+msgstr "ファイルの場所"
 
 msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
 msgstr "あなた自身のOneDriveの{}だけです。あなたのOneDriveを開ける人は、これらのファイルも開けます。"
@@ -1296,6 +1290,12 @@ msgstr "編集を続ける"
 msgid "Throw away"
 msgstr "破棄"
 
+msgid "NOTHING YET"
+msgstr "まだありません"
+
+msgid "What you can do with them"
+msgstr "これらの写真でできること"
+
 msgid "Pick the folder they go in, or type a new one."
 msgstr "入れるフォルダーを選ぶか、新しい名前を入力してください。"
 
@@ -1389,6 +1389,9 @@ msgstr "一時停止"
 
 msgid "Play"
 msgstr "再生"
+
+msgid "Where it is"
+msgstr "再生位置"
 
 msgid "Sound on"
 msgstr "音を出す"

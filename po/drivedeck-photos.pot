@@ -14,6 +14,9 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
+msgid "Not in a subfolder"
+msgstr ""
+
 msgid "Put away until tomorrow"
 msgstr ""
 
@@ -30,15 +33,6 @@ msgid "Add an account…"
 msgstr ""
 
 msgid "Options"
-msgstr ""
-
-msgid "Not in a subfolder"
-msgstr ""
-
-msgid "What you can do with them"
-msgstr ""
-
-msgid "NOTHING YET"
 msgstr ""
 
 msgid "No folders with photos here."
@@ -772,7 +766,7 @@ msgstr ""
 msgid "Your photos, small pictures of them, and the words read in them."
 msgstr ""
 
-msgid "Where it is"
+msgid "Where the files are"
 msgstr ""
 
 msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
@@ -1288,6 +1282,12 @@ msgstr ""
 msgid "Throw away"
 msgstr ""
 
+msgid "NOTHING YET"
+msgstr ""
+
+msgid "What you can do with them"
+msgstr ""
+
 msgid "Pick the folder they go in, or type a new one."
 msgstr ""
 
@@ -1381,6 +1381,9 @@ msgid "Pause"
 msgstr ""
 
 msgid "Play"
+msgstr ""
+
+msgid "Where it is"
 msgstr ""
 
 msgid "Sound on"

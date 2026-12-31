@@ -23,6 +23,9 @@ msgstr "Stoppa"
 msgid "Select"
 msgstr "Markera"
 
+msgid "Not in a subfolder"
+msgstr "Inte i en undermapp"
+
 msgid "Put away until tomorrow"
 msgstr "Göm till i morgon"
 
@@ -40,15 +43,6 @@ msgstr "Lägg till ett konto…"
 
 msgid "Options"
 msgstr "Alternativ"
-
-msgid "Not in a subfolder"
-msgstr "Inte i en undermapp"
-
-msgid "What you can do with them"
-msgstr "Vad du kan göra med dem"
-
-msgid "NOTHING YET"
-msgstr "INGET ÄN"
 
 msgid "No folders with photos here."
 msgstr "Det finns inga mappar med foton här."
@@ -781,8 +775,8 @@ msgstr "Vad som aldrig sparas där"
 msgid "Your photos, small pictures of them, and the words read in them."
 msgstr "Dina foton, små bilder av dem och orden som lästs i dem."
 
-msgid "Where it is"
-msgstr "Position i videon"
+msgid "Where the files are"
+msgstr "Var filerna finns"
 
 msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
 msgstr "Bara i {} i din egen OneDrive. Den som kan öppna din OneDrive kan också öppna de här filerna."
@@ -1297,6 +1291,12 @@ msgstr "Fortsätt redigera"
 msgid "Throw away"
 msgstr "Kasta"
 
+msgid "NOTHING YET"
+msgstr "INGET ÄN"
+
+msgid "What you can do with them"
+msgstr "Vad du kan göra med dem"
+
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Välj mappen de ska ligga i, eller skriv en ny."
 
@@ -1391,6 +1391,9 @@ msgstr "Pausa"
 
 msgid "Play"
 msgstr "Spela upp"
+
+msgid "Where it is"
+msgstr "Position i videon"
 
 msgid "Sound on"
 msgstr "Ljud på"

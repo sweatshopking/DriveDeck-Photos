@@ -1921,6 +1921,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             let folders = s.folders.iter().filter(|f| !f.here);
             s.folder_picks = folders.map(FolderEntry::key).collect();
+            if !std::mem::take(&mut s.selected).is_empty() {
+                return show(s, ui);
+            }
             show_folders(s, ui);
         });
     });
@@ -3555,7 +3558,12 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
         // (only of what's shown: never a photo of an account that's turned off)
         s.today = Local::now().date_naive();
         find_memories(s);
+        let on_a_folder = s.items_of.is_some();
         apply_filter(s);
+        if on_a_folder && s.items_of.is_none() {
+            s.scroll = s.moments_at.clamp(0.0, most_scroll(s, ui));
+            ui.set_scroll_y(-s.scroll);
+        }
         // (the photo being viewed is gone: back to the timeline)
         if s.viewing.is_none() && s.loose.is_none() && ui.get_viewing() {
             s.view_gen += 1;
@@ -3879,11 +3887,8 @@ fn room_for(folders: usize, width: f32) -> f32 {
 fn items_of_page(s: &mut State, ui: &PhotosWindow) {
     let page = folder_page(s);
     if page != s.items_of {
-        if s.items_of.is_none() {
-            s.moments_at = s.scroll;
-        }
-        let to = if page.is_none() { s.moments_at } else { 0.0 };
         apply_filter(s);
+        let to = if page.is_none() { s.moments_at } else { 0.0 };
         s.scroll = to.clamp(0.0, most_scroll(s, ui));
     } else if s.room_above != room_for_folders(s) {
         relayout(s);
@@ -3919,6 +3924,9 @@ fn apply_filter(s: &mut State) {
             person: s.person,
         }
     };
+    if s.items_of.is_none() && page.is_some() {
+        s.moments_at = s.scroll;
+    }
     s.items_of = page;
     if !crate::search::words(&rule.query).is_empty() {
         if s.texts.is_empty() && !s.all.is_empty() {

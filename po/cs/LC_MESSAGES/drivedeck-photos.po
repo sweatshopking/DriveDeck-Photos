@@ -23,6 +23,9 @@ msgstr "Zastavit"
 msgid "Select"
 msgstr "Vybrat"
 
+msgid "Not in a subfolder"
+msgstr "Mimo podsložky"
+
 msgid "Put away until tomorrow"
 msgstr "Schovat do zítřka"
 
@@ -40,15 +43,6 @@ msgstr "Přidat účet…"
 
 msgid "Options"
 msgstr "Možnosti"
-
-msgid "Not in a subfolder"
-msgstr "Mimo podsložky"
-
-msgid "What you can do with them"
-msgstr "Co s nimi můžete dělat"
-
-msgid "NOTHING YET"
-msgstr "ZATÍM NIC"
 
 msgid "No folders with photos here."
 msgstr "Nejsou tu žádné složky s fotkami."
@@ -782,8 +776,8 @@ msgstr "Co se tam nikdy neukládá"
 msgid "Your photos, small pictures of them, and the words read in them."
 msgstr "Vaše fotky, jejich zmenšeniny a slova, která se v nich přečetla."
 
-msgid "Where it is"
-msgstr "Pozice ve videu"
+msgid "Where the files are"
+msgstr "Kde soubory jsou"
 
 msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
 msgstr "Jen v {} ve vašem vlastním OneDrive. Kdo může otevřít váš OneDrive, může otevřít i tyto soubory."
@@ -1298,6 +1292,12 @@ msgstr "Pokračovat v úpravách"
 msgid "Throw away"
 msgstr "Zahodit"
 
+msgid "NOTHING YET"
+msgstr "ZATÍM NIC"
+
+msgid "What you can do with them"
+msgstr "Co s nimi můžete dělat"
+
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Vyberte složku, kam mají přijít, nebo napište novou."
 
@@ -1393,6 +1393,9 @@ msgstr "Pozastavit"
 
 msgid "Play"
 msgstr "Přehrát"
+
+msgid "Where it is"
+msgstr "Pozice ve videu"
 
 msgid "Sound on"
 msgstr "Zvuk zapnutý"

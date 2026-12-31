@@ -23,6 +23,9 @@ msgstr "Ferma"
 msgid "Select"
 msgstr "Seleziona"
 
+msgid "Not in a subfolder"
+msgstr "Fuori da una sottocartella"
+
 msgid "Put away until tomorrow"
 msgstr "Nascondi fino a domani"
 
@@ -40,15 +43,6 @@ msgstr "Aggiungi un account…"
 
 msgid "Options"
 msgstr "Opzioni"
-
-msgid "Not in a subfolder"
-msgstr "Fuori da una sottocartella"
-
-msgid "What you can do with them"
-msgstr "Che cosa puoi farne"
-
-msgid "NOTHING YET"
-msgstr "ANCORA NIENTE"
 
 msgid "No folders with photos here."
 msgstr "Qui non ci sono cartelle con foto."
@@ -781,8 +775,8 @@ msgstr "Che cosa non si salva mai lì"
 msgid "Your photos, small pictures of them, and the words read in them."
 msgstr "Le tue foto, le loro miniature e le parole lette al loro interno."
 
-msgid "Where it is"
-msgstr "Punto del video"
+msgid "Where the files are"
+msgstr "Dove sono i file"
 
 msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
 msgstr "Solo in {}, nel tuo OneDrive. Chi può aprire il tuo OneDrive può aprire anche questi file."
@@ -1297,6 +1291,12 @@ msgstr "Continua a modificare"
 msgid "Throw away"
 msgstr "Scarta"
 
+msgid "NOTHING YET"
+msgstr "ANCORA NIENTE"
+
+msgid "What you can do with them"
+msgstr "Che cosa puoi farne"
+
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Scegli la cartella in cui metterli, o scrivine una nuova."
 
@@ -1391,6 +1391,9 @@ msgstr "Pausa"
 
 msgid "Play"
 msgstr "Riproduci"
+
+msgid "Where it is"
+msgstr "Punto del video"
 
 msgid "Sound on"
 msgstr "Attiva l'audio"

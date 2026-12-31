@@ -23,6 +23,9 @@ msgstr "Durdur"
 msgid "Select"
 msgstr "Seç"
 
+msgid "Not in a subfolder"
+msgstr "Alt klasörde olmayanlar"
+
 msgid "Put away until tomorrow"
 msgstr "Yarına kadar gizle"
 
@@ -40,15 +43,6 @@ msgstr "Hesap ekle…"
 
 msgid "Options"
 msgstr "Seçenekler"
-
-msgid "Not in a subfolder"
-msgstr "Alt klasörde olmayanlar"
-
-msgid "What you can do with them"
-msgstr "Bunlarla neler yapabilirsiniz"
-
-msgid "NOTHING YET"
-msgstr "HENÜZ BİR ŞEY YOK"
 
 msgid "No folders with photos here."
 msgstr "Burada fotoğraf içeren klasör yok."
@@ -781,8 +775,8 @@ msgstr "Oraya asla kaydedilmeyenler"
 msgid "Your photos, small pictures of them, and the words read in them."
 msgstr "Fotoğraflarınız, küçük resimleri ve içlerinde okunan sözcükler."
 
-msgid "Where it is"
-msgstr "Videodaki yer"
+msgid "Where the files are"
+msgstr "Dosyaların yeri"
 
 msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
 msgstr "Yalnızca kendi OneDrive’ınızdaki {} içinde. OneDrive’ınızı açabilen herkes bu dosyaları da açabilir."
@@ -1297,6 +1291,12 @@ msgstr "Düzenlemeye devam et"
 msgid "Throw away"
 msgstr "At"
 
+msgid "NOTHING YET"
+msgstr "HENÜZ BİR ŞEY YOK"
+
+msgid "What you can do with them"
+msgstr "Bunlarla neler yapabilirsiniz"
+
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Gidecekleri klasörü seçin veya yenisini yazın."
 
@@ -1391,6 +1391,9 @@ msgstr "Duraklat"
 
 msgid "Play"
 msgstr "Oynat"
+
+msgid "Where it is"
+msgstr "Videodaki yer"
 
 msgid "Sound on"
 msgstr "Sesi aç"

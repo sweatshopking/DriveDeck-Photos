@@ -23,6 +23,9 @@ msgstr "停止"
 msgid "Select"
 msgstr "选择"
 
+msgid "Not in a subfolder"
+msgstr "不在子文件夹中"
+
 msgid "Put away until tomorrow"
 msgstr "隐藏到明天"
 
@@ -40,15 +43,6 @@ msgstr "添加帐户…"
 
 msgid "Options"
 msgstr "选项"
-
-msgid "Not in a subfolder"
-msgstr "不在子文件夹中"
-
-msgid "What you can do with them"
-msgstr "可以对它们做什么"
-
-msgid "NOTHING YET"
-msgstr "还没有内容"
 
 msgid "No folders with photos here."
 msgstr "这里没有含照片的文件夹。"
@@ -780,8 +774,8 @@ msgstr "绝不会保存的内容"
 msgid "Your photos, small pictures of them, and the words read in them."
 msgstr "你的照片、照片的缩略图，以及从照片中识别出的文字。"
 
-msgid "Where it is"
-msgstr "播放位置"
+msgid "Where the files are"
+msgstr "文件的位置"
 
 msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
 msgstr "只在你自己的 OneDrive 的 {} 中。能打开你的 OneDrive 的人也能打开这些文件。"
@@ -1296,6 +1290,12 @@ msgstr "继续编辑"
 msgid "Throw away"
 msgstr "放弃"
 
+msgid "NOTHING YET"
+msgstr "还没有内容"
+
+msgid "What you can do with them"
+msgstr "可以对它们做什么"
+
 msgid "Pick the folder they go in, or type a new one."
 msgstr "选择要放入的文件夹，或输入新文件夹。"
 
@@ -1389,6 +1389,9 @@ msgstr "暂停"
 
 msgid "Play"
 msgstr "播放"
+
+msgid "Where it is"
+msgstr "播放位置"
 
 msgid "Sound on"
 msgstr "打开声音"

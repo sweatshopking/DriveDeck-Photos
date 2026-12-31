@@ -23,6 +23,9 @@ msgstr "Stoppen"
 msgid "Select"
 msgstr "Selecteren"
 
+msgid "Not in a subfolder"
+msgstr "Niet in een submap"
+
 msgid "Put away until tomorrow"
 msgstr "Verbergen tot morgen"
 
@@ -40,15 +43,6 @@ msgstr "Account toevoegen…"
 
 msgid "Options"
 msgstr "Opties"
-
-msgid "Not in a subfolder"
-msgstr "Niet in een submap"
-
-msgid "What you can do with them"
-msgstr "Wat je ermee kunt doen"
-
-msgid "NOTHING YET"
-msgstr "NOG NIETS"
 
 msgid "No folders with photos here."
 msgstr "Hier zijn geen mappen met foto's."
@@ -781,8 +775,8 @@ msgstr "Wat daar nooit wordt bewaard"
 msgid "Your photos, small pictures of them, and the words read in them."
 msgstr "Je foto's, kleine versies ervan en de woorden die erin zijn gelezen."
 
-msgid "Where it is"
-msgstr "Plek in de video"
+msgid "Where the files are"
+msgstr "Waar de bestanden staan"
 
 msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
 msgstr "Alleen in {} in je eigen OneDrive. Wie jouw OneDrive kan openen, kan deze bestanden ook openen."
@@ -1297,6 +1291,12 @@ msgstr "Verder bewerken"
 msgid "Throw away"
 msgstr "Weggooien"
 
+msgid "NOTHING YET"
+msgstr "NOG NIETS"
+
+msgid "What you can do with them"
+msgstr "Wat je ermee kunt doen"
+
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Kies de map waar ze in komen, of typ een nieuwe."
 
@@ -1391,6 +1391,9 @@ msgstr "Pauze"
 
 msgid "Play"
 msgstr "Afspelen"
+
+msgid "Where it is"
+msgstr "Plek in de video"
 
 msgid "Sound on"
 msgstr "Geluid aan"
