@@ -41,7 +41,8 @@ Image.effect_noise((900, 600), 60).convert("RGB").save(sys.argv[1] + "/dated.jpg
 P
 ffmpeg -v error -y -f lavfi -i testsrc=s=1280x720:d=4 -pix_fmt yuv420p -movflags +faststart "$T/clip.mp4"
 export NO_PROXY='*' no_proxy='*' XDG_CONFIG_HOME="$T/config" DDP_DATED="$T/dated.jpg" DDP_CLIP="$T/clip.mp4" \
-  DDP_OTHER=kate:made-up-kate-1 DDP_OCC="$D exec -u www-data $NAME php occ"
+  DDP_OTHER=kate:made-up-kate-1 DDP_OCC="env -u XDG_DATA_HOME -u XDG_CONFIG_HOME $D exec -u www-data $NAME php occ"
+# (podman keeps its containers under XDG_DATA_HOME: with a test's own it would find none)
 # (each looks at a library of its own: one after the other, in processes of their own)
 for t in all_of_it in_two_places on_a_drive_that_isnt_there others_and_trouble shared_twice changed_and_shared of_one_name what_it_cant_draw how_long; do
   XDG_DATA_HOME="$T/$t/data" XDG_CACHE_HOME="$T/$t/cache" cargo test -q --test nextcloud -- --ignored --nocapture $t
