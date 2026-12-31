@@ -308,6 +308,8 @@ pub struct Item {
     pub model: Option<String>,
     /// `when` is when it was taken, not only when the file was last changed.
     pub dated: bool,
+    /// Only the day of `when` is known, not the time.
+    pub only_day: bool,
     /// Not on this computer: only online.
     pub online: bool,
 }
@@ -413,6 +415,58 @@ fn here(ts: i64) -> i64 {
         .timestamp_opt(ts, 0)
         .single()
         .map_or(ts, |t| ts + i64::from(t.offset().fix().local_minus_utc()))
+}
+
+/// When a photo or video is from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Moment {
+    pub when: i64,
+    pub dated: bool,
+    pub only_day: bool,
+}
+
+/// `taken`: what it says itself. `changed`: when the file was last changed, on this computer's clock.
+pub fn moment(path: &str, taken: Option<i64>, changed: i64) -> Moment {
+    const DAY: i64 = 86_400;
+    let m = |when, dated, only_day| Moment {
+        when,
+        dated,
+        only_day,
+    };
+    match (taken, whatsapp(path)) {
+        (Some(t), _) => m(t, true, false),
+        (None, None) => m(changed, false, false),
+        // (the file is from that day: then it knows the time too)
+        (None, Some((day, _))) if changed.div_euclid(DAY) == day => m(changed, true, false),
+        // (around noon, in the order they came)
+        (None, Some((day, n))) => m(day * DAY + DAY / 2 + n.min(DAY / 2 - 1), true, true),
+    }
+}
+
+/// "IMG-20260101-WA0013.jpg", "VID-20210629-WA0000.mp4": WhatsApp takes everything out of what it sends, but its name
+/// has the day it was sent, and which one of that day it is. The day is counted from 1970.
+fn whatsapp(path: &str) -> Option<(i64, i64)> {
+    let name = path.rsplit('/').next()?;
+    // (some apps leave the first part out: "20230501-WA0003.jpg")
+    let from = match name.get(..4) {
+        Some(k) if k.eq_ignore_ascii_case("IMG-") || k.eq_ignore_ascii_case("VID-") => 4,
+        _ => 0,
+    };
+    let (date, rest) = name.get(from..from + 8).zip(name.get(from + 8..))?;
+    if !date.bytes().all(|b| b.is_ascii_digit()) || !rest.get(..3)?.eq_ignore_ascii_case("-WA") {
+        return None;
+    }
+    let digits = rest[3..].bytes().take_while(u8::is_ascii_digit).count();
+    if digits == 0 {
+        return None;
+    }
+    let day = chrono::NaiveDate::parse_from_str(date, "%Y%m%d").ok()?;
+    // (WhatsApp is from 2009, and nothing is from the future; a day more for other time zones)
+    let sane = chrono::Datelike::year(&day) >= 2009
+        && day <= chrono::Local::now().date_naive() + chrono::Days::new(1);
+    let nth = rest[3..3 + digits].parse().unwrap_or(i64::MAX);
+    let day = day.and_time(chrono::NaiveTime::MIN).and_utc().timestamp() / 86_400;
+    sane.then_some((day, nth))
 }
 
 impl Library {
@@ -639,17 +693,16 @@ impl Library {
         )?;
         let mut all = q
             .query_map([], |r| {
+                let path: String = r.get(2)?;
+                let at = moment(&path, r.get(5)?, here(r.get(10)?));
                 Ok(Item {
                     id: r.get(0)?,
                     account: r.get(1)?,
-                    path: r.get(2)?,
+                    path,
                     video: r.get(3)?,
                     size: r.get(4)?,
                     modified: r.get(10)?,
-                    when: match r.get::<_, Option<i64>>(5)? {
-                        Some(t) => t,
-                        None => here(r.get(10)?),
-                    },
+                    when: at.when,
                     width: r.get(6)?,
                     height: r.get(7)?,
                     hdr: r
@@ -662,7 +715,8 @@ impl Library {
                     burst: r.get(13)?,
                     pair: r.get(14)?,
                     model: r.get(15)?,
-                    dated: r.get::<_, Option<i64>>(5)?.is_some(),
+                    dated: at.dated,
+                    only_day: at.only_day,
                     online: r.get(16)?,
                 })
             })?
@@ -823,6 +877,86 @@ mod tests {
         for i in lib.timeline().unwrap() {
             assert_eq!(i.when, at.and_utc().timestamp());
         }
+    }
+
+    #[test]
+    fn whatsapp_says_the_day_in_the_name() {
+        let at = |day: (i32, u32, u32), h, m, s| {
+            let d = chrono::NaiveDate::from_ymd_opt(day.0, day.1, day.2).unwrap();
+            d.and_hms_opt(h, m, s).unwrap().and_utc().timestamp()
+        };
+        let copied = at((2024, 5, 1), 9, 0, 0);
+        let day = |path: &str| {
+            let m = moment(path, None, copied);
+            assert_eq!(m.only_day, m.dated, "{path}");
+            m.dated.then(|| m.when.div_euclid(86_400) * 86_400)
+        };
+        let is = |d| Some(at(d, 0, 0, 0));
+        assert_eq!(day("VID-20210629-WA0000.mp4"), is((2021, 6, 29)));
+        assert_eq!(day("a/b/IMG-20260101-WA0013.jpg"), is((2026, 1, 1)));
+        assert_eq!(day("20230501-WA0003.jpg"), is((2023, 5, 1)));
+        // (a copy, or one that was edited)
+        assert_eq!(day("IMG-20260101-WA0013 (1).jpg"), is((2026, 1, 1)));
+        assert_eq!(day("img-20260101-wa0013_edited.jpeg"), is((2026, 1, 1)));
+        // others, no day at all, and days that can't be
+        for no in [
+            "IMG-20260101-0013.jpg",
+            "20230501-0003.jpg",
+            "IMG-VID-20230501-WA0003.jpg",
+            "WA.jpg",
+            "IMG-20260101-WA.jpg",
+            "MyIMG-20260101-WA0013.jpg",
+            "IMG-20261341-WA0013.jpg",
+            "IMG-20050101-WA0013.jpg",
+            "IMG-29990101-WA0013.jpg",
+            "IMG-2026010-WA0013.jpg",
+            "IMG-2026\u{e9}101-WA0013.jpg",
+            "IMG-20260101-WA0013.jpg/a.jpg",
+        ] {
+            assert_eq!(day(no), None, "{no}");
+        }
+        // what it says itself comes first
+        let name = "IMG-20260101-WA0013.jpg";
+        let own = at((2025, 12, 30), 8, 0, 0);
+        let m = moment(name, Some(own), copied);
+        assert_eq!((m.when, m.dated, m.only_day), (own, true, false));
+        // the file is from that day: it knows the time too
+        let same = at((2026, 1, 1), 23, 59, 0);
+        let m = moment(name, None, same);
+        assert_eq!((m.when, m.dated, m.only_day), (same, true, false));
+        // in the order they came
+        let nth = |n: &str| moment(&format!("IMG-20260101-WA{n}.jpg"), None, copied).when;
+        assert!(nth("0000") < nth("0001") && nth("0099") < nth("0100"));
+        let last = nth("99999999999999999999999");
+        assert_eq!(last.div_euclid(86_400), same.div_euclid(86_400));
+    }
+
+    #[test]
+    fn one_of_whatsapp_goes_to_its_day_wherever_it_is() {
+        let lib = Library::in_memory().unwrap();
+        let (none, copied) = (Metadata::default(), 1_714_550_000);
+        for (path, video) in [
+            ("IMG-20260101-WA0013.jpg", false),
+            ("VID-20210629-WA0000.mp4", true),
+            ("other.jpg", false),
+        ] {
+            // (as they are in a library from before)
+            lib.put("a", path, video, 9, copied, None, &none, 1)
+                .unwrap();
+        }
+        lib.db
+            .execute("UPDATE items SET online = 1 WHERE video = 1", [])
+            .unwrap();
+        let all = lib.timeline().unwrap();
+        let of = |i: &Item| (i.path.clone(), i.dated, i.only_day, i.modified == copied);
+        assert_eq!(
+            all.iter().map(of).collect::<Vec<_>>(),
+            [
+                ("IMG-20260101-WA0013.jpg".to_string(), true, true, true),
+                ("other.jpg".to_string(), false, false, true),
+                ("VID-20210629-WA0000.mp4".to_string(), true, true, true),
+            ]
+        );
     }
 
     #[test]

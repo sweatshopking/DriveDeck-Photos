@@ -665,6 +665,16 @@ fn local_time(ts: i64) -> chrono::DateTime<Utc> {
     Utc.timestamp_opt(ts, 0).single().unwrap_or_else(Utc::now)
 }
 
+/// "Tue 29 Jun 2021 · 14:03", without the time where only the day is known.
+fn day_and_time(i: &Item) -> String {
+    let when = local_time(i.when);
+    let day = words::day_named(&when, true);
+    if i.only_day {
+        return day;
+    }
+    format!("{day} · {}", words::time(&when))
+}
+
 fn day_key(ts: i64) -> i64 {
     let d = local_time(ts);
     i64::from(d.year()) * 400 + i64::from(d.ordinal())
@@ -2721,15 +2731,10 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     ui.set_v_title(name.into());
-    let when = local_time(it.when);
     ui.set_v_when(
         tr!(
             "{} · {} OF {}",
-            words::caps(&format!(
-                "{} · {}",
-                words::day_named(&when, true),
-                words::time(&when)
-            )),
+            words::caps(&day_and_time(&it)),
             i + 1,
             s.items.len()
         )
