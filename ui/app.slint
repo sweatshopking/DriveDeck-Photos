@@ -1369,7 +1369,7 @@ export component PhotosWindow inherits Window {
     if root.menu == 3 && root.view == 2: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
         rows: [
-            { id: 1, icon: @image-url("icons/folder.svg"), text: @tr("Open"), away: root.menu-folders },
+            { id: 1, icon: @image-url("icons/folder.svg"), text: @tr("Open"), away: root.menu-folder-here || root.menu-folders },
             { id: 2, icon: @image-url("icons/timeline.svg"), text: @tr("View as a timeline"), away: root.menu-folder-here || root.menu-folders },
             { id: 3, icon: @image-url("icons/external.svg"), text: @tr("Open in the file manager"), away: root.menu-folders },
             { id: 6, icon: @image-url("icons/add.svg"), text: @tr("Add photos here…"), away: root.menu-folders },

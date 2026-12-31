@@ -44,6 +44,9 @@ msgstr "Opcje"
 msgid "Not in a subfolder"
 msgstr "Poza podfolderami"
 
+msgid "What you can do with them"
+msgstr "Co możesz z nimi zrobić"
+
 msgid "NOTHING YET"
 msgstr "JESZCZE NIC"
 
@@ -401,8 +404,11 @@ msgstr "Imiona, albumy, ulubione, prywatne zdjęcia i to, co znaleziono na zdję
 msgid "Sync with your other computers"
 msgstr "Synchronizuj z innymi komputerami"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Włącz to w Photos na każdym z nich. Używany jest folder OneDrive {}"
+msgid "Turn it on in Photos on each of them"
+msgstr "Włącz to w Photos na każdym z nich"
+
+msgid "What's saved?"
+msgstr "Co jest zapisywane?"
 
 msgid "Accounts"
 msgstr "Konta"
@@ -617,6 +623,30 @@ msgstr "Szkło, Poświata lub Ciemne. Wybranie Szkła włącza rozmycie w KDE"
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Poświata lub Ciemne. Szkło pojawia się samo, gdy włączony jest efekt rozmycia pulpitu"
 
+msgid "Feedback"
+msgstr "Opinie"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Co Ci się podoba, czego brakuje, co przeszkadza? Wszystko pomaga."
+
+msgid "Say what you think of Photos"
+msgstr "Powiedz, co myślisz o Photos"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "Otwiera stronę na GitHubie, gdzie samodzielnie to napiszesz i wyślesz"
+
+msgid "Write…"
+msgstr "Napisz…"
+
+msgid "Report a bug"
+msgstr "Zgłoś błąd"
+
+msgid "You read it and send it yourself"
+msgstr "Czytasz go i wysyłasz samodzielnie"
+
+msgid "Report…"
+msgstr "Zgłoś…"
+
 msgid "Help"
 msgstr "Pomoc"
 
@@ -650,14 +680,14 @@ msgstr "W systemie brakuje jednego składnika. Można go dodać za darmo"
 msgid "Fix…"
 msgstr "Napraw…"
 
-msgid "Report a bug"
-msgstr "Zgłoś błąd"
+msgid "The first steps"
+msgstr "Pierwsze kroki"
 
-msgid "You read it and send it yourself"
-msgstr "Czytasz go i wysyłasz samodzielnie"
+msgid "What Photos can do, in five short cards"
+msgstr "Co potrafi Photos, na pięciu krótkich kartach"
 
-msgid "Report…"
-msgstr "Zgłoś…"
+msgid "Show"
+msgstr "Pokaż"
 
 msgid "Log"
 msgstr "Dziennik"
@@ -728,6 +758,42 @@ msgstr "Link"
 msgid "The last lines of the log go along, without your names, files, and places:"
 msgstr "Dołączane są ostatnie wiersze dziennika, bez Twoich nazw, plików i miejsc:"
 
+msgid "What you chose"
+msgstr "Twoje wybory"
+
+msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Imiona, albumy, ulubione, gwiazdki, tagi, ustawione miejsca, pominięte foldery i kilka ustawień. Robisz to więc tylko raz."
+
+msgid "What Photos found"
+msgstr "Co znalazło Photos"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Gdzie są twarze i liczby służące do ich porównywania, dane potrzebne do wyszukiwania i do odróżniania duplikatów, z nazwą i folderem każdego zdjęcia. Dzięki temu inne komputery nie zaczynają od zera."
+
+msgid "Your private place"
+msgstr "Twoje prywatne miejsce"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "Które zdjęcia w nim są, jako kody, a nie nazwy, oraz dane do sprawdzenia hasła, a nie samo hasło. Dzięki temu są prywatne na każdym komputerze."
+
+msgid "Never saved there"
+msgstr "Czego nigdy się tam nie zapisuje"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Twoich zdjęć, ich miniatur ani odczytanych z nich słów."
+
+msgid "Where it is"
+msgstr "Położenie w filmie"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Tylko w {} w Twoim własnym OneDrive. Kto może otworzyć Twój OneDrive, może też otworzyć te pliki."
+
+msgid "When you turn it off"
+msgstr "Gdy to wyłączysz"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "Pliki tego komputera zostaną stamtąd usunięte. Twoje zdjęcia pozostaną bez zmian."
+
 msgid "Cancel"
 msgstr "Anuluj"
 
@@ -739,6 +805,12 @@ msgstr "Tworzenie…"
 
 msgid "Make the link"
 msgstr "Utwórz link"
+
+msgid "Open the folder"
+msgstr "Otwórz folder"
+
+msgid "Turn on"
+msgstr "Włącz"
 
 msgid "Open GitHub"
 msgstr "Otwórz GitHub"
@@ -1304,9 +1376,6 @@ msgstr "Kto to jest?"
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Photos może zebrać razem zdjęcia tej samej osoby, kota lub psa, aby można było nadać im imiona i je znajdować. Wszystko dzieje się na tym komputerze, a wyłączenie usuwa te informacje. Twarze i imiona trafiają tylko do Twojego OneDrive i tylko wtedy, gdy udostępniasz je innym swoim komputerom."
 
-msgid "Turn on"
-msgstr "Włącz"
-
 msgid "Try again"
 msgstr "Spróbuj ponownie"
 
@@ -1324,9 +1393,6 @@ msgstr "Wstrzymaj"
 
 msgid "Play"
 msgstr "Odtwórz"
-
-msgid "Where it is"
-msgstr "Położenie w filmie"
 
 msgid "Sound on"
 msgstr "Dźwięk włączony"
@@ -1450,6 +1516,48 @@ msgstr "{} s"
 
 msgid "End the slideshow"
 msgstr "Zakończ pokaz slajdów"
+
+msgid "Welcome to Photos"
+msgstr "Witaj w Photos"
+
+msgid "Choose a background"
+msgstr "Wybierz tło"
+
+msgid "Find people and things"
+msgstr "Znajdź osoby i rzeczy"
+
+msgid "Look around"
+msgstr "Rozejrzyj się"
+
+msgid "What goes online"
+msgstr "Co trafia do internetu"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Wszystkie Twoje zdjęcia i filmy w jednym miejscu, według daty: z kont w chmurze i z dowolnego folderu na tym komputerze.\n\nZostają tam, gdzie są. W Opcjach wybierasz, co ma być widoczne."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Wypróbuj je: okno zmienia się wraz z wyborem. Możesz to zmienić w każdej chwili przyciskiem u góry lub w Opcjach."
+
+msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "Photos potrafi zebrać razem osoby i zwierzęta z Twoich zdjęć oraz znaleźć „pies na plaży” albo słowa na tablicy.\n\nWszystko jest wyłączone, dopóki nie włączysz tego w Opcjach. Każda część jest pobierana raz, a zdjęcia są przeglądane zawsze tylko na tym komputerze."
+
+msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
+msgstr "Foldery pokazują Twoje własne foldery, a Mapa, gdzie zrobiono zdjęcia. Twórz albumy, dodawaj gwiazdki i tagi, a prywatne zdjęcia ukryj za hasłem.\n\nKliknij zdjęcie lub folder prawym przyciskiem, aby zobaczyć, co możesz z nim zrobić."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Photos nie ma własnych serwerów i nigdzie nie wysyła informacji o Tobie.\n\nJeśli zmienisz, przeniesiesz lub usuniesz zdjęcie, które jest w Twojej chmurze, zmieni się ono także tam. Usunięte zdjęcia trafiają do kosza."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Synchronizacja między Twoimi komputerami jest wyłączona, dopóki jej nie włączysz. W Opcjach jest dokładnie napisane, co zapisuje w Twoim własnym OneDrive."
+
+msgid "Skip"
+msgstr "Pomiń"
+
+msgid "Start"
+msgstr "Zaczynamy"
+
+msgid "Next"
+msgstr "Dalej"
 
 msgid "Add a folder of photos"
 msgstr "Dodaj folder ze zdjęciami"
@@ -1603,9 +1711,6 @@ msgstr "Gdzie jest Twój Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Wpisz jego adres albo skopiuj go z przeglądarki, gdy masz w niej otwarte swoje pliki."
-
-msgid "Next"
-msgstr "Dalej"
 
 msgid "Looking for your server…"
 msgstr "Szukanie Twojego serwera…"
@@ -2092,6 +2197,12 @@ msgstr "Znowu widać w Osobach"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Napisz, co poszło nie tak. Na GitHubie otworzy się wtedy nowe zgłoszenie z tą treścią, do przeczytania i wysłania przez Ciebie:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Co zapisuje synchronizacja"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "Folderu jeszcze nie ma. Photos utworzy go przy pierwszej synchronizacji."
 
 msgid "Say in a few words what went wrong."
 msgstr "Napisz w kilku słowach, co poszło nie tak."

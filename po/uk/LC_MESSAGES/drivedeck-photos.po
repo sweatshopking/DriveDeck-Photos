@@ -44,6 +44,9 @@ msgstr "Параметри"
 msgid "Not in a subfolder"
 msgstr "Не в підтеці"
 
+msgid "What you can do with them"
+msgstr "Що з ними можна зробити"
+
 msgid "NOTHING YET"
 msgstr "ПОКИ НІЧОГО"
 
@@ -399,10 +402,13 @@ msgid "Names, albums, favourites, private photos and what's found in your photos
 msgstr "Імена, альбоми, улюблене, приватні фотографії та знайдене на фотографіях передаються через ваш власний OneDrive, тож інший комп’ютер не починає з нуля."
 
 msgid "Sync with your other computers"
-msgstr "Синхронізувати з іншими вашими комп’ютерами"
+msgstr "Синхронізувати з іншими комп’ютерами"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Увімкніть це в Photos на кожному. Тека OneDrive: {}"
+msgid "Turn it on in Photos on each of them"
+msgstr "Увімкніть це в Photos на кожному"
+
+msgid "What's saved?"
+msgstr "Що зберігається?"
 
 msgid "Accounts"
 msgstr "Облікові записи"
@@ -617,6 +623,30 @@ msgstr "Скло, Сяйво або Темне. Вибір «Скло» вмик
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Сяйво або Темне. Скло з’являється саме, коли ввімкнено ефект розмиття"
 
+msgid "Feedback"
+msgstr "Відгуки"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Що вам подобається, чого бракує, що заважає? Усе це допомагає."
+
+msgid "Say what you think of Photos"
+msgstr "Скажіть, що ви думаєте про Photos"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "Відкриє сторінку на GitHub, де ви самі напишете й надішлете відгук"
+
+msgid "Write…"
+msgstr "Написати…"
+
+msgid "Report a bug"
+msgstr "Повідомити про помилку"
+
+msgid "You read it and send it yourself"
+msgstr "Ви самі читаєте й надсилаєте звіт"
+
+msgid "Report…"
+msgstr "Повідомити…"
+
 msgid "Help"
 msgstr "Довідка"
 
@@ -650,14 +680,14 @@ msgstr "У вашій системі бракує одного компонен�
 msgid "Fix…"
 msgstr "Виправити…"
 
-msgid "Report a bug"
-msgstr "Повідомити про помилку"
+msgid "The first steps"
+msgstr "Перші кроки"
 
-msgid "You read it and send it yourself"
-msgstr "Ви самі читаєте й надсилаєте звіт"
+msgid "What Photos can do, in five short cards"
+msgstr "Що вміє Photos, на п’яти коротких картках"
 
-msgid "Report…"
-msgstr "Повідомити…"
+msgid "Show"
+msgstr "Показати"
 
 msgid "Log"
 msgstr "Журнал"
@@ -728,6 +758,42 @@ msgstr "Посилання"
 msgid "The last lines of the log go along, without your names, files, and places:"
 msgstr "Додаються останні рядки журналу, без ваших імен, файлів і місць:"
 
+msgid "What you chose"
+msgstr "Що вибрали ви"
+
+msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Імена, альбоми, улюблене, зірочки, теги, вказані вами місця, вилучені теки та кілька параметрів. Тож робити це треба лише раз."
+
+msgid "What Photos found"
+msgstr "Що знайшов Photos"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Де є обличчя та числа для їх порівняння, дані для пошуку й для розрізнення дублікатів, з назвою і текою кожної фотографії. Тож інші ваші комп’ютери не починають з нуля."
+
+msgid "Your private place"
+msgstr "Ваше приватне місце"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "Які фотографії в ньому є (як коди, а не назви) і дані для перевірки пароля, але не сам пароль. Тож вони приватні на кожному комп’ютері."
+
+msgid "Never saved there"
+msgstr "Що там ніколи не зберігається"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Самі фотографії, їхні зменшені копії та прочитані на них слова."
+
+msgid "Where it is"
+msgstr "Позиція у відео"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Лише в {} у вашому власному OneDrive. Хто може відкрити ваш OneDrive, може відкрити й ці файли."
+
+msgid "When you turn it off"
+msgstr "Коли ви це вимкнете"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "Файли цього комп’ютера буде звідти вилучено. Ваші фотографії залишаться як є."
+
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -739,6 +805,12 @@ msgstr "Створення…"
 
 msgid "Make the link"
 msgstr "Створити посилання"
+
+msgid "Open the folder"
+msgstr "Відкрити теку"
+
+msgid "Turn on"
+msgstr "Увімкнути"
 
 msgid "Open GitHub"
 msgstr "Відкрити GitHub"
@@ -1304,9 +1376,6 @@ msgstr "Хто це?"
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Photos може збирати разом знімки тієї самої людини, кота або собаки, щоб ви могли дати їм імена й знаходити їх. Усе відбувається на цьому комп’ютері, а якщо вимкнути, усе буде забуто. Обличчя та імена потрапляють лише до вашого OneDrive і лише якщо ви ділитеся ними з іншими своїми комп’ютерами."
 
-msgid "Turn on"
-msgstr "Увімкнути"
-
 msgid "Try again"
 msgstr "Спробувати ще раз"
 
@@ -1324,9 +1393,6 @@ msgstr "Призупинити"
 
 msgid "Play"
 msgstr "Відтворити"
-
-msgid "Where it is"
-msgstr "Позиція у відео"
 
 msgid "Sound on"
 msgstr "Звук увімкнено"
@@ -1450,6 +1516,48 @@ msgstr "{} с"
 
 msgid "End the slideshow"
 msgstr "Завершити слайд-шоу"
+
+msgid "Welcome to Photos"
+msgstr "Вітаємо в Photos"
+
+msgid "Choose a background"
+msgstr "Виберіть тло"
+
+msgid "Find people and things"
+msgstr "Знаходьте людей і речі"
+
+msgid "Look around"
+msgstr "Роззирніться"
+
+msgid "What goes online"
+msgstr "Що потрапляє в інтернет"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Усі ваші фотографії та відео в одному місці, за датою: з хмарних облікових записів і з будь-якої теки на цьому комп’ютері.\n\nВони лишаються там, де є. Що показувати, ви вибираєте в Параметрах."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Спробуйте: вікно змінюється разом із вибором. Змінити тло можна будь-коли кнопкою вгорі або в Параметрах."
+
+msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "Photos може зібрати разом людей і тварин із ваших фотографій та знайти «собака на пляжі» або слова на вивісці.\n\nУсе це вимкнено, доки ви не ввімкнете його в Параметрах. Кожна частина завантажується один раз, а ваші фотографії переглядаються лише на цьому комп’ютері."
+
+msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
+msgstr "Теки показують ваші власні теки, а Карта — де зроблено знімки. Створюйте альбоми, ставте зірочки й теги, ховайте приватне за паролем.\n\nКлацніть фотографію або теку правою кнопкою, щоб побачити, що з нею можна зробити."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Photos не має власних серверів і нікуди не надсилає нічого про вас.\n\nЯкщо змінити, перемістити або видалити фотографію, яка є у вашій хмарі, вона зміниться й там. Видалені фотографії потрапляють у кошик."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Синхронізацію між вашими комп’ютерами вимкнено, доки ви її не ввімкнете. У Параметрах точно сказано, що вона зберігає у вашому власному OneDrive."
+
+msgid "Skip"
+msgstr "Пропустити"
+
+msgid "Start"
+msgstr "Почати"
+
+msgid "Next"
+msgstr "Далі"
 
 msgid "Add a folder of photos"
 msgstr "Додати теку з фотографіями"
@@ -1603,9 +1711,6 @@ msgstr "Де ваш Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Введіть його адресу або скопіюйте її з браузера, коли там відкрито ваші файли."
-
-msgid "Next"
-msgstr "Далі"
 
 msgid "Looking for your server…"
 msgstr "Пошук вашого сервера…"
@@ -2092,6 +2197,12 @@ msgstr "Знову показується в «Людях»"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Напишіть, що пішло не так. Тоді на GitHub відкриється новий звіт із цим текстом, який ви прочитаєте й надішлете:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Що зберігає синхронізація"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "Теки ще немає. Photos створить її під час першої синхронізації."
 
 msgid "Say in a few words what went wrong."
 msgstr "Напишіть кількома словами, що пішло не так."

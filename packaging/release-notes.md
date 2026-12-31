@@ -11,6 +11,11 @@ All your photos and videos in one beautiful timeline: OneDrive, Nextcloud, and t
 - WhatsApp's photos and videos are under the day in their name, no longer under the day they were copied
 - Scrollbars on every page, and the time ribbon in Months and Years too
 - The Up and Down keys scroll
+- A folder's own photos are on its page, under its subfolders. "Not in a subfolder" no longer takes you to the timeline
+- The first time you open it, five short cards show what Photos can do, and let you choose the background. You can skip them
+- "What's saved?" beside the sync switch says exactly what goes into your own OneDrive
+- **Say what you think of Photos** in Options: I'd love to hear it
+- An update that broke off is tried again within the hour, not the next day
 - A log on your own computer, for when something goes wrong. "Report a bug" shows you its last lines, without your names, files, and places, before you send anything
 
 Thanks to [mkeller97](https://github.com/mkeller97) for the first four, and to [st1pps](https://github.com/st1pps) for reporting the crash.

@@ -44,6 +44,9 @@ msgstr "옵션"
 msgid "Not in a subfolder"
 msgstr "하위 폴더에 없는 항목"
 
+msgid "What you can do with them"
+msgstr "이 사진들로 할 수 있는 일"
+
 msgid "NOTHING YET"
 msgstr "아직 없음"
 
@@ -399,8 +402,11 @@ msgstr "이름, 앨범, 즐겨찾기, 비공개 사진과 사진에서 찾은 �
 msgid "Sync with your other computers"
 msgstr "다른 컴퓨터와 동기화"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "각 컴퓨터의 사진 앱에서 켜세요. OneDrive 폴더 {}을(를) 사용합니다"
+msgid "Turn it on in Photos on each of them"
+msgstr "각 컴퓨터의 사진 앱에서 켜세요"
+
+msgid "What's saved?"
+msgstr "무엇이 저장되나요?"
 
 msgid "Accounts"
 msgstr "계정"
@@ -615,6 +621,30 @@ msgstr "유리, 은은한 빛 또는 어둡게. 유리를 고르면 KDE의 흐�
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "은은한 빛 또는 어둡게. 데스크톱의 흐림 효과가 켜져 있으면 유리도 나옵니다"
 
+msgid "Feedback"
+msgstr "의견"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "무엇이 마음에 드나요? 무엇이 없거나 불편한가요? 모두 도움이 됩니다."
+
+msgid "Say what you think of Photos"
+msgstr "사진 앱에 대한 의견 말하기"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "GitHub 페이지가 열리며, 직접 작성해서 보냅니다"
+
+msgid "Write…"
+msgstr "쓰기…"
+
+msgid "Report a bug"
+msgstr "버그 신고"
+
+msgid "You read it and send it yourself"
+msgstr "직접 읽어 보고 보냅니다"
+
+msgid "Report…"
+msgstr "신고…"
+
 msgid "Help"
 msgstr "도움말"
 
@@ -648,14 +678,14 @@ msgstr "시스템에 구성 요소 하나가 없습니다. 무료로 추가할 �
 msgid "Fix…"
 msgstr "해결…"
 
-msgid "Report a bug"
-msgstr "버그 신고"
+msgid "The first steps"
+msgstr "첫걸음"
 
-msgid "You read it and send it yourself"
-msgstr "직접 읽어 보고 보냅니다"
+msgid "What Photos can do, in five short cards"
+msgstr "사진 앱이 할 수 있는 일을 짧은 카드 다섯 장으로"
 
-msgid "Report…"
-msgstr "신고…"
+msgid "Show"
+msgstr "보기"
 
 msgid "Log"
 msgstr "로그"
@@ -726,6 +756,42 @@ msgstr "링크"
 msgid "The last lines of the log go along, without your names, files, and places:"
 msgstr "로그의 마지막 몇 줄이 함께 들어갑니다. 이름, 파일, 장소는 빠져 있습니다:"
 
+msgid "What you chose"
+msgstr "직접 선택한 것"
+
+msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "이름, 앨범, 즐겨찾기, 별점, 태그, 지정한 장소, 제외한 폴더와 몇 가지 설정입니다. 그래서 한 번만 하면 됩니다."
+
+msgid "What Photos found"
+msgstr "사진 앱이 찾은 것"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "얼굴의 위치와 얼굴을 비교하는 숫자, 검색에 필요한 데이터, 중복을 구별하는 데이터와 각 사진의 이름 및 폴더입니다. 그래서 다른 컴퓨터에서 처음부터 다시 시작하지 않습니다."
+
+msgid "Your private place"
+msgstr "비공개 공간"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "어떤 사진이 들어 있는지를 이름이 아닌 코드로, 그리고 비밀번호 자체가 아닌 확인용 데이터를 저장합니다. 그래서 모든 컴퓨터에서 비공개로 유지됩니다."
+
+msgid "Never saved there"
+msgstr "절대 저장되지 않는 것"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "사진, 사진의 축소 이미지, 사진에서 읽은 글자입니다."
+
+msgid "Where it is"
+msgstr "재생 위치"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "내 OneDrive의 {}에만 있습니다. 내 OneDrive를 열 수 있는 사람은 이 파일도 열 수 있습니다."
+
+msgid "When you turn it off"
+msgstr "끄면"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "이 컴퓨터의 파일이 그곳에서 제거됩니다. 사진은 그대로 남습니다."
+
 msgid "Cancel"
 msgstr "취소"
 
@@ -737,6 +803,12 @@ msgstr "만드는 중…"
 
 msgid "Make the link"
 msgstr "링크 만들기"
+
+msgid "Open the folder"
+msgstr "폴더 열기"
+
+msgid "Turn on"
+msgstr "켜기"
 
 msgid "Open GitHub"
 msgstr "GitHub 열기"
@@ -1300,9 +1372,6 @@ msgstr "누구인가요?"
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "사진 앱은 같은 사람, 고양이, 개의 사진을 한데 모아 이름을 붙이고 찾을 수 있게 해 줍니다. 모든 작업은 이 PC에서 이루어지며, 끄면 모두 잊습니다. 얼굴과 이름은 다른 컴퓨터와 공유할 때만, 그리고 내 OneDrive로만 갑니다."
 
-msgid "Turn on"
-msgstr "켜기"
-
 msgid "Try again"
 msgstr "다시 시도"
 
@@ -1320,9 +1389,6 @@ msgstr "일시 정지"
 
 msgid "Play"
 msgstr "재생"
-
-msgid "Where it is"
-msgstr "재생 위치"
 
 msgid "Sound on"
 msgstr "소리 켜기"
@@ -1446,6 +1512,48 @@ msgstr "{}초"
 
 msgid "End the slideshow"
 msgstr "슬라이드쇼 끝내기"
+
+msgid "Welcome to Photos"
+msgstr "사진 앱에 오신 것을 환영합니다"
+
+msgid "Choose a background"
+msgstr "배경 선택"
+
+msgid "Find people and things"
+msgstr "사람과 사물 찾기"
+
+msgid "Look around"
+msgstr "둘러보기"
+
+msgid "What goes online"
+msgstr "온라인으로 가는 것"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "모든 사진과 동영상을 날짜순으로 한곳에서 볼 수 있습니다. 클라우드 계정은 물론 이 컴퓨터의 어떤 폴더든 됩니다.\n\n원래 있던 곳에 그대로 있습니다. 무엇을 표시할지는 옵션에서 선택합니다."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "한번 해 보세요. 선택하는 대로 창이 바뀝니다. 위쪽 버튼이나 옵션에서 언제든지 다시 바꿀 수 있습니다."
+
+msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "사진 속 사람과 반려동물을 모아 주고, “해변의 개”나 표지판의 글자를 찾을 수 있습니다.\n\n옵션에서 켜기 전에는 모두 꺼져 있습니다. 각 부분은 한 번만 내려받으며, 사진은 항상 이 컴퓨터에서만 살펴봅니다."
+
+msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
+msgstr "폴더에는 내 폴더가, 지도에는 사진을 찍은 곳이 표시됩니다. 앨범을 만들고, 별점과 태그를 달고, 비공개 사진은 비밀번호로 숨기세요.\n\n사진이나 폴더를 마우스 오른쪽 버튼으로 클릭하면 할 수 있는 일이 보입니다."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "사진 앱은 자체 서버가 없으며 사용자에 관한 어떤 것도 보내지 않습니다.\n\n클라우드에 있는 사진을 변경, 이동 또는 삭제하면 클라우드에서도 바뀝니다. 삭제한 사진은 휴지통으로 갑니다."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "컴퓨터 간 동기화는 켜기 전까지 꺼져 있습니다. 내 OneDrive에 무엇을 저장하는지는 옵션에 정확히 나와 있습니다."
+
+msgid "Skip"
+msgstr "건너뛰기"
+
+msgid "Start"
+msgstr "시작"
+
+msgid "Next"
+msgstr "다음"
 
 msgid "Add a folder of photos"
 msgstr "사진 폴더 추가"
@@ -1599,9 +1707,6 @@ msgstr "Nextcloud가 어디에 있나요?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "주소를 입력하거나, 브라우저에서 파일을 연 상태에서 주소를 복사하세요."
-
-msgid "Next"
-msgstr "다음"
 
 msgid "Looking for your server…"
 msgstr "서버를 찾는 중…"
@@ -2078,6 +2183,12 @@ msgstr "인물에 다시 표시합니다"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "무엇이 잘못됐는지 알려 주세요. 그러면 다음 내용이 담긴 새 신고가 GitHub에서 열리고, 읽어 본 뒤 직접 보내면 됩니다.\n\n{}"
+
+msgid "What sync saves"
+msgstr "동기화가 저장하는 것"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "폴더가 아직 없습니다. 처음 동기화할 때 사진 앱이 만듭니다."
 
 msgid "Say in a few words what went wrong."
 msgstr "무엇이 잘못됐는지 짧게 적어 주세요."

@@ -35,6 +35,9 @@ msgstr ""
 msgid "Not in a subfolder"
 msgstr ""
 
+msgid "What you can do with them"
+msgstr ""
+
 msgid "NOTHING YET"
 msgstr ""
 
@@ -391,7 +394,10 @@ msgstr ""
 msgid "Sync with your other computers"
 msgstr ""
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgid "Turn it on in Photos on each of them"
+msgstr ""
+
+msgid "What's saved?"
 msgstr ""
 
 msgid "Accounts"
@@ -607,6 +613,30 @@ msgstr ""
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr ""
 
+msgid "Feedback"
+msgstr ""
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr ""
+
+msgid "Say what you think of Photos"
+msgstr ""
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr ""
+
+msgid "Write…"
+msgstr ""
+
+msgid "Report a bug"
+msgstr ""
+
+msgid "You read it and send it yourself"
+msgstr ""
+
+msgid "Report…"
+msgstr ""
+
 msgid "Help"
 msgstr ""
 
@@ -640,13 +670,13 @@ msgstr ""
 msgid "Fix…"
 msgstr ""
 
-msgid "Report a bug"
+msgid "The first steps"
 msgstr ""
 
-msgid "You read it and send it yourself"
+msgid "What Photos can do, in five short cards"
 msgstr ""
 
-msgid "Report…"
+msgid "Show"
 msgstr ""
 
 msgid "Log"
@@ -718,6 +748,42 @@ msgstr ""
 msgid "The last lines of the log go along, without your names, files, and places:"
 msgstr ""
 
+msgid "What you chose"
+msgstr ""
+
+msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
+
+msgid "What Photos found"
+msgstr ""
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr ""
+
+msgid "Your private place"
+msgstr ""
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr ""
+
+msgid "Never saved there"
+msgstr ""
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr ""
+
+msgid "Where it is"
+msgstr ""
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr ""
+
+msgid "When you turn it off"
+msgstr ""
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr ""
+
 msgid "Cancel"
 msgstr ""
 
@@ -728,6 +794,12 @@ msgid "Making it…"
 msgstr ""
 
 msgid "Make the link"
+msgstr ""
+
+msgid "Open the folder"
+msgstr ""
+
+msgid "Turn on"
 msgstr ""
 
 msgid "Open GitHub"
@@ -1293,9 +1365,6 @@ msgstr ""
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr ""
 
-msgid "Turn on"
-msgstr ""
-
 msgid "Try again"
 msgstr ""
 
@@ -1312,9 +1381,6 @@ msgid "Pause"
 msgstr ""
 
 msgid "Play"
-msgstr ""
-
-msgid "Where it is"
 msgstr ""
 
 msgid "Sound on"
@@ -1438,6 +1504,48 @@ msgid "{} s"
 msgstr ""
 
 msgid "End the slideshow"
+msgstr ""
+
+msgid "Welcome to Photos"
+msgstr ""
+
+msgid "Choose a background"
+msgstr ""
+
+msgid "Find people and things"
+msgstr ""
+
+msgid "Look around"
+msgstr ""
+
+msgid "What goes online"
+msgstr ""
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr ""
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr ""
+
+msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr ""
+
+msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
+msgstr ""
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr ""
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Next"
 msgstr ""
 
 msgid "Add a folder of photos"
@@ -1591,9 +1699,6 @@ msgid "Where is your Nextcloud?"
 msgstr ""
 
 msgid "Type its address, or copy it from your browser while your files are open there."
-msgstr ""
-
-msgid "Next"
 msgstr ""
 
 msgid "Looking for your server…"
@@ -2075,6 +2180,12 @@ msgid "Shown in People again"
 msgstr ""
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
+msgstr ""
+
+msgid "What sync saves"
+msgstr ""
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
 msgstr ""
 
 msgid "Say in a few words what went wrong."

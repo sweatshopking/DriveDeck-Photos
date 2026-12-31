@@ -44,6 +44,9 @@ msgstr "Alternativ"
 msgid "Not in a subfolder"
 msgstr "Inte i en undermapp"
 
+msgid "What you can do with them"
+msgstr "Vad du kan göra med dem"
+
 msgid "NOTHING YET"
 msgstr "INGET ÄN"
 
@@ -400,8 +403,11 @@ msgstr "Namn, album, favoriter, privata foton och det som hittats i dina foton g
 msgid "Sync with your other computers"
 msgstr "Synka med dina andra datorer"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Slå på det i Photos på var och en av dem. OneDrive-mappen {} används"
+msgid "Turn it on in Photos on each of them"
+msgstr "Slå på det i Photos på var och en av dem"
+
+msgid "What's saved?"
+msgstr "Vad sparas?"
 
 msgid "Accounts"
 msgstr "Konton"
@@ -616,6 +622,30 @@ msgstr "Glas, Glöd eller Mörk. Om du väljer Glas slås KDE:s oskärpa på"
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Glöd eller Mörk. Glas kommer av sig självt när skrivbordets oskärpa är på"
 
+msgid "Feedback"
+msgstr "Synpunkter"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Vad gillar du, vad saknas, vad är i vägen? Allt hjälper."
+
+msgid "Say what you think of Photos"
+msgstr "Säg vad du tycker om Photos"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "Öppnar en sida på GitHub, där du själv skriver och skickar det"
+
+msgid "Write…"
+msgstr "Skriv…"
+
+msgid "Report a bug"
+msgstr "Rapportera ett fel"
+
+msgid "You read it and send it yourself"
+msgstr "Du läser den och skickar den själv"
+
+msgid "Report…"
+msgstr "Rapportera…"
+
 msgid "Help"
 msgstr "Hjälp"
 
@@ -649,14 +679,14 @@ msgstr "Systemet saknar en del. Den är gratis att lägga till"
 msgid "Fix…"
 msgstr "Åtgärda…"
 
-msgid "Report a bug"
-msgstr "Rapportera ett fel"
+msgid "The first steps"
+msgstr "De första stegen"
 
-msgid "You read it and send it yourself"
-msgstr "Du läser den och skickar den själv"
+msgid "What Photos can do, in five short cards"
+msgstr "Vad Photos kan göra, på fem korta kort"
 
-msgid "Report…"
-msgstr "Rapportera…"
+msgid "Show"
+msgstr "Visa"
 
 msgid "Log"
 msgstr "Logg"
@@ -727,6 +757,42 @@ msgstr "Länken"
 msgid "The last lines of the log go along, without your names, files, and places:"
 msgstr "De sista raderna i loggen följer med, utan dina namn, filer och platser:"
 
+msgid "What you chose"
+msgstr "Vad du har valt"
+
+msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Namn, album, favoriter, stjärnor, taggar, platser du har angett, mappar du har utelämnat och några inställningar. Så du gör det bara en gång."
+
+msgid "What Photos found"
+msgstr "Vad Photos har hittat"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Var ansikten finns och talen som jämför dem, vad sökningen behöver och vad som skiljer dubbletter åt, med varje fotos namn och mapp. Så dina andra datorer börjar inte om."
+
+msgid "Your private place"
+msgstr "Din privata plats"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "Vilka foton som finns där, som koder och inte med namn, och en kontroll för lösenordet, inte själva lösenordet. Så de är privata på varje dator."
+
+msgid "Never saved there"
+msgstr "Vad som aldrig sparas där"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Dina foton, små bilder av dem och orden som lästs i dem."
+
+msgid "Where it is"
+msgstr "Position i videon"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Bara i {} i din egen OneDrive. Den som kan öppna din OneDrive kan också öppna de här filerna."
+
+msgid "When you turn it off"
+msgstr "När du stänger av det"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "Den här datorns filer tas bort därifrån. Dina foton förblir som de är."
+
 msgid "Cancel"
 msgstr "Avbryt"
 
@@ -738,6 +804,12 @@ msgstr "Skapar…"
 
 msgid "Make the link"
 msgstr "Skapa länken"
+
+msgid "Open the folder"
+msgstr "Öppna mappen"
+
+msgid "Turn on"
+msgstr "Slå på"
 
 msgid "Open GitHub"
 msgstr "Öppna GitHub"
@@ -1302,9 +1374,6 @@ msgstr "Vem är det här?"
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Photos kan samla bilder av samma person, katt eller hund, så att du kan namnge och hitta dem. Allt sker på den här datorn, och om du stänger av det glöms alla. Ansikten och namn går bara till din egen OneDrive, och bara om du delar med dina andra datorer."
 
-msgid "Turn on"
-msgstr "Slå på"
-
 msgid "Try again"
 msgstr "Försök igen"
 
@@ -1322,9 +1391,6 @@ msgstr "Pausa"
 
 msgid "Play"
 msgstr "Spela upp"
-
-msgid "Where it is"
-msgstr "Position i videon"
 
 msgid "Sound on"
 msgstr "Ljud på"
@@ -1448,6 +1514,48 @@ msgstr "{} s"
 
 msgid "End the slideshow"
 msgstr "Avsluta bildspelet"
+
+msgid "Welcome to Photos"
+msgstr "Välkommen till Photos"
+
+msgid "Choose a background"
+msgstr "Välj en bakgrund"
+
+msgid "Find people and things"
+msgstr "Hitta personer och saker"
+
+msgid "Look around"
+msgstr "Se dig omkring"
+
+msgid "What goes online"
+msgstr "Vad som går ut på nätet"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Alla dina foton och videor på ett ställe, efter datum: från dina molnkonton och från vilken mapp som helst på den här datorn.\n\nDe stannar där de är. Du väljer vad som visas i Alternativ."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Prova dem: fönstret ändras när du väljer. Du kan ändra det igen när som helst, med knappen högst upp eller i Alternativ."
+
+msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "Photos kan samla personerna och husdjuren i dina foton, och hitta ”hund på en strand” eller orden på en skylt.\n\nAllt är av tills du slår på det i Alternativ. Varje del hämtas en gång, och dina foton gås alltid bara igenom på den här datorn."
+
+msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
+msgstr "Mappar visar dina egna mappar, och Karta var dina foton togs. Skapa album, ge stjärnor och taggar, och göm det som är privat bakom ett lösenord.\n\nHögerklicka på ett foto eller en mapp för att se vad du kan göra med det."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Photos har inga egna servrar och skickar inget om dig någonstans.\n\nOm du ändrar, flyttar eller tar bort ett foto som finns i ditt moln ändras det där också. Borttagna foton hamnar i papperskorgen."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Synkningen mellan dina datorer är av tills du slår på den. I Alternativ står exakt vad den sparar i din egen OneDrive."
+
+msgid "Skip"
+msgstr "Hoppa över"
+
+msgid "Start"
+msgstr "Börja"
+
+msgid "Next"
+msgstr "Nästa"
 
 msgid "Add a folder of photos"
 msgstr "Lägg till en mapp med foton"
@@ -1601,9 +1709,6 @@ msgstr "Var finns din Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Skriv adressen, eller kopiera den från webbläsaren när du har dina filer öppna där."
-
-msgid "Next"
-msgstr "Nästa"
 
 msgid "Looking for your server…"
 msgstr "Letar efter din server…"
@@ -2085,6 +2190,12 @@ msgstr "Visas i Personer igen"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Beskriv vad som gick fel. En ny rapport öppnas sedan på GitHub med det här i, som du läser och skickar:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Vad synkningen sparar"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "Mappen finns inte än. Photos skapar den första gången det synkar."
 
 msgid "Say in a few words what went wrong."
 msgstr "Beskriv med några ord vad som gick fel."

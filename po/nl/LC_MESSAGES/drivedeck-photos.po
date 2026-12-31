@@ -44,6 +44,9 @@ msgstr "Opties"
 msgid "Not in a subfolder"
 msgstr "Niet in een submap"
 
+msgid "What you can do with them"
+msgstr "Wat je ermee kunt doen"
+
 msgid "NOTHING YET"
 msgstr "NOG NIETS"
 
@@ -400,8 +403,11 @@ msgstr "Namen, albums, favorieten, privéfoto's en wat er in je foto's wordt gev
 msgid "Sync with your other computers"
 msgstr "Synchroniseren met je andere computers"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Zet het in Foto's aan op elk van je computers. Gebruikt de OneDrive-map {}"
+msgid "Turn it on in Photos on each of them"
+msgstr "Zet het in Foto's aan op elk van je computers"
+
+msgid "What's saved?"
+msgstr "Wat wordt er bewaard?"
 
 msgid "Accounts"
 msgstr "Accounts"
@@ -616,6 +622,30 @@ msgstr "Glas, Gloed of Donker. Met Glas gaat het vervagen van KDE aan"
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Gloed of Donker. Glas komt vanzelf als het vervagingseffect van het bureaublad aan staat"
 
+msgid "Feedback"
+msgstr "Feedback"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Wat vind je goed, wat ontbreekt, wat zit je in de weg? Alles helpt."
+
+msgid "Say what you think of Photos"
+msgstr "Zeg wat je van Foto's vindt"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "Opent een pagina op GitHub, waar je het zelf schrijft en verstuurt"
+
+msgid "Write…"
+msgstr "Schrijven…"
+
+msgid "Report a bug"
+msgstr "Een fout melden"
+
+msgid "You read it and send it yourself"
+msgstr "Je leest het en verstuurt het zelf"
+
+msgid "Report…"
+msgstr "Melden…"
+
 msgid "Help"
 msgstr "Hulp"
 
@@ -649,14 +679,14 @@ msgstr "Je systeem mist één onderdeel. Toevoegen is gratis"
 msgid "Fix…"
 msgstr "Oplossen…"
 
-msgid "Report a bug"
-msgstr "Een fout melden"
+msgid "The first steps"
+msgstr "De eerste stappen"
 
-msgid "You read it and send it yourself"
-msgstr "Je leest het en verstuurt het zelf"
+msgid "What Photos can do, in five short cards"
+msgstr "Wat Foto's kan, in vijf korte kaarten"
 
-msgid "Report…"
-msgstr "Melden…"
+msgid "Show"
+msgstr "Tonen"
 
 msgid "Log"
 msgstr "Logboek"
@@ -727,6 +757,42 @@ msgstr "De koppeling"
 msgid "The last lines of the log go along, without your names, files, and places:"
 msgstr "De laatste regels van het logboek gaan mee, zonder je namen, bestanden en plaatsen:"
 
+msgid "What you chose"
+msgstr "Wat jij hebt gekozen"
+
+msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Namen, albums, favorieten, sterren, labels, plaatsen die je hebt ingesteld, mappen die je hebt weggelaten en een paar instellingen. Zo doe je het maar één keer."
+
+msgid "What Photos found"
+msgstr "Wat Foto's heeft gevonden"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Waar gezichten zijn en de getallen waarmee ze worden vergeleken, wat het zoeken nodig heeft en wat duplicaten onderscheidt, met de naam en map van elke foto. Zo beginnen je andere computers niet opnieuw."
+
+msgid "Your private place"
+msgstr "Je privéplek"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "Welke foto's erin zitten, als codes en niet met hun naam, en een controle voor het wachtwoord, niet het wachtwoord zelf. Zo zijn ze op elke computer privé."
+
+msgid "Never saved there"
+msgstr "Wat daar nooit wordt bewaard"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Je foto's, kleine versies ervan en de woorden die erin zijn gelezen."
+
+msgid "Where it is"
+msgstr "Plek in de video"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Alleen in {} in je eigen OneDrive. Wie jouw OneDrive kan openen, kan deze bestanden ook openen."
+
+msgid "When you turn it off"
+msgstr "Als je het uitzet"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "De bestanden van deze computer worden daar weggehaald. Je foto's blijven zoals ze zijn."
+
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -738,6 +804,12 @@ msgstr "Maken…"
 
 msgid "Make the link"
 msgstr "Koppeling maken"
+
+msgid "Open the folder"
+msgstr "De map openen"
+
+msgid "Turn on"
+msgstr "Aanzetten"
 
 msgid "Open GitHub"
 msgstr "GitHub openen"
@@ -1302,9 +1374,6 @@ msgstr "Wie is dit?"
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Foto's kan beelden van dezelfde persoon, kat of hond bij elkaar zetten, zodat je ze een naam kunt geven en kunt terugvinden. Alles gebeurt op deze pc, en uitzetten vergeet alles. Gezichten en namen gaan alleen naar je eigen OneDrive, en alleen als je deelt met je andere computers."
 
-msgid "Turn on"
-msgstr "Aanzetten"
-
 msgid "Try again"
 msgstr "Opnieuw proberen"
 
@@ -1322,9 +1391,6 @@ msgstr "Pauze"
 
 msgid "Play"
 msgstr "Afspelen"
-
-msgid "Where it is"
-msgstr "Plek in de video"
 
 msgid "Sound on"
 msgstr "Geluid aan"
@@ -1448,6 +1514,48 @@ msgstr "{} s"
 
 msgid "End the slideshow"
 msgstr "Diavoorstelling beëindigen"
+
+msgid "Welcome to Photos"
+msgstr "Welkom bij Foto's"
+
+msgid "Choose a background"
+msgstr "Kies een achtergrond"
+
+msgid "Find people and things"
+msgstr "Vind mensen en dingen"
+
+msgid "Look around"
+msgstr "Kijk rond"
+
+msgid "What goes online"
+msgstr "Wat er online gaat"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Al je foto's en video's op één plek, op datum: uit je cloudaccounts en uit elke map op deze computer.\n\nZe blijven waar ze zijn. In Opties kies je wat er te zien is."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Probeer ze uit: het venster verandert terwijl je kiest. Je kunt het altijd weer wijzigen, met de knop bovenaan of in Opties."
+
+msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "Foto's kan de mensen en huisdieren in je foto's bij elkaar zetten, en “hond op het strand” of de woorden op een bord vinden.\n\nHet staat allemaal uit tot je het in Opties aanzet. Elk deel wordt één keer opgehaald, en je foto's worden alleen op deze computer bekeken."
+
+msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
+msgstr "Mappen toont je eigen mappen, en Kaart waar je foto's zijn gemaakt. Maak albums, geef sterren en labels, en verberg wat privé is achter een wachtwoord.\n\nKlik met rechts op een foto of map om te zien wat je ermee kunt doen."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Foto's heeft geen eigen servers en stuurt niets over jou ergens heen.\n\nAls je een foto die in je cloud staat wijzigt, verplaatst of verwijdert, verandert die daar ook. Verwijderde foto's gaan naar de prullenbak."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Synchroniseren tussen je computers staat uit tot je het aanzet. In Opties staat precies wat het in je eigen OneDrive bewaart."
+
+msgid "Skip"
+msgstr "Overslaan"
+
+msgid "Start"
+msgstr "Beginnen"
+
+msgid "Next"
+msgstr "Volgende"
 
 msgid "Add a folder of photos"
 msgstr "Een map met foto's toevoegen"
@@ -1601,9 +1709,6 @@ msgstr "Waar is je Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Typ het adres, of kopieer het uit je browser terwijl je bestanden daar open zijn."
-
-msgid "Next"
-msgstr "Volgende"
 
 msgid "Looking for your server…"
 msgstr "Je server wordt gezocht…"
@@ -2085,6 +2190,12 @@ msgstr "Weer te zien bij Personen"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Vertel wat er misging. Er gaat dan op GitHub een nieuwe melding open met dit erin, die jij leest en verstuurt:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Wat synchroniseren bewaart"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "De map is er nog niet. Foto's maakt die bij de eerste keer synchroniseren."
 
 msgid "Say in a few words what went wrong."
 msgstr "Vertel in een paar woorden wat er misging."

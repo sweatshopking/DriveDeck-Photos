@@ -44,6 +44,9 @@ msgstr "オプション"
 msgid "Not in a subfolder"
 msgstr "サブフォルダーに入っていないもの"
 
+msgid "What you can do with them"
+msgstr "これらの写真でできること"
+
 msgid "NOTHING YET"
 msgstr "まだありません"
 
@@ -399,8 +402,11 @@ msgstr "名前、アルバム、お気に入り、非公開の写真、写真か
 msgid "Sync with your other computers"
 msgstr "ほかのコンピューターと同期"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "各コンピューターの「写真」でオンにします。フォルダー：{}"
+msgid "Turn it on in Photos on each of them"
+msgstr "各コンピューターの「写真」でオンにします"
+
+msgid "What's saved?"
+msgstr "保存される内容"
 
 msgid "Accounts"
 msgstr "アカウント"
@@ -615,6 +621,30 @@ msgstr "ガラス、グロー、ダーク。ガラスを選ぶとKDEのぼかし
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "グロー、ダーク。デスクトップのぼかし効果がオンのときはガラスも選べます"
 
+msgid "Feedback"
+msgstr "フィードバック"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "気に入った点、足りない点、使いにくい点を教えてください。どれも役に立ちます。"
+
+msgid "Say what you think of Photos"
+msgstr "「写真」の感想を伝える"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "GitHubのページが開きます。自分で書いて送信します"
+
+msgid "Write…"
+msgstr "書く…"
+
+msgid "Report a bug"
+msgstr "バグを報告"
+
+msgid "You read it and send it yourself"
+msgstr "内容を確かめて自分で送信します"
+
+msgid "Report…"
+msgstr "報告…"
+
 msgid "Help"
 msgstr "ヘルプ"
 
@@ -648,14 +678,14 @@ msgstr "システムに部品が1つ足りません。無料で追加できま�
 msgid "Fix…"
 msgstr "解決する…"
 
-msgid "Report a bug"
-msgstr "バグを報告"
+msgid "The first steps"
+msgstr "はじめに"
 
-msgid "You read it and send it yourself"
-msgstr "内容を確かめて自分で送信します"
+msgid "What Photos can do, in five short cards"
+msgstr "「写真」でできることを5枚の短いカードで紹介します"
 
-msgid "Report…"
-msgstr "報告…"
+msgid "Show"
+msgstr "表示"
 
 msgid "Log"
 msgstr "ログ"
@@ -726,6 +756,42 @@ msgstr "リンク"
 msgid "The last lines of the log go along, without your names, files, and places:"
 msgstr "ログの最後の数行も含まれます。名前、ファイル、場所は除かれています："
 
+msgid "What you chose"
+msgstr "あなたが選んだもの"
+
+msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "名前、アルバム、お気に入り、星、タグ、設定した場所、除外したフォルダー、一部の設定。一度行うだけで済みます。"
+
+msgid "What Photos found"
+msgstr "「写真」が見つけたもの"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "顔の位置と照合用の数値、検索に必要なデータ、重複を見分けるデータと、各写真の名前とフォルダー。ほかのコンピューターで最初からやり直す必要はありません。"
+
+msgid "Your private place"
+msgstr "プライベートスペース"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "どの写真が入っているか（名前ではなくコードで）と、パスワードの確認用データ（パスワードそのものではありません）。どのコンピューターでも非公開のままです。"
+
+msgid "Never saved there"
+msgstr "保存されないもの"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "写真そのもの、その縮小画像、写真から読み取った文字。"
+
+msgid "Where it is"
+msgstr "再生位置"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "あなた自身のOneDriveの{}だけです。あなたのOneDriveを開ける人は、これらのファイルも開けます。"
+
+msgid "When you turn it off"
+msgstr "オフにすると"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "このコンピューターのファイルはそこから削除されます。写真はそのまま残ります。"
+
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -737,6 +803,12 @@ msgstr "作成しています…"
 
 msgid "Make the link"
 msgstr "リンクを作成"
+
+msgid "Open the folder"
+msgstr "フォルダーを開く"
+
+msgid "Turn on"
+msgstr "オンにする"
 
 msgid "Open GitHub"
 msgstr "GitHubを開く"
@@ -1300,9 +1372,6 @@ msgstr "これは誰？"
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "「写真」は同じ人、猫、犬の写真をまとめ、名前を付けて探せるようにします。すべてこのPC上で行われ、オフにするとすべて忘れます。顔と名前が送られるのはあなた自身のOneDriveだけで、ほかのコンピューターと共有する場合に限ります。"
 
-msgid "Turn on"
-msgstr "オンにする"
-
 msgid "Try again"
 msgstr "もう一度試す"
 
@@ -1320,9 +1389,6 @@ msgstr "一時停止"
 
 msgid "Play"
 msgstr "再生"
-
-msgid "Where it is"
-msgstr "再生位置"
 
 msgid "Sound on"
 msgstr "音を出す"
@@ -1446,6 +1512,48 @@ msgstr "{}秒"
 
 msgid "End the slideshow"
 msgstr "スライドショーを終了"
+
+msgid "Welcome to Photos"
+msgstr "「写真」へようこそ"
+
+msgid "Choose a background"
+msgstr "背景を選ぶ"
+
+msgid "Find people and things"
+msgstr "人や物を探す"
+
+msgid "Look around"
+msgstr "見て回る"
+
+msgid "What goes online"
+msgstr "オンラインに送られるもの"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "すべての写真と動画を日付順に1か所で。クラウドのアカウントからも、このコンピューターのどのフォルダーからも表示できます。\n\n元の場所から動くことはありません。表示するものはオプションで選べます。"
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "試してみてください。選ぶとウィンドウが変わります。上のボタンかオプションで、いつでも変更できます。"
+
+msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "写真に写っている人やペットをまとめたり、「海辺の犬」や看板の文字を探したりできます。\n\nオプションでオンにするまで、すべてオフです。必要なデータは一度だけダウンロードされ、写真を調べるのは常にこのコンピューターの中だけです。"
+
+msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
+msgstr "「フォルダー」には自分のフォルダーが、「地図」には撮影場所が表示されます。アルバムを作り、星やタグを付け、見られたくない写真はパスワードで隠せます。\n\n写真やフォルダーを右クリックすると、できることが表示されます。"
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "「写真」には独自のサーバーがなく、あなたに関する情報をどこにも送信しません。\n\nクラウドにある写真を変更、移動、削除すると、クラウド側も変わります。削除した写真はごみ箱に入ります。"
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "コンピューター間の同期は、オンにするまでオフです。自分のOneDriveに何が保存されるかは、オプションに詳しく書かれています。"
+
+msgid "Skip"
+msgstr "スキップ"
+
+msgid "Start"
+msgstr "始める"
+
+msgid "Next"
+msgstr "次へ"
 
 msgid "Add a folder of photos"
 msgstr "写真のフォルダーを追加"
@@ -1599,9 +1707,6 @@ msgstr "Nextcloudはどこにありますか？"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "アドレスを入力するか、ブラウザーでファイルを開いているときにコピーしてください。"
-
-msgid "Next"
-msgstr "次へ"
 
 msgid "Looking for your server…"
 msgstr "サーバーを探しています…"
@@ -2078,6 +2183,12 @@ msgstr "「人物」に再び表示しました"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "何が起きたか書いてください。次の内容を含む新しい報告がGitHubで開くので、確かめて送信してください。\n\n{}"
+
+msgid "What sync saves"
+msgstr "同期で保存される内容"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "フォルダーはまだありません。最初の同期のときに「写真」が作成します。"
 
 msgid "Say in a few words what went wrong."
 msgstr "何が起きたか、短く書いてください。"

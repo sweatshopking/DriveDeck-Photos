@@ -44,6 +44,9 @@ msgstr "Seçenekler"
 msgid "Not in a subfolder"
 msgstr "Alt klasörde olmayanlar"
 
+msgid "What you can do with them"
+msgstr "Bunlarla neler yapabilirsiniz"
+
 msgid "NOTHING YET"
 msgstr "HENÜZ BİR ŞEY YOK"
 
@@ -400,8 +403,11 @@ msgstr "Adlar, albümler, favoriler, özel fotoğraflar ve fotoğraflarında bul
 msgid "Sync with your other computers"
 msgstr "Diğer bilgisayarlarınla eşitle"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Her birinde Fotoğraflar’da açın. {} adlı OneDrive klasörünü kullanır"
+msgid "Turn it on in Photos on each of them"
+msgstr "Her birinde Fotoğraflar’da açın"
+
+msgid "What's saved?"
+msgstr "Neler kaydedilir?"
 
 msgid "Accounts"
 msgstr "Hesaplar"
@@ -616,6 +622,30 @@ msgstr "Cam, Işıltı ya da Koyu. Cam seçilince KDE’nin bulanıklığı aç�
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Işıltı ya da Koyu. Masaüstünün bulanıklık efekti açıkken Cam kendiliğinden gelir"
 
+msgid "Feedback"
+msgstr "Geri bildirim"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Neyi beğeniyorsunuz, ne eksik, ne sizi zorluyor? Hepsi yardımcı olur."
+
+msgid "Say what you think of Photos"
+msgstr "Fotoğraflar hakkında ne düşündüğünüzü söyleyin"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "GitHub’da bir sayfa açar; kendiniz yazıp gönderirsiniz"
+
+msgid "Write…"
+msgstr "Yaz…"
+
+msgid "Report a bug"
+msgstr "Hata bildir"
+
+msgid "You read it and send it yourself"
+msgstr "Kendiniz okur ve gönderirsiniz"
+
+msgid "Report…"
+msgstr "Bildir…"
+
 msgid "Help"
 msgstr "Yardım"
 
@@ -649,14 +679,14 @@ msgstr "Sisteminizde bir parça eksik. Eklemesi ücretsizdir"
 msgid "Fix…"
 msgstr "Düzelt…"
 
-msgid "Report a bug"
-msgstr "Hata bildir"
+msgid "The first steps"
+msgstr "İlk adımlar"
 
-msgid "You read it and send it yourself"
-msgstr "Kendiniz okur ve gönderirsiniz"
+msgid "What Photos can do, in five short cards"
+msgstr "Fotoğraflar’ın yapabildikleri, beş kısa kartta"
 
-msgid "Report…"
-msgstr "Bildir…"
+msgid "Show"
+msgstr "Göster"
 
 msgid "Log"
 msgstr "Günlük"
@@ -727,6 +757,42 @@ msgstr "Bağlantı"
 msgid "The last lines of the log go along, without your names, files, and places:"
 msgstr "Günlüğün son satırları da eklenir; adlarınız, dosyalarınız ve yerleriniz olmadan:"
 
+msgid "What you chose"
+msgstr "Sizin seçtikleriniz"
+
+msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Adlar, albümler, favoriler, yıldızlar, etiketler, belirlediğiniz yerler, dışarıda bıraktığınız klasörler ve birkaç ayar. Böylece bunu yalnızca bir kez yaparsınız."
+
+msgid "What Photos found"
+msgstr "Fotoğraflar’ın buldukları"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Yüzlerin yeri ve onları karşılaştıran sayılar, aramanın gerektirdikleri ve kopyaları ayırt eden veriler; her fotoğrafın adı ve klasörüyle birlikte. Böylece diğer bilgisayarlarınız baştan başlamaz."
+
+msgid "Your private place"
+msgstr "Özel alanınız"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "İçinde hangi fotoğrafların olduğu (adlarıyla değil, kod olarak) ve parolanın kendisi değil, onu doğrulayan bir veri. Böylece her bilgisayarda gizli kalırlar."
+
+msgid "Never saved there"
+msgstr "Oraya asla kaydedilmeyenler"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Fotoğraflarınız, küçük resimleri ve içlerinde okunan sözcükler."
+
+msgid "Where it is"
+msgstr "Videodaki yer"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Yalnızca kendi OneDrive’ınızdaki {} içinde. OneDrive’ınızı açabilen herkes bu dosyaları da açabilir."
+
+msgid "When you turn it off"
+msgstr "Kapattığınızda"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "Bu bilgisayarın dosyaları oradan kaldırılır. Fotoğraflarınız olduğu gibi kalır."
+
 msgid "Cancel"
 msgstr "Vazgeç"
 
@@ -738,6 +804,12 @@ msgstr "Oluşturuluyor…"
 
 msgid "Make the link"
 msgstr "Bağlantı oluştur"
+
+msgid "Open the folder"
+msgstr "Klasörü aç"
+
+msgid "Turn on"
+msgstr "Aç"
 
 msgid "Open GitHub"
 msgstr "GitHub’ı aç"
@@ -1302,9 +1374,6 @@ msgstr "Bu kim?"
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Fotoğraflar aynı kişinin, kedinin veya köpeğin resimlerini bir araya getirebilir; böylece onlara ad verip bulabilirsiniz. Her şey bu bilgisayarda olur ve kapatınca hepsi unutulur. Yüzler ve adlar yalnızca kendi OneDrive’ınıza gider, o da yalnızca diğer bilgisayarlarınızla paylaşırsanız."
 
-msgid "Turn on"
-msgstr "Aç"
-
 msgid "Try again"
 msgstr "Yeniden dene"
 
@@ -1322,9 +1391,6 @@ msgstr "Duraklat"
 
 msgid "Play"
 msgstr "Oynat"
-
-msgid "Where it is"
-msgstr "Videodaki yer"
 
 msgid "Sound on"
 msgstr "Sesi aç"
@@ -1448,6 +1514,48 @@ msgstr "{} sn"
 
 msgid "End the slideshow"
 msgstr "Slayt gösterisini bitir"
+
+msgid "Welcome to Photos"
+msgstr "Fotoğraflar’a hoş geldiniz"
+
+msgid "Choose a background"
+msgstr "Bir arka plan seçin"
+
+msgid "Find people and things"
+msgstr "Kişileri ve nesneleri bulun"
+
+msgid "Look around"
+msgstr "Etrafa göz atın"
+
+msgid "What goes online"
+msgstr "İnternete neler gider"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Tüm fotoğraf ve videolarınız tarihe göre tek bir yerde: bulut hesaplarınızdan ve bu bilgisayardaki herhangi bir klasörden.\n\nOldukları yerde kalırlar. Nelerin gösterileceğini Seçenekler’de belirlersiniz."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Deneyin: siz seçtikçe pencere değişir. Üstteki düğmeyle veya Seçenekler’de istediğiniz zaman yeniden değiştirebilirsiniz."
+
+msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "Fotoğraflar, fotoğraflarınızdaki kişileri ve evcil hayvanları bir araya getirebilir; “plajda köpek” aramasını veya bir tabeladaki sözcükleri bulabilir.\n\nSeçenekler’de açana kadar hepsi kapalıdır. Her parça bir kez indirilir ve fotoğraflarınıza her zaman yalnızca bu bilgisayarda bakılır."
+
+msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
+msgstr "Klasörler kendi klasörlerinizi, Harita ise fotoğraflarınızın nerede çekildiğini gösterir. Albümler oluşturun, yıldız ve etiket verin, özel olanları bir parolanın arkasına gizleyin.\n\nNeler yapabileceğinizi görmek için bir fotoğrafa veya klasöre sağ tıklayın."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Fotoğraflar’ın kendi sunucusu yoktur ve sizinle ilgili hiçbir şeyi hiçbir yere göndermez.\n\nBulutunuzdaki bir fotoğrafı değiştirir, taşır veya silerseniz orada da değişir. Silinen fotoğraflar geri dönüşüm kutusuna gider."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Bilgisayarlarınız arasındaki eşitleme, siz açana kadar kapalıdır. Kendi OneDrive’ınıza tam olarak neleri kaydettiği Seçenekler’de yazar."
+
+msgid "Skip"
+msgstr "Atla"
+
+msgid "Start"
+msgstr "Başla"
+
+msgid "Next"
+msgstr "İleri"
 
 msgid "Add a folder of photos"
 msgstr "Bir fotoğraf klasörü ekle"
@@ -1601,9 +1709,6 @@ msgstr "Nextcloud’unuz nerede?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Adresini yazın ya da dosyalarınız orada açıkken tarayıcınızdan kopyalayın."
-
-msgid "Next"
-msgstr "İleri"
 
 msgid "Looking for your server…"
 msgstr "Sunucunuz aranıyor…"
@@ -2085,6 +2190,12 @@ msgstr "Kişiler’de yeniden gösteriliyor"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Neyin ters gittiğini yazın. Ardından GitHub’da bunları içeren yeni bir bildirim açılır; okuyup siz gönderirsiniz:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Eşitlemenin kaydettikleri"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "Klasör henüz yok. Fotoğraflar onu ilk eşitlemede oluşturur."
 
 msgid "Say in a few words what went wrong."
 msgstr "Neyin ters gittiğini birkaç sözcükle yazın."
