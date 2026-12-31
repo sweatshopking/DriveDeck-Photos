@@ -20,6 +20,9 @@ msgstr ""
 msgid "Show my Pictures folder"
 msgstr ""
 
+msgid "Show my OneDrive folder"
+msgstr ""
+
 msgid "Another folder…"
 msgstr ""
 
@@ -608,6 +611,9 @@ msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr ""
 
 msgid "Help"
+msgstr ""
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
 msgstr ""
 
 msgid "Photos {} is out"
@@ -2792,6 +2798,9 @@ msgstr ""
 msgid "Videos need one more thing"
 msgstr ""
 
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr ""
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr ""
 
@@ -2897,6 +2906,18 @@ msgid "You can stop sharing on the OneDrive website: right-click it there and ch
 msgstr ""
 
 msgid "It isn't a file."
+msgstr ""
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr ""
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr ""
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr ""
+
+msgid "It couldn't be deleted."
 msgstr ""
 
 msgid "The file changed while it was being moved."

@@ -11,7 +11,7 @@ use std::io::{Read, Write};
 use std::os::fd::{AsFd, OwnedFd};
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Mutex};
 
 use wayland_client::globals::{GlobalListContents, registry_queue_init};
 use wayland_client::protocol::{
@@ -28,37 +28,7 @@ use wayland_client::{
     Connection, Dispatch, EventQueue, Proxy, QueueHandle, WEnum, delegate_noop, event_created_child,
 };
 
-/// A picture that's still being made ready: a paste waits for it. None inside: it can't be read.
-#[derive(Default)]
-pub struct Later {
-    done: Mutex<Option<Option<Arc<Vec<u8>>>>>,
-    ready: Condvar,
-}
-
-impl Later {
-    pub fn set(&self, data: Option<Vec<u8>>) {
-        *self.done.lock().unwrap_or_else(|e| e.into_inner()) = Some(data.map(Arc::new));
-        self.ready.notify_all();
-    }
-
-    fn get(&self) -> Option<Arc<Vec<u8>>> {
-        let mut d = self.done.lock().unwrap_or_else(|e| e.into_inner());
-        loop {
-            if let Some(d) = &*d {
-                return d.clone();
-            }
-            d = self.ready.wait(d).unwrap_or_else(|e| e.into_inner());
-        }
-    }
-}
-
-#[derive(Clone)]
-pub enum Content {
-    /// A picture, as PNG: every pixel, and nothing about where or when it was taken.
-    Picture(Arc<Later>),
-    Files(Vec<PathBuf>),
-    Text(String),
-}
+use super::Content;
 
 const PNG: &str = "image/png";
 /// Plain text: every name it goes by.
@@ -173,7 +143,7 @@ fn fetch(offer: WlDataOffer, dropped: bool, to: Sender<Vec<PathBuf>>, connection
 
 pub enum Clipboard {
     Wayland(Box<Wayland>),
-    X11(crate::clipboard_x::Copier),
+    X11(super::x11::Copier),
 }
 
 impl Clipboard {
@@ -184,7 +154,7 @@ impl Clipboard {
         match handle.window_handle().ok()?.as_raw() {
             RawWindowHandle::Wayland(_) => Wayland::new(window).map(|w| Self::Wayland(Box::new(w))),
             RawWindowHandle::Xlib(_) | RawWindowHandle::Xcb(_) => {
-                crate::clipboard_x::Copier::new().map(Self::X11)
+                super::x11::Copier::new().map(Self::X11)
             }
             _ => None,
         }
@@ -459,6 +429,7 @@ delegate_noop!(Seat: ignore WlDataDeviceManager);
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::clipboard::Later;
 
     #[test]
     fn files_are_given_the_way_file_managers_want_them() {

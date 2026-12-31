@@ -29,6 +29,9 @@ msgstr "Masquer jusqu'à demain"
 msgid "Show my Pictures folder"
 msgstr "Afficher mon dossier Images"
 
+msgid "Show my OneDrive folder"
+msgstr "Afficher mon dossier OneDrive"
+
 msgid "Another folder…"
 msgstr "Autre dossier…"
 
@@ -618,6 +621,9 @@ msgstr "Lueur ou Sombre. Verre vient de lui-même quand l'effet de flou du burea
 
 msgid "Help"
 msgstr "Aide"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Photos {} est en cours d'installation. Cette fenêtre se ferme et se rouvre d'elle-même"
 
 msgid "Photos {} is out"
 msgstr "Photos {} est disponible"
@@ -2801,6 +2807,9 @@ msgstr "Votre système n'a pas encore l'élément qui ouvre ces photos. L'ajoute
 msgid "Videos need one more thing"
 msgstr "Il manque une chose pour les vidéos"
 
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "Photos est fourni avec ce qui ouvre ces fichiers, mais cela manque ici. Réinstallez Photos."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Photos lit les vidéos avec mpv, un lecteur gratuit qui n'est pas encore sur votre système."
 
@@ -2907,6 +2916,18 @@ msgstr "Vous pouvez arrêter le partage sur le site de OneDrive : faites-y un cl
 
 msgid "It isn't a file."
 msgstr "Ce n'est pas un fichier."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Il n'a pas été supprimé : ce lecteur n'a pas de corbeille, ou le fichier est trop volumineux pour elle."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Il est seulement en ligne et n'est donc pas supprimé d'ici : il ne pourrait pas être récupéré. Supprimez-le dans l'Explorateur."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Un autre programme a ouvert le fichier. Réessayez dans un instant."
+
+msgid "It couldn't be deleted."
+msgstr "Il n'a pas pu être supprimé."
 
 msgid "The file changed while it was being moved."
 msgstr "Le fichier a changé pendant son déplacement."

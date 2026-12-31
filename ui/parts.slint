@@ -14,6 +14,7 @@ export struct Folder { name: string, count: string, a: image, b: image, c: image
 
 export global T {
     in property <bool> calm;                // this desktop asks for no movement
+    out property <length> key-step: 120px;  // how far Up and Down scroll
     out property <color> ink: #f2efe9;
     out property <color> dim: #f2efe98c;
     out property <color> faint: #f2efe978;
@@ -65,6 +66,50 @@ export component Flat inherits Rectangle { border-radius: 12px; border-width: 1p
 export component Frost inherits Glass { edge: false; shade: 0.6; border-radius: 12px; }
 
 export component Mono inherits Text { font-family: T.mono; color: T.dim; font-size: 11px; letter-spacing: 0.6px; }
+
+// the bar beside whatever scrolls: its handle is taken along, and a press beside it goes there.
+// (never inside the Flickable: that would take the drag for its own)
+export component ScrollBar inherits Rectangle {
+    in property <length> seen;              // how much of it shows at once
+    in property <length> all;               // and how tall all of it is
+    in-out property <length> at;            // the Flickable's content-y: 0 at the top, less further down
+    in property <bool> on: true;
+    callback pressed(); callback wheel(length) -> bool;
+    property <length> far: max(0px, root.all - root.seen);
+    property <length> long: min(root.height, max(40px, root.height * (root.seen / max(root.all, 1px))));
+    property <length> room: max(1px, root.height - root.long);
+    property <length> top: root.room * clamp(-root.at / max(root.far, 1px), 0, 1);
+    property <length> held;                 // where on the handle it was taken
+    function go(at: length) { root.at = max(-root.far, min(0px, at)); }
+    // a bit further, gliding, as with the wheel
+    property <length> sum: 0px; property <length> last: 0px; property <length> to: 0px;
+    animate sum { duration: T.calm ? 0ms : 200ms; easing: ease-out; }
+    changed sum => { root.go(root.at + root.sum - root.last); root.last = root.sum; }
+    public function glide(by: length) {
+        // (turned round: from where it is, rather than finish the way it was going)
+        if (by > 0px) != (root.to > root.last) { root.to = root.last; }
+        root.to += by; root.sum = root.to;
+    }
+    width: 14px;
+    // (a pixel or so over is rounding, nothing to scroll)
+    visible: root.on && root.far > 2px;
+    Rectangle { x: parent.width - self.width - 3px; y: root.top; width: ta.has-hover || ta.pressed ? 8px : 5px; height: root.long; border-radius: self.width / 2;
+        background: ta.pressed ? T.accent : ta.has-hover ? #ffffff80 : #ffffff3d; animate width { duration: 100ms; } }
+    ta := TouchArea { enabled: root.visible;
+        function follow() { root.go(-root.far * ((self.mouse-y - root.held) / root.room)); }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                root.pressed();
+                root.held = self.mouse-y >= root.top && self.mouse-y <= root.top + root.long ? self.mouse-y - root.top : root.long / 2;
+                self.follow();
+            } }
+        moved => { self.follow(); }
+        scroll-event(e) => {
+            if e.delta-y == 0 { return reject; }
+            if !root.wheel(e.delta-y) { root.go(root.at + e.delta-y); }
+            return accept;
+        } }
+}
 
 export component TextTab inherits Rectangle {
     in property <string> label;

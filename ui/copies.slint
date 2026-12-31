@@ -3,7 +3,7 @@
 
 // Duplicates: photos that are there twice, to look at and tidy up.
 
-import { T, Mono, Icon, PushButton, Link, Pick } from "parts.slint";
+import { T, Mono, Icon, PushButton, Link, Pick, ScrollBar } from "parts.slint";
 
 // one of a lot
 export struct Twin { id: int, img: image, loaded: bool, name: string, about: string, gone: bool }
@@ -17,6 +17,7 @@ export global C {
     in property <float> done: -1;
     in property <[Lot]> lots;             // those near the screen
     in property <length> tall;             // how tall all of them are
+    in-out property <length> keyed;        // how far Up and Down went so far (the window has the keyboard)
     in property <int> ticked; in property <string> room; in property <int> at-once;
     callback open(); callback close(); callback list(bool);
     callback tick(int); callback look(int); callback fine(int); callback delete();
@@ -78,6 +79,10 @@ export component CopiesPage inherits Rectangle {
             }
             if C.left-n > 0 && C.line == "": HorizontalLayout { y: C.tall + 14px; width: 100%; height: 20px; alignment: center; spacing: 8px; Text { text: @tr("{} left alone, as you said.", C.left-n); font-size: 13px; color: T.dim; } Link { text: @tr("Show them again"); clicked => { C.again(); } } }
         } }
+    property <length> keyed: C.keyed; property <length> gone: C.keyed;
+    init => { root.gone = C.keyed; }
+    changed keyed => { bar.glide(root.keyed - root.gone); root.gone = root.keyed; }
+    bar := ScrollBar { x: root.width - self.width; y: flick.y; height: flick.height - 8px; on: C.line == ""; seen: flick.height; all: flick.content-height; at <=> flick.content-y; }
     if C.ticked > 0 && C.line == "": Rectangle { y: parent.height - 84px; height: 84px; background: #14161a;
         Rectangle { height: 1px; y: 0; background: #ffffff1a; }
         Text { x: root.pad; height: 100%; vertical-alignment: center; text: @tr("{} ticked · {}", C.ticked, C.room); font-size: 15px; color: T.ink; }

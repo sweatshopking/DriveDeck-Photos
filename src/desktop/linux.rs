@@ -1,9 +1,14 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The rest of the desktop: the file manager, the folder picker and KDE's blur.
+//! The rest of a Linux desktop, over D-Bus: the file manager, the folder picker and KDE's blur.
 
 use std::path::{Path, PathBuf};
+
+/// The desktop didn't answer, or not in a way that's understood.
+fn no(e: zbus::Error) -> std::io::Error {
+    std::io::Error::other(e)
+}
 
 /// Shows a file or folder in the file manager, picked out in its folder. Where no file manager
 /// answers to that, its folder is opened instead. It can take a moment: never on the window's thread.
@@ -29,6 +34,11 @@ pub fn show_in_file_manager(path: &Path) {
 /// Opens a web page, or a place like the trash, with what the desktop opens those with.
 pub fn open_link(link: &str) {
     let _ = std::process::Command::new("xdg-open").arg(link).status();
+}
+
+/// The desktop's own trash.
+pub fn open_bin() {
+    open_link("trash:/");
 }
 
 /// The Pictures folder, whatever it's called here, if there is one of its own.
@@ -117,18 +127,21 @@ pub fn blur_on() -> bool {
 
 /// Asks for a folder with the desktop's own picker. None: closed without picking one. It waits for
 /// the answer: never on the window's thread.
-pub fn pick_folder(title: &str) -> zbus::Result<Option<PathBuf>> {
-    Ok(pick(title, None, false)?.into_iter().next())
+pub fn pick_folder(title: &str) -> std::io::Result<Option<PathBuf>> {
+    Ok(pick(title, None, false).map_err(no)?.into_iter().next())
 }
 
 /// Asks for photos and videos, as many as wanted. `names`: what the two choices of files are called.
-pub fn pick_photos(title: &str, photos: &str, all: &str) -> zbus::Result<Vec<PathBuf>> {
-    pick(title, Some([photos, all]), true)
+pub fn pick_photos(title: &str, photos: &str, all: &str) -> std::io::Result<Vec<PathBuf>> {
+    pick(title, Some([photos, all]), true).map_err(no)
 }
 
 /// The same for one of them.
-pub fn pick_photo(title: &str, photos: &str, all: &str) -> zbus::Result<Option<PathBuf>> {
-    Ok(pick(title, Some([photos, all]), false)?.into_iter().next())
+pub fn pick_photo(title: &str, photos: &str, all: &str) -> std::io::Result<Option<PathBuf>> {
+    Ok(pick(title, Some([photos, all]), false)
+        .map_err(no)?
+        .into_iter()
+        .next())
 }
 
 fn pick(title: &str, files: Option<[&str; 2]>, many: bool) -> zbus::Result<Vec<PathBuf>> {
@@ -187,6 +200,45 @@ fn pick(title: &str, files: Option<[&str; 2]>, many: bool) -> zbus::Result<Vec<P
         .iter()
         .filter_map(|u| url::Url::parse(u).ok()?.to_file_path().ok())
         .collect())
+}
+
+/// Keeps the screen on while a video plays (and lets it sleep again when it doesn't).
+pub fn awake(on: bool) {
+    use std::sync::Mutex;
+    use std::sync::mpsc::{Sender, channel};
+    static ASK: Mutex<Option<Sender<bool>>> = Mutex::new(None);
+    let mut ask = ASK.lock().unwrap_or_else(|e| e.into_inner());
+    let to = ask.get_or_insert_with(|| {
+        let (to, from) = channel();
+        std::thread::spawn(move || {
+            let name = "org.freedesktop.ScreenSaver";
+            let at = "/org/freedesktop/ScreenSaver";
+            let mut bus: Option<zbus::blocking::Connection> = None;
+            let mut held: Option<u32> = None;
+            while let Ok(on) = from.recv() {
+                if on == held.is_some() {
+                    continue;
+                }
+                if bus.is_none() {
+                    bus = zbus::blocking::Connection::session().ok();
+                }
+                let Some(b) = &bus else { continue };
+                held = if on {
+                    let why = ("DriveDeck Photos", "Playing a video");
+                    b.call_method(Some(name), at, Some(name), "Inhibit", &why)
+                        .ok()
+                        .and_then(|m| m.body().deserialize::<u32>().ok())
+                } else {
+                    if let Some(h) = held {
+                        let _ = b.call_method(Some(name), at, Some(name), "UnInhibit", &h);
+                    }
+                    None
+                };
+            }
+        });
+        to
+    });
+    let _ = to.send(on);
 }
 
 #[cfg(test)]

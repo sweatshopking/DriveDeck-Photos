@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! HEIC, HEIF and AVIF through the system's libheif, looked for when one is first opened: Photos
-//! starts without it, and any version there will do. (What's used is in all of them since 1.0.)
+//! HEIC, HEIF and AVIF through the system's libheif (on Windows, the one that came with Photos), looked for
+//! when one is first opened: Photos starts without it, and any version there will do. (What's used is in all
+//! of them since 1.0.)
 
-use std::ffi::{CStr, CString, c_char, c_int, c_void};
-use std::os::unix::ffi::OsStrExt;
+use std::ffi::{CStr, c_char, c_int, c_void};
 use std::path::Path;
 use std::sync::Mutex;
 
@@ -30,7 +30,11 @@ type Any = *mut c_void;
 struct Lib {
     new: unsafe extern "C" fn() -> Any,
     free: unsafe extern "C" fn(Any),
+    #[cfg(not(windows))]
     read: unsafe extern "C" fn(Any, *const c_char, *const c_void) -> Said,
+    /// (On Windows it would have its own idea of what a path is: letters of other languages, and long ones.)
+    #[cfg(windows)]
+    read: unsafe extern "C" fn(Any, *const c_void, usize, *const c_void) -> Said,
     first: unsafe extern "C" fn(Any, *mut Any) -> Said,
     free_handle: unsafe extern "C" fn(Any),
     decode: unsafe extern "C" fn(Any, *mut Any, c_int, c_int, *const c_void) -> Said,
@@ -77,7 +81,7 @@ fn find() -> Option<Lib> {
     {
         // SAFETY: the names and types are those of libheif's own header, and the library stays open
         unsafe {
-            let l = libloading::Library::new("libheif.so.1").ok()?;
+            let l = super::lib_file::open(&["libheif.so.1".into()], "libheif.dll")?;
             macro_rules! get {
                 ($n:literal) => {
                     *l.get($n.to_bytes_with_nul()).ok()?
@@ -90,7 +94,10 @@ fn find() -> Option<Lib> {
             Some(Lib {
                 new: get!(c"heif_context_alloc"),
                 free: get!(c"heif_context_free"),
+                #[cfg(not(windows))]
                 read: get!(c"heif_context_read_from_file"),
+                #[cfg(windows)]
+                read: get!(c"heif_context_read_from_memory_without_copy"),
                 first: get!(c"heif_context_get_primary_image_handle"),
                 free_handle: get!(c"heif_image_handle_release"),
                 decode: get!(c"heif_decode_image"),
@@ -143,29 +150,39 @@ fn went(what: &str, s: Said) -> Option<()> {
     None
 }
 
-/// An opened file and its photo. (In this order: the photo is given back first.)
+/// An opened file and its photo. (In this order: the photo is given back first, and what the library reads it
+/// from last.)
 struct Opened {
     handle: Held,
     _ctx: Held,
+    #[cfg(windows)]
+    _file: Vec<u8>,
 }
 
 fn open(l: &Lib, path: &Path) -> Option<Opened> {
-    let name = CString::new(path.as_os_str().as_bytes()).ok()?;
-    // SAFETY: every pointer is the library's own and is checked before it's used
+    #[cfg(not(windows))]
+    let name = super::c_path(path)?;
+    #[cfg(windows)]
+    let file = std::fs::read(path).ok()?;
+    // SAFETY: every pointer is the library's own and is checked before it's used; `file` stays where it is, and
+    // as it is, until the library is done with it
     unsafe {
         let ctx = Held((l.new)(), l.free);
         if ctx.0.is_null() {
             return None;
         }
-        went(
-            "open a photo",
-            (l.read)(ctx.0, name.as_ptr(), std::ptr::null()),
-        )?;
+        #[cfg(not(windows))]
+        let read = (l.read)(ctx.0, name.as_ptr(), std::ptr::null());
+        #[cfg(windows)]
+        let read = (l.read)(ctx.0, file.as_ptr().cast(), file.len(), std::ptr::null());
+        went("open a photo", read)?;
         let mut handle = std::ptr::null_mut();
         went("find the photo", (l.first)(ctx.0, &mut handle))?;
         Some(Opened {
             handle: Held(handle, l.free_handle),
             _ctx: ctx,
+            #[cfg(windows)]
+            _file: file,
         })
     }
 }

@@ -221,25 +221,82 @@ pub fn inside(file: &Path) -> bool {
         && has(file, &said(&head), true)
 }
 
-/// The video inside a photo, as a file of its own that's only in memory: gone once it's closed.
-pub fn video(file: &Path) -> Option<File> {
-    use std::os::fd::FromRawFd;
+/// The video of a photo, as a file of its own that's gone once this is.
+#[cfg(target_os = "linux")]
+pub struct Short(File);
+
+#[cfg(target_os = "linux")]
+impl Short {
+    /// (only in memory: a name that ends in nought; a new descriptor that's only this file's)
+    fn new() -> Option<(Self, File)> {
+        use std::os::fd::FromRawFd;
+        // SAFETY: as said
+        let f = unsafe {
+            let fd = libc::memfd_create(c"motion".as_ptr(), libc::MFD_CLOEXEC);
+            if fd < 0 {
+                return None;
+            }
+            File::from_raw_fd(fd)
+        };
+        Some((Short(f.try_clone().ok()?), f))
+    }
+
+    pub fn path(&self) -> std::path::PathBuf {
+        use std::os::fd::AsRawFd;
+        format!("/proc/self/fd/{}", self.0.as_raw_fd()).into()
+    }
+}
+
+/// (Windows has no such files in memory: it's one among the temporary ones.)
+#[cfg(windows)]
+pub struct Short(std::path::PathBuf);
+
+#[cfg(windows)]
+impl Short {
+    fn new() -> Option<(Self, File)> {
+        let new = tempfile::Builder::new()
+            .prefix("drivedeck-photos-")
+            .suffix(".mp4")
+            .tempfile();
+        let (f, path) = new.ok()?.keep().ok()?;
+        Some((Short(path), f))
+    }
+
+    pub fn path(&self) -> std::path::PathBuf {
+        self.0.clone()
+    }
+}
+
+#[cfg(windows)]
+impl Drop for Short {
+    fn drop(&mut self) {
+        // (the player may have it open for a moment longer, and Windows keeps an open file)
+        if std::fs::remove_file(&self.0).is_ok() {
+            return;
+        }
+        let at = std::mem::take(&mut self.0);
+        std::thread::spawn(move || {
+            for _ in 0..40 {
+                std::thread::sleep(std::time::Duration::from_millis(250));
+                if std::fs::remove_file(&at).is_ok() || !at.exists() {
+                    return;
+                }
+            }
+        });
+    }
+}
+
+/// The video inside a photo.
+pub fn video(file: &Path) -> Option<Short> {
     let mut f = File::open(file).ok()?;
     let mut head = Vec::new();
     (&mut f).take(256 * 1024).read_to_end(&mut head).ok()?;
     let (at, n) = place(&mut f, said(&head).long).filter(|(_, n)| *n < MOST)?;
-    // SAFETY: a name that ends in nought; a new descriptor that's only this file's.
-    let mut out = unsafe {
-        let fd = libc::memfd_create(c"motion".as_ptr(), libc::MFD_CLOEXEC);
-        if fd < 0 {
-            return None;
-        }
-        File::from_raw_fd(fd)
-    };
+    let (short, mut out) = Short::new()?;
     f.seek(SeekFrom::Start(at)).ok()?;
     std::io::copy(&mut f.take(n), &mut out).ok()?;
     out.flush().ok()?;
-    Some(out)
+    Some(short)
 }
 
 /// What Apple's maker notes say: which burst a photo is of (11), and the name it shares with the
@@ -280,10 +337,14 @@ pub(crate) mod tests {
         let d = tempfile::tempdir().unwrap();
         let f = d.path().join("a.jpg");
         std::fs::write(&f, bytes).unwrap();
-        let mut v = video(&f)?;
-        let mut out = Vec::new();
-        v.seek(SeekFrom::Start(0)).unwrap();
-        v.read_to_end(&mut out).unwrap();
+        let v = video(&f)?;
+        let out = std::fs::read(v.path()).unwrap();
+        #[cfg(windows)]
+        {
+            let at = v.path();
+            drop(v);
+            assert!(!at.exists(), "it's gone with it");
+        }
         Some(out)
     }
 

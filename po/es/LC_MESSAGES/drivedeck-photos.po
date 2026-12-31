@@ -29,6 +29,9 @@ msgstr "Ocultar hasta mañana"
 msgid "Show my Pictures folder"
 msgstr "Mostrar mi carpeta Imágenes"
 
+msgid "Show my OneDrive folder"
+msgstr "Mostrar mi carpeta de OneDrive"
+
 msgid "Another folder…"
 msgstr "Otra carpeta…"
 
@@ -618,6 +621,9 @@ msgstr "Brillo u Oscuro. Cristal aparece solo cuando el efecto de desenfoque del
 
 msgid "Help"
 msgstr "Ayuda"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Se está instalando Fotos {}. Esta ventana se cierra y se vuelve a abrir sola"
 
 msgid "Photos {} is out"
 msgstr "Ya está aquí Fotos {}"
@@ -2801,6 +2807,9 @@ msgstr "Tu sistema aún no tiene la pieza que abre estas fotos. Añadirla es gra
 msgid "Videos need one more thing"
 msgstr "A los vídeos les falta una cosa"
 
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "Fotos incluye lo que abre estos archivos, pero aquí falta. Vuelve a instalar Fotos."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Fotos reproduce los vídeos con mpv, un reproductor gratuito que aún no está en tu sistema."
 
@@ -2907,6 +2916,18 @@ msgstr "Puedes dejar de compartir en la web de OneDrive: haz allí clic derecho 
 
 msgid "It isn't a file."
 msgstr "No es un archivo."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "No se ha eliminado: esta unidad no tiene papelera de reciclaje o el archivo es demasiado grande para ella."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Solo está en línea, por eso no se elimina desde aquí: no se podría recuperar. Elimínalo en el Explorador."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Otro programa tiene abierto el archivo. Vuelve a intentarlo en un momento."
+
+msgid "It couldn't be deleted."
+msgstr "No se pudo eliminar."
 
 msgid "The file changed while it was being moved."
 msgstr "El archivo ha cambiado mientras se movía."
