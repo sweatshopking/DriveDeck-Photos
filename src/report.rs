@@ -64,6 +64,18 @@ pub fn link(what: &str, details: &str, noted: &str) -> String {
     }
 }
 
+/// Where people say what they think of Photos: a new talk on GitHub, for them to write and send. Only the version is
+/// filled in.
+pub fn feedback() -> String {
+    let body = format!("\n\n\nDriveDeck Photos {}", env!("CARGO_PKG_VERSION"));
+    url::Url::parse_with_params(
+        "https://github.com/sweatshopking/DriveDeck-Photos/discussions/new",
+        [("category", "general"), ("body", body.as_str())],
+    )
+    .map(String::from)
+    .unwrap_or_default()
+}
+
 fn encoded_again(link: &str) -> usize {
     let long = |b: u8| {
         if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {

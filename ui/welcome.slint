@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The first time Photos opens: what it can do, in five short cards. Options > Help shows them again.
+
+import { T, PushButton, Pick, Icon, Arrive, ScrollBar } from "parts.slint";
+
+export component Welcome inherits Rectangle {
+    in property <int> ground; in property <bool> glass;      // what's behind the window now; Glass can be had
+    in property <bool> syncs;
+    callback pick(int); callback done();
+    property <int> card;
+    property <int> last: 4;
+    function on-by(by: int) { if root.card + by > root.last { root.done(); } else if root.card + by >= 0 { root.card += by; card-f.content-y = 0px; } }
+    // (the background is chosen on the second card: there it's seen as it is)
+    background: root.card == 1 ? #00000033 : #000000a6; animate background { duration: 200ms; }
+    TouchArea { scroll-event(e) => { return accept; } }
+    keys := FocusScope { width: 0px; height: 0px; init => { self.focus(); }
+        key-pressed(e) => {
+            if e.text == Key.Escape { root.done(); }
+            else if e.text == Key.RightArrow || e.text == Key.Return { root.on-by(1); }
+            else if e.text == Key.LeftArrow { root.on-by(-1); }
+            return accept;
+        } }
+    Rectangle { width: min(540px, parent.width - 40px); height: min(card-l.preferred-height + 92px, parent.height - 40px); x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+        TouchArea { }
+        card-f := Flickable { x: 0; y: 0; width: parent.width - 16px; height: parent.height - 76px; content-height: card-l.preferred-height;
+            card-l := VerticalLayout { padding: 30px; padding-right: 14px; padding-bottom: 14px; spacing: 14px; alignment: start;
+                HorizontalLayout { alignment: start; Icon { width: 34px; height: 34px; tone: T.accent;
+                    source: root.card == 0 ? @image-url("icons/photo.svg") : root.card == 1 ? @image-url("icons/eye.svg") : root.card == 2 ? @image-url("icons/people.svg") : root.card == 3 ? @image-url("icons/album.svg") : @image-url("icons/cloud.svg"); } }
+                Text { font-size: 23px; font-weight: 600; color: T.ink; wrap: word-wrap;
+                    text: root.card == 0 ? @tr("Welcome to Photos") : root.card == 1 ? @tr("Choose a background") : root.card == 2 ? @tr("Find people and things") : root.card == 3 ? @tr("Look around") : @tr("What goes online"); }
+                Text { font-size: 15px; color: T.dim; wrap: word-wrap;
+                    text: root.card == 0 ? @tr("All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options.")
+                        : root.card == 1 ? @tr("Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options.")
+                        : root.card == 2 ? @tr("Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer.")
+                        : root.card == 3 ? @tr("Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it.")
+                        : @tr("Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."); }
+                if root.card == 4 && root.syncs: Text { font-size: 15px; color: T.dim; wrap: word-wrap;
+                    text: @tr("Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."); }
+                if root.card == 1: HorizontalLayout { height: 40px; spacing: 8px; alignment: start;
+                    if root.glass: Pick { text: @tr("Glass"); on: root.ground == 0; clicked => { root.pick(0); keys.focus(); } }
+                    Pick { text: @tr("Glow"); on: root.ground == 1; clicked => { root.pick(1); keys.focus(); } }
+                    Pick { text: @tr("Dark"); on: root.ground == 2; clicked => { root.pick(2); keys.focus(); } } }
+            } }
+        ScrollBar { x: parent.width - self.width - 2px; y: 14px; height: card-f.height - 14px; seen: card-f.height; all: card-f.content-height; at <=> card-f.content-y; }
+        HorizontalLayout { x: 30px; y: parent.height - 62px; width: parent.width - 60px; height: 36px; spacing: 10px;
+            PushButton { text: @tr("Skip"); clicked => { root.done(); } }
+            Rectangle { horizontal-stretch: 1;
+                HorizontalLayout { alignment: center; spacing: 7px;
+                    for n in root.last + 1: VerticalLayout { alignment: center; Rectangle { width: 7px; height: 7px; border-radius: 3.5px; background: n == root.card ? T.accent : #ffffff33; } } } }
+            if root.card > 0: PushButton { text: @tr("Back"); clicked => { root.on-by(-1); keys.focus(); } }
+            PushButton { text: root.card == root.last ? @tr("Start") : @tr("Next"); main: true; clicked => { root.on-by(1); keys.focus(); } } }
+    }
+}

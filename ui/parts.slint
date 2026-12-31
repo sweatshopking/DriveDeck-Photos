@@ -177,6 +177,14 @@ export component OptionLine inherits Rectangle {
     if root.more != "": PushButton { x: parent.width - self.width - 64px; y: (parent.height - self.height) / 2; height: 34px; text: root.more; clicked => { root.more-used(); } }
 }
 
+// one thing that's explained: its name, and a sentence or two
+export component Point inherits VerticalLayout {
+    in property <string> title; in property <string> text;
+    spacing: 3px;
+    Text { text: root.title; font-size: 14px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+    Text { text: root.text; font-size: 13px; color: T.dim; wrap: word-wrap; }
+}
+
 export component OptionHead inherits VerticalLayout {
     in property <string> title; in property <string> about;
     padding-top: 20px; padding-bottom: 6px; spacing: 4px;

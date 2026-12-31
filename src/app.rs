@@ -1266,18 +1266,22 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             } else {
                 s.ground
             };
-            s.ground = from.next(can);
-            let mut st = crate::settings::load();
-            st.background = s.ground;
-            st.glass_picked = s.ground == Background::Glass;
-            crate::settings::save(&st);
-            ground(s, ui);
-            backdrop_now(s, ui);
-            if s.ground == Background::Glass && !works {
-                look_for_blur(true);
-            }
+            pick_ground(s, ui, from.next(can));
         });
     });
+    ui.on_pick_ground(|n| {
+        let to = [Background::Glass, Background::Glow, Background::Dark];
+        if let Some(to) = usize::try_from(n).ok().and_then(|n| to.get(n)) {
+            with(|s, ui| pick_ground(s, ui, *to));
+        }
+    });
+    // (pictures for checks ask for it: it would be in front of everything else)
+    ui.set_welcome(if cfg!(feature = "shots") {
+        std::env::var_os("DDP_WELCOME").is_some()
+    } else {
+        crate::settings::welcome()
+    });
+    ui.on_welcomed(crate::settings::welcomed);
     with(|s, ui| ui.set_maps(s.maps));
     ui.on_toggle_maps(|| {
         with(|s, ui| {
@@ -1713,6 +1717,30 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
             ui.set_ask(8);
+        });
+    });
+    ui.on_give_feedback(|| {
+        std::thread::spawn(|| crate::desktop::open_link(&crate::report::feedback()));
+    });
+    ui.on_ask_sync(|| {
+        with(|_, ui| {
+            ui.set_options(false);
+            ui.set_ask_title(tr!("What sync saves").into());
+            ui.set_ask_text("".into());
+            ui.set_ask_error("".into());
+            ui.set_ask(15);
+        });
+    });
+    ui.on_open_sync_folder(|| {
+        with(|s, ui| {
+            let at = s.roots.values().map(|r| r.join("Apps/DriveDeck Photos"));
+            let Some(at) = at.into_iter().find(|d| d.is_dir()) else {
+                return ui.set_ask_error(
+                    tr!("The folder isn't there yet. Photos makes it the first time it syncs.")
+                        .into(),
+                );
+            };
+            std::thread::spawn(move || crate::desktop::open_link(&at.to_string_lossy()));
         });
     });
     ui.on_show_log(|| {
@@ -3602,6 +3630,20 @@ fn name_in(path: &str) -> &str {
 
 fn folder_of(path: &str) -> &str {
     path.rfind('/').map_or("", |i| &path[..=i])
+}
+
+fn pick_ground(s: &mut State, ui: &PhotosWindow, to: Background) {
+    let works = s.blur.as_mut().is_some_and(|b| b.works());
+    s.ground = to;
+    let mut st = crate::settings::load();
+    st.background = to;
+    st.glass_picked = to == Background::Glass;
+    crate::settings::save(&st);
+    ground(s, ui);
+    backdrop_now(s, ui);
+    if to == Background::Glass && !works {
+        look_for_blur(true);
+    }
 }
 
 /// One folder's photos (and its subfolders', unless `only_here`) as a timeline, from the top. The

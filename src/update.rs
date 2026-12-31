@@ -7,6 +7,7 @@
 //! built by hand) are left to where they came from.
 
 use drivedeck_core::tr;
+use std::fs::File;
 use std::io::Read;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
@@ -220,6 +221,31 @@ fn due(file: &Path) -> bool {
     when.map_or(true, |t| t.elapsed().map_or(true, |e| e >= DAY))
 }
 
+/// How often getting this version went wrong today.
+fn tries(file: &Path, version: &str) -> u32 {
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    match text.split_once('\n') {
+        Some((v, n)) if v == version => n.trim().parse().unwrap_or(0),
+        _ => 0,
+    }
+}
+
+/// It broke off: again at the next look, an hour from now. Not after the third time, or one that can't
+/// work would be fetched all day long: then it's tomorrow.
+fn sooner(file: &Path, version: &str, tried: u32) {
+    if tried >= 3 {
+        return;
+    }
+    let written = std::fs::write(file, format!("{version}\n{tried}"));
+    let at = std::time::SystemTime::now() - DAY + Duration::from_secs(3000);
+    let set = written
+        .and_then(|()| File::options().write(true).open(file))
+        .and_then(|f| f.set_modified(at));
+    if let Err(e) = set {
+        crate::note!("when to look for updates again couldn't be kept: {e}");
+    }
+}
+
 static BUSY: AtomicBool = AtomicBool::new(false);
 
 /// Looks once a day for as long as Photos is open, and says what comes of it. What can't be
@@ -253,6 +279,7 @@ fn look(way: &Way, told: &str) -> Option<News> {
     if let Some(d) = f.parent() {
         let _ = std::fs::create_dir_all(d);
     }
+    let tried = tries(&f, &release.version);
     let _ = std::fs::write(&f, &release.version);
     if !newer(&release.version, NOW) || release.version == told {
         return None;
@@ -269,6 +296,7 @@ fn look(way: &Way, told: &str) -> Option<News> {
             Ok(false) => None,
             Err(e) => {
                 crate::note!("updating to {}: {e}", release.version);
+                sooner(&f, &release.version, tried + 1);
                 None
             }
         },
@@ -507,6 +535,31 @@ mod tests {
         assert!(due(&f));
         set(now + DAY);
         assert!(due(&f), "the clock was wrong then");
+    }
+
+    #[test]
+    fn one_that_broke_off_is_tried_again_in_an_hour() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("asked");
+        let later = |by: Duration| {
+            let was = std::fs::metadata(&f).unwrap().modified().unwrap();
+            let f = File::options().write(true).open(&f).unwrap();
+            f.set_modified(was - by).unwrap();
+        };
+        assert_eq!(tries(&f, "1.2.0"), 0);
+        std::fs::write(&f, "1.2.0").unwrap();
+        assert_eq!(tries(&f, "1.2.0"), 0);
+        sooner(&f, "1.2.0", 1);
+        assert!(!due(&f), "not at once, if Photos is opened again");
+        assert_eq!(tries(&f, "1.2.0"), 1);
+        assert_eq!(tries(&f, "1.3.0"), 0, "another version has its own three");
+        later(Duration::from_secs(3600));
+        assert!(due(&f));
+        std::fs::write(&f, "1.2.0").unwrap();
+        sooner(&f, "1.2.0", 3);
+        later(Duration::from_secs(3600));
+        assert!(!due(&f), "three times is enough for a day");
+        assert_eq!(tries(&f, "1.2.0"), 0, "tomorrow it's three again");
     }
 
     #[test]

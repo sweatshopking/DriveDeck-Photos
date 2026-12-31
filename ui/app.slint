@@ -3,7 +3,8 @@
 //
 // DriveDeck Photos' window.
 import { Palette } from "std-widgets.slint";
-import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Pick, ZoomBar, Icon, Link, Flight, Arrive, Around, MemoryCard, ScrollBar } from "parts.slint";
+import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, Act, OptionRow, Town, PushButton, Switch, OptionLine, OptionHead, Point, Pick, ZoomBar, Icon, Link, Flight, Arrive, Around, MemoryCard, ScrollBar } from "parts.slint";
+import { Welcome } from "welcome.slint";
 import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
@@ -282,7 +283,8 @@ export component PhotosWindow inherits Window {
     in property <string> v-exact;
     in property <bool> v-exact-busy;
     in property <bool> exact-on;
-    in property <[MemoryCard]> memories; in property <string> memories-title; in property <bool> memories-on; in property <bool> share-results; callback toggle-share-results();
+    in property <[MemoryCard]> memories; in property <string> memories-title; in property <bool> memories-on; in property <bool> share-results; callback toggle-share-results(); callback ask-sync(); callback open-sync-folder(); callback give-feedback();
+    in-out property <bool> welcome; callback pick-ground(int); callback welcomed();
     callback memory-clicked(int); callback memories-away(); callback toggle-memories();
     callback toggle-exact(); callback people-off(); callback ask-report(); callback show-log(); callback do-report(string); callback do-person(string); callback not-them(int);
     in property <string> v-file;           // its folder
@@ -1029,7 +1031,7 @@ export component PhotosWindow inherits Window {
                     if root.o-note != "": Rectangle { height: o-n.preferred-height + 20px; border-radius: 10px; background: #ff7a6b24;
                         o-n := Text { x: 14px; y: 10px; width: parent.width - 28px; text: root.o-note; font-size: 13px; color: T.ink; wrap: word-wrap; } }
                     if root.keeps || root.share-results: OptionHead { title: @tr("Sync between your computers"); about: @tr("Names, albums, favourites, private photos and what's found in your photos go through your own OneDrive, so another computer doesn't start over."); }
-                    if root.keeps || root.share-results: OptionLine { name: @tr("Sync with your other computers"); detail: @tr("Turn it on in Photos on each of them. It uses the OneDrive folder {}", "Apps/DriveDeck Photos"); on: root.share-results; used => { root.toggle-share-results(); } }
+                    if root.keeps || root.share-results: OptionLine { name: @tr("Sync with your other computers"); detail: @tr("Turn it on in Photos on each of them"); on: root.share-results; more: @tr("What's saved?"); more-used => { root.ask-sync(); } used => { if root.share-results { root.toggle-share-results(); } else { root.ask-sync(); } } }
                     OptionHead { title: @tr("Accounts"); about: @tr("Turn off an account to keep its photos out of here. Its files and its sync stay as they are."); }
                     if root.o-accounts.length == 0: Text { text: @tr("No accounts, and none needed: you can also add any folder below."); font-size: 14px; color: T.dim; }
                     for a[i] in root.o-accounts: OptionLine { name: a.name; detail: a.detail; on: a.on; more: a.more; used => { root.option-account(i, !a.on); } more-used => { root.option-account-more(i); } }
@@ -1065,11 +1067,14 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: @tr("Memories"); detail: @tr("Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"); on: root.memories-on; used => { root.toggle-memories(); } }
                     OptionLine { name: @tr("Stacks"); detail: @tr("A burst, or a RAW and its JPEG, is one photo in the timeline"); on: root.stacks-on; used => { root.toggle-stacks(); } }
                     OptionLine { name: @tr("Background"); detail: root.glass-can ? @tr("Glass, Glow or Dark") : root.glass-possible ? @tr("Glass, Glow or Dark. Picking Glass switches on KDE's blur") : @tr("Glow or Dark. Glass comes by itself when the desktop's blur effect is on"); action: root.ground == 0 ? @tr("Glass") : root.ground == 1 ? @tr("Glow") : @tr("Dark"); used => { root.toggle-glass(); } }
+                    OptionHead { title: @tr("Feedback"); about: @tr("What do you like, what's missing, what gets in your way? It all helps."); }
+                    OptionLine { name: @tr("Say what you think of Photos"); detail: @tr("Opens a page on GitHub, where you write it and send it yourself"); action: @tr("Write…"); used => { root.give-feedback(); } }
+                    OptionLine { name: @tr("Report a bug"); detail: @tr("You read it and send it yourself"); action: @tr("Report…"); used => { root.ask-report(); } }
                     OptionHead { title: @tr("Help"); }
                     if G.out != "": OptionLine { name: @tr("Photos {} is out", G.out); detail: G.working ? @tr("Getting the new version…") : @tr("You have {}. It asks for your password", G.version); action: @tr("Update"); used => { G.update(); } }
                     if G.ours: OptionLine { name: @tr("Keep Photos up to date"); detail: G.ready != "" ? @tr("Photos {} is there the next time you open it", G.ready) : root.offline ? @tr("Waits while Photos stays offline. You have {}", G.version) : @tr("Asks GitHub once a day for a newer one. You have {}", G.version); on: G.on; used => { G.turn(); } }
                     for n in root.needs: OptionLine { name: @tr("{} can't be shown yet", n.name); detail: @tr("Your system is missing one part. It's free to add"); action: @tr("Fix…"); used => { root.options = false; root.ask-need(n.kind); } }
-                    OptionLine { name: @tr("Report a bug"); detail: @tr("You read it and send it yourself"); action: @tr("Report…"); used => { root.ask-report(); } }
+                    OptionLine { name: @tr("The first steps"); detail: @tr("What Photos can do, in five short cards"); action: @tr("Show"); used => { root.end-options(); root.welcome = true; } }
                     OptionLine { name: @tr("Log"); detail: @tr("What Photos writes down in case something goes wrong. It stays on this computer"); action: @tr("Open…"); used => { root.show-log(); } } } }
         }
     }
@@ -1082,13 +1087,17 @@ export component PhotosWindow inherits Window {
             x1: root.flying-in ? self.vx : root.tile-x; y1: root.flying-in ? self.vy : root.tile-y; w1: root.flying-in ? root.fit-w : root.tile-w; h1: root.flying-in ? root.fit-h : root.tile-h;
             landed => { root.flying = false; } } }
 
+    // ---------------- the first time ----------------
+    if root.welcome && !root.viewing && root.ask == 0 && !root.options: Welcome { width: root.width; height: root.height; ground: root.ground; glass: root.glass-can || root.glass-possible; syncs: root.keeps;
+        pick(n) => { root.pick-ground(n); } done => { root.welcome = false; root.welcomed(); keys.focus(); } }
+
     // ---------------- questions ----------------
     function choose(name: string) { if root.ask == 14 { A.do-inside(name); } else if root.ask == 13 { K.do-tag(name); } else if root.ask == 11 { root.do-place(name); } else if root.ask == 6 { root.do-person(name); } else if root.ask == 4 { root.do-album(name); } else { root.do-move(name); } }
     if root.ask != 0: Arrive { from-y: 0px; time: 130ms; width: root.width; height: root.height; background: #000000a6;
         // (nothing under it takes clicks or the wheel; a click beside it closes it)
         TouchArea { clicked => { root.end-ask(); } scroll-event(e) => { return accept; } }
         ask-keys := FocusScope { width: 0px; height: 0px;
-            init => { if root.ask == 1 || root.ask == 7 || root.ask == 9 || root.ask == 10 || root.ask == 12 { self.focus(); } }
+            init => { if root.ask == 1 || root.ask == 7 || root.ask == 9 || root.ask == 10 || root.ask == 12 || root.ask == 15 { self.focus(); } }
             key-pressed(e) => {
                 if e.text == Key.Escape { root.end-ask(); return accept; }
                 if e.text == Key.Return && root.ask == 1 { root.do-delete(); return accept; }
@@ -1101,7 +1110,7 @@ export component PhotosWindow inherits Window {
             ask-l := VerticalLayout { padding: 26px; spacing: 14px;
                 Text { text: root.ask-title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
                 if root.ask-text != "": Text { text: root.ask-text; font-size: 14px; color: T.dim; wrap: word-wrap; }
-                if root.ask >= 2 && root.ask != 7 && root.ask != 9 && root.ask != 10 && root.ask != 12: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
+                if root.ask >= 2 && root.ask != 7 && root.ask != 9 && root.ask != 10 && root.ask != 12 && root.ask != 15: Rectangle { height: 42px; border-radius: 10px; background: #0b0c0e; border-width: ask-in.has-focus ? 2px : 1px; border-color: ask-in.has-focus ? T.accent : #ffffff29;
                     FocusScope { x: 14px; width: parent.width - 28px;
                         key-pressed(e) => { if e.text == Key.Escape { root.end-ask(); return accept; } return reject; }
                         ask-in := TextInput { width: 100%; height: 100%; vertical-alignment: center; single-line: true; font-size: 15px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink;
@@ -1111,7 +1120,7 @@ export component PhotosWindow inherits Window {
                             edited => { if root.ask == 3 || root.ask == 4 || root.ask == 6 || root.ask == 11 || root.ask >= 13 { root.folder-typed(self.text); } }
                             accepted => { if root.ask == 11 && root.ask-folders.length > 0 { root.do-place(root.ask-folders[0]); } if root.ask == 2 { root.do-rename(self.text); } if root.ask == 5 { root.do-album-name(self.text); } if root.ask == 6 { root.do-person(self.text); } if root.ask == 8 { root.do-report(self.text); } if root.ask == 4 || root.ask >= 13 { if root.ask-new != "" { root.choose(root.ask-new); } else if root.ask-folders.length > 0 { root.choose(root.ask-folders[0]); } } } } }
                     if root.ask >= 3 && ask-in.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: root.ask == 11 ? @tr("A town, like Seattle") : root.ask == 8 ? @tr("What went wrong?") : root.ask == 6 ? @tr("Their name") : root.ask == 5 ? @tr("Its name") : root.ask == 13 ? @tr("Find a tag, or type a new one") : root.ask == 4 || root.ask == 14 ? @tr("Find an album, or type a new one") : @tr("Find a folder, or type a new one"); font-size: 15px; color: T.faint; } }
-                if root.ask == 3 || root.ask == 4 || ((root.ask == 6 || root.ask == 11) && root.ask-folders.length > 0) || (root.ask >= 13 && (root.ask-new != "" || root.ask-folders.length > 0)): Rectangle { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px);
+                if root.ask == 3 || root.ask == 4 || ((root.ask == 6 || root.ask == 11) && root.ask-folders.length > 0) || ((root.ask == 13 || root.ask == 14) && (root.ask-new != "" || root.ask-folders.length > 0)): Rectangle { height: min(300px, max(1, root.ask-folders.length + (root.ask-new != "" ? 1 : 0)) * 38px);
                   folder-f := Flickable { width: parent.width - 14px; height: parent.height; x: 0; content-height: folder-l.preferred-height;
                     folder-l := VerticalLayout { alignment: start;
                         if root.ask-new != "": Rectangle { height: 38px; border-radius: 8px; background: new-ta.has-hover ? #ffffff1a : transparent;
@@ -1130,13 +1139,25 @@ export component PhotosWindow inherits Window {
                     log-f := Flickable { width: parent.width - 14px; x: 0; height: parent.height; content-height: log-t.preferred-height + 22px;
                         log-t := Text { x: 14px; y: 11px; width: parent.width - 20px; text: root.ask-links; font-family: T.mono; font-size: 11px; color: T.dim; wrap: word-wrap; } }
                     ScrollBar { x: parent.width - self.width; height: parent.height; seen: log-f.height; all: log-f.content-height; at <=> log-f.content-y; } }
+                if root.ask == 15: Rectangle { height: min(max(160px, root.height - 260px), saved-l.preferred-height);
+                    saved-f := Flickable { x: 0; width: parent.width - 14px; height: parent.height; content-height: saved-l.preferred-height;
+                        saved-l := VerticalLayout { alignment: start; spacing: 12px; padding-right: 6px;
+                            Point { title: @tr("What you chose"); text: @tr("Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."); }
+                            Point { title: @tr("What Photos found"); text: @tr("Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."); }
+                            Point { title: @tr("Your private place"); text: @tr("Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."); }
+                            Point { title: @tr("Never saved there"); text: @tr("Your photos, small pictures of them, and the words read in them."); }
+                            Point { title: @tr("Where it is"); text: @tr("Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too.", "Apps/DriveDeck Photos"); }
+                            Point { title: @tr("When you turn it off"); text: @tr("This computer's files are taken out of there. Your photos stay as they are."); } } }
+                    ScrollBar { x: parent.width - self.width; height: parent.height; seen: saved-f.height; all: saved-f.content-height; at <=> saved-f.content-y; } }
                 if root.ask-error != "": Text { text: root.ask-error; font-size: 13px; color: T.danger; wrap: word-wrap; }
                 HorizontalLayout { alignment: end; spacing: 10px;
-                    PushButton { text: root.ask == 10 || root.ask == 12 ? @tr("Close") : @tr("Cancel"); clicked => { root.end-ask(); } }
+                    PushButton { text: root.ask == 10 || root.ask == 12 || (root.ask == 15 && root.share-results) ? @tr("Close") : @tr("Cancel"); clicked => { root.end-ask(); } }
                     if root.ask == 1: PushButton { text: root.busy ? @tr("Deleting…") : @tr("Delete"); danger: true; enabled: !root.busy; clicked => { root.do-delete(); } }
                     if root.ask == 9: PushButton { text: root.busy ? @tr("Making it…") : @tr("Make the link"); main: true; enabled: !root.busy; clicked => { root.do-share(); } }
                     if root.ask == 10: PushButton { text: @tr("Copy"); main: true; clicked => { root.copy-links(); } }
                     if root.ask == 12 && root.ask-links != "": PushButton { text: @tr("Copy"); main: true; clicked => { root.copy-line(); } }
+                    if root.ask == 15 && root.share-results: PushButton { text: @tr("Open the folder"); clicked => { root.open-sync-folder(); } }
+                    if root.ask == 15 && !root.share-results: PushButton { text: @tr("Turn on"); main: true; clicked => { root.toggle-share-results(); root.end-ask(); } }
                     if root.ask == 8: PushButton { text: @tr("Open GitHub"); main: true; clicked => { root.do-report(root.ask-name); } }
                     if root.ask == 7: PushButton { text: @tr("Turn off"); danger: true; clicked => { root.people-off(); } }
                     if root.ask == 6: PushButton { text: @tr("Done"); main: true; clicked => { root.do-person(root.ask-name); } }
