@@ -3860,15 +3860,18 @@ fn timeline_shows(s: &State) -> bool {
 /// The room the subfolders take above a folder's own photos (as app.slint lays them out), with the
 /// line between them.
 fn room_for_folders(s: &State) -> f32 {
-    let n = s.folders.iter().filter(|f| !f.here).count();
     if folder_page(s).is_none() {
         return 0.0;
     }
-    if n == 0 {
+    room_for(s.folders.iter().filter(|f| !f.here).count(), s.width)
+}
+
+fn room_for(folders: usize, width: f32) -> f32 {
+    if folders == 0 {
         return 20.0;
     }
-    let beside = ((s.width - 20.0) / 296.0).floor().max(1.0) as usize;
-    n.div_ceil(beside) as f32 * 280.0 + 68.0
+    let beside = ((width - 20.0) / 296.0).floor().max(1.0) as usize;
+    folders.div_ceil(beside) as f32 * 280.0 + 68.0
 }
 
 /// The timeline's items are those of the page that's shown: a folder's own on the Folders page, else
@@ -7949,6 +7952,14 @@ mod tests {
         // (one that can't be read is no use asking for)
         std::fs::write(&file, "not a picture").unwrap();
         assert!(matches!(of(), Preview::Never));
+    }
+
+    #[test]
+    fn a_folders_own_photos_start_under_its_subfolders() {
+        assert_eq!(room_for(0, 1520.0), 20.0);
+        assert_eq!((room_for(1, 1520.0), room_for(5, 1520.0)), (348.0, 348.0));
+        assert_eq!(room_for(6, 1520.0), 628.0);
+        assert_eq!(room_for(2, 100.0), 628.0, "a narrow window: one beside");
     }
 
     #[test]

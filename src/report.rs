@@ -128,4 +128,18 @@ mod tests {
         assert!(encoded_again(&l) <= 6000 && l.contains("line+399") && !l.contains("line+1%3A"));
         assert_eq!(encoded_again("a/%D0"), 9);
     }
+
+    #[test]
+    fn feedback_starts_with_only_the_version() {
+        let l = feedback();
+        let v = env!("CARGO_PKG_VERSION");
+        let asked = url::Url::parse(&l).unwrap();
+        let pairs: Vec<_> = asked.query_pairs().into_owned().collect();
+        assert_eq!(
+            asked.path(),
+            "/sweatshopking/DriveDeck-Photos/discussions/new"
+        );
+        assert_eq!(pairs.len(), 2);
+        assert_eq!(pairs[1].1.trim(), format!("DriveDeck Photos {v}"));
+    }
 }

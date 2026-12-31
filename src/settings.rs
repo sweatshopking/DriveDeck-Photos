@@ -173,11 +173,16 @@ static GOOD: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 /// Are the first steps to be shown? Only to who is new here, and until they were seen or skipped.
 pub fn welcome() -> bool {
     let mut s = load();
-    if matches!(file().try_exists(), Ok(false)) {
+    if new_here(&file()) {
         s.welcome = true;
         save(&s);
     }
     s.welcome
+}
+
+/// (a file that can't be looked at is there)
+fn new_here(file: &std::path::Path) -> bool {
+    matches!(file.try_exists(), Ok(false))
 }
 
 pub fn welcomed() {
@@ -426,6 +431,16 @@ mod tests {
         assert!(!may_go_online(Err(Error::from(
             ErrorKind::PermissionDenied
         ))));
+    }
+
+    #[test]
+    fn the_first_steps_are_for_who_is_new() {
+        let dir = tempfile::tempdir().unwrap();
+        let f = dir.path().join("settings.json");
+        assert!(new_here(&f));
+        std::fs::write(&f, "{}").unwrap();
+        assert!(!new_here(&f) && !from_json("{}").welcome);
+        assert!(from_json(r#"{"welcome": true}"#).welcome);
     }
 
     #[test]
