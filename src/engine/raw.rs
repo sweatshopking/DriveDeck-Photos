@@ -312,15 +312,13 @@ struct Made {
 
 type Any = *mut c_void;
 
-/// The system's libraw, if there is one.
+/// The system's libraw, or the one that came with Photos, if there is one.
 fn library() -> Option<&'static libloading::Library> {
     // (it stays: the threads it starts may outlive the photo)
     static LIBRARY: OnceLock<libloading::Library> = OnceLock::new();
     if LIBRARY.get().is_none() {
-        let l = ["25", "24", "23", "22", "20", "19"]
-            .iter()
-            // SAFETY: opening it only runs its own start, which does nothing of note
-            .find_map(|n| unsafe { libloading::Library::new(format!("libraw_r.so.{n}")) }.ok())?;
+        let names = [25, 24, 23, 22, 20, 19].map(|n| format!("libraw_r.so.{n}"));
+        let l = super::lib_file::open(&names, "libraw_r.dll")?;
         let _ = LIBRARY.set(l);
     }
     LIBRARY.get()

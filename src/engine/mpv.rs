@@ -11,6 +11,7 @@ use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+use super::tried::Notes;
 use image::RgbaImage;
 
 /// What to say when it isn't there.
@@ -98,9 +99,8 @@ fn find() -> Option<Lib> {
         // (it reads numbers the C way, whatever the language)
         libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
         // (1: Ubuntu 22.04's and Debian 11's; what's used here is the same in both)
-        let l = ["libmpv.so.2", "libmpv.so.1"]
-            .iter()
-            .find_map(|n| libloading::Library::new(n).ok())?;
+        let names = ["libmpv.so.2", "libmpv.so.1"].map(String::from);
+        let l = super::lib_file::open(&names, "libmpv-2.dll")?;
         macro_rules! get {
             ($n:literal) => {
                 *l.get(concat!($n, "\0").as_bytes()).ok()?
@@ -218,7 +218,6 @@ impl Mpv {
     }
 
     pub fn play(&self, file: &Path) {
-        use std::os::unix::ffi::OsStrExt;
         // (an address of a video that's only online: only ever from `online::stream`)
         if let Some(url) = file.to_str().filter(|f| is_address(f)) {
             if let (Ok(load), Ok(url)) = (CString::new("loadfile"), CString::new(url)) {
@@ -228,8 +227,7 @@ impl Mpv {
         }
         // (a whole path, from its "/": it's never taken for an address or an option)
         let path = std::path::absolute(file).unwrap_or_else(|_| file.to_path_buf());
-        let path = CString::new(path.as_os_str().as_bytes());
-        if let (Ok(load), Ok(f)) = (CString::new("loadfile"), path) {
+        if let (Ok(load), Some(f)) = (CString::new("loadfile"), super::c_path(&path)) {
             self.run(&[load, f]);
         }
     }
@@ -333,6 +331,10 @@ impl Mpv {
     }
 }
 
+/// To the nearest of these. (Grey and RGB have nothing to share: they're here to stay what they are.)
+const OWN_COLOURS: &str = "lavfi=[format=yuv444p|yuv444p10le|yuv444p12le|yuv444p16le\
+    |gray|gray10le|gray12le|gray16le|gbrp|gbrp10le|gbrp12le|gbrp16le]";
+
 type Told = Box<dyn Fn() + Send + Sync>;
 
 unsafe extern "C" fn told(with: *mut c_void) {
@@ -393,6 +395,14 @@ impl Picture {
         // (it can't turn one here, and an older mpv, as Ubuntu 24.04 has it, ends the whole app when
         // it's asked to draw one that's on its side)
         mpv.command(&["set", "video-rotate", "no"]);
+        // (Nor may it be given colours that several pixels share, as most videos have them: what mpv
+        // scales with there, zimg, asks for an odd number of columns in versions after 3.0.6, and mpv
+        // ends the whole app over that. openSUSE Tumbleweed has such a one, 2026-12-31. So every pixel
+        // gets a colour of its own first, by FFmpeg; light and range stay as they are. Without zimg, as
+        // Photos' own mpv on Windows is, there's no need.)
+        if cfg!(not(windows)) {
+            mpv.command(&["set", "vf", OWN_COLOURS]);
+        }
         Self::with(mpv, vec![api], tell)
     }
 
@@ -512,12 +522,29 @@ impl Picture {
 pub enum NoStill {
     /// It can't be played.
     Broken,
-    /// It took too long this time (a drive that slept, a slow network), or there's no player.
+    /// It took too long this time (a drive that slept, a slow network), or there's no player; or
+    /// it ended Photos before, and this version doesn't try it again.
     NotNow,
+}
+
+/// The videos a picture is being made of.
+fn open_now() -> &'static Notes {
+    static NOTES: OnceLock<Notes> = OnceLock::new();
+    let dir = || drivedeck_core::core::cache_home().join("drivedeck-photos/videos-open");
+    NOTES.get_or_init(|| Notes::new(dir()))
+}
+
+/// Photos is closing: no more pictures of videos.
+pub fn leave() {
+    open_now().leave();
 }
 
 /// A picture from near a video's start, no side longer than `most`.
 pub fn still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
+    still_with(open_now(), file, most)
+}
+
+fn still_with(notes: &Notes, file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
     // (a second in, or in a short one a tenth of the way: the very start is often black)
     static TWO: OnceLock<(Mutex<u32>, Condvar)> = OnceLock::new();
     let (free, freed) = TWO.get_or_init(|| (Mutex::new(2), Condvar::new()));
@@ -529,7 +556,14 @@ pub fn still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
         }
         *n -= 1;
     }
-    let img = one_still(file, most);
+    // (an address is another one each time: it wouldn't be known again)
+    let address = file.to_str().is_some_and(is_address);
+    let open = (!address).then(|| notes.begin(file));
+    let img = match open {
+        Some(None) => Err(NoStill::NotNow),
+        _ => one_still(file, most),
+    };
+    drop(open);
     *free.lock().unwrap_or_else(|e| e.into_inner()) += 1;
     freed.notify_one();
     img
@@ -659,5 +693,63 @@ mod tests {
         }
         std::fs::write(d.path().join("x.mp4"), "not a video").unwrap();
         assert!(still(&d.path().join("x.mp4"), 512).is_err());
+    }
+
+    /// What mpv scales has a colour for every pixel, and is otherwise as it was.
+    #[cfg(not(windows))]
+    #[test]
+    fn colour_at_full_width_is_all_mpv_scales() {
+        let d = tempfile::tempdir().unwrap();
+        let kinds = [
+            ("yuv420p", "yuv444p"),
+            ("yuv422p10le", "yuv444p10"),
+            ("gray", "gray"),
+        ];
+        for (of, is) in kinds {
+            let more = ["-pix_fmt", of, "-c:v", "ffv1"];
+            let (true, Some(f)) = (there(), sample(d.path(), &format!("{of}.mkv"), &more)) else {
+                eprintln!("no mpv or ffmpeg here: not tested");
+                return;
+            };
+            let mpv = Mpv::new(&[("pause", "yes"), ("ao", "null"), ("hwdec", "no")]).unwrap();
+            let picture = Picture::in_memory(&mpv, Box::new(|| {})).unwrap();
+            mpv.play(&f);
+            let until = Instant::now() + Duration::from_secs(12);
+            while !picture.is_new() {
+                assert!(Instant::now() < until, "no picture of {of}");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            // SAFETY: a documented function of the same library; what it gives is let go by it, too
+            let got = unsafe {
+                type Get = unsafe extern "C" fn(Handle, *const c_char) -> *mut c_char;
+                let get = mpv.lib._lib.get::<Get>(b"mpv_get_property_string\0");
+                let free = mpv
+                    .lib
+                    ._lib
+                    .get::<unsafe extern "C" fn(*mut c_void)>(b"mpv_free\0");
+                let s = get.unwrap()(mpv.handle, c"video-out-params/pixelformat".as_ptr());
+                assert!(!s.is_null());
+                let got = CStr::from_ptr(s).to_string_lossy().into_owned();
+                free.unwrap()(s.cast());
+                got
+            };
+            assert_eq!(got, is, "of {of}");
+        }
+    }
+
+    #[test]
+    fn a_video_that_ended_photos_has_no_picture() {
+        let d = tempfile::tempdir().unwrap();
+        let one = |n| sample(d.path(), n, &["-c:v", "mpeg4"]);
+        let (true, Some(bad), Some(good)) = (there(), one("bad.mkv"), one("good.mkv")) else {
+            eprintln!("no mpv or ffmpeg here: not tested");
+            return;
+        };
+        let dir = d.path().join("notes");
+        crate::engine::tried::tests::crash_over(&dir, &bad);
+        let notes = Notes::new(dir);
+        // (not broken: that would be kept in mind for good, whatever version comes)
+        assert_eq!(still_with(&notes, &bad, 512), Err(NoStill::NotNow));
+        assert!(still_with(&notes, &good, 512).is_ok());
     }
 }

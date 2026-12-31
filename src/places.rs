@@ -9,7 +9,6 @@
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
-use std::os::unix::fs::FileExt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -61,7 +60,7 @@ impl Source {
                     return None;
                 }
                 let mut b = vec![0; len];
-                f.read_exact_at(&mut b, at).ok()?;
+                crate::engine::read_part(f, &mut b, at).ok()?;
                 Some(b)
             }
         }

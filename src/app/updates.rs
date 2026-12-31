@@ -87,6 +87,22 @@ fn news(ui: &PhotosWindow, n: News) {
                 v
             )
         }
+        News::Closing(v) => {
+            g.set_out("".into());
+            // (as if the window was closed by hand: how big it was is kept)
+            let w = ui.as_weak();
+            slint::Timer::single_shot(std::time::Duration::from_millis(1500), move || {
+                if let Some(ui) = w.upgrade() {
+                    ui.window()
+                        .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+                }
+                let _ = slint::quit_event_loop();
+            });
+            tr!(
+                "Photos {} is being installed. This window closes, and opens again by itself",
+                v
+            )
+        }
         News::Working => tr!("Getting the new version…"),
         // (it's still offered in Options)
         News::Stopped => String::new(),

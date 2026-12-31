@@ -17,6 +17,7 @@ use crate::engine::thumbnailify::Thumbnailer;
 use crate::engine::thumbs;
 use crate::library::cloud::Far;
 use crate::online;
+use crate::storage::files;
 
 /// What came of it.
 pub enum Glance {
@@ -43,6 +44,9 @@ pub fn small(th: &Thumbnailer, file: &Path) -> Glance {
     if !file.exists() {
         return from_online(file, None);
     }
+    if files::is_online_only(file) {
+        return from_list(file);
+    }
     if lacks(file) {
         return Glance::Later;
     }
@@ -58,6 +62,9 @@ pub fn small(th: &Thumbnailer, file: &Path) -> Glance {
 pub fn whole(file: &Path) -> Glance {
     if !file.exists() {
         return from_online(file, None);
+    }
+    if files::is_online_only(file) {
+        return from_list(file);
     }
     // (a damaged photo that trips the decoder counts as one that can't be shown)
     match thumbs::decode(file) {
@@ -92,6 +99,15 @@ fn from_online(file: &Path, big: Option<u32>) -> Glance {
         return Glance::Later;
     };
     fetched(far, big)
+}
+
+/// One that's in the folder and only online all the same: the server's picture of it, where there's an account to
+/// ask. The file itself isn't touched.
+fn from_list(file: &Path) -> Glance {
+    match online::listed(file).filter(|_| online_too()) {
+        Some(far) => fetched(far, None),
+        None => Glance::Later,
+    }
 }
 
 pub(crate) fn fetched(far: Far, big: Option<u32>) -> Glance {
@@ -129,7 +145,7 @@ pub fn holds() -> bool {
     online_too() && (online::busy() || metered())
 }
 
-/// Is this connection paid for by how much goes through it? (NetworkManager knows, or guesses, as
+/// Is this connection paid for by how much goes through it? (Windows or NetworkManager knows, or guesses, as
 /// for a phone's; where there's none, nobody says so.)
 pub fn metered() -> bool {
     static LAST: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
@@ -139,18 +155,45 @@ pub fn metered() -> bool {
     {
         return is;
     }
+    #[cfg(target_os = "linux")]
     let ask = || -> zbus::Result<u32> {
         let bus = zbus::blocking::Connection::system()?;
         let at = "org.freedesktop.NetworkManager";
         let all = zbus::blocking::Proxy::new(&bus, at, "/org/freedesktop/NetworkManager", at)?;
         all.get_property("Metered")
     };
+    #[cfg(target_os = "linux")]
     let is = ask().is_ok_and(is_metered);
+    #[cfg(windows)]
+    let is = cost().is_ok_and(is_paid_for);
     *last = Some((Instant::now(), is));
     is
 }
 
+#[cfg(windows)]
+fn cost() -> windows::core::Result<u32> {
+    use windows::Win32::Networking::NetworkListManager::{INetworkCostManager, NetworkListManager};
+    use windows::Win32::System::Com::{
+        CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
+    };
+    let mut cost = 0;
+    // SAFETY: COM is set up for this thread first (when it is already, that's fine), and `cost` outlives the call
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let all: INetworkCostManager = CoCreateInstance(&NetworkListManager, None, CLSCTX_ALL)?;
+        all.GetCost(&mut cost, std::ptr::null())?;
+    }
+    Ok(cost)
+}
+
+/// So much a month (2), by how much (4), over what was paid for (0x10000), or abroad (0x40000).
+#[cfg(any(windows, test))]
+fn is_paid_for(cost: u32) -> bool {
+    cost & (2 | 4 | 0x1_0000 | 0x4_0000) != 0
+}
+
 /// 1 is yes, and 3 is a guess that it is.
+#[cfg(any(target_os = "linux", test))]
 fn is_metered(said: u32) -> bool {
     matches!(said, 1 | 3)
 }
@@ -158,6 +201,42 @@ fn is_metered(said: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// (Not every Windows answers: a server may lack the service that knows. Then nothing is taken for paid for.)
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "asks this PC's network"]
+    fn windows_says_what_the_connection_costs() {
+        cost().unwrap();
+        metered();
+    }
+
+    /// OneDrive's own program would fetch it: that's only done for somebody who opens it.
+    #[cfg(windows)]
+    #[test]
+    fn a_placeholder_is_never_read() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("a.jpg");
+        image::RgbImage::new(900, 600).save(&f).unwrap();
+        let th = Thumbnailer::build(&d.path().join("cache"));
+        crate::storage::files::tests::make_online_only(&f);
+        assert!(matches!(small(&th, &f), Glance::Later));
+        assert!(matches!(whole(&f), Glance::Later));
+        assert!(
+            thumbs::large(&th, &f).is_none() && !th.is_failed(&f),
+            "tried again later"
+        );
+        assert!(crate::library::scan::read(&f, false).is_err());
+        assert!(crate::copies::tests::sums(&f).iter().all(|ok| !ok));
+        // it's here now (the mark goes when somebody opened it): all of it works
+        let mut c = std::process::Command::new("attrib");
+        assert!(c.arg("-o").arg(&f).status().unwrap().success());
+        assert!(matches!(whole(&f), Glance::Is(_)) && thumbs::large(&th, &f).is_some());
+        assert!(crate::library::scan::read(&f, false).is_ok());
+        // and a small picture that was made before is still shown
+        crate::storage::files::tests::make_online_only(&f);
+        assert!(thumbs::large(&th, &f).is_some());
+    }
 
     #[test]
     fn a_photo_that_isnt_here_is_looked_at_another_time() {
@@ -172,5 +251,6 @@ mod tests {
         assert_eq!(whole(&gone).look(0, |i| i.width()), Some(4));
         assert_eq!(Glance::Never.look(7, |_| 1), Some(7));
         assert!(is_metered(1) && is_metered(3) && !is_metered(0) && !is_metered(4));
+        assert!(!is_paid_for(0) && !is_paid_for(1) && is_paid_for(2) && is_paid_for(0x4_0001));
     }
 }

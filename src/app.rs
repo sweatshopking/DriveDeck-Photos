@@ -207,6 +207,7 @@ mod marks;
 mod pretend;
 mod private_place;
 mod reading_page;
+mod ribbon;
 mod save_copies;
 mod sky_page;
 mod slideshow;
@@ -749,7 +750,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let queue: Queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
     start_workers(&queue);
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
-    let asked = asked.map(|p| p.canonicalize().unwrap_or(p));
+    let asked = asked.map(|p| crate::storage::real(&p));
     STATE.with(|s| *s.borrow_mut() = Some(State::new(asked, queue)));
 
     ui.on_resized(|w| {
@@ -808,41 +809,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             show(s, ui);
         });
     });
-    ui.on_ribbon_clicked(|y| {
-        with(|s, ui| {
-            let at = ribbon_at(ui, y, s.months.len());
-            let top = scroll_for(&month_tops(s), at, most_scroll(s, ui));
-            go_to(s, ui, top);
-        });
-    });
     ui.on_wheel_step(|delta| {
         with(|s, ui| {
             let page = ui.get_win_height() - ui.get_grid_top();
             s.wheel.pixels(delta, std::time::Instant::now(), page)
         })
         .unwrap_or(0.0)
-    });
-    ui.on_ribbon_step(|delta| {
-        with(|s, ui| {
-            let by = s.wheel.months(delta, std::time::Instant::now());
-            if by != 0 {
-                let to = months_on(&month_tops(s), s.scroll, by).min(most_scroll(s, ui));
-                go_to(s, ui, to);
-            }
-        });
-    });
-    let w = ui.as_weak();
-    ui.on_ribbon_month(move |y| {
-        // (asked for while drawing: never when the state is in use)
-        STATE
-            .with(|s| {
-                let s = s.try_borrow().ok()?;
-                let s = s.as_ref()?;
-                let i = ribbon_at(&w.upgrade()?, y, s.months.len()) as usize;
-                s.months.get(i).map(|m| month_short(m.0))
-            })
-            .unwrap_or_default()
-            .into()
     });
     ui.on_scale_clicked(|v| {
         with(|s, ui| {
@@ -859,6 +831,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     copies_page::connect(&ui);
+    ribbon::connect(&ui);
     sky_page::connect(&ui);
     stacked::connect(&ui);
     slideshow::connect(&ui);
@@ -1365,7 +1338,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_bin_link(|i| {
         with(|s, _| {
             if i < 0 {
-                std::thread::spawn(|| crate::desktop::open_link("trash:/"));
+                std::thread::spawn(crate::desktop::open_bin);
                 return;
             }
             let mut on: Vec<String> = onedrives(s).into_iter().map(|o| o.0).collect();
@@ -1530,6 +1503,20 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             };
             let _ = slint::invoke_from_event_loop(move || {
                 change_sources(|st, accounts| sources::add_folder(st, accounts, &dir).err());
+            });
+        });
+    });
+    ui.on_add_onedrive(|| {
+        std::thread::spawn(|| {
+            let all = crate::storage::onedrive::synced_folders();
+            let _ = slint::invoke_from_event_loop(move || {
+                change_sources(|st, accounts| {
+                    let add = |s: &crate::storage::onedrive::Synced| {
+                        sources::add_folder(st, accounts, &s.root).err()
+                    };
+                    // (each that isn't there yet; what went wrong with the last one is said)
+                    all.iter().filter_map(add).last()
+                });
             });
         });
     });
@@ -2091,9 +2078,13 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                 }
                 if let Some(c) = &mut s.clipboard {
                     c.tend();
-                    let n = ui.global::<N>();
-                    if n.get_over() != c.over() {
-                        n.set_over(c.over());
+                    // (on Windows the window itself hears of it)
+                    #[cfg(not(windows))]
+                    {
+                        let n = ui.global::<N>();
+                        if n.get_over() != c.over() {
+                            n.set_over(c.over());
+                        }
                     }
                     if let Some(files) = c.came() {
                         add_photos::begin(files, None);
@@ -2111,6 +2102,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     #[cfg(feature = "shots")]
     let _shot_timers = shot.map(|shot| take_shot(&ui, shot));
     let ended = ui.run();
+    // (a video that's open just now didn't end Photos)
+    crate::engine::mpv::leave();
     // (closed in the middle of a delete or a save: that's finished first)
     while WORKING.load(Ordering::Acquire) > 0 {
         std::thread::sleep(std::time::Duration::from_millis(20));
@@ -3555,7 +3548,7 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
         .roots
         .iter()
         .filter_map(|(a, r)| {
-            let real = r.canonicalize().unwrap_or_else(|_| r.clone());
+            let real = crate::storage::real(r);
             Some((a.clone(), path.strip_prefix(real).ok()?.to_path_buf()))
         })
         .min_by_key(|p| p.1.as_os_str().len());
@@ -4118,7 +4111,7 @@ fn look_in_bin(s: &State) {
                     .find(|r| trashed.original.starts_with(&r.1))?
                     .clone();
                 let path = trashed.original.strip_prefix(&root).ok()?;
-                let path = path.to_string_lossy().into_owned();
+                let path = crate::storage::key(path);
                 if private.contains(&(account.clone(), path.clone())) {
                     return None;
                 }
@@ -4564,6 +4557,10 @@ fn pick(
 
 /// "/home/me/Pictures" -> "~/Pictures".
 fn short_path(p: &std::path::Path) -> String {
+    // (nobody on Windows knows "~")
+    if cfg!(windows) {
+        return p.display().to_string();
+    }
     let home = std::env::var_os("HOME").map(PathBuf::from);
     match home.as_ref().and_then(|h| p.strip_prefix(h).ok()) {
         Some(rest) if !rest.as_os_str().is_empty() => format!("~/{}", rest.display()),
@@ -4571,11 +4568,19 @@ fn short_path(p: &std::path::Path) -> String {
     }
 }
 
+/// OneDrive's own program keeps a folder here that Photos doesn't show yet.
+fn onedrive_waits(st: &crate::settings::Settings, accounts: &[Source]) -> bool {
+    crate::storage::onedrive::synced_folders()
+        .iter()
+        .any(|f| !sources::shows(st, accounts, &f.root))
+}
+
 /// Fills in the lists in Options.
 fn show_options(s: &State, ui: &PhotosWindow) {
     ui.global::<P>().set_on(s.people_on);
     let st = crate::settings::load();
     let accounts = crate::storage::accounts();
+    ui.set_onedrive_there(onedrive_waits(&st, &accounts));
     let count = |s: &State, id: &str| {
         let (mut p, mut v) = (0, 0);
         let all = s.all.iter().flat_map(|i| everywhere(s, i));
@@ -5289,13 +5294,17 @@ fn where_they_go(items: &[&Item], roots: &HashMap<String, PathBuf>) -> String {
     }
     let all = crate::storage::accounts();
     // (a folder added by hand may still be in an account's synced folder)
+    // (or only a part of it is: so each photo's own folder is asked about, once)
     let synced: HashSet<String> = items
         .iter()
-        .map(|i| i.account.as_str())
+        .map(|i| {
+            let dir = i.path.rsplit_once('/').map_or("", |(d, _)| d);
+            (i.account.as_str(), dir)
+        })
         .collect::<HashSet<_>>()
         .into_iter()
-        .filter_map(|id| match sources::added_folder(id) {
-            Some(_) => sources::synced_by(roots.get(id)?, &all),
+        .filter_map(|(id, dir)| match sources::added_folder(id) {
+            Some(_) => sources::synced_by(&roots.get(id)?.join(dir), &all),
             None => Some(id.to_string()),
         })
         .collect();
@@ -5503,6 +5512,10 @@ pub(crate) fn moved_through() {
 /// Plays a video over the picture from where it is, here or online, if it's still `wanted` by then.
 fn motion_from(file: PathBuf, unasked: bool, wanted: impl Fn(&State) -> bool + Send + 'static) {
     std::thread::spawn(move || {
+        // (nobody asked for it, so it isn't fetched)
+        if unasked && files::is_online_only(&file) {
+            return;
+        }
         let from = if file.exists() {
             Ok(file)
         } else {
@@ -5575,9 +5588,7 @@ fn play_motion(s: &State, ui: &PhotosWindow, unasked: bool) {
                 }
                 match video {
                     Some(v) => {
-                        use std::os::fd::AsRawFd;
-                        let at = PathBuf::from(format!("/proc/self/fd/{}", v.as_raw_fd()));
-                        crate::player::open_motion(ui, at, Some(v), unasked);
+                        crate::player::open_motion(ui, v.path(), Some(v), unasked);
                     }
                     None if unasked => {}
                     None => {
@@ -7112,7 +7123,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
                 .join(" · ");
             ui.set_subtitle(subtitle.into());
             ui.set_lens(month_short(k).into());
-            ribbon(s, ui, mi);
+            ribbon::show(s, ui, mi);
         }
         None => {
             ui.set_month(tr!("Photos").into());
@@ -7133,6 +7144,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         ui.set_month(what.into());
         ui.set_year("".into());
         ui.set_subtitle(words::counted(p, v).into());
+        ribbon::show_stacks(s, ui);
     }
 
     let (title, text) = if s.roots.is_empty() {
@@ -7200,6 +7212,10 @@ fn show(s: &mut State, ui: &PhotosWindow) {
     ui.set_nothing_on(s.roots.is_empty());
     if s.roots.is_empty() {
         ui.set_pictures_there(crate::desktop::pictures().is_some());
+        ui.set_onedrive_there(onedrive_waits(
+            &crate::settings::load(),
+            &crate::storage::accounts(),
+        ));
     }
     ui.set_empty_title(title.into());
     ui.set_empty_text(text.into());
@@ -7319,68 +7335,6 @@ impl Wheel {
     }
 }
 
-/// Where the timeline goes for so many months on from here, or back.
-fn months_on(tops: &[f32], from: f32, by: i32) -> f32 {
-    let n = by.unsigned_abs() as usize;
-    if by > 0 {
-        let next = tops.partition_point(|t| *t <= from + 1.0);
-        tops.get(next + n - 1).copied().unwrap_or(f32::MAX)
-    } else {
-        // (up goes to the start of this month first, then to the ones before)
-        let before = tops.partition_point(|t| *t < from - 1.0);
-        before.checked_sub(n).map_or(0.0, |i| tops[i])
-    }
-}
-
-/// Where the ribbon's marks start, from the window's top, and how far down they go.
-fn ribbon_span(ui: &PhotosWindow) -> (f32, f32) {
-    let top = ui.get_grid_top() + 24.0;
-    (top, (ui.get_win_height() - top - 60.0).max(100.0))
-}
-
-/// Which month a point on the ribbon is at (2.5: halfway between the third and fourth marks).
-/// `y`: from the timeline's top, as the pointer has it.
-fn ribbon_at(ui: &PhotosWindow, y: f32, months: usize) -> f32 {
-    let (top, h) = ribbon_span(ui);
-    on_mark((y + ui.get_grid_top() - top) / h, h, months)
-}
-
-/// `along`: part of the ribbon's height. A few pixels beside a mark count as on it.
-fn on_mark(along: f32, h: f32, months: usize) -> f32 {
-    let gaps = months.saturating_sub(1) as f32;
-    let at = along.clamp(0.0, 1.0) * gaps;
-    let near = (5.0 * gaps / h).min(0.3);
-    if (at - at.round()).abs() <= near {
-        at.round()
-    } else {
-        at
-    }
-}
-
-/// How far down the timeline each month starts.
-fn month_tops(s: &State) -> Vec<f32> {
-    s.months
-        .iter()
-        .map(|m| {
-            let i = s.layout.tiles.partition_point(|t| t.index < m.3);
-            let y = s.layout.tiles.get(i).map_or(0.0, |t| t.y);
-            // (the very first one: all the way up)
-            if m.3 == 0 { 0.0 } else { (y - 30.0).max(0.0) }
-        })
-        .collect()
-}
-
-/// Where to scroll for a point on the ribbon: between two marks, that far between the months.
-fn scroll_for(tops: &[f32], at: f32, most: f32) -> f32 {
-    let i = at.max(0.0) as usize;
-    let Some(&a) = tops.get(i) else { return 0.0 };
-    // (the last mark is the end of the timeline)
-    if i + 1 >= tops.len() {
-        return if i == 0 { a.min(most) } else { most };
-    }
-    (a + (tops[i + 1] - a) * at.fract()).min(most)
-}
-
 fn most_scroll(s: &State, ui: &PhotosWindow) -> f32 {
     (s.layout.height + 140.0 - (ui.get_win_height() - ui.get_grid_top())).max(0.0)
 }
@@ -7394,48 +7348,6 @@ fn go_to(s: &mut State, ui: &PhotosWindow, top: f32) {
 /// "Dec 2026".
 fn month_short(key: i32) -> String {
     words::short_month_year(key.rem_euclid(12) as u32, key.div_euclid(12))
-}
-
-/// The time ribbon: a mark per month (longer = more photos), years labelled, newest at the top.
-fn ribbon(s: &State, ui: &PhotosWindow, here: usize) {
-    let (top, h) = ribbon_span(ui);
-    let n = s.months.len().max(2) as f32 - 1.0;
-    let most = s.months.iter().map(|m| m.1 + m.2).max().unwrap_or(1).max(1) as f32;
-    let mut last_year = None;
-    let mut last_label_y = f32::NEG_INFINITY;
-    let bars: Vec<Bar> = s
-        .months
-        .iter()
-        .enumerate()
-        .map(|(i, m)| {
-            let year = m.0.div_euclid(12);
-            let y = top + h * i as f32 / n;
-            // (a year's label only where there's room for it: never on top of the one before)
-            let label = if last_year != Some(year) && y - last_label_y >= 26.0 {
-                last_label_y = y;
-                year.to_string()
-            } else {
-                String::new()
-            };
-            last_year = Some(year);
-            Bar {
-                y,
-                w: 8.0 + 22.0 * ((m.1 + m.2) as f32).ln_1p() / most.ln_1p(),
-                year: label.into(),
-                here: i == here,
-            }
-        })
-        .collect();
-    let mut bars = bars;
-    let lens_y = bars.get(here).map(|b| b.y - 13.0).unwrap_or(131.0);
-    // (the date beside the ribbon would cover a year this close to it)
-    for b in &mut bars {
-        if (b.y - 13.0 - lens_y).abs() < 22.0 {
-            b.year = "".into();
-        }
-    }
-    ui.set_lens_y(lens_y);
-    ui.set_bars(ModelRc::new(VecModel::from(bars)));
 }
 
 thread_local! {
@@ -7621,7 +7533,7 @@ fn soft_page(s: &State, ui: &PhotosWindow) -> RgbaImage {
         } else {
             (0.0, 16.0, 272.0, 176.0)
         };
-        let cols = (((w - gx - 20.0) / each_w).floor() as usize).max(1);
+        let cols = ui.get_stacks_cols().max(1) as usize;
         for (i, f) in slint::Model::iter(&ui.get_folders()).enumerate() {
             let y = 20.0 + ui.get_stacks_y() + (i / cols) as f32 * each_h + dy;
             if y > h {
@@ -7737,6 +7649,9 @@ static DRAWING: AtomicBool = AtomicBool::new(false);
 enum Preview {
     Here(RgbaImage),
     Online(Far),
+    /// It's on its way.
+    #[cfg(windows)]
+    Soon,
     /// It couldn't be had just now.
     Later,
     /// It can't be read.
@@ -7752,9 +7667,31 @@ fn preview_of(th: &Thumbnailer, id: i64, path: &std::path::Path) -> Preview {
         // (its drive isn't there: it may be in a moment)
         return crate::online::far(path).map_or(Preview::Later, Preview::Online);
     }
-    thumbs::large(th, path)
-        .and_then(|p| image::open(p).ok())
-        .map_or(Preview::Never, |i| Preview::Here(i.to_rgba8()))
+    let small = thumbs::large(th, path).and_then(|p| image::open(p).ok());
+    match small {
+        Some(i) => Preview::Here(i.to_rgba8()),
+        // (it has one once it's here)
+        None if files::is_online_only(path) => preview_online_only(path),
+        None => Preview::Never,
+    }
+}
+
+/// Of a file that's in its folder but only online. In one that Nextcloud's own app keeps, the server has a picture of
+/// it; for others Windows is asked. The file itself isn't read.
+fn preview_online_only(path: &std::path::Path) -> Preview {
+    if let Some(far) = crate::online::listed(path) {
+        return Preview::Online(far);
+    }
+    #[cfg(windows)]
+    {
+        use crate::engine::only_online::{Picture, picture};
+        match picture(path, 512) {
+            Picture::Is(i) => return Preview::Here(i),
+            Picture::Soon => return Preview::Soon,
+            Picture::None => {}
+        }
+    }
+    Preview::Later
 }
 
 fn start_workers(queue: &Queue) {
@@ -7782,6 +7719,8 @@ fn start_workers(queue: &Queue) {
                     // (fetched by others: slow ones don't keep what's here waiting)
                     Preview::Online(far) => crate::online::want(id, far),
                     Preview::Later => preview_later(id, std::time::Duration::from_secs(20)),
+                    #[cfg(windows)]
+                    Preview::Soon => preview_later(id, std::time::Duration::from_secs(3)),
                     Preview::Never => {}
                 }
             }
@@ -7956,41 +7895,6 @@ mod tests {
             "turned round: slow again"
         );
         assert_eq!(w.pixels(-3.3, at(1770), 900.0), 0.0, "a touchpad");
-    }
-
-    #[test]
-    fn the_wheel_steps_through_months() {
-        let start = std::time::Instant::now();
-        let mut w = Wheel::default();
-        assert_eq!(w.months(-60.0, start), 1);
-        let later = start + std::time::Duration::from_secs(1);
-        let mut fine = Wheel::default();
-        let n: i32 = (0..8).map(|_| fine.months(-7.5, later)).sum();
-        assert!((1..=2).contains(&n), "eight eighths: {n}");
-        let tops = [0.0, 100.0, 400.0, 1000.0];
-        assert_eq!(months_on(&tops, 0.0, 1), 100.0);
-        assert_eq!(months_on(&tops, 0.0, 3), 1000.0);
-        assert_eq!(months_on(&tops, 0.0, 9), f32::MAX);
-        assert_eq!(months_on(&tops, 450.0, -1), 400.0);
-        assert_eq!(months_on(&tops, 400.0, -1), 100.0);
-        assert_eq!(months_on(&tops, 400.0, -9), 0.0);
-    }
-
-    #[test]
-    fn the_ribbon_goes_where_it_is_clicked() {
-        let tops = [0.0, 100.0, 400.0, 1000.0];
-        let to = |at| scroll_for(&tops, at, 1200.0);
-        assert_eq!(to(0.0), 0.0, "the top is the top");
-        assert_eq!((to(1.0), to(2.0)), (100.0, 400.0));
-        assert_eq!(to(1.5), 250.0, "between two marks");
-        assert_eq!(to(3.0), 1200.0, "and the end the end");
-        assert_eq!(scroll_for(&tops, 2.0, 300.0), 300.0);
-        assert_eq!(on_mark(0.334, 900.0, 4), 1.0, "nearly on the mark is on it");
-        assert_eq!(on_mark(0.5, 900.0, 4), 1.5);
-        assert_eq!(on_mark(7.0, 900.0, 4), 3.0);
-        assert_eq!(on_mark(0.5, 900.0, 0), 0.0);
-        assert_eq!(scroll_for(&[], 1.0, 50.0), 0.0);
-        assert_eq!(scroll_for(&[0.0], 0.0, 50.0), 0.0);
     }
 
     #[test]

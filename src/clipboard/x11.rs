@@ -19,7 +19,7 @@ use x11rb::protocol::xproto::{
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 
-use crate::clipboard::Content;
+use super::Content;
 
 x11rb::atom_manager! {
     Names: NamesCookie {
@@ -276,8 +276,8 @@ impl Shared {
 
 #[cfg(test)]
 mod tests {
+    use super::super::Later;
     use super::*;
-    use crate::clipboard::Later;
 
     fn xclip(kind: &str) -> Option<Vec<u8>> {
         let out = std::process::Command::new("timeout")

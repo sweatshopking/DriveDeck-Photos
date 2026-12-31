@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The editor: the photo in the middle, the tools beside it, and what's been done under it.
-import { T, Mono, Icon, Frost, PushButton } from "parts.slint";
+import { T, Mono, Icon, Frost, PushButton, ScrollBar } from "parts.slint";
 import { Q } from "skies.slint";
 
 export struct FilterTile { name: string, picture: image }
@@ -285,7 +285,8 @@ export component Editor inherits Rectangle {
                 Icon { x: (parent.width - self.width) / 2; y: 9px; source: t.i; tone: E.tool == i ? T.accent : T.ink; }
                 Text { y: 33px; width: 100%; horizontal-alignment: center; text: t.n; font-size: 12px; overflow: elide; font-weight: E.tool == i ? 600 : 400; color: E.tool == i ? T.accent : T.ink; } } }
 
-        Flickable { x: 0; y: 78px; width: parent.width; height: parent.height - 84px; content-width: self.width; interactive: false;
+        ScrollBar { z: 1; x: parent.width - self.width; y: 78px; height: parent.height - 92px; seen: tools-f.height; all: tools-f.content-height; at <=> tools-f.content-y; pressed => { keys.focus(); } }
+        tools-f := Flickable { x: 0; y: 78px; width: parent.width; height: parent.height - 84px; content-width: self.width; interactive: false;
             content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : E.tool == 3 ? d.preferred-height : E.tool == 4 ? er.preferred-height : sk.preferred-height);
             a := VerticalLayout { visible: E.tool == 0; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; alignment: start;
                 Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: E.improved ? @tr("Improved. Put it back") : @tr("Improve it for me"); icon: @image-url("icons/light.svg"); on: E.improved; clicked => { E.auto(); keys.focus(); } } }

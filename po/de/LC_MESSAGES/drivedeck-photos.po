@@ -23,6 +23,9 @@ msgstr "Bis morgen ausblenden"
 msgid "Show my Pictures folder"
 msgstr "Meinen Bilder-Ordner anzeigen"
 
+msgid "Show my OneDrive folder"
+msgstr "Meinen OneDrive-Ordner anzeigen"
+
 msgid "Another folder…"
 msgstr "Anderer Ordner …"
 
@@ -612,6 +615,9 @@ msgstr "Glanz oder Dunkel. Glas kommt von selbst, wenn der Unschärfe-Effekt des
 
 msgid "Help"
 msgstr "Hilfe"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Fotos {} wird installiert. Dieses Fenster schließt sich und öffnet sich von selbst wieder"
 
 msgid "Photos {} is out"
 msgstr "Fotos {} ist da"
@@ -2795,6 +2801,9 @@ msgstr "Deinem System fehlt noch der Teil, der diese Fotos öffnet. Er lässt si
 msgid "Videos need one more thing"
 msgstr "Videos brauchen noch etwas"
 
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "Fotos bringt mit, was diese öffnet, aber hier fehlt es. Installiere Fotos noch einmal."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Fotos spielt Videos mit mpv ab, einem kostenlosen Abspielprogramm, das auf deinem System noch fehlt."
 
@@ -2901,6 +2910,18 @@ msgstr "Auf der OneDrive-Website kannst du das Teilen beenden: Klicke dort mit r
 
 msgid "It isn't a file."
 msgstr "Das ist keine Datei."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Es wurde nicht gelöscht: Dieses Laufwerk hat keinen Papierkorb, oder die Datei ist zu groß dafür."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Es ist nur online und wird deshalb hier nicht gelöscht: Es könnte nicht zurückgeholt werden. Lösche es im Explorer."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Ein anderes Programm hat die Datei geöffnet. Versuche es gleich noch einmal."
+
+msgid "It couldn't be deleted."
+msgstr "Es konnte nicht gelöscht werden."
 
 msgid "The file changed while it was being moved."
 msgstr "Die Datei änderte sich, während sie verschoben wurde."

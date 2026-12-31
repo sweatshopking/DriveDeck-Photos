@@ -92,7 +92,7 @@ fn get(url: &str, file: &Path) -> Result<Option<RgbaImage>, ()> {
     }
     let mut r = match ask.call() {
         Ok(r) if r.status() == 304 => {
-            let _ = std::fs::File::open(file).and_then(|f| f.set_modified(SystemTime::now()));
+            let _ = crate::storage::files::set_date(file, SystemTime::now());
             return Ok(None);
         }
         Ok(r) if r.status() == 200 => r,
@@ -298,7 +298,7 @@ mod tests {
         RgbaImage::new(TILE, TILE).save(&f).unwrap();
         assert!(kept(&f).is_some_and(|k| k.1));
         let old = SystemTime::now() - KEEP - Duration::from_secs(1);
-        std::fs::File::open(&f).unwrap().set_modified(old).unwrap();
+        crate::storage::files::set_date(&f, old).unwrap();
         assert!(kept(&f).is_some_and(|k| !k.1), "there, but old");
     }
 
@@ -339,10 +339,7 @@ mod tests {
         let file = d.path().join("1/0/0.png");
         assert_eq!(get(&url, &file), Ok(Some(map)));
         let old = SystemTime::now() - 2 * KEEP;
-        std::fs::File::open(&file)
-            .unwrap()
-            .set_modified(old)
-            .unwrap();
+        crate::storage::files::set_date(&file, old).unwrap();
         assert_eq!(get(&url, &file), Ok(None), "it's still right");
         assert!(kept(&file).unwrap().1, "and counts as new again");
         assert_eq!(get(&url, &file), Err(()), "a sign-in page");
