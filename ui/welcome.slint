@@ -1,16 +1,43 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The first time Photos opens: what it can do, in five short cards. Options > Help shows them again.
+// The first time Photos opens: how it's used, what it can do, and what can be turned on, one card at a
+// time. Options > Help shows them again.
 
-import { T, PushButton, Pick, Icon, Arrive, ScrollBar } from "parts.slint";
+import { T, PushButton, Pick, Icon, Switch, ScrollBar } from "parts.slint";
+import { P } from "people.slint";
+import { G } from "updates.slint";
+import { E } from "editor.slint";
+import { F } from "private.slint";
+
+// one thing Photos has: its picture, its name, and what it's for
+component Way inherits HorizontalLayout {
+    in property <image> icon; in property <string> name; in property <string> text;
+    spacing: 14px;
+    VerticalLayout { alignment: start; padding-top: 2px; Icon { width: 20px; height: 20px; source: root.icon; tone: T.accent; } }
+    VerticalLayout { horizontal-stretch: 1; spacing: 2px;
+        Text { text: root.name; font-size: 14px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+        Text { text: root.text; font-size: 13px; color: T.dim; wrap: word-wrap; } }
+}
+
+// one thing that can be turned on right here
+component Offer inherits HorizontalLayout {
+    in property <string> name; in property <string> detail; in property <bool> on; callback used;
+    spacing: 18px;
+    VerticalLayout { horizontal-stretch: 1; spacing: 2px; alignment: center;
+        Text { text: root.name; font-size: 14px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+        Text { text: root.detail; font-size: 13px; color: T.dim; wrap: word-wrap; } }
+    VerticalLayout { alignment: center; Switch { on: root.on; label: root.name; toggled => { root.used(); } } }
+}
 
 export component Welcome inherits Rectangle {
     in property <int> ground; in property <bool> glass;      // what's behind the window now; Glass can be had
-    in property <bool> syncs;
+    in property <bool> syncs; in property <bool> offline; in property <bool> maps; in property <bool> pictures;
     callback pick(int); callback done();
-    property <int> card;
-    property <int> last: 4;
+    callback add-pictures(); callback add-folder(); callback add-account(); callback toggle-maps();
+    // (the window keeps it: a question on top puts the cards away for a moment)
+    in-out property <int> card;
+    property <int> last: 6;
     function on-by(by: int) { if root.card + by > root.last { root.done(); } else if root.card + by >= 0 { root.card += by; card-f.content-y = 0px; } }
     // (the background is chosen on the second card: there it's seen as it is)
     background: root.card == 1 ? #00000033 : #000000a6; animate background { duration: 200ms; }
@@ -28,21 +55,46 @@ export component Welcome inherits Rectangle {
         card-f := Flickable { x: 0; y: 0; width: parent.width - 16px; height: parent.height - 76px; content-height: card-l.preferred-height;
             card-l := VerticalLayout { padding: 30px; padding-right: 14px; padding-bottom: 14px; spacing: 14px; alignment: start;
                 HorizontalLayout { alignment: start; Icon { width: 34px; height: 34px; tone: T.accent;
-                    source: root.card == 0 ? @image-url("icons/photo.svg") : root.card == 1 ? @image-url("icons/eye.svg") : root.card == 2 ? @image-url("icons/people.svg") : root.card == 3 ? @image-url("icons/album.svg") : @image-url("icons/cloud.svg"); } }
+                    source: root.card == 0 ? @image-url("icons/photo.svg") : root.card == 1 ? @image-url("icons/eye.svg") : root.card == 2 ? @image-url("icons/timeline.svg") : root.card == 3 ? @image-url("icons/edit.svg") : root.card == 4 ? @image-url("icons/pin.svg") : root.card == 5 ? @image-url("icons/search.svg") : @image-url("icons/cloud.svg"); } }
                 Text { font-size: 23px; font-weight: 600; color: T.ink; wrap: word-wrap;
-                    text: root.card == 0 ? @tr("Welcome to Photos") : root.card == 1 ? @tr("Choose a background") : root.card == 2 ? @tr("Find people and things") : root.card == 3 ? @tr("Look around") : @tr("What goes online"); }
-                Text { font-size: 15px; color: T.dim; wrap: word-wrap;
+                    text: root.card == 0 ? @tr("Welcome to Photos") : root.card == 1 ? @tr("Choose a background") : root.card == 2 ? @tr("Find your way") : root.card == 3 ? @tr("Do things with your photos") : root.card == 4 ? @tr("Maps and places") : root.card == 5 ? @tr("Find people and things") : @tr("What goes online"); }
+                if root.card != 2 && root.card != 3: Text { font-size: 15px; color: T.dim; wrap: word-wrap;
                     text: root.card == 0 ? @tr("All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options.")
                         : root.card == 1 ? @tr("Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options.")
-                        : root.card == 2 ? @tr("Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer.")
-                        : root.card == 3 ? @tr("Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it.")
+                        : root.card == 4 ? @tr("The map and the names of towns are built in and work offline. You can add more:")
+                        : root.card == 5 ? @tr("Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer.")
                         : @tr("Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."); }
-                if root.card == 4 && root.syncs: Text { font-size: 15px; color: T.dim; wrap: word-wrap;
-                    text: @tr("Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."); }
+                if root.card == 0 && root.pictures: HorizontalLayout { alignment: start; PushButton { text: @tr("Show my Pictures folder"); clicked => { root.add-pictures(); keys.focus(); } } }
+                if root.card == 0: HorizontalLayout { alignment: start; PushButton { text: @tr("Add a folder…"); clicked => { root.add-folder(); keys.focus(); } } }
+                if root.card == 0: HorizontalLayout { alignment: start; PushButton { text: @tr("Add an account…"); clicked => { root.add-account(); } } }
                 if root.card == 1: HorizontalLayout { height: 40px; spacing: 8px; alignment: start;
                     if root.glass: Pick { text: @tr("Glass"); on: root.ground == 0; clicked => { root.pick(0); keys.focus(); } }
                     Pick { text: @tr("Glow"); on: root.ground == 1; clicked => { root.pick(1); keys.focus(); } }
                     Pick { text: @tr("Dark"); on: root.ground == 2; clicked => { root.pick(2); keys.focus(); } } }
+                if root.card == 2: Way { icon: @image-url("icons/photo.svg"); name: @tr("Moments"); text: @tr("Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."); }
+                if root.card == 2: Way { icon: @image-url("icons/album.svg"); name: @tr("Albums"); text: @tr("Collections you make, and ones that fill themselves by a search."); }
+                if root.card == 2: Way { icon: @image-url("icons/people.svg"); name: @tr("People"); text: @tr("The people and pets in your photos, once you turn that on. Give them a name to find them."); }
+                if root.card == 2: Way { icon: @image-url("icons/pin.svg"); name: @tr("Map"); text: @tr("Where your photos were taken."); }
+                if root.card == 2: Way { icon: @image-url("icons/folder.svg"); name: @tr("Folders"); text: @tr("Your own folders, as they are."); }
+                if root.card == 2: Way { icon: @image-url("icons/search.svg"); name: @tr("Search"); text: @tr("Ctrl K, then a place, a name, a date, or a camera."); }
+                if root.card == 3: Way { icon: @image-url("icons/more.svg"); name: @tr("Right-click"); text: @tr("On a photo, a folder, or an album: everything you can do with it."); }
+                if root.card == 3: Way { icon: @image-url("icons/select.svg"); name: @tr("Several at once"); text: @tr("Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."); }
+                if root.card == 3: Way { icon: @image-url("icons/edit.svg"); name: @tr("Edit"); text: @tr("Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."); }
+                if root.card == 3: Way { icon: @image-url("icons/star.svg"); name: @tr("Keep order"); text: @tr("Favourites, stars, tags, and albums. Private photos go behind a password."); }
+                if root.card == 3: Way { icon: @image-url("icons/undo.svg"); name: @tr("Undo"); text: @tr("After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."); }
+                if root.card == 4 || root.card == 5: VerticalLayout { spacing: 16px; padding-top: 4px;
+                    if root.offline: Text { text: @tr("Photos stays offline now, so nothing can be fetched. Options has the switch for it."); font-size: 13px; color: T.accent; wrap: word-wrap; }
+                    if root.card == 4: Offer { name: @tr("Names of beaches, parks and landmarks"); detail: G.world-problem != "" ? G.world-problem : G.world-far >= 0 ? @tr("Getting the list, {}%", round(G.world-far * 100)) : G.world ? @tr("On, everywhere in the world. Turning it off frees 97 MB") : @tr("Fetches 97 MB once, then never goes online");
+                        on: G.world || G.world-far >= 0; used => { G.turn-world(); keys.focus(); } }
+                    if root.card == 4: Offer { name: @tr("Show streets on the map"); detail: @tr("OpenStreetMap then sees roughly which places you look at"); on: root.maps; used => { root.toggle-maps(); keys.focus(); } }
+                    if root.card == 5: Offer { name: @tr("Find the people and pets in your photos"); detail: P.problem != "" ? P.problem : P.fetched >= 0 ? @tr("Getting the files it needs, {}%.", round(P.fetched * 100)) : P.on ? @tr("On") : @tr("Fetches 148 MB once, then never goes online");
+                        on: P.on || P.fetched >= 0; used => { if P.on { P.ask-off(); } else if P.fetched < 0 { P.turn-on(); } keys.focus(); } }
+                    if root.card == 5: Offer { name: @tr("Find photos by what's in them"); detail: F.line != "" ? F.line : F.on ? @tr("On. Turning it off frees 755 MB") : @tr("Fetches 755 MB once, then never goes online"); on: F.on; used => { F.turn(); keys.focus(); } }
+                    if root.card == 5: Offer { name: @tr("Find photos by the words in them"); detail: F.reads-line != "" ? F.reads-line : F.reads ? @tr("On. Turning it off frees 52 MB") : @tr("Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"); on: F.reads; used => { F.turn-reads(); keys.focus(); } }
+                    if root.card == 5: Offer { name: @tr("Take things out of photos"); detail: E.eraser-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.eraser-far * 100)) : E.can-erase ? @tr("On, in the editor. Turning it off frees 206 MB") : @tr("Fetches 206 MB once, then never goes online"); on: E.can-erase || E.eraser-far >= 0; used => { E.get-eraser(); keys.focus(); } } }
+                if root.card == 6 && root.syncs: Text { font-size: 15px; color: T.dim; wrap: word-wrap;
+                    text: @tr("Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."); }
+                if root.card == 6: Text { font-size: 15px; color: T.dim; wrap: word-wrap; text: @tr("These cards are in Options, under Help, whenever you want them again."); }
             } }
         ScrollBar { x: parent.width - self.width - 2px; y: 14px; height: card-f.height - 14px; seen: card-f.height; all: card-f.content-height; at <=> card-f.content-y; }
         HorizontalLayout { x: 30px; y: parent.height - 62px; width: parent.width - 60px; height: 36px; spacing: 10px;

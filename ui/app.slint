@@ -294,7 +294,7 @@ export component PhotosWindow inherits Window {
     in property <bool> v-exact-busy;
     in property <bool> exact-on;
     in property <[MemoryCard]> memories; in property <string> memories-title; in property <bool> memories-on; in property <bool> share-results; callback toggle-share-results(); callback ask-sync(); callback open-sync-folder(); callback give-feedback();
-    in-out property <bool> welcome; callback pick-ground(int); callback welcomed();
+    in-out property <bool> welcome; property <int> welcome-card; callback pick-ground(int); callback welcomed();
     callback memory-clicked(int); callback memories-away(); callback toggle-memories();
     callback toggle-exact(); callback people-off(); callback ask-report(); callback show-log(); callback do-report(string); callback do-person(string); callback not-them(int);
     in property <string> v-file;           // its folder
@@ -1068,7 +1068,7 @@ export component PhotosWindow inherits Window {
                     if G.out != "": OptionLine { name: @tr("Photos {} is out", G.out); detail: G.working ? @tr("Getting the new version…") : @tr("You have {}. It asks for your password", G.version); action: @tr("Update"); used => { G.update(); } }
                     if G.ours: OptionLine { name: @tr("Keep Photos up to date"); detail: G.ready != "" ? @tr("Photos {} is there the next time you open it", G.ready) : root.offline ? @tr("Waits while Photos stays offline. You have {}", G.version) : @tr("Asks GitHub once a day for a newer one. You have {}", G.version); on: G.on; used => { G.turn(); } }
                     for n in root.needs: OptionLine { name: @tr("{} can't be shown yet", n.name); detail: @tr("Your system is missing one part. It's free to add"); action: @tr("Fix…"); used => { root.options = false; root.ask-need(n.kind); } }
-                    OptionLine { name: @tr("The first steps"); detail: @tr("What Photos can do, in five short cards"); action: @tr("Show"); used => { root.end-options(); root.welcome = true; } }
+                    OptionLine { name: @tr("The first steps"); detail: @tr("How to use Photos, and what it can do"); action: @tr("Show"); used => { root.end-options(); root.welcome-card = 0; root.welcome = true; } }
                     OptionLine { name: @tr("Log"); detail: @tr("What Photos writes down in case something goes wrong. It stays on this computer"); action: @tr("Open…"); used => { root.show-log(); } } } }
         }
     }
@@ -1082,7 +1082,9 @@ export component PhotosWindow inherits Window {
             landed => { root.flying = false; } } }
 
     // ---------------- the first time ----------------
-    if root.welcome && !root.viewing && root.ask == 0 && !root.options: Welcome { width: root.width; height: root.height; ground: root.ground; glass: root.glass-can || root.glass-possible; syncs: root.keeps;
+    if root.welcome && !root.viewing && root.ask == 0 && !root.options && !U.open: Welcome { width: root.width; height: root.height; ground: root.ground; glass: root.glass-can || root.glass-possible; syncs: root.keeps; card <=> root.welcome-card;
+        offline: root.offline; maps: root.maps; pictures: root.pictures-there;
+        add-pictures => { root.add-pictures(); } add-folder => { root.option-add-folder(); } add-account => { U.begin(); } toggle-maps => { root.toggle-maps(); }
         pick(n) => { root.pick-ground(n); } done => { root.welcome = false; root.welcomed(); keys.focus(); } }
 
     // ---------------- questions ----------------
