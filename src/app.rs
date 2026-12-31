@@ -597,6 +597,14 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     ui.set_light(false);
     crate::player::close(ui);
     ui.set_search_text(t.query.as_str().into());
+    // (the place in what Moments showed until now is no place in another list)
+    let same = s.query == t.query
+        && s.filter == t.filter
+        && s.only_here == t.only_here
+        && s.only == t.only
+        && (s.album, s.person) == (t.album, t.person)
+        && (s.kind, s.stars, s.scale) == (t.kind, t.stars, t.scale);
+    let from_moments = s.items_of.is_none();
     s.view = t.view;
     s.scale = t.scale;
     s.kind = t.kind;
@@ -617,6 +625,9 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
         folders(s, ui);
     }
     apply_filter(s);
+    if !same && (from_moments || s.items_of.is_some()) {
+        s.moments_at = 0.0;
+    }
     albums::shelves(s);
     if s.view == 4 {
         look_in_bin(s);
@@ -3878,8 +3889,12 @@ fn room_for(folders: usize, width: f32) -> f32 {
     if folders == 0 {
         return 20.0;
     }
-    let beside = ((width - 20.0) / 296.0).floor().max(1.0) as usize;
-    folders.div_ceil(beside) as f32 * 280.0 + 68.0
+    folders.div_ceil(beside(width)) as f32 * 280.0 + 68.0
+}
+
+/// How many subfolders are beside each other there (as app.slint has it).
+fn beside(width: f32) -> usize {
+    ((width - 20.0) / 296.0).floor().max(1.0) as usize
 }
 
 /// The timeline's items are those of the page that's shown: a folder's own on the Folders page, else
@@ -7657,7 +7672,11 @@ fn soft_page(s: &State, ui: &PhotosWindow) -> RgbaImage {
         } else {
             (0.0, 16.0, 272.0, 176.0)
         };
-        let cols = ui.get_stacks_cols().max(1) as usize;
+        let cols = if mixed {
+            beside(s.width)
+        } else {
+            ui.get_stacks_cols().max(1) as usize
+        };
         for (i, f) in slint::Model::iter(&ui.get_folders()).enumerate() {
             let at = if mixed { -s.scroll } else { ui.get_stacks_y() };
             let y = 20.0 + at + (i / cols) as f32 * each_h + dy;
@@ -7968,6 +7987,7 @@ mod tests {
         assert_eq!((room_for(1, 1520.0), room_for(5, 1520.0)), (348.0, 348.0));
         assert_eq!(room_for(6, 1520.0), 628.0);
         assert_eq!(room_for(2, 100.0), 628.0, "a narrow window: one beside");
+        assert_eq!((beside(1130.0), beside(1240.0)), (3, 4));
     }
 
     #[test]
