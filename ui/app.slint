@@ -141,7 +141,10 @@ export component PhotosWindow inherits Window {
     callback check-clicked(int, bool);        // id, Shift held
     callback select-all();
     callback clear-selection();
-    callback ribbon-clicked(length); callback ribbon-step(length);
+    callback ribbon-clicked(length); callback ribbon-step(length); callback ribbon-key(int);
+    // the ribbon was used last: Up and Down go a month at a time, until something else is
+    property <bool> by-month;
+    changed view => { root.by-month = false; } changed scale => { root.by-month = false; }
     // how far a turn of the mouse wheel goes: further the faster it's spun. 0: not a mouse wheel
     callback wheel-step(length) -> length;
     // (added up here and passed on as it glides, so that a click on the ribbon meanwhile still counts)
@@ -156,6 +159,7 @@ export component PhotosWindow inherits Window {
     property <length> wheel-to: 0px;
     function wheel(delta: length) -> bool {
         if delta == 0px { return false; }
+        root.by-month = false;
         root.wheel-by = root.wheel-step(delta);
         if root.wheel-by == 0px { return false; }
         root.glide(root.wheel-by);
@@ -361,6 +365,7 @@ export component PhotosWindow inherits Window {
         changed content-y => { root.scrolled(-self.content-y); }
         // (Ctrl and the wheel zoom; without Ctrl the wheel is the timeline's own)
         TouchArea { x: 0; y: 0; width: root.grid-w; height: max(root.content-height, root.height);
+            clicked => { root.by-month = false; }
             scroll-event(e) => {
                 if e.modifiers.control { root.zoom-timeline(pow(1.12, e.delta-y / 60px), self.mouse-y + root.scroll-y); return accept; }
                 return root.wheel(e.delta-y) ? accept : reject;
@@ -377,6 +382,7 @@ export component PhotosWindow inherits Window {
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && self.has-hover {     // (let go beside it: changed your mind)
                         keys.focus();   // (out of the search box: Esc, Delete and Ctrl+A are about the photos now)
+                        root.by-month = false;
                         root.tile-clicked(t.id, e.modifiers.control || e.modifiers.meta, e.modifiers.shift);
                     }
                     if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
@@ -393,6 +399,7 @@ export component PhotosWindow inherits Window {
                 pointer-event(e) => {
                     if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && self.has-hover {
                         keys.focus();
+                        root.by-month = false;
                         root.check-clicked(t.id, e.modifiers.shift);
                     }
                 } }
@@ -678,9 +685,9 @@ export component PhotosWindow inherits Window {
     // click or drag to go there; the wheel goes a month at a time (a row of stacks), more when spun fast
     ribbon-ta := TouchArea { enabled: root.ribbon && !root.viewing;
         x: root.width - 74px; y: root.grid-top; width: 74px; height: root.height - root.grid-top; mouse-cursor: root.stacks && root.stacks-most == 0px ? default : pointer;
-        pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { keys.focus(); root.ribbon-clicked(self.mouse-y); } }
+        pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { keys.focus(); root.by-month = true; root.ribbon-clicked(self.mouse-y); } }
         moved => { root.ribbon-clicked(self.mouse-y); }
-        scroll-event(e) => { if e.delta-y != 0 { root.ribbon-step(e.delta-y); } return accept; }
+        scroll-event(e) => { if e.delta-y != 0 { root.by-month = true; root.ribbon-step(e.delta-y); } return accept; }
     }
     if root.lens != "" && root.ribbon && !(ribbon-ta.has-hover && !ribbon-ta.pressed): Frost { backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; x: root.width - 164px; y: root.lens-y; width: 86px; height: 28px; border-radius: 14px;
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.lens; color: T.ink; font-size: 13px; font-weight: 600; } }
@@ -1420,6 +1427,7 @@ export component PhotosWindow inherits Window {
             if e.modifiers.control && (e.text == "a" || e.text == "A") && !root.stacks && !(root.view == 2 && root.folders-picked > 0) { root.select-all(); return accept; }
             if e.modifiers.control && (e.text == "a" || e.text == "A") && root.view == 2 { root.folders-all(); return accept; }
             // (the map has nothing to scroll)
+            if (e.text == Key.UpArrow || e.text == Key.DownArrow) && root.ribbon && root.by-month && !e.modifiers.control && !e.modifiers.alt { root.ribbon-key(e.text == Key.UpArrow ? -1 : 1); return accept; }
             if (e.text == Key.UpArrow || e.text == Key.DownArrow) && root.view != 5 && !e.modifiers.control && !e.modifiers.alt { root.glide(e.text == Key.UpArrow ? T.key-step : -T.key-step); return accept; }
             if e.text == Key.Escape && root.view == 2 && root.folders-picked > 0 { root.folders-clear(); return accept; }
             if e.text == Key.Escape && root.selected > 0 { root.clear-selection(); return accept; }

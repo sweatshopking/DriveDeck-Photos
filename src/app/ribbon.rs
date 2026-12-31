@@ -21,20 +21,12 @@ pub(super) fn connect(ui: &PhotosWindow) {
     ui.on_ribbon_step(|delta| {
         with(|s, ui| {
             let by = s.wheel.months(delta, std::time::Instant::now());
-            if by == 0 {
-                return;
-            }
-            if s.scale > 0 {
-                // (a row at a time: those beside each other are on screen together)
-                let mut rows = stack_tops(s, ui);
-                rows.dedup();
-                let to = months_on(&rows, -ui.get_stacks_y(), by);
-                ui.set_stacks_y(-to.min(ui.get_stacks_most()));
-            } else {
-                let to = months_on(&month_tops(s), s.scroll, by).min(most_scroll(s, ui));
-                go_to(s, ui, to);
-            }
+            step(s, ui, by);
         });
+    });
+    // (Up and Down, after the ribbon was used)
+    ui.on_ribbon_key(|by| {
+        with(|s, ui| step(s, ui, by));
     });
     ui.on_stacks_moved(|| {
         with(|s, ui| {
@@ -59,6 +51,23 @@ pub(super) fn connect(ui: &PhotosWindow) {
             .unwrap_or_default()
             .into()
     });
+}
+
+/// So many months on, or back when negative.
+fn step(s: &mut State, ui: &PhotosWindow, by: i32) {
+    if by == 0 {
+        return;
+    }
+    if s.scale > 0 {
+        // (a row at a time: those beside each other are on screen together)
+        let mut rows = stack_tops(s, ui);
+        rows.dedup();
+        let to = months_on(&rows, -ui.get_stacks_y(), by);
+        ui.set_stacks_y(-to.min(ui.get_stacks_most()));
+    } else {
+        let to = months_on(&month_tops(s), s.scroll, by).min(most_scroll(s, ui));
+        go_to(s, ui, to);
+    }
 }
 
 /// How many marks there are.
@@ -313,6 +322,18 @@ mod tests {
         pretend::drag(&ui, &[(1550.0, 600.0), (1550.0, 300.0), (1550.0, 60.0)]);
         assert_eq!(ui.get_stacks_y(), 0.0);
         assert_eq!(lit().0, 0);
+        // Up and Down go a row at a time after the ribbon was used, until the page was
+        let row = ui.get_stacks_tall();
+        pretend::key(&ui, slint::platform::Key::DownArrow);
+        pretend::turn();
+        assert_eq!(ui.get_stacks_y(), -row);
+        pretend::key(&ui, slint::platform::Key::DownArrow);
+        pretend::key(&ui, slint::platform::Key::UpArrow);
+        pretend::key(&ui, slint::platform::Key::UpArrow);
+        pretend::turn();
+        assert_eq!(ui.get_stacks_y(), 0.0);
+        look(2);
+        look(1);
         // the arrow keys take the lit marks along
         for _ in 0..4 {
             pretend::key(&ui, slint::platform::Key::DownArrow);

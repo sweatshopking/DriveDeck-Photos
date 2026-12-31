@@ -551,6 +551,46 @@ fn twin(s: &State, o: &One, item: Option<&Item>) -> Twin {
     }
 }
 
+/// How tall a row of them is: as the longest name and folder need.
+fn row_of(twins: &VecModel<Twin>) -> f32 {
+    twins.iter().fold(238.0, |tall: f32, t| {
+        let name = 18.0 * lines(&t.name, 13.0) as f32;
+        let about = 15.0 * lines(&t.about, 11.0) as f32;
+        tall.max(162.0 + name + 2.0 + about + 16.0)
+    })
+}
+
+/// How many lines a text takes at most, 178 pixels wide. (Reckoned with wide letters: a line too many
+/// is only a little room, one too few would be cut off.)
+fn lines(text: &str, size: f32) -> usize {
+    let wide = |c: char| match c {
+        'm' | 'w' | 'M' | 'W' | '@' => 0.95,
+        ' ' | '.' | ',' | 'i' | 'l' | 'j' | '/' | '-' => 0.42,
+        '\u{1100}'.. => 1.05,
+        _ => 0.66,
+    };
+    let most = 176.0 / size;
+    text.split('\n')
+        .map(|line| {
+            let (mut n, mut at) = (1, 0.0);
+            for word in line.split_inclusive(' ') {
+                let w: f32 = word.trim_end().chars().map(wide).sum();
+                if at > 0.0 && at + w > most {
+                    (n, at) = (n + 1, 0.0);
+                }
+                // (one longer than a line is broken)
+                for c in word.chars() {
+                    if c != ' ' && at + wide(c) > most {
+                        (n, at) = (n + 1, 0.0);
+                    }
+                    at += wide(c);
+                }
+            }
+            n
+        })
+        .sum()
+}
+
 /// What's ticked in the list, lot by lot.
 fn all_ticked(s: &State) -> impl Iterator<Item = Vec<&One>> {
     s.copies.lots.iter().map(|l| {
@@ -753,7 +793,8 @@ pub(super) fn pictures(s: &mut State, ui: &PhotosWindow) {
     let mut rows = Vec::new();
     for (at, (n, twins, title)) in s.copies.lots.iter().enumerate() {
         // (as tall as ui/copies.slint makes it)
-        let tall = 46.0 + 238.0 * twins.row_count().div_ceil(cols.max(1)) as f32;
+        let row = row_of(twins);
+        let tall = 46.0 + row * twins.row_count().div_ceil(cols.max(1)) as f32;
         let is_near = top + tall > y - h && top < y + 2.0 * h;
         if is_near {
             rows.push(Lot {
@@ -761,6 +802,7 @@ pub(super) fn pictures(s: &mut State, ui: &PhotosWindow) {
                 title: title.clone(),
                 y: top,
                 n: at as i32,
+                row,
             });
         }
         top += tall + GAP;
@@ -818,5 +860,31 @@ pub(super) fn pictures(s: &mut State, ui: &PhotosWindow) {
             q.push(w);
         }
         cv.notify_all();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_row_is_as_tall_as_its_longest_name() {
+        assert_eq!(lines("IMG_2041.jpg", 13.0), 1);
+        assert_eq!(lines("", 13.0), 1);
+        assert_eq!(lines("a\nb\nc", 11.0), 3);
+        assert_eq!(lines(&"x".repeat(100), 13.0), 5, "no spaces: broken");
+        assert!(lines(&"写真".repeat(20), 13.0) > lines(&"ab".repeat(20), 13.0));
+        let twin = |name: &str| Twin {
+            name: name.into(),
+            about: "Folder\n4000 × 3000 · 3 MB\n1 Jan 2027".into(),
+            ..Twin::default()
+        };
+        let row = |names: &[&str]| {
+            row_of(&VecModel::from(
+                names.iter().map(|n| twin(n)).collect::<Vec<_>>(),
+            ))
+        };
+        let short = row(&["a.jpg", "b.jpg"]);
+        assert!(short >= 238.0 && row(&["a.jpg", &"x".repeat(100)]) > short + 60.0);
     }
 }
