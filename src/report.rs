@@ -51,17 +51,28 @@ fn system(os_release: &str) -> String {
 }
 
 /// The address of a new report, with what went wrong in the user's words and the log's last lines
-/// (`noted`): as many as GitHub takes in an address. (Of someone who has to sign in first it loses the report from
-/// about 4,600 characters on: tried 2027-01-01.)
+/// (`noted`): as many as GitHub takes in an address. (Whoever has to sign in first is sent on with this address inside
+/// another one, encoded once more. The report was kept at 6,427 characters of that, and lost at 7,027: tried 2027-01-01.)
 pub fn link(what: &str, details: &str, noted: &str) -> String {
     let mut lines: Vec<&str> = noted.lines().collect();
     loop {
         let link = link_with(what, details, &lines.join("\n"));
-        if link.len() <= 4400 || lines.is_empty() {
+        if encoded_again(&link) <= 6000 || lines.is_empty() {
             return link;
         }
         lines.remove(0);
     }
+}
+
+fn encoded_again(link: &str) -> usize {
+    let long = |b: u8| {
+        if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
+            1
+        } else {
+            3
+        }
+    };
+    link.bytes().map(long).sum()
 }
 
 fn link_with(what: &str, details: &str, noted: &str) -> String {
@@ -102,6 +113,7 @@ mod tests {
         // too long for an address: the newest lines stay
         let many = (0..400).map(|n| format!("line {n}: “é”\n"));
         let l = link("x", "a", &many.collect::<String>());
-        assert!(l.len() <= 4400 && l.contains("line+399") && !l.contains("line+1%3A"));
+        assert!(encoded_again(&l) <= 6000 && l.contains("line+399") && !l.contains("line+1%3A"));
+        assert_eq!(encoded_again("a/%D0"), 9);
     }
 }

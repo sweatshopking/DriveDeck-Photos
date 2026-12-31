@@ -79,7 +79,7 @@ fn start_at(at: &Path) {
     // (what libraries print goes straight into it, so nothing else would notice)
     std::thread::spawn(|| {
         while let Some(log) = LOG.get() {
-            std::thread::sleep(std::time::Duration::from_secs(60));
+            std::thread::sleep(std::time::Duration::from_secs(2));
             keep_small(&log.file, MOST);
         }
     });
@@ -114,6 +114,7 @@ pub fn write(what: &str) {
         return;
     };
     let line = format!("{} {what}\n", chrono::Local::now().format("%F %T"));
+    keep_small(&log.file, MOST);
     // (in one go: other threads, and another Photos, write there too)
     let _ = (&log.file).write_all(line.as_bytes());
     if let Some(mut t) = log.terminal.as_ref() {
