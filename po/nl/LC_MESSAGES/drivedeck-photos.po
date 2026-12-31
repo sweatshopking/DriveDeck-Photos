@@ -29,6 +29,9 @@ msgstr "Verbergen tot morgen"
 msgid "Show my Pictures folder"
 msgstr "Mijn map Afbeeldingen tonen"
 
+msgid "Show my OneDrive folder"
+msgstr "Mijn OneDrive-map tonen"
+
 msgid "Another folder…"
 msgstr "Andere map…"
 
@@ -618,6 +621,9 @@ msgstr "Gloed of Donker. Glas komt vanzelf als het vervagingseffect van het bure
 
 msgid "Help"
 msgstr "Hulp"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Foto's {} wordt geïnstalleerd. Dit venster sluit en gaat vanzelf weer open"
 
 msgid "Photos {} is out"
 msgstr "Foto's {} is er"
@@ -2801,6 +2807,9 @@ msgstr "Je systeem heeft het onderdeel dat deze foto's opent nog niet. Toevoegen
 msgid "Videos need one more thing"
 msgstr "Video's hebben nog één ding nodig"
 
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "Foto's brengt mee wat deze opent, maar hier ontbreekt het. Installeer Foto's opnieuw."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Foto's speelt video's af met mpv, een gratis speler die nog niet op je systeem staat."
 
@@ -2907,6 +2916,18 @@ msgstr "Je kunt stoppen met delen op de website van OneDrive: klik er daar met r
 
 msgid "It isn't a file."
 msgstr "Het is geen bestand."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Het is niet verwijderd: deze schijf heeft geen prullenbak, of het bestand is er te groot voor."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Het staat alleen online en wordt daarom hier niet verwijderd: het zou niet terug te halen zijn. Verwijder het in Verkenner."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Een ander programma heeft het bestand geopend. Probeer het zo nog eens."
+
+msgid "It couldn't be deleted."
+msgstr "Het kon niet worden verwijderd."
 
 msgid "The file changed while it was being moved."
 msgstr "Het bestand veranderde tijdens het verplaatsen."

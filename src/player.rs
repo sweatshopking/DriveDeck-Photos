@@ -17,6 +17,7 @@ use glow::HasContext;
 use slint::{ComponentHandle, GraphicsAPI, Image, RenderingState, Rgba8Pixel, SharedPixelBuffer};
 
 use crate::app::{PhotosWindow, V};
+use crate::engine::motion::Short;
 use crate::engine::mpv::{self, Event, Mpv, Picture};
 use crate::shine::{self, Shared};
 
@@ -24,7 +25,7 @@ struct Playing {
     mpv: Arc<Mpv>,
     file: PathBuf,
     /// A video that's only in memory: there as long as this is.
-    _held: Option<std::fs::File>,
+    _held: Option<Short>,
     stop: Arc<AtomicBool>,
     /// It's drawn on a layer under the window instead (see `shine`).
     shine: Option<Arc<Shared>>,
@@ -213,7 +214,7 @@ pub fn open(ui: &PhotosWindow, file: PathBuf) {
 /// Plays the few seconds of a photo that moves, once, over the photo: from a file beside it, or
 /// from one in memory. `unasked`: it began by itself, so without its sound, and nothing is said
 /// when it can't be played.
-pub fn open_motion(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, unasked: bool) {
+pub fn open_motion(ui: &PhotosWindow, file: PathBuf, held: Option<Short>, unasked: bool) {
     UNASKED.store(unasked, Ordering::Relaxed);
     start(ui, file, held, true);
 }
@@ -230,7 +231,7 @@ fn show(ui: &PhotosWindow, i: Image) {
     }
 }
 
-fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: bool) {
+fn start(ui: &PhotosWindow, file: PathBuf, held: Option<Short>, motion: bool) {
     close(ui);
     let g = ui.global::<V>();
     g.set_active(!motion);
@@ -299,7 +300,7 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<std::fs::File>, motion: 
     } else {
         in_memory(ui, mpv, file, stop, number);
     }
-    awake(true);
+    crate::desktop::awake(true);
 }
 
 /// Under the window, on a screen with room above white; or not after all.
@@ -358,7 +359,7 @@ pub fn close(ui: &PhotosWindow) {
         Some(n)
     });
     if was.is_some() {
-        awake(false);
+        crate::desktop::awake(false);
         ui.window().request_redraw();
         // (its end can take a moment, with the sound: not on the window's thread)
         std::thread::spawn(move || drop(was));
@@ -437,14 +438,14 @@ fn listen(
                     Event::Length(t) => g.set_length(t as f32),
                     Event::Paused(p) => {
                         g.set_playing(!p && !g.get_ended());
-                        awake(!p);
+                        crate::desktop::awake(!p);
                     }
                     Event::Ended(e) => {
                         g.set_ended(e);
                         if e {
                             g.set_playing(false);
                             g.set_at(g.get_length());
-                            awake(false);
+                            crate::desktop::awake(false);
                         } else {
                             with(|n| n.mpv.set_flag(c"pause", false));
                             g.set_playing(true);
@@ -459,7 +460,7 @@ fn listen(
                     Event::Failed => {
                         g.set_problem(tr!("This video can't be played. It may be damaged.").into());
                         g.set_playing(false);
-                        awake(false);
+                        crate::desktop::awake(false);
                     }
                 }
             });
@@ -728,42 +729,4 @@ fn in_memory(ui: &PhotosWindow, mpv: Arc<Mpv>, file: PathBuf, stop: Arc<AtomicBo
             });
         }
     });
-}
-
-/// Keeps the screen on while a video plays (and lets it sleep again when it doesn't).
-pub fn awake(on: bool) {
-    use std::sync::mpsc::{Sender, channel};
-    static ASK: Mutex<Option<Sender<bool>>> = Mutex::new(None);
-    let mut ask = ASK.lock().unwrap_or_else(|e| e.into_inner());
-    let to = ask.get_or_insert_with(|| {
-        let (to, from) = channel();
-        std::thread::spawn(move || {
-            let name = "org.freedesktop.ScreenSaver";
-            let at = "/org/freedesktop/ScreenSaver";
-            let mut bus: Option<zbus::blocking::Connection> = None;
-            let mut held: Option<u32> = None;
-            while let Ok(on) = from.recv() {
-                if on == held.is_some() {
-                    continue;
-                }
-                if bus.is_none() {
-                    bus = zbus::blocking::Connection::session().ok();
-                }
-                let Some(b) = &bus else { continue };
-                held = if on {
-                    let why = ("DriveDeck Photos", "Playing a video");
-                    b.call_method(Some(name), at, Some(name), "Inhibit", &why)
-                        .ok()
-                        .and_then(|m| m.body().deserialize::<u32>().ok())
-                } else {
-                    if let Some(h) = held {
-                        let _ = b.call_method(Some(name), at, Some(name), "UnInhibit", &h);
-                    }
-                    None
-                };
-            }
-        });
-        to
-    });
-    let _ = to.send(on);
 }

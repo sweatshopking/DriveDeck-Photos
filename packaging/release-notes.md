@@ -25,7 +25,8 @@ There are more pictures and details in the [README](https://github.com/sweatshop
 
 - Ubuntu, Linux Mint, Debian, Pop!_OS, Zorin: the `.deb`
 - Fedora, openSUSE: the `.rpm`
-- Anything else: the `.AppImage`
+- Anything else with Linux: the `.AppImage`
+- Windows 10 and 11: the `-setup.exe` (`aarch64` only for PCs with an ARM processor)
 
 **Signing in**
 - **OneDrive, if you use [DriveDeck](https://github.com/sweatshopking/DriveDeck)** (the app that syncs OneDrive on Linux): your account is there already.

@@ -92,10 +92,11 @@ const HEAD: u64 = 256 * 1024;
 /// Opens a file to read only its start: tells the kernel not to read ahead (on a spinning drive
 /// its read-ahead fetched megabytes of picture data no one looks at, per file).
 fn open_for_head(path: &Path) -> std::io::Result<fs::File> {
-    use std::os::fd::AsRawFd;
     let f = fs::File::open(path)?;
     // SAFETY: a valid open descriptor; advice only, failure is harmless
+    #[cfg(target_os = "linux")]
     unsafe {
+        use std::os::fd::AsRawFd;
         libc::posix_fadvise(f.as_raw_fd(), 0, 0, libc::POSIX_FADV_RANDOM);
     }
     Ok(f)

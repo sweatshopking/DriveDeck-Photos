@@ -99,7 +99,7 @@ fn start(s: &mut State, ui: &PhotosWindow, id: i64) {
         ui.window().set_fullscreen(true);
         ui.set_full(true);
     }
-    crate::player::awake(true);
+    crate::desktop::awake(true);
     show_now(s, ui);
 }
 
@@ -112,7 +112,7 @@ pub(super) fn stop(s: &mut State, ui: &PhotosWindow) {
     s.show.next = None;
     s.show.plays = false;
     crate::player::close(ui);
-    crate::player::awake(false);
+    crate::desktop::awake(false);
     g.set_on(false);
     g.set_running(false);
     g.set_a(Image::default());
@@ -190,7 +190,7 @@ fn show_now(s: &mut State, ui: &PhotosWindow) {
     s.show.turn += 1;
     s.show.plays = false;
     crate::player::close(ui);
-    crate::player::awake(true);
+    crate::desktop::awake(true);
     let (turn, id) = (s.show.turn, s.show.ids[s.show.at]);
     ui.global::<S>()
         .set_line(tr!("{} of {}", s.show.at + 1, s.show.ids.len()).into());

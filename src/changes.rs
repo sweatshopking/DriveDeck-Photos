@@ -1003,6 +1003,7 @@ fn clear_kept(kept: &std::path::Path) {
 fn keep_before(was: &[u8], name: &str, kept: &std::path::Path) -> std::io::Result<PathBuf> {
     use std::io::Write;
     std::fs::create_dir_all(kept)?;
+    let name = &*files::local_name(name);
     let name: String = name
         .chars()
         .skip(name.chars().count().saturating_sub(60))
@@ -1296,7 +1297,7 @@ pub fn undo(
                 match back {
                     Ok((facts, at)) => {
                         if let (Ok(rel), Ok(f)) = (at.strip_prefix(&t.root), facts) {
-                            let rel = rel.to_string_lossy();
+                            let rel = crate::storage::key(rel);
                             if rel != t.path {
                                 let _ = lib.yours_follow(&t.account, &t.path, &rel, f.like());
                             } else {
@@ -1916,7 +1917,9 @@ mod tests {
 
         // a trash emptied in between: said, and not in the way of what was done before
         let (c, _) = delete(&lib, vec![t("3.jpg")], &trash);
-        fs::remove_file(trash.join("files/3.jpg")).unwrap();
+        let there = files::trashed(std::slice::from_ref(&root), &trash);
+        assert_eq!(there.len(), 1);
+        fs::remove_file(&there[0].0.file).unwrap();
         let (back, left) = undo(&lib, c, &trash);
         assert!(back == 0 && left.is_some_and(|l| l.0.is_empty()));
         fs::remove_dir_all(&d).unwrap();
@@ -1949,7 +1952,8 @@ mod tests {
             1,
             "the one that wasn't there"
         );
-        assert_eq!(fs::read_dir(trash.join("files")).unwrap().count(), 79);
+        let there = files::trashed(std::slice::from_ref(&root), &trash);
+        assert_eq!(there.len(), 79);
         assert!(undo(&lib, change, &trash).1.is_none());
         for t in targets.iter().filter(|t| t.path != "1/7.jpg") {
             assert_eq!(fs::read_to_string(t.root.join(&t.path)).unwrap(), t.path);

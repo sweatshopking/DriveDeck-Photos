@@ -606,18 +606,30 @@ fn quick<T>(f: impl FnOnce(&Library) -> rusqlite::Result<T>) -> Option<T> {
 
 /// The photo that would have this path here, when it's only online.
 pub fn far(path: &Path) -> Option<Far> {
-    let (account, rel) = {
-        let places = lock(&PLACES);
-        // (an account inside another's folder: the inner one's)
-        let (a, root) = places
-            .0
-            .iter()
-            .filter(|(_, root)| path.starts_with(root))
-            .max_by_key(|(_, root)| root.components().count())?;
-        let rel = path.strip_prefix(root).ok()?.to_str()?.to_string();
-        (a.clone(), rel)
-    };
+    let (account, rel) = place(path)?;
     quick(|l| l.far(&account, &rel)).flatten()
+}
+
+/// What the service has at this path, also when it's on this computer: for files that are there and only
+/// online all the same, as the services' own programs keep them on Windows.
+pub fn listed(path: &Path) -> Option<Far> {
+    let (account, rel) = place(path)?;
+    quick(|l| l.listed(&account, &rel)).flatten()
+}
+
+/// The account whose folder it's in, and what it's called there.
+fn place(path: &Path) -> Option<(String, String)> {
+    let places = lock(&PLACES);
+    // (an account inside another's folder: the inner one's)
+    let (a, root) = places
+        .0
+        .iter()
+        .filter(|(_, root)| path.starts_with(root))
+        .max_by_key(|(_, root)| root.components().count())?;
+    let rel = path.strip_prefix(root).ok()?;
+    rel.to_str()?;
+    let rel = crate::storage::key(rel);
+    Some((a.clone(), rel))
 }
 
 fn cache() -> PathBuf {
@@ -628,14 +640,10 @@ fn cache() -> PathBuf {
 }
 
 fn folder(f: &Far, what: &str) -> std::io::Result<PathBuf> {
-    use std::os::unix::fs::DirBuilderExt;
     let dir = cache()
         .join(what)
         .join(format!("{:x}", md5::compute(&f.account)));
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&dir)?;
+    drivedeck_core::core::create_private_dir(&dir)?;
     Ok(dir)
 }
 
@@ -661,9 +669,7 @@ fn item(t: &Token, f: &Far) -> String {
 }
 
 fn used(p: &Path) {
-    if let Ok(f) = std::fs::File::open(p) {
-        let _ = f.set_modified(SystemTime::now());
-    }
+    let _ = crate::storage::files::set_date(p, SystemTime::now());
 }
 
 fn preview_file(f: &Far) -> Result<PathBuf, No> {
@@ -1209,13 +1215,9 @@ fn fetch() {
 
 /// Where its whole file is kept once it was fetched.
 fn whole(f: &Far) -> std::io::Result<PathBuf> {
-    use std::os::unix::fs::DirBuilderExt;
     let dir = folder(f, "files")?.join(mark(f));
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&dir)?;
-    Ok(dir.join(&f.name))
+    drivedeck_core::core::create_private_dir(&dir)?;
+    Ok(dir.join(crate::storage::files::local_name(&f.name)))
 }
 
 /// Its whole file, under its own name: kept from before, or fetched now. `far` hears how much is
@@ -2049,6 +2051,101 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// Whether searches look online is one switch for all of Photos, and what was fetched is in one folder: tests that
+    /// use these take turns.
+    static TURN: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn two_names_that_differ_in_capitals_stay_two() {
+        let _turn = lock(&TURN);
+        let far = |id: &str, name: &str| Far {
+            account: "nextcloud:two@example.com".into(),
+            id: id.into(),
+            name: name.into(),
+            size: 1,
+            modified: 1,
+            video: false,
+        };
+        let all = [far("1", "A.jpg"), far("2", "a.jpg"), far("3", "10:30.jpg")];
+        for f in &all {
+            std::fs::write(whole(f).unwrap(), &f.id).unwrap();
+        }
+        for f in &all {
+            let file = kept(f).unwrap();
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), f.id);
+            assert_eq!(
+                std::fs::read_dir(file.parent().unwrap()).unwrap().count(),
+                1
+            );
+        }
+        std::fs::remove_dir_all(folder(&all[0], "files").unwrap()).unwrap();
+    }
+
+    /// In a folder that Nextcloud's own app keeps, a file can be there and only online all the same.
+    #[cfg(windows)]
+    #[test]
+    fn an_online_only_file_uses_the_servers_picture() {
+        let _turn = lock(&TURN);
+        use crate::library::cloud::{Cloud, News, Photo};
+        let d = tempfile::tempdir().unwrap();
+        let (root, library) = (d.path().join("Nextcloud"), d.path().join("library.db"));
+        std::fs::create_dir_all(root.join("Trips")).unwrap();
+        let (file, other) = (root.join("Trips/a.jpg"), root.join("Trips/b.jpg"));
+        for f in [&file, &other] {
+            std::fs::write(f, b"not a picture").unwrap();
+            crate::storage::files::tests::make_online_only(f);
+        }
+        let me = "nextcloud:synced@example.com";
+        let lib = Library::open(&library).unwrap();
+        let news = |id: &str, parent: &str, name: &str, photo: Option<Photo>| {
+            let (id, parent, name) = (id.into(), parent.into(), name.into());
+            News::Is(Cloud {
+                id,
+                parent,
+                name,
+                photo,
+            })
+        };
+        let photo = Photo {
+            size: 13,
+            modified: 100,
+            ..Photo::default()
+        };
+        lib.set_cloud_from(me, "next", "top", true).unwrap();
+        lib.cloud_news(
+            me,
+            &[
+                news("7", "top", "Trips", None),
+                news("8", "7", "a.jpg", Some(photo)),
+            ],
+        )
+        .unwrap();
+        let was = std::mem::replace(
+            &mut *lock(&PLACES),
+            (vec![(me.into(), root.clone())], Some(library)),
+        );
+        let is = listed(&file).unwrap();
+        assert!(is.id == "8" && is.account == me && is.name == "a.jpg" && is.size == 13);
+        assert!(listed(&other).is_none(), "the server doesn't list it");
+        assert!(listed(&root.join("Trips")).is_none() && listed(d.path()).is_none());
+        // (its picture came once: it's shown without the file)
+        let kept = preview_file(&is).unwrap();
+        image::RgbImage::new(40, 30)
+            .save_with_format(&kept, image::ImageFormat::Jpeg)
+            .unwrap();
+        crate::glance::set(true);
+        let th = crate::engine::thumbnailify::Thumbnailer::build(&d.path().join("cache"));
+        let seen = crate::glance::small(&th, &file).look(0, |i| i.width());
+        crate::glance::set(false);
+        *lock(&PLACES) = was;
+        std::fs::remove_file(kept).unwrap();
+        assert_eq!(seen, Some(40));
+        assert!(
+            crate::storage::files::is_online_only(&file),
+            "it wasn't read"
+        );
+    }
+
     #[test]
     fn the_sum_is_the_one_onedrive_makes() {
         let sum = |b: &[u8]| sum_of(&mut &b[..]).unwrap();
@@ -2215,15 +2312,13 @@ mod tests {
             let dir = d.path().join(name);
             std::fs::create_dir(&dir).unwrap();
             std::fs::write(dir.join("p.jpg"), [0; 100]).unwrap();
-            let f = std::fs::File::open(dir.join("p.jpg")).unwrap();
-            f.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(n as u64 * 100 + 100))
-                .unwrap();
+            let when = SystemTime::UNIX_EPOCH + Duration::from_secs(n as u64 * 100 + 100);
+            crate::storage::files::set_date(&dir.join("p.jpg"), when).unwrap();
         }
         std::fs::write(d.path().join("coming.new"), [0; 10]).unwrap();
         let left = d.path().join("x.0.new");
         std::fs::write(&left, [0; 10]).unwrap();
-        let f = std::fs::File::open(&left).unwrap();
-        f.set_modified(SystemTime::UNIX_EPOCH).unwrap();
+        crate::storage::files::set_date(&left, SystemTime::UNIX_EPOCH).unwrap();
         trim(d.path(), 200);
         assert!(!d.path().join("old").exists(), "with its folder");
         assert!(d.path().join("mid/p.jpg").exists() && d.path().join("new/p.jpg").exists());
@@ -2273,6 +2368,7 @@ mod tests {
     /// One test: how long OneDrive wants to be left alone counts for all of Photos.
     #[test]
     fn searches_only_read_and_live_with_every_answer() {
+        let _turn = lock(&TURN);
         use crate::glance::{Glance, fetched};
         let mut photo = Vec::new();
         image::RgbImage::new(8, 6)

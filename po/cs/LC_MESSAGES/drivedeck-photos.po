@@ -29,6 +29,9 @@ msgstr "Schovat do zítřka"
 msgid "Show my Pictures folder"
 msgstr "Zobrazit moji složku Obrázky"
 
+msgid "Show my OneDrive folder"
+msgstr "Zobrazit moji složku OneDrive"
+
 msgid "Another folder…"
 msgstr "Jiná složka…"
 
@@ -619,6 +622,9 @@ msgstr "Záře nebo Tmavé. Sklo se objeví samo, když je zapnutý efekt rozost
 
 msgid "Help"
 msgstr "Nápověda"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Photos {} se instaluje. Toto okno se zavře a samo se znovu otevře"
 
 msgid "Photos {} is out"
 msgstr "Photos {} je k dispozici"
@@ -2822,6 +2828,9 @@ msgstr "V systému zatím není součást, která tyto fotky otevírá. Lze ji z
 msgid "Videos need one more thing"
 msgstr "Videa potřebují ještě jednu věc"
 
+msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr "Photos si přináší to, co je otevírá, ale tady to chybí. Nainstalujte Photos znovu."
+
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Photos přehrává videa pomocí mpv, přehrávače zdarma, který v systému zatím není."
 
@@ -2929,6 +2938,18 @@ msgstr "Sdílení můžete ukončit na webu OneDrive: klikněte tam na to pravý
 
 msgid "It isn't a file."
 msgstr "Není to soubor."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Nebylo to smazáno: tento disk nemá koš, nebo je soubor pro něj příliš velký."
+
+msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
+msgstr "Je jen online, proto se odtud nesmaže: nešlo by to vrátit. Smažte to v Průzkumníku."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Soubor má otevřený jiný program. Zkuste to za chvíli znovu."
+
+msgid "It couldn't be deleted."
+msgstr "Nepodařilo se to smazat."
 
 msgid "The file changed while it was being moved."
 msgstr "Soubor se během přesouvání změnil."
