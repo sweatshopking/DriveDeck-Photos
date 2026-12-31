@@ -179,7 +179,9 @@ export component PhotosWindow inherits Window {
     callback tab-clicked(int);
     // Moments: 0 every photo, 1 a stack for each month, 2 for each year
     in property <int> scale: 0; callback scale-clicked(int);
-    property <bool> stacks: root.view != 0 || root.scale != 0;
+    // (a folder with photos of its own: they are a timeline, and its subfolders are above them)
+    in property <bool> mixed;
+    property <bool> stacks: (root.view != 0 && !root.mixed) || root.scale != 0;
     property <bool> ribbon: root.view == 0;
     in-out property <length> stacks-y <=> stack-flick.content-y;
     // (for the ribbon beside them, and the scene behind)
@@ -462,12 +464,26 @@ export component PhotosWindow inherits Window {
     Timer { interval: 12ms; running: root.turn == 2; triggered => { root.turn = 3; } }
     Timer { interval: 300ms; running: root.turn == 3; triggered => { root.turn = 0; } }
     // (as many beside each other as end before the ribbon's years, where there is a ribbon)
-    stack-flick := Flickable {
-        visible: root.stacks && root.view != 5; opacity: root.page-shows;
-        x: root.grid-x + root.page-x; y: root.grid-top + 20px; width: root.width - root.grid-x - (root.ribbon ? 58px : 0px); height: root.height - root.grid-top - 20px;
+    // (over a folder's own photos the page moves with the timeline, whose scrolling it is)
+    Rectangle { clip: true; visible: (root.stacks || root.mixed) && root.view != 5; opacity: root.page-shows;
+      x: root.grid-x + root.page-x; y: root.grid-top + (root.mixed ? 0px : 20px); width: root.mixed ? root.grid-w : root.width - root.grid-x - (root.ribbon ? 58px : 0px); height: root.height - self.y;
+      if root.mixed && root.folders.length > 0: Rectangle { x: 2px; y: root.scroll-y + 20px + stack-flick.rows * stack-flick.each-h; height: 34px; width: own-l.preferred-width;
+        own-l := HorizontalLayout { spacing: 6px;
+            Text { text: @tr("Not in a subfolder"); font-size: 15px; font-weight: 600; color: T.ink; vertical-alignment: center; }
+            Rectangle { width: 30px; height: 30px; border-radius: 15px; background: own-ta.has-hover ? #ffffff1f : transparent;
+                accessible-role: button; accessible-label: @tr("What you can do with them"); accessible-action-default => { own-ta.open(); }
+                Icon { x: 6px; y: 6px; width: 18px; height: 18px; source: @image-url("icons/more.svg"); tone: own-ta.has-hover ? T.ink : T.dim; }
+                own-ta := TouchArea { mouse-cursor: pointer;
+                    function open() { root.menu-folder = root.folders.length; root.menu-folder-here = true; root.menu-folders = false; root.show-menu(3, self.absolute-position.x, self.absolute-position.y + self.height); }
+                    clicked => { self.open(); }
+                    scroll-event(e) => { return root.wheel(e.delta-y) ? accept : reject; } } } } }
+      stack-flick := Flickable {
+        x: 0; y: root.mixed ? root.scroll-y + 20px : 0px; width: 100%; height: root.mixed ? self.content-height : parent.height;
         out property <length> each-w: root.view == 3 ? 176px : 296px; out property <length> each-h: root.view == 3 ? 212px : 280px;
-        out property <int> cols: max(1, floor((self.width - 20px) / self.each-w));
-        content-height: (floor((root.folders.length + self.cols - 1) / self.cols)) * self.each-h + 60px;
+        out property <int> cols: max(1, floor((self.width - 20px) / self.each-w)); property <int> rows: floor((root.folders.length + self.cols - 1) / self.cols);
+        content-height: self.rows * self.each-h + (root.mixed ? 0px : 60px);
+        // (where the part that is on screen begins, and how tall that is)
+        property <length> seen-y: root.mixed ? root.scroll-y : self.content-y; property <length> seen-h: root.mixed ? parent.height : self.height;
         function tell() { if root.view == 4 { root.bin-seen(-self.content-y, self.height, self.cols); } if root.ribbon { root.stacks-moved(); } }
         changed content-y => { self.tell(); } changed height => { self.tell(); } changed cols => { self.tell(); }
         property <int> which: root.view; changed which => { self.tell(); }
@@ -478,10 +494,10 @@ export component PhotosWindow inherits Window {
             clicked => { P.open(i); } name => { P.name(i); }
             scrolled(d) => { return root.wheel(d); }
             menu(x, y) => { root.menu-folder = i; root.menu-folder-here = f.here; root.show-menu(3, x, y); } }
-        for f[i] in root.stacks && root.view != 3 ? root.folders : []: Rectangle {
+        for f[i] in (root.stacks || root.mixed) && root.view != 3 ? root.folders : []: Rectangle {
             x: mod(i, stack-flick.cols) * 296px; y: floor(i / stack-flick.cols) * 280px; width: 272px; height: 256px;
             // (only those near the screen are really there: the Recycle bin can have thousands)
-            if self.y + stack-flick.content-y > -900px && self.y + stack-flick.content-y < stack-flick.height + 900px: Rectangle { width: 272px; height: 256px;
+            if self.y + stack-flick.seen-y > -900px && self.y + stack-flick.seen-y < stack-flick.seen-h + 900px: Rectangle { width: 272px; height: 256px;
                 if f.n >= 3: Rectangle { x: 20px; y: 0; width: 232px; height: 168px; border-radius: 4px; clip: true; opacity: 0.45; background: T.tile;
                     Image { width: parent.width; height: parent.height; source: f.c; image-fit: cover; } }
                 if f.n >= 2: Rectangle { x: 10px; y: 8px; width: 252px; height: 168px; border-radius: 4px; clip: true; opacity: 0.7; background: T.tile;
@@ -491,7 +507,7 @@ export component PhotosWindow inherits Window {
                     if root.view == 1 && f.n == 0: Icon { width: 44px; height: 44px; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; source: f.here && A.inside == "" ? @image-url("icons/heart.svg") : @image-url("icons/album.svg"); tone: #ffffff40; }
                     Image { width: parent.width; height: parent.height; source: f.a; image-fit: cover; }
                     if fta.has-hover || f.sel: Rectangle { border-radius: 4px; border-width: f.sel ? 3px : 2px; border-color: T.accent; background: f.sel ? #7ee0c31f : transparent; } }
-                Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.here && root.view == 2 ? @tr("Not in a subfolder") : f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
+                Text { x: 2px; y: 204px; width: parent.width - 24px; text: f.name; font-size: 15px; font-weight: 600; color: T.ink; overflow: elide; }
                 Mono { x: 2px; y: 228px; text: f.count == "" && root.view == 1 ? @tr("NOTHING YET") : f.count; }
                 if root.view != 1 && root.view != 4: Rectangle { x: parent.width - 16px; y: 208px; width: 12px; height: 12px; border-radius: 6px; background: #ffffffd9; }
                 fta := TouchArea { mouse-cursor: pointer;
@@ -523,6 +539,7 @@ export component PhotosWindow inherits Window {
                 }
             }
         }
+      }
     }
     if root.turn != 0: Rectangle { y: root.grid-top; width: root.width; height: root.height - root.grid-top; clip: true;
         Image { x: root.turn-way * (root.turn == 1 ? root.going * -60px : -60px - root.coming * 120px); width: 100%; height: 100%; image-fit: fill; source: root.soft-old;
@@ -532,7 +549,7 @@ export component PhotosWindow inherits Window {
         TouchArea { } }     // (nothing to press while it moves)
     // (over the page: it takes the clicks)
     if root.view == 3 && !P.on: PeopleStart { opacity: root.page-shows; x: (root.width - self.width) / 2 + root.page-x; y: root.height * 0.26; width: min(620px, root.width - 80px); }
-    if root.view == 2 && root.folders.length == 0 && root.empty-title == "": Text {
+    if root.view == 2 && !root.mixed && root.folders.length == 0 && root.empty-title == "": Text {
         x: 0; y: root.grid-top + 120px; width: root.width; horizontal-alignment: center;
         text: @tr("No folders with photos here."); font-size: 15px; color: T.dim; }
 
@@ -705,8 +722,13 @@ export component PhotosWindow inherits Window {
 
     // people, albums, folders and the Recycle bin have no ribbon: a plain bar
     ScrollBar { x: root.width - self.width; y: root.grid-top + 8px; height: root.height - root.grid-top - 16px; opacity: root.page-shows;
-        on: root.view != 0 && root.view != 5 && !root.viewing && !(root.view == 3 && !P.on);
+        on: root.view != 0 && root.view != 5 && !root.mixed && !root.viewing && !(root.view == 3 && !P.on);
         seen: stack-flick.height; all: stack-flick.content-height; at <=> stack-flick.content-y;
+        pressed => { keys.focus(); } wheel(d) => { return root.wheel(d); } }
+
+    ScrollBar { x: root.width - self.width; y: root.grid-top + 8px; height: root.height - root.grid-top - 16px; opacity: root.page-shows;
+        on: root.mixed && !root.viewing;
+        seen: flick.height; all: root.content-height; at <=> root.scroll-y;
         pressed => { keys.focus(); } wheel(d) => { return root.wheel(d); } }
 
     // how much at once, and the filter

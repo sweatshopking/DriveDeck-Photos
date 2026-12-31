@@ -296,6 +296,11 @@ struct State {
     towns: HashMap<i64, String>,
     /// The folder being browsed: (account, prefix); account None = the list of accounts.
     browse: (Option<String>, String),
+    /// The folder whose own photos the timeline's items are, on the Folders page (None: they're
+    /// Moments'), the room left above them for its subfolders, and where Moments was then.
+    items_of: Option<(String, String)>,
+    room_above: f32,
+    moments_at: f32,
     folders: Vec<FolderEntry>,
     /// Folders picked to be left out together, where a Shift+click starts from, and what to put
     /// back when leaving out is undone: only while its note is still the one that shows.
@@ -423,6 +428,9 @@ impl State {
             towns: HashMap::new(),
             browse: (None, String::new()),
             folder_picks: HashSet::new(),
+            items_of: None,
+            room_above: 0.0,
+            moments_at: 0.0,
             folder_last: None,
             folders_before: None,
             folders: Vec::new(),
@@ -605,11 +613,11 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     }
     s.person = t.person;
     s.browse = t.browse;
-    apply_filter(s);
-    albums::shelves(s);
     if s.view == 2 {
         folders(s, ui);
     }
+    apply_filter(s);
+    albums::shelves(s);
     if s.view == 4 {
         look_in_bin(s);
     }
@@ -1888,6 +1896,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let Some(k) = s.folders.get(i as usize).map(FolderEntry::key) else {
                 return;
             };
+            // (one bar at the bottom: folders are picked, or photos)
+            let photos = !s.selected.is_empty();
+            s.selected.clear();
             let at = |k: &FolderKey| s.folders.iter().position(|f| f.key() == *k);
             let from = s.folder_last.as_ref().and_then(at).filter(|_| shift);
             if let Some(from) = from {
@@ -1900,12 +1911,16 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                     s.folder_picks.insert(k);
                 }
             }
+            if photos {
+                return show(s, ui);
+            }
             show_folders(s, ui);
         });
     });
     ui.on_folders_all(|| {
         with(|s, ui| {
-            s.folder_picks = s.folders.iter().map(FolderEntry::key).collect();
+            let folders = s.folders.iter().filter(|f| !f.here);
+            s.folder_picks = folders.map(FolderEntry::key).collect();
             show_folders(s, ui);
         });
     });
@@ -2927,7 +2942,7 @@ fn pixels(i: &RgbaImage) -> SharedPixelBuffer<Rgba8Pixel> {
 
 /// The opened photo grows out of its place in the timeline, or goes back to it.
 fn fly(s: &State, ui: &PhotosWindow, i: usize, into: bool) {
-    if s.view != 0 || s.scale != 0 || ui.get_photo().size().width == 0 {
+    if !timeline_shows(s) || ui.get_photo().size().width == 0 {
         return;
     }
     let Some(t) = s.layout.tiles.iter().find(|t| t.index == i) else {
@@ -2942,7 +2957,7 @@ fn fly(s: &State, ui: &PhotosWindow, i: usize, into: bool) {
 
 /// Leaving the viewer: the timeline shows the photo that was open, wherever the steps went.
 fn come_back_to(s: &mut State, ui: &PhotosWindow, i: usize) {
-    if s.view != 0 || s.scale != 0 {
+    if !timeline_shows(s) {
         return;
     }
     if let Some(t) = s.layout.tiles.iter().find(|t| t.index == i) {
@@ -3830,28 +3845,86 @@ fn open_group(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_scroll_y(-top);
 }
 
+/// On the Folders page, in a folder with photos of its own: that folder. They're a timeline there,
+/// under its subfolders.
+fn folder_page(s: &State) -> Option<(String, String)> {
+    let here = s.folders.last().is_some_and(|f| f.here);
+    let account = s.browse.0.clone().filter(|_| s.view == 2 && here)?;
+    Some((account, s.browse.1.clone()))
+}
+
+fn timeline_shows(s: &State) -> bool {
+    (s.view == 0 && s.scale == 0) || folder_page(s).is_some()
+}
+
+/// The room the subfolders take above a folder's own photos (as app.slint lays them out), with the
+/// line between them.
+fn room_for_folders(s: &State) -> f32 {
+    let n = s.folders.iter().filter(|f| !f.here).count();
+    if folder_page(s).is_none() {
+        return 0.0;
+    }
+    if n == 0 {
+        return 20.0;
+    }
+    let beside = ((s.width - 20.0) / 296.0).floor().max(1.0) as usize;
+    n.div_ceil(beside) as f32 * 280.0 + 68.0
+}
+
+/// The timeline's items are those of the page that's shown: a folder's own on the Folders page, else
+/// what Moments has. Each keeps its place.
+fn items_of_page(s: &mut State, ui: &PhotosWindow) {
+    let page = folder_page(s);
+    if page != s.items_of {
+        if s.items_of.is_none() {
+            s.moments_at = s.scroll;
+        }
+        let to = if page.is_none() { s.moments_at } else { 0.0 };
+        apply_filter(s);
+        s.scroll = to.clamp(0.0, most_scroll(s, ui));
+    } else if s.room_above != room_for_folders(s) {
+        relayout(s);
+        s.scroll = s.scroll.min(most_scroll(s, ui));
+    } else {
+        return;
+    }
+    ui.set_content_height(s.layout.height + 140.0);
+    ui.set_scroll_y(-s.scroll);
+}
+
 fn apply_filter(s: &mut State) {
     let viewed = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id);
     if s.album.is_some_and(|a| a > 0) {
         albums::fill(s);
     }
-    let rule = Rule {
-        query: s.query.clone(),
-        kind: s.kind,
-        stars: s.stars,
-        only: s.only.clone(),
-        folder: s.filter.clone(),
-        only_here: s.only_here,
-        person: s.person,
+    let page = folder_page(s);
+    // (all of the folder's own: Moments' filter isn't the Folders page's)
+    let rule = if page.is_some() {
+        Rule {
+            folder: page.clone(),
+            only_here: true,
+            ..Rule::default()
+        }
+    } else {
+        Rule {
+            query: s.query.clone(),
+            kind: s.kind,
+            stars: s.stars,
+            only: s.only.clone(),
+            folder: s.filter.clone(),
+            only_here: s.only_here,
+            person: s.person,
+        }
     };
-    if !crate::search::words(&s.query).is_empty() {
+    s.items_of = page;
+    if !crate::search::words(&rule.query).is_empty() {
         if s.texts.is_empty() && !s.all.is_empty() {
             find_texts(s);
         } else {
             content_page::ask(s, &rule.query, true);
         }
     }
-    let of = match s.album {
+    let of = match s.album.filter(|_| s.items_of.is_none()) {
         None | Some(ON_PRIVATE) => None,
         Some(0) => Some(s.hearts.clone()),
         Some(ON_THIS_DAY) => Some(s.memory_open.items.clone()),
@@ -3903,7 +3976,7 @@ fn apply_filter(s: &mut State) {
 }
 
 /// The Folders view: the subfolders of the one being browsed, each with its count and newest
-/// pictures; first, the photos directly in it, if any.
+/// pictures; last, the photos directly in it, if any.
 fn folders(s: &mut State, ui: &PhotosWindow) {
     let (acc, prefix) = s.browse.clone();
     let mut out: Vec<FolderEntry> = Vec::new();
@@ -3982,10 +4055,10 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
                 }
             }
             if here.photos + here.videos > 0 {
-                out.insert(0, here);
+                out.push(here);
             }
-            let skip = usize::from(out.first().is_some_and(|f| f.here));
-            out[skip..].sort_by_key(|f| f.name.to_lowercase());
+            // (the folder's own photos last: they're under its subfolders)
+            out.sort_by_key(|f| (f.here, f.name.to_lowercase()));
         }
     }
     // (only one account has photos: no point showing a list of one)
@@ -4020,14 +4093,13 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
         .iter()
         .fold((0, 0), |a, f| (a.0 + f.photos, a.1 + f.videos));
     let n = s.folders.iter().filter(|f| !f.here).count();
-    ui.set_folder_info(
-        format!(
-            "{} · {}",
-            tr!("{n} FOLDER" | "{n} FOLDERS" % n),
-            words::counted(p, v)
-        )
-        .into(),
-    );
+    let counted = words::counted(p, v);
+    let info = if n == 0 && p + v > 0 {
+        counted
+    } else {
+        format!("{} · {counted}", tr!("{n} FOLDER" | "{n} FOLDERS" % n))
+    };
+    ui.set_folder_info(info.into());
 }
 
 /// The folder stacks' pictures, from the thumbnails made so far (and asks for the missing ones).
@@ -4050,6 +4122,7 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
     };
     let list: Vec<Folder> = of
         .iter()
+        .filter(|f| s.view != 2 || !f.here)
         .map(|f| {
             let mut img = |k: usize| {
                 let Some(&id) = f.samples.get(k) else {
@@ -6811,6 +6884,7 @@ fn memories_wanted() -> bool {
 fn memories_shown(s: &State) -> bool {
     s.memories_on
         && !s.memories.is_empty()
+        && s.items_of.is_none()
         && s.filter.is_none()
         && s.album.is_none()
         && s.person.is_none()
@@ -6944,6 +7018,8 @@ fn relayout(s: &mut State) {
     if memories_shown(s) {
         s.layout.lower(MEMORIES);
     }
+    s.room_above = room_for_folders(s);
+    s.layout.lower(s.room_above);
 }
 
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
@@ -6957,6 +7033,11 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         return settle(s, ui);
     }
     ui.global::<H>().set_open(s.private.open);
+    items_of_page(s, ui);
+    if s.view != 2 || !s.selected.is_empty() {
+        s.folder_picks.clear();
+    }
+    ui.set_mixed(folder_page(s).is_some());
     ui.set_view(s.view);
     if s.view == 4 {
         let names: Vec<slint::SharedString> =
@@ -7544,14 +7625,16 @@ fn soft_page(s: &State, ui: &PhotosWindow) -> RgbaImage {
         let at = |v: f32| (v / SCALE).round() as i64;
         imageops::overlay(&mut page, &piece, at(x), at(y));
     };
-    if s.view == 0 && s.scale == 0 {
+    if timeline_shows(s) {
         for t in &s.layout.tiles[layout::visible(&s.layout, s.scroll, s.scroll + h)] {
             if let Some(small) = s.small.get(&s.items[t.index].id) {
                 put(small, gx + t.x, t.y - s.scroll, t.w, t.h);
             }
         }
-    } else {
+    }
+    if s.view != 0 || s.scale != 0 {
         // (as the stacks are laid out in app.slint)
+        let mixed = folder_page(s).is_some();
         let people = s.view == 3;
         let (each_w, each_h) = if people {
             (176.0, 212.0)
@@ -7565,7 +7648,8 @@ fn soft_page(s: &State, ui: &PhotosWindow) -> RgbaImage {
         };
         let cols = ui.get_stacks_cols().max(1) as usize;
         for (i, f) in slint::Model::iter(&ui.get_folders()).enumerate() {
-            let y = 20.0 + ui.get_stacks_y() + (i / cols) as f32 * each_h + dy;
+            let at = if mixed { -s.scroll } else { ui.get_stacks_y() };
+            let y = 20.0 + at + (i / cols) as f32 * each_h + dy;
             if y > h {
                 break;
             }
