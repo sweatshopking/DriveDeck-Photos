@@ -2111,6 +2111,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     #[cfg(feature = "shots")]
     let _shot_timers = shot.map(|shot| take_shot(&ui, shot));
     let ended = ui.run();
+    // (a video that's open just now didn't end Photos)
+    crate::engine::mpv::leave();
     // (closed in the middle of a delete or a save: that's finished first)
     while WORKING.load(Ordering::Acquire) > 0 {
         std::thread::sleep(std::time::Duration::from_millis(20));

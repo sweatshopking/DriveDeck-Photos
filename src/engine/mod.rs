@@ -35,4 +35,5 @@ mod texture;
 #[allow(clippy::all)]
 pub mod thumbnailify;
 pub mod thumbs;
+pub mod tried;
 pub mod words;
