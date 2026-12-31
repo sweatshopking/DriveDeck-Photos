@@ -1,17 +1,19 @@
 All your photos and videos in one beautiful timeline: OneDrive, Nextcloud, and the folders on your computer. Photos that are only online show up too, without downloading everything first.
 
-**If you use Nextcloud, please update.** In 0.1.0, deleting several online photos with the same file name at the same time could lose some of them for good. That's fixed.
+**If Photos closed by itself, please update.** On systems with a very new video library, such as openSUSE Tumbleweed, one video could close Photos at every start.
+
+**Still on 0.1.0 with Nextcloud? Please update too:** there, deleting several online photos with the same file name at the same time could lose some of them for good.
 
 ![All your photos by month](https://raw.githubusercontent.com/sweatshopking/DriveDeck-Photos/main/docs/screenshots/months.jpg)
 
 **Better in this version**
-- The Albums page opens much faster when you have many albums
-- Photos on a drive show up when you plug it in, without starting Photos again
-- Edited photos keep their date, camera, and location, also when the camera wrote them in an unusual way
-- Filtering by stars finds every photo you gave stars
-- OneDrive without DriveDeck: the sign-in renews itself
-- Nextcloud: folders that are shared with you twice work now
-- Duplicates that are only on OneDrive can be deleted too
+- A video that can't be handled no longer stops Photos from opening: it's left alone, and everything else shows
+- WhatsApp's photos and videos are under the day in their name, no longer under the day they were copied
+- Scrollbars on every page, and the time ribbon in Months and Years too
+- The Up and Down keys scroll
+- A log on your own computer, for when something goes wrong. "Report a bug" shows you its last lines, without your names, files, and places, before you send anything
+
+Thanks to [mkeller97](https://github.com/mkeller97) for the first four, and to [st1pps](https://github.com/st1pps) for reporting the crash.
 
 **What else it does**
 - A map, memories, slideshows, and albums that fill themselves
