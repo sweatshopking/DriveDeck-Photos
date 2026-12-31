@@ -3,12 +3,13 @@
 
 //! Which file was being opened when Photos ended all at once. A library that's loaded (mpv's, and what it uses itself) can end the
 //! whole app over one file, and nothing here can catch that. The same file would be next again at every start. So there's a note of
-//! each while it's open. One that's still there afterwards is of a file that ended Photos: it's left alone until it changes, or until
-//! there's another version of Photos.
+//! each while it's open. One that's still there afterwards is of a file that may have ended Photos. Once can be chance: the
+//! computer went off, or it was another file's fault. After the second time it's left alone until it changes, or until there's another
+//! version of Photos.
 
 use sha2::{Digest, Sha256};
 use std::fs::{File, TryLockError};
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
@@ -42,7 +43,7 @@ impl Notes {
         self.now.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    /// Before a file is opened. None: it ended Photos before, or Photos is closing.
+    /// Before a file is opened. None: it ended Photos twice, or Photos is closing.
     pub fn begin(&self, file: &Path) -> Option<Trying<'_>> {
         let mut now = self.now();
         if now.closing {
@@ -68,15 +69,18 @@ impl Notes {
             Ok(()) => {}
             Err(TryLockError::WouldBlock | TryLockError::Error(_)) => return without,
         }
-        if note.metadata().is_ok_and(|m| m.len() > 0) {
+        // (a line for each time; reading them leads to the end, where the next one goes)
+        let mut before = String::new();
+        let _ = note.read_to_string(&mut before);
+        if before.lines().count() > 1 {
             crate::note!(
-                "Photos ended while this was open, so it's left alone: {}",
+                "Photos ended twice while this was open, so it's left alone: {}",
                 crate::log::own(file.display())
             );
             return None;
         }
         // (for whoever looks for the one that did it)
-        let _ = writeln!(note, "{}", file.display());
+        let _ = writeln!(note, "{}", file.display().to_string().replace('\n', " "));
         now.open.push(at.clone());
         Some(Trying {
             notes: self,
@@ -155,8 +159,12 @@ pub(crate) mod tests {
     fn a_file_that_ended_photos_is_left_alone() {
         let d = tempfile::tempdir().unwrap();
         let (notes, a, b) = two(d.path());
+        // (once: it could have been the computer going off. It went well then: that's forgotten)
         crash_over(&notes.dir, &a);
-        assert!(notes.begin(&a).is_none(), "it ended Photos");
+        assert!(notes.begin(&a).is_some(), "tried once more");
+        crash_over(&notes.dir, &a);
+        crash_over(&notes.dir, &a);
+        assert!(notes.begin(&a).is_none(), "it ended Photos twice");
         assert!(notes.begin(&a).is_none(), "still so the next time");
         assert!(notes.begin(&b).is_some(), "the others are fine");
         std::fs::write(&a, "another film").unwrap();

@@ -51,12 +51,13 @@ fn system(os_release: &str) -> String {
 }
 
 /// The address of a new report, with what went wrong in the user's words and the log's last lines
-/// (`noted`): as many as GitHub takes in an address.
+/// (`noted`): as many as GitHub takes in an address. (Of someone who has to sign in first it loses the report from
+/// about 4,600 characters on: tried 2027-01-01.)
 pub fn link(what: &str, details: &str, noted: &str) -> String {
     let mut lines: Vec<&str> = noted.lines().collect();
     loop {
         let link = link_with(what, details, &lines.join("\n"));
-        if link.len() <= 7500 || lines.is_empty() {
+        if link.len() <= 4400 || lines.is_empty() {
             return link;
         }
         lines.remove(0);
@@ -101,6 +102,6 @@ mod tests {
         // too long for an address: the newest lines stay
         let many = (0..400).map(|n| format!("line {n}: “é”\n"));
         let l = link("x", "a", &many.collect::<String>());
-        assert!(l.len() <= 7500 && l.contains("line+399") && !l.contains("line+1%3A"));
+        assert!(l.len() <= 4400 && l.contains("line+399") && !l.contains("line+1%3A"));
     }
 }

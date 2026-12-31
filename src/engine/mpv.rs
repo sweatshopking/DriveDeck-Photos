@@ -772,6 +772,7 @@ mod tests {
         };
         let dir = d.path().join("notes");
         crate::engine::tried::tests::crash_over(&dir, &bad);
+        crate::engine::tried::tests::crash_over(&dir, &bad);
         let notes = Notes::new(dir);
         // (not broken: that would be kept in mind for good, whatever version comes)
         assert_eq!(still_with(&notes, &bad, 512), Err(NoStill::NotNow));

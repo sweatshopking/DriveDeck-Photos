@@ -15,7 +15,7 @@ use std::sync::OnceLock;
 
 /// A new file is begun when Photos opens and this one is bigger.
 const FULL: u64 = 512 << 10;
-/// It never gets bigger than this, even if something says the same thing all day.
+/// It's begun anew at this size while Photos is open, even if a library says the same thing all day.
 const MOST: u64 = 4 << 20;
 /// How many lines go along with a report, and how many characters: a link can't be longer.
 const LINES: usize = 40;
@@ -76,6 +76,13 @@ fn start_at(at: &Path) {
     if LOG.set(Log { file, terminal }).is_err() {
         return;
     }
+    // (what libraries print goes straight into it, so nothing else would notice)
+    std::thread::spawn(|| {
+        while let Some(log) = LOG.get() {
+            std::thread::sleep(std::time::Duration::from_secs(60));
+            keep_small(&log.file, MOST);
+        }
+    });
     std::panic::set_hook(Box::new(|p| {
         let what = p.payload();
         let what = (what.downcast_ref::<&str>().copied())
@@ -107,13 +114,17 @@ pub fn write(what: &str) {
         return;
     };
     let line = format!("{} {what}\n", chrono::Local::now().format("%F %T"));
-    if log.file.metadata().is_ok_and(|m| m.len() > MOST) {
-        let _ = log.file.set_len(0);
-    }
     // (in one go: other threads, and another Photos, write there too)
     let _ = (&log.file).write_all(line.as_bytes());
     if let Some(mut t) = log.terminal.as_ref() {
         let _ = t.write_all(format!("{what}\n").as_bytes());
+    }
+}
+
+fn keep_small(file: &File, most: u64) {
+    if file.metadata().is_ok_and(|m| m.len() > most) {
+        let _ = file.set_len(0);
+        let _ = (&*file).write_all(b"-- it had grown too big, and starts again here --\n");
     }
 }
 
@@ -218,26 +229,37 @@ fn without_own(line: &str, names: &[String]) -> String {
     }
     out.push_str(rest);
     // names in Photos' own texts, in any language
-    if let Some(from) = out.find(['“', '„', '«', '「'])
-        && let Some(to) = out.rfind(['”', '“', '»', '」']).filter(|to| *to > from)
-    {
-        let end = to + out[to..].chars().next().map_or(0, char::len_utf8);
+    // (Swedish has the same one on both sides; one that never ends: all the rest)
+    if let Some(from) = out.find(['“', '„', '«', '「', '”']) {
+        let to = out.rfind(['”', '“', '»', '」']).filter(|to| *to > from);
+        let end = to.map_or(out.len(), |to| {
+            to + out[to..].chars().next().map_or(0, char::len_utf8)
+        });
         out.replace_range(from..end, LEFT_OUT);
+    }
+    if let Some(at) = out.to_ascii_lowercase().find("file:/") {
+        out.truncate(at);
+        out.push_str(LEFT_OUT);
     }
     // a path, by whoever wrote it: names can have spaces, so nobody knows where it ends
     let mut last = ' ';
     for (i, c) in out.char_indices() {
         let next = out[i + c.len_utf8()..].chars().next();
-        let begins = last.is_whitespace() || "\"'`(=:,[<".contains(last);
+        // (not in "and/or" and "../video/repack.c")
+        let begins = !last.is_alphanumeric() && !"./".contains(last);
         let path = match c {
-            '/' => begins && next.is_some_and(|n| !n.is_whitespace()) && !out[..i].ends_with(":/"),
+            // ("https://" isn't one: addresses go below)
+            '/' => {
+                begins
+                    && next.is_some_and(|n| !n.is_whitespace())
+                    && !(last == ':' && next == Some('/'))
+            }
             '~' => begins && next == Some('/'),
             // (Windows: C:\)
             '\\' => last == ':' || next == Some('\\'),
             _ => false,
         };
-        // ("https://" isn't one: addresses go below)
-        if path && !out[i..].starts_with("//") {
+        if path {
             out.truncate(i);
             out.push_str(LEFT_OUT);
             break;
@@ -395,7 +417,11 @@ mod tests {
             ),
             ("open '/mnt/x y/a.jpg'".into(), "open '(left out)"),
             ("path=~/Pictures/a.jpg".into(), "path=(left out)"),
-            ("file:///home/x/a b.jpg".into(), "(left out) b.jpg"),
+            ("at file:///home/x/a b.jpg".into(), "at (left out)"),
+            ("open ‘/home/x/a b.jpg’".into(), "open ‘(left out)"),
+            ("on //nas/x/a b.jpg".into(), "on (left out)"),
+            ("Spara i ”Familjen Berg” nu".into(), "Spara i (left out) nu"),
+            ("i ”Familjen Be".into(), "i (left out)"),
             ("at C:\\Users\\me\\a b.jpg".into(), "at C:(left out)"),
             (
                 "from https://cloud.example.org/… failed".into(),
@@ -436,6 +462,16 @@ mod tests {
             "slint-1.18/lib.rs"
         );
         assert_eq!(source("src/app.rs"), "src/app.rs");
+    }
+
+    #[test]
+    fn it_never_fills_the_disk() {
+        let f = tempfile::tempfile().unwrap();
+        f.set_len(100).unwrap();
+        keep_small(&f, 100);
+        assert_eq!(f.metadata().unwrap().len(), 100);
+        keep_small(&f, 60);
+        assert!(f.metadata().unwrap().len() < 160);
     }
 
     /// (only does something when the test below starts it, in a process of its own)
