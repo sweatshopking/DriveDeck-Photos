@@ -266,7 +266,11 @@ fn look(way: &Way, told: &str) -> Option<News> {
         Way::AppImage(_) => match install(way, &release) {
             Ok(true) => Some(News::Ready(release.version)),
             // (by itself it doesn't complain either)
-            _ => None,
+            Ok(false) => None,
+            Err(e) => {
+                crate::note!("updating to {}: {e}", release.version);
+                None
+            }
         },
     }
 }
@@ -287,7 +291,10 @@ pub fn now(tell: impl Fn(News) + Send + 'static) {
         tell(match done {
             Ok((true, v)) => News::Ready(v),
             Ok((false, _)) => News::Stopped,
-            Err(e) => News::Problem(e),
+            Err(e) => {
+                crate::note!("updating: {e}");
+                News::Problem(e)
+            }
         });
     });
 }

@@ -19,6 +19,7 @@ pub mod glass;
 pub mod history;
 pub mod layout;
 pub mod library;
+pub mod log;
 pub mod looker;
 pub mod lookup;
 pub mod map;

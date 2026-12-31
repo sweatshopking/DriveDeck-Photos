@@ -284,7 +284,7 @@ export component PhotosWindow inherits Window {
     in property <bool> exact-on;
     in property <[MemoryCard]> memories; in property <string> memories-title; in property <bool> memories-on; in property <bool> share-results; callback toggle-share-results();
     callback memory-clicked(int); callback memories-away(); callback toggle-memories();
-    callback toggle-exact(); callback people-off(); callback ask-report(); callback do-report(string); callback do-person(string); callback not-them(int);
+    callback toggle-exact(); callback people-off(); callback ask-report(); callback show-log(); callback do-report(string); callback do-person(string); callback not-them(int);
     in property <string> v-file;           // its folder
     in property <string> v-file-name;
     in property <[image]> strip;
@@ -1069,7 +1069,8 @@ export component PhotosWindow inherits Window {
                     if G.out != "": OptionLine { name: @tr("Photos {} is out", G.out); detail: G.working ? @tr("Getting the new version…") : @tr("You have {}. It asks for your password", G.version); action: @tr("Update"); used => { G.update(); } }
                     if G.ours: OptionLine { name: @tr("Keep Photos up to date"); detail: G.ready != "" ? @tr("Photos {} is there the next time you open it", G.ready) : root.offline ? @tr("Waits while Photos stays offline. You have {}", G.version) : @tr("Asks GitHub once a day for a newer one. You have {}", G.version); on: G.on; used => { G.turn(); } }
                     for n in root.needs: OptionLine { name: @tr("{} can't be shown yet", n.name); detail: @tr("Your system is missing one part. It's free to add"); action: @tr("Fix…"); used => { root.options = false; root.ask-need(n.kind); } }
-                    OptionLine { name: @tr("Report a bug"); detail: @tr("You read it and send it yourself"); action: @tr("Report…"); used => { root.ask-report(); } } } }
+                    OptionLine { name: @tr("Report a bug"); detail: @tr("You read it and send it yourself"); action: @tr("Report…"); used => { root.ask-report(); } }
+                    OptionLine { name: @tr("Log"); detail: @tr("What Photos writes down in case something goes wrong. It stays on this computer"); action: @tr("Open…"); used => { root.show-log(); } } } }
         }
     }
 
@@ -1124,6 +1125,11 @@ export component PhotosWindow inherits Window {
                   ScrollBar { x: parent.width - self.width; seen: folder-f.height; all: folder-f.content-height; at <=> folder-f.content-y; height: parent.height; } }
                 if root.ask == 10 || (root.ask == 12 && root.ask-links != ""): Rectangle { height: min(150px, links-t.preferred-height + 22px); border-radius: 10px; background: #0b0c0e; border-width: 1px; border-color: #ffffff29; clip: true;
                     links-t := TextInput { x: 14px; y: 11px; width: parent.width - 28px; read-only: true; single-line: false; wrap: word-wrap; text: root.ask-links; font-size: 13px; color: T.ink; selection-background-color: #7ee0c366; selection-foreground-color: T.ink; accessible-label: root.ask == 12 ? @tr("The line to copy") : @tr("The link"); } }
+                if root.ask == 8 && root.ask-links != "": Text { text: @tr("The last lines of the log go along, without your names, files, and places:"); font-size: 13px; color: T.dim; wrap: word-wrap; }
+                if root.ask == 8 && root.ask-links != "": Rectangle { height: min(180px, log-t.preferred-height + 22px); border-radius: 10px; background: #0b0c0e; border-width: 1px; border-color: #ffffff29; clip: true;
+                    log-f := Flickable { width: parent.width - 14px; x: 0; height: parent.height; content-height: log-t.preferred-height + 22px;
+                        log-t := Text { x: 14px; y: 11px; width: parent.width - 20px; text: root.ask-links; font-family: T.mono; font-size: 11px; color: T.dim; wrap: word-wrap; } }
+                    ScrollBar { x: parent.width - self.width; height: parent.height; seen: log-f.height; all: log-f.content-height; at <=> log-f.content-y; } }
                 if root.ask-error != "": Text { text: root.ask-error; font-size: 13px; color: T.danger; wrap: word-wrap; }
                 HorizontalLayout { alignment: end; spacing: 10px;
                     PushButton { text: root.ask == 10 || root.ask == 12 ? @tr("Close") : @tr("Cancel"); clicked => { root.end-ask(); } }

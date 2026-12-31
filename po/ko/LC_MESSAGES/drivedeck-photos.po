@@ -657,6 +657,12 @@ msgstr "직접 읽어 보고 보냅니다"
 msgid "Report…"
 msgstr "신고…"
 
+msgid "Log"
+msgstr "로그"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "문제가 생길 때를 대비해 사진이 적어 두는 기록입니다. 이 컴퓨터에만 남습니다"
+
 msgid "Find a town"
 msgstr "도시 찾기"
 
@@ -716,6 +722,9 @@ msgstr "복사할 줄"
 
 msgid "The link"
 msgstr "링크"
+
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "로그의 마지막 몇 줄이 함께 들어갑니다. 이름, 파일, 장소는 빠져 있습니다:"
 
 msgid "Cancel"
 msgstr "취소"

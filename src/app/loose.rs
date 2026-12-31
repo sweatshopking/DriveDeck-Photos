@@ -41,7 +41,7 @@ pub(super) fn choose() {
                 }
                 Ok(None) => {}
                 Err(e) => {
-                    eprintln!("File picker: {e}");
+                    crate::note!("File picker: {e}");
                     ui.set_note(tr!("The folder picker couldn't be opened.").into());
                     ui.set_note_undo(false);
                 }
@@ -212,7 +212,7 @@ pub(super) fn take_in(s: &State, ui: &PhotosWindow, file: PathBuf, account: Stri
             .map_err(|e| e.to_string())
             .and_then(|l| scan::add(&l, &account, &root.join(&rel), &rel));
         if let Err(e) = &added {
-            eprintln!("{rel}: {e}");
+            crate::note!("adding {}: {e}", crate::log::own(&rel));
         }
         load_then(move |s, ui| match in_timeline(s, ui, &account, &rel) {
             Some(i) => super::open(s, ui, i),

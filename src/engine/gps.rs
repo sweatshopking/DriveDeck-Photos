@@ -114,18 +114,12 @@ impl GPSLocation {
         };
 
         if latitude.to_f64_safe().is_none() {
-            eprintln!(
-                "Latitude {:?} cannot be converted to a useable f64, so skipping.",
-                latitude
-            );
+            crate::note!("a photo's latitude can't be read, so it has no place");
             return None;
         }
 
         if longitude.to_f64_safe().is_none() {
-            eprintln!(
-                "Longitude {:?} cannot be converted to a useable f64, so skipping",
-                longitude
-            );
+            crate::note!("a photo's longitude can't be read, so it has no place");
             return None;
         }
 

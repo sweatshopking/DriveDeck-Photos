@@ -86,7 +86,7 @@ fn token(account: &str, fresh: bool) -> Result<Token, No> {
     let t = t?;
     all.insert(account.into(), t.clone());
     if let Err(e) = crate::storage::onedrive::renew(&at) {
-        eprintln!("online: the sign-in stays the one it was: {e}");
+        crate::note!("online: the sign-in stays the one it was: {e}");
     }
     Ok(t)
 }
@@ -553,7 +553,7 @@ fn keep_looking(
                 if let Err(e) = done
                     && !stale(round)
                 {
-                    eprintln!("online: {e}");
+                    crate::note!("online: {e}");
                     again = Duration::from_secs(60);
                 }
             }

@@ -69,9 +69,9 @@ impl Notes {
             Err(TryLockError::WouldBlock | TryLockError::Error(_)) => return without,
         }
         if note.metadata().is_ok_and(|m| m.len() > 0) {
-            eprintln!(
+            crate::note!(
                 "Photos ended while this was open, so it's left alone: {}",
-                file.display()
+                crate::log::own(file.display())
             );
             return None;
         }

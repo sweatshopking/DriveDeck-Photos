@@ -659,6 +659,12 @@ msgstr "Přečtete si to a odešlete sami"
 msgid "Report…"
 msgstr "Nahlásit…"
 
+msgid "Log"
+msgstr "Protokol"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "Co si Photos zapisuje pro případ, že se něco pokazí. Zůstává to v tomto počítači"
+
 msgid "Find a town"
 msgstr "Najít město"
 
@@ -718,6 +724,9 @@ msgstr "Řádek ke zkopírování"
 
 msgid "The link"
 msgstr "Odkaz"
+
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "Přiloží se poslední řádky protokolu, bez vašich jmen, souborů a míst:"
 
 msgid "Cancel"
 msgstr "Zrušit"

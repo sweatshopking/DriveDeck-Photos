@@ -649,7 +649,7 @@ fn take_off(ui: &PhotosWindow, id: String) {
         if let Ok(l) = Library::open(&library_file())
             && let Err(e) = l.forget_account(&id)
         {
-            eprintln!("disconnect: {e}");
+            crate::note!("disconnect: {e}");
         }
         let _ = slint::invoke_from_event_loop(load);
     });

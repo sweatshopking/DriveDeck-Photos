@@ -311,7 +311,9 @@ fn compare(
             });
         }
     };
+    crate::note!("looking for duplicates: {} to compare", all.len());
     let found = copies::find(all, &fine, &known, &AtomicBool::new(false), &tell);
+    crate::note!("duplicates: {} found", found.as_ref().map_or(0, Vec::len));
     write();
     Ok((found.unwrap_or_default(), fine.len()))
 }
@@ -394,6 +396,7 @@ fn found_them(s: &mut State, ui: &PhotosWindow, found: Result<(Vec<Group>, usize
             }
         }
         Err(e) => {
+            crate::note!("looking for duplicates stopped: {e}");
             ui.set_note(tr!("Looking for duplicates stopped: {}", e).into());
             ui.set_note_undo(false);
         }

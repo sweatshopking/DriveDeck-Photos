@@ -6,6 +6,21 @@
 
 use crate::need::{Kind, works};
 
+/// The version and the system, for the log: nothing is looked for or loaded.
+pub fn system_line() -> String {
+    let os = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
+    let kernel = std::fs::read_to_string("/proc/sys/kernel/osrelease").unwrap_or_default();
+    let env = |n: &str| std::env::var(n).unwrap_or_else(|_| "unknown".into());
+    format!(
+        "{}, {} {}, {}, {}",
+        system(&os),
+        std::env::consts::ARCH,
+        kernel.trim(),
+        env("XDG_CURRENT_DESKTOP"),
+        env("XDG_SESSION_TYPE")
+    )
+}
+
 /// What goes along, one thing a line.
 pub fn details() -> String {
     let os = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
@@ -35,13 +50,29 @@ fn system(os_release: &str) -> String {
         .to_string()
 }
 
-/// The address of a new report, with what went wrong in the user's words.
-pub fn link(what: &str, details: &str) -> String {
+/// The address of a new report, with what went wrong in the user's words and the log's last lines
+/// (`noted`): as many as GitHub takes in an address.
+pub fn link(what: &str, details: &str, noted: &str) -> String {
+    let mut lines: Vec<&str> = noted.lines().collect();
+    loop {
+        let link = link_with(what, details, &lines.join("\n"));
+        if link.len() <= 7500 || lines.is_empty() {
+            return link;
+        }
+        lines.remove(0);
+    }
+}
+
+fn link_with(what: &str, details: &str, noted: &str) -> String {
     let what = what.trim();
     let title: String = what.chars().take(80).collect();
-    let body = format!(
+    let mut body = format!(
         "**What went wrong**\n{what}\n\n**What I did just before**\n\n\n**Details**\n```\n{details}\n```\n"
     );
+    if !noted.is_empty() {
+        // (longer fences: an assertion can have backticks)
+        body += &format!("\n**Log**\n`````\n{noted}\n`````\n");
+    }
     url::Url::parse_with_params(
         "https://github.com/sweatshopking/DriveDeck-Photos/issues/new",
         [("title", title.as_str()), ("body", body.as_str())],
@@ -63,8 +94,13 @@ mod tests {
                 assert!(!d.contains(&v), "{private}");
             }
         }
-        let l = link(" It's & broken ", "a\nb");
+        let l = link(" It's & broken ", "a\nb", "");
+        assert!(!l.contains("Log"), "{l}");
         assert!(l.contains("title=It%27s+%26+broken&body="), "{l}");
         assert!(l.contains("%60%60%60%0Aa%0Ab%0A%60%60%60"), "{l}");
+        // too long for an address: the newest lines stay
+        let many = (0..400).map(|n| format!("line {n}: “é”\n"));
+        let l = link("x", "a", &many.collect::<String>());
+        assert!(l.len() <= 7500 && l.contains("line+399") && !l.contains("line+1%3A"));
     }
 }

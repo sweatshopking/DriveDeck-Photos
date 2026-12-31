@@ -22,13 +22,19 @@ pub fn show_in_file_manager(path: &Path) {
         .is_ok()
     });
     if !shown && let Some(dir) = path.parent() {
-        let _ = std::process::Command::new("xdg-open").arg(dir).status();
+        let _ = std::process::Command::new("xdg-open")
+            .arg(dir)
+            .stderr(std::process::Stdio::null())
+            .status();
     }
 }
 
 /// Opens a web page, or a place like the trash, with what the desktop opens those with.
 pub fn open_link(link: &str) {
-    let _ = std::process::Command::new("xdg-open").arg(link).status();
+    let _ = std::process::Command::new("xdg-open")
+        .arg(link)
+        .stderr(std::process::Stdio::null())
+        .status();
 }
 
 /// The Pictures folder, whatever it's called here, if there is one of its own.

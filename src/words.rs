@@ -24,7 +24,7 @@ pub fn start() {
 /// Once the window is made, before it's shown: its own texts.
 pub fn window() {
     if let Err(e) = slint::select_bundled_translation(i18n::language()) {
-        eprintln!("The window stays in English: {e}");
+        crate::note!("The window stays in English: {e}");
     }
 }
 

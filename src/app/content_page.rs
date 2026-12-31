@@ -49,7 +49,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
             }
             std::thread::spawn(|| {
                 if let Err(e) = content::forget(&library_file()) {
-                    eprintln!("photos: {e}");
+                    crate::note!("forgetting what photos show: {e}");
                 }
                 crate::results::due();
                 // (turned on again meanwhile: from the start)

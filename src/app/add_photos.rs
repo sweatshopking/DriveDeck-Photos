@@ -108,7 +108,7 @@ fn choose(folder: bool, at: Option<(String, String)>) {
         match picked {
             Ok(p) => begin(p, at),
             Err(e) => {
-                eprintln!("File picker: {e}");
+                crate::note!("File picker: {e}");
                 let _ = slint::invoke_from_event_loop(|| {
                     with(|_, ui| say(ui, tr!("The folder picker couldn't be opened.")));
                 });

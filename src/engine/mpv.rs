@@ -202,7 +202,42 @@ impl Mpv {
                 // (an older mpv may not know one: the rest still counts)
                 (lib.option)(handle, k.as_ptr(), v.as_ptr());
             }
-            ((lib.initialize)(handle) >= 0).then(|| Arc::new(m))
+            if (lib.initialize)(handle) < 0 {
+                return None;
+            }
+            // (once, for the log: when a video goes wrong, it depends on these)
+            static SAID: std::sync::Once = std::sync::Once::new();
+            SAID.call_once(|| {
+                let of = |n| m.text(n).unwrap_or_default();
+                crate::note!(
+                    "videos: {}, FFmpeg {}",
+                    of(c"mpv-version"),
+                    of(c"ffmpeg-version")
+                );
+            });
+            Some(Arc::new(m))
+        }
+    }
+
+    /// What mpv says of itself or the video.
+    fn text(&self, name: &CStr) -> Option<String> {
+        type Get = unsafe extern "C" fn(Handle, *const c_char) -> *mut c_char;
+        type Free = unsafe extern "C" fn(*mut c_void);
+        // SAFETY: documented functions of the same library; what the one gives is let go by the other
+        unsafe {
+            let get = self
+                .lib
+                ._lib
+                .get::<Get>(b"mpv_get_property_string\0")
+                .ok()?;
+            let free = self.lib._lib.get::<Free>(b"mpv_free\0").ok()?;
+            let s = get(self.handle, name.as_ptr());
+            if s.is_null() {
+                return None;
+            }
+            let text = CStr::from_ptr(s).to_string_lossy().into_owned();
+            free(s.cast());
+            Some(text)
         }
     }
 
@@ -722,20 +757,7 @@ mod tests {
                 assert!(Instant::now() < until, "no picture of {of}");
                 std::thread::sleep(Duration::from_millis(10));
             }
-            // SAFETY: a documented function of the same library; what it gives is let go by it, too
-            let got = unsafe {
-                type Get = unsafe extern "C" fn(Handle, *const c_char) -> *mut c_char;
-                let get = mpv.lib._lib.get::<Get>(b"mpv_get_property_string\0");
-                let free = mpv
-                    .lib
-                    ._lib
-                    .get::<unsafe extern "C" fn(*mut c_void)>(b"mpv_free\0");
-                let s = get.unwrap()(mpv.handle, c"video-out-params/pixelformat".as_ptr());
-                assert!(!s.is_null());
-                let got = CStr::from_ptr(s).to_string_lossy().into_owned();
-                free.unwrap()(s.cast());
-                got
-            };
+            let got = mpv.text(c"video-out-params/pixelformat").unwrap();
             assert_eq!(got, is, "of {of}");
         }
     }

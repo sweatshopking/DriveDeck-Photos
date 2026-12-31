@@ -704,6 +704,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     let yours_renewed = yours::check(&library_file());
     let (_, renewed) = Library::open_or_renew(&library_file());
+    if yours_renewed || renewed {
+        crate::note!("damaged, and made again: yours {yours_renewed}, the library {renewed}");
+    }
     let start_note = broken.or_else(|| {
         yours_renewed.then(|| {
             tr!("Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine.")
@@ -726,7 +729,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     words::window();
     // (once there is a window: before, there is nothing to tell it to)
     if let Err(e) = slint::set_xdg_app_id(APP_ID) {
-        eprintln!("The window goes without its name: {e}");
+        crate::note!("The window goes without its name: {e}");
     }
     // (as it was left; pictures for checks are always the same size)
     let left = if cfg!(feature = "shots") {
@@ -1706,17 +1709,24 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             ui.set_options(false);
             ui.set_ask_title(tr!("Report a bug").into());
             ui.set_ask_text(tr!("Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}", crate::report::details()).into());
+            ui.set_ask_links(crate::log::for_report().into());
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
             ui.set_ask(8);
         });
+    });
+    ui.on_show_log(|| {
+        let at = crate::log::file().to_string_lossy().into_owned();
+        std::thread::spawn(move || crate::desktop::open_link(&at));
     });
     ui.on_do_report(|what| {
         with(|_, ui| {
             if what.trim().is_empty() {
                 return ui.set_ask_error(tr!("Say in a few words what went wrong.").into());
             }
-            let link = crate::report::link(&what, &crate::report::details());
+            // (what was shown is what goes)
+            let noted = ui.get_ask_links();
+            let link = crate::report::link(&what, &crate::report::details(), &noted);
             std::thread::spawn(move || crate::desktop::open_link(&link));
             ui.invoke_end_ask();
         });
@@ -4333,9 +4343,22 @@ fn scan_in_background(mut sources: Vec<Source>, mut noticed: bool) {
                     if SCAN.lock().is_ok_and(|s| s.1.is_some()) {
                         break;
                     }
+                    let from = std::time::Instant::now();
                     match crate::library::scan::scan(lib, a, &mut saved) {
-                        Ok(n) => found += n.read + n.forgotten,
-                        Err(e) => eprintln!("{}: {e}", a.name),
+                        Ok(n) => {
+                            found += n.read + n.forgotten;
+                            if n.read + n.forgotten > 0 {
+                                crate::note!(
+                                    "scan of {}: {} there, {} read, {} gone, {:.1} s",
+                                    crate::log::own(&a.name),
+                                    n.seen,
+                                    n.read,
+                                    n.forgotten,
+                                    from.elapsed().as_secs_f32()
+                                );
+                            }
+                        }
+                        Err(e) => crate::note!("scan of {}: {e}", crate::log::own(&a.name)),
                     }
                 }
             }
@@ -4412,7 +4435,7 @@ fn same_ones(sources: &[Source]) {
         if let Ok(l) = &lib
             && let Err(e) = l.account_is_now(&was, &now)
         {
-            eprintln!("accounts: {e}");
+            crate::note!("accounts: {e}");
             continue;
         }
         for (a, _) in st.left_out.iter_mut().filter(|l| l.0 == was) {
@@ -4535,7 +4558,7 @@ fn pick(
             Ok(Some(dir)) => change_sources(|st, accounts| how(st, accounts, &dir).err()),
             Ok(None) => {}
             Err(e) => {
-                eprintln!("Folder picker: {e}");
+                crate::note!("Folder picker: {e}");
                 with(|_, ui| ui.set_o_note(tr!("The folder picker couldn't be opened.").into()));
             }
         });

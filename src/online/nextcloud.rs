@@ -609,7 +609,7 @@ impl Walk<'_> {
                         Err(e) if whole_server(&e) => return Err(e.words),
                         // (what was in there is unknown, not gone)
                         Err(e) => {
-                            eprintln!("online: a folder couldn't be read ({})", e.status);
+                            crate::note!("online: a folder couldn't be read ({})", e.status);
                             self.nodes.get_mut(&job.id).expect("asked for").whole = false;
                             Vec::new()
                         }

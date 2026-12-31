@@ -138,7 +138,7 @@ fn went(what: &str, s: Said) -> Option<()> {
     if !s.text.is_null() {
         // SAFETY: a text of the library's own, there as long as it is
         let text = unsafe { CStr::from_ptr(s.text) }.to_string_lossy();
-        eprintln!("libheif couldn't {what}: {text}");
+        crate::note!("libheif couldn't {what}: {text}");
     }
     None
 }

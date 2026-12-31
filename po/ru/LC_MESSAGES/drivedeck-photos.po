@@ -659,6 +659,12 @@ msgstr "Вы сами прочтёте и отправите"
 msgid "Report…"
 msgstr "Сообщить…"
 
+msgid "Log"
+msgstr "Журнал"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "Что «Фото» записывает на случай, если что-то пойдёт не так. Остаётся на этом компьютере"
+
 msgid "Find a town"
 msgstr "Найти город"
 
@@ -718,6 +724,9 @@ msgstr "Строка для копирования"
 
 msgid "The link"
 msgstr "Ссылка"
+
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "Прилагаются последние строки журнала, без ваших имён, файлов и мест:"
 
 msgid "Cancel"
 msgstr "Отмена"
