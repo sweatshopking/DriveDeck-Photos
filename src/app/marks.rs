@@ -4,6 +4,8 @@
 //! Stars and tags: in the details, for the picked photos, and in the filter.
 
 use super::*;
+use crate::changes::marked::Written;
+use crate::engine::marks_in::Say;
 use crate::library::marks::same;
 use drivedeck_core::tr;
 
@@ -36,6 +38,155 @@ pub(super) fn connect(ui: &PhotosWindow) {
             filtered(s, ui);
         });
     });
+    k.on_turn_files(|| {
+        with(|s, ui| {
+            let mut st = crate::settings::load();
+            st.marks_in_files = !st.marks_in_files;
+            crate::settings::save(&st);
+            options(s, ui);
+        });
+    });
+    k.on_all_into_files(|| {
+        with(|s, ui| {
+            let Some(all) = quick(|l| l.marks_unwritten(|a| s.roots.contains_key(a))) else {
+                return;
+            };
+            ui.global::<K>().set_unwritten(0);
+            ui.set_note(tr!("Saving the stars and tags in the photos…").into());
+            ui.set_note_undo(false);
+            send(s, all, Tell::All);
+        });
+    });
+}
+
+/// How it stands with the photos' own files, for the options.
+pub(super) fn options(s: &State, ui: &PhotosWindow) {
+    let on = crate::settings::load().marks_in_files;
+    let k = ui.global::<K>();
+    k.set_in_files(on);
+    let left = if on {
+        quick(|l| l.marks_unwritten(|a| s.roots.contains_key(a))).map_or(0, |v| v.len())
+    } else {
+        0
+    };
+    k.set_unwritten(left as i32);
+}
+
+/// What just changed goes into the photos' files too, if that's turned on.
+pub(super) fn into_files(s: &State, c: &mut Change) {
+    if let Change::Marked(b) = c
+        && crate::settings::load().marks_in_files
+    {
+        b.in_files = true;
+        send(s, b.known.clone(), Tell::Faults);
+    }
+}
+
+/// Taken back: in the files it went into too, whether or not it's still turned on.
+pub(super) fn back_in_files(s: &State, these: Vec<(i64, Say)>) {
+    if !these.is_empty() {
+        send(s, these, Tell::Faults);
+    }
+}
+
+/// A photo is another one inside now, maybe as it was before it got its stars and tags: they go in
+/// again, or another computer would take the old ones for the last word.
+pub(super) fn after_an_edit(s: &State, id: i64) {
+    if crate::settings::load().marks_in_files {
+        let mut these =
+            quick(|l| l.marks_unwritten(|a| s.roots.contains_key(a))).unwrap_or_default();
+        these.retain(|t| t.0 == id);
+        if !these.is_empty() {
+            send(s, these, Tell::Nothing);
+        }
+    }
+}
+
+/// What's said of it when it's done.
+#[derive(Clone, Copy, PartialEq)]
+enum Tell {
+    All,
+    /// Only when something couldn't be.
+    Faults,
+    /// (what was said of the edit stays, with its Undo)
+    Nothing,
+}
+
+/// `these`: photos, and which of their stars and tags (what's known of them when it's their turn).
+fn send(s: &State, these: Vec<(i64, Say)>, tell: Tell) {
+    let roots = s.roots.clone();
+    // (each lot takes its turn, so that a few thousand don't keep what's done meanwhile waiting)
+    let mut lots: Vec<Vec<(i64, Say)>> = these.chunks(64).map(<[_]>::to_vec).collect();
+    lots.reverse();
+    let (mut working, mut turn) = (Working::new(), Turn::take());
+    std::thread::spawn(move || {
+        let mut all = Written::default();
+        let mut wrong = None;
+        while let Some(lot) = lots.pop() {
+            turn.wait();
+            // (before and after: a scan that ends in between must look again too)
+            CHANGES.fetch_add(1, Ordering::AcqRel);
+            let done = carefully(|| {
+                let l = Library::open(&library_file())?;
+                let mut of = Vec::new();
+                for (id, about) in lot {
+                    // (where it is now: what went before may have moved it)
+                    if let Some((account, path)) = l.place_of(id)?
+                        && let Some(root) = roots.get(&account).cloned()
+                    {
+                        let t = Target {
+                            account,
+                            root,
+                            path,
+                        };
+                        of.push((t, about));
+                    }
+                }
+                changes::marked::write(&l, &of, &before_marks())
+            });
+            CHANGES.fetch_add(1, Ordering::AcqRel);
+            match done {
+                Ok(Ok(w)) => all.add(w),
+                Ok(Err(e)) => wrong = Some(e.to_string()),
+                Err(e) => wrong = Some(e),
+            }
+            if wrong.is_some() || CLOSED.load(Ordering::Acquire) || lots.is_empty() {
+                break;
+            }
+            (working, turn) = (Working::new(), Turn::take());
+        }
+        drop(turn);
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|_, ui| {
+                known_changed();
+                if all.news {
+                    load();
+                }
+                let text = report(&all, wrong, tell == Tell::All);
+                if let Some(text) = text.filter(|_| tell != Tell::Nothing) {
+                    ui.set_note(text.into());
+                    ui.set_note_undo(false);
+                }
+            });
+        });
+        drop(working);
+    });
+}
+
+/// `told`: also when all went well.
+fn report(w: &Written, wrong: Option<String>, told: bool) -> Option<String> {
+    let done =
+        (told && w.done > 0).then(|| tr!("Stars and tags saved in {}", words::photos(w.done)));
+    let failed = (w.failed > 0).then(|| {
+        tr!(
+            "Only Photos has the stars and tags of {}: {}",
+            words::photos(w.failed),
+            w.why.as_deref().unwrap_or_default()
+        )
+    });
+    let wrong = wrong.map(|e| tr!("That didn't work: {}", e));
+    let all: Vec<String> = [done, failed, wrong].into_iter().flatten().collect();
+    (told || !all.is_empty()).then(|| all.join(" · "))
 }
 
 fn give(s: &mut State, ui: &PhotosWindow, id: i32, n: u8) {

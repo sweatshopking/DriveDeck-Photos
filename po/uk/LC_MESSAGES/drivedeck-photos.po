@@ -581,6 +581,30 @@ msgstr "Сильна гумка"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "Увімкнено, у редакторі. Вимкнення звільнить 1,2 ГБ"
 
+msgid "Stars and tags"
+msgstr "Зірочки й теги"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Photos зберігає їх у власній бібліотеці. Якщо вони є і в самих фото, їх бачать інші програми."
+
+msgid "Save them in the photos too"
+msgstr "Зберігати їх і у фото"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG і PNG на цьому комп’ютері. Хмара знову завантажить змінені файли"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} фото ще не має їх"
+msgstr[1] "{n} фото ще не мають їх"
+msgstr[2] "{n} фото ще не мають їх"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Попередні версії фото якийсь час зберігаються, до 2 ГБ"
+
+msgid "Save"
+msgstr "Зберегти"
+
 msgid "Tidy up"
 msgstr "Лад у фотографіях"
 
@@ -982,9 +1006,6 @@ msgstr "Повторити"
 
 msgid "Hold to compare"
 msgstr "Утримуйте, щоб порівняти"
-
-msgid "Save"
-msgstr "Зберегти"
 
 msgid "Saving…"
 msgstr "Збереження…"
@@ -1888,6 +1909,15 @@ msgstr "Збережено як {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Щоб бачити вулиці, увімкніть «Показувати вулиці на карті» в «Параметрах»"
+
+msgid "Saving the stars and tags in the photos…"
+msgstr "Зірочки й теги зберігаються у фото…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Зірочки й теги збережено: {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Зірочки й теги є лише в Photos ({}): {}"
 
 msgid "Stars taken away"
 msgstr "Зірочки прибрано"
@@ -2804,14 +2834,14 @@ msgstr "Завантаження зупинилося на півдорозі. �
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Завантажено не те, що потрібно, тож це не використано."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "Відомості в цій фотографії не можна безпечно змінити."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Це відео ще не можна відтворити: у вашій системі немає mpv, безплатного програвача."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Файли для котів і собак не можна використати: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Відомості в цій фотографії не можна безпечно змінити."
 
 msgid "There's too little clear sky in that photo."
 msgstr "На тій фотографії замало чистого неба."

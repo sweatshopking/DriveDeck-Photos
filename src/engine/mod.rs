@@ -22,6 +22,7 @@ pub mod hdr;
 pub mod iptc;
 pub mod lib_file;
 pub mod lines;
+pub mod marks_in;
 pub mod metadata;
 pub mod motion;
 pub mod movie;

@@ -93,6 +93,9 @@ fn dropping(file: Option<PathBuf>, over: bool) {
 /// Locations being saved, or waiting for it.
 static PLACING: AtomicU64 = AtomicU64::new(0);
 
+/// The window is closed: what takes long stops after the files it's at.
+static CLOSED: AtomicBool = AtomicBool::new(false);
+
 /// Changes to files one after the other, in the order they were asked for.
 struct Turns(Mutex<(u64, u64)>, Condvar);
 static TURNS: Turns = Turns(Mutex::new((0, 0)), Condvar::new());
@@ -2025,6 +2028,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_options_open(|| {
         with(|s, ui| {
             ui.set_o_note("".into());
+            marks::options(s, ui);
             show_options(s, ui);
         });
     });
@@ -2159,6 +2163,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     #[cfg(feature = "shots")]
     let _shot_timers = shot.map(|shot| take_shot(&ui, shot));
     let ended = ui.run();
+    CLOSED.store(true, Ordering::Release);
     // (closed in the middle of a delete or a save: that's finished first)
     while WORKING.load(Ordering::Acquire) > 0 {
         std::thread::sleep(std::time::Duration::from_millis(20));
@@ -5763,6 +5768,11 @@ fn before_places() -> PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/before-places")
 }
 
+/// The same for stars and tags.
+fn before_marks() -> PathBuf {
+    drivedeck_core::core::data_home().join("drivedeck-photos/before-marks")
+}
+
 /// Where the originals of photos edited in their place are kept.
 fn originals() -> PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/originals")
@@ -5844,6 +5854,7 @@ fn changed_inside(s: &mut State, t: &Target) {
         s.images.remove(&id);
         s.small.remove(&id);
         s.asked.remove(&id);
+        marks::after_an_edit(s, id);
     }
 }
 
@@ -6402,9 +6413,10 @@ fn mark(
     make: impl FnOnce(&Library) -> rusqlite::Result<Change>,
 ) {
     match Library::open(&library_file()).and_then(|l| make(&l)) {
-        Ok(c) => {
+        Ok(mut c) => {
             let n = c.len();
             if n > 0 {
+                marks::into_files(s, &mut c);
                 s.done.push(c);
             }
             ui.set_note(say(n).into());
@@ -6697,6 +6709,10 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
         Change::Edited(t, ..) | Change::EditedOnline(t, ..) => Some(t.clone()),
         _ => None,
     };
+    let marked = match &last {
+        Change::Marked(b) if b.in_files => b.known.clone(),
+        _ => Vec::new(),
+    };
     let (working, turn) = (Working::new(), Turn::take());
     std::thread::spawn(move || {
         let _working = working;
@@ -6738,6 +6754,7 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
                 let left = left.map(|l| l.0).filter(|l| again && !l.is_empty());
                 s.done.extend(left);
                 ui.set_note(text.into());
+                marks::back_in_files(s, marked);
             });
             with(|s, _| {
                 if let Some(t) = &edited {

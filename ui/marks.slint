@@ -12,6 +12,9 @@ export global K {
     in property <int> stars; in property <[TagRow]> tags;
     callback set-stars(int, int);       // the photo (-1: the picked ones), how many
     callback ask-tag(int); callback do-tag(string); callback no-tag(int, string); callback find-tag(string);
+    // whether they go into the photos' files too, and how many don't have theirs yet
+    in property <bool> in-files; callback turn-files();
+    in property <int> unwritten; callback all-into-files();
 }
 
 export component Stars inherits HorizontalLayout {

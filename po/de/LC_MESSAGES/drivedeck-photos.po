@@ -574,6 +574,29 @@ msgstr "Der starke Radierer"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "An, im Editor. Ausschalten gibt 1,2 GB frei"
 
+msgid "Stars and tags"
+msgstr "Sterne und Schlagwörter"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Fotos hat sie in der eigenen Bibliothek. Sind sie auch in den Fotos gespeichert, sehen andere Apps sie auch."
+
+msgid "Save them in the photos too"
+msgstr "Auch in den Fotos speichern"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG und PNG auf diesem PC. Die Cloud lädt geänderte Dateien neu hoch"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} Foto hat sie noch nicht"
+msgstr[1] "{n} Fotos haben sie noch nicht"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Die Fotos, wie sie waren, bleiben eine Zeit lang erhalten, bis zu 2 GB"
+
+msgid "Save"
+msgstr "Speichern"
+
 msgid "Tidy up"
 msgstr "Aufräumen"
 
@@ -975,9 +998,6 @@ msgstr "Wiederholen"
 
 msgid "Hold to compare"
 msgstr "Zum Vergleichen halten"
-
-msgid "Save"
-msgstr "Speichern"
 
 msgid "Saving…"
 msgstr "Wird gespeichert …"
@@ -1879,6 +1899,15 @@ msgstr "Gespeichert als {}"
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Für Straßen schalte in den Optionen „Straßen auf der Karte anzeigen“ ein"
 
+msgid "Saving the stars and tags in the photos…"
+msgstr "Sterne und Schlagwörter werden in den Fotos gespeichert…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Sterne und Schlagwörter gespeichert in {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Sterne und Schlagwörter kennt hier nur die App Fotos ({}): {}"
+
 msgid "Stars taken away"
 msgstr "Sterne entfernt"
 
@@ -2777,14 +2806,14 @@ msgstr "Der Download brach mittendrin ab. Versuch es noch einmal."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Was heruntergeladen wurde, ist nicht das Richtige und wurde nicht verwendet."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "Die Angaben in diesem Foto lassen sich nicht sicher ändern."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Dieses Video lässt sich noch nicht abspielen: Deinem System fehlt mpv, ein kostenloses Abspielprogramm."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Die Dateien für Katzen und Hunde lassen sich nicht verwenden: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Die Angaben in diesem Foto lassen sich nicht sicher ändern."
 
 msgid "There's too little clear sky in that photo."
 msgstr "Auf diesem Foto ist zu wenig klarer Himmel."

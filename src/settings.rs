@@ -95,6 +95,8 @@ pub struct Settings {
     pub people: bool,
     /// DriveDeck accounts that are turned off here, by their settings folder.
     pub accounts_off: Vec<String>,
+    /// Stars and tags go into the photos' own files too. Off until asked for.
+    pub marks_in_files: bool,
     /// Folders on this computer added by hand.
     pub folders: Vec<String>,
     /// Folders left out: (account or added folder, "Trips/North/").
@@ -304,6 +306,7 @@ fn from_json(text: &str) -> Settings {
         content: v.get("content").and_then(Value::as_bool).unwrap_or(false),
         reading: v["reading"].as_bool().unwrap_or(false),
         look_online: v["look_online"].as_bool().unwrap_or(false),
+        marks_in_files: v["marks_in_files"].as_bool().unwrap_or(false),
         people: v.get("people").and_then(Value::as_bool).unwrap_or(false),
         maps: v.get("maps").and_then(Value::as_bool).unwrap_or(false),
         volume: v
@@ -361,6 +364,7 @@ fn with(mut v: Value, s: &Settings) -> Value {
     v["reading"] = json!(s.reading);
     v["look_online"] = json!(s.look_online);
     v["people"] = json!(s.people);
+    v["marks_in_files"] = json!(s.marks_in_files);
     v["no_memories"] = json!(s.no_memories);
     v["share_results"] = json!(s.share_results);
     v["slide_seconds"] = json!(s.slide_seconds);
@@ -485,6 +489,8 @@ mod tests {
             "off until asked for"
         );
         assert!(from_json(r#"{"maps": true}"#).maps);
+        assert!(!Settings::default().marks_in_files && !from_json("{}").marks_in_files);
+        assert!(from_json(r#"{"marks_in_files": true}"#).marks_in_files);
         assert!(
             !from_json(r#"{"maps": true}"#).exact_places,
             "its own switch"

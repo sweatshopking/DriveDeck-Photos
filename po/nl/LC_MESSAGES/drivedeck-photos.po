@@ -580,6 +580,29 @@ msgstr "De sterke gum"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "Aan, in de editor. Uitzetten maakt 1,2 GB vrij"
 
+msgid "Stars and tags"
+msgstr "Sterren en labels"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Foto's bewaart ze in de eigen bibliotheek. Staan ze ook in de foto's, dan zien andere apps ze ook."
+
+msgid "Save them in the photos too"
+msgstr "Ook in de foto's opslaan"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG en PNG op deze pc. De cloud uploadt gewijzigde bestanden opnieuw"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} foto heeft ze nog niet"
+msgstr[1] "{n} foto's hebben ze nog niet"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "De foto's zoals ze waren blijven een tijdje bewaard, tot 2 GB"
+
+msgid "Save"
+msgstr "Opslaan"
+
 msgid "Tidy up"
 msgstr "Opruimen"
 
@@ -981,9 +1004,6 @@ msgstr "Opnieuw"
 
 msgid "Hold to compare"
 msgstr "Ingedrukt houden om te vergelijken"
-
-msgid "Save"
-msgstr "Opslaan"
 
 msgid "Saving…"
 msgstr "Opslaan…"
@@ -1885,6 +1905,15 @@ msgstr "Opgeslagen als {}"
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Zet voor straten “Straten op de kaart tonen” aan bij Opties"
 
+msgid "Saving the stars and tags in the photos…"
+msgstr "Sterren en labels worden in de foto's opgeslagen…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Sterren en labels opgeslagen in {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Alleen de app Foto's heeft de sterren en labels van {}: {}"
+
 msgid "Stars taken away"
 msgstr "Sterren weggehaald"
 
@@ -2783,14 +2812,14 @@ msgstr "Het downloaden stopte halverwege. Probeer het opnieuw."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Wat is gedownload is niet wat het moet zijn en is dus niet gebruikt."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "De gegevens in deze foto kunnen niet veilig worden gewijzigd."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Deze video kan nog niet worden afgespeeld: je systeem mist mpv, een gratis speler."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "De bestanden voor katten en honden kunnen niet worden gebruikt: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "De gegevens in deze foto kunnen niet veilig worden gewijzigd."
 
 msgid "There's too little clear sky in that photo."
 msgstr "Op die foto is te weinig vrije lucht te zien."

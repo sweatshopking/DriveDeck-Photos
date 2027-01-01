@@ -580,6 +580,29 @@ msgstr "Güçlü silgi"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "Açık, düzenleyicide. Kapatmak 1,2 GB yer açar"
 
+msgid "Stars and tags"
+msgstr "Yıldızlar ve etiketler"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Fotoğraflar bunları kendi arşivinde tutar. Fotoğraflara da kaydedilirse diğer uygulamalar da görür."
+
+msgid "Save them in the photos too"
+msgstr "Fotoğraflara da kaydet"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "Bu bilgisayardaki JPEG ve PNG. Bulut, değişen dosyaları yeniden yükler"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} fotoğrafta henüz yok"
+msgstr[1] "{n} fotoğrafta henüz yok"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Fotoğrafların eski hâlleri bir süre saklanır, en çok 2 GB"
+
+msgid "Save"
+msgstr "Kaydet"
+
 msgid "Tidy up"
 msgstr "Düzene sok"
 
@@ -981,9 +1004,6 @@ msgstr "Yinele"
 
 msgid "Hold to compare"
 msgstr "Karşılaştırmak için basılı tutun"
-
-msgid "Save"
-msgstr "Kaydet"
 
 msgid "Saving…"
 msgstr "Kaydediliyor…"
@@ -1885,6 +1905,15 @@ msgstr "{} olarak kaydedildi"
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Sokaklar için Seçenekler'de “Haritada sokakları göster”i açın"
 
+msgid "Saving the stars and tags in the photos…"
+msgstr "Yıldızlar ve etiketler fotoğraflara kaydediliyor…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Yıldızlar ve etiketler kaydedildi: {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Yıldızlar ve etiketler yalnızca Fotoğraflar uygulamasında ({}): {}"
+
 msgid "Stars taken away"
 msgstr "Yıldızlar kaldırıldı"
 
@@ -2783,14 +2812,14 @@ msgstr "İndirme yarıda kaldı. Yeniden deneyin."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "İndirilen şey olması gereken değil, bu yüzden kullanılmadı."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "Bu fotoğrafın bilgileri güvenle değiştirilemiyor."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Bu video henüz oynatılamıyor: sisteminizde ücretsiz oynatıcı mpv eksik."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Kedi ve köpek dosyaları kullanılamıyor: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Bu fotoğrafın bilgileri güvenle değiştirilemiyor."
 
 msgid "There's too little clear sky in that photo."
 msgstr "O fotoğrafta açık gökyüzü çok az."

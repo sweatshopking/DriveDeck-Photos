@@ -310,7 +310,7 @@ mod tests {
                 "slint" => ("@tr(", std::fs::read_to_string(&at).unwrap()),
                 _ => continue,
             };
-            let code = code.split("\n#[cfg(test)]\nmod ").next().unwrap();
+            let code = code.split("\n#[cfg(test)]\nmod tests {").next().unwrap();
             for t in code.split(call).skip(1) {
                 let Some(t) = t.trim_start().strip_prefix('"') else {
                     continue;

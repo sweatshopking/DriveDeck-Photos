@@ -16,6 +16,8 @@ use crate::library::cloud::{Far, News};
 use crate::library::{Library, scan};
 use crate::storage::files::{self, Trashed};
 
+pub mod marked;
+
 /// One photo to change.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Target {
@@ -793,7 +795,7 @@ pub fn save_copy(lib: &Library, mut target: Target, bytes: &[u8], ext: &str) -> 
     }
 }
 
-/// What Photos made of files itself by writing a place in them, by what they were: an edit from
+/// What Photos made of files itself by writing a place, stars, or tags in them, by what they were: an edit from
 /// before that can still be taken back.
 static SINCE: Mutex<BTreeMap<[u8; 32], [u8; 32]>> = Mutex::new(BTreeMap::new());
 
@@ -1014,9 +1016,12 @@ fn keep_before(was: &[u8], name: &str, kept: &std::path::Path) -> std::io::Resul
         let copy = kept.join(format!("before-{now}-{n}-{name}"));
         match std::fs::File::create_new(&copy) {
             Ok(mut f) => {
-                f.write_all(was)?;
-                f.sync_all()?;
-                return Ok(copy);
+                let done = f.write_all(was).and_then(|()| f.sync_all());
+                if done.is_err() {
+                    // (half a copy is none)
+                    let _ = std::fs::remove_file(&copy);
+                }
+                return done.map(|()| copy);
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
             Err(e) => return Err(e),
@@ -1024,20 +1029,41 @@ fn keep_before(was: &[u8], name: &str, kept: &std::path::Path) -> std::io::Resul
     }
 }
 
-/// Writes a place into the photo: a copy of it is kept and checked first, and what's on the drive
-/// afterwards is read again. If that isn't what it should be, the photo is put back. An error of the
-/// kind `InvalidData`: this file can't hold one.
-fn write_place(
+/// Keeps no more than `most` bytes of those copies: the oldest go.
+fn keep_under(kept: &std::path::Path, most: u64) {
+    let mut all: Vec<_> = (std::fs::read_dir(kept).into_iter().flatten().flatten())
+        .filter(|e| e.file_name().to_string_lossy().starts_with("before-"))
+        .filter_map(|e| {
+            let m = e.metadata().ok().filter(|m| m.is_file())?;
+            Some((m.modified().ok()?, m.len(), e.path()))
+        })
+        .collect();
+    all.sort();
+    let mut now: u64 = all.iter().map(|a| a.1).sum();
+    for (_, size, file) in all {
+        if now <= most {
+            break;
+        }
+        if std::fs::remove_file(file).is_ok() {
+            now -= size;
+        }
+    }
+}
+
+/// Writes something into the photo's notes (`with` makes the new file of the old one): a copy of it is
+/// kept and checked first, and what's on the drive afterwards is read again. If that isn't what it
+/// should be, the photo is put back. Says whether anything had to change. An error of the kind
+/// `InvalidData`: this file can't hold it.
+fn rewrite(
     file: &std::path::Path,
-    at: Option<(f64, f64)>,
+    with: impl FnOnce(&[u8]) -> Result<Vec<u8>, String>,
     kept: &std::path::Path,
-) -> std::io::Result<()> {
+) -> std::io::Result<bool> {
     use std::io::Error;
     let was = std::fs::read(file)?;
-    let new = crate::engine::place_in::with_place(&was, at)
-        .map_err(|e| Error::new(std::io::ErrorKind::InvalidData, e))?;
+    let new = with(&was).map_err(|e| Error::new(std::io::ErrorKind::InvalidData, e))?;
     if new == was {
-        return Ok(());
+        return Ok(false);
     }
     let copy = keep_before(
         &was,
@@ -1054,7 +1080,21 @@ fn write_place(
         return Err(Error::other(tr!("The original couldn't be kept.")));
     }
     placed(&was, &new);
-    Ok(())
+    Ok(true)
+}
+
+/// The same for a place.
+fn write_place(
+    file: &std::path::Path,
+    at: Option<(f64, f64)>,
+    kept: &std::path::Path,
+) -> std::io::Result<()> {
+    rewrite(
+        file,
+        |was| crate::engine::place_in::with_place(was, at),
+        kept,
+    )
+    .map(|_| ())
 }
 
 /// A photo, and where it was taken.

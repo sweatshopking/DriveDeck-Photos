@@ -187,6 +187,22 @@ pub fn lies(bytes: &[u8]) -> (Option<u32>, Option<(f64, f64)>) {
     (m.orientation, m.latitude.zip(m.longitude))
 }
 
+/// The stars and tags a JPEG or PNG that's only in memory has: what `from_path` would read there.
+pub(super) fn marks(file: &[u8]) -> (Option<u8>, Vec<String>) {
+    let head = &file[..file.len().min(HEAD as usize)];
+    let mut exif = read_exif(&mut std::io::Cursor::new(head));
+    if exif.is_none() && file.starts_with(b"\x89PNG") {
+        exif = read_exif(&mut std::io::Cursor::new(file));
+    }
+    let said = motion::said(head);
+    let stars = exif.as_ref().and_then(|e| from_exif(e).stars);
+    let mut tags = said.tags;
+    if tags.is_empty() {
+        tags = iptc::tags(head, exif.as_ref());
+    }
+    (stars.or(said.stars), tags)
+}
+
 fn text(e: &Exif, tag: Tag) -> Option<String> {
     let f = e.get_field(tag, In::PRIMARY)?;
     let s = match &f.value {

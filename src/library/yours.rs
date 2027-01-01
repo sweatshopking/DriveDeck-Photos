@@ -969,7 +969,7 @@ impl Library {
     }
 
     /// Its size and time as the library has them: it may have been edited since they were noted.
-    pub(super) fn as_it_is(&self, account: &str, path: &str) -> rusqlite::Result<()> {
+    pub fn as_it_is(&self, account: &str, path: &str) -> rusqlite::Result<()> {
         self.db.execute(
             "UPDATE yours.files SET (size, modified) = (SELECT size, modified FROM main.items
                  WHERE account = ?1 AND path = ?2)

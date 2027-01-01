@@ -513,7 +513,7 @@ pub(super) fn gain_map(jpeg: &[u8]) -> Option<&[u8]> {
 }
 
 /// The other pictures a JPEG's index says are in the same file. `index`: where it starts.
-fn pictures(jpeg: &[u8], index: usize) -> Vec<&[u8]> {
+pub(super) fn pictures(jpeg: &[u8], index: usize) -> Vec<&[u8]> {
     let Some(t) = jpeg.get(index..).and_then(Tiff::new) else {
         return Vec::new();
     };
