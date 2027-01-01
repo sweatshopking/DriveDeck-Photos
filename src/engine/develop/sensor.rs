@@ -23,7 +23,7 @@ pub struct Straight {
     pub h: usize,
     pub px: Vec<[u16; 3]>,
     /// The most each colour can be: more light than that the sensor couldn't tell apart. The
-    /// biggest is 1 (65535).
+    /// biggest is 1 (65535), or half of that once light was brought back (`highlights::bring_back`).
     pub full: [f32; 3],
 }
 

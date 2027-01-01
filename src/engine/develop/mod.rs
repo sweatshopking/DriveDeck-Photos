@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Develops RAW photos from what the sensor saw. Begun on January 1, 2027, and not used by the window yet: what's there is
-//! the reading (`sensor`), light that comes back (`light::bring_back`), and the start of the brightness curve.
+//! the reading (`sensor`), light that comes back (`highlights`), and the start of the brightness curve (`light`).
 //! What comes next: the note project-photos-raw.md.
 #![allow(dead_code)]
 
+mod highlights;
 mod light;
 pub(super) mod rows;
 mod sensor;
@@ -41,7 +42,7 @@ mod tests {
             };
             let took = t.elapsed().as_millis() - open;
             let t = std::time::Instant::now();
-            light::bring_back(&mut small);
+            highlights::bring_back(&mut small);
             let back = t.elapsed().as_millis();
             let m = s.matrix;
             let mut y: Vec<f32> = small
