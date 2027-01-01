@@ -1622,6 +1622,24 @@ mod tests {
     }
 
     #[test]
+    fn what_was_pointed_out_stays_when_only_the_notes_change() {
+        let lib = library(&[&[1]]);
+        let t = first(&lib, 0);
+        lib.add_face(t.item, &at(0.6, 2, 0.4), None)
+            .unwrap()
+            .unwrap();
+        // (stars went into the file, and later its faces are looked for anew)
+        let now = t.modified + 1;
+        lib.db
+            .execute("UPDATE items SET modified = ?1", [now])
+            .unwrap();
+        lib.same_picture(t.item, t.modified).unwrap();
+        let t = ToLook { modified: now, ..t };
+        lib.put_faces(&t, &[face(1, 0)]).unwrap();
+        assert_eq!(lib.faces_in(t.item).unwrap().len(), 2);
+    }
+
+    #[test]
     fn forgetting_leaves_nothing_in_the_files() {
         let d = tempfile::tempdir().unwrap();
         let file = d.path().join("library.db");

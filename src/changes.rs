@@ -1185,6 +1185,8 @@ fn tell_some(
         own: Option<(f64, f64)>,
         was_in: bool,
         write: bool,
+        /// Its size and time, as the library has them.
+        known: Option<(u64, i64)>,
     }
     let mut all = Vec::new();
     for (t, at) in of {
@@ -1197,6 +1199,7 @@ fn tell_some(
         let before = lib.told_place(id)?;
         // (taken away: only from a photo it was put in)
         let write = crate::engine::place_in::can(&t.root.join(&t.path)) && (at.is_some() || was_in);
+        let known = lib.known(&t.account, &t.path)?.map(|k| (k.0, k.1));
         if at.is_some() {
             // (known already, but the photo doesn't say it yet: it couldn't be written the last time)
             let again = write && !was_in && before.is_some();
@@ -1216,15 +1219,20 @@ fn tell_some(
             own,
             was_in,
             write,
+            known,
         });
     }
-    let written = together(&all, 8, |o| {
+    let (written, as_known): (Vec<_>, Vec<bool>) = together(&all, 8, |o| {
         let file = o.t.root.join(&o.t.path);
-        match o.write {
+        let now = std::fs::metadata(&file).ok().map(|m| scan::like(&m));
+        let done = match o.write {
             true => write_place(&file, o.at.or(o.own), kept),
             false => Err(std::io::ErrorKind::InvalidData.into()),
-        }
-    });
+        };
+        (done, now.is_some() && now == o.known)
+    })
+    .into_iter()
+    .unzip();
     // (those that are only online: a few at a time, or many would take minutes)
     let far: Vec<Option<Far>> = all
         .iter()
@@ -1241,7 +1249,8 @@ fn tell_some(
             .map(|f| write_place_online(f, o.at.or(o.own), kept))
     });
     let (mut beside, mut accounts) = (0, std::collections::BTreeSet::new());
-    for (((o, mut written), f), sent) in all.into_iter().zip(written).zip(far).zip(sent) {
+    let all = all.into_iter().zip(written).zip(as_known);
+    for ((((o, mut written), as_known), f), sent) in all.zip(far).zip(sent) {
         if let (Some(f), Some(sent)) = (f, sent) {
             written = sent.map(|(bytes, sent)| {
                 placed_online(&f, &crate::online::sent_over(lib, &f, &bytes, &sent));
@@ -1255,7 +1264,9 @@ fn tell_some(
             .filter(|e| o.write && e.kind() != std::io::ErrorKind::InvalidData)
             .map(|e| e.to_string());
         let written = written.is_ok();
-        let Told { t, id, at, .. } = o;
+        let Told {
+            t, id, at, known, ..
+        } = o;
         let stays = !written && o.was_in;
         if why.is_some() || stays {
             unsaved.these.push((t.clone(), at));
@@ -1277,6 +1288,10 @@ fn tell_some(
             let file = t.root.join(&t.path);
             if file.exists() {
                 let _ = scan::add(lib, &t.account, &file, &t.path);
+                // (only its notes are others: who's in it needn't be looked for again)
+                if let Some((_, was)) = known.filter(|_| as_known) {
+                    lib.same_picture(id, was)?;
+                }
             }
         } else if at.is_some() {
             lib.set_place_in_file(id, false)?;
@@ -2026,8 +2041,11 @@ mod tests {
         };
         let (one, two) = (Some((47.618551, -122.378055)), Some((51.5, -0.1)));
         let kept = d.path().join("kept");
+        lib.pretend_looked_at(id);
         let (done, beside, _) =
             tell_places(&lib, vec![(t("1.jpg"), one), (t("2.mp4"), one)], &kept).unwrap();
+        // (the picture is the same: who's in it needn't be looked for again)
+        assert_eq!(lib.looked_at(id), 3);
         assert_eq!((done.len(), beside, says()), (2, 1, Some(47.619)));
         assert_eq!(fs::read(root.join("2.mp4")).unwrap(), b"a video");
         assert!(lib.place_in_file(id).unwrap() && lib.told_place(id).unwrap() == one);

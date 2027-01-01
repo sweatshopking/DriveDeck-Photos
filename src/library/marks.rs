@@ -383,6 +383,13 @@ impl Library {
                 [item, was],
             )?;
         }
+        // (and whoever you pointed out in it is still where you said)
+        self.db.execute(
+            "UPDATE yours.pointed SET modified = (SELECT modified FROM main.items WHERE id = ?1)
+             WHERE modified = ?2 AND file = (SELECT f.id FROM yours.files f
+                 JOIN main.items i USING (account, path) WHERE i.id = ?1)",
+            [item, was],
+        )?;
         Ok(())
     }
 
