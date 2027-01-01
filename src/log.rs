@@ -26,6 +26,7 @@ const LEFT_OUT: &str = "(left out)";
 
 struct Log {
     file: File,
+    at: PathBuf,
     /// Where messages went before: the terminal, or the desktop's own log.
     terminal: Option<File>,
 }
@@ -73,14 +74,15 @@ fn start_at(at: &Path) {
     // (nowhere to keep it: Photos opens all the same)
     let Ok(file) = how.open(at) else { return };
     let terminal = system::take_over(&file, at);
-    if LOG.set(Log { file, terminal }).is_err() {
+    let at = at.to_path_buf();
+    if LOG.set(Log { file, at, terminal }).is_err() {
         return;
     }
     // (what libraries print goes straight into it, so nothing else would notice)
     std::thread::spawn(|| {
         while let Some(log) = LOG.get() {
             std::thread::sleep(std::time::Duration::from_secs(2));
-            keep_small(&log.file, MOST);
+            keep_small(&log.file, &log.at, MOST);
         }
     });
     std::panic::set_hook(Box::new(|p| {
@@ -114,7 +116,7 @@ pub fn write(what: &str) {
         return;
     };
     let line = format!("{} {what}\n", chrono::Local::now().format("%F %T"));
-    keep_small(&log.file, MOST);
+    keep_small(&log.file, &log.at, MOST);
     // (in one go: other threads, and another Photos, write there too)
     let _ = (&log.file).write_all(line.as_bytes());
     if let Some(mut t) = log.terminal.as_ref() {
@@ -122,9 +124,19 @@ pub fn write(what: &str) {
     }
 }
 
-fn keep_small(file: &File, most: u64) {
+fn keep_small(file: &File, at: &Path, most: u64) {
     if file.metadata().is_ok_and(|m| m.len() > most) {
-        let _ = file.set_len(0);
+        // (on Windows a file that's only ever added to can't be cut through the same door)
+        let cut = match cfg!(windows) {
+            true => OpenOptions::new()
+                .write(true)
+                .open(at)
+                .and_then(|f| f.set_len(0)),
+            false => file.set_len(0),
+        };
+        if cut.is_err() {
+            return;
+        }
         let _ = (&*file).write_all(b"-- it had grown too big, and starts again here --\n");
     }
 }
@@ -151,11 +163,13 @@ fn one_line(what: &str) -> String {
 }
 
 /// Where in the source, without the folders of whoever built it.
-fn source(file: &str) -> &str {
+fn source(file: &str) -> String {
+    // (built on Windows)
+    let file = file.replace('\\', "/");
     ["/registry/src/", "/git/checkouts/"]
         .iter()
         .find_map(|p| file.split_once(p)?.1.split_once('/'))
-        .map_or(file, |(_, rest)| rest)
+        .map_or(file.clone(), |(_, rest)| rest.to_string())
 }
 
 /// What Rust puts in quotes when something fails is often what was worked on: a text, a name.
@@ -380,11 +394,114 @@ mod system {
     }
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
 mod system {
-    /// (what libraries print isn't taken along here)
-    pub fn take_over(_: &std::fs::File, _: &std::path::Path) -> Option<std::fs::File> {
-        None
+    use std::ffi::{c_int, c_uint};
+    use std::fs::File;
+    use std::os::windows::io::{BorrowedHandle, IntoRawHandle};
+    use std::path::Path;
+    use std::sync::OnceLock;
+
+    use windows_sys::Win32::Foundation::{
+        EXCEPTION_ACCESS_VIOLATION, EXCEPTION_ILLEGAL_INSTRUCTION, EXCEPTION_INT_DIVIDE_BY_ZERO,
+        EXCEPTION_STACK_OVERFLOW, INVALID_HANDLE_VALUE,
+    };
+    use windows_sys::Win32::Storage::FileSystem::WriteFile;
+    use windows_sys::Win32::System::Console::{GetStdHandle, STD_ERROR_HANDLE, SetStdHandle};
+    use windows_sys::Win32::System::Diagnostics::Debug::{
+        EXCEPTION_POINTERS, SetUnhandledExceptionFilter,
+    };
+
+    // (of Windows' own C library, which Photos and the libraries that come with it share)
+    unsafe extern "C" {
+        fn __acrt_iob_func(which: c_uint) -> *mut libc::FILE;
+        fn _set_error_mode(how: c_int) -> c_int;
+    }
+    /// What a check in C finds wrong is printed, not shown in a window of its own.
+    const OUT_TO_STDERR: c_int = 1;
+    const UNBUFFERED: c_int = 4;
+
+    /// The log, for the last line: nothing may be asked for or made then.
+    static LAST: OnceLock<isize> = OnceLock::new();
+
+    /// As on Linux: what any part of Photos prints as an error goes to the log from now on. Gives where that went
+    /// before: nowhere, unless it was started from a terminal.
+    pub fn take_over(log: &File, _: &Path) -> Option<File> {
+        // SAFETY: documented calls with open files; what they give is checked. What stays is never closed.
+        unsafe {
+            let was = GetStdHandle(STD_ERROR_HANDLE);
+            let terminal = (!was.is_null() && was != INVALID_HANDLE_VALUE)
+                .then(|| BorrowedHandle::borrow_raw(was).try_clone_to_owned().ok())
+                .flatten()
+                .map(File::from);
+            let (Ok(rust), Ok(c)) = (log.try_clone(), log.try_clone()) else {
+                return terminal;
+            };
+            let rust = rust.into_raw_handle();
+            SetStdHandle(STD_ERROR_HANDLE, rust);
+            let number = libc::open_osfhandle(c.into_raw_handle() as isize, libc::O_APPEND);
+            let stderr = __acrt_iob_func(2);
+            if number >= 0 && !stderr.is_null() {
+                // (an app with a window has none, and then there's nothing to put the log in the place of)
+                if libc::fileno(stderr) < 0 {
+                    libc::freopen(c"NUL".as_ptr(), c"w".as_ptr(), stderr);
+                }
+                if libc::fileno(stderr) >= 0 {
+                    libc::dup2(number, libc::fileno(stderr));
+                }
+                libc::dup2(number, 2);
+                libc::setvbuf(stderr, std::ptr::null_mut(), UNBUFFERED, 0);
+            }
+            _set_error_mode(OUT_TO_STDERR);
+            if LAST.set(rust as isize).is_ok() {
+                SetUnhandledExceptionFilter(Some(ended));
+                type Handler = extern "C" fn(c_int);
+                libc::signal(libc::SIGABRT, aborted as Handler as libc::sighandler_t);
+            }
+            terminal
+        }
+    }
+
+    fn say(what: &[u8]) {
+        if let Some(log) = LAST.get() {
+            let mut n = 0;
+            // SAFETY: the handle is never closed, and the text is a static's
+            unsafe {
+                WriteFile(
+                    *log as _,
+                    what.as_ptr(),
+                    what.len() as u32,
+                    &mut n,
+                    std::ptr::null_mut(),
+                );
+            }
+        }
+    }
+
+    /// `abort` of a library in C. (It ends Photos when this returns.)
+    extern "C" fn aborted(_: c_int) {
+        say(b"-- Photos ended all at once: abort --\n");
+    }
+
+    unsafe extern "system" fn ended(about: *const EXCEPTION_POINTERS) -> i32 {
+        // SAFETY: Windows gives what it's about, as long as this runs
+        let code = unsafe {
+            about
+                .as_ref()
+                .and_then(|a| a.ExceptionRecord.as_ref())
+                .map_or(0, |r| r.ExceptionCode)
+        };
+        say(match code {
+            EXCEPTION_ACCESS_VIOLATION => b"-- Photos ended all at once: segfault --\n".as_slice(),
+            EXCEPTION_ILLEGAL_INSTRUCTION => {
+                b"-- Photos ended all at once: illegal instruction --\n"
+            }
+            EXCEPTION_INT_DIVIDE_BY_ZERO => b"-- Photos ended all at once: arithmetic error --\n",
+            EXCEPTION_STACK_OVERFLOW => b"-- Photos ended all at once: stack overflow --\n",
+            _ => b"-- Photos ended all at once: an error of another kind --\n",
+        });
+        // (on to whoever is next: Windows' own crash reports are as they were)
+        0
     }
 }
 
@@ -462,17 +579,24 @@ mod tests {
             source("/home/x/.cargo/registry/src/index.crates.io-1/slint-1.18/lib.rs"),
             "slint-1.18/lib.rs"
         );
-        assert_eq!(source("src/app.rs"), "src/app.rs");
+        assert_eq!(source(r"src\app.rs"), "src/app.rs");
+        assert_eq!(
+            source(r"C:\Users\x\.cargo\registry\src\index.crates.io-1\slint-1.18\lib.rs"),
+            "slint-1.18/lib.rs"
+        );
     }
 
     #[test]
     fn it_never_fills_the_disk() {
-        let f = tempfile::tempfile().unwrap();
-        f.set_len(100).unwrap();
-        keep_small(&f, 100);
-        assert_eq!(f.metadata().unwrap().len(), 100);
-        keep_small(&f, 60);
-        assert!(f.metadata().unwrap().len() < 160);
+        let d = tempfile::tempdir().unwrap();
+        let at = d.path().join("log.txt");
+        std::fs::write(&at, "x".repeat(1000)).unwrap();
+        // (opened as the log is)
+        let f = OpenOptions::new().append(true).open(&at).unwrap();
+        keep_small(&f, &at, 1000);
+        assert_eq!(f.metadata().unwrap().len(), 1000);
+        keep_small(&f, &at, 600);
+        assert!(f.metadata().unwrap().len() < 100);
     }
 
     /// (only does something when the test below starts it, in a process of its own)
@@ -487,15 +611,20 @@ mod tests {
         // SAFETY: a text that ends, written as a library in C does it
         unsafe {
             let said = c"lib.c:887: Assertion failed.\n";
-            libc::write(2, said.as_ptr().cast(), said.count_bytes());
+            libc::write(2, said.as_ptr().cast(), said.count_bytes() as _);
         }
         match std::env::var("DDP_TEST_END").as_deref() {
+            // SAFETY: it's meant to end here
+            #[cfg(windows)]
+            Ok("abort") => unsafe { libc::abort() },
+            #[cfg(unix)]
             Ok("abort") => std::process::abort(),
             // SAFETY: it's meant to end here
             Ok("segfault") => unsafe {
                 std::ptr::null_mut::<u8>().write_volatile(1);
             },
             // SAFETY: sent from outside, as another program would
+            #[cfg(unix)]
             Ok("sent") => unsafe {
                 libc::kill(libc::getpid(), libc::SIGSEGV);
                 std::thread::sleep(std::time::Duration::from_secs(5));
@@ -553,6 +682,31 @@ mod tests {
                 report.contains("lib.c:887") && !report.contains("mine"),
                 "{report}"
             );
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn what_was_said_at_the_end_is_in_the_log() {
+        let d = tempfile::tempdir().unwrap();
+        for (how, called) in [("abort", "abort"), ("segfault", "segfault")] {
+            let at = d.path().join(how).join("log.txt");
+            let out = run(&at, how);
+            assert!(!out.status.success());
+            let log = std::fs::read_to_string(&at).unwrap();
+            for has in [
+                "opens. ",
+                "‹mine.jpg›: a note",
+                "ERROR in src/log.rs:",
+                "lib.c:887",
+            ] {
+                assert!(log.contains(has), "{has}: {log}");
+            }
+            let last = format!("-- Photos ended all at once: {called} --");
+            assert!(log.lines().any(|l| l == last), "{log}");
+            assert!(String::from_utf8_lossy(&out.stderr).contains("a note"));
+            let report = report_of(&at);
+            assert!(!report.contains("mine"), "{report}");
         }
     }
 

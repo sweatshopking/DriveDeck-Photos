@@ -632,8 +632,6 @@ mod tests {
         assert!(due(&f), "the clock was wrong then");
     }
 
-    // (its programs are shell scripts)
-    #[cfg(unix)]
     #[test]
     fn one_that_broke_off_is_tried_again_in_an_hour() {
         let d = tempfile::tempdir().unwrap();
@@ -659,6 +657,8 @@ mod tests {
         assert_eq!(tries(&f, "1.2.0"), 0, "tomorrow it's three again");
     }
 
+    // (its programs are shell scripts)
+    #[cfg(unix)]
     #[test]
     fn only_what_is_right_and_works_takes_its_place() {
         let d = tempfile::tempdir().unwrap();

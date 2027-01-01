@@ -680,7 +680,7 @@ fn get_icloudpd(ui: &PhotosWindow) {
 
 /// Where they go: beside the other pictures, but never where they'd be sent on to another cloud.
 fn icloud_folder() -> PathBuf {
-    let home = std::env::var_os("HOME").map_or_else(std::env::temp_dir, PathBuf::from);
+    let home = std::env::home_dir().unwrap_or_else(std::env::temp_dir);
     let accounts = storage::accounts();
     crate::desktop::pictures()
         .filter(|p| sources::synced_by(p, &accounts).is_none())

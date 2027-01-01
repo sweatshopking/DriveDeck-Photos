@@ -58,6 +58,12 @@ pub fn offered() -> Option<fetch::File> {
             38643760,
             "8b04226868422f354f9dfcad3b34428ebcd4bdf361577a0e8a6a4985992140a7"
         )),
+        // (the only one for Windows; on PCs with an ARM processor Windows runs it too)
+        ("windows", _) => Some(file!(
+            "windows-amd64.exe",
+            22272820,
+            "79ee55cf4e26a5690aea2469c845ffc5309583e08a182dcf67b88a06df699ee4"
+        )),
         _ => None,
     }
 }
@@ -90,6 +96,18 @@ fn may_run(it: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// (on Windows without the black window that programs for the command line get)
+fn quiet(program: &Path) -> Command {
+    #[allow(unused_mut)]
+    let mut c = Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW);
+    }
+    c
+}
+
 /// "version:1.37.1, commit sha:…"
 fn version(said: &str) -> Option<[u64; 3]> {
     let v = said.trim().strip_prefix("version:")?.split(',').next()?;
@@ -112,13 +130,13 @@ pub fn program() -> Option<PathBuf> {
         .filter(|d| d.is_absolute())
         .map(|d| d.join(&name))
         .collect();
-    if let Some(home) = std::env::var_os("HOME") {
-        all.push(PathBuf::from(home).join(".local/bin").join(&name));
+    if let Some(home) = std::env::home_dir() {
+        all.push(home.join(".local/bin").join(&name));
     }
     all.extend(own);
     *found = all.into_iter().find(|p| {
         p.is_file()
-            && Command::new(p)
+            && quiet(p)
                 .arg("--version")
                 .stdin(Stdio::null())
                 .stderr(Stdio::null())
@@ -277,10 +295,22 @@ pub fn free(folder: &Path) -> Option<u64> {
         #[allow(clippy::unnecessary_cast)]
         return Some(s.f_bavail as u64 * s.f_frsize as u64);
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
     {
-        let _ = there;
-        None
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+        let name: Vec<u16> = there.as_os_str().encode_wide().chain([0]).collect();
+        let mut free = 0;
+        // SAFETY: a path that ends in 0, and a number to fill in; the others may be left out
+        let ok = unsafe {
+            GetDiskFreeSpaceExW(
+                name.as_ptr(),
+                &mut free,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+            )
+        };
+        (ok != 0).then_some(free)
     }
 }
 
@@ -301,6 +331,11 @@ pub enum Now {
 
 pub struct Run {
     child: Child,
+    #[cfg(windows)]
+    job: Option<job::Job>,
+    /// Where it unpacks itself: gone with it, for it's stopped too suddenly there to clear up.
+    #[cfg(windows)]
+    unpacked: PathBuf,
     address: String,
     said: Arc<Mutex<Vec<u8>>>,
 }
@@ -369,7 +404,7 @@ impl Run {
     }
 
     fn with(program: &Path, args: &[String], address: String) -> std::io::Result<Run> {
-        let mut c = Command::new(program);
+        let mut c = quiet(program);
         c.args(args)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -389,7 +424,21 @@ impl Run {
                 });
             }
         }
+        #[cfg(windows)]
+        let unpacked = {
+            static N: AtomicU64 = AtomicU64::new(0);
+            let all = drivedeck_core::core::cache_home().join("drivedeck-photos/icloudpd");
+            // (what was left when the computer went off)
+            clear_old(&all);
+            let n = N.fetch_add(1, Ordering::AcqRel);
+            let it = all.join(format!("{}-{n}", std::process::id()));
+            std::fs::create_dir_all(&it)?;
+            c.env("TMP", &it).env("TEMP", &it);
+            it
+        };
         let mut child = c.spawn()?;
+        #[cfg(windows)]
+        let job = job::Job::with(&child);
         let said = Arc::new(Mutex::new(Vec::new()));
         if let Some(mut out) = child.stderr.take() {
             let said = said.clone();
@@ -406,6 +455,10 @@ impl Run {
         }
         Ok(Run {
             child,
+            #[cfg(windows)]
+            job,
+            #[cfg(windows)]
+            unpacked,
             address,
             said,
         })
@@ -442,6 +495,11 @@ impl Run {
     }
 
     fn signal(&self, hard: bool) {
+        // (there's no asking here: whatever it started ends with it, at once)
+        #[cfg(windows)]
+        if let Some(j) = &self.job {
+            j.end();
+        }
         #[cfg(unix)]
         // SAFETY: the group was made for this child, which hasn't been waited for yet.
         unsafe {
@@ -454,6 +512,79 @@ impl Run {
 
 impl Drop for Run {
     fn drop(&mut self) {
+        self.end();
+        #[cfg(windows)]
+        {
+            if let Some(j) = &self.job {
+                j.end();
+            }
+            // (Windows lets go of a program's files a moment after it)
+            for _ in 0..20 {
+                if std::fs::remove_dir_all(&self.unpacked).is_ok() || !self.unpacked.exists() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(100));
+            }
+        }
+    }
+}
+
+/// Folders of runs that nobody cleared up, two days old or more.
+#[cfg(windows)]
+fn clear_old(all: &Path) {
+    for e in std::fs::read_dir(all).into_iter().flatten().flatten() {
+        let age = e.metadata().and_then(|m| m.modified()).ok();
+        let age = age.and_then(|m| m.elapsed().ok()).unwrap_or_default();
+        if age > Duration::from_secs(48 * HOUR) {
+            let _ = std::fs::remove_dir_all(e.path());
+        }
+    }
+}
+
+/// A program and all it starts, which end together: when they're told to, and when Photos ends, however that is.
+#[cfg(windows)]
+mod job {
+    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+    use windows_sys::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
+        SetInformationJobObject, TerminateJobObject,
+    };
+
+    pub struct Job(OwnedHandle);
+
+    impl Job {
+        pub fn with(child: &std::process::Child) -> Option<Job> {
+            // SAFETY: documented calls; the new handle is checked and has one owner, and the child's is open as long as it is
+            unsafe {
+                let h = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+                if h.is_null() {
+                    return None;
+                }
+                let job = Job(OwnedHandle::from_raw_handle(h));
+                let mut how: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+                how.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                let long = size_of_val(&how) as u32;
+                let ok = SetInformationJobObject(
+                    h,
+                    JobObjectExtendedLimitInformation,
+                    (&raw const how).cast(),
+                    long,
+                ) != 0
+                    && AssignProcessToJobObject(h, child.as_raw_handle()) != 0;
+                ok.then_some(job)
+            }
+        }
+
+        pub fn end(&self) {
+            // SAFETY: the handle is open as long as this is there
+            unsafe { TerminateJobObject(self.0.as_raw_handle(), 1) };
+        }
+    }
+}
+
+impl Run {
+    fn end(&mut self) {
         if !matches!(self.child.try_wait(), Ok(None)) {
             return;
         }
