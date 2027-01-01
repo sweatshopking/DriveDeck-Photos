@@ -18,6 +18,7 @@ const DPI: f64 = 300.0;
 const QUALITY: u8 = 93;
 /// Between the photos of one page, in mm.
 const GAP: f64 = 4.0;
+#[cfg(target_os = "linux")]
 const MOST_MM: f64 = 3000.0;
 
 /// A sheet as it's held, in mm, and its edges a printer can't reach: top, right, bottom, left.
@@ -31,14 +32,7 @@ pub struct Paper {
 impl Paper {
     /// What's in most printers here, for when the desktop doesn't say.
     pub fn usual() -> Self {
-        let lang = ["LC_ALL", "LC_PAPER", "LANG"]
-            .iter()
-            .find_map(|v| std::env::var(v).ok().filter(|v| !v.is_empty()))
-            .unwrap_or_default();
-        let letter = ["_US", "_CA", "_MX", "_PH", "_CO", "_CL", "_VE"]
-            .iter()
-            .any(|c| lang.contains(c));
-        let (wide, high) = if letter {
+        let (wide, high) = if letter() {
             (215.9, 279.4)
         } else {
             (210.0, 297.0)
@@ -49,6 +43,20 @@ impl Paper {
             edges: [6.0; 4],
         }
     }
+}
+
+#[cfg(windows)]
+use crate::desktop::letter_paper as letter;
+
+#[cfg(not(windows))]
+fn letter() -> bool {
+    let lang = ["LC_ALL", "LC_PAPER", "LANG"]
+        .iter()
+        .find_map(|v| std::env::var(v).ok().filter(|v| !v.is_empty()))
+        .unwrap_or_default();
+    ["_US", "_CA", "_MX", "_PH", "_CO", "_CL", "_VE"]
+        .iter()
+        .any(|c| lang.contains(c))
 }
 
 /// How the photos are put on the pages.
@@ -285,6 +293,7 @@ pub fn pages<W: Write>(
 
 /// What was chosen there, to print with.
 pub struct Chosen {
+    #[cfg(target_os = "linux")]
     token: u32,
     pub paper: Paper,
     /// Only these pages, the first and last of each part, counted from 0. None: all of them.
@@ -448,23 +457,32 @@ pub fn file() -> std::io::Result<std::fs::File> {
 
 /// Those that were opened earlier go, if they're this old.
 pub fn clear(old: Duration) {
-    if let Ok(dir) = place() {
-        let _ = clear_in(&dir, old);
+    let mut left = place().and_then(|d| clear_in(&d, old)).unwrap_or_default();
+    // (Windows keeps those the viewer has open: for ten minutes it's tried again, then when Photos starts)
+    for _ in 0..120 {
+        if left.is_empty() || !cfg!(windows) {
+            return;
+        }
+        std::thread::sleep(Duration::from_secs(5));
+        left.retain(|f| std::fs::remove_file(f).is_err() && f.exists());
     }
 }
 
 /// (The viewer may still be reading those of just now.)
 pub const READ: Duration = Duration::from_secs(60);
 
-fn clear_in(dir: &Path, old: Duration) -> std::io::Result<()> {
+/// Those that couldn't go.
+fn clear_in(dir: &Path, old: Duration) -> std::io::Result<Vec<PathBuf>> {
+    let mut left = Vec::new();
     for e in std::fs::read_dir(dir)?.flatten() {
         let made = e.metadata().and_then(|m| m.modified());
         let is = made.map_or(Duration::MAX, |m| m.elapsed().unwrap_or(Duration::MAX));
-        if e.file_name().to_string_lossy().starts_with(NAME) && is >= old {
-            let _ = std::fs::remove_file(e.path());
+        let ours = e.file_name().to_string_lossy().starts_with(NAME) && is >= old;
+        if ours && std::fs::remove_file(e.path()).is_err() {
+            left.push(e.path());
         }
     }
-    Ok(())
+    Ok(left)
 }
 
 const NAME: &str = "drivedeck-photos-print-";
@@ -474,14 +492,7 @@ const NAME: &str = "drivedeck-photos-print-";
 pub fn open(pdf: &mut std::fs::File) -> Result<(), String> {
     let why = |e: std::io::Error| crate::changes::why(&e);
     let file = place().and_then(|d| open_in(pdf, &d)).map_err(why)?;
-    #[cfg(target_os = "linux")]
-    let opened = crate::desktop::open_file(&file);
-    #[cfg(not(target_os = "linux"))]
-    let opened = {
-        crate::desktop::open_link(&file.to_string_lossy());
-        true
-    };
-    match opened {
+    match crate::desktop::open_file(&file) {
         true => Ok(()),
         false => {
             let _ = std::fs::remove_file(&file);
@@ -822,6 +833,7 @@ mod tests {
         let then = std::time::SystemTime::now() - 2 * READ;
         let old = std::fs::File::options().write(true).open(&one).unwrap();
         old.set_modified(then).unwrap();
+        drop(old);
         let three = open_in(&mut f, d.path()).unwrap();
         assert!(!one.exists() && two.exists() && three.exists());
         // the private place closes: all of them

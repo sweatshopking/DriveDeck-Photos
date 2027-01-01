@@ -3,8 +3,9 @@
 
 //! The rest of the desktop on Windows: Explorer, the folder picker, the known folders.
 
+use std::ffi::OsStr;
 use std::io::Result;
-use std::os::windows::ffi::OsStringExt;
+use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -54,10 +55,38 @@ pub fn show_in_file_manager(path: &Path) {
     let _ = explorer().raw_arg(line).status();
 }
 
+/// Opens a file of Photos' own with the app Windows has for its kind. False: there's none, or it couldn't.
+/// Never for files of others, as some kinds would be run.
+pub fn open_file(file: &Path) -> bool {
+    use windows_sys::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+    // SAFETY: only sets this thread up, as some apps are started through it (when it is already, that's fine)
+    unsafe { CoInitializeEx(std::ptr::null(), COINIT_APARTMENTTHREADED as u32) };
+    open(file.as_os_str())
+}
+
+/// The paper that's usual where this PC is: US Letter, rather than A4?
+pub fn letter_paper() -> bool {
+    use windows_sys::Win32::Globalization::{
+        GetLocaleInfoEx, LOCALE_IPAPERSIZE, LOCALE_RETURN_NUMBER,
+    };
+    let mut size = 0u32;
+    // SAFETY: asked for a number, it fills in one: as long as two letters, and it's ours. (No name: this person's own)
+    let got = unsafe {
+        GetLocaleInfoEx(
+            std::ptr::null(),
+            LOCALE_IPAPERSIZE | LOCALE_RETURN_NUMBER,
+            (&raw mut size).cast(),
+            2,
+        )
+    };
+    // (1: Letter, 5: Legal, 8: A3, 9: A4)
+    got != 0 && size == 1
+}
+
 /// Opens a web page in the browser. Nothing else is opened this way: a file would be run.
 pub fn open_link(link: &str) {
     if is_page(link) {
-        open(link);
+        open(link.as_ref());
     }
 }
 
@@ -67,26 +96,29 @@ pub fn open_store(id: &str) {
         .open("ms-windows-store")
         .is_ok()
     {
-        open(&format!("ms-windows-store://pdp/?ProductId={id}"));
+        open(format!("ms-windows-store://pdp/?ProductId={id}").as_ref());
     } else {
-        open(&format!("https://apps.microsoft.com/detail/{id}"));
+        open(format!("https://apps.microsoft.com/detail/{id}").as_ref());
     }
 }
 
-fn open(link: &str) {
-    let wide = |s: &str| -> Vec<u16> { s.encode_utf16().chain([0]).collect() };
-    let (how, link) = (wide("open"), wide(link));
+/// Did it?
+fn open(what: &OsStr) -> bool {
+    let wide = |s: &OsStr| -> Vec<u16> { s.encode_wide().chain([0]).collect() };
+    let (how, what) = (wide("open".as_ref()), wide(what));
     // SAFETY: both texts end in a zero and live for the call; the rest may be null
-    unsafe {
+    let said = unsafe {
         ShellExecuteW(
             std::ptr::null_mut(),
             how.as_ptr(),
-            link.as_ptr(),
+            what.as_ptr(),
             std::ptr::null(),
             std::ptr::null(),
             SW_SHOWNORMAL,
         )
     };
+    // (up to 32 it's an error, as since the first Windows)
+    said as isize > 32
 }
 
 fn is_page(link: &str) -> bool {
@@ -291,6 +323,20 @@ mod tests {
             assert!(d.is_absolute() && d.is_dir(), "{}", d.display());
         }
         wants_calm();
+    }
+
+    /// (It opens a PDF viewer: DDP_PDF is a file for it. Without one it's asked for a file that isn't there.)
+    #[test]
+    #[ignore = "opens a window"]
+    fn a_pdf_opens_in_its_app() {
+        let file = std::env::var_os("DDP_PDF");
+        println!("Letter: {}", letter_paper());
+        assert_eq!(
+            open_file(Path::new(
+                file.as_deref().unwrap_or("not there.pdf".as_ref())
+            )),
+            file.is_some()
+        );
     }
 
     #[test]
