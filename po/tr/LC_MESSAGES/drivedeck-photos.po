@@ -541,8 +541,8 @@ msgstr "Fotoğrafları içindekilere göre bul"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Açık. Kapatmak 755 MB yer açar"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Bir kez 755 MB indirir, sonra hiç çevrimiçi olmaz"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Fotoğrafları içindeki yazılarla bul"
@@ -754,8 +754,8 @@ msgstr "Günlüğün son satırları da eklenir; adlarınız, dosyalarınız ve 
 msgid "What you chose"
 msgstr "Sizin seçtikleriniz"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Adlar, albümler, favoriler, yıldızlar, etiketler, belirlediğiniz yerler, dışarıda bıraktığınız klasörler ve birkaç ayar. Böylece bunu yalnızca bir kez yaparsınız."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "Fotoğraflar’ın buldukları"
@@ -849,6 +849,9 @@ msgstr "Yıldızlar…"
 
 msgid "Add a tag…"
 msgstr "Etiket ekle…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Konum ekle…"
@@ -1389,6 +1392,15 @@ msgstr "{} etiketini kaldır"
 msgid "Add a tag"
 msgstr "Etiket ekle"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Küçült"
 
@@ -1617,7 +1629,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2136,6 +2148,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Sokaklar için Seçenekler'de “Haritada sokakları göster”i açın"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Yıldızlar kaldırıldı"
@@ -2973,6 +3003,36 @@ msgstr "güçlü silgi"
 
 msgid "suggesting crops"
 msgstr "kırpma önerisi"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "arama"

@@ -532,7 +532,7 @@ msgstr ""
 msgid "On. Turning it off frees 755 MB"
 msgstr ""
 
-msgid "Fetches 755 MB once, then never goes online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
 msgstr ""
 
 msgid "Find photos by the words in them"
@@ -745,7 +745,7 @@ msgstr ""
 msgid "What you chose"
 msgstr ""
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
 msgstr ""
 
 msgid "What Photos found"
@@ -839,6 +839,9 @@ msgid "Stars…"
 msgstr ""
 
 msgid "Add a tag…"
+msgstr ""
+
+msgid "Category…"
 msgstr ""
 
 msgid "Add a location…"
@@ -1380,6 +1383,15 @@ msgstr ""
 msgid "Add a tag"
 msgstr ""
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr ""
 
@@ -1608,7 +1620,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2126,6 +2138,24 @@ msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited 
 msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr ""
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
 msgstr ""
 
 msgid "Stars taken away"
@@ -2963,6 +2993,36 @@ msgid "the strong eraser"
 msgstr ""
 
 msgid "suggesting crops"
+msgstr ""
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
 msgstr ""
 
 msgid "the search"

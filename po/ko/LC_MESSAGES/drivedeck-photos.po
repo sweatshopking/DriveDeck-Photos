@@ -540,8 +540,8 @@ msgstr "사진에 담긴 내용으로 찾기"
 msgid "On. Turning it off frees 755 MB"
 msgstr "켜짐. 끄면 755MB가 비워집니다"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "755MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "사진 속 글자로 찾기"
@@ -753,8 +753,8 @@ msgstr "로그의 마지막 몇 줄이 함께 들어갑니다. 이름, 파일, �
 msgid "What you chose"
 msgstr "직접 선택한 것"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "이름, 앨범, 즐겨찾기, 별점, 태그, 지정한 장소, 제외한 폴더와 몇 가지 설정입니다. 그래서 한 번만 하면 됩니다."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "사진 앱이 찾은 것"
@@ -848,6 +848,9 @@ msgstr "별점…"
 
 msgid "Add a tag…"
 msgstr "태그 추가…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "위치 추가…"
@@ -1387,6 +1390,15 @@ msgstr "{} 태그 제거"
 msgid "Add a tag"
 msgstr "태그 추가"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "축소"
 
@@ -1615,7 +1627,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2132,6 +2144,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "거리를 보려면 옵션에서 “지도에 거리 표시”를 켜세요"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "별점을 지웠습니다"
@@ -2954,6 +2984,36 @@ msgstr "강력한 지우개"
 
 msgid "suggesting crops"
 msgstr "자르기 추천"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "검색"

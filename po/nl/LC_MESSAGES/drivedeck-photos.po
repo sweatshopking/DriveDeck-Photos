@@ -541,8 +541,8 @@ msgstr "Foto's vinden op wat erop staat"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Aan. Uitzetten maakt 755 MB vrij"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Haalt één keer 755 MB op en gaat daarna nooit online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Foto's vinden op de woorden die erop staan"
@@ -754,8 +754,8 @@ msgstr "De laatste regels van het logboek gaan mee, zonder je namen, bestanden e
 msgid "What you chose"
 msgstr "Wat jij hebt gekozen"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Namen, albums, favorieten, sterren, labels, plaatsen die je hebt ingesteld, mappen die je hebt weggelaten en een paar instellingen. Zo doe je het maar één keer."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "Wat Foto's heeft gevonden"
@@ -849,6 +849,9 @@ msgstr "Sterren…"
 
 msgid "Add a tag…"
 msgstr "Label toevoegen…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Locatie toevoegen…"
@@ -1389,6 +1392,15 @@ msgstr "Label {} weghalen"
 msgid "Add a tag"
 msgstr "Label toevoegen"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Uitzoomen"
 
@@ -1617,7 +1629,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2136,6 +2148,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Zet voor straten “Straten op de kaart tonen” aan bij Opties"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Sterren weggehaald"
@@ -2973,6 +3003,36 @@ msgstr "de sterke gum"
 
 msgid "suggesting crops"
 msgstr "het voorstellen van uitsneden"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "het zoeken"

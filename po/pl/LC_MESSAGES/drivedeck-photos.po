@@ -542,8 +542,8 @@ msgstr "Znajduj zdjęcia po tym, co na nich jest"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Włączone. Wyłączenie zwolni 755 MB"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Pobiera raz 755 MB, a potem nigdy nie łączy się z internetem"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Znajduj zdjęcia po słowach, które na nich są"
@@ -755,8 +755,8 @@ msgstr "Dołączane są ostatnie wiersze dziennika, bez Twoich nazw, plików i m
 msgid "What you chose"
 msgstr "Twoje wybory"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Imiona, albumy, ulubione, gwiazdki, tagi, ustawione miejsca, pominięte foldery i kilka ustawień. Robisz to więc tylko raz."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "Co znalazło Photos"
@@ -850,6 +850,9 @@ msgstr "Gwiazdki…"
 
 msgid "Add a tag…"
 msgstr "Dodaj tag…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Dodaj miejsce…"
@@ -1391,6 +1394,15 @@ msgstr "Usuń tag {}"
 msgid "Add a tag"
 msgstr "Dodaj tag"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Pomniejsz"
 
@@ -1619,7 +1631,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2140,6 +2152,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Aby zobaczyć ulice, włącz „Pokaż ulice na mapie” w Opcjach"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Usunięto gwiazdki"
@@ -2992,6 +3022,36 @@ msgstr "mocna gumka"
 
 msgid "suggesting crops"
 msgstr "propozycje kadrowania"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "wyszukiwanie"

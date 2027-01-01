@@ -338,6 +338,7 @@ fn marks_of(s: &State) -> impl Fn(i64) -> HashSet<i64> + '_ {
             -100 - *tags.entry(t.to_lowercase()).or_insert(n)
         });
         let stars = s.marks.stars.get(&id).map(|n| -i64::from(*n));
+        let kind = s.marks.kinds.get(&id).map(|n| -20 - i64::from(*n).min(50));
         // (a Live Photo's video is only beside that one: the pictures are the same without it)
         let moves = s.live.contains_key(&id).then_some(i64::MIN);
         // (the same place is the same number)
@@ -351,6 +352,7 @@ fn marks_of(s: &State) -> impl Fn(i64) -> HashSet<i64> + '_ {
             .chain(in_albums.map(|a| a.id))
             .chain(tagged)
             .chain(stars)
+            .chain(kind)
             .collect()
     }
 }

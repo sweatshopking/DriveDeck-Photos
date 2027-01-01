@@ -541,8 +541,8 @@ msgstr "Hitta foton efter vad som finns på dem"
 msgid "On. Turning it off frees 755 MB"
 msgstr "På. Om du stänger av det frigörs 755 MB"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Hämtar 755 MB en gång och går sedan aldrig online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Hitta foton efter orden på dem"
@@ -754,8 +754,8 @@ msgstr "De sista raderna i loggen följer med, utan dina namn, filer och platser
 msgid "What you chose"
 msgstr "Vad du har valt"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Namn, album, favoriter, stjärnor, taggar, platser du har angett, mappar du har utelämnat och några inställningar. Så du gör det bara en gång."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "Vad Photos har hittat"
@@ -849,6 +849,9 @@ msgstr "Stjärnor…"
 
 msgid "Add a tag…"
 msgstr "Lägg till en tagg…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Lägg till en plats…"
@@ -1389,6 +1392,15 @@ msgstr "Ta bort taggen {}"
 msgid "Add a tag"
 msgstr "Lägg till en tagg"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Zooma ut"
 
@@ -1617,7 +1629,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2136,6 +2148,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Slå på ”Visa gator på kartan” i Alternativ för att se gator"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Stjärnorna borttagna"
@@ -2973,6 +3003,36 @@ msgstr "det starka suddgummit"
 
 msgid "suggesting crops"
 msgstr "beskärningsförslagen"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "sökningen"

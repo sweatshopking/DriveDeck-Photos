@@ -542,8 +542,8 @@ msgstr "Находить фото по тому, что на них"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Включено. Выключение освободит 755 МБ"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Один раз загружает 755 МБ и больше не выходит в сеть"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Находить фото по словам на них"
@@ -755,8 +755,8 @@ msgstr "Прилагаются последние строки журнала, �
 msgid "What you chose"
 msgstr "Что выбрали вы"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Имена, альбомы, избранное, звёзды, метки, указанные вами места, исключённые папки и некоторые параметры. Поэтому делать это нужно только один раз."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "Что нашло «Фото»"
@@ -850,6 +850,9 @@ msgstr "Звёзды…"
 
 msgid "Add a tag…"
 msgstr "Добавить метку…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Добавить место…"
@@ -1391,6 +1394,15 @@ msgstr "Убрать метку {}"
 msgid "Add a tag"
 msgstr "Добавить метку"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Уменьшить"
 
@@ -1619,7 +1631,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2140,6 +2152,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Чтобы видеть улицы, включите «Показывать улицы на карте» в параметрах"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Звёзды убраны"
@@ -2992,6 +3022,36 @@ msgstr "сильный ластик"
 
 msgid "suggesting crops"
 msgstr "предложению обрезки"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "поиск"

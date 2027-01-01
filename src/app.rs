@@ -245,6 +245,8 @@ struct State {
     /// Stars and tags; and the filter: with as many stars or more (0: any).
     marks: crate::library::marks::Marks,
     stars: u8,
+    /// One category (`marks`); 0: any.
+    category: u8,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     /// Those that are the same as one of these, in another account (library/twins.rs).
@@ -396,6 +398,7 @@ impl State {
             page: albums::Page::new(crate::settings::load().album_order as u8),
             marks: Default::default(),
             stars: 0,
+            category: 0,
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
             doubles: HashMap::new(),
@@ -526,6 +529,7 @@ fn spot(s: &State, ui: &PhotosWindow) -> Spot {
         scale: s.scale,
         kind: s.kind,
         stars: s.stars,
+        category: s.category,
         inside: s.page.inside,
         only: s.only.clone(),
         query: s.query.clone(),
@@ -604,12 +608,14 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
         && s.only_here == t.only_here
         && s.only == t.only
         && (s.album, s.person) == (t.album, t.person)
-        && (s.kind, s.stars, s.scale) == (t.kind, t.stars, t.scale);
+        && (s.kind, s.stars, s.scale) == (t.kind, t.stars, t.scale)
+        && s.category == t.category;
     let from_moments = s.items_of.is_none();
     s.view = t.view;
     s.scale = t.scale;
     s.kind = t.kind;
     s.stars = t.stars;
+    s.category = t.category;
     s.page.inside = t.inside;
     s.page.changing = None;
     s.only = t.only;
@@ -909,6 +915,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_filter_off(|| {
         with(|s, ui| {
             s.stars = 0;
+            s.category = 0;
             s.only = None;
             filtered(s, ui);
         });
@@ -3455,6 +3462,9 @@ impl Read {
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
         let mut items = l.timeline()?;
         items.retain(|i| is_shown(shown, i));
+        if let Err(e) = l.tell_kinds() {
+            crate::note!("what kind of photos they are can't be told: {e}");
+        }
         let doubles = crate::library::twins::find(&items);
         l.twins_agree(&doubles, &items)?;
         crate::library::twins::hide(doubles.keys().copied().collect());
@@ -3687,6 +3697,7 @@ fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     s.page.changing = None;
     s.kind = 0;
     s.stars = 0;
+    s.category = 0;
     s.only = None;
     s.query.clear();
     ui.set_search_text("".into());
@@ -3924,6 +3935,7 @@ fn apply_filter(s: &mut State) {
             query: s.query.clone(),
             kind: s.kind,
             stars: s.stars,
+            category: s.category,
             only: s.only.clone(),
             folder: s.filter.clone(),
             only_here: s.only_here,
@@ -5923,6 +5935,9 @@ fn share_results(s: &State, then: impl FnOnce(&mut State, &PhotosWindow) + Send 
     let places = looked_in(s);
     std::thread::spawn(move || {
         let got = crate::results::share(&library_file(), &places);
+        if got.results {
+            let _ = Library::open(&library_file()).and_then(|l| l.tell_kinds());
+        }
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 then(s, ui);
@@ -6356,7 +6371,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     // (a year's favourites, and which photo is on a card)
     memories_again(s, ui);
     albums::shelves(s);
-    if s.album.is_some() || s.stars > 0 {
+    if s.album.is_some() || s.stars > 0 || s.category > 0 {
         apply_filter(s);
         // (the photo being viewed was taken out: back to the album)
         if s.viewing.is_none() && s.loose.is_none() && ui.get_viewing() {
@@ -6961,6 +6976,7 @@ fn memories_shown(s: &State) -> bool {
         && s.person.is_none()
         && s.kind == 0
         && s.stars == 0
+        && s.category == 0
         && s.only.is_none()
         && s.query.is_empty()
 }
@@ -7131,7 +7147,15 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         5 => marks::line(5),
         n => marks::line(n) + if n > 0 { "+" } else { "" },
     };
-    let name = [stars, only.map_or(String::new(), |i| from[i].1.clone())];
+    let category = match s.category {
+        0 => String::new(),
+        n => crate::engine::category::name(n % marks::NONE),
+    };
+    let name = [
+        stars,
+        category,
+        only.map_or(String::new(), |i| from[i].1.clone()),
+    ];
     ui.set_only_name(
         name.into_iter()
             .filter(|n| !n.is_empty())
@@ -7156,6 +7180,12 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         };
         rows.push(row(3 + i32::from(n), &text, s.stars == n));
     }
+    rows.push(MenuRow {
+        line: true,
+        ..MenuRow::default()
+    });
+    // (below 0: its own menu)
+    rows.push(row(-2, &tr!("Category…"), s.category > 0));
     if from.len() > 1 {
         rows.push(MenuRow {
             line: true,
@@ -7348,7 +7378,12 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             tr!("Looking for your photos…"),
             tr!("They appear here as they're found."),
         )
-    } else if s.items.is_empty() && s.kind > 0 && s.stars == 0 && s.only.is_none() {
+    } else if s.items.is_empty()
+        && s.kind > 0
+        && s.stars == 0
+        && s.category == 0
+        && s.only.is_none()
+    {
         (
             if s.kind == 2 {
                 tr!("No videos here")
@@ -7362,7 +7397,9 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             tr!("Nothing found for “{}”", s.query),
             tr!("Try a place, part of a file or folder name, a month, a year or a camera."),
         )
-    } else if s.items.is_empty() && (s.kind > 0 || s.stars > 0 || s.only.is_some()) {
+    } else if s.items.is_empty()
+        && (s.kind > 0 || s.stars > 0 || s.category > 0 || s.only.is_some())
+    {
         (
             tr!("Nothing matches the filter"),
             tr!("Change the filter, or press ✕ beside it."),

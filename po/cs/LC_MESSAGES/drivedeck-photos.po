@@ -542,8 +542,8 @@ msgstr "Hledat fotky podle toho, co na nich je"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Zapnuto. Vypnutím uvolníte 755 MB"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Jednou stáhne 755 MB a pak se už k internetu nepřipojí"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Hledat fotky podle slov, která na nich jsou"
@@ -755,8 +755,8 @@ msgstr "Přiloží se poslední řádky protokolu, bez vašich jmen, souborů a 
 msgid "What you chose"
 msgstr "Co jste si zvolili"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Jména, alba, oblíbené, hvězdičky, štítky, místa, která jste zadali, vynechané složky a několik nastavení. Takže to uděláte jen jednou."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "Co Photos našly"
@@ -850,6 +850,9 @@ msgstr "Hvězdičky…"
 
 msgid "Add a tag…"
 msgstr "Přidat štítek…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Přidat místo…"
@@ -1391,6 +1394,15 @@ msgstr "Odebrat štítek {}"
 msgid "Add a tag"
 msgstr "Přidat štítek"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Oddálit"
 
@@ -1619,7 +1631,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2140,6 +2152,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Ulice zapnete v Možnostech volbou „Zobrazit ulice na mapě“"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Hvězdičky odebrány"
@@ -2992,6 +3022,36 @@ msgstr "silná guma"
 
 msgid "suggesting crops"
 msgstr "návrhy ořezu"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "hledání"

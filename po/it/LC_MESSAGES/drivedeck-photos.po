@@ -541,8 +541,8 @@ msgstr "Trova le foto da quello che c'è dentro"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Attivo. Disattivandolo si liberano 755 MB"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Scarica 755 MB una volta, poi non va mai online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Trova le foto dalle parole che ci sono dentro"
@@ -754,8 +754,8 @@ msgstr "Vengono incluse le ultime righe del registro, senza i tuoi nomi, file e 
 msgid "What you chose"
 msgstr "Che cosa hai scelto"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Nomi, album, preferiti, stelle, etichette, luoghi che hai indicato, cartelle escluse e alcune impostazioni. Così lo fai una volta sola."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "Che cosa ha trovato Foto"
@@ -849,6 +849,9 @@ msgstr "Stelle…"
 
 msgid "Add a tag…"
 msgstr "Aggiungi un'etichetta…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Aggiungi una posizione…"
@@ -1389,6 +1392,15 @@ msgstr "Togli l'etichetta {}"
 msgid "Add a tag"
 msgstr "Aggiungi un'etichetta"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Riduci"
 
@@ -1617,7 +1629,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2136,6 +2148,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Per le strade, attiva “Mostra le strade sulla mappa” nelle Opzioni"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Stelle tolte"
@@ -2973,6 +3003,36 @@ msgstr "la gomma potente"
 
 msgid "suggesting crops"
 msgstr "il suggerimento dei ritagli"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "la ricerca"

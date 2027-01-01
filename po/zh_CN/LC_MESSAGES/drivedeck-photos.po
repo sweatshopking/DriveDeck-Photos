@@ -540,8 +540,8 @@ msgstr "按照片内容查找"
 msgid "On. Turning it off frees 755 MB"
 msgstr "已开启。关闭可释放 755 MB"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "只下载一次 755 MB，之后不再联网"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "按照片中的文字查找"
@@ -753,8 +753,8 @@ msgstr "会附上日志的最后几行，其中不含你的名称、文件和地
 msgid "What you chose"
 msgstr "你选择的内容"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "姓名、相册、收藏、星级、标签、你设置的地点、排除的文件夹以及少量设置。这样你只需做一次。"
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "“照片”找到的内容"
@@ -848,6 +848,9 @@ msgstr "星级…"
 
 msgid "Add a tag…"
 msgstr "添加标签…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "添加位置…"
@@ -1387,6 +1390,15 @@ msgstr "去掉标签“{}”"
 msgid "Add a tag"
 msgstr "添加标签"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "缩小"
 
@@ -1615,7 +1627,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2132,6 +2144,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "要看街道，请在选项中打开“在地图上显示街道”"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "已去掉星级"
@@ -2954,6 +2984,36 @@ msgstr "强力橡皮擦"
 
 msgid "suggesting crops"
 msgstr "裁剪建议"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "搜索"

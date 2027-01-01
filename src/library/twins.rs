@@ -179,6 +179,9 @@ impl Library {
             if let (Some(n), None) = (marks.stars.get(i), marks.stars.get(o)) {
                 self.set_stars(&[*o], *n)?;
             }
+            if let (Some(n), None) = (marks.kinds.get(i), marks.kinds.get(o)) {
+                self.set_kind(&[*o], Some(*n))?;
+            }
             for t in marks.tags.get(i).into_iter().flatten() {
                 self.set_tag(&[*o], t, true)?;
             }

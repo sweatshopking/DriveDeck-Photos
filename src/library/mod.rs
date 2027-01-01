@@ -265,6 +265,9 @@ CREATE TABLE cloud_read (account TEXT NOT NULL, id TEXT NOT NULL, size INTEGER N
 -- photos that are the same as another one, in another account (library/twins.rs)
 CREATE TABLE twins (item INTEGER PRIMARY KEY, of INTEGER NOT NULL);
 CREATE INDEX twins_of ON twins (of);
+", "
+-- what kind of photo it looks like (engine/category.rs). None: not told yet
+ALTER TABLE seen ADD COLUMN kind INTEGER;
 "];
 
 /// What a spot is called, as kept.

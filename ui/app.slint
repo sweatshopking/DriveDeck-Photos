@@ -22,7 +22,7 @@ import { B, EditMany, ManyBar } from "many.slint";
 import { J, KeepHere, KeepRow } from "keep.slint";
 import { N, DropHere, Adding } from "add.slint";
 import { U, Connect } from "connect.slint";
-import { K, Stars, Tags, TagRow } from "marks.slint";
+import { K, Stars, Tags, TagRow, Category } from "marks.slint";
 export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U, B }
 
 export struct Need { kind: int, name: string }
@@ -946,7 +946,8 @@ export component PhotosWindow inherits Window {
                     if map-ta.has-hover && !H.open: Rectangle { x: 6px; y: parent.height - 28px; width: go-t.preferred-width + 16px; height: 22px; border-radius: 11px; background: #0b0c0ee6;
                         go-t := Text { x: 8px; height: 100%; text: @tr("Show it on the Map page"); font-size: 11px; color: T.ink; vertical-alignment: center; } }
                     if !hide-ta.has-hover && root.v-has-map: Mono { x: parent.width - self.width - 6px; y: parent.height - 14px; text: "© OpenStreetMap"; font-size: 8px; color: T.dim; } }
-                if !root.v-loose: VerticalLayout { spacing: 8px; Stars { photo: root.viewed-id; } Tags { photo: root.viewed-id; } }
+                if !root.v-loose: VerticalLayout { spacing: 8px; Stars { photo: root.viewed-id; } Tags { photo: root.viewed-id; }
+                    Category { choose(x, y) => { root.choose-category(root.viewed-id, x, y); } } }
                 if P.here.length > 0: Text { text: P.here.length == 1 ? @tr("Who's in it") : @tr("Who's in it ({})", P.here.length); font-size: 13px; color: T.dim; }
                 if P.here.length > 0: Rectangle { height: (floor((P.here.length + 3) / 4)) * 94px;
                     for f[i] in P.here: FaceTile { x: mod(i, 4) * 74px; y: floor(i / 4) * 94px; width: 74px; height: 90px; size: 56px; small: true; who: f;
@@ -1053,7 +1054,7 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: @tr("People"); about: @tr("People, cats and dogs are found on this PC only. Turning it off forgets them all."); }
                     OptionLine { name: @tr("Find the people and pets in your photos"); detail: P.on ? @tr("On") : @tr("Fetches 148 MB once, then never goes online"); on: P.on; used => { if P.on { root.options = false; P.ask-off(); } else { P.turn-on(); } } }
                     OptionHead { title: @tr("Search"); about: @tr("Type “dog on a beach”, in your language. Your photos are looked at on this PC only."); }
-                    OptionLine { name: @tr("Find photos by what's in them"); detail: F.line != "" ? F.line : F.on ? @tr("On. Turning it off frees 755 MB") : @tr("Fetches 755 MB once, then never goes online"); on: F.on; used => { F.turn(); } }
+                    OptionLine { name: @tr("Find photos by what's in them"); detail: F.line != "" ? F.line : F.on ? @tr("On. Turning it off frees 755 MB") : @tr("Sorts them into categories too. Fetches 755 MB once, then never goes online"); on: F.on; used => { F.turn(); } }
                     OptionLine { name: @tr("Find photos by the words in them"); detail: F.reads-line != "" ? F.reads-line : F.reads ? @tr("On. Turning it off frees 52 MB") : @tr("Reads signs, receipts, and screenshots. Fetches 52 MB once, then never goes online"); on: F.reads; used => { F.turn-reads(); } }
                     if root.o-accounts.length > 0: OptionLine { name: @tr("Search photos that are only online too"); detail: root.offline ? @tr("Waits while Photos stays offline") : U.said(@tr("Fetches a small picture of each from OneDrive, once. Not over a metered connection"), U.which); on: F.far; used => { F.turn-far(); } }
                     OptionLine { name: @tr("Take things out of photos"); detail: E.eraser-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.eraser-far * 100)) : E.can-erase ? @tr("On, in the editor. Turning it off frees 206 MB") : @tr("Fetches 206 MB once, then never goes online"); on: E.can-erase || E.eraser-far >= 0; used => { E.get-eraser(); } }
@@ -1141,7 +1142,7 @@ export component PhotosWindow inherits Window {
                 if root.ask == 15: Rectangle { height: min(max(160px, root.height - 260px), saved-l.preferred-height);
                     saved-f := Flickable { x: 0; width: parent.width - 14px; height: parent.height; content-height: saved-l.preferred-height;
                         saved-l := VerticalLayout { alignment: start; spacing: 12px; padding-right: 6px;
-                            Point { title: @tr("What you chose"); text: @tr("Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."); }
+                            Point { title: @tr("What you chose"); text: @tr("Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."); }
                             Point { title: @tr("What Photos found"); text: @tr("Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."); }
                             Point { title: @tr("Your private place"); text: @tr("Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."); }
                             Point { title: @tr("Never saved there"); text: @tr("Your photos, small pictures of them, and the words read in them."); }
@@ -1211,6 +1212,7 @@ export component PhotosWindow inherits Window {
             { id: 13, icon: @image-url("icons/album-add.svg"), text: @tr("Add to an album…"), keys: "A" },
             { id: 23, icon: @image-url("icons/star.svg"), text: @tr("Stars…"), keys: "1-5" },
             { id: 24, icon: @image-url("icons/tag.svg"), text: @tr("Add a tag…"), keys: "T" },
+            { id: 29, icon: @image-url("icons/category.svg"), text: @tr("Category…"), keys: "C" },
             { id: 17, icon: @image-url("icons/pin.svg"), text: @tr("Add a location…") },
             { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.in-album <= 0 && root.in-album != -6 },
             { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: !P.inside },
@@ -1248,6 +1250,7 @@ export component PhotosWindow inherits Window {
             { id: 13, icon: @image-url("icons/album-add.svg"), text: @tr("Add to an album…"), keys: "A", away: root.v-loose },
             { id: 23, icon: @image-url("icons/star.svg"), text: @tr("Stars…"), keys: "1-5", away: root.v-loose },
             { id: 24, icon: @image-url("icons/tag.svg"), text: @tr("Add a tag…"), keys: "T", away: root.v-loose },
+            { id: 29, icon: @image-url("icons/category.svg"), text: @tr("Category…"), keys: "C", away: root.v-loose },
             { id: 17, icon: @image-url("icons/pin.svg"), text: root.v-coords != "" ? @tr("Change the location…") : @tr("Add a location…"), away: root.v-loose },
             { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.v-loose || (root.in-album <= 0 && root.in-album != -6) },
             { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: root.v-loose || !P.inside },
@@ -1290,9 +1293,18 @@ export component PhotosWindow inherits Window {
         else if what == 28 { B.ask(id); }
         else if what == 23 { root.stars-of = id; root.show-menu(5, root.menu-x, root.menu-y); }
         else if what == 24 { K.ask-tag(id); }
+        else if what == 29 { root.choose-category(id, root.menu-x, root.menu-y); }
         else if what >= 18 { root.stack-does(what, id); }
     }
     property <int> stars-of;
+    property <int> category-of;     // the photo; -1 the picked ones, -2 the filter
+    function choose-category(id: int, x: length, y: length) { K.list-categories(id); root.category-of = id; root.show-menu(8, x, y); }
+    if root.menu == 8: GlassMenu {
+        at-x: root.menu-x; at-y: root.menu-y; viewer: root.viewing; backdrop: root.viewing ? root.view-backdrop : root.backdrop; shift: root.viewing ? 0px : root.strip-top + root.scroll-y;
+        rows: K.categories;
+        closed => { root.end-menu(); }
+        picked(i) => { root.end-menu(); K.choose-category(root.category-of, i); }
+    }
     if root.menu == 5: GlassMenu {
         at-x: root.menu-x; at-y: root.menu-y; viewer: root.viewing; backdrop: root.viewing ? root.view-backdrop : root.backdrop; shift: root.viewing ? 0px : root.strip-top + root.scroll-y;
         rows: [ { id: 5, text: "★★★★★", keys: "5" }, { id: 4, text: "★★★★", keys: "4" }, { id: 3, text: "★★★", keys: "3" }, { id: 2, text: "★★", keys: "2" }, { id: 1, text: "★", keys: "1" }, { line: true }, { id: 6, text: @tr("No stars"), keys: "0" } ];
@@ -1369,7 +1381,7 @@ export component PhotosWindow inherits Window {
         at-x: root.menu-x; at-y: root.menu-y; backdrop: root.backdrop; shift: root.strip-top + root.scroll-y;
         rows: root.filter-rows;
         closed => { root.end-menu(); }
-        picked(i) => { root.end-menu(); if i < 10 { root.filter-kind(i); } else { root.filter-source(i - 11); } }
+        picked(i) => { root.end-menu(); if i == -2 { root.choose-category(-2, root.menu-x, root.menu-y); } else if i < 10 { root.filter-kind(i); } else { root.filter-source(i - 11); } }
     }
 
     forward-focus: keys;
@@ -1405,6 +1417,7 @@ export component PhotosWindow inherits Window {
             if (e.text == "f" || e.text == "F") && !e.modifiers.control && !e.repeat && (root.viewing || root.selected > 0) { root.heart(root.viewing ? root.viewed-id : -1); return accept; }
             if (e.text == "a" || e.text == "A") && !e.modifiers.control && (root.viewing || root.selected > 0) { root.ask-album(root.viewing ? root.viewed-id : -1); return accept; }
             if (e.text == "0" || e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" || e.text == "5") && !e.modifiers.control && !e.modifiers.alt && (root.viewing || root.selected > 0) { if !e.repeat { K.set-stars(root.viewing ? root.viewed-id : -1, e.text.to-float()); } return accept; }
+            if (e.text == "c" || e.text == "C") && !e.modifiers.control && !e.modifiers.alt && !root.v-loose && (root.viewing || root.selected > 0) { if !e.repeat { root.choose-category(root.viewing ? root.viewed-id : -1, root.width / 2 - 112px, 90px); } return accept; }
             if (e.text == "t" || e.text == "T") && !e.modifiers.control && (root.viewing || root.selected > 0) { K.ask-tag(root.viewing ? root.viewed-id : -1); return accept; }
             if (e.text == "e" || e.text == "E") && !e.modifiers.control && !root.viewing && !C.on && root.selected > 1 { if !e.repeat { B.ask(-1); } return accept; }
             if e.text == Key.F2 && (root.viewing || root.selected > 0) { root.ask-rename(root.viewing ? root.viewed-id : -1); return accept; }

@@ -541,8 +541,8 @@ msgstr "Encontrar fotos pelo que aparece nelas"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Ativado. Desativar libera 755 MB"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Baixa 755 MB uma vez e depois nunca fica online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Encontrar fotos pelas palavras nelas"
@@ -754,8 +754,8 @@ msgstr "As últimas linhas do registro vão junto, sem seus nomes, arquivos e lu
 msgid "What you chose"
 msgstr "O que você escolheu"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Nomes, álbuns, favoritos, estrelas, etiquetas, lugares que você definiu, pastas deixadas de fora e algumas configurações. Assim você só faz isso uma vez."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "O que o Fotos encontrou"
@@ -849,6 +849,9 @@ msgstr "Estrelas…"
 
 msgid "Add a tag…"
 msgstr "Adicionar uma etiqueta…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Adicionar um local…"
@@ -1389,6 +1392,15 @@ msgstr "Tirar a etiqueta {}"
 msgid "Add a tag"
 msgstr "Adicionar uma etiqueta"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Diminuir"
 
@@ -1617,7 +1629,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2136,6 +2148,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Para ver ruas, ative “Mostrar ruas no mapa” em Opções"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Estrelas tiradas"
@@ -2973,6 +3003,36 @@ msgstr "a borracha forte"
 
 msgid "suggesting crops"
 msgstr "a sugestão de cortes"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "a busca"

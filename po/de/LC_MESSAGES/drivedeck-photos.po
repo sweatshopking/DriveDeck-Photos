@@ -535,8 +535,8 @@ msgstr "Fotos nach ihrem Inhalt finden"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Ein. Ausschalten macht 755 MB frei"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Holt einmal 755 MB und geht danach nie online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "Fotos nach den Wörtern darin finden"
@@ -748,8 +748,8 @@ msgstr "Die letzten Zeilen des Protokolls gehen mit, ohne deine Namen, Dateien u
 msgid "What you chose"
 msgstr "Was du ausgewählt hast"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "Namen, Alben, Favoriten, Sterne, Schlagwörter, von dir gesetzte Orte, ausgelassene Ordner und ein paar Einstellungen. So machst du es nur einmal."
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "Was Fotos gefunden hat"
@@ -843,6 +843,9 @@ msgstr "Sterne …"
 
 msgid "Add a tag…"
 msgstr "Schlagwort hinzufügen …"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "Ort hinzufügen …"
@@ -1383,6 +1386,15 @@ msgstr "Schlagwort {} entfernen"
 msgid "Add a tag"
 msgstr "Schlagwort hinzufügen"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "Verkleinern"
 
@@ -1611,7 +1623,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2130,6 +2142,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Für Straßen schalte in den Optionen „Straßen auf der Karte anzeigen“ ein"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "Sterne entfernt"
@@ -2967,6 +2997,36 @@ msgstr "der starke Radierer"
 
 msgid "suggesting crops"
 msgstr "das Vorschlagen von Zuschnitten"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "die Suche"

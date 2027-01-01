@@ -84,7 +84,7 @@ impl Change {
             | Change::Album(_, v, _) => v.len(),
             Change::Places(v, _) => v.len(),
             Change::Many(v) => v.iter().map(Change::len).sum(),
-            Change::Marked(b) => b.stars.len() + b.tags.len(),
+            Change::Marked(b) => b.stars.len() + b.tags.len() + b.kinds.len(),
             Change::Made(_)
             | Change::MadeOnline(..)
             | Change::EditedOnline(..)

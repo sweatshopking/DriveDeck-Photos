@@ -540,8 +540,8 @@ msgstr "写っているもので写真を探す"
 msgid "On. Turning it off frees 755 MB"
 msgstr "オン。オフにすると755 MB空きます"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "一度だけ755 MBを取得し、その後はオンラインに接続しません"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr ""
 
 msgid "Find photos by the words in them"
 msgstr "写真の中の文字で探す"
@@ -753,8 +753,8 @@ msgstr "ログの最後の数行も含まれます。名前、ファイル、場
 msgid "What you chose"
 msgstr "あなたが選んだもの"
 
-msgid "Names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr "名前、アルバム、お気に入り、星、タグ、設定した場所、除外したフォルダー、一部の設定。一度行うだけで済みます。"
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
 
 msgid "What Photos found"
 msgstr "「写真」が見つけたもの"
@@ -848,6 +848,9 @@ msgstr "星…"
 
 msgid "Add a tag…"
 msgstr "タグを追加…"
+
+msgid "Category…"
+msgstr ""
 
 msgid "Add a location…"
 msgstr "位置情報を追加…"
@@ -1387,6 +1390,15 @@ msgstr "タグ「{}」を外す"
 msgid "Add a tag"
 msgstr "タグを追加"
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr "縮小"
 
@@ -1615,7 +1627,7 @@ msgstr ""
 msgid "Keep order"
 msgstr ""
 
-msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
 msgstr ""
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
@@ -2132,6 +2144,24 @@ msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "道路を見るには、オプションで「地図に道路を表示」をオンにしてください"
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
+msgstr ""
 
 msgid "Stars taken away"
 msgstr "星を外しました"
@@ -2954,6 +2984,36 @@ msgstr "強力な消しゴム"
 
 msgid "suggesting crops"
 msgstr "切り抜きの提案"
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
 
 msgid "the search"
 msgstr "検索"

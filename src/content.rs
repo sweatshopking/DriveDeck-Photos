@@ -66,7 +66,8 @@ fn look(library: &Path, round: &Round, tell: &impl Fn(News)) -> Result<(), Strin
         lib.batch(|l| some.iter().try_for_each(|(t, row)| l.put_seen(t, row)))
             .map(|()| STALE.store(true, Ordering::Release))
             .map_err(no)
-    })
+    })?;
+    lib.tell_kinds().map_err(no)
 }
 
 /// What reading a phrase needs: kept for a while after a search, then let go (350 MB).

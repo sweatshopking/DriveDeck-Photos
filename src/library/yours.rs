@@ -119,6 +119,10 @@ CREATE TABLE yours.deleted (file INTEGER PRIMARY KEY) WITHOUT ROWID;
 -- photos that look like receipts, and aren't: you took them out
 CREATE TABLE yours.no_receipts (file INTEGER PRIMARY KEY);
 ",
+    "
+-- the category you gave (0: none), whatever it looks like
+CREATE TABLE yours.kinds (file INTEGER PRIMARY KEY, kind INTEGER NOT NULL);
+",
 ];
 
 /// Behind the path of a deleted photo when another one has its name now. (No file is called so.)
@@ -153,6 +157,8 @@ pub struct Rule {
     pub kind: i32,
     /// So many or more.
     pub stars: u8,
+    /// One category (engine/category.rs); 0: any, `NO_CATEGORY`: those without one.
+    pub category: u8,
     /// One account or added folder.
     pub only: Option<String>,
     /// (account, "Trips/North/"), and whether without its subfolders.
@@ -165,6 +171,7 @@ impl Rule {
     fn to_json(&self) -> String {
         json!({
             "query": self.query, "kind": self.kind, "stars": self.stars, "only": self.only,
+            "category": self.category,
             "folder": self.folder, "only_here": self.only_here, "person": self.person,
         })
         .to_string()
@@ -177,6 +184,7 @@ impl Rule {
             query: text(&v["query"]).unwrap_or_default(),
             kind: v["kind"].as_i64().unwrap_or(0).clamp(0, 2) as i32,
             stars: v["stars"].as_u64().unwrap_or(0).min(5) as u8,
+            category: v["category"].as_u64().unwrap_or(0).min(255) as u8,
             only: text(&v["only"]),
             folder: text(&v["folder"][0]).zip(text(&v["folder"][1])),
             only_here: v["only_here"].as_bool().unwrap_or(false),
@@ -1111,6 +1119,7 @@ impl Library {
             "stacked",
             "stars",
             "tags",
+            "kinds",
             "deleted",
         ]
         .map(|t| format!("y.id NOT IN (SELECT file FROM yours.{t})"))
@@ -1408,6 +1417,7 @@ mod tests {
             query: "“dog” on\na beach".into(),
             kind: 2,
             stars: 4,
+            category: 3,
             only: Some("a".into()),
             folder: Some(("a".into(), "Trips/".into())),
             only_here: true,

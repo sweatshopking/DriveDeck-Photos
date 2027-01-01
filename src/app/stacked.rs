@@ -67,7 +67,11 @@ pub(super) fn restack(s: &mut State) {
 /// needn't be the one that stands for the others.)
 fn folded(s: &State) -> bool {
     // (what Moments is searched for has nothing to do with a folder's page)
-    let all = s.album.is_none() && s.person.is_none() && s.stars == 0 && s.query.trim().is_empty();
+    let all = s.album.is_none()
+        && s.person.is_none()
+        && s.stars == 0
+        && s.category == 0
+        && s.query.trim().is_empty();
     s.lot.is_none() && (all || s.items_of.is_some())
 }
 
