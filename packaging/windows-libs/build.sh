@@ -34,6 +34,15 @@ mpv 0.42.0 https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz bc
 "
 # (its releases lack the parts it brings along: taken from Git, at this very commit, which names those of its parts)
 PLACEBO=7.387.0 PLACEBO_AT=275f7dea27924cdd34ab2e6c20e448b6bc4fab65
+# What LibRaw's makers put right after 0.22.3, which is in no release yet: writing and reading past the end of its memory with a made-up
+# Canon (1 to 3: CVE-2026-150694) or Sony file (4: CVE-2026-135167). Theirs as they are, in this order; each name ends with its commit at
+# https://github.com/LibRaw/LibRaw. They go once a release has them.
+LIBRAW_FIXES="
+LibRaw-1-86c4d21.patch 95afaf71db3d9daf8126a214001fa4e14c89fd3404d50a248c85aadb2d80e740
+LibRaw-2-42f89c1.patch b595f7572fef9780c920213af533aeee465b3186262bc37e6fc9e64f30a2b976
+LibRaw-3-1e5818f.patch e68b57262c163d1ace623efe48eed96b602ae9989bbcaea277784aa3d5edf71f
+LibRaw-4-d270dbf.patch 11754abd91b3e5b3d95d2be68077bc59886cb7a02d5fe0ef9f78f6bbdefa924b
+"
 LLVM=20261215 LLVM_SUM=7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be
 
 say() { printf '\n==> %s\n' "$*"; }
@@ -137,8 +146,17 @@ heic() {
 }
 # ---- RAW: LibRaw, taken under the LGPL-2.1, without the parts that have other licences (zlib: for compressed DNG)
 raw() {
+  local name sum
+  fresh LibRaw-src; cp -a "$SRC/LibRaw/." "$B/LibRaw-src"; cd "$B/LibRaw-src"
+  # (Canon's file has the line ends of Windows, which a patch in Git can't keep)
+  sed -i 's/\r$//' src/decoders/crx.cpp internal/losslessjpeg.h src/decompressors/losslessjpeg.cpp
+  while read -r name sum; do
+    [ -n "$name" ] || continue
+    echo "$sum  $HERE/patches/$name" | sha256sum -c --quiet
+    patch -p1 --forward --fuzz=0 < "$HERE/patches/$name"
+  done <<<"$LIBRAW_FIXES"
   fresh LibRaw; cd "$B/LibRaw"
-  "$SRC/LibRaw/configure" --host=$T --prefix="$P" --disable-shared --enable-static --disable-examples --disable-openmp --disable-jasper --disable-jpeg --enable-zlib --disable-lcms \
+  "$B/LibRaw-src/configure" --host=$T --prefix="$P" --disable-shared --enable-static --disable-examples --disable-openmp --disable-jasper --disable-jpeg --enable-zlib --disable-lcms \
     CC=$T-clang CXX=$T-clang++ CPPFLAGS="-DLIBRAW_BUILDLIB" CFLAGS="$C" CXXFLAGS="$C" LDFLAGS="$L" AR=llvm-ar RANLIB=llvm-ranlib
   make -j "$J"; make install
   # (its own build makes no DLL with this compiler)
@@ -179,7 +197,8 @@ video() {
 
 step base base
 step heic heic
-step raw raw
+# (a name of its own: a folder from before the fixes still has the old one)
+step raw-fixed raw
 step text text
 step ffmpeg ffmpeg_
 step video video
@@ -206,7 +225,9 @@ done
   echo "libraw_r.dll: LibRaw (LGPL-2.1, of the two licences it offers), with zlib (Zlib) in it"
   echo "libmpv-2.dll: mpv (GPL-2.0-or-later), with FFmpeg (LGPL-2.1-or-later), libplacebo (LGPL-2.1-or-later), libass (ISC), FriBidi"
   echo "  (LGPL-2.1-or-later), HarfBuzz (MIT), FreeType (FreeType License), dav1d (BSD-2-Clause) and zlib (Zlib) in it"; echo
-  echo "Changed: one line of mpv's meson.build, so that decoding on the graphics card works without mpv's own Direct3D output (see build.sh)."; echo
+  echo "Changed: one line of mpv's meson.build, so that decoding on the graphics card works without mpv's own Direct3D output (see build.sh)."
+  echo "Changed: LibRaw has four later fixes of its makers', in the folder patches of the sources:"
+  while read -r name sum; do [ -z "$name" ] || echo "  $name  sha256:$sum"; done <<<"$LIBRAW_FIXES"; echo
   while read -r name version address sum; do [ -z "$name" ] || echo "$name $version  $address  sha256:$sum"; done <<<"$SOURCES"
   echo "libplacebo $PLACEBO  https://github.com/haasn/libplacebo  commit $PLACEBO_AT, with its submodules fast_float, jinja, markupsafe and Vulkan-Headers (only what they declare is used)"
   echo "Compiler: llvm-mingw $LLVM (its licences: llvm-mingw-LICENSE.TXT)"; echo
@@ -216,5 +237,5 @@ lic() { local n=$1 f; shift; for f in "$@"; do cp "$SRC/$n/$f" "$OUT/licences/$n
 lic libheif COPYING; lic libde265 COPYING; lic dav1d COPYING; lic LibRaw COPYRIGHT LICENSE.LGPL; lic zlib LICENSE; lic ffmpeg LICENSE.md COPYING.LGPLv2.1; lic freetype LICENSE.TXT docs/FTL.TXT
 lic fribidi COPYING; lic harfbuzz COPYING; lic libass COPYING; lic libplacebo LICENSE; lic mpv LICENSE.GPL Copyright; cp "$W/llvm/LICENSE.TXT" "$OUT/licences/llvm-mingw-LICENSE.TXT"
 archives=(); while read -r n v a s; do [ -z "$n" ] || archives+=("$n-$v.tar.${a##*.tar.}"); done <<<"$SOURCES"
-tar -cf "$OUT/sources.tar" --exclude=.git -C "$SRC" libplacebo -C "$DL" "${archives[@]}" -C "$HERE" build.sh
+tar -cf "$OUT/sources.tar" --exclude=.git -C "$SRC" libplacebo -C "$DL" "${archives[@]}" -C "$HERE" build.sh patches
 (cd "$OUT" && sha256sum lib/*.dll test/*.exe); ls -l "$OUT"/lib "$OUT"/sources.tar | awk '{print $5,$9}'

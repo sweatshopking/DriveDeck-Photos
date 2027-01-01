@@ -1,0 +1,43 @@
+From d270dbf557ff1f68757e1b93a84b91c3c1a13ce7 Mon Sep 17 00:00:00 2001
+From: Alex Tutubalin <lexa@lexa.ru>
+Date: Wed, 18 Nov 2026 18:28:03 +0300
+Subject: [PATCH] Sony YCC decoder: mask hufftable index
+
+---
+ internal/losslessjpeg.h            | 3 ++-
+ src/decompressors/losslessjpeg.cpp | 1 +
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/internal/losslessjpeg.h b/internal/losslessjpeg.h
+index 26638fef18355af3d5eca5788ded02bbcc79487a..325cd36e729203408ea1a390cc16be31caee51ec 100644
+--- a/internal/losslessjpeg.h
++++ b/internal/losslessjpeg.h
+@@ -144,6 +144,7 @@ struct HuffTable
+ 	bool dng_bug;
+ 	bool disable_cache;
+ 	uint32_t nbits;
++	uint32_t mask;
+     std::vector<uint32_t> hufftable; // len:8 << 16| huffval:8  << 8 | shift:8
+ 	std::vector<uint64_t> decodecache;
+ 	bool initialized;
+@@ -189,7 +190,7 @@ struct HuffTable
+     uint32_t len(BitPump & pump) //bits:8, len:8, shift:8
+     {
+       uint32_t code = pump.peek(nbits);
+-      uint32_t huffdata = hufftable[code];
++      uint32_t huffdata = hufftable[code & mask];
+       uint32_t _bits = (huffdata >> 16) & 0xff;
+       pump.consume(_bits);
+       return huffdata;
+diff --git a/src/decompressors/losslessjpeg.cpp b/src/decompressors/losslessjpeg.cpp
+index 6d072cad9e1c6531c7714e0a37e4437bbd85e46c..eee442430cd239cd8c1e016bfd793792ebef0d9d 100644
+--- a/src/decompressors/losslessjpeg.cpp
++++ b/src/decompressors/losslessjpeg.cpp
+@@ -360,6 +360,7 @@ void HuffTable::initval(uint32_t _bits[17], uint32_t _huffval[256], bool _dng_bu
+ 			break;
+ 		nbits--;
+       }
++	mask = (1U << nbits)-1;
+ 	hufftable.resize( size_t(1ULL << nbits));
+ 	uint32_t tsize = 1 << nbits;
+ 	for (unsigned i = 0; i < hufftable.size(); i++) hufftable[i] = 0;

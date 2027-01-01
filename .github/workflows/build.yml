@@ -43,7 +43,7 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
 
-  # What opens HEIC, videos and RAW on Windows, from its own sources. (Built again only when the script changes.)
+  # What opens HEIC, videos and RAW on Windows, from its own sources. (Built again only when something in its folder changes.)
   windows-libs:
     strategy:
       matrix:
@@ -60,7 +60,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: /var/tmp/ddp-windows-libs/out-${{ matrix.arch }}
-          key: windows-libs-${{ matrix.arch }}-${{ hashFiles('packaging/windows-libs/build.sh') }}
+          key: windows-libs-${{ matrix.arch }}-${{ hashFiles('packaging/windows-libs/**') }}
       - if: steps.kept.outputs.cache-hit != 'true'
         run: ARCH=${{ matrix.arch }} packaging/windows-libs/build.sh
       - uses: actions/upload-artifact@v7
