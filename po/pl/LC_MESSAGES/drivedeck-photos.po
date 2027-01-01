@@ -737,6 +737,12 @@ msgstr "Otwórz GitHub"
 msgid "Rename"
 msgstr "Zmień nazwę"
 
+msgid "Saving copies"
+msgstr "Zapisywanie kopii"
+
+msgid "Getting the pages ready"
+msgstr "Przygotowywanie stron"
+
 msgid "Open"
 msgstr "Otwórz"
 
@@ -754,6 +760,9 @@ msgstr "Zapisz kopie…"
 
 msgid "Save a copy…"
 msgstr "Zapisz kopię…"
+
+msgid "Print…"
+msgstr "Drukuj…"
 
 msgid "Keep on this computer…"
 msgstr "Zachowaj na tym komputerze…"
@@ -1328,6 +1337,24 @@ msgstr "Dźwięk wyłączony"
 msgid "How loud"
 msgstr "Głośność"
 
+msgid "Photos on each page"
+msgstr "Zdjęcia na stronie"
+
+msgid "On the page"
+msgstr "Na stronie"
+
+msgid "All of the photo"
+msgstr "Całe zdjęcie"
+
+msgid "Filled to the edges"
+msgstr "Aż do krawędzi"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "To, co się nie mieści, zostanie obcięte z dwóch stron. Twoje zdjęcia pozostaną bez zmian."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Nic nie jest obcinane, więc obok może być biel. Zdjęcia są obracane, gdy dzięki temu są większe."
+
 msgid "A new password"
 msgstr "Nowe hasło"
 
@@ -1387,9 +1414,6 @@ msgstr "Podaj, gdzie je zrobiono"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Wyłączone: kopia nie zawiera miejsca. Filmy je zachowują"
-
-msgid "Saving copies"
-msgstr "Zapisywanie kopii"
 
 msgid "Whose sky?"
 msgstr "Czyje niebo?"
@@ -1879,6 +1903,27 @@ msgstr "{} oznaczono tagiem „{}”"
 
 msgid "“{}” taken away from {}"
 msgstr "Usunięto tag „{}”: {}"
+
+msgid "Videos can't be printed"
+msgstr "Filmów nie można wydrukować"
+
+msgid "Print"
+msgstr "Drukuj"
+
+msgid "Print {}"
+msgstr "Drukuj: {}"
+
+msgid "Nothing was printed"
+msgstr "Nic nie wydrukowano"
+
+msgid "{} sent to print"
+msgstr "Wysłano do druku: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "Strony są otwarte w przeglądarce PDF: wydrukuj je tam"
+
+msgid "the desktop couldn't print it"
+msgstr "drukowanie się nie powiodło"
 
 msgid "The private place closed by itself"
 msgstr "Prywatne miejsce zamknęło się samo"
@@ -2860,6 +2905,9 @@ msgstr "Nie można odtworzyć tego filmu. Może być uszkodzony."
 
 msgid "This video can't be shown on this screen."
 msgstr "Nie można pokazać tego filmu na tym ekranie."
+
+msgid "no app on this computer opens a PDF"
+msgstr "żadna aplikacja na tym komputerze nie otwiera plików PDF"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Linkiem można udostępnić tylko to, co jest na jednym z Twoich kont."

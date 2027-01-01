@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// "Print": how the photos go on the pages. Which printer and paper is asked by the desktop after that.
+
+import { T, PushButton } from "parts.slint";
+import { Choice } from "save.slint";
+
+export global R {
+    in-out property <bool> open; in property <string> title;
+    in-out property <int> each;         // 0 to 3: one, two, four, or nine on each page
+    in-out property <bool> fill;
+    in property <float> done: -1;      // 0 to 1 while the pages are made
+    callback ask(int); callback print(); callback stop();
+}
+
+export component PrintAsk inherits Rectangle {
+    callback closed();
+    background: #000000a6;
+    TouchArea { clicked => { root.closed(); } scroll-event(e) => { return accept; } }
+    keys := FocusScope { width: 0px; height: 0px; init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Escape { root.closed(); } else if e.text == Key.Return { R.print(); } return accept; } }
+    Rectangle { width: min(520px, parent.width - 40px); height: l.preferred-height; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+        TouchArea { }
+        l := VerticalLayout { padding: 26px; spacing: 16px;
+            Text { text: R.title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+            Choice { title: @tr("Photos on each page"); names: ["1", "2", "4", "9"]; at: R.each; picked(i) => { R.each = i; } }
+            Choice { title: @tr("On the page"); names: [@tr("All of the photo"), @tr("Filled to the edges")]; at: R.fill ? 1 : 0; picked(i) => { R.fill = i == 1; } }
+            Text { text: R.fill ? @tr("What doesn't fit is cut off at two sides. Your photos stay as they are.") : @tr("Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."); font-size: 13px; color: T.dim; wrap: word-wrap; }
+            HorizontalLayout { alignment: end; spacing: 10px;
+                PushButton { text: @tr("Cancel"); clicked => { root.closed(); } }
+                PushButton { text: @tr("Print…"); main: true; clicked => { R.print(); } } } } }
+}

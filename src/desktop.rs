@@ -40,6 +40,22 @@ pub fn downloads() -> Option<PathBuf> {
     folder_of("XDG_DOWNLOAD_DIR=", "Downloads")
 }
 
+/// Opens a file with its own app. False: there's none, or it couldn't.
+pub fn open_file(file: &std::path::Path) -> bool {
+    let Ok(mut c) = std::process::Command::new("xdg-open").arg(file).spawn() else {
+        return false;
+    };
+    // (on some desktops it only ends when that app does, and that isn't waited for)
+    for _ in 0..30 {
+        if let Ok(Some(end)) = c.try_wait() {
+            return end.success();
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    std::thread::spawn(move || c.wait());
+    true
+}
+
 /// One of the folders in the home folder every desktop knows, whatever its name is here.
 fn folder_of(which: &str, usually: &str) -> Option<PathBuf> {
     let home = PathBuf::from(std::env::var_os("HOME")?);
@@ -131,7 +147,25 @@ pub fn pick_photo(title: &str, photos: &str, all: &str) -> zbus::Result<Option<P
     Ok(pick(title, Some([photos, all]), false)?.into_iter().next())
 }
 
-fn pick(title: &str, files: Option<[&str; 2]>, many: bool) -> zbus::Result<Vec<PathBuf>> {
+/// What the desktop's portal was told.
+pub enum Answer {
+    Yes(std::collections::HashMap<String, zbus::zvariant::OwnedValue>),
+    /// Closed, or not wanted.
+    No,
+    /// It couldn't do it.
+    Failed,
+}
+
+/// Asks the portal something it answers once somebody has chosen. `with`: what's said along, from the
+/// options it needs to have. It waits for the answer: never on the window's thread.
+pub fn answered<B>(
+    interface: &str,
+    method: &str,
+    with: impl FnOnce(std::collections::HashMap<&'static str, zbus::zvariant::Value<'static>>) -> B,
+) -> zbus::Result<Answer>
+where
+    B: zbus::export::serde::Serialize + zbus::zvariant::DynamicType,
+{
     use std::collections::HashMap;
     use zbus::zvariant::{OwnedValue, Value};
     static ASKED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -151,34 +185,53 @@ fn pick(title: &str, files: Option<[&str; 2]>, many: bool) -> zbus::Result<Vec<P
         "org.freedesktop.portal.Request",
     )?;
     let mut answers = request.receive_signal("Response")?;
-    let mut options: HashMap<&str, Value> = HashMap::from([
-        ("handle_token", Value::from(token.as_str())),
-        ("directory", Value::from(files.is_none())),
+    let options: HashMap<&str, Value> = HashMap::from([
+        ("handle_token", Value::from(token)),
         ("modal", Value::from(true)),
     ]);
-    if let Some([photos, all]) = files {
-        options.insert("multiple", Value::from(many));
-        // (0: by name, 1: by kind)
-        let filters: Vec<(&str, Vec<(u32, &str)>)> = vec![
-            (photos, vec![(1, "image/*"), (1, "video/*")]),
-            (all, vec![(0, "*")]),
-        ];
-        options.insert("filters", Value::from(filters));
-    }
     c.call_method(
         Some(PORTAL),
         "/org/freedesktop/portal/desktop",
-        Some("org.freedesktop.portal.FileChooser"),
-        "OpenFile",
-        &("", title, options),
+        Some(interface),
+        method,
+        &with(options),
     )?;
     let Some(answer) = answers.next() else {
+        return Ok(Answer::Failed);
+    };
+    let (code, results): (u32, HashMap<String, OwnedValue>) = answer.body().deserialize()?;
+    Ok(match code {
+        0 => Answer::Yes(results),
+        1 => Answer::No,
+        _ => Answer::Failed,
+    })
+}
+
+fn pick(title: &str, files: Option<[&str; 2]>, many: bool) -> zbus::Result<Vec<PathBuf>> {
+    use zbus::zvariant::Value;
+    let answer = answered(
+        "org.freedesktop.portal.FileChooser",
+        "OpenFile",
+        |mut options| {
+            options.insert("directory", Value::from(files.is_none()));
+            if let Some([photos, all]) = files {
+                options.insert("multiple", Value::from(many));
+                // (0: by name, 1: by kind)
+                let filters: Vec<(String, Vec<(u32, String)>)> = vec![
+                    (
+                        photos.into(),
+                        vec![(1, "image/*".into()), (1, "video/*".into())],
+                    ),
+                    (all.into(), vec![(0, "*".into())]),
+                ];
+                options.insert("filters", Value::from(filters));
+            }
+            ("", title, options)
+        },
+    )?;
+    let Answer::Yes(mut results) = answer else {
         return Ok(Vec::new());
     };
-    let (code, mut results): (u32, HashMap<String, OwnedValue>) = answer.body().deserialize()?;
-    if code != 0 {
-        return Ok(Vec::new());
-    }
     let uris: Vec<String> = match results.remove("uris") {
         Some(v) => v.try_into()?,
         None => Vec::new(),

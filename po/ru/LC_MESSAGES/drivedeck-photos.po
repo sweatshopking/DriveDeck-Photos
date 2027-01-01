@@ -737,6 +737,12 @@ msgstr "Открыть GitHub"
 msgid "Rename"
 msgstr "Переименовать"
 
+msgid "Saving copies"
+msgstr "Сохранение копий"
+
+msgid "Getting the pages ready"
+msgstr "Страницы готовятся"
+
 msgid "Open"
 msgstr "Открыть"
 
@@ -754,6 +760,9 @@ msgstr "Сохранить копии…"
 
 msgid "Save a copy…"
 msgstr "Сохранить копию…"
+
+msgid "Print…"
+msgstr "Печать…"
 
 msgid "Keep on this computer…"
 msgstr "Хранить на этом компьютере…"
@@ -1328,6 +1337,24 @@ msgstr "Выключить звук"
 msgid "How loud"
 msgstr "Громкость"
 
+msgid "Photos on each page"
+msgstr "Фото на странице"
+
+msgid "On the page"
+msgstr "На странице"
+
+msgid "All of the photo"
+msgstr "Фото целиком"
+
+msgid "Filled to the edges"
+msgstr "До самых краёв"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "Что не помещается, обрезается с двух сторон. Сами фото не меняются."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Ничего не обрезается, поэтому рядом может остаться белое поле. Фото поворачиваются, если так они крупнее."
+
 msgid "A new password"
 msgstr "Новый пароль"
 
@@ -1387,9 +1414,6 @@ msgstr "Указать, где снято"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Выключено: в копии нет места съёмки. В видео оно остаётся"
-
-msgid "Saving copies"
-msgstr "Сохранение копий"
 
 msgid "Whose sky?"
 msgstr "Небо с какого фото?"
@@ -1879,6 +1903,27 @@ msgstr "{}, добавлена метка «{}»"
 
 msgid "“{}” taken away from {}"
 msgstr "Метка «{}» убрана: {}"
+
+msgid "Videos can't be printed"
+msgstr "Видео нельзя напечатать"
+
+msgid "Print"
+msgstr "Печать"
+
+msgid "Print {}"
+msgstr "Печать: {}"
+
+msgid "Nothing was printed"
+msgstr "Ничего не напечатано"
+
+msgid "{} sent to print"
+msgstr "Отправлено на печать: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "Страницы открыты в программе для PDF: напечатайте их там"
+
+msgid "the desktop couldn't print it"
+msgstr "не удалось напечатать"
 
 msgid "The private place closed by itself"
 msgstr "Личное место закрылось само"
@@ -2860,6 +2905,9 @@ msgstr "Это видео нельзя воспроизвести. Возмож�
 
 msgid "This video can't be shown on this screen."
 msgstr "Это видео нельзя показать на этом экране."
+
+msgid "no app on this computer opens a PDF"
+msgstr "на этом компьютере нет программы, которая открывает PDF"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Поделиться ссылкой можно только тем, что есть в одной из ваших учётных записей."

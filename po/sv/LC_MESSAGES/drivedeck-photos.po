@@ -736,6 +736,12 @@ msgstr "Öppna GitHub"
 msgid "Rename"
 msgstr "Byt namn"
 
+msgid "Saving copies"
+msgstr "Sparar kopior"
+
+msgid "Getting the pages ready"
+msgstr "Sidorna görs i ordning"
+
 msgid "Open"
 msgstr "Öppna"
 
@@ -753,6 +759,9 @@ msgstr "Spara kopior…"
 
 msgid "Save a copy…"
 msgstr "Spara en kopia…"
+
+msgid "Print…"
+msgstr "Skriv ut…"
 
 msgid "Keep on this computer…"
 msgstr "Behåll på den här datorn…"
@@ -1326,6 +1335,24 @@ msgstr "Ljud av"
 msgid "How loud"
 msgstr "Volym"
 
+msgid "Photos on each page"
+msgstr "Foton per sida"
+
+msgid "On the page"
+msgstr "På sidan"
+
+msgid "All of the photo"
+msgstr "Hela fotot"
+
+msgid "Filled to the edges"
+msgstr "Ut till kanterna"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "Det som inte får plats skärs bort på två sidor. Dina foton förblir som de är."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Inget skärs bort, så det kan bli vitt bredvid. Foton vrids när de blir större så."
+
 msgid "A new password"
 msgstr "Ett nytt lösenord"
 
@@ -1385,9 +1412,6 @@ msgstr "Ange var det togs"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Av: kopian innehåller ingen plats. Videor behåller sin"
-
-msgid "Saving copies"
-msgstr "Sparar kopior"
 
 msgid "Whose sky?"
 msgstr "Vems himmel?"
@@ -1875,6 +1899,27 @@ msgstr "{} har fått taggen ”{}”"
 
 msgid "“{}” taken away from {}"
 msgstr "”{}” borttagen från {}"
+
+msgid "Videos can't be printed"
+msgstr "Videor kan inte skrivas ut"
+
+msgid "Print"
+msgstr "Skriv ut"
+
+msgid "Print {}"
+msgstr "Skriv ut {}"
+
+msgid "Nothing was printed"
+msgstr "Inget skrevs ut"
+
+msgid "{} sent to print"
+msgstr "Skickat till utskrift: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "Sidorna är öppna i din PDF-läsare: skriv ut dem där"
+
+msgid "the desktop couldn't print it"
+msgstr "utskriften misslyckades"
 
 msgid "The private place closed by itself"
 msgstr "Den privata platsen stängdes av sig själv"
@@ -2839,6 +2884,9 @@ msgstr "Den här videon kan inte spelas upp. Den kan vara skadad."
 
 msgid "This video can't be shown on this screen."
 msgstr "Den här videon kan inte visas på den här skärmen."
+
+msgid "no app on this computer opens a PDF"
+msgstr "ingen app på den här datorn öppnar PDF-filer"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Bara det som finns i något av dina konton kan delas med en länk."

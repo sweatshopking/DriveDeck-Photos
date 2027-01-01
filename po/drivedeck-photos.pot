@@ -727,6 +727,12 @@ msgstr ""
 msgid "Rename"
 msgstr ""
 
+msgid "Saving copies"
+msgstr ""
+
+msgid "Getting the pages ready"
+msgstr ""
+
 msgid "Open"
 msgstr ""
 
@@ -743,6 +749,9 @@ msgid "Save copies…"
 msgstr ""
 
 msgid "Save a copy…"
+msgstr ""
+
+msgid "Print…"
 msgstr ""
 
 msgid "Keep on this computer…"
@@ -1317,6 +1326,24 @@ msgstr ""
 msgid "How loud"
 msgstr ""
 
+msgid "Photos on each page"
+msgstr ""
+
+msgid "On the page"
+msgstr ""
+
+msgid "All of the photo"
+msgstr ""
+
+msgid "Filled to the edges"
+msgstr ""
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr ""
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr ""
+
 msgid "A new password"
 msgstr ""
 
@@ -1375,9 +1402,6 @@ msgid "Say where it was taken"
 msgstr ""
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
-msgstr ""
-
-msgid "Saving copies"
 msgstr ""
 
 msgid "Whose sky?"
@@ -1865,6 +1889,27 @@ msgid "{} tagged “{}”"
 msgstr ""
 
 msgid "“{}” taken away from {}"
+msgstr ""
+
+msgid "Videos can't be printed"
+msgstr ""
+
+msgid "Print"
+msgstr ""
+
+msgid "Print {}"
+msgstr ""
+
+msgid "Nothing was printed"
+msgstr ""
+
+msgid "{} sent to print"
+msgstr ""
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr ""
+
+msgid "the desktop couldn't print it"
 msgstr ""
 
 msgid "The private place closed by itself"
@@ -2829,6 +2874,9 @@ msgid "This video can't be played. It may be damaged."
 msgstr ""
 
 msgid "This video can't be shown on this screen."
+msgstr ""
+
+msgid "no app on this computer opens a PDF"
 msgstr ""
 
 msgid "Only what's in one of your accounts can be shared with a link."

@@ -735,6 +735,12 @@ msgstr "GitHubを開く"
 msgid "Rename"
 msgstr "名前を変更"
 
+msgid "Saving copies"
+msgstr "コピーを保存しています"
+
+msgid "Getting the pages ready"
+msgstr "ページを準備しています"
+
 msgid "Open"
 msgstr "開く"
 
@@ -752,6 +758,9 @@ msgstr "コピーを保存…"
 
 msgid "Save a copy…"
 msgstr "コピーを保存…"
+
+msgid "Print…"
+msgstr "印刷…"
 
 msgid "Keep on this computer…"
 msgstr "このコンピューターに保存…"
@@ -1324,6 +1333,24 @@ msgstr "音を消す"
 msgid "How loud"
 msgstr "音量"
 
+msgid "Photos on each page"
+msgstr "1ページの写真の数"
+
+msgid "On the page"
+msgstr "ページ上の配置"
+
+msgid "All of the photo"
+msgstr "写真全体"
+
+msgid "Filled to the edges"
+msgstr "端まで広げる"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "はみ出す部分は両側が切り取られます。元の写真は変わりません。"
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "何も切り取らないので、横に余白ができることがあります。大きくなる場合は写真を回転します。"
+
 msgid "A new password"
 msgstr "新しいパスワード"
 
@@ -1383,9 +1410,6 @@ msgstr "撮影場所を含める"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "オフ: コピーに位置情報は入りません。動画には残ります"
-
-msgid "Saving copies"
-msgstr "コピーを保存しています"
 
 msgid "Whose sky?"
 msgstr "どの写真の空?"
@@ -1871,6 +1895,27 @@ msgstr "{}にタグ「{}」を付けました"
 
 msgid "“{}” taken away from {}"
 msgstr "「{}」を外しました: {}"
+
+msgid "Videos can't be printed"
+msgstr "動画は印刷できません"
+
+msgid "Print"
+msgstr "印刷"
+
+msgid "Print {}"
+msgstr "{}を印刷"
+
+msgid "Nothing was printed"
+msgstr "何も印刷されませんでした"
+
+msgid "{} sent to print"
+msgstr "印刷に送りました：{}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "ページをPDFビューアーで開きました。そこから印刷してください"
+
+msgid "the desktop couldn't print it"
+msgstr "印刷に失敗しました"
 
 msgid "The private place closed by itself"
 msgstr "プライベートスペースは自動で閉じました"
@@ -2818,6 +2863,9 @@ msgstr "この動画は再生できません。壊れている可能性があり
 
 msgid "This video can't be shown on this screen."
 msgstr "この動画はこの画面では表示できません。"
+
+msgid "no app on this computer opens a PDF"
+msgstr "このコンピューターにはPDFを開くアプリがありません"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "リンクで共有できるのは、どれかのアカウントにあるものだけです。"

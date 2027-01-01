@@ -737,6 +737,12 @@ msgstr "Otevřít GitHub"
 msgid "Rename"
 msgstr "Přejmenovat"
 
+msgid "Saving copies"
+msgstr "Ukládání kopií"
+
+msgid "Getting the pages ready"
+msgstr "Připravují se stránky"
+
 msgid "Open"
 msgstr "Otevřít"
 
@@ -754,6 +760,9 @@ msgstr "Uložit kopie…"
 
 msgid "Save a copy…"
 msgstr "Uložit kopii…"
+
+msgid "Print…"
+msgstr "Vytisknout…"
 
 msgid "Keep on this computer…"
 msgstr "Ponechat v tomto počítači…"
@@ -1328,6 +1337,24 @@ msgstr "Zvuk vypnutý"
 msgid "How loud"
 msgstr "Hlasitost"
 
+msgid "Photos on each page"
+msgstr "Fotek na stránce"
+
+msgid "On the page"
+msgstr "Na stránce"
+
+msgid "All of the photo"
+msgstr "Celá fotka"
+
+msgid "Filled to the edges"
+msgstr "Až k okrajům"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "Co se nevejde, se na dvou stranách ořízne. Vaše fotky zůstanou, jak jsou."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Nic se neořízne, takže vedle může být bílé místo. Fotky se otočí, pokud tak budou větší."
+
 msgid "A new password"
 msgstr "Nové heslo"
 
@@ -1387,9 +1414,6 @@ msgstr "Uvést, kde vznikla"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Vypnuto: v kopii není žádné místo. Videa si ho ponechají"
-
-msgid "Saving copies"
-msgstr "Ukládání kopií"
 
 msgid "Whose sky?"
 msgstr "Čí obloha?"
@@ -1879,6 +1903,27 @@ msgstr "{} se štítkem „{}“"
 
 msgid "“{}” taken away from {}"
 msgstr "Štítek „{}“ odebrán: {}"
+
+msgid "Videos can't be printed"
+msgstr "Videa nejde vytisknout"
+
+msgid "Print"
+msgstr "Vytisknout"
+
+msgid "Print {}"
+msgstr "Vytisknout: {}"
+
+msgid "Nothing was printed"
+msgstr "Nic se nevytisklo"
+
+msgid "{} sent to print"
+msgstr "Odesláno k tisku: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "Stránky jsou otevřené v prohlížeči PDF, vytiskněte je tam"
+
+msgid "the desktop couldn't print it"
+msgstr "tisk se nepodařil"
 
 msgid "The private place closed by itself"
 msgstr "Soukromé místo se samo zavřelo"
@@ -2860,6 +2905,9 @@ msgstr "Toto video nelze přehrát. Možná je poškozené."
 
 msgid "This video can't be shown on this screen."
 msgstr "Toto video nelze na této obrazovce zobrazit."
+
+msgid "no app on this computer opens a PDF"
+msgstr "žádná aplikace v tomto počítači neotevírá PDF"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Odkazem lze sdílet jen to, co je v některém z vašich účtů."

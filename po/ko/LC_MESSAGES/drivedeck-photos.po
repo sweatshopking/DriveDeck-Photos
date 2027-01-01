@@ -735,6 +735,12 @@ msgstr "GitHub 열기"
 msgid "Rename"
 msgstr "이름 바꾸기"
 
+msgid "Saving copies"
+msgstr "사본을 저장하는 중"
+
+msgid "Getting the pages ready"
+msgstr "페이지를 준비하는 중"
+
 msgid "Open"
 msgstr "열기"
 
@@ -752,6 +758,9 @@ msgstr "사본 저장…"
 
 msgid "Save a copy…"
 msgstr "사본 저장…"
+
+msgid "Print…"
+msgstr "인쇄…"
 
 msgid "Keep on this computer…"
 msgstr "이 컴퓨터에 보관…"
@@ -1324,6 +1333,24 @@ msgstr "소리 끄기"
 msgid "How loud"
 msgstr "음량"
 
+msgid "Photos on each page"
+msgstr "페이지당 사진 수"
+
+msgid "On the page"
+msgstr "페이지 배치"
+
+msgid "All of the photo"
+msgstr "사진 전체"
+
+msgid "Filled to the edges"
+msgstr "가장자리까지 채우기"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "맞지 않는 부분은 양쪽이 잘립니다. 원본 사진은 그대로입니다."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "아무것도 잘리지 않아 옆에 여백이 생길 수 있습니다. 더 커지는 경우 사진을 돌립니다."
+
 msgid "A new password"
 msgstr "새 암호"
 
@@ -1383,9 +1410,6 @@ msgstr "찍은 곳 포함"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "꺼짐: 사본에 위치가 들어가지 않음. 동영상에는 그대로 남음"
-
-msgid "Saving copies"
-msgstr "사본을 저장하는 중"
 
 msgid "Whose sky?"
 msgstr "어떤 사진의 하늘?"
@@ -1871,6 +1895,27 @@ msgstr "{}에 “{}” 태그를 붙였습니다"
 
 msgid "“{}” taken away from {}"
 msgstr "“{}” 제거됨: {}"
+
+msgid "Videos can't be printed"
+msgstr "동영상은 인쇄할 수 없습니다"
+
+msgid "Print"
+msgstr "인쇄"
+
+msgid "Print {}"
+msgstr "{} 인쇄"
+
+msgid "Nothing was printed"
+msgstr "인쇄된 것이 없습니다"
+
+msgid "{} sent to print"
+msgstr "인쇄로 보냄: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "페이지가 PDF 뷰어에 열려 있습니다. 거기서 인쇄하세요"
+
+msgid "the desktop couldn't print it"
+msgstr "인쇄하지 못했습니다"
 
 msgid "The private place closed by itself"
 msgstr "비공개 공간이 저절로 닫혔습니다"
@@ -2818,6 +2863,9 @@ msgstr "이 동영상은 재생할 수 없습니다. 손상됐을 수 있습니�
 
 msgid "This video can't be shown on this screen."
 msgstr "이 동영상은 이 화면에 표시할 수 없습니다."
+
+msgid "no app on this computer opens a PDF"
+msgstr "이 컴퓨터에는 PDF를 여는 앱이 없습니다"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "내 계정 중 하나에 있는 것만 링크로 공유할 수 있습니다."

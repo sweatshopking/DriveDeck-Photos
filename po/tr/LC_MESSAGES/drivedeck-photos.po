@@ -736,6 +736,12 @@ msgstr "GitHub’ı aç"
 msgid "Rename"
 msgstr "Yeniden adlandır"
 
+msgid "Saving copies"
+msgstr "Kopyalar kaydediliyor"
+
+msgid "Getting the pages ready"
+msgstr "Sayfalar hazırlanıyor"
+
 msgid "Open"
 msgstr "Aç"
 
@@ -753,6 +759,9 @@ msgstr "Kopyaları kaydet…"
 
 msgid "Save a copy…"
 msgstr "Kopyasını kaydet…"
+
+msgid "Print…"
+msgstr "Yazdır…"
 
 msgid "Keep on this computer…"
 msgstr "Bu bilgisayarda tut…"
@@ -1326,6 +1335,24 @@ msgstr "Sesi kapat"
 msgid "How loud"
 msgstr "Ses düzeyi"
 
+msgid "Photos on each page"
+msgstr "Sayfa başına fotoğraf"
+
+msgid "On the page"
+msgstr "Sayfada"
+
+msgid "All of the photo"
+msgstr "Fotoğrafın tamamı"
+
+msgid "Filled to the edges"
+msgstr "Kenarlara kadar"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "Sığmayan kısım iki yandan kesilir. Fotoğraflarınız olduğu gibi kalır."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Hiçbir şey kesilmez, bu yüzden yanında beyaz kalabilir. Daha büyük olacaksa fotoğraflar döndürülür."
+
 msgid "A new password"
 msgstr "Yeni bir parola"
 
@@ -1385,9 +1412,6 @@ msgstr "Çekildiği yeri ekle"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Kapalı: kopyada konum olmaz. Videolarda kalır"
-
-msgid "Saving copies"
-msgstr "Kopyalar kaydediliyor"
 
 msgid "Whose sky?"
 msgstr "Hangi fotoğrafın gökyüzü?"
@@ -1875,6 +1899,27 @@ msgstr "{}: “{}” etiketi eklendi"
 
 msgid "“{}” taken away from {}"
 msgstr "“{}” kaldırıldı: {}"
+
+msgid "Videos can't be printed"
+msgstr "Videolar yazdırılamaz"
+
+msgid "Print"
+msgstr "Yazdır"
+
+msgid "Print {}"
+msgstr "Yazdır: {}"
+
+msgid "Nothing was printed"
+msgstr "Hiçbir şey yazdırılmadı"
+
+msgid "{} sent to print"
+msgstr "Yazdırmaya gönderildi: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "Sayfalar PDF görüntüleyicinizde açık: oradan yazdırın"
+
+msgid "the desktop couldn't print it"
+msgstr "yazdırılamadı"
 
 msgid "The private place closed by itself"
 msgstr "Özel alan kendiliğinden kapandı"
@@ -2839,6 +2884,9 @@ msgstr "Bu video oynatılamıyor. Hasarlı olabilir."
 
 msgid "This video can't be shown on this screen."
 msgstr "Bu video bu ekranda gösterilemiyor."
+
+msgid "no app on this computer opens a PDF"
+msgstr "bu bilgisayarda PDF açan bir uygulama yok"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Yalnızca hesaplarınızdan birinde olanlar bağlantıyla paylaşılabilir."

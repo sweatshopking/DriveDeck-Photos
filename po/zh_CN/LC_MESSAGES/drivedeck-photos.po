@@ -735,6 +735,12 @@ msgstr "打开 GitHub"
 msgid "Rename"
 msgstr "重命名"
 
+msgid "Saving copies"
+msgstr "正在保存副本"
+
+msgid "Getting the pages ready"
+msgstr "正在准备页面"
+
 msgid "Open"
 msgstr "打开"
 
@@ -752,6 +758,9 @@ msgstr "保存副本…"
 
 msgid "Save a copy…"
 msgstr "保存副本…"
+
+msgid "Print…"
+msgstr "打印…"
 
 msgid "Keep on this computer…"
 msgstr "保留在此电脑上…"
@@ -1324,6 +1333,24 @@ msgstr "关闭声音"
 msgid "How loud"
 msgstr "音量"
 
+msgid "Photos on each page"
+msgstr "每页照片数"
+
+msgid "On the page"
+msgstr "页面上"
+
+msgid "All of the photo"
+msgstr "整张照片"
+
+msgid "Filled to the edges"
+msgstr "铺满到边缘"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "放不下的部分会从两侧裁掉。你的照片保持不变。"
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "不裁掉任何内容，所以旁边可能留白。如果旋转后更大，照片会被旋转。"
+
 msgid "A new password"
 msgstr "新密码"
 
@@ -1383,9 +1410,6 @@ msgstr "包含拍摄地点"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "已关闭：副本中不含位置。视频会保留位置"
-
-msgid "Saving copies"
-msgstr "正在保存副本"
 
 msgid "Whose sky?"
 msgstr "用哪张照片的天空？"
@@ -1871,6 +1895,27 @@ msgstr "{}已加上标签“{}”"
 
 msgid "“{}” taken away from {}"
 msgstr "已去掉“{}”：{}"
+
+msgid "Videos can't be printed"
+msgstr "视频无法打印"
+
+msgid "Print"
+msgstr "打印"
+
+msgid "Print {}"
+msgstr "打印 {}"
+
+msgid "Nothing was printed"
+msgstr "没有打印任何内容"
+
+msgid "{} sent to print"
+msgstr "已发送打印：{}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "页面已在你的 PDF 阅读器中打开，请在那里打印"
+
+msgid "the desktop couldn't print it"
+msgstr "打印失败"
 
 msgid "The private place closed by itself"
 msgstr "私密空间已自动关闭"
@@ -2818,6 +2863,9 @@ msgstr "无法播放此视频。它可能已损坏。"
 
 msgid "This video can't be shown on this screen."
 msgstr "此视频无法在此屏幕上显示。"
+
+msgid "no app on this computer opens a PDF"
+msgstr "这台电脑上没有可以打开 PDF 的应用"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "只有你某个帐户中的内容才能用链接分享。"

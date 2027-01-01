@@ -28,6 +28,7 @@ pub mod online;
 pub mod people;
 pub mod places;
 pub mod player;
+pub mod print;
 pub mod private;
 pub mod reading;
 pub mod receipt;
