@@ -68,4 +68,20 @@ mv "$C/licences" "$T/licences-new"; link "$T/far2" "$C/licences"; remove "$C"; m
 LEFT=$(cd "$C" && find . -type f | sort | tr '\n' ' ')
 [ "$LEFT" = "./THIRD-PARTY.md.yours ./lib/mine.jpg ./lib/more/x.jpg ./notes.txt " ] || bad "what's left is: $LEFT"
 
+echo "== an update that goes wrong leaves what was there as it was"
+D=$T/stays; install "$D"; U=$D/drivedeck-photos-update; gone "$U"
+echo "the one before" > "$D/lib/libheif.dll"; put "$D/lib/mine.jpg"; WAS=$(all "$D")
+# (a folder is in the way: where the new files are unpacked, and where the old ones go)
+for w in new old; do
+  put "$U/$w/lib/libheif.dll/mine.jpg"
+  if run "$SETUP" /S /UPDATE; then bad "it went well though it couldn't ($w)"; fi
+  sleep 2; run taskkill /F /IM drivedeck-photos.exe >/dev/null 2>&1 || bad "Photos wasn't opened again ($w)"; sleep 2
+  mine "$U/$w/lib/libheif.dll/mine.jpg"; mv "$U" "$T/was-$w"
+  [ "$(find "$T/was-$w" -type f | wc -l)" = 1 ] || bad "it left files of its own ($w): $(find "$T/was-$w" -type f | tr '\n' ' ')"
+  [ "$(all "$D")" = "$WAS" ] || bad "what was there isn't as it was ($w)"
+done
+run "$SETUP" /S || bad "the next one ended with $?"
+if grep -qx "the one before" "$D/lib/libheif.dll"; then bad "the new version isn't there"; fi
+mine "$D/lib/mine.jpg"; gone "$U"; remove "$D"; gone "$D/drivedeck-photos.exe" "$U"; mine "$D/lib/mine.jpg"
+
 if [ $BAD = 0 ]; then echo "all as it should be"; else echo "$BAD went wrong"; exit 1; fi

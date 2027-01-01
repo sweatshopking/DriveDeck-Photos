@@ -22,6 +22,10 @@ SetCompressor /SOLID zlib
 !define LIST "drivedeck-photos-files.txt"
 !define GONE "Software\Microsoft\Windows\CurrentVersion\Uninstall\DriveDeckPhotos"
 !define OPEN "Software\Classes\Applications\${EXE}"
+; in Photos' folder, while it's installed: the new files are unpacked in "new" first, and the ones from before wait in "old"
+!define BOTH "drivedeck-photos-update"
+; 1 from when Photos is closed and something is done in its folder
+Var TRIED
 
 Name "${APP}"
 OutFile "${OUT}"
@@ -137,7 +141,7 @@ FunctionEnd
 !macroend
 ; $R9 is 1 when the folder $R8 is a link to another place: what's behind it isn't Photos'. (Windows marks those, and folders
 ; that OneDrive looks after, too, which have a number of their own)
-!macro TAKE_AWAY un
+!macro IS_LINK un
 Function ${un}IsLink
   StrCpy $R9 0
   ; (a WIN32_FIND_DATAW: the marks are at its start, and the number behind them at 36)
@@ -158,9 +162,12 @@ Function ${un}IsLink
   ${EndIf}
   System::Free $R5
 FunctionEnd
+!macroend
+!insertmacro IS_LINK ""
+!insertmacro IS_LINK "un."
 
 ; Deletes what Photos put into its folder, one file after the other, and its folders when nothing else is in them.
-Function ${un}TakeAway
+Function un.TakeAway
   ClearErrors
   FileOpen $R0 "$INSTDIR\${LIST}" r
   ${IfNot} ${Errors}
@@ -175,21 +182,95 @@ Function ${un}TakeAway
         ${GetParent} "$INSTDIR\$R1" $R8
         StrCpy $R9 0
         ${If} $R8 != $INSTDIR
-          Call ${un}IsLink
+          Call un.IsLink
         ${EndIf}
         ${If} $R9 = 0
           Delete "$INSTDIR\$R1"
         ${EndIf}
+        ; (from an update that was cut off)
+        Delete "$INSTDIR\${BOTH}\new\$R1"
+        Delete "$INSTDIR\${BOTH}\old\$R1"
       ${EndIf}
     ${Loop}
     FileClose $R0
   ${EndIf}
-  !insertmacro TAKE_FOLDER "${un}" "$INSTDIR\lib"
-  !insertmacro TAKE_FOLDER "${un}" "$INSTDIR\licences"
+  !insertmacro TAKE_FOLDER "un." "$INSTDIR\lib"
+  !insertmacro TAKE_FOLDER "un." "$INSTDIR\licences"
+  Delete "$INSTDIR\${BOTH}\new\${LIST}"
+  RMDir "$INSTDIR\${BOTH}\new\lib"
+  RMDir "$INSTDIR\${BOTH}\new\licences"
+  RMDir "$INSTDIR\${BOTH}\new"
+  RMDir "$INSTDIR\${BOTH}\old\lib"
+  RMDir "$INSTDIR\${BOTH}\old\licences"
+  RMDir "$INSTDIR\${BOTH}\old"
+  RMDir "$INSTDIR\${BOTH}"
 FunctionEnd
+
+; Goes through the list $R0 and does this with each name on it, which is in $R1.
+!macro EACH do
+  ClearErrors
+  FileOpen $R7 $R0 r
+  ${DoUntil} ${Errors}
+    ClearErrors
+    FileRead $R7 $R1
+    ${If} ${Errors}
+      ${Break}
+    ${EndIf}
+    ${TrimNewLines} $R1 $R1
+    ${If} $R1 != ""
+      !insertmacro ${do}
+    ${EndIf}
+    ClearErrors
+  ${Loop}
+  FileClose $R7
 !macroend
-!insertmacro TAKE_AWAY ""
-!insertmacro TAKE_AWAY "un."
+; Moves what's on the list $R0 from $R2 to $R3, as far as it's there. $R9 is 1 when something couldn't be moved.
+!macro MOVE_ONE
+  ${If} ${FileExists} "$R2\$R1"
+    ${GetParent} "$R3\$R1" $R8
+    CreateDirectory $R8
+    ClearErrors
+    Rename "$R2\$R1" "$R3\$R1"
+    ${If} ${Errors}
+      StrCpy $R9 1
+    ${EndIf}
+  ${EndIf}
+!macroend
+Function Move
+  StrCpy $R9 0
+  !insertmacro EACH MOVE_ONE
+FunctionEnd
+; The same the other way, for what came from there: what's still in $R3 never left it.
+!macro BACK_ONE
+  ${IfNot} ${FileExists} "$R3\$R1"
+  ${AndIf} ${FileExists} "$R2\$R1"
+    Rename "$R2\$R1" "$R3\$R1"
+  ${EndIf}
+!macroend
+Function MoveBack
+  !insertmacro EACH BACK_ONE
+FunctionEnd
+; Deletes what's on the list $R0 in $R2, one file after the other, and the folders when nothing else is in them.
+!macro CLEAR_ONE
+  Delete "$R2\$R1"
+!macroend
+Function Clear
+  !insertmacro EACH CLEAR_ONE
+  RMDir "$R2\lib"
+  RMDir "$R2\licences"
+  RMDir $R2
+  RMDir "$INSTDIR\${BOTH}"
+FunctionEnd
+; $R9 is 1 when something on the list $R0 isn't in $R2.
+!macro MISS_ONE
+  ${IfNot} ${FileExists} "$R2\$R1"
+    StrCpy $R9 1
+  ${EndIf}
+!macroend
+Function Misses
+  StrCpy $R9 0
+  !insertmacro EACH MISS_ONE
+FunctionEnd
 
 ; Photos gets a folder of its own: one that's empty, new, or its own already. In any other it makes one, as "Browse" does.
 Function OwnFolder
@@ -240,8 +321,6 @@ FunctionEnd
 Function KeepTheirs
   !insertmacro KEEP_FOLDER "lib"
   !insertmacro KEEP_FOLDER "licences"
-  InitPluginsDir
-  File "/oname=$PLUGINSDIR\${LIST}" "${STAGE}\${LIST}"
   FileOpen $R0 "$PLUGINSDIR\${LIST}" r
   ${Do}
     ClearErrors
@@ -282,6 +361,116 @@ Function IsOurs
   ${EndIf}
 FunctionEnd
 
+; All of the new version is unpacked beside the one that's there, which stays as it is until that's done: a full disk, for example, costs
+; nothing but the update.
+Function Unpack
+  StrCpy $TRIED 1
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\${LIST}" "${STAGE}\${LIST}"
+  ; (from one that was cut off)
+  Call ClearNew
+  ClearErrors
+  SetOutPath "$INSTDIR\${BOTH}\new"
+  File /r "${STAGE}\*"
+  WriteUninstaller "$INSTDIR\${BOTH}\new\uninstall.exe"
+  ${If} ${Errors}
+    Call Fail
+  ${EndIf}
+  StrCpy $R0 "$PLUGINSDIR\${LIST}"
+  StrCpy $R2 "$INSTDIR\${BOTH}\new"
+  Call Misses
+  ${If} $R9 = 1
+    Call Fail
+  ${EndIf}
+  ; (a folder that a program is in can't be taken away)
+  SetOutPath $INSTDIR
+FunctionEnd
+
+; The files from before go out and the new ones in, and that only gives them other names: it takes no room, and next to no time. When
+; one of them can't be moved, all go back to where they were.
+Function Swap
+  ${If} ${FileExists} "$INSTDIR\${LIST}"
+    System::Call 'kernel32::CopyFileW(w "$INSTDIR\${LIST}", w "$PLUGINSDIR\old.txt", i 0) i.r0'
+    ${If} $0 = 0
+      Call Fail
+    ${EndIf}
+    Call ClearOld
+    StrCpy $R0 "$PLUGINSDIR\old.txt"
+    StrCpy $R2 $INSTDIR
+    StrCpy $R3 "$INSTDIR\${BOTH}\old"
+    Call Move
+    ${If} $R9 = 1
+      Call GoBack
+    ${EndIf}
+  ${EndIf}
+  StrCpy $R0 "$PLUGINSDIR\${LIST}"
+  StrCpy $R2 "$INSTDIR\${BOTH}\new"
+  StrCpy $R3 $INSTDIR
+  Call Move
+  ${If} $R9 = 1
+    Call GoBack
+  ${EndIf}
+  ; (the list last: from here on it's the new version)
+  System::Call 'kernel32::CopyFileW(w "$PLUGINSDIR\${LIST}", w "$INSTDIR\${LIST}", i 0) i.r0'
+  ${If} $0 = 0
+    Call GoBack
+  ${EndIf}
+  Call ClearNew
+  Call ClearOld
+FunctionEnd
+
+Function ClearNew
+  StrCpy $R0 "$PLUGINSDIR\${LIST}"
+  StrCpy $R2 "$INSTDIR\${BOTH}\new"
+  Delete "$R2\${LIST}"
+  Call Clear
+FunctionEnd
+Function ClearOld
+  StrCpy $R0 "$PLUGINSDIR\old.txt"
+  StrCpy $R2 "$INSTDIR\${BOTH}\old"
+  Call Clear
+FunctionEnd
+
+Function GoBack
+  StrCpy $R0 "$PLUGINSDIR\${LIST}"
+  StrCpy $R2 $INSTDIR
+  StrCpy $R3 "$INSTDIR\${BOTH}\new"
+  Call MoveBack
+  StrCpy $R0 "$PLUGINSDIR\old.txt"
+  StrCpy $R2 "$INSTDIR\${BOTH}\old"
+  StrCpy $R3 $INSTDIR
+  Call MoveBack
+  ; (only when they're empty: what couldn't go back is never deleted)
+  RMDir "$R2\lib"
+  RMDir "$R2\licences"
+  RMDir $R2
+  Call Fail
+FunctionEnd
+
+Function Fail
+  SetErrorLevel 5
+  Abort
+FunctionEnd
+; NSIS comes here when it's stopped, by "Fail", by itself on a full disk, or by somebody: what was installed before is there as it was,
+; and is opened again when it was Photos that asked for the update.
+Function .onInstFailed
+  ${If} $TRIED = 1
+    SetOutPath $TEMP
+    Call ClearNew
+    Call OpenAgain
+  ${EndIf}
+FunctionEnd
+
+Function OpenAgain
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+  ${AndIf} ${FileExists} "$INSTDIR\${EXE}"
+    Exec '"$INSTDIR\${EXE}"'
+  ${EndIf}
+FunctionEnd
+
 Function .onInit
   ; (Windows 11 on an ARM processor runs what's made for x64, too; Windows 10 there doesn't)
   StrCpy $0 0
@@ -310,13 +499,10 @@ FunctionEnd
 Section
   Call OwnFolder
   Call WaitTillClosed
+  Call Unpack
   Call KeepTheirs
-  ; (also what an older version had in there and this one doesn't)
-  Call TakeAway
-  SetOutPath "$INSTDIR"
-  File "${STAGE}\${LIST}"
-  WriteUninstaller "$INSTDIR\uninstall.exe"
-  File /r "${STAGE}\*"
+  ; (what an older version had in there and this one doesn't goes, too)
+  Call Swap
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
 
   WriteRegStr HKCU "${GONE}" "DisplayName" "${APP}"
@@ -340,12 +526,7 @@ Section
 !include "${KINDS}"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 
-  ${GetParameters} $0
-  ClearErrors
-  ${GetOptions} $0 "/UPDATE" $1
-  ${IfNot} ${Errors}
-    Exec '"$INSTDIR\${EXE}"'
-  ${EndIf}
+  Call OpenAgain
 SectionEnd
 
 ; The photos, the library and the settings stay: they aren't in this folder.

@@ -82,10 +82,8 @@ fn allow(_: &Path, _: u32) -> std::io::Result<()> {
 /// None: it isn't Photos' to update.
 pub fn way() -> Option<Way> {
     if cfg!(windows) {
-        // (it leaves what takes Photos away again beside it)
         let me = std::env::current_exe().ok()?;
-        let ours = me.with_file_name("uninstall.exe").is_file();
-        return ours.then_some(Way::Installer);
+        return installed(&me, installed_in().as_deref()).then_some(Way::Installer);
     }
     if let Some(a) = std::env::var_os("APPIMAGE") {
         return Some(Way::AppImage(a.into()));
@@ -108,6 +106,30 @@ pub fn way() -> Option<Way> {
     let deb = owns("dpkg", "-S");
     let rpm = !deb && owns("rpm", "-qf");
     package_way(deb, rpm, |t| which(t).is_some())
+}
+
+/// Where the installer says that it put Photos, which is where it puts an update, too.
+#[cfg(windows)]
+fn installed_in() -> Option<PathBuf> {
+    const SAID: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\DriveDeckPhotos";
+    let key = windows_registry::CURRENT_USER.open(SAID).ok()?;
+    key.get_string("InstallLocation").ok().map(PathBuf::from)
+}
+
+#[cfg(not(windows))]
+fn installed_in() -> Option<PathBuf> {
+    None
+}
+
+/// Whether this very program is the one that was installed `there`. (Not a copy of it in another folder, whatever else is in that one:
+/// most programs for Windows have an "uninstall.exe".)
+fn installed(me: &Path, there: Option<&Path>) -> bool {
+    let folder = |p: &Path| p.canonicalize().ok();
+    there.is_some_and(|there| {
+        me.parent()
+            .and_then(folder)
+            .is_some_and(|f| Some(f) == folder(there))
+    })
 }
 
 fn package_way(deb: bool, rpm: bool, has: impl Fn(&str) -> bool) -> Option<Way> {
@@ -524,6 +546,28 @@ mod tests {
         assert_eq!(r.file(&rpm, "aarch64"), None);
         assert!(r.link(&r.file(&deb, "aarch64").unwrap()).is_none());
         assert_eq!(package_way(false, false, |_| true), None);
+    }
+
+    #[test]
+    fn only_the_installed_one_is_updated_by_the_installer() {
+        let d = tempfile::tempdir().unwrap();
+        let (ours, copy) = (d.path().join("DriveDeck Photos"), d.path().join("Tools"));
+        for f in [&ours, &copy] {
+            std::fs::create_dir(f).unwrap();
+            std::fs::write(f.join("drivedeck-photos.exe"), "x").unwrap();
+            std::fs::write(f.join("uninstall.exe"), "x").unwrap();
+        }
+        let (me, other) = (
+            ours.join("drivedeck-photos.exe"),
+            copy.join("drivedeck-photos.exe"),
+        );
+        assert!(installed(&me, Some(&ours)));
+        assert!(
+            !installed(&other, Some(&ours)),
+            "another program's uninstall.exe"
+        );
+        assert!(!installed(&me, None), "never installed");
+        assert!(!installed(&me, Some(&d.path().join("gone"))));
     }
 
     #[test]
