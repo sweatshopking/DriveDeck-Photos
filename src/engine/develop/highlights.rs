@@ -50,6 +50,9 @@ const DEPTH: f32 = 0.2;
 const AGREE: (f32, f32) = (0.15, 0.4);
 /// Below the first a colour is pale and goes over to white from the start, above the second only in the second half.
 const PALE: (f32, f32) = (0.2, 0.4);
+/// When even the least full colour comes this near to being full, it goes over to white: nothing jumps where all are
+/// full at once, and a sensor that's full a little early doesn't make it pink.
+const ALL_FULL: (f32, f32) = (0.92, 0.97);
 
 fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
     let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
@@ -90,6 +93,11 @@ impl Pixel {
 
     fn is_clipped(&self) -> bool {
         self.top() >= CLIP
+    }
+
+    fn all_full(&self) -> f32 {
+        let least = self.p[0].min(self.p[1]).min(self.p[2]);
+        smoothstep(ALL_FULL.0, ALL_FULL.1, least)
     }
 }
 
@@ -300,11 +308,11 @@ fn bound(p: f32) -> f32 {
 /// By how many stops the pixel's own colours say that it isn't of colour `r`.
 fn contradiction(px: Pixel, r: [f32; 3]) -> f32 {
     let (mut lo, mut hi) = (f32::INFINITY, 0f32);
-    for c in 0..3 {
-        let level = px.q[c] / r[c].max(1e-3);
+    for (c, r) in r.into_iter().enumerate() {
+        let level = px.q[c] / r.max(1e-3);
         hi = hi.max(level);
         let w = bound(px.p[c]);
-        if r[c] > 1e-3 && w < 1.0 {
+        if r > 1e-3 && w < 1.0 {
             lo = lo.min(level / (1.0 - w));
         }
     }
@@ -472,7 +480,8 @@ pub fn bring_back(s: &mut Straight) {
         return;
     }
     let full = s.full;
-    if !s.px.iter().any(|p| Pixel::new(*p, full).is_clipped()) {
+    let near = |p: Pixel| p.is_clipped() || p.all_full() > 0.0;
+    if !s.px.iter().any(|p| near(Pixel::new(*p, full))) {
         return;
     }
     let around = Around::new(&Seen {
@@ -484,11 +493,16 @@ pub fn bring_back(s: &mut Straight) {
     rows::each(&mut s.px, s.w, |y, row| {
         for (x, px) in row.iter_mut().enumerate() {
             let p = Pixel::new(*px, full);
-            let out = if p.is_clipped() {
+            let mut out = if p.is_clipped() {
                 around.solve(x, y, p)
             } else {
                 p.q
             };
+            let white = p.all_full();
+            if white > 0.0 {
+                let all = out[0].max(out[1]).max(out[2]).max(around.most);
+                out = out.map(|v| v + (all - v) * white);
+            }
             *px = out.map(|v| (v * 65535.0 / 2.0 + 0.5).clamp(0.0, 65535.0) as u16);
         }
     });
@@ -636,6 +650,33 @@ mod tests {
                 let step = (0..3).fold(0f32, |m, c| m.max((two[1][c] / two[0][c] - 1.0).abs()));
                 assert!(step < 0.03, "{thick} of {high}, {x}: {two:?}");
             }
+        }
+    }
+
+    /// Light in which all three colours are full at once: it goes over to white, and doesn't jump there.
+    #[test]
+    fn nothing_jumps_where_all_are_full_at_once() {
+        let light = |x: usize| 0.8 + 0.3 * x as f32 / 799.0;
+        let mut s = seen(800, 16, |x, _| FULL.map(|v| v * light(x)));
+        bring_back(&mut s);
+        let row: Vec<_> = (0..800).map(|x| at(&s, x, 8)).collect();
+        for (x, two) in row.windows(2).enumerate() {
+            assert!(apart(two[0], two[1]) < 0.02, "{x}: {two:?}");
+        }
+        assert!(apart(row[799], [1.0; 3]) < 0.02, "{:?}", row[799]);
+    }
+
+    /// A sensor that's full a little before we think: what's white isn't pink.
+    #[test]
+    fn full_a_little_early_is_white_too() {
+        for early in [0.97, 0.98] {
+            let mut s = seen(64, 64, |x, y| match (24..40).contains(&x) && y > 20 {
+                true => FULL.map(|v| v * early),
+                false => [0.1; 3],
+            });
+            bring_back(&mut s);
+            let p = at(&s, 32, 40);
+            assert!(apart(p, [p[0]; 3]) < 0.02, "{early}: {p:?}");
         }
     }
 

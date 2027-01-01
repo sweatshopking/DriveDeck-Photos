@@ -427,12 +427,20 @@ fn gets_to(px: &[[u16; 4]], w: usize, pattern: &[u8], most: f32) -> [f32; 3] {
         if !(4..BINS - 1).contains(&top) {
             return 1.0;
         }
-        // (the last two, against the two before)
-        let (last, before) = (n[top] + n[top - 1], n[top - 2] + n[top - 3]);
-        if last > 200 && last > before * 3 {
-            0.5 + (top as f32 - 0.5) / BINS as f32 / 2.0
-        } else {
-            1.0
+        // (the last ones, against as many before: a heap is sharp, only a big one may be spread a little)
+        let heap = |wide: usize, least: u32, times: u32| {
+            let from = (top + 1).checked_sub(2 * wide)?;
+            let (before, last) = n[from..=top].split_at(wide);
+            let (before, much) = (before.iter().sum::<u32>(), last.iter().sum::<u32>());
+            let first = last.iter().position(|c| *c > much / 10)?;
+            (much > least && much > before * times).then_some(from + wide + first)
+        };
+        match heap(2, 40, 10)
+            .or_else(|| heap(2, 200, 3))
+            .or_else(|| heap(4, 200, 3))
+        {
+            Some(at) => 0.5 + (at as f32 - 0.5) / BINS as f32 / 2.0,
+            None => 1.0,
         }
     })
 }
@@ -706,6 +714,19 @@ mod tests {
         let got = gets_to(&dots(5000), 100, &pattern, 10_000.0)[1];
         assert!((got - 0.9).abs() < 0.01, "{got}");
         assert_eq!(gets_to(&dots(0), 100, &pattern, 10_000.0)[1], 1.0);
+        // (a small lamp's, and one that isn't the same everywhere)
+        let few = |heap: &dyn Fn(usize) -> u16, n: usize| -> f32 {
+            let even = (0..1000).map(|i| (i * 8 % 8000) as u16);
+            let px: Vec<_> = even.chain((0..n).map(heap)).map(|v| [0, v, 0, 0]).collect();
+            gets_to(&px, 20, &pattern, 10_000.0)[1]
+        };
+        let got = few(&|_| 9000, 100);
+        assert!((got - 0.9).abs() < 0.01, "a lamp: {got}");
+        let got = few(&|i| 9005 + (i % 4 * 30) as u16, 2000);
+        assert!((got - 0.9).abs() < 0.01, "spread: {got}");
+        // (something plain that isn't full has a heap too, but not such a sharp one)
+        let got = few(&|i| 8000 + (i * 7 % 13 * i % 400) as u16, 100);
+        assert_eq!(got, 1.0);
     }
 
     #[test]
