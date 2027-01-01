@@ -792,6 +792,12 @@ msgstr "このアルバムから外す"
 msgid "This isn't them"
 msgstr "この人ではない"
 
+msgid "These are two pets"
+msgstr "ペットが2匹います"
+
+msgid "These are two people"
+msgstr "2人います"
+
 msgid "Show the stack apart"
 msgstr "スタックを1枚ずつ表示"
 
@@ -1299,6 +1305,12 @@ msgstr "名前のない人"
 
 msgid "Who's this?"
 msgstr "これは誰？"
+
+msgid "Click the pet that was missed"
+msgstr "見つからなかったペットをクリック"
+
+msgid "Click the face that was missed"
+msgstr "見つからなかった顔をクリック"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "「写真」は同じ人、猫、犬の写真をまとめ、名前を付けて探せるようにします。すべてこのPC上で行われ、オフにするとすべて忘れます。顔と名前が送られるのはあなた自身のOneDriveだけで、ほかのコンピューターと共有する場合に限ります。"

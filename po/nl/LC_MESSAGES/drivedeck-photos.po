@@ -793,6 +793,12 @@ msgstr "Uit dit album halen"
 msgid "This isn't them"
 msgstr "Dit is iemand anders"
 
+msgid "These are two pets"
+msgstr "Dit zijn twee dieren"
+
+msgid "These are two people"
+msgstr "Dit zijn twee personen"
+
 msgid "Show the stack apart"
 msgstr "De stapel los tonen"
 
@@ -1301,6 +1307,12 @@ msgstr "Iemand zonder naam"
 
 msgid "Who's this?"
 msgstr "Wie is dit?"
+
+msgid "Click the pet that was missed"
+msgstr "Klik op het dier dat ontbreekt"
+
+msgid "Click the face that was missed"
+msgstr "Klik op het gezicht dat ontbreekt"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Foto's kan beelden van dezelfde persoon, kat of hond bij elkaar zetten, zodat je ze een naam kunt geven en kunt terugvinden. Alles gebeurt op deze pc, en uitzetten vergeet alles. Gezichten en namen gaan alleen naar je eigen OneDrive, en alleen als je deelt met je andere computers."

@@ -793,6 +793,12 @@ msgstr "Quitar de este álbum"
 msgid "This isn't them"
 msgstr "No es esta persona"
 
+msgid "These are two pets"
+msgstr "Son dos mascotas"
+
+msgid "These are two people"
+msgstr "Son dos personas"
+
 msgid "Show the stack apart"
 msgstr "Mostrar la pila por separado"
 
@@ -1301,6 +1307,12 @@ msgstr "Alguien sin nombre"
 
 msgid "Who's this?"
 msgstr "¿Quién es?"
+
+msgid "Click the pet that was missed"
+msgstr "Haz clic en la mascota que falta"
+
+msgid "Click the face that was missed"
+msgstr "Haz clic en la cara que falta"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Fotos puede juntar las imágenes de la misma persona, gato o perro, para que puedas ponerles nombre y encontrarlas. Todo ocurre en este PC, y al desactivarlo se olvida todo. Las caras y los nombres solo van a tu propio OneDrive, y solo si compartes con tus otros equipoes."

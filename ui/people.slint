@@ -5,6 +5,9 @@
 
 import { T, Mono, Icon, Folder, PushButton, Link } from "parts.slint";
 
+// where someone is in the opened photo, in parts of it
+export struct FaceAt { x: float, y: float, w: float, h: float }
+
 export global P {
     in property <bool> on;
     in property <string> line;             // how it's going, in a few words
@@ -14,8 +17,13 @@ export global P {
     in property <int> hidden;              // how many are left out
     in-out property <bool> show-hidden;
     in property <bool> inside;             // the timeline is one person's
+    in property <bool> inside-pet;         // and that one is a pet
     in property <[Folder]> here;           // who is in the opened photo
+    in property <bool> person-here; in property <bool> pet-here;   // whether that's a person, a pet
+    in-out property <int> pointing;        // one that was missed is pointed out: 1 a person, 2 a pet
+    in property <[FaceAt]> known;            // those of that kind that were found in it
     callback turn-on(); callback look-again(); callback ask-off(); callback show-them(bool);
+    callback point(int, bool); callback pointed(float, float);
     callback open(int); callback name(int); callback hide(int); callback here-clicked(int);
 }
 
@@ -46,6 +54,25 @@ export component FaceTile inherits Rectangle {
             scroll-event(e) => { return root.scrolled(e.delta-y) ? accept : reject; }
             pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.right { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
     }
+}
+
+// over the opened photo: a click on the one that was missed. Those that were found have a frame
+export component PointOut inherits Rectangle {
+    in property <length> photo-x; in property <length> photo-y; in property <length> photo-w; in property <length> photo-h;
+    clip: true;
+    for s in P.known: Rectangle { x: root.photo-x + s.x * root.photo-w; y: root.photo-y + s.y * root.photo-h; width: s.w * root.photo-w; height: s.h * root.photo-h;
+        border-radius: 10px; border-width: 2px; border-color: T.accent; drop-shadow-blur: 6px; drop-shadow-color: #00000099; }
+    ta := TouchArea { mouse-cursor: crosshair;
+        scroll-event(e) => { return accept; }
+        clicked => {
+            if self.mouse-x >= root.photo-x && self.mouse-x <= root.photo-x + root.photo-w && self.mouse-y >= root.photo-y && self.mouse-y <= root.photo-y + root.photo-h {
+                P.pointed((self.mouse-x - root.photo-x) / root.photo-w, (self.mouse-y - root.photo-y) / root.photo-h);
+            } } }
+    Rectangle { x: (root.width - self.width) / 2; y: 18px; width: say.preferred-width; height: 48px; border-radius: 14px; background: #1b1e23f5; border-width: 1px; border-color: #ffffff29;
+        TouchArea { }
+        say := HorizontalLayout { padding-left: 20px; padding-right: 20px; spacing: 18px;
+            Text { text: P.pointing == 2 ? @tr("Click the pet that was missed") : @tr("Click the face that was missed"); font-size: 14px; color: T.ink; vertical-alignment: center; }
+            VerticalLayout { alignment: center; Link { text: @tr("Cancel"); clicked => { P.pointing = 0; } } } } }
 }
 
 // what it is, before it's on; and while the files come in

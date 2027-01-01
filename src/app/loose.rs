@@ -91,6 +91,7 @@ fn opened(
     CURRENT.store(opened, Ordering::Relaxed);
     ui.set_viewed_id(0);
     ui.set_v_loose(true);
+    ui.global::<P>().set_pointing(0);
     ui.set_light(false);
     ui.set_photo(match &small {
         Some(i) => Image::from_rgba8(pixels(i)),

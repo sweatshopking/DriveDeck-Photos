@@ -9,7 +9,11 @@ Only ever with public sets of photos. In a folder of their own (DIR):
                            fairface_lab.npz their notes (label; age, race)
   pets.out, dogs.out, dogs.who   the same of engine::pets::tests for COCO's cats and dogs and for
                            DogFaceNet (DDP_WHOLE=1), and whose each line of dogs.list is
-make DIR       writes data/strangers.ddp, from half of FairFace and half of COCO's pets
+  poor.npy                 the numbers (one long) of faces that SFace says little about, blurred or turned
+                           away: under 8 long as they come out of it. Open Images' pictures, from half of
+                           the photographers
+make DIR       writes data/strangers.ddp, from half of FairFace, poor.npy, and half of COCO's pets
+poor DIR       puts poor.npy's kinds into data/strangers.ddp, and leaves the others as they are
 lists DIR      writes people.truth and pets.truth, with the other halves as strangers
 score DIR      reads people.groups and pets.groups (library::people::tests::groups_of_a_list)
 """
@@ -48,20 +52,27 @@ def halves(n, seed=1):
     return np.random.default_rng(seed).random(n) < .5
 
 
-if what == 'make':
-    rng = np.random.default_rng(2)
-    _, f = middle('fairface.out'); _, _, p = rows('pets.out', 7)
-    out = b''
-    for x, k in ((f, 256), (p, 64)):
-        x = x[halves(len(x))]
-        # (an average of one or two photos would be somebody: only those of five or more)
-        for more in range(k, 6 * k, k // 8):
-            c = types(x, more, rng); n = np.bincount((x @ c.T).argmax(1), minlength=more)
-            if (n >= 5).sum() >= k:
-                break
-        c = c[np.argsort(-n, kind='stable')[:k]]; print(k, 'kinds of at least', np.sort(n)[-k])
-        out += np.round(c / np.abs(c).max(1, keepdims=True) * 127).astype(np.int8).tobytes()
-    Path('data/strangers.ddp').write_bytes(out); print(len(out), 'bytes')
+def kinds(x, k, rng):
+    # (an average of one or two photos would be somebody: only those of five or more)
+    for more in range(k, 6 * k, k // 8):
+        c = types(x, more, rng); n = np.bincount((x @ c.T).argmax(1), minlength=more)
+        if (n >= 5).sum() >= k:
+            break
+    else:
+        sys.exit(f'too few faces for {k} kinds of five')
+    c = c[np.argsort(-n, kind='stable')[:k]]; print(k, 'kinds of at least', np.sort(n)[-k])
+    return np.round(c / np.abs(c).max(1, keepdims=True) * 127).astype(np.int8).tobytes()
+
+
+if what in ('make', 'poor'):
+    file, rng = Path('data/strangers.ddp'), np.random.default_rng(2)
+    if what == 'make':
+        _, f = middle('fairface.out'); _, _, p = rows('pets.out', 7)
+        people, pets = kinds(f[halves(len(f))], 256, rng), kinds(p[halves(len(p))], 64, rng)
+    else:
+        people, pets = (b := file.read_bytes())[:256 * 128], b[-64 * 384:]
+    out = people + kinds(np.load(D / 'poor.npy'), 64, np.random.default_rng(5)) + pets
+    file.write_bytes(out); print(len(out), 'bytes')
 elif what == 'lists':
     a, x = middle('lfw.out'); lab = np.load(D / 'lfw_lab.npz')['label'][a]
     keep = np.concatenate([np.where(lab == p)[0][:40] for p in np.unique(lab)])
