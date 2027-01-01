@@ -19,6 +19,7 @@ pub mod framing;
 pub mod gps;
 pub mod hdr;
 pub mod iptc;
+pub mod jxl;
 pub mod lines;
 pub mod metadata;
 pub mod motion;

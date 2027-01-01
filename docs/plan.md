@@ -18,7 +18,7 @@ DriveDeck. This says what's there, and what may come later.
 - **Nothing is removed for good** by Photos itself, and nothing goes online that isn't needed or wasn't turned on.
 
 ## There already
-Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW), HDR photos and videos that shine on screens that can,
+Timeline, viewer, editor (JPEG, PNG, WebP, TIFF, HEIC, AVIF, JPEG XL, RAW), HDR photos and videos that shine on screens that can,
 colours outside sRGB as they were meant, video, folders, albums (also ones that fill themselves), stars and tags (the older IPTC
 keywords too), favourites, people and pets, search by what's in the photos, memories, duplicates, stacks, photos that
 move, slideshow, a file from anywhere just looked at (`src/app/loose.rs`: nothing about it is kept), a map of all photos (with OpenStreetMap's streets close by, once turned on), places, the private place

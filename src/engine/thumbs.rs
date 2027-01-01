@@ -51,6 +51,10 @@ impl Room {
             // (the whole file and the picture in it)
             return self.take(40_000_000);
         }
+        if super::jxl::is(path) {
+            let size = super::jxl::basics(path).map(|b| (b.w, b.h));
+            return self.take(size.map_or(0, |(w, h)| u64::from(w) * u64::from(h)));
+        }
         let size = ImageReader::open(path)
             .ok()
             .and_then(|r| r.with_guessed_format().ok()?.into_dimensions().ok());
@@ -131,6 +135,9 @@ fn read(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     if matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif")) {
         return super::heif::decode(path).map(|(i, c)| (DynamicImage::ImageRgba8(i), c));
     }
+    if super::jxl::is(path) {
+        return super::jxl::decode(path).map(|(i, c)| (i, c.filter(|c| for_rgb(c))));
+    }
     if super::file_types::is_raw(path) {
         return super::raw::read(path).map(|i| (i, None));
     }
@@ -146,9 +153,12 @@ fn read(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     if let Some(o) = orientation {
         img.apply_orientation(o);
     }
-    // (grey and print profiles don't fit the RGB it's made into)
-    let colours = colours.filter(|c| c.get(16..20) == Some(b"RGB "));
-    Some((img, colours))
+    Some((img, colours.filter(|c| for_rgb(c))))
+}
+
+/// (Grey and print profiles don't fit the RGB it's made into.)
+fn for_rgb(icc: &[u8]) -> bool {
+    icc.get(16..20) == Some(b"RGB ")
 }
 
 /// The large (512 px) thumbnail of a local picture: from the cache when it's up to date, else

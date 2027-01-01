@@ -59,6 +59,7 @@ pub fn editable(path: &Path) -> bool {
                 | "heif"
                 | "hif"
                 | "avif"
+                | "jxl"
         )
 }
 
@@ -144,7 +145,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         to.write_image(img.as_bytes(), size.0, size.1, img.color().into())
             .map_err(|e| e.to_string())?;
         if how.place
-            && let Some(w) = std::fs::read(path).ok().and_then(|o| words(&o))
+            && let Some(w) = std::fs::read(path).ok().and_then(|o| words_of(path, &o))
         {
             png_words(&mut out, &w[XMP.len()..]);
         }
@@ -192,7 +193,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
             told = carried(&original);
         } else {
             // (what a JPEG part has room for)
-            before.extend(words(&original).filter(|w| w.len() < 65000));
+            before.extend(words_of(path, &original).filter(|w| w.len() < 65000));
         }
     }
     let hdr_lost = was_hdr && layer.is_none();
@@ -298,6 +299,15 @@ fn part(out: &mut Vec<u8>, kind: u8, inside: &[u8]) {
     out.extend([0xff, kind]);
     out.extend(long.to_be_bytes());
     out.extend(inside);
+}
+
+/// What other apps wrote about a photo, for a copy of it.
+fn words_of(path: &Path, original: &[u8]) -> Option<Vec<u8>> {
+    if super::jxl::is(path) {
+        // (mostly packed in there)
+        return words(&super::jxl::notes(path).1);
+    }
+    words(original)
 }
 
 /// Title, rating, keywords: kept, unless something in there would no longer be true, or shows
@@ -654,12 +664,12 @@ fn camera_notes(path: &Path, (w, h): (u32, u32)) -> Option<Vec<u8>> {
         clean(&mut raw, w, h)?;
         return (raw.len() < 65000).then_some(raw);
     }
-    let f = std::fs::File::open(path).ok()?;
-    let exif = exif::Reader::new()
-        .continue_on_error(true)
-        .read_from_container(&mut std::io::BufReader::new(f))
-        .or_else(|e| e.distill_partial_result(|_| {}))
-        .ok()?;
+    let exif = if super::jxl::is(path) {
+        super::metadata::loose_exif(super::jxl::notes(path).0?)?
+    } else {
+        let f = std::fs::File::open(path).ok()?;
+        super::metadata::read_exif(&mut std::io::BufReader::new(f))?
+    };
     let fits = |mut raw: Vec<u8>| {
         clean(&mut raw, w, h)?;
         // (what a JPEG part has room for)

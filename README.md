@@ -91,7 +91,7 @@ made up.)
 - A photo that's in both your OneDrive and your Nextcloud shows once. Deleting it deletes both. **Filter** shows one account
   at a time.
 
-**Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, the RAW files of the usual cameras, and nearly every video.
+**Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, JPEG XL, the RAW files of the usual cameras, and nearly every video.
 
 **Updates itself:** it asks GitHub once a day for a newer version. Options switches that off, or keeps Photos offline.
 

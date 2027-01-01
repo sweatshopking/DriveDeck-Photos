@@ -21,6 +21,11 @@ roxmltree = "0.21"
 # (reads colour profiles; already in the build, through the picture formats)
 moxcms = "0.8"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
+# JPEG XL, by its own makers (BSD); what it packs its notes with, and numbers as bytes (that's in the build already, through
+# the picture formats)
+jxl = "0.8.0"
+brotli-decompressor = "5"
+bytemuck = "1"
 kamadak-exif = "0.6.1"
 libc = "0.2"
 # mpv's library and libheif (HEIC, AVIF), looked for when they're needed (already in the build, through the window toolkit)
