@@ -48,7 +48,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
     });
     k.on_all_into_files(|| {
         with(|s, ui| {
-            let Some(all) = quick(|l| l.marks_unwritten(|a| s.roots.contains_key(a))) else {
+            let Some(all) = unwritten(s) else {
                 return;
             };
             ui.global::<K>().set_unwritten(0);
@@ -59,13 +59,29 @@ pub(super) fn connect(ui: &PhotosWindow) {
     });
 }
 
+/// Photos on this computer whose files lack what you said about them, and what that is.
+fn unwritten(s: &State) -> Option<Vec<(i64, Say)>> {
+    quick(|l| {
+        let mut all = l.marks_unwritten(|a| s.roots.contains_key(a))?;
+        // (OneDrive on Windows has those that are only online in the folder too: their turn comes when they're here)
+        if cfg!(windows) {
+            let here = |id| {
+                let (account, path) = l.place_of(id).ok()??;
+                Some(!files::is_online_only(&s.roots.get(&account)?.join(path)))
+            };
+            all.retain(|t| here(t.0).unwrap_or(false));
+        }
+        Ok(all)
+    })
+}
+
 /// How it stands with the photos' own files, for the options.
 pub(super) fn options(s: &State, ui: &PhotosWindow) {
     let on = crate::settings::load().marks_in_files;
     let k = ui.global::<K>();
     k.set_in_files(on);
     let left = if on {
-        quick(|l| l.marks_unwritten(|a| s.roots.contains_key(a))).map_or(0, |v| v.len())
+        unwritten(s).map_or(0, |v| v.len())
     } else {
         0
     };
@@ -93,8 +109,7 @@ pub(super) fn back_in_files(s: &State, these: Vec<(i64, Say)>) {
 /// again, or another computer would take the old ones for the last word.
 pub(super) fn after_an_edit(s: &State, id: i64) {
     if crate::settings::load().marks_in_files {
-        let mut these =
-            quick(|l| l.marks_unwritten(|a| s.roots.contains_key(a))).unwrap_or_default();
+        let mut these = unwritten(s).unwrap_or_default();
         these.retain(|t| t.0 == id);
         if !these.is_empty() {
             send(s, these, Tell::Nothing);

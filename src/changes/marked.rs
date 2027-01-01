@@ -11,6 +11,7 @@ use std::path::Path;
 use super::{Target, clear_kept, keep_under, rewrite, scan, together, why};
 use crate::engine::marks_in::{self, Say};
 use crate::library::Library;
+use crate::storage::files::is_online_only;
 
 /// How much the copies may take up together: the oldest go before that, as with stars there can be
 /// thousands of them.
@@ -48,7 +49,12 @@ pub fn write(lib: &Library, of: &[(Target, Say)], kept: &Path) -> rusqlite::Resu
             let file = t.root.join(&t.path);
             let known = lib.known(&t.account, &t.path)?.map(|k| (k.0, k.1));
             let now = std::fs::metadata(&file).ok().map(|m| scan::like(&m));
-            if marks_in::can(&file) && known.is_some() && now.is_some() && known != now {
+            if marks_in::can(&file)
+                && !is_online_only(&file)
+                && known.is_some()
+                && now.is_some()
+                && known != now
+            {
                 out.news |= scan::again(lib, &t.account, &file, &t.path).is_ok();
             }
         }
@@ -59,7 +65,8 @@ pub fn write(lib: &Library, of: &[(Target, Say)], kept: &Path) -> rusqlite::Resu
             let (Some(id), true) = (lib.id_of(&t.account, &t.path)?, marks_in::can(&file)) else {
                 continue;
             };
-            if !file.exists() && lib.far(&t.account, &t.path)?.is_some() {
+            // (on Windows they're in the folder all the same, and reading one fetches it)
+            if is_online_only(&file) || !file.exists() && lib.far(&t.account, &t.path)?.is_some() {
                 continue;
             }
             let known = lib.known(&t.account, &t.path)?.map(|k| (k.0, k.1));
@@ -248,14 +255,16 @@ mod tests {
 
     #[test]
     fn a_file_that_cant_be_changed_loses_nothing() {
-        use std::os::unix::fs::PermissionsExt;
         let pc = Pc::new(&["1.jpg", "2.jpg", "3.jpg"]);
         let all = ["1.jpg", "2.jpg", "3.jpg"];
         let ids = all.map(|p| pc.id(p));
         pc.lib.set_stars(&ids, 4).unwrap();
         let before = all.map(|p| pc.bytes(p));
         // made read-only; gone; and damaged since
-        fs::set_permissions(pc.root.join("1.jpg"), fs::Permissions::from_mode(0o444)).unwrap();
+        let may = fs::metadata(pc.root.join("1.jpg")).unwrap().permissions();
+        let mut not = may.clone();
+        not.set_readonly(true);
+        fs::set_permissions(pc.root.join("1.jpg"), not).unwrap();
         fs::remove_file(pc.root.join("2.jpg")).unwrap();
         fs::write(pc.root.join("3.jpg"), &before[2][..40]).unwrap();
         let w = pc.write(&all, stars());
@@ -265,7 +274,7 @@ mod tests {
         assert_eq!(pc.bytes("3.jpg"), before[2][..40]);
         assert!(all.iter().all(|p| pc.knows(p).0 == 4));
         // it can be changed again: then it's made up for
-        fs::set_permissions(pc.root.join("1.jpg"), fs::Permissions::from_mode(0o644)).unwrap();
+        fs::set_permissions(pc.root.join("1.jpg"), may).unwrap();
         let left = pc.lib.marks_unwritten(|_| true).unwrap();
         assert!(left.iter().any(|l| l.0 == ids[0] && l.1.stars.is_some()));
         assert_eq!(pc.write(&["1.jpg"], left[0].1.clone()).done, 1);
@@ -276,6 +285,17 @@ mod tests {
         let of = [(pc.t("1.jpg"), stars())];
         let w = write(&pc.lib, &of, &pc.root.join("1.jpg")).unwrap();
         assert!(w.failed == 1 && pc.bytes("1.jpg") == now);
+    }
+
+    /// OneDrive's own program would fetch it.
+    #[cfg(windows)]
+    #[test]
+    fn one_thats_only_online_is_passed_by() {
+        let pc = Pc::new(&["1.jpg"]);
+        pc.lib.set_stars(&[pc.id("1.jpg")], 4).unwrap();
+        crate::storage::files::tests::make_online_only(&pc.root.join("1.jpg"));
+        assert_eq!(pc.write(&["1.jpg"], stars()), Written::default());
+        assert!(pc.copies().is_empty() && pc.knows("1.jpg").0 == 4);
     }
 
     #[test]
