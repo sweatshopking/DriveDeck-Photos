@@ -89,6 +89,16 @@ pub(super) fn key(ui: &PhotosWindow, key: slint::platform::Key) {
 }
 
 #[test]
+fn the_private_place_closes_what_asks_about_its_photos() {
+    let ui = window(false);
+    ui.global::<R>().set_open(true);
+    ui.global::<W>().set_open(true);
+    turn();
+    ui.invoke_put_away();
+    assert!(!ui.global::<R>().get_open() && !ui.global::<W>().get_open());
+}
+
+#[test]
 fn the_arrow_keys_pass_by_what_a_menu_does_not_have() {
     use slint::platform::Key;
     use std::cell::RefCell;
@@ -103,6 +113,7 @@ fn the_arrow_keys_pass_by_what_a_menu_does_not_have() {
     };
     ui.on_copy_photo(note("copy"));
     ui.on_copy_file(note("copy the file"));
+    ui.global::<R>().on_ask(note("print"));
     ui.on_item_in_files(note("where it is"));
     ui.on_ask_share(note("share"));
     ui.on_ask_delete(note("delete"));
@@ -112,8 +123,9 @@ fn the_arrow_keys_pass_by_what_a_menu_does_not_have() {
         (Key::DownArrow, 2),
         (Key::DownArrow, 3),
         (Key::DownArrow, 4),
+        (Key::DownArrow, 5),
         (Key::UpArrow, 1),
-        (Key::UpArrow, 2),
+        (Key::UpArrow, 3),
     ] {
         right_click(&ui, 600.0, 500.0);
         for _ in 0..times {
@@ -126,6 +138,7 @@ fn the_arrow_keys_pass_by_what_a_menu_does_not_have() {
         [
             "copy",
             "copy the file",
+            "print",
             "where it is",
             "where it is",
             "copy the file"

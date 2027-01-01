@@ -771,6 +771,12 @@ msgstr "GitHub openen"
 msgid "Rename"
 msgstr "Naam wijzigen"
 
+msgid "Saving copies"
+msgstr "Kopieën worden opgeslagen"
+
+msgid "Getting the pages ready"
+msgstr "Pagina's worden klaargemaakt"
+
 msgid "Open"
 msgstr "Openen"
 
@@ -788,6 +794,9 @@ msgstr "Kopieën opslaan…"
 
 msgid "Save a copy…"
 msgstr "Kopie opslaan…"
+
+msgid "Print…"
+msgstr "Afdrukken…"
 
 msgid "Keep on this computer…"
 msgstr "Op deze computer bewaren…"
@@ -1370,6 +1379,24 @@ msgstr "Geluid uit"
 msgid "How loud"
 msgstr "Volume"
 
+msgid "Photos on each page"
+msgstr "Foto's per pagina"
+
+msgid "On the page"
+msgstr "Op de pagina"
+
+msgid "All of the photo"
+msgstr "De hele foto"
+
+msgid "Filled to the edges"
+msgstr "Tot aan de randen"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "Wat niet past, wordt aan twee kanten afgesneden. Je foto's blijven zoals ze zijn."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Er wordt niets afgesneden, dus er kan wit naast staan. Foto's worden gedraaid als ze zo groter zijn."
+
 msgid "A new password"
 msgstr "Een nieuw wachtwoord"
 
@@ -1429,9 +1456,6 @@ msgstr "Vertellen waar hij is gemaakt"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Uit: in de kopie staat geen locatie. Video's houden die van hen"
-
-msgid "Saving copies"
-msgstr "Kopieën worden opgeslagen"
 
 msgid "Whose sky?"
 msgstr "De lucht van welke foto?"
@@ -1928,6 +1952,27 @@ msgstr "{} met het label “{}”"
 
 msgid "“{}” taken away from {}"
 msgstr "“{}” weggehaald: {}"
+
+msgid "Videos can't be printed"
+msgstr "Video's kunnen niet worden afgedrukt"
+
+msgid "Print"
+msgstr "Afdrukken"
+
+msgid "Print {}"
+msgstr "{} afdrukken"
+
+msgid "Nothing was printed"
+msgstr "Er is niets afgedrukt"
+
+msgid "{} sent to print"
+msgstr "Naar de printer gestuurd: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "De pagina's staan open in je pdf-lezer: druk ze daar af"
+
+msgid "the desktop couldn't print it"
+msgstr "het afdrukken is mislukt"
 
 msgid "The private place closed by itself"
 msgstr "De privéplek is vanzelf gesloten"
@@ -2895,6 +2940,9 @@ msgstr "Deze video kan niet worden afgespeeld. Misschien is hij beschadigd."
 
 msgid "This video can't be shown on this screen."
 msgstr "Deze video kan niet op dit scherm worden getoond."
+
+msgid "no app on this computer opens a PDF"
+msgstr "geen app op deze computer opent pdf's"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Alleen wat in een van je accounts staat, kan met een koppeling worden gedeeld."

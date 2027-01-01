@@ -208,6 +208,7 @@ mod map_page;
 mod marks;
 #[cfg(test)]
 mod pretend;
+mod print_page;
 mod private_place;
 mod reading_page;
 mod save_copies;
@@ -219,6 +220,8 @@ mod updates;
 struct State {
     /// A file that's looked at without being in Photos.
     loose: Option<loose::Loose>,
+    /// The photos the print window is about.
+    to_print: Vec<PathBuf>,
     keep: Option<keep_here::Plan>,
     /// Where photos were added the last time.
     added_to: Option<(String, String)>,
@@ -440,6 +443,7 @@ impl State {
             small: HashMap::new(),
             asked: HashSet::new(),
             loose: None,
+            to_print: Vec::new(),
             queue,
             months: Vec::new(),
             memories: Vec::new(),
@@ -878,6 +882,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     keep_here::connect(&ui);
     add_photos::connect(&ui);
     save_copies::connect(&ui);
+    print_page::connect(&ui);
     updates::connect(&ui);
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()

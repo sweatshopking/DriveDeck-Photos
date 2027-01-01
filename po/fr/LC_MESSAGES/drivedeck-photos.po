@@ -771,6 +771,12 @@ msgstr "Ouvrir GitHub"
 msgid "Rename"
 msgstr "Renommer"
 
+msgid "Saving copies"
+msgstr "Enregistrement des copies"
+
+msgid "Getting the pages ready"
+msgstr "Préparation des pages"
+
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -788,6 +794,9 @@ msgstr "Enregistrer des copies…"
 
 msgid "Save a copy…"
 msgstr "Enregistrer une copie…"
+
+msgid "Print…"
+msgstr "Imprimer…"
 
 msgid "Keep on this computer…"
 msgstr "Garder sur cet ordinateur…"
@@ -1370,6 +1379,24 @@ msgstr "Couper le son"
 msgid "How loud"
 msgstr "Volume"
 
+msgid "Photos on each page"
+msgstr "Photos par page"
+
+msgid "On the page"
+msgstr "Sur la page"
+
+msgid "All of the photo"
+msgstr "La photo entière"
+
+msgid "Filled to the edges"
+msgstr "Jusqu'aux bords"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "Ce qui dépasse est coupé sur deux côtés. Vos photos restent telles quelles."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Rien n'est coupé, il peut donc y avoir du blanc à côté. Les photos sont tournées quand elles sont plus grandes ainsi."
+
 msgid "A new password"
 msgstr "Un nouveau mot de passe"
 
@@ -1429,9 +1456,6 @@ msgstr "Indiquer où elle a été prise"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Désactivé : la copie ne contient aucun lieu. Les vidéos gardent le leur"
-
-msgid "Saving copies"
-msgstr "Enregistrement des copies"
 
 msgid "Whose sky?"
 msgstr "Le ciel de quelle photo ?"
@@ -1928,6 +1952,27 @@ msgstr "{} avec l'étiquette « {} »"
 
 msgid "“{}” taken away from {}"
 msgstr "« {} » retiré : {}"
+
+msgid "Videos can't be printed"
+msgstr "Les vidéos ne peuvent pas être imprimées"
+
+msgid "Print"
+msgstr "Imprimer"
+
+msgid "Print {}"
+msgstr "Imprimer {}"
+
+msgid "Nothing was printed"
+msgstr "Rien n'a été imprimé"
+
+msgid "{} sent to print"
+msgstr "Envoyé à l'impression : {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "Les pages sont ouvertes dans votre lecteur de PDF : imprimez-les là"
+
+msgid "the desktop couldn't print it"
+msgstr "le bureau n'a pas pu l'imprimer"
 
 msgid "The private place closed by itself"
 msgstr "L'espace privé s'est fermé tout seul"
@@ -2895,6 +2940,9 @@ msgstr "Cette vidéo ne peut pas être lue. Elle est peut-être abîmée."
 
 msgid "This video can't be shown on this screen."
 msgstr "Cette vidéo ne peut pas être affichée sur cet écran."
+
+msgid "no app on this computer opens a PDF"
+msgstr "aucune application de cet ordinateur n'ouvre les PDF"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Seul ce qui est dans un de vos comptes peut être partagé par un lien."

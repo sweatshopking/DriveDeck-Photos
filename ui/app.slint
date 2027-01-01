@@ -16,11 +16,12 @@ import { H, F, PrivateAsk } from "private.slint";
 import { M, MapPage, Pinned } from "map.slint";
 import { A } from "albums.slint";
 import { W, SaveCopies, Saving } from "save.slint";
+import { R, PrintAsk } from "print.slint";
 import { J, KeepHere, KeepRow } from "keep.slint";
 import { N, DropHere, Adding } from "add.slint";
 import { U, Connect } from "connect.slint";
 import { K, Stars, Tags, TagRow } from "marks.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U, R }
 
 export struct Need { kind: int, name: string, paid: bool }
 export component PhotosWindow inherits Window {
@@ -58,7 +59,7 @@ export component PhotosWindow inherits Window {
     in-out property <bool> busy;            // a change is being made
     public function end-ask() { root.ask = 0; keys.focus(); }
     // (whatever is open on top of the page)
-    public function put-away() { root.menu = 0; root.ask = 0; root.options = false; W.open = false; J.open = false; H.asks = 0; keys.focus(); }
+    public function put-away() { root.menu = 0; root.ask = 0; root.options = false; W.open = false; R.open = false; J.open = false; H.asks = 0; keys.focus(); }
     public function private-done() { H.asks = 0; keys.focus(); }
     // zoom: the timeline's by a factor (0 = back to the usual size) around a height in it
     callback zoom-timeline(float, length);
@@ -183,6 +184,7 @@ export component PhotosWindow inherits Window {
         if S.on { if close { S.stop(); } return true; }
         if root.menu != 0 { if close { root.end-menu(); } return true; }
         if W.open { if close { root.copies-done(); } return true; }
+        if R.open { if close { root.print-done(); } return true; }
         if U.open { if close { U.closed(); } return true; }
         if J.open { if close && !J.busy { root.keep-done(); } return true; }
         if H.asks != 0 { if close { root.private-done(); } return true; }
@@ -1128,13 +1130,16 @@ export component PhotosWindow inherits Window {
     }
 
     public function copies-done() { W.open = false; keys.focus(); }
-    if W.done >= 0: Saving { x: root.width - self.width - 40px; y: root.height - self.height - 84px; }
+    if W.done >= 0: Saving { x: root.width - self.width - 40px; y: root.height - self.height - 84px; what: @tr("Saving copies"); done: W.done; stop => { W.stop(); } }
+    public function print-done() { R.open = false; keys.focus(); }
+    if R.done >= 0: Saving { x: root.width - self.width - 40px; y: root.height - self.height - (W.done >= 0 ? 138px : 84px); what: @tr("Getting the pages ready"); done: R.done; stop => { R.stop(); } }
     public function keep-done() { J.open = false; keys.focus(); }
     if N.over: DropHere { width: root.width; height: root.height; }
     public function take-keys() { keys.focus(); }
     if J.open: KeepHere { width: root.width; height: root.height; closed => { root.keep-done(); } }
     if U.open: Connect { width: root.width; height: root.height; }
     if W.open: SaveCopies { width: root.width; height: root.height; closed => { root.copies-done(); } }
+    if R.open: PrintAsk { width: root.width; height: root.height; closed => { root.print-done(); } }
     if H.asks != 0: PrivateAsk { width: root.width; height: root.height; closed => { root.private-done(); } }
 
     // ---------------- the editor ----------------
@@ -1162,6 +1167,7 @@ export component PhotosWindow inherits Window {
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C", away: root.menu-many },
             { id: 4, icon: @image-url("icons/file.svg"), text: root.menu-many ? @tr("Copy files") : @tr("Copy file") },
             { id: 25, icon: @image-url("icons/save.svg"), text: root.menu-many ? @tr("Save copies…") : @tr("Save a copy…"), keys: "Ctrl S" },
+            { id: 28, icon: @image-url("icons/print.svg"), text: @tr("Print…"), keys: "Ctrl P" },
             { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.keeps || (!root.menu-many && !root.menu-far) },
             { id: 16, icon: @image-url("icons/link.svg"), text: root.menu-many ? @tr("Share links…") : @tr("Share a link…") },
             { line: true },
@@ -1200,6 +1206,7 @@ export component PhotosWindow inherits Window {
             { id: 4, icon: @image-url("icons/file.svg"), text: @tr("Copy file") },
             { id: 27, icon: @image-url("icons/text.svg"), text: @tr("Copy the text in it"), away: root.v-loose || !root.v-text },
             { id: 25, icon: @image-url("icons/save.svg"), text: @tr("Save a copy…"), keys: "Ctrl S", away: root.v-loose },
+            { id: 28, icon: @image-url("icons/print.svg"), text: @tr("Print…"), keys: "Ctrl P" },
             { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: root.v-loose || !root.keeps || !root.v-far },
             { id: 16, icon: @image-url("icons/link.svg"), text: @tr("Share a link…"), away: root.v-loose },
             { line: true, away: root.v-loose },
@@ -1246,6 +1253,7 @@ export component PhotosWindow inherits Window {
         else if what == 21 { S.start(id); }
         else if what == 22 { H.does(id); }
         else if what == 25 { W.ask(id); }
+        else if what == 28 { R.ask(id); }
         else if what == 26 { J.ask(id); }
         else if what == 27 { root.copy-text(id); }
         else if what == 28 { P.point(id, P.inside-pet); }
@@ -1357,6 +1365,7 @@ export component PhotosWindow inherits Window {
             if e.modifiers.control && !e.modifiers.shift && (e.text == "v" || e.text == "V") { if !e.repeat { N.paste(); } return accept; }
             if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || (root.selected > 0 && !C.on)) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "s" || e.text == "S") && (root.viewing || (root.selected > 0 && !C.on)) { if !e.repeat { W.ask(root.viewing ? root.viewed-id : -1); } return accept; }
+            if e.modifiers.control && (e.text == "p" || e.text == "P") && (root.viewing || (root.selected > 0 && !C.on)) { if !e.repeat { R.ask(root.viewing ? root.viewed-id : -1); } return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
             // (the photos under the duplicates page hear nothing)
             if C.on && !root.viewing { if e.text == Key.Escape { C.close(); } return accept; }
