@@ -47,6 +47,10 @@ impl Room {
     /// Waits until there's room for this photo. In turn, so a big one isn't passed over for ever;
     /// one bigger than all the room goes in alone.
     pub fn for_photo(&self, path: &Path) -> Place<'_> {
+        if crate::storage::files::is_online_only(path) {
+            // (asking how big it is would fetch it: at most a small picture of it is looked at)
+            return self.take(0);
+        }
         if super::file_types::is_raw(path) {
             // (the whole file and the picture in it)
             return self.take(40_000_000);
