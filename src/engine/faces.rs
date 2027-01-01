@@ -8,7 +8,7 @@
 use drivedeck_core::tr;
 use std::path::Path;
 
-use image::RgbImage;
+use image::{RgbImage, imageops};
 use tract_onnx::prelude::*;
 
 use super::fetch::{self, File};
@@ -158,6 +158,43 @@ impl Finder {
             find: plan(dir, &MODELS[0], SIDE)?,
             tell: plan(dir, &MODELS[1], 112)?,
         })
+    }
+
+    /// Somebody's face that you pointed at, in a photo (as `faces` takes it) with these known faces.
+    pub fn pointed(&self, img: &RgbImage, at: (f32, f32), known: &[Frame]) -> Result<Face, String> {
+        let no = |e: TractError| e.to_string();
+        let (w, h) = (img.width() as f32, img.height() as f32);
+        let (px, known) = ((at.0 * w, at.1 * h), in_pixels(known, w, h));
+        let mut all = see(&self.find, img, HARDLY).map_err(no)?;
+        // (and from closer, or from farther when it fills the photo)
+        let close = around(px, usual_size(&known, w.min(h) * 0.25) * 4.0, (w, h));
+        let part = imageops::crop_imm(img, close[0], close[1], close[2], close[3]).to_image();
+        let (dx, dy) = (close[0] as f32, close[1] as f32);
+        for mut f in see(&self.find, &part, HARDLY).map_err(no)? {
+            f.x += dx;
+            f.y += dy;
+            f.points.iter_mut().for_each(|p| *p = (p.0 + dx, p.1 + dy));
+            all.push(f);
+        }
+        all.sort_by(|a, b| b.sure.total_cmp(&a.sure));
+        let frames: Vec<Frame> = all.iter().map(|f| [f.x, f.y, f.w, f.h]).collect();
+        let f = match which(&frames, px, &known, 0.3) {
+            Some(i) => all[i],
+            // (it sees nobody: where you pointed, as big as the others)
+            None => {
+                let [x, y, w, h] = there(px, &known, (w, h), 1.3);
+                let points = IN_IT.map(|p| (x + p.0 * w, y + p.1 * h));
+                Found {
+                    x,
+                    y,
+                    w,
+                    h,
+                    sure: 0.0,
+                    points,
+                }
+            }
+        };
+        self.face(img, &f)
     }
 
     fn face(&self, img: &RgbImage, f: &Found) -> Result<Face, String> {
@@ -376,6 +413,94 @@ pub(super) fn beside(sure: &[Frame], less: &[Frame], same: f32, inside: f32) -> 
     out
 }
 
+/// As sure as this, and there's something where you pointed.
+pub(super) const HARDLY: f32 = 0.15;
+
+/// Where the eyes, nose and corners of the mouth are in a face's frame, as the finder has it.
+const IN_IT: [(f32, f32); 5] = [
+    (0.27, 0.385),
+    (0.73, 0.385),
+    (0.505, 0.585),
+    (0.32, 0.74),
+    (0.7, 0.74),
+];
+
+pub(super) fn in_pixels(known: &[Frame], w: f32, h: f32) -> Vec<Frame> {
+    let to = |f: &Frame| [f[0] * w, f[1] * h, f[2] * w, f[3] * h];
+    known.iter().map(to).collect()
+}
+
+/// How big the known ones are, in the middle; else `or`.
+pub(super) fn usual_size(known: &[Frame], or: f32) -> f32 {
+    let mut all: Vec<f32> = known.iter().map(|f| f[2].max(f[3])).collect();
+    all.sort_by(f32::total_cmp);
+    all.get(all.len() / 2).copied().unwrap_or(or)
+}
+
+/// A square this big around a spot, inside the photo.
+pub(super) fn around(at: (f32, f32), side: f32, (w, h): (f32, f32)) -> [u32; 4] {
+    let from = |mid: f32, long: f32| (mid - side / 2.0).clamp(0.0, long - 1.0) as u32;
+    let (x, y) = (from(at.0, w), from(at.1, h));
+    let long =
+        |from: u32, mid: f32, all: f32| ((mid + side / 2.0).min(all) as u32).max(from + 1) - from;
+    [x, y, long(x, at.0, w), long(y, at.1, h)]
+}
+
+/// Which frame (the surest first) you mean with a spot: one that's around it, well inside, and isn't
+/// one of the known again.
+pub(super) fn which(all: &[Frame], at: (f32, f32), known: &[Frame], same: f32) -> Option<usize> {
+    let inside = |f: &Frame| {
+        ((at.0 - f[0]) / f[2] - 0.5).abs() < 0.45 && ((at.1 - f[1]) / f[3] - 0.5).abs() < 0.45
+    };
+    let new = |f: &Frame| !known.iter().any(|k| shared(f, k).0 > same);
+    all.iter().position(|f| inside(f) && new(f))
+}
+
+/// A frame around a spot, as big as the nearest of the known, and inside the photo. `tall`: how much
+/// taller than wide one is when there's none.
+pub(super) fn there(at: (f32, f32), known: &[Frame], (w, h): (f32, f32), tall: f32) -> Frame {
+    let off = |f: &Frame| (f[0] + f[2] / 2.0 - at.0).hypot(f[1] + f[3] / 2.0 - at.1);
+    let near = known.iter().min_by(|a, b| off(a).total_cmp(&off(b)));
+    let side = w.min(h) * 0.2;
+    let (mut fw, mut fh) = near.map_or((side, side * tall), |f| (f[2], f[3]));
+    // (a frame that has both is twice as long one way)
+    if near.is_some_and(|f| shared(f, &[at.0, at.1, 1.0, 1.0]).1 > 0.5) {
+        if fw > fh {
+            fw /= 2.0;
+        } else {
+            fh /= 2.0;
+        }
+    }
+    let (fw, fh) = (fw.min(w), fh.min(h));
+    let to = |mid: f32, long: f32, all: f32| (mid - long / 2.0).clamp(0.0, all - long);
+    [to(at.0, fw, w), to(at.1, fh, h), fw, fh]
+}
+
+/// What's left of a frame that had two in it, without the one that was pointed out: the bigger part
+/// beside it, and a little over the line (they touch). None: it's this one's own frame already.
+pub(crate) fn without(both: &Frame, one: &Frame) -> Option<Frame> {
+    let [x, y, w, h] = *both;
+    // (most of the new one is in it, and it's a good deal bigger. But a small one in front of a big one
+    // leaves that one's frame as it is)
+    let (_, part) = shared(both, one);
+    if part < 0.7 || !(0.25..0.8).contains(&(one[2] * one[3] / (w * h))) {
+        return None;
+    }
+    let (left, right) = (one[0] - x, x + w - one[0] - one[2]);
+    let (top, bottom) = (one[1] - y, y + h - one[1] - one[3]);
+    let over = |v: f32, all: f32| (v * 1.25).min(all);
+    [
+        (left * h, [x, y, over(left, w), h]),
+        (right * h, [x + w - over(right, w), y, over(right, w), h]),
+        (top * w, [x, y, w, over(top, h)]),
+        (bottom * w, [x, y + h - over(bottom, h), w, over(bottom, h)]),
+    ]
+    .into_iter()
+    .max_by(|a, b| a.0.total_cmp(&b.0))
+    .filter(|(much, _)| *much > w * h * 0.25)
+    .map(|(_, f)| f)
+}
+
 /// The face alone, 112 by 112, turned and sized so the eyes, nose and mouth are where the model
 /// learned them to be.
 fn upright(img: &RgbImage, points: &[(f32, f32); 5]) -> RgbImage {
@@ -499,6 +624,63 @@ mod tests {
         // one it's only half sure of isn't a reason to believe in a third
         let row = [kiss[0], kiss[1], f(265.0, 110.0, 90.0, 0.6)];
         assert_eq!(found(&row), [100.0, 180.0]);
+    }
+
+    #[test]
+    fn the_one_you_click_is_found_or_made_room_for() {
+        let known = [[100.0, 100.0, 100.0, 130.0]];
+        // (the surest first: the known one again, somebody else, and one that's only a big blur)
+        let all = [
+            [104.0, 98.0, 100.0, 130.0],
+            [500.0, 100.0, 90.0, 120.0],
+            [180.0, 110.0, 90.0, 120.0],
+            [0.0, 0.0, 900.0, 600.0],
+        ];
+        assert_eq!(which(&all, (230.0, 170.0), &known, 0.3), Some(2));
+        assert_eq!(which(&all, (540.0, 170.0), &known, 0.3), Some(1));
+        assert_eq!(which(&all[..2], (230.0, 170.0), &known, 0.3), None);
+        // nothing there: as big as the one beside it, and never outside the photo
+        let size = (900.0, 600.0);
+        assert_eq!(
+            there((250.0, 165.0), &known, size, 1.3),
+            [200.0, 100.0, 100.0, 130.0]
+        );
+        assert_eq!(
+            there((890.0, 5.0), &known, size, 1.3),
+            [800.0, 0.0, 100.0, 130.0]
+        );
+        assert_eq!(
+            there((450.0, 300.0), &[], size, 1.3),
+            [390.0, 222.0, 120.0, 156.0]
+        );
+        // in a frame that has both, half of it
+        let both = [[100.0, 100.0, 400.0, 200.0]];
+        assert_eq!(
+            there((400.0, 200.0), &both, size, 1.0),
+            [300.0, 100.0, 200.0, 200.0]
+        );
+
+        assert_eq!(around((450.0, 300.0), 200.0, size), [350, 200, 200, 200]);
+        assert_eq!(around((890.0, 5.0), 200.0, size), [790, 0, 110, 105]);
+        assert_eq!(around((450.0, 300.0), 9000.0, size), [0, 0, 900, 600]);
+    }
+
+    #[test]
+    fn a_frame_that_had_both_becomes_the_other_ones() {
+        let both = [100.0, 100.0, 400.0, 200.0];
+        // the right one is out: the left part, and a little more as they touch
+        let left = without(&both, &[300.0, 110.0, 190.0, 190.0]).unwrap();
+        assert_eq!(left, [100.0, 100.0, 250.0, 200.0]);
+        let right = without(&both, &[100.0, 110.0, 190.0, 190.0]).unwrap();
+        assert!((right[0] - 237.5).abs() < 0.1 && (right[0] + right[2] - 500.0).abs() < 0.1);
+        // on top of each other
+        let low = without(&[0.0, 0.0, 200.0, 400.0], &[10.0, 0.0, 180.0, 200.0]).unwrap();
+        assert_eq!(low, [0.0, 150.0, 200.0, 250.0]);
+        // beside it, hardly in it, a small one before it, or as big as all of it: that frame is fine
+        assert_eq!(without(&both, &[200.0, 200.0, 90.0, 90.0]), None);
+        assert_eq!(without(&both, &[520.0, 100.0, 200.0, 200.0]), None);
+        assert_eq!(without(&both, &[440.0, 100.0, 300.0, 200.0]), None);
+        assert_eq!(without(&both, &[110.0, 100.0, 380.0, 190.0]), None);
     }
 
     #[test]

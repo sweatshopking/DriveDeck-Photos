@@ -65,7 +65,11 @@ pub(super) fn turn() {
 }
 
 pub(super) fn right_click(ui: &PhotosWindow, x: f32, y: f32) {
-    let (position, button) = (slint::LogicalPosition::new(x, y), PointerEventButton::Right);
+    press(ui, x, y, PointerEventButton::Right);
+}
+
+fn press(ui: &PhotosWindow, x: f32, y: f32, button: PointerEventButton) {
+    let position = slint::LogicalPosition::new(x, y);
     ui.window()
         .dispatch_event(WindowEvent::PointerMoved { position });
     ui.window()
@@ -127,4 +131,45 @@ fn the_arrow_keys_pass_by_what_a_menu_does_not_have() {
             "copy the file"
         ]
     );
+}
+
+#[test]
+fn a_click_points_out_the_one_that_was_missed() {
+    use slint::platform::Key;
+    use std::cell::Cell;
+    let ui = window(false);
+    ui.set_viewing(true);
+    ui.set_photo(Image::from_rgba8(slint::SharedPixelBuffer::new(150, 100)));
+    let p = ui.global::<P>();
+    let told = Rc::new(Cell::new(None));
+    let t = told.clone();
+    p.on_pointed(move |x, y| t.set(Some((x, y))));
+    turn();
+    let (x, y) = (ui.get_photo_x(), ui.get_photo_y());
+    let (w, h) = (ui.get_photo_w(), ui.get_photo_h());
+    assert!(w > 300.0 && h > 200.0, "the photo is there: {w} by {h}");
+    let click = |a: f32, b: f32| press(&ui, x + w * a, y + h * b, PointerEventButton::Left);
+
+    // nobody is being pointed out: a click is only a click
+    click(0.3, 0.6);
+    assert_eq!(told.take(), None);
+    // (also right at the photo's side, where the one before it is a click away)
+    for (a, b) in [(0.3, 0.6), (0.01, 0.5), (0.99, 0.5)] {
+        p.set_pointing(1);
+        turn();
+        click(a, b);
+        let (c, d) = told.take().unwrap();
+        assert!(
+            (a - c).abs() < 0.01 && (b - d).abs() < 0.01,
+            "{a} {b}: {c} {d}"
+        );
+    }
+    // Esc: not after all, and the photo stays open
+    let back = Rc::new(Cell::new(false));
+    let b = back.clone();
+    ui.on_back(move || b.set(true));
+    key(&ui, Key::Escape);
+    assert_eq!((p.get_pointing(), back.get()), (0, false));
+    click(0.3, 0.6);
+    assert_eq!(told.take(), None);
 }

@@ -7,7 +7,7 @@ import { Tile, Label, Bar, Folder, T, Lens, Glass, Flat, Frost, Mono, TextTab, A
 import { GlassMenu, MenuRow } from "menu.slint";
 import { Editor, E, FilterTile } from "editor.slint";
 import { PlayerBar, V } from "player.slint";
-import { P, FaceTile, PeopleStart } from "people.slint";
+import { P, FaceTile, PeopleStart, PointOut } from "people.slint";
 import { G } from "updates.slint";
 import { C, Twin, Lot, CopiesPage } from "copies.slint";
 import { S, Slideshow } from "slideshow.slint";
@@ -824,6 +824,9 @@ export component PhotosWindow inherits Window {
             Text { x: 16px; text: "‹"; font-size: 44px; color: prev-ta.has-hover ? T.ink : #ffffff8c; } }
         next-ta := TouchArea { visible: root.zoom == 1 && !root.cinema && !root.v-loose; x: root.width - 380px - 90px; y: 96px; width: 90px; height: root.height - 96px - 124px; mouse-cursor: pointer; clicked => { root.step(1); }
             Text { x: 50px; text: "›"; font-size: 44px; color: next-ta.has-hover ? T.ink : #ffffff8c; } }
+        // (over the photo, and over what's at its sides)
+        if P.pointing > 0 && !root.v-loose: PointOut { x: root.box-x; y: root.box-y; width: root.box-w; height: root.box-h;
+            photo-x: root.photo-x - root.box-x; photo-y: root.photo-y - root.box-y; photo-w: root.photo-w; photo-h: root.photo-h; }
         // a video: what plays it, over its lower edge
         if V.active && V.problem == "": PlayerBar { x: root.box-x + (root.box-w - self.width) / 2; y: root.box-y + root.box-h - 70px; width: min(720px, root.box-w - 32px); backdrop: root.view-backdrop; win-w: root.width; win-h: root.height;
             awake: root.moved-lately; full: root.full; toggle-full => { root.toggle-full(); } }
@@ -1161,6 +1164,7 @@ export component PhotosWindow inherits Window {
             { id: 17, icon: @image-url("icons/pin.svg"), text: @tr("Add a location…") },
             { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.in-album <= 0 && root.in-album != -6 },
             { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: !P.inside },
+            { id: 28, icon: @image-url("icons/people.svg"), text: P.inside-pet ? @tr("These are two pets") : @tr("These are two people"), away: !P.inside || root.menu-many },
             { id: 19, icon: @image-url("icons/layers.svg"), text: @tr("Show the stack apart"), away: root.menu-stack < 2 || root.menu-many },
             { line: true },
             { id: 21, icon: @image-url("icons/play.svg"), text: root.viewing || !root.menu-many ? @tr("Slideshow from here") : @tr("Slideshow of these"), keys: "F5" },
@@ -1198,6 +1202,8 @@ export component PhotosWindow inherits Window {
             { id: 17, icon: @image-url("icons/pin.svg"), text: root.v-coords != "" ? @tr("Change the location…") : @tr("Add a location…"), away: root.v-loose },
             { id: 14, icon: @image-url("icons/album.svg"), text: @tr("Take out of this album"), away: root.v-loose || (root.in-album <= 0 && root.in-album != -6) },
             { id: 15, icon: @image-url("icons/people.svg"), text: @tr("This isn't them"), away: root.v-loose || !P.inside },
+            { id: 29, icon: @image-url("icons/people.svg"), text: @tr("These are two people"), away: root.v-loose || !P.person-here },
+            { id: 30, icon: @image-url("icons/people.svg"), text: @tr("These are two pets"), away: root.v-loose || !P.pet-here },
             { line: true, away: root.v-loose || root.v-stack < 2 },
             { id: 18, icon: @image-url("icons/layers.svg"), text: @tr("Show this one for the stack"), away: root.v-loose || root.v-stack < 2 },
             { id: 19, icon: @image-url("icons/photo.svg"), text: @tr("Show them apart"), away: root.v-loose || root.v-stack < 2 },
@@ -1234,6 +1240,9 @@ export component PhotosWindow inherits Window {
         else if what == 25 { W.ask(id); }
         else if what == 26 { J.ask(id); }
         else if what == 27 { root.copy-text(id); }
+        else if what == 28 { P.point(id, P.inside-pet); }
+        else if what == 29 { P.point(id, false); }
+        else if what == 30 { P.point(id, true); }
         else if what == 23 { root.stars-of = id; root.show-menu(5, root.menu-x, root.menu-y); }
         else if what == 24 { K.ask-tag(id); }
         else if what >= 18 { root.stack-does(what, id); }
@@ -1356,6 +1365,7 @@ export component PhotosWindow inherits Window {
                 return accept;
             }
             if root.viewing {
+                if e.text == Key.Escape && P.pointing > 0 { P.pointing = 0; return accept; }
                 if e.text == Key.Escape && root.zoom > 1 { root.zoom-to(1, 0px, 0px); return accept; }
                 if e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift) { root.show-menu(4, 60px, 120px); return accept; }
                 if e.text == Key.Escape && root.cinema { root.toggle-full(); return accept; }

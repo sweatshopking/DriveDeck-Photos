@@ -782,6 +782,12 @@ msgstr "Вийняти з цього альбому"
 msgid "This isn't them"
 msgstr "Це хтось інший"
 
+msgid "These are two pets"
+msgstr "Це дві тварини"
+
+msgid "These are two people"
+msgstr "Це двоє людей"
+
 msgid "Show the stack apart"
 msgstr "Показати фотографії стосу окремо"
 
@@ -1291,6 +1297,12 @@ msgstr "Хтось без імені"
 
 msgid "Who's this?"
 msgstr "Хто це?"
+
+msgid "Click the pet that was missed"
+msgstr "Клацніть тварину, якої бракує"
+
+msgid "Click the face that was missed"
+msgstr "Клацніть обличчя, якого бракує"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Photos може збирати разом знімки тієї самої людини, кота або собаки, щоб ви могли дати їм імена й знаходити їх. Усе відбувається на цьому комп’ютері, а якщо вимкнути, усе буде забуто. Обличчя та імена потрапляють лише до вашого OneDrive і лише якщо ви ділитеся ними з іншими своїми комп’ютерами."

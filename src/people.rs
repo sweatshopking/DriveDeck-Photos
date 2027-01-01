@@ -15,7 +15,7 @@ use image::RgbaImage;
 
 use crate::engine::{faces, pets, thumbs};
 use crate::library::Library;
-use crate::library::people::ToLook;
+use crate::library::people::{Before, ToLook};
 
 /// An account, its folder on this PC, and the folders in it that are left out.
 pub type Place = (String, PathBuf, Vec<String>);
@@ -263,15 +263,66 @@ fn look_at((faces, pets): &(faces::Finder, pets::Finder), file: &Path) -> Option
     static ROOM: thumbs::Room = thumbs::Room::new(50_000_000);
     let _place = ROOM.for_photo(file);
     crate::glance::whole(file).look(Vec::new(), |i| {
-        let most = crate::engine::faces::LOOK;
-        let i = match i.width().max(i.height()) > most {
-            true => i.thumbnail(most, most).to_rgb8(),
-            false => i.to_rgb8(),
-        };
+        let i = as_looked_at(i);
         let mut all = faces.faces(&i).unwrap_or_default();
         all.extend(pets.pets(&i).unwrap_or_default());
         all
     })
+}
+
+fn as_looked_at(i: image::DynamicImage) -> image::RgbImage {
+    let most = crate::engine::faces::LOOK;
+    match i.width().max(i.height()) > most {
+        true => i.thumbnail(most, most).to_rgb8(),
+        false => i.to_rgb8(),
+    }
+}
+
+/// How many times it was all forgotten. Held while something is added, so that nothing is after that.
+static FORGOTTEN: Mutex<u64> = Mutex::new(0);
+
+/// These are two: the one you pointed at, in parts of the photo, is somebody of their own. Who they
+/// are is sorted out at once. Takes a moment, so never on the window's thread. None: there's nothing
+/// to see them in, as the photo is gone.
+pub fn point_out(
+    library: &Path,
+    item: i64,
+    file: &Path,
+    pet: bool,
+    at: (f32, f32),
+) -> Result<Option<Before>, String> {
+    let forgotten = || FORGOTTEN.lock().unwrap_or_else(|e| e.into_inner());
+    let began = *forgotten();
+    let dir = faces::folder();
+    let no = |e: rusqlite::Error| e.to_string();
+    let lib = Library::open(library).map_err(no)?;
+    let mut known = lib.faces_in(item).map_err(no)?;
+    known.retain(|k| (k.2 != faces::Kind::Person) == pet);
+    let found = crate::glance::whole(file).look(None, |i| {
+        let i = as_looked_at(i);
+        Some(if pet {
+            let all: Vec<_> = known.iter().map(|k| (k.1, k.2)).collect();
+            pets::Finder::open(&dir).and_then(|f| f.pointed(&i, at, &all))
+        } else {
+            let all: Vec<_> = known.iter().map(|k| k.1).collect();
+            faces::Finder::open(&dir).and_then(|f| Ok((f.pointed(&i, at, &all)?, None)))
+        })
+    });
+    let Some(found) = found.flatten() else {
+        return Ok(None);
+    };
+    let (one, other) = found?;
+    let other = other.map(|(i, f)| (known[i].0, known[i].1, f));
+    let now = forgotten();
+    if *now != began {
+        return Ok(None);
+    }
+    let mut before = lib.add_face(item, &one, other).map_err(no)?;
+    if let Some(b) = &mut before {
+        // (not now: then the next round sorts them)
+        let _ = lib.sort_after(b);
+    }
+    Ok(before)
 }
 
 /// Everything else goes first.
@@ -380,6 +431,8 @@ fn square(at: [f32; 4], w: u32, h: u32) -> (u32, u32, u32) {
 /// Leaves nothing of the faces: groups, names, pictures, and the day's copy that has them too.
 pub fn forget(library: &Path) -> Result<(), String> {
     stop();
+    let mut forgotten = FORGOTTEN.lock().unwrap_or_else(|e| e.into_inner());
+    *forgotten += 1;
     // (a round that's bringing names in ends first)
     let _alone = crate::results::alone();
     let lib = Library::open(library).map_err(|e| e.to_string())?;

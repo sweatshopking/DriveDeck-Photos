@@ -13,7 +13,7 @@ use image::imageops::{self, FilterType};
 use tract_onnx::pb::ModelProto;
 use tract_onnx::prelude::*;
 
-use super::faces::{Face, Frame, Kind, MODELS, beside, one_long};
+use super::faces::{self, Face, Frame, Kind, MODELS, beside, one_long};
 use super::fetch::File;
 
 /// The picture an animal is looked for in.
@@ -90,6 +90,75 @@ impl Finder {
             find: plan(dir, &MODELS[2], SIDE)?,
             tell: plan(dir, &MODELS[3], TELL)?,
         })
+    }
+
+    /// A pet that you pointed at, in a photo with these known pets. And the known one whose frame had
+    /// both of them, as it is without this one: its number among them.
+    pub fn pointed(
+        &self,
+        img: &RgbImage,
+        at: (f32, f32),
+        known: &[(Frame, Kind)],
+    ) -> Result<(Face, Option<(usize, Face)>), String> {
+        let no = |e: TractError| e.to_string();
+        let (w, h) = (img.width() as f32, img.height() as f32);
+        let px = (at.0 * w, at.1 * h);
+        let frames: Vec<Frame> = known.iter().map(|k| k.0).collect();
+        let frames = faces::in_pixels(&frames, w, h);
+        let (rows, k) = look(&self.find, img).map_err(no)?;
+        let mut all = read(&rows, k, (w, h), faces::HARDLY);
+        let side = faces::usual_size(&frames, w.min(h) * 0.5);
+        let [x, y, pw, ph] = faces::around(px, side * 1.5, (w, h));
+        let part = imageops::crop_imm(img, x, y, pw, ph).to_image();
+        let (rows, k) = look(&self.find, &part).map_err(no)?;
+        for mut f in read(&rows, k, (pw as f32, ph as f32), faces::HARDLY) {
+            f.x += x as f32;
+            f.y += y as f32;
+            all.push(f);
+        }
+        all.sort_by(|a, b| b.sure.total_cmp(&a.sure));
+        let at: Vec<Frame> = all.iter().map(|f| [f.x, f.y, f.w, f.h]).collect();
+        // whose frame the spot is in, or the nearest: what isn't seen is taken for the same kind
+        let one = match faces::which(&at, px, &frames, 0.45) {
+            Some(i) => all[i],
+            None => {
+                let f = faces::there(px, &frames, (w, h), 1.0);
+                let whose = (0..frames.len())
+                    .max_by(|a, b| {
+                        let much = |i: &usize| faces::shared(&frames[*i], &f).0;
+                        much(a).total_cmp(&much(b))
+                    })
+                    .map_or(Kind::Cat, |i| known[i].1);
+                Found {
+                    kind: whose,
+                    x: f[0],
+                    y: f[1],
+                    w: f[2],
+                    h: f[3],
+                    sure: 0.0,
+                }
+            }
+        };
+        let now = [one.x, one.y, one.w, one.h];
+        let other = frames
+            .iter()
+            .enumerate()
+            .find_map(|(i, f)| Some((i, faces::without(f, &now)?)));
+        let other = match other {
+            Some((i, [x, y, w, h])) => {
+                let f = Found {
+                    kind: known[i].1,
+                    x,
+                    y,
+                    w,
+                    h,
+                    sure: 0.0,
+                };
+                Some((i, self.pet(img, &f)?))
+            }
+            None => None,
+        };
+        Ok((self.pet(img, &one)?, other))
     }
 
     fn pet(&self, img: &RgbImage, f: &Found) -> Result<Face, String> {

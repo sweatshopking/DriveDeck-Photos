@@ -780,6 +780,12 @@ msgstr "从此相册移出"
 msgid "This isn't them"
 msgstr "不是此人"
 
+msgid "These are two pets"
+msgstr "这是两只宠物"
+
+msgid "These are two people"
+msgstr "这是两个人"
+
 msgid "Show the stack apart"
 msgstr "将这一叠分开显示"
 
@@ -1287,6 +1293,12 @@ msgstr "未命名的人"
 
 msgid "Who's this?"
 msgstr "这是谁？"
+
+msgid "Click the pet that was missed"
+msgstr "点击漏掉的宠物"
+
+msgid "Click the face that was missed"
+msgstr "点击漏掉的脸"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "“照片”可以把同一个人、猫或狗的照片放在一起，方便你命名和查找。一切都在这台电脑上完成，关闭后会全部忘记。面孔和姓名只会进入你自己的 OneDrive，而且仅在你与其他电脑共享时才会。"

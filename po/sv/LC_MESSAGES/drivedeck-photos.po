@@ -781,6 +781,12 @@ msgstr "Ta ut ur det här albumet"
 msgid "This isn't them"
 msgstr "Det här är någon annan"
 
+msgid "These are two pets"
+msgstr "Det här är två husdjur"
+
+msgid "These are two people"
+msgstr "Det här är två personer"
+
 msgid "Show the stack apart"
 msgstr "Visa stapelns foton var för sig"
 
@@ -1289,6 +1295,12 @@ msgstr "Någon utan namn"
 
 msgid "Who's this?"
 msgstr "Vem är det här?"
+
+msgid "Click the pet that was missed"
+msgstr "Klicka på husdjuret som saknas"
+
+msgid "Click the face that was missed"
+msgstr "Klicka på ansiktet som saknas"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Photos kan samla bilder av samma person, katt eller hund, så att du kan namnge och hitta dem. Allt sker på den här datorn, och om du stänger av det glöms alla. Ansikten och namn går bara till din egen OneDrive, och bara om du delar med dina andra datorer."

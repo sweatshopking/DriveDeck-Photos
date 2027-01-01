@@ -636,6 +636,7 @@ fn leave_photo(s: &mut State, ui: &PhotosWindow) {
         come_back_to(s, ui, i);
     }
     (s.viewing, s.loose) = (None, None);
+    ui.global::<P>().set_pointing(0);
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
@@ -1685,6 +1686,21 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             }
         });
     });
+    p.on_point(|id, pet| {
+        with(|s, ui| {
+            // (from the photos of someone: that one is opened first)
+            let id = i64::from(id);
+            if s.viewing.is_none()
+                && let Some(i) = s.items.iter().position(|it| it.id == id)
+            {
+                open(s, ui, i);
+            }
+            point_at(ui, id, pet);
+        });
+    });
+    p.on_pointed(|x, y| {
+        with(|s, ui| pointed(s, ui, (x, y)));
+    });
     p.on_name(|i| {
         with(|s, ui| {
             // (-1: the one whose photos are open)
@@ -2730,6 +2746,7 @@ fn tell_about(s: &mut State, ui: &PhotosWindow, it: &Item, d: &Details) {
 /// Opens item `i` in the viewer: its thumbnail at once, the full picture and the map when ready.
 fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     (s.viewing, s.loose) = (Some(i), None);
+    ui.global::<P>().set_pointing(0);
     ui.set_v_loose(false);
     ui.set_viewed_id(s.items[i].id as i32);
     ui.set_light(false);
@@ -3480,7 +3497,7 @@ fn loaded(read: Read) {
         s.doubles = same;
         s.shown = items.iter().map(|i| i.id).collect();
         only_shown(&mut people, &s.shown, &private);
-        s.people = people;
+        now_people(s, people);
         s.all = private_place::sift(s, private, items);
         s.stacks.chosen(stacked);
         settle(s, ui);
@@ -3533,6 +3550,10 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
             if s.lot.is_some() {
                 copies_page::looked(s, ui);
             }
+        }
+        // (who's in it may have been taken back)
+        if let Some(id) = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id) {
+            show_faces_here(s, ui, id);
         }
         folders(s, ui);
         albums::shelves(s);
@@ -5904,11 +5925,25 @@ fn only_shown(people: &mut Vec<Person>, shown: &HashSet<i64>, private: &HashSet<
     people.sort_by_key(|p| std::cmp::Reverse(p.items.len()));
 }
 
+/// The people as they are now. The same face in another frame has its picture cut out again.
+fn now_people(s: &mut State, now: Vec<Person>) {
+    let was = std::mem::replace(&mut s.people, now);
+    let was: HashMap<i64, [f32; 4]> = was.iter().map(|p| (p.picture(), p.face.2)).collect();
+    for p in &s.people {
+        let key = p.picture();
+        if was.get(&key).is_some_and(|at| *at != p.face.2) {
+            s.images.remove(&key);
+            s.small.remove(&key);
+            s.asked.remove(&key);
+        }
+    }
+}
+
 /// The groups changed: shows them as they are now.
 fn people_again(s: &mut State, ui: &PhotosWindow) {
     known_changed();
     if let Ok(p) = Library::open(&library_file()).and_then(|l| l.people()) {
-        s.people = p;
+        now_people(s, p);
         only_shown(&mut s.people, &s.shown, &s.private.ids);
     }
     memories_again(s, ui);
@@ -6017,6 +6052,12 @@ fn show_faces_here(s: &mut State, ui: &PhotosWindow, item: i64) {
         .map(|p| p.id)
         .take(12)
         .collect();
+    let of = |pet: bool| {
+        let pets = |p: &Person| (p.kind != Kind::Person) == pet;
+        (s.people.iter()).any(|p| pets(p) && p.items.contains(&item))
+    };
+    ui.global::<P>().set_person_here(of(false));
+    ui.global::<P>().set_pet_here(of(true));
     let mut wanted = Vec::new();
     let list: Vec<Folder> = ids
         .iter()
@@ -6027,6 +6068,63 @@ fn show_faces_here(s: &mut State, ui: &PhotosWindow, item: i64) {
     ui.global::<P>()
         .set_here(ModelRc::new(VecModel::from(list)));
     ask_for(s, wanted);
+}
+
+/// Two were taken for one in this photo: the one that was missed is to be clicked.
+fn point_at(ui: &PhotosWindow, item: i64, pet: bool) {
+    let known = quick(|l| l.faces_in(item)).unwrap_or_default();
+    let known: Vec<FaceAt> = known
+        .into_iter()
+        .filter(|k| (k.2 != Kind::Person) == pet)
+        .map(|(_, [x, y, w, h], _)| FaceAt { x, y, w, h })
+        .collect();
+    let p = ui.global::<P>();
+    p.set_known(ModelRc::new(VecModel::from(known)));
+    p.set_pointing(if pet { 2 } else { 1 });
+}
+
+fn pointed(s: &mut State, ui: &PhotosWindow, at: (f32, f32)) {
+    let p = ui.global::<P>();
+    let pet = p.get_pointing() == 2;
+    p.set_pointing(0);
+    if !s.people_on {
+        return;
+    }
+    let Some(it) = s.viewing.and_then(|i| s.items.get(i)) else {
+        return;
+    };
+    let Some(root) = s.roots.get(&it.account) else {
+        return;
+    };
+    let (item, file) = (it.id, root.join(&it.path));
+    ui.set_note(tr!("One moment…").into());
+    ui.set_note_undo(false);
+    std::thread::spawn(move || {
+        let done = people::point_out(&library_file(), item, &file, pet, at);
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                // (People was turned off meanwhile, and forgot it all)
+                if !s.people_on {
+                    return;
+                }
+                let text = match done {
+                    Ok(Some(before)) => {
+                        s.done.push(Change::People(before));
+                        ui.set_note_undo(true);
+                        if pet {
+                            tr!("These are two pets")
+                        } else {
+                            tr!("These are two people")
+                        }
+                    }
+                    Ok(None) => tr!("This photo can't be read."),
+                    Err(e) => tr!("That didn't work: {}", e),
+                };
+                ui.set_note(text.into());
+                people_again(s, ui);
+            });
+        });
+    });
 }
 
 fn open_person(s: &mut State, ui: &PhotosWindow, id: i64) {
@@ -6140,8 +6238,11 @@ fn people_off(s: &mut State, ui: &PhotosWindow) {
     crate::settings::save(&st);
     ui.global::<P>().set_line("".into());
     ui.global::<P>().set_on(false);
-    ui.global::<P>()
-        .set_here(ModelRc::new(VecModel::from(Vec::new())));
+    let p = ui.global::<P>();
+    p.set_here(ModelRc::new(VecModel::from(Vec::new())));
+    p.set_person_here(false);
+    p.set_pet_here(false);
+    p.set_pointing(0);
     show(s, ui);
     std::thread::spawn(|| {
         let done = people::forget(&library_file());
@@ -6982,6 +7083,8 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         .map(|a| album_name(s, a))
         .or(s.person.map(|p| person_name(s, p)));
     ui.global::<P>().set_inside(s.person.is_some());
+    let pet = |id: i64| (s.people.iter()).any(|p| p.id == id && p.kind != Kind::Person);
+    ui.global::<P>().set_inside_pet(s.person.is_some_and(pet));
     ui.set_in_album(albums::number(s));
     albums::tell(s, ui);
     ui.set_filter_name(album.map(|n| words::caps(&n).into()).unwrap_or_else(|| {

@@ -775,6 +775,12 @@ msgstr "Aus diesem Album nehmen"
 msgid "This isn't them"
 msgstr "Das ist jemand anderes"
 
+msgid "These are two pets"
+msgstr "Das sind zwei Tiere"
+
+msgid "These are two people"
+msgstr "Das sind zwei Personen"
+
 msgid "Show the stack apart"
 msgstr "Stapel einzeln anzeigen"
 
@@ -1283,6 +1289,12 @@ msgstr "Jemand ohne Namen"
 
 msgid "Who's this?"
 msgstr "Wer ist das?"
+
+msgid "Click the pet that was missed"
+msgstr "Klick auf das Tier, das fehlt"
+
+msgid "Click the face that was missed"
+msgstr "Klick auf das Gesicht, das fehlt"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Fotos kann Bilder derselben Person, Katze oder desselben Hundes zusammenlegen, damit du sie benennen und finden kannst. Das alles geschieht auf diesem PC, und beim Ausschalten wird alles vergessen. Gesichter und Namen gehen nur in dein eigenes OneDrive, und nur wenn du mit deinen anderen Computern teilst."

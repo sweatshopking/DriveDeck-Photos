@@ -23,7 +23,7 @@ def entries(text):
     return out
 
 def without_tests(text):
-    cut = re.search(r"\n#\[cfg\(test\)\]\nmod ", text)
+    cut = re.search(r"\n#\[cfg\(test\)\]\nmod \w+ \{", text)
     return text[: cut.start()] if cut else text
 
 def rust():

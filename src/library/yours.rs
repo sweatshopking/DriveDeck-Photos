@@ -119,6 +119,21 @@ CREATE TABLE yours.deleted (file INTEGER PRIMARY KEY) WITHOUT ROWID;
 -- photos that look like receipts, and aren't: you took them out
 CREATE TABLE yours.no_receipts (file INTEGER PRIMARY KEY);
 ",
+    "
+-- people and pets you pointed out, where two were taken for one (library/people.rs): where in the
+-- photo (as it was then), and what they're like. was: the frame that had both, and has only this
+-- one since
+CREATE TABLE yours.pointed (
+    file INTEGER NOT NULL,
+    modified INTEGER NOT NULL,
+    kind INTEGER NOT NULL,
+    x REAL NOT NULL, y REAL NOT NULL, w REAL NOT NULL, h REAL NOT NULL,
+    sure REAL NOT NULL,
+    like BLOB NOT NULL,
+    was_x REAL, was_y REAL, was_w REAL, was_h REAL
+);
+CREATE INDEX yours.pointed_file ON pointed (file);
+",
 ];
 
 /// Behind the path of a deleted photo when another one has its name now. (No file is called so.)
@@ -1112,6 +1127,7 @@ impl Library {
             "stars",
             "tags",
             "deleted",
+            "pointed",
         ]
         .map(|t| format!("y.id NOT IN (SELECT file FROM yours.{t})"))
         .join(" AND ");

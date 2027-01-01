@@ -781,6 +781,12 @@ msgstr "Bu albümden çıkar"
 msgid "This isn't them"
 msgstr "Bu, o değil"
 
+msgid "These are two pets"
+msgstr "Bunlar iki hayvan"
+
+msgid "These are two people"
+msgstr "Bunlar iki kişi"
+
 msgid "Show the stack apart"
 msgstr "Yığını ayrı göster"
 
@@ -1289,6 +1295,12 @@ msgstr "Adı olmayan biri"
 
 msgid "Who's this?"
 msgstr "Bu kim?"
+
+msgid "Click the pet that was missed"
+msgstr "Eksik olan hayvana tıklayın"
+
+msgid "Click the face that was missed"
+msgstr "Eksik olan yüze tıklayın"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Fotoğraflar aynı kişinin, kedinin veya köpeğin resimlerini bir araya getirebilir; böylece onlara ad verip bulabilirsiniz. Her şey bu bilgisayarda olur ve kapatınca hepsi unutulur. Yüzler ve adlar yalnızca kendi OneDrive’ınıza gider, o da yalnızca diğer bilgisayarlarınızla paylaşırsanız."
