@@ -252,6 +252,9 @@ msgstr "빼기"
 msgid "Not them"
 msgstr "이 사람 아님"
 
+msgid "Edit"
+msgstr "편집"
+
 msgid "Move to…"
 msgstr "이동…"
 
@@ -371,9 +374,6 @@ msgstr "파일"
 
 msgid "Open in the file manager"
 msgstr "파일 관리자에서 열기"
-
-msgid "Edit"
-msgstr "편집"
 
 msgid "Update"
 msgstr "업데이트"
@@ -828,6 +828,9 @@ msgstr "사본 저장…"
 msgid "Save a copy…"
 msgstr "사본 저장…"
 
+msgid "Edit together…"
+msgstr ""
+
 msgid "Keep on this computer…"
 msgstr "이 컴퓨터에 보관…"
 
@@ -1052,6 +1055,9 @@ msgstr "아직 바뀐 것이 없습니다. 원본은 항상 보관됩니다."
 
 msgid "Take away {}"
 msgstr "{} 제거"
+
+msgid "Copy this look"
+msgstr ""
 
 msgid "Start over"
 msgstr "처음부터 다시"
@@ -1317,6 +1323,33 @@ msgstr "잠시만요…"
 msgid "Keep here"
 msgstr "여기에 보관"
 
+msgid "Turn left"
+msgstr ""
+
+msgid "Turn right"
+msgstr ""
+
+msgid "As it is"
+msgstr "그대로"
+
+msgid "Improve each"
+msgstr ""
+
+msgid "The look you copied"
+msgstr ""
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr ""
+
+msgid "Save as copies"
+msgstr ""
+
+msgid "The photos stay as they are"
+msgstr ""
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr ""
+
 msgid "1 photo"
 msgstr "사진 1장"
 
@@ -1422,9 +1455,6 @@ msgstr "한 번 더"
 
 msgid "Size"
 msgstr "크기"
-
-msgid "As it is"
-msgstr "그대로"
 
 msgid "Large"
 msgstr "크게"
@@ -2082,6 +2112,24 @@ msgstr "이 사진은 읽을 수 없습니다."
 msgid "Saved as {}"
 msgstr "{}(으)로 저장했습니다"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr ""
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr ""
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr ""
+
+msgid "Edit {} together"
+msgstr ""
+
+msgid "Editing photos"
+msgstr ""
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr ""
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "거리를 보려면 옵션에서 “지도에 거리 표시”를 켜세요"
 
@@ -2578,6 +2626,9 @@ msgstr "{} 삭제할까요?"
 msgid "Rename {}"
 msgstr "{} 이름 바꾸기"
 
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr ""
+
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "서로 다른 계정에 있습니다. 계정마다 따로 옮기세요."
 
@@ -2704,6 +2755,12 @@ msgstr "옮겼습니다"
 msgid "Saved"
 msgstr "저장했습니다"
 
+msgid "{} edited"
+msgstr ""
+
+msgid "{} renamed"
+msgstr ""
+
 msgid "{} moved"
 msgstr "{} 옮김"
 
@@ -2712,6 +2769,9 @@ msgstr ". 전부는 아닙니다: {}"
 
 msgid "Taken out again: {}"
 msgstr "다시 뺐습니다: {}"
+
+msgid "{} are back as they were"
+msgstr ""
 
 msgid "{} are back where they were"
 msgstr "원래 자리로 돌아옴: {}"
@@ -2879,6 +2939,9 @@ msgstr "잘되지 않았습니다. 더 작은 부분으로 해 보세요."
 
 msgid "Photos with a sky you like"
 msgstr "마음에 드는 하늘이 있는 사진"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr ""
 
 msgid "There's nothing to improve in this one."
 msgstr "이 사진은 개선할 것이 없습니다."

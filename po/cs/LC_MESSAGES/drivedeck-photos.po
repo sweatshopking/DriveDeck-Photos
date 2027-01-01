@@ -254,6 +254,9 @@ msgstr "Vyjmout"
 msgid "Not them"
 msgstr "To není tento člověk"
 
+msgid "Edit"
+msgstr "Upravit"
+
 msgid "Move to…"
 msgstr "Přesunout do…"
 
@@ -373,9 +376,6 @@ msgstr "Soubor"
 
 msgid "Open in the file manager"
 msgstr "Otevřít ve správci souborů"
-
-msgid "Edit"
-msgstr "Upravit"
 
 msgid "Update"
 msgstr "Aktualizovat"
@@ -830,6 +830,9 @@ msgstr "Uložit kopie…"
 msgid "Save a copy…"
 msgstr "Uložit kopii…"
 
+msgid "Edit together…"
+msgstr ""
+
 msgid "Keep on this computer…"
 msgstr "Ponechat v tomto počítači…"
 
@@ -1054,6 +1057,9 @@ msgstr "Zatím se nic nezměnilo. Originál se vždy zachová."
 
 msgid "Take away {}"
 msgstr "Odebrat: {}"
+
+msgid "Copy this look"
+msgstr ""
 
 msgid "Start over"
 msgstr "Začít znovu"
@@ -1319,6 +1325,33 @@ msgstr "Okamžik…"
 msgid "Keep here"
 msgstr "Ponechat tady"
 
+msgid "Turn left"
+msgstr ""
+
+msgid "Turn right"
+msgstr ""
+
+msgid "As it is"
+msgstr "Beze změny"
+
+msgid "Improve each"
+msgstr ""
+
+msgid "The look you copied"
+msgstr ""
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr ""
+
+msgid "Save as copies"
+msgstr ""
+
+msgid "The photos stay as they are"
+msgstr ""
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr ""
+
 msgid "1 photo"
 msgstr "1 fotka"
 
@@ -1426,9 +1459,6 @@ msgstr "Ještě jednou"
 
 msgid "Size"
 msgstr "Velikost"
-
-msgid "As it is"
-msgstr "Beze změny"
 
 msgid "Large"
 msgstr "Velká"
@@ -2090,6 +2120,24 @@ msgstr "Tuto fotku nelze přečíst."
 msgid "Saved as {}"
 msgstr "Uloženo jako {}"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr ""
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr ""
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr ""
+
+msgid "Edit {} together"
+msgstr ""
+
+msgid "Editing photos"
+msgstr ""
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr ""
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Ulice zapnete v Možnostech volbou „Zobrazit ulice na mapě“"
 
@@ -2606,6 +2654,9 @@ msgstr "Smazat {}?"
 msgid "Rename {}"
 msgstr "Přejmenovat {}"
 
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr ""
+
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "Jsou v různých účtech. Fotky každého účtu přesuňte zvlášť."
 
@@ -2738,6 +2789,12 @@ msgstr "Přesunuto"
 msgid "Saved"
 msgstr "Uloženo"
 
+msgid "{} edited"
+msgstr ""
+
+msgid "{} renamed"
+msgstr ""
+
 msgid "{} moved"
 msgstr "Přesunuto: {}"
 
@@ -2746,6 +2803,9 @@ msgstr ". Ne všechny: {}"
 
 msgid "Taken out again: {}"
 msgstr "Zase odebráno: {}"
+
+msgid "{} are back as they were"
+msgstr ""
 
 msgid "{} are back where they were"
 msgstr "Zpět tam, kde byly: {}"
@@ -2917,6 +2977,9 @@ msgstr "To se nepovedlo. Zkuste menší část."
 
 msgid "Photos with a sky you like"
 msgstr "Fotky s oblohou, která se vám líbí"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr ""
 
 msgid "There's nothing to improve in this one."
 msgstr "Tady není co vylepšit."

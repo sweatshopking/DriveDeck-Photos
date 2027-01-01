@@ -49,6 +49,33 @@ fn locked<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// How a photo looks, for other ones: its light, and its filter.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Look {
+    pub light: Light,
+    pub filter: Filter,
+    pub filter_less: f32,
+}
+
+static LOOK: Mutex<Option<Look>> = Mutex::new(None);
+
+/// The look that was copied last, for as long as Photos is open.
+pub fn copied() -> Option<Look> {
+    *locked(&LOOK)
+}
+
+impl Look {
+    fn of(e: &Edit) -> Option<Self> {
+        let on = e.filter != Filter::None && e.filter_less < 0.995;
+        let look = Look {
+            light: e.light,
+            filter: if on { e.filter } else { Filter::None },
+            filter_less: if on { e.filter_less } else { 0.0 },
+        };
+        (look != Look::default()).then_some(look)
+    }
+}
+
 struct Editing {
     path: PathBuf,
     /// The photo, upright and small enough to be quick; None until it's read.
@@ -194,6 +221,7 @@ fn show(e: &Editing, ui: &PhotosWindow) {
         }
     }
     g.set_improved(e.improved());
+    g.set_has_look(Look::of(&e.edit).is_some());
     let filter = Filter::ALL.iter().position(|f| *f == e.edit.filter);
     g.set_filter(filter.unwrap_or(0) as i32);
     g.set_filter_amount(1.0 - e.edit.filter_less);
@@ -1038,6 +1066,18 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             *to = v.clamp(-1.0, 1.0);
         }
     }));
+    on!(on_copy_look, |ui| {
+        let mut look = None;
+        with(ui, |e| look = Look::of(&e.edit));
+        if look.is_some() {
+            *locked(&LOOK) = look;
+            let g = ui.global::<E>();
+            g.set_hint(
+                tr!("Copied. Pick other photos, press Edit, and choose “The look you copied”.")
+                    .into(),
+            );
+        }
+    });
     on!(on_auto, |ui| {
         let mut fine = false;
         change(ui, true, |e| {

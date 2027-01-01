@@ -201,6 +201,7 @@ mod content_page;
 mod copies_page;
 mod keep_here;
 mod loose;
+mod many;
 mod map_page;
 mod marks;
 #[cfg(test)]
@@ -877,6 +878,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     keep_here::connect(&ui);
     add_photos::connect(&ui);
     save_copies::connect(&ui);
+    many::connect(&ui);
     updates::connect(&ui);
     connect::watch_icloud();
     ui.global::<F>().set_on(crate::settings::load().content);
@@ -1842,35 +1844,19 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_do_rename(|name| {
         with(|s, ui| {
-            if let Some(t) = targets(s).pop() {
-                let live = live_of(s);
-                let raw = s
-                    .asked_for
-                    .first()
-                    .and_then(|id| stacked::other_half(s, *id));
+            let mut all = many::by_date(s);
+            if all.len() > 1 {
+                let name = name.to_string();
+                change(s, ui, move |lib| many::rename(lib, all, &name));
+            } else if let Some((t, more)) = all.pop() {
                 change(s, ui, move |lib| {
-                    let video = live.of(&t);
-                    let others: Vec<&Target> = [&video, &raw].into_iter().flatten().collect();
+                    let others: Vec<&Target> = more.iter().collect();
                     if !changes::may_be_called(lib, &others, &name) {
                         let why = tr!("There's already a file with that name in this folder.");
                         return (Change::Moved(Vec::new()), Some(why));
                     }
-                    let done = changes::rename(lib, t.clone(), &name);
                     // (a Live Photo's video keeps the photo's name, and so does its RAW)
-                    let now = match &done.0 {
-                        Change::Moved(v) => v.first().map(|m| m.0.path.clone()),
-                        Change::MovedOnline(_, v) => v.first().map(|m| m.0.path.clone()),
-                        _ => None,
-                    };
-                    let stem = now.and_then(|p| {
-                        let name = p.rsplit('/').next()?.to_string();
-                        Some(name.rsplit_once('.').map_or(name.clone(), |n| n.0.into()))
-                    });
-                    let Some(stem) = stem else { return done };
-                    [video, raw]
-                        .into_iter()
-                        .flatten()
-                        .fold(done, |done, t| both(done, changes::rename(lib, t, &stem)))
+                    many::one_named(lib, t, more, &name)
                 });
             }
         });
@@ -5388,6 +5374,13 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
             let name = one.path.rsplit('/').next().unwrap_or(&one.path);
             ui.set_ask_title(tr!("Rename {}", what_kind).into());
             ui.set_ask_name(name.rsplit_once('.').map_or(name, |(n, _)| n).into());
+            if about.len() > 1 {
+                let text = tr!(
+                    "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+                );
+                ui.set_ask_text(text.into());
+                ui.set_ask_name(name_in(folder_of(&one.path).trim_end_matches('/')).into());
+            }
         }
         _ => {
             if about.iter().any(|i| i.account != one.account) {
@@ -6504,6 +6497,7 @@ fn change(
                 }
                 _ => true,
             };
+            let stays = |t: &Target, was: &str| folder_of(&t.path) == folder_of(was);
             let mut text = match (deleted, n) {
                 (true, 1) => tr!("Deleted"),
                 (true, n) => tr!("{} deleted", n),
@@ -6528,9 +6522,22 @@ fn change(
                         tr!("Saved as {}", name_in(&t.path))
                     }
                     Change::Edited(..) | Change::EditedOnline(..) => tr!("Saved"),
+                    Change::Many(_) => tr!("{} edited", words::photos(1)),
                     _ => String::new(),
                 },
-                (false, n) => tr!("{} moved", n),
+                (false, n) => match &change {
+                    Change::Many(_) => tr!("{} edited", words::photos(n)),
+                    Change::Moved(v) if v.iter().all(|m| stays(&m.0, &m.1)) => {
+                        tr!("{} renamed", n)
+                    }
+                    Change::MovedOnline(v, f)
+                        if v.iter().all(|m| stays(&m.0, &m.1))
+                            && f.iter().all(|m| stays(&m.0, &m.1)) =>
+                    {
+                        tr!("{} renamed", n)
+                    }
+                    _ => tr!("{} moved", n),
+                },
             };
             if let Some(p) = problem {
                 text.push_str(&tr!(". Not all of them: {}", p));
@@ -6539,19 +6546,19 @@ fn change(
             if !said.is_empty() {
                 text = format!("{text}. {said}");
             }
-            let (made, edited) = match &change {
-                Change::Made(t) | Change::MadeOnline(t, _) => (Some(t.clone()), None),
-                Change::Edited(t, ..) | Change::EditedOnline(t, ..) => (None, Some(t.clone())),
-                _ => (None, None),
-            };
+            let (new, edited) = written(&change);
+            // (one by itself is looked at next)
+            let made = (!matches!(change, Change::Many(_)))
+                .then(|| new.first().cloned())
+                .flatten();
             with(|s, ui| {
                 if ui.get_editing() {
                     crate::editor::close(ui);
                 }
-                if let Some(t) = &edited {
+                for t in &edited {
                     changed_inside(s, t);
                 }
-                if let Some(t) = &made {
+                for t in &new {
                     private_place::made(s, t);
                 }
                 // (what can't be taken back would be in the way of what was done before it)
@@ -6610,6 +6617,24 @@ fn change(
     });
 }
 
+/// The copies a change made, and the photos that have another content since.
+fn written(change: &Change) -> (Vec<Target>, Vec<Target>) {
+    match change {
+        Change::Made(t) | Change::MadeOnline(t, _) => (vec![t.clone()], vec![]),
+        Change::Edited(t, ..) | Change::EditedOnline(t, ..) => (vec![], vec![t.clone()]),
+        Change::Many(all) => {
+            all.iter()
+                .map(written)
+                .fold((vec![], vec![]), |(mut a, mut b), (c, d)| {
+                    a.extend(c);
+                    b.extend(d);
+                    (a, b)
+                })
+        }
+        _ => (vec![], vec![]),
+    }
+}
+
 /// Takes the last change back.
 fn undo(s: &mut State, ui: &PhotosWindow) {
     if still_busy(ui) {
@@ -6626,10 +6651,8 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
     CHANGES.fetch_add(1, Ordering::AcqRel);
     let placed = matches!(last, Change::Places(..));
     let added = matches!(last, Change::Added(..));
-    let edited = match &last {
-        Change::Edited(t, ..) | Change::EditedOnline(t, ..) => Some(t.clone()),
-        _ => None,
-    };
+    let edited = written(&last).1;
+    let many = matches!(last, Change::Many(_));
     let (working, turn) = (Working::new(), Turn::take());
     std::thread::spawn(move || {
         let _working = working;
@@ -6663,6 +6686,7 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
                 let text = match (&left, back) {
                     (None, n) if added => tr!("Taken out again: {}", words::grouped(n)),
                     (None, 1) => tr!("It's back as it was"),
+                    (None, n) if many => tr!("{} are back as they were", words::photos(n)),
                     (None, n) => tr!("{} are back where they were", n),
                     (Some((_, why)), n) => {
                         tr!("{} couldn't be put back: {}", all.saturating_sub(n), why)
@@ -6673,7 +6697,7 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
                 ui.set_note(text.into());
             });
             with(|s, _| {
-                if let Some(t) = &edited {
+                for t in &edited {
                     changed_inside(s, t);
                 }
             });
@@ -6682,7 +6706,7 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
                     look_in_bin(s);
                 }
                 copies_page::again(s, ui);
-                if (edited.is_some() || placed)
+                if (!edited.is_empty() || placed)
                     && let Some(i) = s.viewing
                 {
                     open(s, ui, i);

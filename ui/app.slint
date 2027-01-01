@@ -18,11 +18,12 @@ import { H, F, PrivateAsk } from "private.slint";
 import { M, MapPage, Pinned } from "map.slint";
 import { A } from "albums.slint";
 import { W, SaveCopies, Saving } from "save.slint";
+import { B, EditMany, ManyBar } from "many.slint";
 import { J, KeepHere, KeepRow } from "keep.slint";
 import { N, DropHere, Adding } from "add.slint";
 import { U, Connect } from "connect.slint";
 import { K, Stars, Tags, TagRow } from "marks.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U, B }
 
 export struct Need { kind: int, name: string }
 export component PhotosWindow inherits Window {
@@ -60,7 +61,7 @@ export component PhotosWindow inherits Window {
     in-out property <bool> busy;            // a change is being made
     public function end-ask() { root.ask = 0; keys.focus(); }
     // (whatever is open on top of the page)
-    public function put-away() { root.menu = 0; root.ask = 0; root.options = false; W.open = false; J.open = false; H.asks = 0; keys.focus(); }
+    public function put-away() { root.menu = 0; root.ask = 0; root.options = false; W.open = false; B.open = false; J.open = false; H.asks = 0; keys.focus(); }
     public function private-done() { H.asks = 0; keys.focus(); }
     // zoom: the timeline's by a factor (0 = back to the usual size) around a height in it
     callback zoom-timeline(float, length);
@@ -199,6 +200,7 @@ export component PhotosWindow inherits Window {
         if S.on { if close { S.stop(); } return true; }
         if root.menu != 0 { if close { root.end-menu(); } return true; }
         if W.open { if close { root.copies-done(); } return true; }
+        if B.open { if close { root.many-done(); } return true; }
         if U.open { if close { U.closed(); } return true; }
         if J.open { if close && !J.busy { root.keep-done(); } return true; }
         if H.asks != 0 { if close { root.private-done(); } return true; }
@@ -732,23 +734,24 @@ export component PhotosWindow inherits Window {
 
     // the selection bar: comes up from the bottom when something is picked
     sel-bar := Frost {
-        width: 776px; height: 76px; x: (root.width - 80px - self.width) / 2;
+        width: acts.preferred-width + 170px + 148px; height: 76px; x: (root.width - 80px - self.width) / 2;
         y: root.selected > 0 ? root.height - 108px : root.height + 10px;
         animate y { duration: 220ms; easing: ease-out; }
         backdrop: root.backdrop; win-w: root.width; win-h: root.height * 3; shift: root.strip-top + root.scroll-y; border-radius: 18px;
         Text { x: 22px; y: 14px; text: root.selected; font-size: 30px; font-weight: 600; color: T.accent; }
         Text { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 18px; text: @tr("selected"); font-size: 14px; color: T.ink; }
         Mono { x: 22px + 14px * max(1, ("" + root.selected).character-count) + 12px; y: 40px; text: root.selected-info; color: T.faint; font-size: 10px; }
-        HorizontalLayout { x: 170px; y: 11px; spacing: 2px;
+        acts := HorizontalLayout { x: 170px; width: self.preferred-width; y: 11px; spacing: 2px;
             Act { icon: @image-url("icons/heart.svg"); label: @tr("Favourite"); clicked => { root.heart(-1); } }
             Act { icon: @image-url("icons/album-add.svg"); label: @tr("Album"); clicked => { root.ask-album(-1); } }
             if root.in-album > 0 || root.in-album == -6: Act { icon: @image-url("icons/album.svg"); label: @tr("Take out"); clicked => { root.out-of-album(-1); } }
             if P.inside: Act { icon: @image-url("icons/people.svg"); label: @tr("Not them"); clicked => { root.not-them(-1); } }
+            if root.selected > 1: Act { icon: @image-url("icons/edit.svg"); label: @tr("Edit"); clicked => { B.ask(-1); } }
             Act { icon: @image-url("icons/folder-go.svg"); label: @tr("Move to…"); clicked => { root.ask-move(-1); } }
             Act { icon: @image-url("icons/copy.svg"); label: @tr("Copy"); clicked => { root.copy-photo(-1); } }
             Act { icon: @image-url("icons/close.svg"); label: @tr("Clear"); clicked => { root.clear-selection(); } } }
-        Rectangle { x: 644px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
-        Act { x: 668px; y: 11px; icon: @image-url("icons/delete.svg"); label: @tr("Delete"); tone: T.danger; clicked => { root.ask-delete(-1); } }
+        Rectangle { x: parent.width - 132px; y: 16px; width: 1px; height: 44px; background: #ffffff1f; }
+        Act { x: parent.width - 108px; y: 11px; icon: @image-url("icons/delete.svg"); label: @tr("Delete"); tone: T.danger; clicked => { root.ask-delete(-1); } }
     }
     // the same for folders
     folder-bar := Frost {
@@ -1163,6 +1166,9 @@ export component PhotosWindow inherits Window {
     }
 
     public function copies-done() { W.open = false; keys.focus(); }
+    public function many-done() { B.open = false; keys.focus(); }
+    if B.done >= 0: ManyBar { x: root.width - self.width - 40px; y: root.height - self.height - 84px - (W.done >= 0 ? 52px : 0px); }
+    if B.open: EditMany { width: root.width; height: root.height; closed => { root.many-done(); } }
     if W.done >= 0: Saving { x: root.width - self.width - 40px; y: root.height - self.height - 84px; }
     public function keep-done() { J.open = false; keys.focus(); }
     if N.over: DropHere { width: root.width; height: root.height; }
@@ -1197,6 +1203,7 @@ export component PhotosWindow inherits Window {
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C", away: root.menu-many },
             { id: 4, icon: @image-url("icons/file.svg"), text: root.menu-many ? @tr("Copy files") : @tr("Copy file") },
             { id: 25, icon: @image-url("icons/save.svg"), text: root.menu-many ? @tr("Save copies…") : @tr("Save a copy…"), keys: "Ctrl S" },
+            { id: 28, icon: @image-url("icons/edit.svg"), text: @tr("Edit together…"), keys: "E", away: !root.menu-many },
             { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.keeps || (!root.menu-many && !root.menu-far) },
             { id: 16, icon: @image-url("icons/link.svg"), text: root.menu-many ? @tr("Share links…") : @tr("Share a link…") },
             { line: true },
@@ -1214,7 +1221,7 @@ export component PhotosWindow inherits Window {
             { id: 6, icon: @image-url("icons/external.svg"), text: @tr("Open in the file manager") },
             { line: true },
             { id: 22, icon: H.open ? @image-url("icons/eye.svg") : @image-url("icons/lock.svg"), text: H.open ? @tr("Take out of the private place") : @tr("Hide in the private place") },
-            { id: 7, icon: @image-url("icons/rename.svg"), text: @tr("Rename…"), keys: "F2", away: root.menu-many },
+            { id: 7, icon: @image-url("icons/rename.svg"), text: @tr("Rename…"), keys: "F2" },
             { id: 8, icon: @image-url("icons/folder-go.svg"), text: @tr("Move to…") },
             { id: 9, icon: @image-url("icons/delete.svg"), text: @tr("Delete…"), keys: "Del", red: true },
         ];
@@ -1280,6 +1287,7 @@ export component PhotosWindow inherits Window {
         else if what == 25 { W.ask(id); }
         else if what == 26 { J.ask(id); }
         else if what == 27 { root.copy-text(id); }
+        else if what == 28 { B.ask(id); }
         else if what == 23 { root.stars-of = id; root.show-menu(5, root.menu-x, root.menu-y); }
         else if what == 24 { K.ask-tag(id); }
         else if what >= 18 { root.stack-does(what, id); }
@@ -1398,7 +1406,8 @@ export component PhotosWindow inherits Window {
             if (e.text == "a" || e.text == "A") && !e.modifiers.control && (root.viewing || root.selected > 0) { root.ask-album(root.viewing ? root.viewed-id : -1); return accept; }
             if (e.text == "0" || e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" || e.text == "5") && !e.modifiers.control && !e.modifiers.alt && (root.viewing || root.selected > 0) { if !e.repeat { K.set-stars(root.viewing ? root.viewed-id : -1, e.text.to-float()); } return accept; }
             if (e.text == "t" || e.text == "T") && !e.modifiers.control && (root.viewing || root.selected > 0) { K.ask-tag(root.viewing ? root.viewed-id : -1); return accept; }
-            if e.text == Key.F2 && (root.viewing || root.selected == 1) { root.ask-rename(root.viewing ? root.viewed-id : -1); return accept; }
+            if (e.text == "e" || e.text == "E") && !e.modifiers.control && !root.viewing && !C.on && root.selected > 1 { if !e.repeat { B.ask(-1); } return accept; }
+            if e.text == Key.F2 && (root.viewing || root.selected > 0) { root.ask-rename(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "g" || e.text == "G") { root.toggle-glass(); return accept; }
             if e.modifiers.control && (e.text == "+" || e.text == "=" || e.text == "-" || e.text == "_" || e.text == "0") {
                 if root.viewing { root.zoom-to(e.text == "0" ? 1 : (e.text == "-" || e.text == "_") ? root.zoom / 1.25 : root.zoom * 1.25, 0px, 0px); }

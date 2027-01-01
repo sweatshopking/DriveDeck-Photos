@@ -253,6 +253,9 @@ msgstr "Tirar"
 msgid "Not them"
 msgstr "Não é"
 
+msgid "Edit"
+msgstr "Editar"
+
 msgid "Move to…"
 msgstr "Mover para…"
 
@@ -372,9 +375,6 @@ msgstr "Arquivo"
 
 msgid "Open in the file manager"
 msgstr "Abrir no gerenciador de arquivos"
-
-msgid "Edit"
-msgstr "Editar"
 
 msgid "Update"
 msgstr "Atualizar"
@@ -829,6 +829,9 @@ msgstr "Salvar cópias…"
 msgid "Save a copy…"
 msgstr "Salvar uma cópia…"
 
+msgid "Edit together…"
+msgstr ""
+
 msgid "Keep on this computer…"
 msgstr "Manter neste computador…"
 
@@ -1053,6 +1056,9 @@ msgstr "Nada mudou ainda. Seu original é sempre mantido."
 
 msgid "Take away {}"
 msgstr "Tirar {}"
+
+msgid "Copy this look"
+msgstr ""
 
 msgid "Start over"
 msgstr "Começar de novo"
@@ -1318,6 +1324,33 @@ msgstr "Um momento…"
 msgid "Keep here"
 msgstr "Manter aqui"
 
+msgid "Turn left"
+msgstr ""
+
+msgid "Turn right"
+msgstr ""
+
+msgid "As it is"
+msgstr "Como está"
+
+msgid "Improve each"
+msgstr ""
+
+msgid "The look you copied"
+msgstr ""
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr ""
+
+msgid "Save as copies"
+msgstr ""
+
+msgid "The photos stay as they are"
+msgstr ""
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr ""
+
 msgid "1 photo"
 msgstr "1 foto"
 
@@ -1424,9 +1457,6 @@ msgstr "Mais uma vez"
 
 msgid "Size"
 msgstr "Tamanho"
-
-msgid "As it is"
-msgstr "Como está"
 
 msgid "Large"
 msgstr "Grande"
@@ -2086,6 +2116,24 @@ msgstr "Não é possível ler esta foto."
 msgid "Saved as {}"
 msgstr "Salvo como {}"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr ""
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr ""
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr ""
+
+msgid "Edit {} together"
+msgstr ""
+
+msgid "Editing photos"
+msgstr ""
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr ""
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Para ver ruas, ative “Mostrar ruas no mapa” em Opções"
 
@@ -2592,6 +2640,9 @@ msgstr "Excluir {}?"
 msgid "Rename {}"
 msgstr "Renomear {}"
 
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr ""
+
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "Elas estão em contas diferentes. Mova as fotos de cada conta separadamente."
 
@@ -2721,6 +2772,12 @@ msgstr "Movido"
 msgid "Saved"
 msgstr "Salvo"
 
+msgid "{} edited"
+msgstr ""
+
+msgid "{} renamed"
+msgstr ""
+
 msgid "{} moved"
 msgstr "Mudança feita: {}"
 
@@ -2729,6 +2786,9 @@ msgstr ". Nem todos: {}"
 
 msgid "Taken out again: {}"
 msgstr "Retirados de novo: {}"
+
+msgid "{} are back as they were"
+msgstr ""
 
 msgid "{} are back where they were"
 msgstr "De volta ao lugar: {}"
@@ -2898,6 +2958,9 @@ msgstr "Não funcionou. Tente uma parte menor."
 
 msgid "Photos with a sky you like"
 msgstr "Fotos com um céu de que você goste"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr ""
 
 msgid "There's nothing to improve in this one."
 msgstr "Não há nada a melhorar nesta."

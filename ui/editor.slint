@@ -50,6 +50,7 @@ export global E {
     callback take-sky(int); callback forget-sky(int); callback turn-sky(); callback set-sky-light(float, bool);
     callback undo(); callback redo(); callback without(int); callback all-away();
     callback tool-changed(); callback compare(bool);
+    callback copy-look(); in property <bool> has-look;      // its light and filter, for other photos
     callback save(bool); callback leave(); callback really-leave();
 }
 
@@ -271,6 +272,9 @@ export component Editor inherits Rectangle {
                 Text { text: s; font-size: 13px; color: T.ink; vertical-alignment: center; }
                 VerticalLayout { alignment: center; Icon { source: @image-url("icons/close.svg"); width: 12px; height: 12px; tone: st-ta.has-hover ? T.danger : T.dim; } } }
             st-ta := TouchArea { mouse-cursor: pointer; clicked => { E.without(i); keys.focus(); } } }
+        if E.has-look && E.problem == "" && E.hint == "": Text { text: "  " + @tr("Copy this look"); font-size: 13px; font-weight: 600; color: look-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
+            accessible-role: button; accessible-label: @tr("Copy this look"); accessible-action-default => { E.copy-look(); }
+            look-ta := TouchArea { mouse-cursor: pointer; clicked => { E.copy-look(); keys.focus(); } } }
         if E.steps.length > 1 && E.problem == "" && E.hint == "": Text { text: "  " + @tr("Start over"); font-size: 13px; font-weight: 600; color: over-ta.has-hover ? T.ink : T.accent; vertical-alignment: center;
             over-ta := TouchArea { mouse-cursor: pointer; clicked => { E.all-away(); keys.focus(); } } }
     }
