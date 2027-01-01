@@ -31,6 +31,9 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
   > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - `assets/models/eraser.onnx`: how LaMa (Apache 2.0, see below) is put together, without its numbers.
 - `assets/models/letters*.gz`: the letters the readers of words in photos know, from PaddleOCR (Apache 2.0).
+- libjpeg-turbo 3.1.0 (IJG and BSD-3-Clause, https://libjpeg-turbo.org), which turns JPEGs without loss. This software is based
+  in part on the work of the Independent JPEG Group. Its license files are in `usr/share/licenses/drivedeck-photos`, or `licences`
+  on Windows.
 - Fonts: Familjen Grotesk and IBM Plex Mono (SIL Open Font License 1.1).
 
 ## Fetched when you ask for it
@@ -54,7 +57,6 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
 
 HEIC photos are read with libheif (LGPL-3.0) and videos are played with mpv's library (LGPL-2.1 or GPL-2.0, as your
 system builds it). RAW photos that hold only a small picture are developed with LibRaw (LGPL-2.1 or CDDL-1.0).
-Photos that are only turned are turned with libjpeg-turbo (IJG and BSD-3-Clause), where your system has it.
 The .deb and .rpm use the ones of your system.
 
 The AppImage carries unmodified copies of these and of what they need, from Ubuntu. Inside it,

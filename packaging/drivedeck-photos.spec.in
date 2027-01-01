@@ -17,7 +17,6 @@ Requires:       xdg-utils
 Recommends:     libmpv.so.2()(64bit)
 # develops RAW photos that hold only a small picture
 Recommends:     LibRaw
-Recommends:     libturbojpeg.so.0()(64bit)
 Recommends:     xdg-desktop-portal
 
 %global debug_package %{nil}
@@ -33,6 +32,7 @@ cp -a %{stage}/. %{buildroot}/
 
 %files
 %license /usr/share/licenses/drivedeck-photos/LICENSE
+%license /usr/share/licenses/drivedeck-photos/libjpeg-turbo-*
 %doc /usr/share/doc/drivedeck-photos/THIRD-PARTY.md
 /usr/bin/drivedeck-photos
 /usr/share/applications/drivedeck-photos.desktop

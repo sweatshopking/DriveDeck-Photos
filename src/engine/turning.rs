@@ -2,49 +2,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Turns and mirrors a JPEG without making it a JPEG once more: its own numbers are put in another
-//! order, by libjpeg-turbo, where the system has it.
+//! order, by libjpeg-turbo, which is built into Photos.
 
 use image::{DynamicImage, Rgba, RgbaImage, metadata::Orientation};
-use std::ffi::{c_int, c_uchar, c_ulong, c_void};
-use std::sync::OnceLock;
+use turbojpeg_sys as tj;
 
 use super::edit::Edit;
 
-#[cfg(windows)]
-const NAMES: [&str; 2] = ["turbojpeg.dll", "libturbojpeg.dll"];
-#[cfg(not(windows))]
-const NAMES: [&str; 1] = ["libturbojpeg.so.0"];
-
-/// Only if it comes out exact: most photos do, those with an odd size don't.
-const PERFECT: c_int = 1;
-/// Without what's written beside the picture: that's put in again where it's made true.
-const NOTHING_ELSE: c_int = 64;
-/// As small as it goes (from 3.0 on; the ones before pass it by).
-const SMALL: c_int = 256;
-
-/// `tjtransform` of turbojpeg.h.
-#[repr(C)]
-struct How {
-    region: [c_int; 4],
-    op: c_int,
-    options: c_int,
-    data: *mut c_void,
-    filter: *const c_void,
-}
-
-fn library() -> Option<&'static libloading::Library> {
-    static LIBRARY: OnceLock<Option<libloading::Library>> = OnceLock::new();
-    LIBRARY
-        .get_or_init(|| {
-            // SAFETY: opening it runs nothing of note
-            (NAMES.iter()).find_map(|n| unsafe { libloading::Library::new(n) }.ok())
-        })
-        .as_ref()
-}
+/// Exact or not at all (most photos can be, those with an odd size can't), without what's written beside the picture (that's put in
+/// again where it's made true), and as small as it goes.
+const HOW: u32 = tj::TJXOPT_PERFECT | tj::TJXOPT_COPYNONE | tj::TJXOPT_OPTIMIZE;
 
 /// The library's number for what turns the picture as it lies in the file into the edited one.
 /// None: more is done to it than that.
-fn op(edit: &Edit, lies: Orientation) -> Option<c_int> {
+fn op(edit: &Edit, lies: Orientation) -> Option<std::ffi::c_int> {
     let only = Edit {
         turns: edit.turns,
         mirrored: edit.mirrored,
@@ -71,60 +42,38 @@ fn op(edit: &Edit, lies: Orientation) -> Option<c_int> {
     ];
     ways.iter()
         .position(|w| w(&six).into_rgba8() == wanted)
-        .map(|n| n as c_int)
+        .and_then(|n| n.try_into().ok())
 }
 
 /// The turned JPEG, without its notes. `lies`: how its notes say it lies. None: it can't be done
 /// this way.
 pub fn turned(jpeg: &[u8], edit: &Edit, lies: Orientation, size: (u32, u32)) -> Option<Vec<u8>> {
     let op = op(edit, lies)?;
-    let l = library()?;
-    // SAFETY: the names and types are those of turbojpeg.h, the same from 1.2 to 3; `jpeg` and `how`
-    // outlive the call, and what it gives is copied, and given back with its own function
+    // SAFETY: `jpeg` and `how` outlive the call, and what it gives is copied, and given back with its own function
     let out = unsafe {
-        type Handle = *mut c_void;
-        let start = *l
-            .get::<unsafe extern "C" fn() -> Handle>(b"tjInitTransform\0")
-            .ok()?;
-        #[allow(clippy::type_complexity)]
-        let transform = *l
-            .get::<unsafe extern "C" fn(
-                Handle,
-                *const c_uchar,
-                c_ulong,
-                c_int,
-                *mut *mut c_uchar,
-                *mut c_ulong,
-                *mut How,
-                c_int,
-            ) -> c_int>(b"tjTransform\0")
-            .ok()?;
-        let free = *l
-            .get::<unsafe extern "C" fn(*mut c_uchar)>(b"tjFree\0")
-            .ok()?;
-        let end = *l
-            .get::<unsafe extern "C" fn(Handle) -> c_int>(b"tjDestroy\0")
-            .ok()?;
-        let long = c_ulong::try_from(jpeg.len()).ok()?;
-        let handle = start();
+        let handle = tj::tjInitTransform();
         if handle.is_null() {
             return None;
         }
-        let mut how = How {
-            region: [0; 4],
+        let mut how = tj::tjtransform {
+            r: tj::tjregion {
+                x: 0,
+                y: 0,
+                w: 0,
+                h: 0,
+            },
             op,
-            options: PERFECT | NOTHING_ELSE | SMALL,
+            options: HOW as _,
             data: std::ptr::null_mut(),
-            filter: std::ptr::null(),
+            customFilter: None,
         };
         let (mut to, mut n) = (std::ptr::null_mut(), 0);
-        let went = transform(handle, jpeg.as_ptr(), long, 1, &mut to, &mut n, &mut how, 0);
+        let long = jpeg.len() as _;
+        let went = tj::tjTransform(handle, jpeg.as_ptr(), long, 1, &mut to, &mut n, &mut how, 0);
         let out = (went == 0 && !to.is_null())
             .then(|| std::slice::from_raw_parts(to, n as usize).to_vec());
-        if !to.is_null() {
-            free(to);
-        }
-        end(handle);
+        tj::tjFree(to);
+        tj::tjDestroy(handle);
         out?
     };
     // (as the edited photo is to be, or not at all)
@@ -150,9 +99,6 @@ mod tests {
 
     #[test]
     fn every_turn_is_the_right_one_and_loses_nothing() {
-        if library().is_none() {
-            return;
-        }
         let was = jpeg(96, 64);
         let read = |b: &[u8]| image::load_from_memory(b).unwrap();
         for lies in 1..=8 {
