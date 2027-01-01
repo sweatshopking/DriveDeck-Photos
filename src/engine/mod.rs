@@ -20,6 +20,7 @@ pub mod framing;
 pub mod gps;
 pub mod hdr;
 pub mod iptc;
+pub mod jxl;
 pub mod lib_file;
 pub mod lines;
 pub mod marks_in;

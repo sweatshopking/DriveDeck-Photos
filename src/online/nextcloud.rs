@@ -261,8 +261,9 @@ fn told(e: &Entry, parent: &str) -> Value {
     }
     let said = |k: &str| e.photo.get(k).map(|t| t.trim()).filter(|t| !t.is_empty());
     let n = |k: &str| said(k).and_then(number).filter(|n| *n > 0.0);
+    // (these are turned as they're read)
     let heif = Path::new(name).extension().is_some_and(|x| {
-        ["heic", "heif", "hif", "avif"]
+        ["heic", "heif", "hif", "avif", "jxl"]
             .iter()
             .any(|h| x.eq_ignore_ascii_case(h))
     });
