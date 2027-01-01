@@ -10,6 +10,8 @@ use drivedeck_core::tr;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+#[cfg(windows)]
+use crate::engine::hevc;
 use crate::engine::{heif, mpv};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -17,6 +19,9 @@ pub enum Kind {
     Heic,
     Avif,
     Video,
+    /// A video that Windows has to open: only known once it's played.
+    #[cfg(windows)]
+    Hevc,
 }
 
 /// What a file needs besides Photos itself.
@@ -36,13 +41,21 @@ pub fn works(kind: Kind) -> bool {
     if cfg!(feature = "shots") && std::env::var_os("DDP_LACKS").is_some() {
         return false;
     }
-    static YES: [AtomicBool; 3] = [const { AtomicBool::new(false) }; 3];
+    static YES: [AtomicBool; 4] = [const { AtomicBool::new(false) }; 4];
     let known = &YES[kind as usize];
     if known.load(Ordering::Relaxed) {
         return true;
     }
     let now = match kind {
+        #[cfg(not(windows))]
         Kind::Heic => opens(include_bytes!("engine/samples/t.heic")),
+        // (it's only missing when Windows says so: when it's there and doesn't open this one, nobody is told to get what they have)
+        #[cfg(windows)]
+        Kind::Heic | Kind::Hevc => {
+            heif::there()
+                && (opens(include_bytes!("engine/samples/t.heic"))
+                    || hevc::last() != Some(hevc::Why::Missing))
+        }
         Kind::Avif => opens(include_bytes!("engine/samples/t.avif")),
         Kind::Video => mpv::there(),
     };
@@ -63,22 +76,56 @@ pub struct Help {
     pub title: String,
     pub text: String,
     pub command: String,
+    /// It's in Microsoft's Store (`desktop::open_store`).
+    pub store: bool,
 }
+
+/// "HEVC Video Extensions" in Microsoft's Store: the one that's sold to everybody. (HEIC needs only this one: what's around the pictures,
+/// for which Microsoft has its free "HEIF Image Extensions", Photos reads itself.)
+#[cfg(windows)]
+pub const HEVC_IN_STORE: &str = "9NMZLZ57R3T7";
 
 #[cfg(windows)]
 pub fn help(kind: Kind) -> Help {
-    // (what opens them comes with Photos there: it's only missing when somebody took it away)
-    Help {
-        title: match kind {
-            Kind::Heic => tr!("HEIC photos need one more thing"),
-            Kind::Avif => tr!("AVIF photos need one more thing"),
-            Kind::Video => tr!("Videos need one more thing"),
-        },
-        text: tr!(
+    let title = match kind {
+        Kind::Heic => tr!("HEIC photos need one more thing"),
+        Kind::Avif => tr!("AVIF photos need one more thing"),
+        Kind::Video => tr!("Videos need one more thing"),
+        Kind::Hevc => tr!("This video needs one more thing"),
+    };
+    // (what opens the others comes with Photos there: it's only missing when somebody took it away)
+    let hevc = matches!(kind, Kind::Heic | Kind::Hevc) && heif::there();
+    let media = media();
+    let text = match (hevc, media) {
+        (false, _) => tr!(
             "Photos brings along what opens these, but it's missing here. Install Photos again."
         ),
+        (true, false) => tr!(
+            "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+        ),
+        (true, true) => {
+            let what = tr!(
+                "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+            );
+            let how = tr!(
+                "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+            );
+            format!("{what}\n\n{how}")
+        }
+    };
+    Help {
+        title,
+        text,
         command: String::new(),
+        store: hevc && media,
     }
+}
+
+/// Has this Windows what everything for media goes through? (The N editions, for Europe, come without.)
+#[cfg(windows)]
+fn media() -> bool {
+    std::env::var_os("SystemRoot")
+        .is_none_or(|w| Path::new(&w).join("System32").join("mfplat.dll").exists())
 }
 
 #[cfg(not(windows))]
@@ -130,6 +177,7 @@ pub fn help(kind: Kind) -> Help {
         title,
         text: format!("{what}\n\n{how}"),
         command,
+        store: false,
     }
 }
 
@@ -171,7 +219,7 @@ fn command(os_release: &str, kind: Kind, fixed: bool, split: bool) -> String {
             Kind::Avif => format!("{} install libheif", get),
             // (its extra packages only count after a restart there: two steps can't be one line)
             Kind::Heic if fixed => String::new(),
-            Kind::Heic => format!(
+            _ => format!(
                 "{} install {} && {} install libheif-freeworld",
                 get, more, get
             ),
@@ -182,7 +230,7 @@ fn command(os_release: &str, kind: Kind, fixed: bool, split: bool) -> String {
             Kind::Video => "sudo zypper install mpv".into(),
             Kind::Avif => "sudo zypper install libheif1".into(),
             // (from Packman, which has to be added first, differently for each version)
-            Kind::Heic => String::new(),
+            _ => String::new(),
         };
     }
     String::new()

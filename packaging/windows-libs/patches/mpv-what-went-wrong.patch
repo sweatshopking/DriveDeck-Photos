@@ -1,0 +1,50 @@
+--- a/video/decode/vd_lavc.c
++++ b/video/decode/vd_lavc.c
+@@ -724,6 +724,20 @@
+     ctx->wait_for_keyframe = ctx->use_hwdec ? HWDEC_WAIT_KEYFRAME_COUNT : 0;
+ }
+ 
++// What FFmpeg's hevc_mf found out (HEVC through Windows' own decoder), in the words that DriveDeck Photos goes by. FFmpeg's own lines
++// only reach the first player of a program, whoever they're about; these are said by the one it happened to.
++static void hevc_why(struct mp_filter *vd, const AVCodec *codec, int ret)
++{
++    if (ret >= 0 || strcmp(codec->name, "hevc_mf") != 0)
++        return;
++    if (ret == AVERROR_DECODER_NOT_FOUND)
++        MP_ERR(vd, "HEVC-MISSING: Windows has no decoder for HEVC\n");
++    else if (ret == AVERROR_PATCHWELCOME)
++        MP_ERR(vd, "HEVC-REFUSED: Windows' decoder doesn't take this kind\n");
++    else if (ret == AVERROR_EXTERNAL || ret == AVERROR_INVALIDDATA)
++        MP_ERR(vd, "HEVC-FAILED: Windows' decoder should have taken this\n");
++}
++
+ static void init_avctx(struct mp_filter *vd)
+ {
+     vd_ffmpeg_ctx *ctx = vd->priv;
+@@ -876,7 +890,9 @@
+ #endif
+ 
+     /* open it */
+-    if (avcodec_open2(avctx, lavc_codec, NULL) < 0)
++    int opened = avcodec_open2(avctx, lavc_codec, NULL);
++    hevc_why(vd, lavc_codec, opened);
++    if (opened < 0)
+         goto error;
+ 
+     // Sometimes, the first packet contains information required for correct
+@@ -1259,6 +1275,7 @@
+         MP_TARRAY_APPEND(ctx, ctx->sent_packets, ctx->num_sent_packets, pkt);
+     }
+ 
++    hevc_why(vd, avctx->codec, ret);
+     if (ret < 0)
+         handle_err(vd);
+     return ret;
+@@ -1303,6 +1320,7 @@
+         } else if (ret == AVERROR(EAGAIN)) {
+             // just retry after caller writes a packet
+         } else {
++            hevc_why(vd, avctx->codec, ret);
+             handle_err(vd);
+         }
+         return ret;

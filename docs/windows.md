@@ -24,9 +24,24 @@ by step, with what was found out and what's still open, is in [port-plan.md](por
 - **Everything linked in, loaded or shipped is compatible with the GPL-3.0.** `deny.toml` lists what's fine, and `cargo deny`
   stops the rest. FFmpeg is never built with `--enable-nonfree`, LibRaw is taken under the LGPL-2.1, and x265 is left out, as Photos
   only decodes.
+- **HEVC is Windows' business.** HEIC photos and HEVC videos need a decoder that Photos doesn't bring: both go through one small
+  piece in FFmpeg (`packaging/windows-libs/hevc/mfdec_hevc.c`), which hands them to the decoder that Windows has, or that's sold in
+  Microsoft's Store as HEVC Video Extensions. libheif still reads the file, puts an iPhone's 48 parts together, turns the photo and
+  knows its colours; mpv still plays the video. `build.sh` looks at the finished DLLs and stops when any other decoder for HEVC got in.
+- **What went wrong is told apart** (`src/engine/hevc.rs`). Missing: help with the Store's page and the price (`need::help`; look at
+  the price again now and then). Refused: Windows gave up, and the file isn't of a kind that Microsoft says its decoder takes (4:2:0 with
+  8 or 10 bits, up to 4096 by 2304). Only then does a text say it's Windows. Failed: anything else, and that may be our fault, so the text
+  asks for a report. Nothing is refused beforehand.
 - **The libraries for HEIC, videos and RAW are built from source** by `packaging/windows-libs/build.sh`, on Linux, with fixed versions and
   checksums. Their exact sources have to be beside each release: the LGPL and GPL ask for that. Photos loads them only from its own
   folder, so that a planted DLL elsewhere does nothing.
+
+## Trying HEVC on a real PC
+
+GitHub's machines have no HEVC Video Extensions, and Wine has no decoder either: there it can only be seen that Photos says what's missing. On a
+PC that has them, `tools/windows/test.sh hevc` has to open made-up photos and videos, and
+`DDP_PHOTOS='C:\…' tools/windows/test.sh a_folder_of_photos -- --ignored --nocapture` says for each HEIC photo in a folder what came of it, how
+long it took, and whether an iPhone's HDR came along.
 
 ## When something changes
 

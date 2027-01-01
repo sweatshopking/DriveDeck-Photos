@@ -43,7 +43,15 @@ fn main() {
         use drivedeck_photos::need::{Kind, works};
         let say = |there: bool| if there { "yes" } else { "no" };
         println!("DriveDeck Photos {}", env!("CARGO_PKG_VERSION"));
-        println!("HEIC photos: {}", say(works(Kind::Heic)));
+        // (Windows' own part for them doesn't come with Photos: that it isn't there is no fault)
+        #[cfg(windows)]
+        let heic = match drivedeck_photos::need::help(Kind::Heic).store {
+            true if !works(Kind::Heic) => "not yet, Windows lacks its HEVC Video Extensions",
+            _ => say(works(Kind::Heic)),
+        };
+        #[cfg(not(windows))]
+        let heic = say(works(Kind::Heic));
+        println!("HEIC photos: {heic}");
         println!("AVIF photos: {}", say(works(Kind::Avif)));
         println!("Videos (mpv's library): {}", say(works(Kind::Video)));
         let raw = drivedeck_photos::engine::raw::develops();

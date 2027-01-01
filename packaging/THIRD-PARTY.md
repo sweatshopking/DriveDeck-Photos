@@ -10,10 +10,13 @@ Community Data License Agreement - Permissive, version 2.0: https://cdla.dev/per
 
 ## Libraries that come along on Windows
 
-The folder `lib` has libheif, libde265, LibRaw and mpv's library with FFmpeg in it, each under its own licence, all compatible with the GPL-3.0. They're built
+The folder `lib` has libheif, LibRaw and mpv's library with FFmpeg in it, each under its own licence, all compatible with the GPL-3.0. They're built
 from source by `packaging/windows-libs/build.sh`. `lib/BUNDLED-LIBRARIES.txt` says what exactly is in them and where it's from, the folder
 `licences` has their licences and those of the Rust libraries, and the exact sources are beside each release, in `windows-libs-sources.tar`. On Linux, Photos
 uses the system's.
+
+None of them can decode HEVC. HEIC photos and HEVC videos are handed to the decoder that Windows has, or that's sold in Microsoft's Store as
+HEVC Video Extensions; that one isn't part of Photos.
 
 Portions of this software are copyright © 1996-2026 The FreeType Project (https://freetype.org). All rights reserved.
 

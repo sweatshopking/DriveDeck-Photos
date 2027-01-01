@@ -1,0 +1,31 @@
+--- a/configure
++++ b/configure
+@@ -3634,6 +3634,8 @@
+ hevc_mediacodec_decoder_select="hevc_mp4toannexb_bsf hevc_parser"
+ hevc_mediacodec_encoder_deps="mediacodec"
+ hevc_mediacodec_encoder_select="extract_extradata_bsf hevc_metadata"
++hevc_mf_decoder_deps="mediafoundation"
++hevc_mf_decoder_select="hevc_mp4toannexb_bsf hevcparse hevc_sei"
+ hevc_mf_encoder_deps="mediafoundation"
+ hevc_nvenc_encoder_deps="nvenc"
+ hevc_nvenc_encoder_select="atsc_a53"
+--- a/libavcodec/Makefile
++++ b/libavcodec/Makefile
+@@ -471,6 +471,7 @@
+                                           h2645data.o hw_base_encode_h265.o
+ OBJS-$(CONFIG_HEVC_MEDIACODEC_DECODER) += mediacodecdec.o
+ OBJS-$(CONFIG_HEVC_MEDIACODEC_ENCODER) += mediacodecenc.o
++OBJS-$(CONFIG_HEVC_MF_DECODER)         += mfdec_hevc.o mf_utils.o
+ OBJS-$(CONFIG_HEVC_MF_ENCODER)         += mfenc.o mf_utils.o
+ OBJS-$(CONFIG_HEVC_NVENC_ENCODER)      += nvenc_hevc.o nvenc.o
+ OBJS-$(CONFIG_HEVC_OH_DECODER)         += ohcodec.o ohdec.o
+--- a/libavcodec/allcodecs.c
++++ b/libavcodec/allcodecs.c
+@@ -890,6 +890,7 @@
+ extern const FFCodec ff_hevc_d3d12va_encoder;
+ extern const FFCodec ff_hevc_mediacodec_decoder;
+ extern const FFCodec ff_hevc_mediacodec_encoder;
++extern const FFCodec ff_hevc_mf_decoder;
+ extern const FFCodec ff_hevc_mf_encoder;
+ extern const FFCodec ff_hevc_nvenc_encoder;
+ extern const FFCodec ff_hevc_oh_decoder;

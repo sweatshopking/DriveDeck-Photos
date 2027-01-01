@@ -648,6 +648,9 @@ msgstr "1日に1回、新しいバージョンがあるかGitHubに確認しま�
 msgid "{} can't be shown yet"
 msgstr "{}はまだ表示できません"
 
+msgid "Windows is missing one part. Microsoft sells it"
+msgstr "Windowsに部品が1つ足りません。Microsoftが販売しています"
+
 msgid "Your system is missing one part. It's free to add"
 msgstr "システムに部品が1つ足りません。無料で追加できます"
 
@@ -722,6 +725,9 @@ msgstr "コピーする行"
 
 msgid "The link"
 msgstr "リンク"
+
+msgid "Open Microsoft Store"
+msgstr "Microsoft Storeを開く"
 
 msgid "Cancel"
 msgstr "キャンセル"
@@ -2909,6 +2915,30 @@ msgstr "その間にクリップボードの内容が変わったため、この
 
 msgid "This photo couldn't be copied. Try it again"
 msgstr "この写真をコピーできませんでした。もう一度お試しください"
+
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windowsはこの種類のHEIC写真に対応していません。Windows自体のデコーダーの制限であり、「写真」の不具合ではありません。ファイルは元のままです。"
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windowsはこの種類のHEVC動画に対応していません。Windows自体のデコーダーの制限であり、「写真」の不具合ではありません。ファイルは元のままです。"
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "開けるはずでしたが、開けませんでした。ファイルが壊れているかもしれません。ほかのプログラムで開ける場合は「写真」の不具合です。オプションの最後からご報告ください。"
+
+msgid "This video needs one more thing"
+msgstr "この動画にはあと1つ必要です"
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "このエディションのWindowsには、写真と動画のための部品が含まれていません。Windowsの設定で「オプション機能」を探し、Media Feature Packを追加してください。その後、コンピューターを再起動してください。"
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhoneは写真をHEICで、多くのスマートフォンやカメラは動画をHEVCで保存します。「写真」はどちらもWindows自体の部品で開きますが、お使いのWindowsにはまだありません。MicrosoftがStoreでHEVC Video Extensionsとして販売しています。"
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "2027年1月の米国での価格は0.99ドルで、国によって異なります。インストールしたら、「写真」を閉じてもう一度開いてください。"
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "この動画はまだ再生できません。WindowsにHEVC用の部品がありませんが、追加できます。"
 
 msgid "It couldn't be deleted."
 msgstr "削除できませんでした。"

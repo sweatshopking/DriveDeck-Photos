@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Builds the libraries that come with Photos on Windows, from their own sources, on a Linux PC: libheif with libde265 and dav1d
-# (HEIC, AVIF), mpv's library with FFmpeg (videos), and LibRaw (RAW). What's made has only what Photos uses, needs no DLL but Windows'
-# own, and comes with the exact sources, as the licences ask (docs/port-plan.md, "Licence rules").
+# Builds the libraries that come with Photos on Windows, from their own sources, on a Linux PC: libheif with dav1d (HEIC, AVIF), mpv's
+# library with FFmpeg (videos), and LibRaw (RAW). What's made has only what Photos uses, needs no DLL but Windows' own, and comes with the
+# exact sources, as the licences ask (docs/port-plan.md, "Licence rules").
+#
+# No decoder for HEVC is in any of it: HEIC photos and HEVC videos go to the one that Windows has, or can be given from Microsoft's Store.
+# hevc/mfdec_hevc.c hands them over, for both. The end of this looks for any other in what was made, and stops when it finds one.
 #
 #   packaging/windows-libs/build.sh [folder]                    default: /var/tmp/ddp-windows-libs; about 200 MB to download, 3 GB while building
 #   ARCH=aarch64 packaging/windows-libs/build.sh [folder]       the same for PCs with an ARM processor (else it's x86_64)
@@ -20,7 +23,6 @@ T=$A-w64-mingw32
 
 # ---- what it's made from: name, version, address, SHA-256
 SOURCES="
-libde265 1.1.3 https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz 554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905
 libheif 1.23.7 https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475
 dav1d 1.6.0 https://download.videolan.org/pub/videolan/dav1d/1.6.0/dav1d-1.6.0.tar.xz bf6e056c1260cd0de03bacc41a49c738809750c7c3544ec2629070dc512562b7
 LibRaw 0.22.3 https://www.libraw.org/data/LibRaw-0.22.3.tar.gz 789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4
@@ -42,6 +44,12 @@ LibRaw-1-86c4d21.patch 95afaf71db3d9daf8126a214001fa4e14c89fd3404d50a248c85aadb2
 LibRaw-2-42f89c1.patch b595f7572fef9780c920213af533aeee465b3186262bc37e6fc9e64f30a2b976
 LibRaw-3-1e5818f.patch e68b57262c163d1ace623efe48eed96b602ae9989bbcaea277784aa3d5edf71f
 LibRaw-4-d270dbf.patch 11754abd91b3e5b3d95d2be68077bc59886cb7a02d5fe0ef9f78f6bbdefa924b
+"
+# FFmpeg's list of decoders with hevc_mf in it, and libheif and mpv passing on what that one says went wrong.
+HEVC_PATCHES="
+FFmpeg-hevc-through-windows.patch
+libheif-what-went-wrong.patch
+mpv-what-went-wrong.patch
 "
 LLVM=20261215 LLVM_SUM=7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be
 
@@ -125,24 +133,42 @@ set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
 X
 with_meson() {
   local n=$1; shift; fresh "$n"
-  meson setup "$B/$n" "$SRC/$n" --cross-file "$W/cross-$A.txt" --prefix "$P" --libdir lib --buildtype release --wrap-mode nodownload "$@"
+  local from=$SRC/$n; [ ! -d "$B/$n-src" ] || from=$B/$n-src
+  meson setup "$B/$n" "$from" --cross-file "$W/cross-$A.txt" --prefix "$P" --libdir lib --buildtype release --wrap-mode nodownload "$@"
   meson compile -C "$B/$n" -j "$J"; meson install -C "$B/$n" --no-rebuild
 }
 with_cmake() {
   local n=$1; shift; fresh "$n"
-  cmake -S "$SRC/$n" -B "$B/$n" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$W/cross-$A.cmake" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$P" -DCMAKE_INSTALL_LIBDIR=lib \
+  local from=$SRC/$n; [ ! -d "$B/$n-src" ] || from=$B/$n-src
+  cmake -S "$from" -B "$B/$n" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$W/cross-$A.cmake" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$P" -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_C_FLAGS="$C" -DCMAKE_CXX_FLAGS="$C" -DCMAKE_SHARED_LINKER_FLAGS="$L" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "$@"
   cmake --build "$B/$n" -j "$J"; cmake --install "$B/$n"
 }
 
-# ---- HEIC and AVIF. libde265 stays a file of its own that can be exchanged; no encoder is in any of it
+# a copy of a source, with one of our patches
+patched() { fresh "$1-src"; cp -a "$SRC/$1/." "$B/$1-src"; patch -d "$B/$1-src" -p1 --forward --fuzz=0 < "$HERE/patches/$2"; }
+
+# ---- FFmpeg (no --enable-gpl and never --enable-nonfree: what's made is under the LGPL-2.1 or later). <name> <prefix> [options]
+ffmpeg_() {
+  local n=$1 to=$2; shift 2
+  fresh "$n"; cd "$B/$n"
+  "$B/ffmpeg-src/configure" --prefix="$to" --arch=$A --target-os=mingw32 --enable-cross-compile --cross-prefix=$T- --cc=$T-clang --cxx=$T-clang++ --ar=llvm-ar --ranlib=llvm-ranlib \
+    --nm=llvm-nm --strip=llvm-strip --pkg-config="$W/pkg-config-$A" --extra-cflags="$C -I$P/include" --extra-ldflags="$L -L$P/lib" --enable-static --disable-shared --disable-doc --disable-debug \
+    --disable-autodetect --enable-w32threads --enable-mediafoundation "$@"
+  make -j "$J"; make install
+}
+ffmpeg_source() { patched ffmpeg FFmpeg-hevc-through-windows.patch; cp "$HERE/hevc/mfdec_hevc.c" "$B/ffmpeg-src/libavcodec/"; }
+# ---- HEIC and AVIF; no encoder is in any of it. What's in it of FFmpeg is only what hands HEVC to Windows: on the processor, as a photo's
+# many small parts aren't worth the graphics card
 heic() {
   with_meson dav1d --default-library static -Denable_tools=false -Denable_tests=false
-  with_cmake libde265 -DBUILD_SHARED_LIBS=ON -DENABLE_SDL=OFF -DENABLE_DECODER=OFF -DENABLE_ENCODER=OFF
+  ffmpeg_ ffmpeg-heif "$P/heif" --disable-everything --disable-programs --disable-network --disable-avdevice --disable-avformat --disable-avfilter --disable-swscale --disable-swresample --enable-decoder=hevc_mf
+  patched libheif libheif-what-went-wrong.patch
   local off=() x
-  for x in WITH_{X265,X264,KVAZAAR,AOM_DECODER,AOM_ENCODER,SvtEnc,RAV1E,OpenH264_DECODER,OpenJPEG_ENCODER,OpenJPEG_DECODER,OPENJPH_ENCODER,LIBSHARPYUV,EXAMPLES,GDK_PIXBUF} \
+  for x in WITH_{LIBDE265,X265,X264,KVAZAAR,AOM_DECODER,AOM_ENCODER,SvtEnc,RAV1E,OpenH264_DECODER,OpenJPEG_ENCODER,OpenJPEG_DECODER,OPENJPH_ENCODER,LIBSHARPYUV,EXAMPLES,GDK_PIXBUF} \
     BUILD_TESTING BUILD_DOCUMENTATION ENABLE_PLUGIN_LOADING; do off+=("-D$x=OFF"); done
-  with_cmake libheif -DBUILD_SHARED_LIBS=ON -DWITH_LIBDE265=ON -DWITH_DAV1D=ON "${off[@]}"
+  for x in avcodec avutil; do off+=("-DFFMPEG_${x}_INCLUDE_DIR=$P/heif/include" "-DFFMPEG_${x}_LIBRARY=$P/heif/lib/lib$x.a"); done
+  with_cmake libheif -DBUILD_SHARED_LIBS=ON -DWITH_FFMPEG_DECODER=ON -DWITH_DAV1D=ON -DCMAKE_CXX_STANDARD_LIBRARIES="-lmfuuid -lstrmiids -lole32 -lbcrypt -luser32" "${off[@]}"
 }
 # ---- RAW: LibRaw, taken under the LGPL-2.1, without the parts that have other licences (zlib: for compressed DNG)
 raw() {
@@ -176,39 +202,54 @@ text() {
   with_meson harfbuzz --default-library static -Dfreetype=enabled -Dglib=disabled -Dgobject=disabled -Dcairo=disabled -Dicu=disabled -Dtests=disabled -Ddocs=disabled -Dutilities=disabled
   with_meson libass --default-library static -Dfontconfig=disabled -Ddirectwrite=enabled -Dtest=disabled -Drequire-system-font-provider=true
 }
-ffmpeg_() {
-  fresh ffmpeg; cd "$B/ffmpeg"
-  # (no --enable-gpl and never --enable-nonfree: what's made is under the LGPL-2.1 or later)
-  "$SRC/ffmpeg/configure" --prefix="$P" --arch=$A --target-os=mingw32 --enable-cross-compile --cross-prefix=$T- --cc=$T-clang --cxx=$T-clang++ --ar=llvm-ar --ranlib=llvm-ranlib \
-    --nm=llvm-nm --strip=llvm-strip --pkg-config="$W/pkg-config-$A" --extra-cflags="$C -I$P/include" --extra-ldflags="$L -L$P/lib" --enable-static --disable-shared --disable-doc --disable-debug \
-    --disable-autodetect --enable-zlib --enable-libdav1d --enable-schannel --enable-d3d11va --enable-dxva2 --enable-w32threads --disable-ffplay --disable-ffprobe
-  make -j "$J"; make install
-}
 video() {
+  ffmpeg_ ffmpeg "$P" --enable-zlib --enable-libdav1d --enable-schannel --enable-d3d11va --enable-dxva2 --disable-ffplay --disable-ffprobe \
+    --disable-decoder=hevc --disable-encoder={aac,ac3,av1,h264,hevc,mp3}_mf
   with_meson libplacebo --default-library static -Dvulkan=disabled -Dopengl=disabled -Dd3d11=disabled -Dglslang=disabled -Dshaderc=disabled -Dlcms=disabled -Ddovi=disabled -Dlibdovi=disabled \
     -Dunwind=disabled -Dxxhash=disabled -Ddemos=false -Dtests=false
   local off=() x
   for x in cdda cplugins dvbin dvda dvdnav iconv javascript jpeg lcms2 libarchive libavdevice libbluray libcurl lua rubberband subrandr uchardet vapoursynth zimg amf caca d3d11 direct3d egl-angle \
     shaderc spirv-cross sixel vaapi vulkan cuda-hwaccel cuda-interop; do off+=("-D$x=disabled"); done
+  patched mpv mpv-what-went-wrong.patch
   # (decoding on the graphics card needs a file that mpv's build only takes along with its own Direct3D output: one word changed)
-  sed -i "s/^if features\\['d3d11'\\] or features\\['egl-angle-win32'\\] or .*/if win32/" "$SRC/mpv/meson.build"; grep -qx 'if win32' "$SRC/mpv/meson.build"
+  sed -i "s/^if features\\['d3d11'\\] or features\\['egl-angle-win32'\\] or .*/if win32/" "$B/mpv-src/meson.build"; grep -qx 'if win32' "$B/mpv-src/meson.build"
   with_meson mpv --default-library shared -Dcplayer=false -Dlibmpv=true -Dbuild-date=false -Dgl=enabled -Dplain-gl=enabled -Dgl-win32=enabled -Dwasapi=enabled -Dzlib=enabled -Dd3d-hwaccel=enabled "${off[@]}"
 }
 
 step base base
-step heic heic
-# (a name of its own: a folder from before the fixes still has the old one)
+# (new names where something changed: a folder from before still has the old ones)
+step ffmpeg-source ffmpeg_source
+step heic-windows heic
 step raw-fixed raw
 step text text
-step ffmpeg ffmpeg_
-step video video
+step video-windows video
+
+# Stops when there's any other decoder for HEVC than Windows'. <file>…: as the linker made them, with the names still in them
+only_windows_hevc() {
+  local f n
+  # as FFmpeg was told, both times: there's one for HEVC, and nothing that would bring another
+  for n in ffmpeg ffmpeg-heif; do
+    f=$(grep -oE '^#define CONFIG_(HEVC|VVC|IMM5)[A-Z0-9_]*_(DECODER|HWACCEL|ENCODER) 1$' "$B/$n/config_components.h" | grep -vxE '#define CONFIG_VVC_[A-Z0-9_]*DECODER 1') || true
+    [ "$f" = "#define CONFIG_HEVC_MF_DECODER 1" ] || { echo "FFmpeg ($n) has more for HEVC than it should, or not what it should: $f" >&2; exit 1; }
+  done
+  for f in "$@"; do
+    # by the names in it: FFmpeg's decoding, libde265, and the others that libheif knows
+    n=$(llvm-nm "$f" 2>/dev/null | grep -oE ' _*(imp_+)?(ff_hevc_(cabac|hls|pred|dsp|frame_rps|deblocking|decoder)[a-z0-9_]*|ff_hevc_[a-z0-9_]*hwaccel|de265_[a-z0-9_]+|x265_[a-z0-9_]+|uvg_[a-z0-9_]+|kvz_[a-z0-9_]+)$' | sort -u | head -5) || true
+    [ -z "$n" ] || { echo "$(basename "$f") has a decoder for HEVC in it:$n" >&2; exit 1; }
+    # by the numbers that every decoder for it starts reading with (the standard's table 9-11 and on), however it's called and whoever
+    # made it: one byte each, or four
+    perl -0777 -ne 'exit 1 if /\x99\xc8\x8b\x8d\x9d\x9a|\x8b\x8d\x9d\x6b\x8b\x7e|\x8b\0\0\0\x8d\0\0\0\x9d\0\0\0/' "$f" \
+      || { echo "$(basename "$f") has the numbers in it that a decoder for HEVC starts with" >&2; exit 1; }
+  done
+}
 
 say "What was made"
+only_windows_hevc "$P"/bin/{libheif,libmpv-2,libraw_r}.dll "$B/ffmpeg/ffmpeg_g.exe"
 rm -rf "${OUT:?}/lib" "${OUT:?}/licences" "${OUT:?}/test"; mkdir -p "$OUT"/{lib,licences,test}
-cp "$P"/bin/{libheif.dll,libde265*.dll,libmpv-2.dll} "$OUT/lib/"; cp "$P/bin/libraw_r.dll" "$OUT/lib/"; cp "$P/bin/ffmpeg.exe" "$OUT/test/"
+cp "$P"/bin/{libheif,libmpv-2,libraw_r}.dll "$OUT/lib/"; cp "$P/bin/ffmpeg.exe" "$OUT/test/"
 llvm-strip --strip-unneeded "$OUT"/lib/*.dll "$OUT/test/ffmpeg.exe"
-configured=$(grep -oE 'FFMPEG_CONFIGURATION "[^"]*"' "$B/ffmpeg/config.h")
-if grep -qE 'enable-(nonfree|gpl)' <<<"$configured"; then echo "FFmpeg was built with something that isn't wanted: $configured" >&2; exit 1; fi
+configured=$(grep -oE 'FFMPEG_CONFIGURATION "[^"]*"' "$B/ffmpeg/config.h") small=$(grep -oE 'FFMPEG_CONFIGURATION "[^"]*"' "$B/ffmpeg-heif/config.h")
+if grep -qE 'enable-(nonfree|gpl)' <<<"$configured $small"; then echo "FFmpeg was built with something that isn't wanted: $configured $small" >&2; exit 1; fi
 # every DLL that's asked for is Windows' own, or here
 OWN='api-ms-win-.*|kernel32|user32|gdi32|advapi32|shell32|ole32|oleaut32|shlwapi|ws2_32|bcrypt|crypt32|secur32|ncrypt|winmm|imm32|avrt|dwmapi|uxtheme|version|ntdll|dwrite|d3d11|d3d9|dxgi|dxva2|opengl32|setupapi|mf|mfplat|psapi|iphlpapi|propsys|powrprof|usp10|shcore|pathcch|avicap32|avifil32|vfw32|msvfw32'
 for f in "$OUT"/lib/*.dll "$OUT/test/ffmpeg.exe"; do
@@ -220,24 +261,27 @@ done
   echo "The libraries that come with DriveDeck Photos on Windows ($A), in the folder lib. Each can be exchanged for another build of it."
   echo "They were built from these sources by packaging/windows-libs/build.sh in Photos' own sources. The exact sources are"
   echo "in the file windows-libs-sources.tar beside each release. Their licences are in the folder licences."; echo
-  echo "libheif.dll: libheif (LGPL-3.0-or-later), with dav1d (BSD-2-Clause) in it"
-  echo "libde265: libde265 (LGPL-3.0-or-later)"
+  echo "libheif.dll: libheif (LGPL-3.0-or-later), with dav1d (BSD-2-Clause) and a small part of FFmpeg (LGPL-2.1-or-later) in it"
   echo "libraw_r.dll: LibRaw (LGPL-2.1, of the two licences it offers), with zlib (Zlib) in it"
   echo "libmpv-2.dll: mpv (GPL-2.0-or-later), with FFmpeg (LGPL-2.1-or-later), libplacebo (LGPL-2.1-or-later), libass (ISC), FriBidi"
   echo "  (LGPL-2.1-or-later), HarfBuzz (MIT), FreeType (FreeType License), dav1d (BSD-2-Clause) and zlib (Zlib) in it"; echo
   echo "Changed: one line of mpv's meson.build, so that decoding on the graphics card works without mpv's own Direct3D output (see build.sh)."
+  echo "Changed: FFmpeg has one decoder more, hevc/mfdec_hevc.c, which hands HEVC to Windows' own, and its own one for HEVC is left out."
+  echo "  libheif and mpv use that, and pass on what it says went wrong. All of it is in the folders hevc and patches of the sources:"
+  for name in $HEVC_PATCHES; do echo "  $name"; done
   echo "Changed: LibRaw has four later fixes of its makers', in the folder patches of the sources:"
   while read -r name sum; do [ -z "$name" ] || echo "  $name  sha256:$sum"; done <<<"$LIBRAW_FIXES"; echo
   while read -r name version address sum; do [ -z "$name" ] || echo "$name $version  $address  sha256:$sum"; done <<<"$SOURCES"
   echo "libplacebo $PLACEBO  https://github.com/haasn/libplacebo  commit $PLACEBO_AT, with its submodules fast_float, jinja, markupsafe and Vulkan-Headers (only what they declare is used)"
   echo "Compiler: llvm-mingw $LLVM (its licences: llvm-mingw-LICENSE.TXT, and COPYING.MinGW-w64-runtime.txt and COPYING.winpthreads.txt for the parts of mingw-w64 that are in each file)"; echo
   echo "FFmpeg: $configured"
+  echo "FFmpeg in libheif: $small"
 } > "$OUT/lib/BUNDLED-LIBRARIES.txt"
 lic() { local n=$1 f; shift; for f in "$@"; do cp "$SRC/$n/$f" "$OUT/licences/$n-$(basename "$f")"; done; }
-lic libheif COPYING; lic libde265 COPYING; lic dav1d COPYING; lic LibRaw COPYRIGHT LICENSE.LGPL; lic zlib LICENSE; lic ffmpeg LICENSE.md COPYING.LGPLv2.1; lic freetype LICENSE.TXT docs/FTL.TXT
+lic libheif COPYING; lic dav1d COPYING; lic LibRaw COPYRIGHT LICENSE.LGPL; lic zlib LICENSE; lic ffmpeg LICENSE.md COPYING.LGPLv2.1; lic freetype LICENSE.TXT docs/FTL.TXT
 lic fribidi COPYING; lic harfbuzz COPYING; lic libass COPYING; lic libplacebo LICENSE; lic mpv LICENSE.GPL Copyright; cp "$W/llvm/LICENSE.TXT" "$OUT/licences/llvm-mingw-LICENSE.TXT"
 # (parts of the compiler's own runtime are in each DLL: mingw-w64's, and its threads)
 cp "$W/llvm/$T/share/mingw32"/COPYING.{MinGW-w64-runtime,winpthreads}.txt "$OUT/licences/"
 archives=(); while read -r n v a s; do [ -z "$n" ] || archives+=("$n-$v.tar.${a##*.tar.}"); done <<<"$SOURCES"
-tar -cf "$OUT/sources.tar" --exclude=.git -C "$SRC" libplacebo -C "$DL" "${archives[@]}" -C "$HERE" build.sh patches
+tar -cf "$OUT/sources.tar" --exclude=.git -C "$SRC" libplacebo -C "$DL" "${archives[@]}" -C "$HERE" build.sh patches hevc
 (cd "$OUT" && sha256sum lib/*.dll test/*.exe); ls -l "$OUT"/lib "$OUT"/sources.tar | awk '{print $5,$9}'

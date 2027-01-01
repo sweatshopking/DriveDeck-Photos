@@ -648,6 +648,9 @@ msgstr "하루에 한 번 GitHub에 새 버전이 있는지 확인합니다. 현
 msgid "{} can't be shown yet"
 msgstr "{}: 아직 표시할 수 없음"
 
+msgid "Windows is missing one part. Microsoft sells it"
+msgstr "Windows에 구성 요소 하나가 없습니다. Microsoft에서 판매합니다"
+
 msgid "Your system is missing one part. It's free to add"
 msgstr "시스템에 구성 요소 하나가 없습니다. 무료로 추가할 수 있습니다"
 
@@ -722,6 +725,9 @@ msgstr "복사할 줄"
 
 msgid "The link"
 msgstr "링크"
+
+msgid "Open Microsoft Store"
+msgstr "Microsoft Store 열기"
 
 msgid "Cancel"
 msgstr "취소"
@@ -2909,6 +2915,30 @@ msgstr "그사이 클립보드가 바뀌어 이 사진은 복사되지 않았습
 
 msgid "This photo couldn't be copied. Try it again"
 msgstr "이 사진을 복사하지 못했습니다. 다시 시도하세요"
+
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows는 이런 종류의 HEIC 사진을 지원하지 않습니다. Windows 자체 디코더의 한계이며 사진 앱의 오류가 아닙니다. 파일은 그대로입니다."
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows는 이런 종류의 HEVC 동영상을 지원하지 않습니다. Windows 자체 디코더의 한계이며 사진 앱의 오류가 아닙니다. 파일은 그대로입니다."
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "열려야 하는데 열리지 않았습니다. 파일이 손상되었을 수 있습니다. 다른 프로그램에서 열린다면 사진 앱의 오류입니다. 옵션 맨 끝에서 신고해 주세요."
+
+msgid "This video needs one more thing"
+msgstr "이 동영상에는 한 가지가 더 필요합니다"
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "이 Windows 에디션에는 사진과 동영상용 구성 요소가 들어 있지 않습니다. Windows 설정에서 선택적 기능을 찾아 Media Feature Pack을 추가하세요. 그런 다음 컴퓨터를 다시 시작하세요."
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhone은 사진을 HEIC로 저장하고, 많은 휴대폰과 카메라는 동영상을 HEVC로 저장합니다. 사진 앱은 둘 다 Windows 자체 구성 요소로 여는데, 이 Windows에는 아직 없습니다. Microsoft가 Store에서 HEVC Video Extensions라는 이름으로 판매합니다."
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "2027년 1월 미국 가격은 0.99달러였으며, 가격은 나라마다 다릅니다. 설치한 다음 사진 앱을 닫았다가 다시 여세요."
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "이 동영상은 아직 재생할 수 없습니다. Windows에 HEVC용 구성 요소가 없지만 추가할 수 있습니다."
 
 msgid "It couldn't be deleted."
 msgstr "삭제할 수 없었습니다."

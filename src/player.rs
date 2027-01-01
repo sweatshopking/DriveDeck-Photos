@@ -17,6 +17,7 @@ use glow::HasContext;
 use slint::{ComponentHandle, GraphicsAPI, Image, RenderingState, Rgba8Pixel, SharedPixelBuffer};
 
 use crate::app::{PhotosWindow, V};
+use crate::engine::hevc::{self, Why};
 use crate::engine::motion::Short;
 use crate::engine::mpv::{self, Event, Mpv, Picture};
 use crate::shine::{self, Shared};
@@ -34,6 +35,8 @@ struct Playing {
     size: Option<(u32, u32)>,
     /// How far it's turned to be shown so.
     turn: u32,
+    /// How often Windows failed to make a picture of it (`no_hevc`).
+    failed: u32,
     /// Where it was last asked to go, while the line is dragged.
     asked: Instant,
 }
@@ -291,6 +294,7 @@ fn start(ui: &PhotosWindow, file: PathBuf, held: Option<Short>, motion: bool) {
             picture: None,
             size: None,
             turn: 0,
+            failed: 0,
             asked: Instant::now(),
         });
     });
@@ -421,6 +425,18 @@ fn listen(
                             );
                             ui.set_note_undo(false);
                         }
+                        Event::Hevc(why) if why != Why::Failed => {
+                            close(&ui);
+                            crate::app::moved_through();
+                            if UNASKED.load(Ordering::Relaxed) {
+                                return;
+                            }
+                            match hevc::words(why, true) {
+                                Some(t) => ui.set_note(t.into()),
+                                None => return ui.invoke_ask_need(HEVC),
+                            }
+                            ui.set_note_undo(false);
+                        }
                         Event::Size(w, h, turn) => {
                             with(|n| (n.size, n.turn) = (Some((w, h)), turn))
                         }
@@ -442,6 +458,9 @@ fn listen(
                     }
                     Event::Ended(e) => {
                         g.set_ended(e);
+                        if e && nothing_seen() {
+                            no_hevc(&ui, Why::Failed, true);
+                        }
                         if e {
                             g.set_playing(false);
                             g.set_at(g.get_length());
@@ -458,14 +477,63 @@ fn listen(
                     }
                     Event::Hdr(_) => {}
                     Event::Failed => {
-                        g.set_problem(tr!("This video can't be played. It may be damaged.").into());
+                        // (what Windows said of it comes first)
+                        if nothing_seen() {
+                            no_hevc(&ui, Why::Failed, true);
+                        }
+                        if g.get_problem().is_empty() {
+                            g.set_problem(damaged().into());
+                        }
                         g.set_playing(false);
                         crate::desktop::awake(false);
                     }
+                    Event::Hevc(why) => no_hevc(&ui, why, false),
                 }
             });
         });
     });
+}
+
+fn damaged() -> String {
+    tr!("This video can't be played. It may be damaged.")
+}
+
+/// It's over, and Windows never made a picture of it.
+fn nothing_seen() -> bool {
+    let mut nothing = false;
+    with(|n| nothing = n.failed > 0 && n.size.is_none());
+    nothing
+}
+
+/// As `app::need_kind` counts.
+const HEVC: i32 = 4;
+
+/// Windows gave no picture of a video in HEVC: it's said why, instead of playing only its sound. `Failed` may be one picture that's damaged,
+/// of many: that only counts when there never was one, and after a while of it, or when it's `over`.
+fn no_hevc(ui: &PhotosWindow, why: Why, over: bool) {
+    let mut enough = over;
+    with(|n| {
+        n.failed += 1;
+        enough |= why != Why::Failed || (n.size.is_none() && n.failed >= 30);
+    });
+    let g = ui.global::<V>();
+    // (mpv may have said that it's over before it says why: a reason takes the place of "it may be damaged", and never of another reason)
+    let told = g.get_problem() == damaged().as_str();
+    if !enough || !(g.get_problem().is_empty() || told) {
+        return;
+    }
+    with(|n| n.mpv.command(&["stop"]));
+    let text = hevc::words(why, true).unwrap_or_else(|| {
+        tr!("This video can't be played yet: Windows is missing the part for HEVC, and it can be added.")
+    });
+    g.set_problem(text.into());
+    g.set_playing(false);
+    crate::desktop::awake(false);
+    if why == Why::Missing {
+        ui.set_v_need(HEVC);
+    }
+    // (a slideshow doesn't wait for it)
+    crate::app::moved_through();
 }
 
 /// How big to draw it: as big as it's seen, never bigger than it is.

@@ -56,9 +56,24 @@ pub fn show_in_file_manager(path: &Path) {
 
 /// Opens a web page in the browser. Nothing else is opened this way: a file would be run.
 pub fn open_link(link: &str) {
-    if !is_page(link) {
-        return;
+    if is_page(link) {
+        open(link);
     }
+}
+
+/// The page of one thing in Microsoft's Store: in the Store itself, or in the browser where there's none (it can be taken away).
+pub fn open_store(id: &str) {
+    if windows_registry::CLASSES_ROOT
+        .open("ms-windows-store")
+        .is_ok()
+    {
+        open(&format!("ms-windows-store://pdp/?ProductId={id}"));
+    } else {
+        open(&format!("https://apps.microsoft.com/detail/{id}"));
+    }
+}
+
+fn open(link: &str) {
     let wide = |s: &str| -> Vec<u16> { s.encode_utf16().chain([0]).collect() };
     let (how, link) = (wide("open"), wide(link));
     // SAFETY: both texts end in a zero and live for the call; the rest may be null

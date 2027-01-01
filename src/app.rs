@@ -1494,11 +1494,16 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                     ui.set_ask_title(h.title.into());
                     ui.set_ask_text(h.text.into());
                     ui.set_ask_links(h.command.into());
+                    ui.set_ask_store(h.store);
                     ui.set_ask_error("".into());
                     ui.set_ask(12);
                 });
             });
         });
+    });
+    #[cfg(windows)]
+    ui.on_open_store(|| {
+        std::thread::spawn(|| crate::desktop::open_store(need::HEVC_IN_STORE));
     });
     ui.on_copy_line(|| {
         with(|s, ui| {
@@ -3166,6 +3171,11 @@ fn missing(path: &std::path::Path) -> i32 {
 
 fn need_kind(n: i32) -> Option<need::Kind> {
     use need::Kind::{Avif, Heic, Video};
+    // (the fourth is what `player::HEVC` asks for)
+    #[cfg(windows)]
+    if n == 4 {
+        return Some(need::Kind::Hevc);
+    }
     [Heic, Avif, Video]
         .get(usize::try_from(n - 1).ok()?)
         .copied()
@@ -3192,6 +3202,7 @@ fn say_needs(s: &State) {
         if lacks.is_empty() {
             return;
         }
+        let paid = need::help(need::Kind::Heic).store;
         let _ = slint::invoke_from_event_loop(move || {
             with(|_, ui| {
                 let row = |n: i32| Need {
@@ -3202,6 +3213,7 @@ fn say_needs(s: &State) {
                         _ => tr!("Videos"),
                     }
                     .into(),
+                    paid: n == 1 && paid,
                 };
                 let count: usize = lacks.iter().map(|l| l.1).sum();
                 let what = match (lacks[0].0, lacks.len()) {

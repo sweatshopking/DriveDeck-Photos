@@ -640,6 +640,9 @@ msgstr ""
 msgid "{} can't be shown yet"
 msgstr ""
 
+msgid "Windows is missing one part. Microsoft sells it"
+msgstr ""
+
 msgid "Your system is missing one part. It's free to add"
 msgstr ""
 
@@ -713,6 +716,9 @@ msgid "The line to copy"
 msgstr ""
 
 msgid "The link"
+msgstr ""
+
+msgid "Open Microsoft Store"
 msgstr ""
 
 msgid "Cancel"
@@ -2921,6 +2927,30 @@ msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it aga
 msgstr ""
 
 msgid "This photo couldn't be copied. Try it again"
+msgstr ""
+
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr ""
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr ""
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr ""
+
+msgid "This video needs one more thing"
+msgstr ""
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr ""
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr ""
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr ""
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
 msgstr ""
 
 msgid "It couldn't be deleted."

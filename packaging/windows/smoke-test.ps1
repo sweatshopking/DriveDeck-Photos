@@ -10,8 +10,8 @@ $Setup = (Resolve-Path -LiteralPath $Setup).Path; $Out = $ExecutionContext.Sessi
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\DriveDeck Photos'; $exe = Join-Path $dir 'drivedeck-photos.exe'
 $p = Start-Process $Setup -ArgumentList '/S' -PassThru -Wait; if ($p.ExitCode -or -not (Test-Path $exe)) { Fail "it didn't install: $($p.ExitCode)" }
 "installed: $([math]::Round((Get-ChildItem $dir -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)) MB"
-# (a program with a window: its answer only comes into a file)
-$to = Join-Path $env:TEMP 'ddp-check.txt'; Start-Process $exe -ArgumentList '--check' -Wait -RedirectStandardOutput $to; $said = Get-Content $to; $said; if (@($said -match ': yes$').Count -ne 4) { Fail "something it needs didn't come along" }
+# (a program with a window: its answer only comes into a file; for HEIC it needs a part of Windows' own besides, which doesn't come along)
+$to = Join-Path $env:TEMP 'ddp-check.txt'; Start-Process $exe -ArgumentList '--check' -Wait -RedirectStandardOutput $to; $said = Get-Content $to; $said; if (@($said -match ': (yes|not yet, Windows lacks its HEVC Video Extensions)$').Count -ne 4) { Fail "something it needs didn't come along" }
 
 # made-up photos, from nothing but Windows' own means
 Add-Type -AssemblyName System.Drawing

@@ -649,6 +649,9 @@ msgstr "Frågar GitHub en gång om dagen efter en nyare. Du har {}"
 msgid "{} can't be shown yet"
 msgstr "{} kan inte visas än"
 
+msgid "Windows is missing one part. Microsoft sells it"
+msgstr "Windows saknar en del. Microsoft säljer den"
+
 msgid "Your system is missing one part. It's free to add"
 msgstr "Systemet saknar en del. Den är gratis att lägga till"
 
@@ -723,6 +726,9 @@ msgstr "Raden att kopiera"
 
 msgid "The link"
 msgstr "Länken"
+
+msgid "Open Microsoft Store"
+msgstr "Öppna Microsoft Store"
 
 msgid "Cancel"
 msgstr "Avbryt"
@@ -2931,6 +2937,30 @@ msgstr "Urklipp ändrades under tiden, så det här fotot kopierades inte. Kopie
 
 msgid "This photo couldn't be copied. Try it again"
 msgstr "Det gick inte att kopiera det här fotot. Försök igen"
+
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows stöder inte den här sortens HEIC-foto. Det är en gräns i Windows egen avkodare, inte ett fel i Photos. Filen är som den var."
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows stöder inte den här sortens HEVC-video. Det är en gräns i Windows egen avkodare, inte ett fel i Photos. Filen är som den var."
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "Den här borde ha öppnats, men det gick inte. Filen kan vara skadad. Om ett annat program öppnar den är det ett fel i Photos: rapportera det gärna, längst ned i Alternativ."
+
+msgid "This video needs one more thing"
+msgstr "Den här videon behöver en sak till"
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "Den här utgåvan av Windows saknar delarna för foton och videor. Leta upp Valfria funktioner i Windows inställningar och lägg till Media Feature Pack. Starta sedan om datorn."
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhone sparar foton som HEIC, och många telefoner och kameror sparar videor som HEVC. Photos öppnar båda med Windows egen del för dem, som ditt Windows inte har än. Microsoft säljer den i sin Store som HEVC Video Extensions."
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "Den kostade 0,99 $ i USA i januari 2027, och priset skiljer sig mellan länder. Installera den, stäng sedan Photos och öppna det igen."
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "Den här videon kan inte spelas upp än: Windows saknar delen för HEVC, och den går att lägga till."
 
 msgid "It couldn't be deleted."
 msgstr "Det gick inte att ta bort."

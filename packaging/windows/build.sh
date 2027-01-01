@@ -35,7 +35,8 @@ if find "$STAGE" -iname 'vcruntime*' -o -iname 'msvcp*' -o -iname 'ucrtbase*' | 
 # (one for ARM only runs there: smoke-test.ps1 asks it)
 if [ "$ARCH" = x86_64 ]; then
   env -u DDP_LIBS "$STAGE/drivedeck-photos.exe" --check | tee target/package-windows-check.txt
-  [ "$(grep -c 'yes' target/package-windows-check.txt)" = 4 ] || { echo "Something it needs isn't there" >&2; exit 1; }
+  # (HEIC needs a part of Windows' own besides, which a PC may not have and which doesn't come along)
+  [ "$(grep -cE ': (yes|not yet, Windows lacks its HEVC Video Extensions)' target/package-windows-check.txt)" = 4 ] || { echo "Something it needs isn't there" >&2; exit 1; }
 fi
 
 echo "==> The installer"

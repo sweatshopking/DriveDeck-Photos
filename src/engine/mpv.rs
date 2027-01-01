@@ -13,6 +13,8 @@ use std::time::{Duration, Instant};
 
 use image::RgbaImage;
 
+use super::hevc::Why;
+
 /// What to say when it isn't there.
 pub fn missing() -> String {
     tr!("This video can't be played yet: your system is missing mpv, a free player.")
@@ -46,6 +48,14 @@ struct RawEnd {
     error: c_int,
 }
 
+#[cfg(windows)]
+#[repr(C)]
+struct RawLine {
+    from: *const c_char,
+    level: *const c_char,
+    text: *const c_char,
+}
+
 #[repr(C)]
 struct GlInit {
     address: unsafe extern "C" fn(*mut c_void, *const c_char) -> *mut c_void,
@@ -73,6 +83,8 @@ struct Lib {
     observe: unsafe extern "C" fn(Handle, u64, *const c_char, c_int) -> c_int,
     wait: unsafe extern "C" fn(Handle, f64) -> *mut RawEvent,
     wakeup: unsafe extern "C" fn(Handle),
+    #[cfg(windows)]
+    log: unsafe extern "C" fn(Handle, *const c_char) -> c_int,
     r_create: unsafe extern "C" fn(*mut Handle, Handle, *mut Param) -> c_int,
     r_callback:
         unsafe extern "C" fn(Handle, Option<unsafe extern "C" fn(*mut c_void)>, *mut c_void),
@@ -115,6 +127,8 @@ fn find() -> Option<Lib> {
             observe: get!("mpv_observe_property"),
             wait: get!("mpv_wait_event"),
             wakeup: get!("mpv_wakeup"),
+            #[cfg(windows)]
+            log: get!("mpv_request_log_messages"),
             r_create: get!("mpv_render_context_create"),
             r_callback: get!("mpv_render_context_set_update_callback"),
             r_update: get!("mpv_render_context_update"),
@@ -143,6 +157,8 @@ pub enum Event {
     /// How bright its brightest is, as the file says: how many times white.
     Peak(f64),
     Failed,
+    /// What Windows made of a video in HEVC, when it isn't a picture. (It goes on by itself, maybe with only the sound.)
+    Hevc(Why),
 }
 
 /// One player.
@@ -200,7 +216,11 @@ impl Mpv {
                 // (an older mpv may not know one: the rest still counts)
                 (lib.option)(handle, k.as_ptr(), v.as_ptr());
             }
-            ((lib.initialize)(handle) >= 0).then(|| Arc::new(m))
+            let up = (lib.initialize)(handle) >= 0;
+            // (why Windows didn't open one is only said there: `Event::Hevc`)
+            #[cfg(windows)]
+            (lib.log)(handle, c"error".as_ptr());
+            up.then(|| Arc::new(m))
         }
     }
 
@@ -270,6 +290,21 @@ impl Mpv {
             let e = unsafe { &*(self.lib.wait)(self.handle, 0.5) };
             match e.id {
                 1 => return,
+                #[cfg(windows)]
+                2 => {
+                    // SAFETY: this event comes with this; its text ends in a zero.
+                    let (from, line) = unsafe {
+                        let l = &*e.data.cast::<RawLine>();
+                        let text = |t| CStr::from_ptr(t).to_string_lossy();
+                        (text(l.from), text(l.text))
+                    };
+                    // (FFmpeg's own lines all go to the first player there is, also those about another one's video)
+                    if !from.starts_with("ffmpeg")
+                        && let Some(why) = super::hevc::of(&line)
+                    {
+                        tell(Event::Hevc(why));
+                    }
+                }
                 // the end of the file: 4 = by an error
                 7 => {
                     // SAFETY: this event comes with this.
@@ -505,11 +540,11 @@ impl Picture {
 }
 
 /// Why there's no picture of a video.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum NoStill {
     /// It can't be played.
     Broken,
-    /// It took too long this time (a drive that slept, a slow network), or there's no player.
+    /// It took too long this time (a drive that slept, a slow network), or there's no player; or Windows has nothing that opens it.
     NotNow,
 }
 
@@ -566,14 +601,16 @@ fn one_still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
     )
     .ok_or(NoStill::NotNow)?;
     mpv.play(file);
-    let (stop, seen) = (Arc::default(), Arc::new(Mutex::new((None, false))));
+    let (stop, seen) = (Arc::default(), Arc::new(Mutex::new((None, None))));
     let (heard, player, end) = (seen.clone(), mpv.clone(), Arc::clone(&stop));
     let ear = std::thread::spawn(move || {
         player.listen(end, |e| {
             let mut s = heard.lock().unwrap_or_else(|e| e.into_inner());
             match e {
                 Event::Size(w, h, turn) => s.0 = Some((w, h, turn)),
-                Event::Failed => s.1 = true,
+                // (what comes after it gave the reason is only that there's nothing)
+                Event::Failed => s.1 = s.1.or(Some(NoStill::Broken)),
+                Event::Hevc(Why::Missing | Why::Refused) => s.1 = Some(NoStill::NotNow),
                 _ => {}
             }
         });
@@ -582,6 +619,8 @@ fn one_still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
     let mut out = Err(NoStill::NotNow);
     let mut drawable = false;
     let mut settled = Instant::now();
+    #[cfg(windows)]
+    let mut ended = None;
     while Instant::now() < until {
         if !drawable && picture.is_new() {
             drawable = true;
@@ -589,8 +628,17 @@ fn one_still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
             settled = Instant::now() + Duration::from_millis(30);
         }
         let (size, failed) = *seen.lock().unwrap_or_else(|e| e.into_inner());
-        if failed {
-            out = Err(NoStill::Broken);
+        if let Some(why) = failed {
+            out = Err(why);
+            // (mpv says that it ended before it says why)
+            #[cfg(windows)]
+            if why == NoStill::Broken {
+                let at = *ended.get_or_insert_with(Instant::now);
+                if at.elapsed() < Duration::from_millis(100) {
+                    std::thread::sleep(Duration::from_millis(5));
+                    continue;
+                }
+            }
             break;
         }
         if let (true, Some((w, h, turn))) = (drawable && Instant::now() >= settled, size) {

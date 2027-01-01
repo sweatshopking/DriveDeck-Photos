@@ -82,7 +82,7 @@ closed SDK, and anything with no licence stated.
 | macOS calls (stage 8) | `objc2`, `objc2-foundation`, `objc2-app-kit` | MIT; app-kit Zlib, Apache-2.0 or MIT | Yes |
 | Licence check in CI | `cargo-deny`, `cargo-about` | MIT or Apache-2.0 | Yes (tools only) |
 | Video | mpv's library | GPL-2.0-or-later, or LGPL-2.1-or-later | Yes, with the FFmpeg rule below |
-| HEIC and AVIF | libheif, libde265 | LGPL | Yes |
+| HEIC and AVIF | libheif, dav1d | LGPL, BSD | Yes. (libde265 came along at first; since January 2027 Windows decodes HEVC itself, see [windows.md](windows.md)) |
 | RAW | LibRaw | LGPL-2.1 **or** CDDL-1.0 | Yes: **take it as LGPL-2.1**, since CDDL isn't compatible |
 | Windows installer | NSIS | zlib; its LZMA module is CPL-1.0 with an exception | Yes: use `SetCompressor zlib`, so the CPL part isn't involved |
 
@@ -107,8 +107,8 @@ official answer; if it's ever a no, `rustls-native-certs` can take its place on 
 5. **LGPL libraries stay separate files** (DLLs) that people can replace.
 6. **App stores.** Read the Microsoft Store's terms before ever using it. The FSF holds that
    [the terms of Apple's conflict with the GPL](https://www.fsf.org/blogs/licensing/more-about-the-app-store-gpl-enforcement).
-7. **HEVC patents are a separate question** from copyright licences. Photos only decodes HEIC, so ship libde265 and leave
-   out x265. Have this looked at before a public release that contains the decoder.
+7. **HEVC patents are a separate question** from copyright licences. Decided in January 2027: no decoder for HEVC is shipped at all,
+   and Windows' own is used ([windows.md](windows.md)).
 
 ## The C++ runtime
 
@@ -426,6 +426,8 @@ with nothing but Windows in it.
 | `libraw_r.dll` | 1.6 MB | RAW |
 | `libmpv-2.dll` | 37 MB | mpv, FFmpeg (LGPL, nothing non-free), and what they need |
 
+(Since January 2027 `libde265.dll` is gone, and FFmpeg has no HEVC decoder: see [windows.md](windows.md).)
+
 They ask for no DLL but Windows' own; the script checks that, and FFmpeg's configure line. FFmpeg's program is built along for the tests and not
 shipped. The sources, 97 MB, belong beside each release.
 
@@ -550,7 +552,7 @@ languages, and refuses a PC it isn't made for.
 
 **Open:** a real release hasn't been made: the job for it only runs for a tag, and an update from GitHub can only be tried after that. The installer isn't signed, so
 Windows warns. Windows 10 wasn't tried, nor a PC that never had the Visual C++ runtime: GitHub's machines have it, and only the check of what each file asks for says that
-it isn't needed. HEVC patents (see the licence rules).
+it isn't needed. HEIC and HEVC through Windows' own decoder on a real PC (windows.md says how to try it).
 
 ## Stage 7, optional: OneDrive sign-in (medium)
 

@@ -649,6 +649,9 @@ msgstr "Pregunta a GitHub una vez al día si hay una más nueva. Tienes la {}"
 msgid "{} can't be shown yet"
 msgstr "{}: aún no se pueden mostrar"
 
+msgid "Windows is missing one part. Microsoft sells it"
+msgstr "A Windows le falta una pieza. La vende Microsoft"
+
 msgid "Your system is missing one part. It's free to add"
 msgstr "A tu sistema le falta una pieza. Añadirla es gratis"
 
@@ -723,6 +726,9 @@ msgstr "La línea para copiar"
 
 msgid "The link"
 msgstr "El enlace"
+
+msgid "Open Microsoft Store"
+msgstr "Abrir Microsoft Store"
 
 msgid "Cancel"
 msgstr "Cancelar"
@@ -2931,6 +2937,30 @@ msgstr "El portapapeles cambió mientras tanto, así que esta foto no se copió.
 
 msgid "This photo couldn't be copied. Try it again"
 msgstr "No se ha podido copiar esta foto. Inténtalo de nuevo"
+
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows no admite este tipo de foto HEIC. Es un límite del decodificador de Windows, no un fallo de Fotos. El archivo sigue como estaba."
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows no admite este tipo de vídeo HEVC. Es un límite del decodificador de Windows, no un fallo de Fotos. El archivo sigue como estaba."
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "Esto debería haberse abierto, pero no se abrió. Puede que el archivo esté dañado. Si otro programa lo abre, es un fallo de Fotos: infórmanos, al final de Opciones."
+
+msgid "This video needs one more thing"
+msgstr "A este vídeo le falta una cosa"
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "Esta edición de Windows viene sin sus piezas para fotos y vídeos. En la Configuración de Windows, busca Características opcionales y añade Media Feature Pack. Luego reinicia el ordenador."
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "Los iPhone guardan las fotos como HEIC, y muchos móviles y cámaras guardan los vídeos como HEVC. Fotos abre ambos con la pieza del propio Windows, que tu Windows aún no tiene. Microsoft la vende en su Store como HEVC Video Extensions."
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "En enero de 2027 costaba 0,99 $ en EE. UU., y el precio cambia según el país. Instálala, cierra Fotos y vuelve a abrirlo."
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "Este vídeo aún no se puede reproducir: a Windows le falta la pieza para HEVC, y se puede añadir."
 
 msgid "It couldn't be deleted."
 msgstr "No se pudo eliminar."

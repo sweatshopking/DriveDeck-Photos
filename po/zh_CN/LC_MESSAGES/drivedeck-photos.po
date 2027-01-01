@@ -648,6 +648,9 @@ msgstr "每天向 GitHub 查询一次是否有新版本。你现在用的是 {}"
 msgid "{} can't be shown yet"
 msgstr "{}暂时无法显示"
 
+msgid "Windows is missing one part. Microsoft sells it"
+msgstr "Windows 缺少一个组件，由 Microsoft 出售"
+
 msgid "Your system is missing one part. It's free to add"
 msgstr "你的系统缺少一个组件，可免费添加"
 
@@ -722,6 +725,9 @@ msgstr "要复制的命令"
 
 msgid "The link"
 msgstr "链接"
+
+msgid "Open Microsoft Store"
+msgstr "打开 Microsoft Store"
 
 msgid "Cancel"
 msgstr "取消"
@@ -2909,6 +2915,30 @@ msgstr "剪贴板在此期间发生了变化，因此没有复制这张照片。
 
 msgid "This photo couldn't be copied. Try it again"
 msgstr "无法复制这张照片。请重试"
+
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows 不支持这种 HEIC 照片。这是 Windows 自带解码器的限制，不是“照片”的问题。文件保持原样。"
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows 不支持这种 HEVC 视频。这是 Windows 自带解码器的限制，不是“照片”的问题。文件保持原样。"
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "这个文件本应能打开，却没有打开。文件可能已损坏。如果其他程序能打开它，那就是“照片”的问题：请在选项末尾报告。"
+
+msgid "This video needs one more thing"
+msgstr "这个视频还需要一样东西"
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "这个版本的 Windows 不带用于照片和视频的组件。请在 Windows 设置中找到“可选功能”，添加 Media Feature Pack，然后重新启动电脑。"
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhone 以 HEIC 保存照片，许多手机和相机以 HEVC 保存视频。“照片”用 Windows 自己的组件打开这两种文件，而你的 Windows 还没有这个组件。Microsoft 在其 Store 中以 HEVC Video Extensions 的名称出售它。"
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "2027 年 1 月它在美国的价格是 0.99 美元，各国价格不同。安装后，请关闭“照片”再重新打开。"
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "这个视频还不能播放：Windows 缺少用于 HEVC 的组件，可以添加。"
 
 msgid "It couldn't be deleted."
 msgstr "无法删除。"

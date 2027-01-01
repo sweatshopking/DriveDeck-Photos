@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use drivedeck_photos::engine::thumbnailify::Thumbnailer;
 use drivedeck_photos::engine::{heif, mpv, raw, thumbs};
-use drivedeck_photos::need::{Kind, works};
+use drivedeck_photos::need::{Kind, help, works};
 
 fn there() -> bool {
     let set = std::env::var_os("DDP_LIBS").is_some();
@@ -18,6 +18,16 @@ fn there() -> bool {
         eprintln!("DDP_LIBS isn't set: not tested");
     }
     set
+}
+
+/// Windows' own part for HEVC, which HEIC needs, isn't on every PC (GitHub's have none), and doesn't come with Photos.
+fn heic_too() -> bool {
+    let yes = works(Kind::Heic);
+    if !yes {
+        assert!(help(Kind::Heic).store, "that has to be all that's missing");
+        eprintln!("no HEVC Video Extensions here: HEIC not tested");
+    }
+    yes
 }
 
 /// An ordinary folder, one in other letters, and one so deep that its path is too long for old programs.
@@ -34,7 +44,8 @@ fn folders(top: &Path) -> Vec<PathBuf> {
 #[test]
 fn every_library_is_there() {
     if there() {
-        assert!(works(Kind::Heic) && works(Kind::Avif) && works(Kind::Video) && raw::develops());
+        heic_too();
+        assert!(works(Kind::Avif) && works(Kind::Video) && raw::develops());
     }
 }
 
@@ -49,8 +60,12 @@ fn heic_and_avif_from_any_folder() {
         include_bytes!("../src/engine/samples/t.heic").as_slice(),
         include_bytes!("../src/engine/samples/t.avif").as_slice(),
     );
+    let heic_too = heic_too();
     for dir in folders(d.path()) {
         for (name, bytes) in [("a.HEIC", heic), ("b.avif", avif)] {
+            if name == "a.HEIC" && !heic_too {
+                continue;
+            }
             let f = dir.join(name);
             std::fs::write(&f, bytes).unwrap();
             let (img, _) = heif::decode(&f).unwrap_or_else(|| panic!("{}", f.display()));

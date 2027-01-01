@@ -22,7 +22,7 @@ import { U, Connect } from "connect.slint";
 import { K, Stars, Tags, TagRow } from "marks.slint";
 export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U }
 
-export struct Need { kind: int, name: string }
+export struct Need { kind: int, name: string, paid: bool }
 export component PhotosWindow inherits Window {
     // Options: what Photos shows, and how
     in-out property <bool> options;
@@ -30,7 +30,7 @@ export component PhotosWindow inherits Window {
     in property <string> o-note;
     in property <bool> offline; callback toggle-offline();
     // what this system can't show yet (1 HEIC, 2 AVIF, 3 videos), and the way to fix it
-    in property <[Need]> needs; in property <int> v-need; in property <string> need-note; callback ask-need(int); callback copy-line();
+    in property <[Need]> needs; in property <int> v-need; in property <string> need-note; callback ask-need(int); callback copy-line(); callback open-store();
     in property <bool> pictures-there; callback add-pictures(); in property <bool> onedrive-there; callback add-onedrive();
     callback options-open(); callback option-account(int, bool); callback option-account-more(int); in property <bool> keeps; callback option-remove-folder(int); callback option-show-again(int);
     callback option-add-folder(); callback option-leave-out(); callback folder-leave-out(int);       // -1: the picked ones
@@ -42,7 +42,7 @@ export component PhotosWindow inherits Window {
     in property <string> ask-title; in property <string> ask-text; in property <string> ask-error;
     in-out property <string> ask-name;
     in property <[string]> ask-folders;
-    in property <string> ask-links;
+    in property <string> ask-links; in property <bool> ask-store;
     callback ask-place(int); callback do-place(string); callback no-place(int);
     in property <bool> v-told-in;           // and the file says it too
     in property <bool> v-own;               // the photo said something else itself
@@ -1051,7 +1051,7 @@ export component PhotosWindow inherits Window {
                     OptionHead { title: @tr("Help"); }
                     if G.out != "": OptionLine { name: @tr("Photos {} is out", G.out); detail: G.working ? @tr("Getting the new version…") : @tr("You have {}. It asks for your password", G.version); action: @tr("Update"); used => { G.update(); } }
                     if G.ours: OptionLine { name: @tr("Keep Photos up to date"); detail: G.ready != "" ? @tr("Photos {} is there the next time you open it", G.ready) : root.offline ? @tr("Waits while Photos stays offline. You have {}", G.version) : @tr("Asks GitHub once a day for a newer one. You have {}", G.version); on: G.on; used => { G.turn(); } }
-                    for n in root.needs: OptionLine { name: @tr("{} can't be shown yet", n.name); detail: @tr("Your system is missing one part. It's free to add"); action: @tr("Fix…"); used => { root.options = false; root.ask-need(n.kind); } }
+                    for n in root.needs: OptionLine { name: @tr("{} can't be shown yet", n.name); detail: n.paid ? @tr("Windows is missing one part. Microsoft sells it") : @tr("Your system is missing one part. It's free to add"); action: @tr("Fix…"); used => { root.options = false; root.ask-need(n.kind); } }
                     OptionLine { name: @tr("Report a bug"); detail: @tr("You read it and send it yourself"); action: @tr("Report…"); used => { root.ask-report(); } } } }
         }
     }
@@ -1111,6 +1111,7 @@ export component PhotosWindow inherits Window {
                     if root.ask == 1: PushButton { text: root.busy ? @tr("Deleting…") : @tr("Delete"); danger: true; enabled: !root.busy; clicked => { root.do-delete(); } }
                     if root.ask == 9: PushButton { text: root.busy ? @tr("Making it…") : @tr("Make the link"); main: true; enabled: !root.busy; clicked => { root.do-share(); } }
                     if root.ask == 10: PushButton { text: @tr("Copy"); main: true; clicked => { root.copy-links(); } }
+                    if root.ask == 12 && root.ask-store: PushButton { text: @tr("Open Microsoft Store"); main: true; clicked => { root.open-store(); } }
                     if root.ask == 12 && root.ask-links != "": PushButton { text: @tr("Copy"); main: true; clicked => { root.copy-line(); } }
                     if root.ask == 8: PushButton { text: @tr("Open GitHub"); main: true; clicked => { root.do-report(root.ask-name); } }
                     if root.ask == 7: PushButton { text: @tr("Turn off"); danger: true; clicked => { root.people-off(); } }

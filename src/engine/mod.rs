@@ -12,6 +12,7 @@ pub mod faces;
 pub mod fetch;
 pub mod file_types;
 pub mod heif;
+pub mod hevc;
 // (as Fotema wrote them, kept close to upstream: not held to this crate's lints)
 #[allow(clippy::all)]
 pub mod flatpak_path;

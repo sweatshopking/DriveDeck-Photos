@@ -1,0 +1,89 @@
+--- a/libheif/image-items/image_item.cc
++++ b/libheif/image-items/image_item.cc
+@@ -1506,9 +1506,13 @@
+     // decoded as a single tile, the alpha image is decoded as a whole, too.
+     auto alphaDecodingResult = alpha_image->decode_image(options, decode_tile_only, requested_tile_x0, requested_tile_y0,
+                                                          decode_state, decode_as_single_tile);
+-    if (!alphaDecodingResult) {
++    // (Windows' decoder doesn't say that it takes pictures without colours, and this is one. Then the image is shown without what's
++    // transparent, and not left out.)
++    const bool refused = !alphaDecodingResult && alphaDecodingResult.error().message.find("HEVC-REFUSED") != std::string::npos;
++    if (!alphaDecodingResult && !refused) {
+       return alphaDecodingResult.error();
+     }
++    if (!refused) {
+ 
+     std::shared_ptr<HeifPixelImage> alpha = *alphaDecodingResult;
+ 
+@@ -1552,6 +1556,7 @@
+     if (is_premultiplied_alpha()) {
+       img->set_premultiplied_alpha(true);
+     }
++    }
+   }
+ 
+ 
+--- a/libheif/plugins/decoder_ffmpeg.cc
++++ b/libheif/plugins/decoder_ffmpeg.cc
+@@ -48,6 +48,22 @@
+ // Use a file-local success object instead.
+ static const heif_error kSuccess = {heif_error_Ok, heif_suberror_Unspecified, "Success"};
+ 
++// What the decoder that hands HEVC to Windows found out (FFmpeg's hevc_mf), in the words that DriveDeck Photos goes by.
++static heif_error decoder_error(int ret, const char* otherwise)
++{
++  switch (ret) {
++    case AVERROR_DECODER_NOT_FOUND:
++      return {heif_error_Decoder_plugin_error, heif_suberror_Unspecified, "HEVC-MISSING: Windows has no decoder for HEVC"};
++    case AVERROR_PATCHWELCOME:
++      return {heif_error_Decoder_plugin_error, heif_suberror_Unspecified, "HEVC-REFUSED: Windows' decoder doesn't take this kind"};
++    case AVERROR_EXTERNAL:
++    case AVERROR_INVALIDDATA:
++      return {heif_error_Decoder_plugin_error, heif_suberror_Unspecified, "HEVC-FAILED: Windows' decoder should have taken this"};
++    default:
++      return {heif_error_Decoder_plugin_error, heif_suberror_Unspecified, otherwise};
++  }
++}
++
+ struct ffmpeg_decoder
+ {
+   // --- input data
+@@ -254,8 +270,9 @@
+   }
+ 
+   /* open it */
+-  if (avcodec_open2(decoder->av_codec_context, decoder->av_codec, NULL) < 0) {
+-    return { heif_error_Decoder_plugin_error, heif_suberror_Unspecified, "avcodec_open2 returned error" };
++  int opened = avcodec_open2(decoder->av_codec_context, decoder->av_codec, NULL);
++  if (opened < 0) {
++    return decoder_error(opened, "avcodec_open2 returned error");
+   }
+ 
+ 
+@@ -671,7 +688,7 @@
+   }
+ 
+   if (ret < 0) {
+-    return {heif_error_Decoder_plugin_error, heif_suberror_Unspecified, "Error in avcodec_receive_frame"};
++    return decoder_error(ret, "Error in avcodec_receive_frame");
+   }
+ 
+   if (out_user_data) {
+@@ -828,7 +845,7 @@
+       // send 'flush' packet
+       int ret = avcodec_send_packet(decoder->av_codec_context, nullptr);
+       if (ret < 0) {
+-        return {heif_error_Decoder_plugin_error, heif_suberror_Unspecified, "Error in avcodec_send_packet"};
++        return decoder_error(ret, "Error in avcodec_send_packet");
+       }
+ 
+       decoder->input_data.pop_front();
+@@ -862,7 +879,7 @@
+       ret = avcodec_send_packet(decoder->av_codec_context, av_pkt);
+       decoder->input_data.pop_front();
+       if (ret < 0) {
+-        return {heif_error_Decoder_plugin_error, heif_suberror_Unspecified, "Error in avcodec_send_packet"};
++        return decoder_error(ret, "Error in avcodec_send_packet");
+       }
+     }
+   }

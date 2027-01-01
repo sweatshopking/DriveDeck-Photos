@@ -146,6 +146,7 @@ fn went(what: &str, s: Said) -> Option<()> {
         // SAFETY: a text of the library's own, there as long as it is
         let text = unsafe { CStr::from_ptr(s.text) }.to_string_lossy();
         eprintln!("libheif couldn't {what}: {text}");
+        super::hevc::note(super::hevc::of(&text));
     }
     None
 }

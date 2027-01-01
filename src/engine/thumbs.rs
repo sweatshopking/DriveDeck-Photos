@@ -106,12 +106,14 @@ pub fn full_png(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
     Some((out, w, h))
 }
 
-/// Why a photo can't be shown, in plain words.
+/// Why a photo can't be shown, in plain words. (Asked on the thread that just tried.)
 pub fn why_not(path: &Path) -> String {
     if !path.exists() {
         tr!("The file isn't there. The drive it's on may not be connected.")
     } else if crate::need::kind(path).is_some_and(|k| !crate::need::works(k)) {
         tr!("This photo can't be shown yet: your system is missing the part that opens this kind.")
+    } else if let Some(why) = super::hevc::last().and_then(|w| super::hevc::words(w, false)) {
+        why
     } else {
         tr!("This photo can't be read. The file may be damaged, or not all of it is here yet.")
     }
@@ -120,6 +122,7 @@ pub fn why_not(path: &Path) -> String {
 /// A picture the right way up, in its own numbers, and the colour profile they're meant in. (A damaged file can trip a reader
 /// up: that's a photo that can't be read, never the end of the thread that tried.)
 pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
+    super::hevc::note(None);
     std::panic::catch_unwind(|| read(path)).unwrap_or_default()
 }
 
@@ -172,10 +175,10 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
         // (not its fault: tried again once the system can)
         return None;
     }
-    // (videos that took too long: tried again the next time Photos opens)
+    // (videos that took too long, and what Windows can't open yet: tried again the next time Photos opens)
     static SLOW: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
     let slow = || SLOW.lock().unwrap_or_else(|e| e.into_inner());
-    if video && slow().iter().any(|p| p == path) {
+    if (video || cfg!(windows)) && slow().iter().any(|p| p == path) {
         return None;
     }
     let _place = (!video).then(|| ROOM.for_photo(path));
@@ -193,6 +196,10 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
     } else {
         decode(path)
     };
+    if !video && img.is_none() && super::hevc::last() == Some(super::hevc::Why::Refused) {
+        slow().push(path.to_path_buf());
+        return None;
+    }
     match img {
         Some(img) => t
             .generate_thumbnail(&fp, size, ThumbnailQuality::Normal, img)
