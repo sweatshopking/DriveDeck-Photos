@@ -9,12 +9,20 @@ use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use windows_sys::Win32::Foundation::{POINT, RECT};
+use windows_sys::Win32::Graphics::Gdi::{
+    GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTOPRIMARY, MONITORINFO,
+    MonitorFromPoint, MonitorFromRect,
+};
 use windows_sys::Win32::System::Com::CoTaskMemFree;
+use windows_sys::Win32::UI::HiDpi::{
+    AdjustWindowRectExForDpi, GetDpiForMonitor, MDT_EFFECTIVE_DPI,
+};
 use windows_sys::Win32::UI::Shell::{
     FOLDERID_Downloads, FOLDERID_Pictures, SHGetKnownFolderPath, ShellExecuteW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    SPI_GETCLIENTAREAANIMATION, SW_SHOWNORMAL, SystemParametersInfoW,
+    SPI_GETCLIENTAREAANIMATION, SW_SHOWNORMAL, SystemParametersInfoW, WS_OVERLAPPEDWINDOW,
 };
 use windows_sys::core::GUID;
 
@@ -170,6 +178,77 @@ pub fn awake(on: bool) {
     let _ = to.send(on);
 }
 
+/// How much room there is for what's inside a window, on the screen that Windows opens one on: without the taskbar, and without the
+/// window's own frame. (As the window counts: one of these is more than one dot on a screen that's set to be larger.)
+pub fn room() -> Option<(f32, f32)> {
+    let style = WS_OVERLAPPEDWINDOW;
+    // SAFETY: places for the answers, which are only read when it says that it went well
+    unsafe {
+        let main = MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
+        let (mut dots, mut same) = (96u32, 96u32);
+        if GetDpiForMonitor(main, MDT_EFFECTIVE_DPI, &mut dots, &mut same) != 0 {
+            return None;
+        }
+        let mut frame = std::mem::zeroed::<RECT>();
+        if AdjustWindowRectExForDpi(&mut frame, style, 0, 0, dots) == 0 {
+            return None;
+        }
+        let area = free_of(main)?;
+        let scale = dots as f32 / 96.0;
+        let room = |all: i32, frame: i32| (all - frame) as f32 / scale;
+        Some((
+            room(area[2], frame.right - frame.left),
+            room(area[3], frame.bottom - frame.top),
+        ))
+    }
+}
+
+/// The part of a screen that the taskbar leaves free: x, y, width, height. The screen is the one with most of this window on it.
+pub fn free_area(window: [i32; 4]) -> Option<[i32; 4]> {
+    let [x, y, w, h] = window;
+    let r = RECT {
+        left: x,
+        top: y,
+        right: x + w,
+        bottom: y + h,
+    };
+    // SAFETY: it only looks at it
+    free_of(unsafe { MonitorFromRect(&r, MONITOR_DEFAULTTONEAREST) })
+}
+
+fn free_of(screen: HMONITOR) -> Option<[i32; 4]> {
+    // SAFETY: a place for the answer that says how big it is
+    unsafe {
+        let mut i = std::mem::zeroed::<MONITORINFO>();
+        i.cbSize = size_of::<MONITORINFO>() as u32;
+        if GetMonitorInfoW(screen, &mut i) == 0 {
+            return None;
+        }
+        let r = i.rcWork;
+        let free = [r.left, r.top, r.right - r.left, r.bottom - r.top];
+        (free[2] > 0 && free[3] > 0).then_some(free)
+    }
+}
+
+/// How big a window gets that would like to be `wanted`, and how small it may be made, in that much room.
+pub fn fitting(room: (f32, f32), wanted: (f32, f32)) -> ((f32, f32), (f32, f32)) {
+    // (never nothing at all, whatever Windows says)
+    let room = (room.0.max(320.0).floor(), room.1.max(240.0).floor());
+    let least = (room.0.min(900.0), room.1.min(600.0));
+    let size = (wanted.0.min(room.0), wanted.1.min(room.1));
+    ((size.0.max(least.0), size.1.max(least.1)), least)
+}
+
+/// Where a window goes so that all of it is in the free part of its screen: where it is, if it can stay there. One that's too big for it
+/// has its top and left there, where its title is.
+pub fn inside(free: [i32; 4], window: [i32; 4]) -> (i32, i32) {
+    let to = |at: i32, size: i32, from: i32, room: i32| at.min(from + room - size).max(from);
+    (
+        to(window[0], window[2], free[0], free[2]),
+        to(window[1], window[3], free[1], free[3]),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -197,5 +276,42 @@ mod tests {
             assert!(d.is_absolute() && d.is_dir(), "{}", d.display());
         }
         wants_calm();
+    }
+
+    #[test]
+    fn a_window_fits_the_screen() {
+        // 1920 x 1080 at 150%, with the taskbar and the title taken off
+        let small = (1264.0, 651.7);
+        assert_eq!(
+            fitting(small, (1280.0, 800.0)),
+            ((1264.0, 651.0), (900.0, 600.0))
+        );
+        // 1366 x 768 at 150%: smaller than Photos would otherwise be
+        let tiny = (894.0, 443.0);
+        assert_eq!(fitting(tiny, (1280.0, 800.0)), (tiny, tiny));
+        // where there's room it's as it was left
+        let large = (3400.0, 1400.0);
+        assert_eq!(fitting(large, (1600.0, 1000.0)).0, (1600.0, 1000.0));
+        assert_eq!(fitting(large, (1280.0, 800.0)).1, (900.0, 600.0));
+        // this PC's own: whatever it is, it's some
+        let (w, h) = room().unwrap();
+        assert!(w > 300.0 && h > 200.0, "{w} x {h}");
+    }
+
+    #[test]
+    fn a_window_stays_on_its_screen() {
+        // (a taskbar at the top, on a screen left of the main one)
+        let free = [-1920, 40, 1920, 1040];
+        assert_eq!(
+            inside(free, [-1800, 100, 1200, 800]),
+            (-1800, 100),
+            "it's fine there"
+        );
+        assert_eq!(inside(free, [-1000, 600, 1200, 800]), (-1200, 280));
+        assert_eq!(
+            inside(free, [-1800, 100, 2000, 1200]),
+            (-1920, 40),
+            "too big"
+        );
     }
 }

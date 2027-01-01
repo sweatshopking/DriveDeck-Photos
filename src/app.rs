@@ -728,6 +728,8 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         ui.window().set_size(size);
         ui.window().set_maximized(full);
     }
+    #[cfg(windows)]
+    fits_the_screen(&ui, left.map_or((1280.0, 800.0), |l| (l.0, l.1)));
     let w = ui.as_weak();
     ui.window().on_close_requested(move || {
         if let Some(ui) = w.upgrade() {
@@ -1925,7 +1927,14 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         // (where the pointer is: a window that opens under it isn't a touch)
         let at = std::cell::Cell::new((0.0, 0.0));
+        #[cfg(windows)]
+        let opened = std::cell::Cell::new(false);
         ui.window().on_winit_window_event(move |_, e| {
+            // (it may have opened on another screen than the one that was asked about)
+            #[cfg(windows)]
+            if matches!(e, event::WindowEvent::RedrawRequested) && !opened.replace(true) {
+                let _ = w.upgrade_in_event_loop(|ui| stays_on_the_screen(&ui));
+            }
             match e {
                 event::WindowEvent::CursorMoved { position: p, .. } => {
                     if at.replace((p.x, p.y)) != (p.x, p.y) {
@@ -2134,6 +2143,70 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
     ended
+}
+
+/// Windows opens a window as big as it's told, also one that goes over the edge of the screen or under the taskbar. So the first one, and
+/// one that was left on a larger screen, get no bigger than the room there is, and may be made that small.
+#[cfg(windows)]
+fn fits_the_screen(ui: &PhotosWindow, wanted: (f32, f32)) {
+    if let Some(room) = crate::desktop::room() {
+        let (w, h) = fit(ui, room, wanted);
+        ui.window().set_size(slint::LogicalSize::new(w, h));
+    }
+}
+
+#[cfg(windows)]
+fn fit(ui: &PhotosWindow, room: (f32, f32), wanted: (f32, f32)) -> (f32, f32) {
+    let (size, least) = crate::desktop::fitting(room, wanted);
+    ui.set_least_w(least.0);
+    ui.set_least_h(least.1);
+    size
+}
+
+/// The same for the screen that it did open on, and all of it is on there.
+#[cfg(windows)]
+fn stays_on_the_screen(ui: &PhotosWindow) {
+    use slint::winit_030::{WinitWindowAccessor, winit::dpi::PhysicalPosition};
+    let win = ui.window();
+    if win.is_maximized() || win.is_fullscreen() {
+        return;
+    }
+    let scale = win.scale_factor();
+    let is = win.size().to_logical(scale);
+    let Some((area, frame)) = win
+        .with_winit_window(|w| {
+            let (at, out, inside) = (w.outer_position().ok()?, w.outer_size(), w.inner_size());
+            let area =
+                crate::desktop::free_area([at.x, at.y, out.width as i32, out.height as i32])?;
+            let frame = (
+                out.width as i32 - inside.width as i32,
+                out.height as i32 - inside.height as i32,
+            );
+            Some((area, frame))
+        })
+        .flatten()
+    else {
+        return;
+    };
+    let room = (
+        (area[2] - frame.0) as f32 / scale,
+        (area[3] - frame.1) as f32 / scale,
+    );
+    let size = fit(ui, room, (is.width, is.height));
+    if size.0 < is.width.floor() || size.1 < is.height.floor() {
+        win.set_size(slint::LogicalSize::new(size.0, size.1));
+    }
+    let out = (
+        (size.0 * scale) as i32 + frame.0,
+        (size.1 * scale) as i32 + frame.1,
+    );
+    win.with_winit_window(|w| {
+        let Ok(at) = w.outer_position() else { return };
+        let to = crate::desktop::inside(area, [at.x, at.y, out.0, out.1]);
+        if to != (at.x, at.y) {
+            w.set_outer_position(PhysicalPosition::new(to.0, to.1));
+        }
+    });
 }
 
 /// How far across the little map can be, in km.

@@ -300,7 +300,8 @@ export component PhotosWindow inherits Window {
     icon: @image-url("../assets/drivedeck-photos.png");
     // (fits a small laptop; after that it opens as it was left)
     preferred-width: 1280px; preferred-height: 800px;
-    min-width: 900px; min-height: 600px;
+    min-width: root.least-w; min-height: root.least-h;
+    in property <length> least-w: 900px; in property <length> least-h: 600px;      // (less on a screen that hasn't got as much)
     background: root.hole ? transparent : root.ground == 0 ? #0c0d10a8 : T.bg;
     default-font-family: T.display;
     changed width => { root.resized(root.grid-w); root.look-full(); }
