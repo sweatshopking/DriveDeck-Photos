@@ -1083,6 +1083,9 @@ msgstr "消す"
 msgid "Sky"
 msgstr "空"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "補正済み。元に戻す"
 
@@ -1286,6 +1289,33 @@ msgstr "空を左右反転"
 
 msgid "Water keeps the old sky in it."
 msgstr "水面には元の空が映ったままです。"
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "変更を破棄しますか？"
@@ -2967,6 +2997,9 @@ msgstr "この写真は読み込めないため、編集できません。"
 msgid "That didn't work. Try a smaller part of it."
 msgstr "うまくいきませんでした。もっと小さい範囲で試してください。"
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "気に入った空のある写真"
 
@@ -2984,6 +3017,12 @@ msgstr "強力な消しゴム"
 
 msgid "suggesting crops"
 msgstr "切り抜きの提案"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "ファイルを使えません: {}"
 
 msgid "Animals"
 msgstr ""
@@ -3021,9 +3060,6 @@ msgstr "検索"
 msgid "The files couldn't be prepared: {}"
 msgstr "ファイルを準備できませんでした: {}"
 
-msgid "The files can't be used: {}"
-msgstr "ファイルを使えません: {}"
-
 msgid "Vivid"
 msgstr "ビビッド"
 
@@ -3054,6 +3090,9 @@ msgstr[0] "{n}個消しました"
 
 msgid "New sky"
 msgstr "新しい空"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "フィルター「{}」"

@@ -1085,6 +1085,9 @@ msgstr "Гумка"
 msgid "Sky"
 msgstr "Небо"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "Покращено. Повернути як було"
 
@@ -1288,6 +1291,33 @@ msgstr "Віддзеркалити небо"
 
 msgid "Water keeps the old sky in it."
 msgstr "У воді й далі відбивається старе небо."
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "Відкинути зміни?"
@@ -3005,6 +3035,9 @@ msgstr "Цю фотографію не вдається прочитати, то
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Не вдалося. Спробуйте меншу частину."
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "Фотографії з небом, яке вам подобається"
 
@@ -3022,6 +3055,12 @@ msgstr "сильна гумка"
 
 msgid "suggesting crops"
 msgstr "пропозиції кадрування"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "Файли не можна використати: {}"
 
 msgid "Animals"
 msgstr ""
@@ -3059,9 +3098,6 @@ msgstr "пошук"
 msgid "The files couldn't be prepared: {}"
 msgstr "Не вдалося підготувати файли: {}"
 
-msgid "The files can't be used: {}"
-msgstr "Файли не можна використати: {}"
-
 msgid "Vivid"
 msgstr "Яскравий"
 
@@ -3094,6 +3130,9 @@ msgstr[2] "Прибрано {n} речей"
 
 msgid "New sky"
 msgstr "Нове небо"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "Фільтр {}"

@@ -1085,6 +1085,9 @@ msgstr "Guma"
 msgid "Sky"
 msgstr "Obloha"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "Vylepšeno. Vrátit zpět"
 
@@ -1288,6 +1291,33 @@ msgstr "Zrcadlit oblohu"
 
 msgid "Water keeps the old sky in it."
 msgstr "Ve vodě zůstává odraz staré oblohy."
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "Zahodit změny?"
@@ -3005,6 +3035,9 @@ msgstr "Tuto fotku nelze přečíst, takže ji nelze upravit."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "To se nepovedlo. Zkuste menší část."
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "Fotky s oblohou, která se vám líbí"
 
@@ -3022,6 +3055,12 @@ msgstr "silná guma"
 
 msgid "suggesting crops"
 msgstr "návrhy ořezu"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "Soubory nelze použít: {}"
 
 msgid "Animals"
 msgstr ""
@@ -3059,9 +3098,6 @@ msgstr "hledání"
 msgid "The files couldn't be prepared: {}"
 msgstr "Soubory se nepodařilo připravit: {}"
 
-msgid "The files can't be used: {}"
-msgstr "Soubory nelze použít: {}"
-
 msgid "Vivid"
 msgstr "Živý"
 
@@ -3094,6 +3130,9 @@ msgstr[2] "{n} věcí odstraněno"
 
 msgid "New sky"
 msgstr "Nová obloha"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "Filtr {}"

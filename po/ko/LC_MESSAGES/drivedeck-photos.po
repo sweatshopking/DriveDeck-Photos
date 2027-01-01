@@ -1083,6 +1083,9 @@ msgstr "지우기"
 msgid "Sky"
 msgstr "하늘"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "개선됨. 되돌리기"
 
@@ -1286,6 +1289,33 @@ msgstr "하늘 좌우 뒤집기"
 
 msgid "Water keeps the old sky in it."
 msgstr "물에는 원래 하늘이 그대로 비칩니다."
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "변경 내용을 버릴까요?"
@@ -2967,6 +2997,9 @@ msgstr "이 사진은 읽을 수 없어 편집할 수 없습니다."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "잘되지 않았습니다. 더 작은 부분으로 해 보세요."
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "마음에 드는 하늘이 있는 사진"
 
@@ -2984,6 +3017,12 @@ msgstr "강력한 지우개"
 
 msgid "suggesting crops"
 msgstr "자르기 추천"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "파일을 쓸 수 없습니다: {}"
 
 msgid "Animals"
 msgstr ""
@@ -3021,9 +3060,6 @@ msgstr "검색"
 msgid "The files couldn't be prepared: {}"
 msgstr "파일을 준비하지 못했습니다: {}"
 
-msgid "The files can't be used: {}"
-msgstr "파일을 쓸 수 없습니다: {}"
-
 msgid "Vivid"
 msgstr "선명하게"
 
@@ -3054,6 +3090,9 @@ msgstr[0] "{n}개 지움"
 
 msgid "New sky"
 msgstr "새 하늘"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "{} 필터"

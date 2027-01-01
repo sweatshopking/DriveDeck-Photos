@@ -1083,6 +1083,9 @@ msgstr "擦除"
 msgid "Sky"
 msgstr "天空"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "已改善。还原"
 
@@ -1286,6 +1289,33 @@ msgstr "镜像天空"
 
 msgid "Water keeps the old sky in it."
 msgstr "水面仍会映出原来的天空。"
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "要放弃更改吗？"
@@ -2967,6 +2997,9 @@ msgstr "无法读取这张照片，因此无法编辑。"
 msgid "That didn't work. Try a smaller part of it."
 msgstr "没有成功。请试试更小的一部分。"
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "有你喜欢的天空的照片"
 
@@ -2984,6 +3017,12 @@ msgstr "强力橡皮擦"
 
 msgid "suggesting crops"
 msgstr "裁剪建议"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "无法使用这些文件：{}"
 
 msgid "Animals"
 msgstr ""
@@ -3021,9 +3060,6 @@ msgstr "搜索"
 msgid "The files couldn't be prepared: {}"
 msgstr "未能准备文件：{}"
 
-msgid "The files can't be used: {}"
-msgstr "无法使用这些文件：{}"
-
 msgid "Vivid"
 msgstr "鲜艳"
 
@@ -3054,6 +3090,9 @@ msgstr[0] "已去除 {n} 个物体"
 
 msgid "New sky"
 msgstr "新天空"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "“{}”滤镜"

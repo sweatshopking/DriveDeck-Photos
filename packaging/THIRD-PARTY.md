@@ -42,6 +42,8 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
   https://github.com/advimman/lama). The strong eraser: Moebius (HUSTVL License 1.0, HUST Vision Lab and VIVO AI Lab,
   https://github.com/hustvl/Moebius), as made into ONNX by Simon Willison
   (https://huggingface.co/simonw/Moebius-ONNX).
+- Blurring the background: BiRefNet lite (MIT, Peng Zheng and others, https://github.com/ZhengPeng7/BiRefNet), as made
+  into ONNX by Studio Ludens (https://huggingface.co/studioludens/birefnet-lite-512).
 - Suggested crops: YuNet and YOLOX-tiny, as for People.
 - Search by what's in photos: SigLIP 2 base (Apache 2.0, Google).
 - Search by the words in photos: PP-OCRv6 small, and PP-OCRv5 mobile for Cyrillic and Korean (Apache 2.0, PaddlePaddle,

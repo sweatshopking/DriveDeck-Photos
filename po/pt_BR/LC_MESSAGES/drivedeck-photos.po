@@ -1084,6 +1084,9 @@ msgstr "Apagar"
 msgid "Sky"
 msgstr "Céu"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "Melhorada. Voltar atrás"
 
@@ -1287,6 +1290,33 @@ msgstr "Espelhar o céu"
 
 msgid "Water keeps the old sky in it."
 msgstr "A água continua refletindo o céu antigo."
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "Descartar as alterações?"
@@ -2986,6 +3016,9 @@ msgstr "Não foi possível ler esta foto, então ela não pode ser editada."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Não funcionou. Tente uma parte menor."
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "Fotos com um céu de que você goste"
 
@@ -3003,6 +3036,12 @@ msgstr "a borracha forte"
 
 msgid "suggesting crops"
 msgstr "a sugestão de cortes"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "Não é possível usar os arquivos: {}"
 
 msgid "Animals"
 msgstr ""
@@ -3040,9 +3079,6 @@ msgstr "a busca"
 msgid "The files couldn't be prepared: {}"
 msgstr "Não foi possível preparar os arquivos: {}"
 
-msgid "The files can't be used: {}"
-msgstr "Não é possível usar os arquivos: {}"
-
 msgid "Vivid"
 msgstr "Vívido"
 
@@ -3074,6 +3110,9 @@ msgstr[1] "{n} coisas tiradas"
 
 msgid "New sky"
 msgstr "Céu novo"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "Filtro {}"

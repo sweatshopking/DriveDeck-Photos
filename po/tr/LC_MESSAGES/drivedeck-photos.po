@@ -1084,6 +1084,9 @@ msgstr "Sil"
 msgid "Sky"
 msgstr "Gökyüzü"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "İyileştirildi. Geri al"
 
@@ -1287,6 +1290,33 @@ msgstr "Gökyüzünü aynala"
 
 msgid "Water keeps the old sky in it."
 msgstr "Suda eski gökyüzü yansımaya devam eder."
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "Değişiklikleriniz atılsın mı?"
@@ -2986,6 +3016,9 @@ msgstr "Bu fotoğraf okunamıyor, bu yüzden düzenlenemez."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Olmadı. Daha küçük bir parçayla deneyin."
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "Beğendiğiniz bir gökyüzü olan fotoğraflar"
 
@@ -3003,6 +3036,12 @@ msgstr "güçlü silgi"
 
 msgid "suggesting crops"
 msgstr "kırpma önerisi"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "Dosyalar kullanılamıyor: {}"
 
 msgid "Animals"
 msgstr ""
@@ -3040,9 +3079,6 @@ msgstr "arama"
 msgid "The files couldn't be prepared: {}"
 msgstr "Dosyalar hazırlanamadı: {}"
 
-msgid "The files can't be used: {}"
-msgstr "Dosyalar kullanılamıyor: {}"
-
 msgid "Vivid"
 msgstr "Canlı"
 
@@ -3074,6 +3110,9 @@ msgstr[1] "{n} şey kaldırıldı"
 
 msgid "New sky"
 msgstr "Yeni gökyüzü"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "{} filtresi"

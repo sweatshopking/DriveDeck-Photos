@@ -1084,6 +1084,9 @@ msgstr "Sudda"
 msgid "Sky"
 msgstr "Himmel"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "Förbättrat. Ta tillbaka det"
 
@@ -1287,6 +1290,33 @@ msgstr "Spegla himlen"
 
 msgid "Water keeps the old sky in it."
 msgstr "Vattnet speglar fortfarande den gamla himlen."
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "Kasta dina ändringar?"
@@ -2986,6 +3016,9 @@ msgstr "Det här fotot kan inte läsas, så det går inte att redigera."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Det fungerade inte. Prova med en mindre del."
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "Foton med en himmel du gillar"
 
@@ -3003,6 +3036,12 @@ msgstr "det starka suddgummit"
 
 msgid "suggesting crops"
 msgstr "beskärningsförslagen"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "Filerna går inte att använda: {}"
 
 msgid "Animals"
 msgstr ""
@@ -3040,9 +3079,6 @@ msgstr "sökningen"
 msgid "The files couldn't be prepared: {}"
 msgstr "Filerna gick inte att förbereda: {}"
 
-msgid "The files can't be used: {}"
-msgstr "Filerna går inte att använda: {}"
-
 msgid "Vivid"
 msgstr "Livlig"
 
@@ -3074,6 +3110,9 @@ msgstr[1] "{n} saker borttagna"
 
 msgid "New sky"
 msgstr "Ny himmel"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "Filtret {}"

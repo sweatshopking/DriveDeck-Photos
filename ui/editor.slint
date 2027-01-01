@@ -9,7 +9,7 @@ export struct FilterTile { name: string, picture: image }
 
 // what the editor shows and tells (src/editor.rs)
 export global E {
-    in-out property <int> tool: 0;                  // 0 light and colour, 1 filters, 2 crop, 3 draw, 4 erase, 5 sky
+    in-out property <int> tool: 0;                  // 0 light and colour, 1 filters, 2 crop, 3 draw, 4 erase, 5 sky, 6 blur
     in property <string> name;
     in property <image> picture;
     in property <bool> ready;
@@ -36,6 +36,9 @@ export global E {
     in property <bool> can-suggest; in property <float> ideas-far: -1; in property <bool> looking; in property <[FilterTile]> ideas; in property <float> lean;
     // another sky: 0 not looked for one yet, 1 looking, 2 there is one, 3 there's none; those to choose from, and which it has
     in property <int> sky-seen; in property <[image]> skies; in property <int> sky: -1; in property <bool> has-sky; in property <float> sky-light: 0.5; in property <bool> adding-sky;
+    // a blurred background: what it needs is there; how far it is with fetching that; who's in front, as with the sky; how much
+    in property <bool> can-blur; in property <float> blur-far: -1; in property <int> front-seen; in property <float> blur;
+    callback get-blur(); callback set-blur(float, bool);
     in property <string> hint;                      // said once, where the steps are
     in-out property <bool> leaving;                 // asked whether to throw the changes away
     out property <[color]> colours: [#ffffff, #ff5a4d, #ffb02e, #ffe14d, #4fd18b, #4aa8ff, #b983ff, #111317];
@@ -281,17 +284,17 @@ export component Editor inherits Rectangle {
 
     // ---- the tools
     panel := Frost { x: root.width - root.side - 24px; y: 84px; width: root.side; height: root.height - 84px - 28px; viewer: true; backdrop: root.backdrop; win-w: root.width; win-h: root.height; border-radius: 16px;
-        tabs := Rectangle { x: 10px; y: 10px; width: parent.width - 20px; height: 58px; border-radius: 12px; background: #ffffff0a;
-            Rectangle { x: E.tool * parent.width / 6 + 2px; y: 3px; width: parent.width / 6 - 4px; height: parent.height - 6px; border-radius: 10px; background: #7ee0c326; animate x { duration: 180ms; easing: ease-in-out; } }
-            for t[i] in [{ n: @tr("Light"), i: @image-url("icons/edit.svg") }, { n: @tr("Filters"), i: @image-url("icons/filters.svg") }, { n: @tr("Crop"), i: @image-url("icons/crop.svg") }, { n: @tr("Draw"), i: @image-url("icons/draw.svg") }, { n: @tr("Erase"), i: @image-url("icons/erase.svg") }, { n: @tr("Sky"), i: @image-url("icons/cloud.svg") }]: TouchArea {
-                x: i * tabs.width / 6; width: tabs.width / 6; mouse-cursor: pointer; clicked => { E.tool = i; E.tool-changed(); keys.focus(); }
+        tabs := Rectangle { x: 10px; y: 10px; width: parent.width - 20px; height: 114px; border-radius: 12px; background: #ffffff0a;
+            Rectangle { x: mod(E.tool, 4) * parent.width / 4 + 2px; y: floor(E.tool / 4) * 56px + 3px; width: parent.width / 4 - 4px; height: 52px; border-radius: 10px; background: #7ee0c326; animate x, y { duration: 180ms; easing: ease-in-out; } }
+            for t[i] in [{ n: @tr("Light"), i: @image-url("icons/edit.svg") }, { n: @tr("Filters"), i: @image-url("icons/filters.svg") }, { n: @tr("Crop"), i: @image-url("icons/crop.svg") }, { n: @tr("Draw"), i: @image-url("icons/draw.svg") }, { n: @tr("Erase"), i: @image-url("icons/erase.svg") }, { n: @tr("Sky"), i: @image-url("icons/cloud.svg") }, { n: @tr("Blur"), i: @image-url("icons/blur.svg") }]: TouchArea {
+                x: mod(i, 4) * tabs.width / 4; y: floor(i / 4) * 56px; width: tabs.width / 4; height: 58px; mouse-cursor: pointer; clicked => { E.tool = i; E.tool-changed(); keys.focus(); }
                 accessible-role: tab; accessible-label: t.n; accessible-action-default => { E.tool = i; E.tool-changed(); }
                 Icon { x: (parent.width - self.width) / 2; y: 9px; source: t.i; tone: E.tool == i ? T.accent : T.ink; }
                 Text { y: 33px; width: 100%; horizontal-alignment: center; text: t.n; font-size: 12px; overflow: elide; font-weight: E.tool == i ? 600 : 400; color: E.tool == i ? T.accent : T.ink; } } }
 
-        ScrollBar { z: 1; x: parent.width - self.width; y: 78px; height: parent.height - 92px; seen: tools-f.height; all: tools-f.content-height; at <=> tools-f.content-y; pressed => { keys.focus(); } }
-        tools-f := Flickable { x: 0; y: 78px; width: parent.width; height: parent.height - 84px; content-width: self.width; interactive: false;
-            content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : E.tool == 3 ? d.preferred-height : E.tool == 4 ? er.preferred-height : sk.preferred-height);
+        ScrollBar { z: 1; x: parent.width - self.width; y: 134px; height: parent.height - 148px; seen: tools-f.height; all: tools-f.content-height; at <=> tools-f.content-y; pressed => { keys.focus(); } }
+        tools-f := Flickable { x: 0; y: 134px; width: parent.width; height: parent.height - 140px; content-width: self.width; interactive: false;
+            content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : E.tool == 3 ? d.preferred-height : E.tool == 4 ? er.preferred-height : E.tool == 5 ? sk.preferred-height : bl.preferred-height);
             a := VerticalLayout { visible: E.tool == 0; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; alignment: start;
                 Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: E.improved ? @tr("Improved. Put it back") : @tr("Improve it for me"); icon: @image-url("icons/light.svg"); on: E.improved; clicked => { E.auto(); keys.focus(); } } }
                 Head { text: @tr("Light"); }
@@ -403,6 +406,19 @@ export component Editor inherits Rectangle {
                 if E.has-sky: TextButton { text: @tr("Mirror the sky"); icon: @image-url("icons/mirror.svg"); clicked => { E.turn-sky(); keys.focus(); } }
                 if E.sky-seen == 2: Text { text: @tr("Water keeps the old sky in it."); font-size: 12px; color: T.dim; wrap: word-wrap; }
             }
+            bl := VerticalLayout { visible: E.tool == 6; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; spacing: 10px; alignment: start;
+                Head { text: @tr("Blur the background"); }
+                Text { text: !E.can-blur ? @tr("Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does.")
+                    : E.front-seen == 3 ? @tr("Nothing stands out clearly in this photo, so there's no background to blur.")
+                    : E.front-seen < 2 ? @tr("Finding who or what is in front. This takes about 15 seconds…") : @tr("Found it. How much blur?"); font-size: 13px; color: T.ink; wrap: word-wrap; }
+                if !E.can-blur: TextButton { text: E.blur-far >= 0 ? @tr("Stop") : @tr("Get it ready"); icon: @image-url("icons/blur.svg"); on: E.blur-far >= 0; clicked => { E.get-blur(); keys.focus(); } }
+                if !E.can-blur: Text { text: E.blur-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.blur-far * 100)) : @tr("Fetches 98 MB once, then never goes online"); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                if E.can-blur && E.front-seen == 2: HorizontalLayout { spacing: 8px;
+                    TextButton { text: @tr("A little"); on: abs(E.blur - 0.3) < 0.01; clicked => { E.set-blur(0.3, true); keys.focus(); } }
+                    TextButton { text: @tr("More"); on: abs(E.blur - 0.55) < 0.01; clicked => { E.set-blur(0.55, true); keys.focus(); } }
+                    TextButton { text: @tr("A lot"); on: abs(E.blur - 0.85) < 0.01; clicked => { E.set-blur(0.85, true); keys.focus(); } } }
+                if E.can-blur && E.front-seen == 2: Slide { label: @tr("Blur"); least: 0; usual: 0; value: E.blur; set(v, done) => { E.set-blur(v, done); } }
+            }
         }
     }
 
@@ -414,7 +430,7 @@ export component Editor inherits Rectangle {
             else if e.text == Key.Return && E.tool == 4 { if E.picked && !E.erasing { E.erase(); } }
             else if e.text == Key.Escape { E.leave(); }
             else if (e.text == "b" || e.text == "B") && !e.repeat && E.steps.length > 0 { E.comparing = true; E.compare(true); }
-            else if e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" || e.text == "5" || e.text == "6" { E.tool = e.text.to-float() - 1; E.tool-changed(); }
+            else if e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" || e.text == "5" || e.text == "6" || e.text == "7" { E.tool = e.text.to-float() - 1; E.tool-changed(); }
             return accept;
         }
         key-released(e) => { if (e.text == "b" || e.text == "B") && E.comparing { E.comparing = false; E.compare(false); } return accept; }

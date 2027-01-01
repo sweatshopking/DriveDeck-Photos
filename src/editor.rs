@@ -15,6 +15,7 @@ use image::RgbaImage;
 use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
 use crate::app::{E, FilterTile, PhotosWindow};
+use crate::engine::backdrop::{self, Blur, Front};
 use crate::engine::edit::{self, Crop, Edit, Filter, Light, Mark, Pen};
 use crate::engine::eraser::{self, Eraser, Patch};
 use crate::engine::framing::{self, Eyes, Shape};
@@ -103,6 +104,9 @@ struct Editing {
     sky: Option<(Vec<Arc<Patch>>, Option<Where>)>,
     /// It's being looked for.
     seeking: bool,
+    /// Who or what is in front, the same way.
+    front: Option<Fronts>,
+    seeking_front: bool,
     /// What improves its light, once that's been asked for.
     auto: Option<Light>,
     /// And how it was before that.
@@ -110,6 +114,9 @@ struct Editing {
     /// The skies to choose from.
     skies: Vec<PathBuf>,
 }
+
+/// What was gone from the photo when it was looked at, and who or what was in front then.
+type Fronts = (Vec<Arc<Patch>>, Option<Arc<Front>>);
 
 /// How the photo stands in the frame that's cropped: turned, mirrored, straightened, and what's
 /// gone from it.
@@ -124,6 +131,7 @@ fn with(ui: &PhotosWindow, f: impl FnOnce(&mut Editing)) {
             show(e, ui);
             suggest(e, ui);
             look_for_sky(e, ui);
+            look_for_front(e, ui);
         }
     });
 }
@@ -246,6 +254,7 @@ fn show(e: &Editing, ui: &PhotosWindow) {
     g.set_has_sky(sky.is_some());
     g.set_sky(which.map_or(-1, |i| i as i32));
     g.set_sky_light(sky.map_or(0.5, |s| s.light));
+    g.set_blur(e.edit.blur.as_ref().map_or(0.0, |b| b.much));
     g.set_can_undo(e.at > 0 || !e.picked.is_empty());
     g.set_picked(!e.picked.is_empty());
     g.set_can_redo(e.at + 1 < e.past.len());
@@ -298,6 +307,7 @@ fn draw_previews(ui: slint::Weak<PhotosWindow>) {
         let colours = Edit {
             gone: job.edit.gone.clone(),
             sky: job.edit.sky.clone(),
+            blur: job.edit.blur.clone(),
             light: Light {
                 vignette: 0.0,
                 ..job.edit.light
@@ -364,6 +374,8 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
     g.set_lean(0.0);
     g.set_looking(false);
     g.set_sky_seen(0);
+    g.set_front_seen(0);
+    g.set_can_blur(fetch::has(&fetch::folder(), &backdrop::FILE));
     g.set_can_erase(fetch::has(&fetch::folder(), &eraser::FILES[0]));
     g.set_can_strong(has_strong());
     g.set_can_suggest(framing::ready(&fetch::folder()));
@@ -388,6 +400,8 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             icc: None,
             sky: None,
             seeking: false,
+            front: None,
+            seeking_front: false,
             auto: None,
             before_auto: Light::default(),
             skies: Vec::new(),
@@ -684,6 +698,7 @@ impl Fetching {
 static GET_ERASER: Fetching = Fetching::new();
 static GET_STRONG: Fetching = Fetching::new();
 static GET_EYES: Fetching = Fetching::new();
+static GET_BLUR: Fetching = Fetching::new();
 
 /// Looks for crops to offer, when the photo stands still in the frame and it's about the crop.
 fn suggest(e: &mut Editing, ui: &PhotosWindow) {
@@ -839,7 +854,7 @@ fn look_for_sky(e: &mut Editing, ui: &PhotosWindow) {
     let Some(photo) = e.photo.clone() else { return };
     e.seeking = true;
     // (a save now would still have the old edge of the new sky)
-    g.set_settling(e.edit.sky.is_some());
+    g.set_settling(e.edit.sky.is_some() || e.seeking_front && e.edit.blur.is_some());
     if e.sky.is_none() {
         g.set_sky_seen(1);
     }
@@ -865,9 +880,9 @@ fn look_for_sky(e: &mut Editing, ui: &PhotosWindow) {
             }
             let g = ui.global::<E>();
             g.set_sky_seen(if found.is_some() { 2 } else { 3 });
-            g.set_settling(false);
             with(&ui, |e| {
                 e.seeking = false;
+                g.set_settling(e.seeking_front && e.edit.blur.is_some());
                 // (a new sky reaches to where something was, now: that's the same step still)
                 let settled = e.past[e.at] == e.edit;
                 if let (Some(s), Some(at)) = (&mut e.edit.sky, &found)
@@ -880,6 +895,64 @@ fn look_for_sky(e: &mut Editing, ui: &PhotosWindow) {
                 }
                 e.sky = Some((gone, found));
             });
+        });
+    });
+}
+
+/// Who or what is in front? When it's about the blur, and again when something was taken out.
+fn look_for_front(e: &mut Editing, ui: &PhotosWindow) {
+    let g = ui.global::<E>();
+    let about = g.get_tool() == 6 || e.edit.blur.is_some();
+    let known = e.front.as_ref().is_some_and(|(g, _)| *g == e.edit.gone);
+    if !about || known || e.seeking_front || !g.get_can_blur() || e.past[e.at] != e.edit {
+        return;
+    }
+    let Some(photo) = e.photo.clone() else { return };
+    e.seeking_front = true;
+    // (a save now would still have what was taken out sharp)
+    g.set_settling(e.edit.blur.is_some() || e.seeking && e.edit.sky.is_some());
+    if e.front.is_none() {
+        g.set_front_seen(1);
+    }
+    let gone = e.edit.gone.clone();
+    let opened = OPENED.load(Ordering::Relaxed);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let found = std::panic::catch_unwind(|| {
+            let mut img = (*photo).clone();
+            for p in &gone {
+                p.put(&mut img, true);
+            }
+            let img = image::DynamicImage::ImageRgba8(img).into_rgb8();
+            backdrop::find(&fetch::folder(), &img)
+        });
+        give_back();
+        let found = found.unwrap_or_else(|_| Err(tr!("Something went wrong.")));
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if OPENED.load(Ordering::Relaxed) != opened {
+                return;
+            }
+            let g = ui.global::<E>();
+            let why = found.as_ref().err().cloned();
+            let found = found.ok().flatten().map(Arc::new);
+            g.set_front_seen(if found.is_some() { 2 } else { 3 });
+            with(&ui, |e| {
+                e.seeking_front = false;
+                g.set_settling(e.seeking && e.edit.sky.is_some());
+                // (the same step still, with what's in front now; or nothing is)
+                let settled = e.past[e.at] == e.edit && gone == e.edit.gone;
+                if settled && e.edit.blur.as_ref().map(|b| &b.front) != found.as_ref() {
+                    let much = e.edit.blur.as_ref().map(|b| b.much);
+                    e.edit.blur = much
+                        .zip(found.clone())
+                        .map(|(much, front)| Blur { front, much });
+                    e.past[e.at] = e.edit.clone();
+                }
+                e.front = Some((gone, found));
+            });
+            if let Some(why) = why {
+                g.set_problem(why.into());
+            }
         });
     });
 }
@@ -1333,6 +1406,27 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             s.light = v.clamp(0.0, 1.0);
         }
     }));
+    on!(on_set_blur, |ui, v, done| change(ui, done, |e| {
+        let front = e.front.as_ref().and_then(|(_, f)| f.clone());
+        e.edit.blur = front.filter(|_| v >= 0.005).map(|front| Blur {
+            front,
+            much: v.min(1.0),
+        });
+    }));
+    g.set_can_blur(fetch::has(&fetch::folder(), &backdrop::FILE));
+    on!(on_get_blur, |ui| GET_BLUR.turn(
+        ui,
+        |far| {
+            let who = tr!("the background blur");
+            fetch::fetch(&fetch::folder(), &[backdrop::FILE], &who, far)
+        },
+        |g, v| g.set_blur_far(v),
+        |ui| {
+            let there = fetch::has(&fetch::folder(), &backdrop::FILE);
+            ui.global::<E>().set_can_blur(there);
+            with(ui, |_| {});
+        }
+    ));
     on!(on_compare, |ui, _on| with(ui, |_| {}));
     on!(on_leave, |ui| {
         if ui.global::<E>().get_saving() {

@@ -558,6 +558,9 @@ fn edited_layer(
     if let Some(s) = &edit.sky {
         s.sky.plain(&mut img, super::hdr::no_gain(layer)?);
     }
+    if let Some(b) = &edit.blur {
+        b.front.lay(&mut img, b.much, true);
+    }
     if !edit.marks.is_empty() {
         edit.cover(&mut img, super::hdr::no_gain(layer)?);
     }

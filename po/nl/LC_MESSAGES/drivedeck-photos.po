@@ -1084,6 +1084,9 @@ msgstr "Wissen"
 msgid "Sky"
 msgstr "Lucht"
 
+msgid "Blur"
+msgstr ""
+
 msgid "Improved. Put it back"
 msgstr "Verbeterd. Terugzetten"
 
@@ -1287,6 +1290,33 @@ msgstr "Lucht spiegelen"
 
 msgid "Water keeps the old sky in it."
 msgstr "Water blijft de oude lucht weerspiegelen."
+
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
 
 msgid "Throw away your changes?"
 msgstr "Je wijzigingen weggooien?"
@@ -2986,6 +3016,9 @@ msgstr "Deze foto kan niet worden gelezen, dus ook niet bewerkt."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Dat lukte niet. Probeer een kleiner deel."
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
 msgstr "Foto's met een lucht die je mooi vindt"
 
@@ -3003,6 +3036,12 @@ msgstr "de sterke gum"
 
 msgid "suggesting crops"
 msgstr "het voorstellen van uitsneden"
+
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr "De bestanden kunnen niet worden gebruikt: {}"
 
 msgid "Animals"
 msgstr ""
@@ -3040,9 +3079,6 @@ msgstr "het zoeken"
 msgid "The files couldn't be prepared: {}"
 msgstr "De bestanden konden niet worden voorbereid: {}"
 
-msgid "The files can't be used: {}"
-msgstr "De bestanden kunnen niet worden gebruikt: {}"
-
 msgid "Vivid"
 msgstr "Levendig"
 
@@ -3074,6 +3110,9 @@ msgstr[1] "{n} dingen weggehaald"
 
 msgid "New sky"
 msgstr "Nieuwe lucht"
+
+msgid "Background blur {}"
+msgstr ""
 
 msgid "{} filter"
 msgstr "Filter {}"
