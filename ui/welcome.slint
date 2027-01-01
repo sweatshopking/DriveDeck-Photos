@@ -79,7 +79,7 @@ export component Welcome inherits Rectangle {
                 if root.card == 2: Way { icon: @image-url("icons/search.svg"); name: @tr("Search"); text: @tr("Ctrl K, then a place, a name, a date, or a camera."); }
                 if root.card == 3: Way { icon: @image-url("icons/more.svg"); name: @tr("Right-click"); text: @tr("On a photo, a folder, or an album: everything you can do with it."); }
                 if root.card == 3: Way { icon: @image-url("icons/select.svg"); name: @tr("Several at once"); text: @tr("Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."); }
-                if root.card == 3: Way { icon: @image-url("icons/edit.svg"); name: @tr("Edit"); text: @tr("Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."); }
+                if root.card == 3: Way { icon: @image-url("icons/edit.svg"); name: @tr("Edit"); text: @tr("Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."); }
                 if root.card == 3: Way { icon: @image-url("icons/star.svg"); name: @tr("Keep order"); text: @tr("Favourites, stars, tags, categories, and albums. Private photos go behind a password."); }
                 if root.card == 3: Way { icon: @image-url("icons/undo.svg"); name: @tr("Undo"); text: @tr("After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."); }
                 if root.card == 4 || root.card == 5: VerticalLayout { spacing: 16px; padding-top: 4px;
@@ -94,6 +94,7 @@ export component Welcome inherits Rectangle {
                     if root.card == 5: Offer { name: @tr("Take things out of photos"); detail: E.eraser-far >= 0 ? @tr("Getting the files it needs, {}%.", round(E.eraser-far * 100)) : E.can-erase ? @tr("On, in the editor. Turning it off frees 206 MB") : @tr("Fetches 206 MB once, then never goes online"); on: E.can-erase || E.eraser-far >= 0; used => { E.get-eraser(); keys.focus(); } } }
                 if root.card == 6 && root.syncs: Text { font-size: 15px; color: T.dim; wrap: word-wrap;
                     text: @tr("Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."); }
+                if root.card == 6: Text { font-size: 15px; color: T.dim; wrap: word-wrap; text: @tr("iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."); }
                 if root.card == 6: Text { font-size: 15px; color: T.dim; wrap: word-wrap; text: @tr("These cards are in Options, under Help, whenever you want them again."); }
             } }
         ScrollBar { x: parent.width - self.width - 2px; y: 14px; height: card-f.height - 14px; seen: card-f.height; all: card-f.content-height; at <=> card-f.content-y; }

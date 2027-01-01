@@ -541,7 +541,7 @@ msgid "On. Turning it off frees 755 MB"
 msgstr "オン。オフにすると755 MB空きます"
 
 msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
-msgstr ""
+msgstr "カテゴリにも分けます。一度だけ755 MBを取得し、その後はオンラインに接続しません"
 
 msgid "Find photos by the words in them"
 msgstr "写真の中の文字で探す"
@@ -676,7 +676,7 @@ msgid "The first steps"
 msgstr "はじめに"
 
 msgid "How to use Photos, and what it can do"
-msgstr ""
+msgstr "「写真」の使い方と、できること"
 
 msgid "Show"
 msgstr "表示"
@@ -754,7 +754,7 @@ msgid "What you chose"
 msgstr "あなたが選んだもの"
 
 msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr ""
+msgstr "名前、アルバム、お気に入り、星、タグ、カテゴリ、設定した場所、除外したフォルダー、いくつかの設定。一度だけで済みます。"
 
 msgid "What Photos found"
 msgstr "「写真」が見つけたもの"
@@ -829,7 +829,7 @@ msgid "Save a copy…"
 msgstr "コピーを保存…"
 
 msgid "Edit together…"
-msgstr ""
+msgstr "まとめて編集…"
 
 msgid "Keep on this computer…"
 msgstr "このコンピューターに保存…"
@@ -850,7 +850,7 @@ msgid "Add a tag…"
 msgstr "タグを追加…"
 
 msgid "Category…"
-msgstr ""
+msgstr "カテゴリ…"
 
 msgid "Add a location…"
 msgstr "位置情報を追加…"
@@ -1060,7 +1060,7 @@ msgid "Take away {}"
 msgstr "{}を取り除く"
 
 msgid "Copy this look"
-msgstr ""
+msgstr "この見た目をコピー"
 
 msgid "Start over"
 msgstr "最初からやり直す"
@@ -1084,7 +1084,7 @@ msgid "Sky"
 msgstr "空"
 
 msgid "Blur"
-msgstr ""
+msgstr "ぼかし"
 
 msgid "Improved. Put it back"
 msgstr "補正済み。元に戻す"
@@ -1291,31 +1291,31 @@ msgid "Water keeps the old sky in it."
 msgstr "水面には元の空が映ったままです。"
 
 msgid "Blur the background"
-msgstr ""
+msgstr "背景をぼかす"
 
 msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
-msgstr ""
+msgstr "写真の主役をくっきり残し、後ろをぼかします。良いカメラのような仕上がりです。"
 
 msgid "Nothing stands out clearly in this photo, so there's no background to blur."
-msgstr ""
+msgstr "この写真にははっきり目立つものがないため、ぼかす背景がありません。"
 
 msgid "Finding who or what is in front. This takes about 15 seconds…"
-msgstr ""
+msgstr "手前にいる人や物を探しています。15秒ほどかかります…"
 
 msgid "Found it. How much blur?"
-msgstr ""
+msgstr "見つかりました。どのくらいぼかしますか？"
 
 msgid "Fetches 98 MB once, then never goes online"
-msgstr ""
+msgstr "一度だけ98 MBを取得し、その後はオンラインに接続しません"
 
 msgid "A little"
-msgstr ""
+msgstr "少し"
 
 msgid "More"
-msgstr ""
+msgstr "もっと"
 
 msgid "A lot"
-msgstr ""
+msgstr "たくさん"
 
 msgid "Throw away your changes?"
 msgstr "変更を破棄しますか？"
@@ -1357,31 +1357,31 @@ msgid "Keep here"
 msgstr "ここに保存"
 
 msgid "Turn left"
-msgstr ""
+msgstr "左に回転"
 
 msgid "Turn right"
-msgstr ""
+msgstr "右に回転"
 
 msgid "As it is"
 msgstr "そのまま"
 
 msgid "Improve each"
-msgstr ""
+msgstr "それぞれ補正"
 
 msgid "The look you copied"
-msgstr ""
+msgstr "コピーした見た目"
 
 msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
-msgstr ""
+msgstr "ある写真の見た目を適用するには、先にその写真を編集し、そこで「この見た目をコピー」を押してください。"
 
 msgid "Save as copies"
-msgstr ""
+msgstr "コピーとして保存"
 
 msgid "The photos stay as they are"
-msgstr ""
+msgstr "元の写真はそのまま残ります"
 
 msgid "Off: the photos change. Undo brings them back"
-msgstr ""
+msgstr "オフ: 写真が変わります。「元に戻す」で戻せます"
 
 msgid "1 photo"
 msgstr "写真1枚"
@@ -1421,13 +1421,13 @@ msgid "Add a tag"
 msgstr "タグを追加"
 
 msgid "Choose a category"
-msgstr ""
+msgstr "カテゴリを選ぶ"
 
 msgid "Category: {}"
-msgstr ""
+msgstr "カテゴリ: {}"
 
 msgid "Suggested"
-msgstr ""
+msgstr "おすすめ"
 
 msgid "Zoom out"
 msgstr "縮小"
@@ -1595,10 +1595,10 @@ msgid "Choose a background"
 msgstr "背景を選ぶ"
 
 msgid "Find your way"
-msgstr ""
+msgstr "画面の見方"
 
 msgid "Do things with your photos"
-msgstr ""
+msgstr "写真でできること"
 
 msgid "Find people and things"
 msgstr "人や物を探す"
@@ -1613,64 +1613,67 @@ msgid "Try them: the window changes as you choose. You can change it again any t
 msgstr "試してみてください。選ぶとウィンドウが変わります。上のボタンかオプションで、いつでも変更できます。"
 
 msgid "The map and the names of towns are built in and work offline. You can add more:"
-msgstr ""
+msgstr "地図と町の名前は内蔵されていて、オフラインで使えます。さらに追加できます。"
 
 msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
-msgstr ""
+msgstr "使いたいものをオンにしてください。それぞれ一度だけ取得し、写真の解析はこのコンピューターの中だけで行います。"
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
 msgstr "「写真」には独自のサーバーがなく、あなたに関する情報をどこにも送信しません。\n\nクラウドにある写真を変更、移動、削除すると、クラウド側も変わります。削除した写真はごみ箱に入ります。"
 
 msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
-msgstr ""
+msgstr "すべてを日付順に表示します。右のバーをクリックまたはドラッグすると月へ移動し、その後は上下キーで1か月ずつ進みます。"
 
 msgid "Collections you make, and ones that fill themselves by a search."
-msgstr ""
+msgstr "自分で作るコレクションと、検索で自動的に集まるコレクションです。"
 
 msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
-msgstr ""
+msgstr "オンにすると、写真に写っている人やペットが並びます。名前を付けると探せます。"
 
 msgid "Where your photos were taken."
-msgstr ""
+msgstr "写真を撮った場所です。"
 
 msgid "Your own folders, as they are."
-msgstr ""
+msgstr "自分のフォルダーがそのまま並びます。"
 
 msgid "Ctrl K, then a place, a name, a date, or a camera."
-msgstr ""
+msgstr "Ctrl Kを押して、場所、名前、日付、カメラを入力します。"
 
 msgid "Right-click"
-msgstr ""
+msgstr "右クリック"
 
 msgid "On a photo, a folder, or an album: everything you can do with it."
-msgstr ""
+msgstr "写真、フォルダー、アルバムの上で: できることがすべて表示されます。"
 
 msgid "Several at once"
-msgstr ""
+msgstr "複数をまとめて"
 
 msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
-msgstr ""
+msgstr "写真の丸をクリックするか、CtrlまたはShiftを押しながらクリックします。できることのバーが表示されます。"
 
-msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."
-msgstr ""
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "写真を開いて「編集」を選びます。ワンタッチの明るさ補正、切り抜き、フィルター、新しい空、背景のぼかし、消しゴムがあります。元の写真は残ります。"
 
 msgid "Keep order"
-msgstr ""
+msgstr "整理する"
 
 msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
-msgstr ""
+msgstr "お気に入り、星、タグ、カテゴリ、アルバム。プライベートな写真はパスワードで守れます。"
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
-msgstr ""
+msgstr "ほとんどの操作のあと、下に「元に戻す」が表示されます。削除した写真はごみ箱に残ります。"
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
-msgstr ""
+msgstr "「写真」は今オフラインなので、何も取得できません。切り替えはオプションにあります。"
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "コンピューター間の同期は、オンにするまでオフです。自分のOneDriveに何が保存されるかは、オプションに詳しく書かれています。"
 
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "iCloudは異なります。写真はこのコンピューターにコピーされ、ここで何をしてもiCloud側は変わりません。"
+
 msgid "These cards are in Options, under Help, whenever you want them again."
-msgstr ""
+msgstr "このカードは、オプションの「ヘルプ」からいつでも見られます。"
 
 msgid "Skip"
 msgstr "スキップ"
@@ -1817,13 +1820,13 @@ msgid "Add an account"
 msgstr "アカウントを追加"
 
 msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr ""
+msgstr "ブラウザーのページでサインインします。「写真」がパスワードを見ることはなく、写真は今の場所に残ります。"
 
 msgid "That isn't the address of a server."
 msgstr "それはサーバーのアドレスではありません。"
 
 msgid "Type the email address or phone number of your Apple Account."
-msgstr ""
+msgstr "Apple Accountのメールアドレスまたは電話番号を入力してください。"
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "ブラウザーでサインインのページが開きます。終わったらここに戻ってください。続きは自動で進みます。"
@@ -1937,64 +1940,64 @@ msgid "Work or school"
 msgstr "職場または学校"
 
 msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
-msgstr ""
+msgstr "Appleには、ほかのアプリでiCloudの写真を表示する公式の方法がありません。無料のプログラムicloudpdを使うと、このコンピューターにコピーできます。Appleや「写真」の開発者が作ったものではありません。"
 
 msgid "Get it ({} MB)"
-msgstr ""
+msgstr "入手 ({} MB)"
 
 msgid "More about it"
-msgstr ""
+msgstr "詳しく見る"
 
 msgid "Getting icloudpd…"
-msgstr ""
+msgstr "icloudpdを取得しています…"
 
 msgid "It doesn't run on this computer."
-msgstr ""
+msgstr "このコンピューターでは動作しません。"
 
 msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
-msgstr ""
+msgstr "iCloudのすべての写真とビデオがこのフォルダーにコピーされ、「写真」を開いている間は新しいものも1時間ごとにコピーされます:\n{}"
 
 msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
-msgstr ""
+msgstr "空き容量は{}です。写真の使用量は、iPhoneの「設定」、自分の名前、iCloudで確認できます。"
 
 msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
-msgstr ""
+msgstr "「写真」で削除や変更をしてもiCloudはそのままで、iCloudで削除したものもここに残ります。"
 
 msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
-msgstr ""
+msgstr "次に、icloudpdがブラウザーでページを開きます。そこにAppleのパスワードと、Appleから届くコードを入力します。ページはこのコンピューター上にあり、icloudpdはそれらをAppleだけに送信します。"
 
 msgid "The email address or phone number of your Apple Account:"
-msgstr ""
+msgstr "Apple Accountのメールアドレスまたは電話番号:"
 
 msgid "Which iCloud is it?"
-msgstr ""
+msgstr "どのiCloudですか？"
 
 msgid "Where should your iCloud photos go?"
-msgstr ""
+msgstr "iCloudの写真をどこに置きますか？"
 
 msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
-msgstr ""
+msgstr "そのフォルダーは同期されています。iCloudの写真がそのアカウントにもアップロードされます。"
 
 msgid "Sign in to iCloud"
-msgstr ""
+msgstr "iCloudにサインイン"
 
 msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
-msgstr ""
+msgstr "Appleがicloudpdのアクセスを許可しなかったか、接続がありません。数分待ってからやり直してください。何度も試すと、Appleがアカウントをロックすることがあります。"
 
 msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
-msgstr ""
+msgstr "写真はコピーされた順に表示されます。最初は数時間かかることがあり、「写真」を開いている間に続きます。数週間から数か月ごとに、Appleから再度サインインを求められます。そのときはオプションに表示されます。"
 
 msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
-msgstr ""
+msgstr "Appleがこのアカウントの写真をほかのプログラムに公開していません。iPhoneで「設定」、自分の名前、iCloudを開き、「WebでiCloudデータにアクセス」をオンにしてください。「高度なデータ保護」を使っている場合は、続いてiPhoneに許可の確認が表示されます。2分以内に許可してください。"
 
 msgid "Apple doesn't let it in"
-msgstr ""
+msgstr "Appleが許可していません"
 
 msgid "Disconnect {}?"
 msgstr "{}の接続を解除しますか？"
 
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
-msgstr ""
+msgstr "「写真」は新しい写真を探さなくなり、サインイン情報を忘れます。コピー済みのものはこのコンピューターに残り、iCloudは何も変わりません。"
 
 msgid "Disconnect"
 msgstr "接続を解除"
@@ -2155,43 +2158,43 @@ msgid "Saved as {}"
 msgstr "{}として保存しました"
 
 msgid "Photos can't edit these. Videos and GIFs stay as they are."
-msgstr ""
+msgstr "「写真」ではこれらを編集できません。ビデオとGIFはそのままです。"
 
 msgid "Videos and GIFs stay as they are: {} of them."
-msgstr ""
+msgstr "ビデオとGIFはそのままです: {}件。"
 
 msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
-msgstr ""
+msgstr "{}はHEICやRAWのように元の場所に保存できないため、それぞれの隣に編集済みのコピーを作ります。"
 
 msgid "Edit {} together"
-msgstr ""
+msgstr "{}をまとめて編集"
 
 msgid "Editing photos"
-msgstr ""
+msgstr "写真を編集しています"
 
 msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
-msgstr ""
+msgstr "HDR、1色16ビット、または短いビデオを含む写真がありました。編集した写真には残せませんが、元の写真には残っています。"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "道路を見るには、オプションで「地図に道路を表示」をオンにしてください"
 
 msgid "Every category"
-msgstr ""
+msgstr "すべてのカテゴリ"
 
 msgid "As Photos suggests"
-msgstr ""
+msgstr "「写真」のおすすめどおり"
 
 msgid "Nothing changed"
-msgstr ""
+msgstr "変更はありません"
 
 msgid "{} sorted as Photos suggests"
-msgstr ""
+msgstr "{}をおすすめどおりに分けました"
 
 msgid "{} in no category now"
-msgstr ""
+msgstr "{}をカテゴリなしにしました"
 
 msgid "{} now in “{}”"
-msgstr ""
+msgstr "{}を「{}」に入れました"
 
 msgid "Stars taken away"
 msgstr "星を外しました"
@@ -2687,7 +2690,7 @@ msgid "Rename {}"
 msgstr "{}の名前を変更"
 
 msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
-msgstr ""
+msgstr "それぞれにこの名前と番号が、日付の古い順に付きます: 「海辺 1」「海辺 2」など。"
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "別々のアカウントに入っています。アカウントごとに移動してください。"
@@ -2816,10 +2819,10 @@ msgid "Saved"
 msgstr "保存しました"
 
 msgid "{} edited"
-msgstr ""
+msgstr "{}を編集しました"
 
 msgid "{} renamed"
-msgstr ""
+msgstr "{}件の名前を変更しました"
 
 msgid "{} moved"
 msgstr "{}を移動しました"
@@ -2831,7 +2834,7 @@ msgid "Taken out again: {}"
 msgstr "追加を取り消しました: {}"
 
 msgid "{} are back as they were"
-msgstr ""
+msgstr "{}を元に戻しました"
 
 msgid "{} are back where they were"
 msgstr "{}を元の場所に戻しました"
@@ -2998,13 +3001,13 @@ msgid "That didn't work. Try a smaller part of it."
 msgstr "うまくいきませんでした。もっと小さい範囲で試してください。"
 
 msgid "Something went wrong."
-msgstr ""
+msgstr "問題が発生しました。"
 
 msgid "Photos with a sky you like"
 msgstr "気に入った空のある写真"
 
 msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
-msgstr ""
+msgstr "コピーしました。ほかの写真を選び、「編集」を押して「コピーした見た目」を選んでください。"
 
 msgid "There's nothing to improve in this one."
 msgstr "この写真に補正するところはありません。"
@@ -3019,40 +3022,40 @@ msgid "suggesting crops"
 msgstr "切り抜きの提案"
 
 msgid "the background blur"
-msgstr ""
+msgstr "背景のぼかし"
 
 msgid "The files can't be used: {}"
 msgstr "ファイルを使えません: {}"
 
 msgid "Animals"
-msgstr ""
+msgstr "動物"
 
 msgid "Food"
-msgstr ""
+msgstr "食べ物"
 
 msgid "Plants"
-msgstr ""
+msgstr "植物"
 
 msgid "Landscapes"
-msgstr ""
+msgstr "風景"
 
 msgid "Buildings"
-msgstr ""
+msgstr "建物"
 
 msgid "Vehicles"
-msgstr ""
+msgstr "乗り物"
 
 msgid "Documents"
-msgstr ""
+msgstr "書類"
 
 msgid "Screenshots"
-msgstr ""
+msgstr "スクリーンショット"
 
 msgid "Art"
-msgstr ""
+msgstr "アート"
 
 msgid "No category"
-msgstr ""
+msgstr "カテゴリなし"
 
 msgid "the search"
 msgstr "検索"
@@ -3092,7 +3095,7 @@ msgid "New sky"
 msgstr "新しい空"
 
 msgid "Background blur {}"
-msgstr ""
+msgstr "背景のぼかし {}"
 
 msgid "{} filter"
 msgstr "フィルター「{}」"
@@ -3301,37 +3304,37 @@ msgid "That isn't in the synced folder."
 msgstr "同期しているフォルダーの中にありません。"
 
 msgid "There's no icloudpd for this kind of computer."
-msgstr ""
+msgstr "この種類のコンピューター用のicloudpdはありません。"
 
 msgid "Not looking for new photos"
-msgstr ""
+msgstr "新しい写真を探していません"
 
 msgid "Looking for new photos…"
-msgstr ""
+msgstr "新しい写真を探しています…"
 
 msgid "Copying photos: {} so far"
-msgstr ""
+msgstr "写真をコピーしています: 現在{}件"
 
 msgid "Stopped: this drive is nearly full"
-msgstr ""
+msgstr "停止しました: このドライブはほぼいっぱいです"
 
 msgid "The program icloudpd is gone"
-msgstr ""
+msgstr "icloudpdのプログラムがなくなりました"
 
 msgid "The last check didn't work. It's tried again later"
-msgstr ""
+msgstr "前回の確認に失敗しました。後でもう一度試します"
 
 msgid "Looks for photos soon"
-msgstr ""
+msgstr "まもなく写真を探します"
 
 msgid "Checked just now"
-msgstr ""
+msgstr "たった今確認しました"
 
 msgid "Checked {} minutes ago"
-msgstr ""
+msgstr "{}分前に確認しました"
 
 msgid "Looks for new photos every hour while Photos is open"
-msgstr ""
+msgstr "「写真」を開いている間、1時間ごとに新しい写真を探します"
 
 msgid "This service can't do that."
 msgstr "このサービスではできません。"

@@ -543,7 +543,7 @@ msgid "On. Turning it off frees 755 MB"
 msgstr "Включено. Выключение освободит 755 МБ"
 
 msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
-msgstr ""
+msgstr "Ещё и раскладывает их по категориям. Один раз загружает 755 МБ и больше не выходит в сеть"
 
 msgid "Find photos by the words in them"
 msgstr "Находить фото по словам на них"
@@ -678,7 +678,7 @@ msgid "The first steps"
 msgstr "Первые шаги"
 
 msgid "How to use Photos, and what it can do"
-msgstr ""
+msgstr "Как пользоваться «Фото» и что оно умеет"
 
 msgid "Show"
 msgstr "Показать"
@@ -756,7 +756,7 @@ msgid "What you chose"
 msgstr "Что выбрали вы"
 
 msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr ""
+msgstr "Имена, альбомы, избранное, звёзды, метки, категории, заданные вами места, пропущенные папки и несколько настроек. Так это нужно сделать только один раз."
 
 msgid "What Photos found"
 msgstr "Что нашло «Фото»"
@@ -831,7 +831,7 @@ msgid "Save a copy…"
 msgstr "Сохранить копию…"
 
 msgid "Edit together…"
-msgstr ""
+msgstr "Править вместе…"
 
 msgid "Keep on this computer…"
 msgstr "Хранить на этом компьютере…"
@@ -852,7 +852,7 @@ msgid "Add a tag…"
 msgstr "Добавить метку…"
 
 msgid "Category…"
-msgstr ""
+msgstr "Категория…"
 
 msgid "Add a location…"
 msgstr "Добавить место…"
@@ -1062,7 +1062,7 @@ msgid "Take away {}"
 msgstr "Убрать: {}"
 
 msgid "Copy this look"
-msgstr ""
+msgstr "Копировать этот вид"
 
 msgid "Start over"
 msgstr "Начать заново"
@@ -1086,7 +1086,7 @@ msgid "Sky"
 msgstr "Небо"
 
 msgid "Blur"
-msgstr ""
+msgstr "Размытие"
 
 msgid "Improved. Put it back"
 msgstr "Улучшено. Вернуть как было"
@@ -1293,31 +1293,31 @@ msgid "Water keeps the old sky in it."
 msgstr "В воде останется прежнее небо."
 
 msgid "Blur the background"
-msgstr ""
+msgstr "Размыть фон"
 
 msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
-msgstr ""
+msgstr "Оставляет резким то, что главное на фото, и размывает то, что позади, как хорошая камера."
 
 msgid "Nothing stands out clearly in this photo, so there's no background to blur."
-msgstr ""
+msgstr "На этом фото ничего явно не выделяется, поэтому размывать нечего."
 
 msgid "Finding who or what is in front. This takes about 15 seconds…"
-msgstr ""
+msgstr "Поиск того, кто или что впереди. Это займёт около 15 секунд…"
 
 msgid "Found it. How much blur?"
-msgstr ""
+msgstr "Найдено. Насколько размыть?"
 
 msgid "Fetches 98 MB once, then never goes online"
-msgstr ""
+msgstr "Один раз загружает 98 МБ и больше не выходит в сеть"
 
 msgid "A little"
-msgstr ""
+msgstr "Немного"
 
 msgid "More"
-msgstr ""
+msgstr "Сильнее"
 
 msgid "A lot"
-msgstr ""
+msgstr "Сильно"
 
 msgid "Throw away your changes?"
 msgstr "Отбросить изменения?"
@@ -1359,31 +1359,31 @@ msgid "Keep here"
 msgstr "Хранить здесь"
 
 msgid "Turn left"
-msgstr ""
+msgstr "Повернуть влево"
 
 msgid "Turn right"
-msgstr ""
+msgstr "Повернуть вправо"
 
 msgid "As it is"
 msgstr "Как есть"
 
 msgid "Improve each"
-msgstr ""
+msgstr "Улучшить каждое"
 
 msgid "The look you copied"
-msgstr ""
+msgstr "Скопированный вид"
 
 msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
-msgstr ""
+msgstr "Чтобы придать им вид одного фото, сначала отредактируйте его и нажмите там «Копировать этот вид»."
 
 msgid "Save as copies"
-msgstr ""
+msgstr "Сохранить как копии"
 
 msgid "The photos stay as they are"
-msgstr ""
+msgstr "Фото остаются как есть"
 
 msgid "Off: the photos change. Undo brings them back"
-msgstr ""
+msgstr "Выключено: фото изменятся. «Отменить» вернёт их"
 
 msgid "1 photo"
 msgstr "1 фото"
@@ -1425,13 +1425,13 @@ msgid "Add a tag"
 msgstr "Добавить метку"
 
 msgid "Choose a category"
-msgstr ""
+msgstr "Выберите категорию"
 
 msgid "Category: {}"
-msgstr ""
+msgstr "Категория: {}"
 
 msgid "Suggested"
-msgstr ""
+msgstr "Предложено"
 
 msgid "Zoom out"
 msgstr "Уменьшить"
@@ -1599,10 +1599,10 @@ msgid "Choose a background"
 msgstr "Выберите фон"
 
 msgid "Find your way"
-msgstr ""
+msgstr "Как здесь ориентироваться"
 
 msgid "Do things with your photos"
-msgstr ""
+msgstr "Что можно делать с фото"
 
 msgid "Find people and things"
 msgstr "Находите людей и предметы"
@@ -1617,64 +1617,67 @@ msgid "Try them: the window changes as you choose. You can change it again any t
 msgstr "Попробуйте: окно меняется вместе с выбором. Изменить фон можно в любое время кнопкой вверху или в Параметрах."
 
 msgid "The map and the names of towns are built in and work offline. You can add more:"
-msgstr ""
+msgstr "Карта и названия городов встроены и работают без сети. Можно добавить ещё:"
 
 msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
-msgstr ""
+msgstr "Включите, что хотите. Каждая часть загружается один раз, а ваши фото просматриваются только на этом компьютере."
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
 msgstr "У «Фото» нет своих серверов, и никакие сведения о вас никуда не отправляются.\n\nЕсли изменить, переместить или удалить фото, которое есть в вашем облаке, оно изменится и там. Удалённые фото попадают в корзину."
 
 msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
-msgstr ""
+msgstr "Всё по датам. Нажмите на полосу справа или потяните её, чтобы перейти к месяцу, а затем стрелки вверх и вниз листают по месяцу."
 
 msgid "Collections you make, and ones that fill themselves by a search."
-msgstr ""
+msgstr "Коллекции, которые вы создаёте, и такие, что пополняются сами по поиску."
 
 msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
-msgstr ""
+msgstr "Люди и питомцы на ваших фото, когда вы это включите. Дайте им имена, чтобы находить их."
 
 msgid "Where your photos were taken."
-msgstr ""
+msgstr "Где сделаны ваши фото."
 
 msgid "Your own folders, as they are."
-msgstr ""
+msgstr "Ваши собственные папки, как они есть."
 
 msgid "Ctrl K, then a place, a name, a date, or a camera."
-msgstr ""
+msgstr "Ctrl K, затем место, имя, дата или камера."
 
 msgid "Right-click"
-msgstr ""
+msgstr "Правая кнопка мыши"
 
 msgid "On a photo, a folder, or an album: everything you can do with it."
-msgstr ""
+msgstr "На фото, папке или альбоме: всё, что с ними можно сделать."
 
 msgid "Several at once"
-msgstr ""
+msgstr "Несколько сразу"
 
 msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
-msgstr ""
+msgstr "Нажмите на кружок на фото или щёлкните, удерживая Ctrl или Shift. Появится панель с тем, что можно сделать."
 
-msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."
-msgstr ""
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "Откройте фото и выберите «Править»: свет в одно нажатие, обрезка, фильтры, новое небо, размытие фона и ластик. Оригинал сохраняется."
 
 msgid "Keep order"
-msgstr ""
+msgstr "Поддерживайте порядок"
 
 msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
-msgstr ""
+msgstr "Избранное, звёзды, метки, категории и альбомы. Личные фото защищены паролем."
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
-msgstr ""
+msgstr "После большинства действий внизу есть «Отменить», а удалённые фото ждут в корзине."
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
-msgstr ""
+msgstr "«Фото» сейчас работает без сети, поэтому ничего загрузить нельзя. Переключатель есть в Параметрах."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Синхронизация между вашими компьютерами выключена, пока вы её не включите. В Параметрах точно сказано, что она сохраняет в вашем собственном OneDrive."
 
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "С iCloud иначе: фото оттуда копируются на этот компьютер, и ничто, что вы делаете здесь, не меняет их там."
+
 msgid "These cards are in Options, under Help, whenever you want them again."
-msgstr ""
+msgstr "Эти карточки всегда есть в Параметрах, в разделе «Справка»."
 
 msgid "Skip"
 msgstr "Пропустить"
@@ -1821,13 +1824,13 @@ msgid "Add an account"
 msgstr "Добавить учётную запись"
 
 msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr ""
+msgstr "Вы входите на странице в браузере. «Фото» никогда не видит ваш пароль, а ваши фото остаются на месте."
 
 msgid "That isn't the address of a server."
 msgstr "Это не адрес сервера."
 
 msgid "Type the email address or phone number of your Apple Account."
-msgstr ""
+msgstr "Введите адрес почты или номер телефона вашего аккаунта Apple."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "В браузере откроется страница входа. Потом вернитесь сюда: дальше всё пойдёт само."
@@ -1941,64 +1944,64 @@ msgid "Work or school"
 msgstr "Работа или учёба"
 
 msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
-msgstr ""
+msgstr "У Apple нет официального способа показывать ваши фото из iCloud в других приложениях. Бесплатная программа icloudpd может скопировать их на этот компьютер. Её сделали не Apple и не создатели «Фото»."
 
 msgid "Get it ({} MB)"
-msgstr ""
+msgstr "Загрузить ({} МБ)"
 
 msgid "More about it"
-msgstr ""
+msgstr "Подробнее"
 
 msgid "Getting icloudpd…"
-msgstr ""
+msgstr "Загрузка icloudpd…"
 
 msgid "It doesn't run on this computer."
-msgstr ""
+msgstr "На этом компьютере она не работает."
 
 msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
-msgstr ""
+msgstr "Все ваши фото и видео из iCloud копируются в эту папку, а новые — каждый час, пока «Фото» открыто:\n{}"
 
 msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
-msgstr ""
+msgstr "Там свободно {}. Сколько занимают ваши фото, показывает iPhone: «Настройки», ваше имя, iCloud."
 
 msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
-msgstr ""
+msgstr "То, что вы удаляете или меняете в «Фото», в iCloud остаётся как есть, а удалённое в iCloud остаётся здесь."
 
 msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
-msgstr ""
+msgstr "Дальше icloudpd откроет страницу в браузере. Там вы введёте пароль Apple и код, который пришлёт Apple. Страница находится на этом компьютере, и icloudpd отправляет их только в Apple."
 
 msgid "The email address or phone number of your Apple Account:"
-msgstr ""
+msgstr "Адрес почты или номер телефона вашего аккаунта Apple:"
 
 msgid "Which iCloud is it?"
-msgstr ""
+msgstr "Какой это iCloud?"
 
 msgid "Where should your iCloud photos go?"
-msgstr ""
+msgstr "Куда поместить ваши фото из iCloud?"
 
 msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
-msgstr ""
+msgstr "Эта папка синхронизируется: ваши фото из iCloud попали бы и в ту учётную запись."
 
 msgid "Sign in to iCloud"
-msgstr ""
+msgstr "Вход в iCloud"
 
 msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
-msgstr ""
+msgstr "Apple не впустила icloudpd, или нет связи. Подождите несколько минут, прежде чем пробовать снова: после многих попыток Apple может заблокировать учётную запись."
 
 msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
-msgstr ""
+msgstr "Фото появляются по мере копирования. Первый раз может занять часы: копирование идёт, когда «Фото» открыто. Раз в несколько недель или месяцев Apple просит войти снова. Об этом скажут Параметры."
 
 msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
-msgstr ""
+msgstr "Apple держит фото этой учётной записи закрытыми для других программ. На iPhone откройте «Настройки», своё имя, iCloud и включите «Доступ к данным iCloud через веб». С расширенной защитой данных iPhone затем попросит разрешение: согласитесь в течение двух минут."
 
 msgid "Apple doesn't let it in"
-msgstr ""
+msgstr "Apple её не впускает"
 
 msgid "Disconnect {}?"
 msgstr "Отключить {}?"
 
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
-msgstr ""
+msgstr "«Фото» больше не ищет новые и забывает вход. Скопированное остаётся на этом компьютере, а в iCloud ничего не меняется."
 
 msgid "Disconnect"
 msgstr "Отключить"
@@ -2163,43 +2166,43 @@ msgid "Saved as {}"
 msgstr "Сохранено как {}"
 
 msgid "Photos can't edit these. Videos and GIFs stay as they are."
-msgstr ""
+msgstr "«Фото» не может их править. Видео и GIF остаются как есть."
 
 msgid "Videos and GIFs stay as they are: {} of them."
-msgstr ""
+msgstr "Видео и GIF остаются как есть: {}."
 
 msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
-msgstr ""
+msgstr "Нельзя сохранить на прежнем месте, например HEIC и RAW: {}. Рядом с каждым создаётся изменённая копия."
 
 msgid "Edit {} together"
-msgstr ""
+msgstr "Править вместе: {}"
 
 msgid "Editing photos"
-msgstr ""
+msgstr "Фото редактируются"
 
 msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
-msgstr ""
+msgstr "У некоторых был HDR, 16 бит на цвет или короткое видео внутри, а изменённое фото не может это сохранить. В оригиналах всё это есть."
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Чтобы видеть улицы, включите «Показывать улицы на карте» в параметрах"
 
 msgid "Every category"
-msgstr ""
+msgstr "Все категории"
 
 msgid "As Photos suggests"
-msgstr ""
+msgstr "Как предлагает «Фото»"
 
 msgid "Nothing changed"
-msgstr ""
+msgstr "Ничего не изменилось"
 
 msgid "{} sorted as Photos suggests"
-msgstr ""
+msgstr "Разложено, как предлагает «Фото»: {}"
 
 msgid "{} in no category now"
-msgstr ""
+msgstr "Теперь без категории: {}"
 
 msgid "{} now in “{}”"
-msgstr ""
+msgstr "{} теперь в «{}»"
 
 msgid "Stars taken away"
 msgstr "Звёзды убраны"
@@ -2715,7 +2718,7 @@ msgid "Rename {}"
 msgstr "Переименовать {}"
 
 msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
-msgstr ""
+msgstr "Каждое получит это имя и номер по дате, начиная с самого старого: «Пляж 1», «Пляж 2» и так далее."
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "Они в разных учётных записях. Перемещайте фото каждой записи отдельно."
@@ -2850,10 +2853,10 @@ msgid "Saved"
 msgstr "Сохранено"
 
 msgid "{} edited"
-msgstr ""
+msgstr "Изменено: {}"
 
 msgid "{} renamed"
-msgstr ""
+msgstr "Переименовано: {}"
 
 msgid "{} moved"
 msgstr "Перемещено: {}"
@@ -2865,7 +2868,7 @@ msgid "Taken out again: {}"
 msgstr "Снова убрано: {}"
 
 msgid "{} are back as they were"
-msgstr ""
+msgstr "Снова как прежде: {}"
 
 msgid "{} are back where they were"
 msgstr "Снова на своих местах: {}"
@@ -3036,13 +3039,13 @@ msgid "That didn't work. Try a smaller part of it."
 msgstr "Не получилось. Попробуйте часть поменьше."
 
 msgid "Something went wrong."
-msgstr ""
+msgstr "Что-то пошло не так."
 
 msgid "Photos with a sky you like"
 msgstr "Фото с небом, которое вам нравится"
 
 msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
-msgstr ""
+msgstr "Скопировано. Выберите другие фото, нажмите «Править» и выберите «Скопированный вид»."
 
 msgid "There's nothing to improve in this one."
 msgstr "Здесь нечего улучшать."
@@ -3057,40 +3060,40 @@ msgid "suggesting crops"
 msgstr "предложению обрезки"
 
 msgid "the background blur"
-msgstr ""
+msgstr "размытие фона"
 
 msgid "The files can't be used: {}"
 msgstr "Файлы нельзя использовать: {}"
 
 msgid "Animals"
-msgstr ""
+msgstr "Животные"
 
 msgid "Food"
-msgstr ""
+msgstr "Еда"
 
 msgid "Plants"
-msgstr ""
+msgstr "Растения"
 
 msgid "Landscapes"
-msgstr ""
+msgstr "Пейзажи"
 
 msgid "Buildings"
-msgstr ""
+msgstr "Здания"
 
 msgid "Vehicles"
-msgstr ""
+msgstr "Транспорт"
 
 msgid "Documents"
-msgstr ""
+msgstr "Документы"
 
 msgid "Screenshots"
-msgstr ""
+msgstr "Снимки экрана"
 
 msgid "Art"
-msgstr ""
+msgstr "Искусство"
 
 msgid "No category"
-msgstr ""
+msgstr "Без категории"
 
 msgid "the search"
 msgstr "поиск"
@@ -3132,7 +3135,7 @@ msgid "New sky"
 msgstr "Новое небо"
 
 msgid "Background blur {}"
-msgstr ""
+msgstr "Размытие фона {}"
 
 msgid "{} filter"
 msgstr "Фильтр «{}»"
@@ -3345,37 +3348,37 @@ msgid "That isn't in the synced folder."
 msgstr "Этого нет в синхронизируемой папке."
 
 msgid "There's no icloudpd for this kind of computer."
-msgstr ""
+msgstr "Для такого компьютера icloudpd нет."
 
 msgid "Not looking for new photos"
-msgstr ""
+msgstr "Новые фото не ищутся"
 
 msgid "Looking for new photos…"
-msgstr ""
+msgstr "Поиск новых фото…"
 
 msgid "Copying photos: {} so far"
-msgstr ""
+msgstr "Копирование фото: пока {}"
 
 msgid "Stopped: this drive is nearly full"
-msgstr ""
+msgstr "Остановлено: этот диск почти заполнен"
 
 msgid "The program icloudpd is gone"
-msgstr ""
+msgstr "Программа icloudpd исчезла"
 
 msgid "The last check didn't work. It's tried again later"
-msgstr ""
+msgstr "Последняя проверка не удалась. Попытка повторится позже"
 
 msgid "Looks for photos soon"
-msgstr ""
+msgstr "Скоро поищет фото"
 
 msgid "Checked just now"
-msgstr ""
+msgstr "Проверено только что"
 
 msgid "Checked {} minutes ago"
-msgstr ""
+msgstr "Проверено {} мин назад"
 
 msgid "Looks for new photos every hour while Photos is open"
-msgstr ""
+msgstr "Ищет новые фото каждый час, пока «Фото» открыто"
 
 msgid "This service can't do that."
 msgstr "Эта служба так не умеет."

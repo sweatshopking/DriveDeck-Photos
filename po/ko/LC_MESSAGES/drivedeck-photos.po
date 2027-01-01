@@ -541,7 +541,7 @@ msgid "On. Turning it off frees 755 MB"
 msgstr "켜짐. 끄면 755MB가 비워집니다"
 
 msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
-msgstr ""
+msgstr "카테고리로도 분류합니다. 755MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
 
 msgid "Find photos by the words in them"
 msgstr "사진 속 글자로 찾기"
@@ -676,7 +676,7 @@ msgid "The first steps"
 msgstr "첫걸음"
 
 msgid "How to use Photos, and what it can do"
-msgstr ""
+msgstr "사진 앱 사용법과 할 수 있는 일"
 
 msgid "Show"
 msgstr "보기"
@@ -754,7 +754,7 @@ msgid "What you chose"
 msgstr "직접 선택한 것"
 
 msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
-msgstr ""
+msgstr "이름, 앨범, 즐겨찾기, 별점, 태그, 카테고리, 지정한 장소, 제외한 폴더, 몇 가지 설정. 그래서 한 번만 하면 됩니다."
 
 msgid "What Photos found"
 msgstr "사진 앱이 찾은 것"
@@ -829,7 +829,7 @@ msgid "Save a copy…"
 msgstr "사본 저장…"
 
 msgid "Edit together…"
-msgstr ""
+msgstr "함께 편집…"
 
 msgid "Keep on this computer…"
 msgstr "이 컴퓨터에 보관…"
@@ -850,7 +850,7 @@ msgid "Add a tag…"
 msgstr "태그 추가…"
 
 msgid "Category…"
-msgstr ""
+msgstr "카테고리…"
 
 msgid "Add a location…"
 msgstr "위치 추가…"
@@ -1060,7 +1060,7 @@ msgid "Take away {}"
 msgstr "{} 제거"
 
 msgid "Copy this look"
-msgstr ""
+msgstr "이 모습 복사"
 
 msgid "Start over"
 msgstr "처음부터 다시"
@@ -1084,7 +1084,7 @@ msgid "Sky"
 msgstr "하늘"
 
 msgid "Blur"
-msgstr ""
+msgstr "흐림"
 
 msgid "Improved. Put it back"
 msgstr "개선됨. 되돌리기"
@@ -1291,31 +1291,31 @@ msgid "Water keeps the old sky in it."
 msgstr "물에는 원래 하늘이 그대로 비칩니다."
 
 msgid "Blur the background"
-msgstr ""
+msgstr "배경 흐리게"
 
 msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
-msgstr ""
+msgstr "사진의 주인공은 선명하게 두고 뒤쪽은 좋은 카메라처럼 흐리게 합니다."
 
 msgid "Nothing stands out clearly in this photo, so there's no background to blur."
-msgstr ""
+msgstr "이 사진에는 뚜렷하게 돋보이는 것이 없어 흐리게 할 배경이 없습니다."
 
 msgid "Finding who or what is in front. This takes about 15 seconds…"
-msgstr ""
+msgstr "앞에 있는 사람이나 사물을 찾는 중입니다. 약 15초 걸립니다…"
 
 msgid "Found it. How much blur?"
-msgstr ""
+msgstr "찾았습니다. 얼마나 흐리게 할까요?"
 
 msgid "Fetches 98 MB once, then never goes online"
-msgstr ""
+msgstr "98MB를 한 번 받은 뒤에는 온라인에 연결하지 않습니다"
 
 msgid "A little"
-msgstr ""
+msgstr "조금"
 
 msgid "More"
-msgstr ""
+msgstr "더"
 
 msgid "A lot"
-msgstr ""
+msgstr "많이"
 
 msgid "Throw away your changes?"
 msgstr "변경 내용을 버릴까요?"
@@ -1357,31 +1357,31 @@ msgid "Keep here"
 msgstr "여기에 보관"
 
 msgid "Turn left"
-msgstr ""
+msgstr "왼쪽으로 회전"
 
 msgid "Turn right"
-msgstr ""
+msgstr "오른쪽으로 회전"
 
 msgid "As it is"
 msgstr "그대로"
 
 msgid "Improve each"
-msgstr ""
+msgstr "각각 보정"
 
 msgid "The look you copied"
-msgstr ""
+msgstr "복사한 모습"
 
 msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
-msgstr ""
+msgstr "한 사진의 모습을 적용하려면 먼저 그 사진을 편집하고 거기서 “이 모습 복사”를 누르세요."
 
 msgid "Save as copies"
-msgstr ""
+msgstr "사본으로 저장"
 
 msgid "The photos stay as they are"
-msgstr ""
+msgstr "사진은 그대로 남습니다"
 
 msgid "Off: the photos change. Undo brings them back"
-msgstr ""
+msgstr "끔: 사진이 바뀝니다. 실행 취소로 되돌릴 수 있습니다"
 
 msgid "1 photo"
 msgstr "사진 1장"
@@ -1421,13 +1421,13 @@ msgid "Add a tag"
 msgstr "태그 추가"
 
 msgid "Choose a category"
-msgstr ""
+msgstr "카테고리 선택"
 
 msgid "Category: {}"
-msgstr ""
+msgstr "카테고리: {}"
 
 msgid "Suggested"
-msgstr ""
+msgstr "추천"
 
 msgid "Zoom out"
 msgstr "축소"
@@ -1595,10 +1595,10 @@ msgid "Choose a background"
 msgstr "배경 선택"
 
 msgid "Find your way"
-msgstr ""
+msgstr "둘러보기"
 
 msgid "Do things with your photos"
-msgstr ""
+msgstr "사진으로 할 수 있는 일"
 
 msgid "Find people and things"
 msgstr "사람과 사물 찾기"
@@ -1613,64 +1613,67 @@ msgid "Try them: the window changes as you choose. You can change it again any t
 msgstr "한번 해 보세요. 선택하는 대로 창이 바뀝니다. 위쪽 버튼이나 옵션에서 언제든지 다시 바꿀 수 있습니다."
 
 msgid "The map and the names of towns are built in and work offline. You can add more:"
-msgstr ""
+msgstr "지도와 도시 이름은 내장되어 있어 오프라인에서도 됩니다. 더 추가할 수 있습니다:"
 
 msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
-msgstr ""
+msgstr "원하는 것을 켜세요. 각 항목은 한 번만 받으며, 사진은 이 컴퓨터에서만 살펴봅니다."
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
 msgstr "사진 앱은 자체 서버가 없으며 사용자에 관한 어떤 것도 보내지 않습니다.\n\n클라우드에 있는 사진을 변경, 이동 또는 삭제하면 클라우드에서도 바뀝니다. 삭제한 사진은 휴지통으로 갑니다."
 
 msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
-msgstr ""
+msgstr "모든 것이 날짜순입니다. 오른쪽 막대를 클릭하거나 끌어 원하는 달로 이동한 다음, 위아래 키로 한 달씩 움직입니다."
 
 msgid "Collections you make, and ones that fill themselves by a search."
-msgstr ""
+msgstr "직접 만드는 모음과 검색으로 저절로 채워지는 모음입니다."
 
 msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
-msgstr ""
+msgstr "켜 두면 사진 속 사람과 반려동물이 나옵니다. 이름을 붙여 찾아보세요."
 
 msgid "Where your photos were taken."
-msgstr ""
+msgstr "사진을 찍은 곳입니다."
 
 msgid "Your own folders, as they are."
-msgstr ""
+msgstr "내 폴더가 그대로 보입니다."
 
 msgid "Ctrl K, then a place, a name, a date, or a camera."
-msgstr ""
+msgstr "Ctrl K를 누른 다음 장소, 이름, 날짜 또는 카메라를 입력하세요."
 
 msgid "Right-click"
-msgstr ""
+msgstr "오른쪽 클릭"
 
 msgid "On a photo, a folder, or an album: everything you can do with it."
-msgstr ""
+msgstr "사진, 폴더, 앨범에서: 할 수 있는 모든 일이 나옵니다."
 
 msgid "Several at once"
-msgstr ""
+msgstr "여러 장 한꺼번에"
 
 msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
-msgstr ""
+msgstr "사진의 동그라미를 클릭하거나 Ctrl 또는 Shift를 누른 채 클릭하세요. 할 수 있는 일이 담긴 막대가 나타납니다."
 
-msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."
-msgstr ""
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "사진을 열고 편집을 선택하세요. 한 번에 밝기 보정, 자르기, 필터, 새 하늘, 배경 흐림, 지우개를 쓸 수 있습니다. 원본은 보관됩니다."
 
 msgid "Keep order"
-msgstr ""
+msgstr "정리하기"
 
 msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
-msgstr ""
+msgstr "즐겨찾기, 별점, 태그, 카테고리, 앨범. 비공개 사진은 비밀번호로 보호됩니다."
 
 msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
-msgstr ""
+msgstr "대부분의 작업 뒤에는 아래에 실행 취소가 나오고, 삭제한 사진은 휴지통에서 기다립니다."
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
-msgstr ""
+msgstr "사진 앱이 지금 오프라인이라 아무것도 받을 수 없습니다. 스위치는 옵션에 있습니다."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "컴퓨터 간 동기화는 켜기 전까지 꺼져 있습니다. 내 OneDrive에 무엇을 저장하는지는 옵션에 정확히 나와 있습니다."
 
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "iCloud는 다릅니다. 사진이 이 컴퓨터로 복사되며, 여기서 무엇을 해도 iCloud의 사진은 바뀌지 않습니다."
+
 msgid "These cards are in Options, under Help, whenever you want them again."
-msgstr ""
+msgstr "이 카드는 옵션의 도움말에서 언제든지 다시 볼 수 있습니다."
 
 msgid "Skip"
 msgstr "건너뛰기"
@@ -1817,13 +1820,13 @@ msgid "Add an account"
 msgstr "계정 추가"
 
 msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr ""
+msgstr "브라우저 페이지에서 로그인합니다. 사진 앱은 비밀번호를 절대 보지 않으며, 사진은 있던 곳에 그대로 있습니다."
 
 msgid "That isn't the address of a server."
 msgstr "서버 주소가 아닙니다."
 
 msgid "Type the email address or phone number of your Apple Account."
-msgstr ""
+msgstr "Apple 계정의 이메일 주소나 전화번호를 입력하세요."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "브라우저에서 로그인 페이지가 열립니다. 끝나면 여기로 돌아오세요. 나머지는 저절로 진행됩니다."
@@ -1937,64 +1940,64 @@ msgid "Work or school"
 msgstr "회사 또는 학교"
 
 msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
-msgstr ""
+msgstr "Apple은 다른 앱에서 iCloud 사진을 보여 주는 공식 방법을 제공하지 않습니다. 무료 프로그램 icloudpd로 이 컴퓨터에 복사할 수 있습니다. Apple이나 사진 앱 제작자가 만든 것이 아닙니다."
 
 msgid "Get it ({} MB)"
-msgstr ""
+msgstr "받기 ({}MB)"
 
 msgid "More about it"
-msgstr ""
+msgstr "자세히 알아보기"
 
 msgid "Getting icloudpd…"
-msgstr ""
+msgstr "icloudpd 받는 중…"
 
 msgid "It doesn't run on this computer."
-msgstr ""
+msgstr "이 컴퓨터에서는 실행되지 않습니다."
 
 msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
-msgstr ""
+msgstr "iCloud의 모든 사진과 동영상이 이 폴더로 복사되고, 사진 앱이 열려 있는 동안 새 항목도 매시간 복사됩니다:\n{}"
 
 msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
-msgstr ""
+msgstr "그곳의 여유 공간은 {}입니다. 사진이 차지하는 용량은 iPhone의 설정, 내 이름, iCloud에서 볼 수 있습니다."
 
 msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
-msgstr ""
+msgstr "사진 앱에서 삭제하거나 바꿔도 iCloud에서는 그대로이고, iCloud에서 삭제한 것도 여기에는 남습니다."
 
 msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
-msgstr ""
+msgstr "다음으로 icloudpd가 브라우저에서 페이지를 엽니다. 그곳에 Apple 비밀번호와 Apple이 보낸 코드를 입력합니다. 이 페이지는 이 컴퓨터에 있으며, icloudpd는 이를 Apple에만 보냅니다."
 
 msgid "The email address or phone number of your Apple Account:"
-msgstr ""
+msgstr "Apple 계정의 이메일 주소나 전화번호:"
 
 msgid "Which iCloud is it?"
-msgstr ""
+msgstr "어떤 iCloud인가요?"
 
 msgid "Where should your iCloud photos go?"
-msgstr ""
+msgstr "iCloud 사진을 어디에 둘까요?"
 
 msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
-msgstr ""
+msgstr "이 폴더는 동기화됩니다. iCloud 사진이 그 계정에도 업로드됩니다."
 
 msgid "Sign in to iCloud"
-msgstr ""
+msgstr "iCloud에 로그인"
 
 msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
-msgstr ""
+msgstr "Apple이 icloudpd의 접근을 허용하지 않았거나 연결이 없습니다. 몇 분 기다린 뒤 다시 시도하세요. 여러 번 시도하면 Apple이 계정을 잠글 수 있습니다."
 
 msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
-msgstr ""
+msgstr "사진은 복사되는 대로 나타납니다. 처음에는 몇 시간이 걸릴 수 있으며, 사진 앱이 열려 있을 때마다 계속됩니다. 몇 주나 몇 달마다 Apple이 다시 로그인하라고 합니다. 그때 옵션에 표시됩니다."
 
 msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
-msgstr ""
+msgstr "Apple이 이 계정의 사진을 다른 프로그램에 공개하지 않습니다. iPhone에서 설정, 내 이름, iCloud를 열고 “웹에서 iCloud 데이터에 접근”을 켜세요. 고급 데이터 보호를 쓰는 경우 iPhone에서 허용할지 묻습니다. 2분 안에 허용하세요."
 
 msgid "Apple doesn't let it in"
-msgstr ""
+msgstr "Apple이 허용하지 않습니다"
 
 msgid "Disconnect {}?"
 msgstr "{} 연결을 해제할까요?"
 
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
-msgstr ""
+msgstr "사진 앱이 더 이상 새 사진을 찾지 않고 로그인 정보를 지웁니다. 복사한 것은 이 컴퓨터에 남고 iCloud에서는 아무것도 바뀌지 않습니다."
 
 msgid "Disconnect"
 msgstr "연결 해제"
@@ -2155,43 +2158,43 @@ msgid "Saved as {}"
 msgstr "{}(으)로 저장했습니다"
 
 msgid "Photos can't edit these. Videos and GIFs stay as they are."
-msgstr ""
+msgstr "사진 앱에서 편집할 수 없는 항목입니다. 동영상과 GIF는 그대로 둡니다."
 
 msgid "Videos and GIFs stay as they are: {} of them."
-msgstr ""
+msgstr "동영상과 GIF는 그대로 둡니다: {}개."
 
 msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
-msgstr ""
+msgstr "HEIC나 RAW처럼 제자리에 저장할 수 없는 사진: {}. 각각의 옆에 편집한 사본을 만듭니다."
 
 msgid "Edit {} together"
-msgstr ""
+msgstr "{} 함께 편집"
 
 msgid "Editing photos"
-msgstr ""
+msgstr "사진 편집 중"
 
 msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
-msgstr ""
+msgstr "일부 사진에는 HDR, 색상당 16비트 또는 짧은 동영상이 들어 있었는데, 편집한 사진에는 남길 수 없습니다. 원본에는 그대로 있습니다."
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "거리를 보려면 옵션에서 “지도에 거리 표시”를 켜세요"
 
 msgid "Every category"
-msgstr ""
+msgstr "모든 카테고리"
 
 msgid "As Photos suggests"
-msgstr ""
+msgstr "사진 앱이 추천하는 대로"
 
 msgid "Nothing changed"
-msgstr ""
+msgstr "바뀐 것이 없습니다"
 
 msgid "{} sorted as Photos suggests"
-msgstr ""
+msgstr "추천대로 분류함: {}"
 
 msgid "{} in no category now"
-msgstr ""
+msgstr "이제 카테고리 없음: {}"
 
 msgid "{} now in “{}”"
-msgstr ""
+msgstr "{}, 이제 “{}”에 있음"
 
 msgid "Stars taken away"
 msgstr "별점을 지웠습니다"
@@ -2687,7 +2690,7 @@ msgid "Rename {}"
 msgstr "{} 이름 바꾸기"
 
 msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
-msgstr ""
+msgstr "각 사진에 이 이름과 번호가 오래된 날짜순으로 붙습니다: “해변 1”, “해변 2” 등."
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "서로 다른 계정에 있습니다. 계정마다 따로 옮기세요."
@@ -2816,10 +2819,10 @@ msgid "Saved"
 msgstr "저장했습니다"
 
 msgid "{} edited"
-msgstr ""
+msgstr "편집함: {}"
 
 msgid "{} renamed"
-msgstr ""
+msgstr "이름 변경됨: {}개"
 
 msgid "{} moved"
 msgstr "{} 옮김"
@@ -2831,7 +2834,7 @@ msgid "Taken out again: {}"
 msgstr "다시 뺐습니다: {}"
 
 msgid "{} are back as they were"
-msgstr ""
+msgstr "원래대로 되돌림: {}"
 
 msgid "{} are back where they were"
 msgstr "원래 자리로 돌아옴: {}"
@@ -2998,13 +3001,13 @@ msgid "That didn't work. Try a smaller part of it."
 msgstr "잘되지 않았습니다. 더 작은 부분으로 해 보세요."
 
 msgid "Something went wrong."
-msgstr ""
+msgstr "문제가 생겼습니다."
 
 msgid "Photos with a sky you like"
 msgstr "마음에 드는 하늘이 있는 사진"
 
 msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
-msgstr ""
+msgstr "복사했습니다. 다른 사진을 선택하고 편집을 누른 다음 “복사한 모습”을 선택하세요."
 
 msgid "There's nothing to improve in this one."
 msgstr "이 사진은 개선할 것이 없습니다."
@@ -3019,40 +3022,40 @@ msgid "suggesting crops"
 msgstr "자르기 추천"
 
 msgid "the background blur"
-msgstr ""
+msgstr "배경 흐림"
 
 msgid "The files can't be used: {}"
 msgstr "파일을 쓸 수 없습니다: {}"
 
 msgid "Animals"
-msgstr ""
+msgstr "동물"
 
 msgid "Food"
-msgstr ""
+msgstr "음식"
 
 msgid "Plants"
-msgstr ""
+msgstr "식물"
 
 msgid "Landscapes"
-msgstr ""
+msgstr "풍경"
 
 msgid "Buildings"
-msgstr ""
+msgstr "건물"
 
 msgid "Vehicles"
-msgstr ""
+msgstr "탈것"
 
 msgid "Documents"
-msgstr ""
+msgstr "문서"
 
 msgid "Screenshots"
-msgstr ""
+msgstr "화면 캡처"
 
 msgid "Art"
-msgstr ""
+msgstr "예술"
 
 msgid "No category"
-msgstr ""
+msgstr "카테고리 없음"
 
 msgid "the search"
 msgstr "검색"
@@ -3092,7 +3095,7 @@ msgid "New sky"
 msgstr "새 하늘"
 
 msgid "Background blur {}"
-msgstr ""
+msgstr "배경 흐림 {}"
 
 msgid "{} filter"
 msgstr "{} 필터"
@@ -3301,37 +3304,37 @@ msgid "That isn't in the synced folder."
 msgstr "동기화된 폴더 안에 없습니다."
 
 msgid "There's no icloudpd for this kind of computer."
-msgstr ""
+msgstr "이 종류의 컴퓨터용 icloudpd가 없습니다."
 
 msgid "Not looking for new photos"
-msgstr ""
+msgstr "새 사진을 찾지 않음"
 
 msgid "Looking for new photos…"
-msgstr ""
+msgstr "새 사진을 찾는 중…"
 
 msgid "Copying photos: {} so far"
-msgstr ""
+msgstr "사진 복사 중: 지금까지 {}개"
 
 msgid "Stopped: this drive is nearly full"
-msgstr ""
+msgstr "멈춤: 이 드라이브가 거의 가득 찼습니다"
 
 msgid "The program icloudpd is gone"
-msgstr ""
+msgstr "icloudpd 프로그램이 없어졌습니다"
 
 msgid "The last check didn't work. It's tried again later"
-msgstr ""
+msgstr "지난 확인에 실패했습니다. 나중에 다시 시도합니다"
 
 msgid "Looks for photos soon"
-msgstr ""
+msgstr "곧 사진을 찾습니다"
 
 msgid "Checked just now"
-msgstr ""
+msgstr "방금 확인함"
 
 msgid "Checked {} minutes ago"
-msgstr ""
+msgstr "{}분 전에 확인함"
 
 msgid "Looks for new photos every hour while Photos is open"
-msgstr ""
+msgstr "사진 앱이 열려 있는 동안 매시간 새 사진을 찾습니다"
 
 msgid "This service can't do that."
 msgstr "이 서비스에서는 할 수 없습니다."

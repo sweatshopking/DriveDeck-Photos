@@ -1644,7 +1644,7 @@ msgstr ""
 msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
 msgstr ""
 
-msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
 msgstr ""
 
 msgid "Keep order"
@@ -1660,6 +1660,9 @@ msgid "Photos stays offline now, so nothing can be fetched. Options has the swit
 msgstr ""
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr ""
+
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
 msgstr ""
 
 msgid "These cards are in Options, under Help, whenever you want them again."
