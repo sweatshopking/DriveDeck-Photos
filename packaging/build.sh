@@ -101,7 +101,7 @@ Priority: optional
 Architecture: $DEB_ARCH
 Maintainer: sweatshopking <336541686+sweatshopking@users.noreply.github.com>
 Depends: $linked, $runtime
-Recommends: libmpv2 | libmpv1, libheif-plugin-libde265 | libheif1 (<< 1.17), libraw23t64 | libraw24 | libraw23 | libraw20, xdg-desktop-portal
+Recommends: libmpv2 | libmpv1, libheif-plugin-libde265 | libheif1 (<< 1.17), libraw23t64 | libraw24 | libraw23 | libraw20, libturbojpeg | libturbojpeg0, xdg-desktop-portal
 Homepage: https://github.com/sweatshopking/DriveDeck-Photos
 Description: DriveDeck Photos: see, find and edit the photos you keep in the cloud
  A photo library, viewer and editor for the photos and videos you keep in the

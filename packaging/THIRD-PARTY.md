@@ -54,6 +54,7 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
 
 HEIC photos are read with libheif (LGPL-3.0) and videos are played with mpv's library (LGPL-2.1 or GPL-2.0, as your
 system builds it). RAW photos that hold only a small picture are developed with LibRaw (LGPL-2.1 or CDDL-1.0).
+Photos that are only turned are turned with libjpeg-turbo (IJG and BSD-3-Clause), where your system has it.
 The .deb and .rpm use the ones of your system.
 
 The AppImage carries unmodified copies of these and of what they need, from Ubuntu. Inside it,

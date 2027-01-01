@@ -17,6 +17,7 @@ Requires:       xdg-utils
 Recommends:     libmpv.so.2()(64bit)
 # develops RAW photos that hold only a small picture
 Recommends:     LibRaw
+Recommends:     libturbojpeg.so.0()(64bit)
 Recommends:     xdg-desktop-portal
 
 %global debug_package %{nil}
