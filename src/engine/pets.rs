@@ -10,6 +10,7 @@ use std::path::Path;
 
 use image::RgbImage;
 use image::imageops::{self, FilterType};
+use tract_onnx::pb::ModelProto;
 use tract_onnx::prelude::*;
 
 use super::faces::{Face, Kind, MODELS, one_long};
@@ -26,26 +27,33 @@ const LEAST: f32 = 90.0;
 
 type Plan = SimplePlan<TypedFact, Box<dyn TypedOp>, Graph<TypedFact, Box<dyn TypedOp>>>;
 
+/// What tract needs changed in a model.
+fn ready(model: &mut ModelProto) {
+    // (what it says about sizes on the way is for any picture, not this size)
+    let Some(g) = &mut model.graph else { return };
+    g.value_info.clear();
+    for o in &mut g.output {
+        o.r#type = None;
+    }
+    // (DINOv2's map of places is made to fit the picture by a curve, which tract hasn't got: a
+    // straight line does it as well. Only the curve: YOLOX makes its maps bigger by doubling each
+    // spot, and blurred, it takes two animals for one)
+    for n in g.node.iter_mut().filter(|n| n.op_type == "Resize") {
+        for a in n
+            .attribute
+            .iter_mut()
+            .filter(|a| a.name == "mode" && a.s == b"cubic")
+        {
+            a.s = b"linear".to_vec();
+        }
+    }
+}
+
 fn plan(dir: &Path, m: &File, side: usize) -> Result<Plan, String> {
     let plan = || -> TractResult<Plan> {
         let onnx = tract_onnx::onnx();
         let mut said = onnx.proto_model_for_path(dir.join(m.name))?;
-        // (its map of places is made to fit the picture by a curve, which tract hasn't got: a
-        // straight line does it as well)
-        // (and what it says about sizes on the way is for any picture, not this size)
-        if let Some(g) = &mut said.graph {
-            g.value_info.clear();
-            for o in &mut g.output {
-                o.r#type = None;
-            }
-        }
-        for n in said.graph.iter_mut().flat_map(|g| &mut g.node) {
-            if n.op_type == "Resize" {
-                for a in n.attribute.iter_mut().filter(|a| a.name == "mode") {
-                    a.s = b"linear".to_vec();
-                }
-            }
-        }
+        ready(&mut said);
         onnx.model_for_proto_model(&said)?
             .with_input_fact(0, f32::fact([1, 3, side, side]).into())?
             .into_optimized()?
@@ -249,6 +257,36 @@ mod tests {
         // (3.5 · 16 / 0.5 = 112, less half of 128; and it stays inside the photo)
         assert!((f.x - 48.0).abs() < 0.1 && (f.w - 128.0).abs() < 0.1);
         assert!((f.y - 48.0).abs() < 0.1 && (f.h - 64.0).abs() < 0.1);
+    }
+
+    #[test]
+    fn only_a_curve_is_made_straight() {
+        use tract_onnx::pb::{AttributeProto, GraphProto, NodeProto};
+        let node = |mode: &[u8]| NodeProto {
+            op_type: "Resize".into(),
+            attribute: vec![AttributeProto {
+                name: "mode".into(),
+                s: mode.to_vec(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let mut m = ModelProto {
+            graph: Some(GraphProto {
+                node: vec![node(b"nearest"), node(b"cubic")],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        ready(&mut m);
+        let modes: Vec<_> = m
+            .graph
+            .unwrap()
+            .node
+            .iter()
+            .map(|n| n.attribute[0].s.clone())
+            .collect();
+        assert_eq!(modes, [b"nearest".to_vec(), b"linear".to_vec()]);
     }
 
     /// Every cat and dog in the photos listed in `DDP_LIST`, into `DDP_OUT` (as
