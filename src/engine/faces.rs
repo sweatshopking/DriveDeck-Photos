@@ -14,7 +14,7 @@ use tract_onnx::prelude::*;
 use super::fetch::{self, File};
 
 /// Raised when faces have to be looked for again (another model, or a better way).
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 /// How many numbers a face is.
 pub const LONG: usize = 128;
@@ -37,6 +37,14 @@ impl Kind {
         }
     }
 
+    /// This sure, and it's one wherever it is. Less sure, and it's only one beside another (`beside`).
+    pub fn sure(self) -> f32 {
+        match self {
+            Kind::Person => 0.8,
+            Kind::Cat | Kind::Dog => 0.5,
+        }
+    }
+
     /// How many numbers say what one is like.
     pub fn long(self) -> usize {
         match self {
@@ -51,6 +59,9 @@ const SIDE: usize = 640;
 
 /// Faces smaller than this (in pixels of the photo, up to `LOOK` long) say too little.
 const LEAST: f32 = 36.0;
+
+/// A face this sure counts beside another one (see `beside`).
+const BESIDE: f32 = 0.5;
 
 /// The size a photo is looked at.
 pub const LOOK: u32 = 1600;
@@ -149,27 +160,28 @@ impl Finder {
         })
     }
 
+    fn face(&self, img: &RgbImage, f: &Found) -> Result<Face, String> {
+        let (w, h) = (img.width() as f32, img.height() as f32);
+        Ok(Face {
+            kind: Kind::Person,
+            x: (f.x / w).clamp(0.0, 1.0),
+            y: (f.y / h).clamp(0.0, 1.0),
+            w: (f.w / w).min(1.0),
+            h: (f.h / h).min(1.0),
+            sure: f.sure,
+            like: self
+                .tell(&upright(img, &f.points))
+                .map_err(|e| e.to_string())?,
+        })
+    }
+
     /// The faces of a photo (upright, `LOOK` long at most), the biggest first.
     pub fn faces(&self, img: &RgbImage) -> Result<Vec<Face>, String> {
-        let (w, h) = (img.width() as f32, img.height() as f32);
-        let mut out = Vec::new();
-        for f in look(&self.find, img).map_err(|e| e.to_string())? {
-            if f.w.min(f.h) < LEAST {
-                continue;
-            }
-            let like = self
-                .tell(&upright(img, &f.points))
-                .map_err(|e| e.to_string())?;
-            out.push(Face {
-                kind: Kind::Person,
-                x: (f.x / w).clamp(0.0, 1.0),
-                y: (f.y / h).clamp(0.0, 1.0),
-                w: (f.w / w).min(1.0),
-                h: (f.h / h).min(1.0),
-                sure: f.sure,
-                like,
-            });
-        }
+        let found = see(&self.find, img, BESIDE).map_err(|e| e.to_string())?;
+        let mut out = with_beside(found)
+            .iter()
+            .map(|f| self.face(img, f))
+            .collect::<Result<Vec<Face>, String>>()?;
         out.sort_by(|a, b| (b.w * b.h).total_cmp(&(a.w * a.h)));
         Ok(out)
     }
@@ -189,8 +201,13 @@ impl Finder {
     }
 }
 
-/// Where the faces are, in pixels.
+/// Where the faces are, in pixels: those it's sure of.
 pub(super) fn look(plan: &Plan, img: &RgbImage) -> TractResult<Vec<Found>> {
+    see(plan, img, Kind::Person.sure()).map(one_each)
+}
+
+/// Every box that's a face to it, this sure at least: many for each face.
+fn see(plan: &Plan, img: &RgbImage, least: f32) -> TractResult<Vec<Found>> {
     // (as big as fits, from the top left; the rest stays black)
     let k = SIDE as f32 / img.width().max(img.height()) as f32;
     let side = |v: u32| ((v as f32 * k).round() as u32).clamp(1, SIDE as u32);
@@ -216,7 +233,7 @@ pub(super) fn look(plan: &Plan, img: &RgbImage) -> TractResult<Vec<Found>> {
         let s = step as f32;
         for i in 0..wide * wide {
             let sure = (class[i].clamp(0.0, 1.0) * thing[i].clamp(0.0, 1.0)).sqrt();
-            if sure < 0.8 {
+            if sure < least {
                 continue;
             }
             let (c, r) = ((i % wide) as f32, (i / wide) as f32);
@@ -236,7 +253,7 @@ pub(super) fn look(plan: &Plan, img: &RgbImage) -> TractResult<Vec<Found>> {
             });
         }
     }
-    Ok(one_each(found))
+    Ok(found)
 }
 
 /// Made as long as 1, so how alike two are is just their product.
@@ -293,6 +310,67 @@ fn one_each(mut all: Vec<Found>) -> Vec<Found> {
         });
         if !same {
             out.push(f);
+        }
+    }
+    out
+}
+
+/// Those it's sure of, and those beside them.
+fn with_beside(all: Vec<Found>) -> Vec<Found> {
+    let (sure, mut less): (Vec<Found>, _) =
+        all.into_iter().partition(|f| f.sure >= Kind::Person.sure());
+    let big = |f: &Found| f.w.min(f.h) >= LEAST;
+    let mut out = one_each(sure);
+    out.retain(big);
+    less.retain(big);
+    less.sort_by(|a, b| b.sure.total_cmp(&a.sure));
+    let at = |v: &[Found]| -> Vec<Frame> { v.iter().map(|f| [f.x, f.y, f.w, f.h]).collect() };
+    let more = beside(&at(&out), &at(&less), 0.3, 0.7);
+    out.extend(more.into_iter().map(|i| less[i]));
+    out
+}
+
+/// Where something is: x, y, width and height.
+pub type Frame = [f32; 4];
+
+/// How much of two is the same: of both together, and of the smaller one.
+pub(crate) fn shared(a: &Frame, b: &Frame) -> (f32, f32) {
+    let w = (a[0] + a[2]).min(b[0] + b[2]) - a[0].max(b[0]);
+    let h = (a[1] + a[3]).min(b[1] + b[3]) - a[1].max(b[1]);
+    let both = w.max(0.0) * h.max(0.0);
+    let (a, b) = (a[2] * a[3], b[2] * b[3]);
+    (both / (a + b - both).max(1e-9), both / a.min(b).max(1e-9))
+}
+
+/// Two that touch (a kiss, a pile of cats): the finder is sure of one, and only half sure of the
+/// other, which is partly hidden or seen from the side. So those it's less sure of count as well
+/// when they're right beside one it's sure of, and not that same one once more. Alone they don't:
+/// there it's often a hand, or a cushion. Which of `less` (the surest first) that is. `same`: as
+/// much alike as this, and two boxes are of the same one. `inside`: with this much of the smaller
+/// one in the other, it's a part of that one (an eye, a paw), or that one and something more.
+pub(super) fn beside(sure: &[Frame], less: &[Frame], same: f32, inside: f32) -> Vec<usize> {
+    // (this close, in parts of the smaller one)
+    const GAP: f32 = 0.15;
+    // (an ear beside a face, or a face and a whole crowd, aren't two of a kind)
+    const BIGGER: f32 = 4.0;
+    let touch = |a: &Frame, b: &Frame| {
+        (0..2).all(|i| {
+            let apart = a[i].max(b[i]) - (a[i] + a[i + 2]).min(b[i] + b[i + 2]);
+            apart < GAP * a[i + 2].min(b[i + 2])
+        })
+    };
+    let mut out: Vec<usize> = Vec::new();
+    for (i, f) in less.iter().enumerate() {
+        let known = sure.iter().chain(out.iter().map(|i| &less[*i]));
+        let again = known
+            .map(|o| shared(f, o))
+            .any(|(all, part)| all > same || part > inside);
+        let near = sure.iter().any(|o| {
+            let times = f[2] * f[3] / (o[2] * o[3]).max(1e-9);
+            touch(f, o) && (1.0 / BIGGER..BIGGER).contains(&times)
+        });
+        if near && !again {
+            out.push(i);
         }
     }
     out
@@ -380,6 +458,47 @@ mod tests {
             let p = out.get_pixel(x.round() as u32, y.round() as u32);
             assert!(p[0] > 150 && p[1].abs_diff(40 * i as u8) < 20, "{i}: {p:?}");
         }
+    }
+
+    #[test]
+    fn the_other_one_in_a_kiss_counts_and_a_hand_doesnt() {
+        let f = |x: f32, y: f32, w: f32, sure: f32| Found {
+            x,
+            y,
+            w,
+            h: w * 1.3,
+            sure,
+            points: [(0.0, 0.0); 5],
+        };
+        let found =
+            |all: &[Found]| -> Vec<f32> { with_beside(all.to_vec()).iter().map(|f| f.x).collect() };
+        // two that kiss: the second is half hidden; and its box comes more than once
+        let kiss = [
+            f(100.0, 100.0, 100.0, 0.9),
+            f(180.0, 110.0, 90.0, 0.6),
+            f(184.0, 112.0, 90.0, 0.55),
+        ];
+        assert_eq!(found(&kiss), [100.0, 180.0]);
+        // nobody it's sure of: nobody
+        assert!(found(&kiss[1..]).is_empty());
+        // somewhere else in the photo; hardly anything; the same face again; an ear; far too small
+        for other in [
+            f(400.0, 100.0, 90.0, 0.75),
+            f(180.0, 110.0, 90.0, 0.4),
+            f(120.0, 105.0, 100.0, 0.7),
+            f(195.0, 130.0, 40.0, 0.7),
+            f(198.0, 110.0, 30.0, 0.7),
+        ] {
+            let all: Vec<Found> = [kiss[0], other].into_iter().collect();
+            let all = all
+                .into_iter()
+                .filter(|f| f.sure >= BESIDE)
+                .collect::<Vec<_>>();
+            assert_eq!(found(&all), [100.0], "{other:?}");
+        }
+        // one it's only half sure of isn't a reason to believe in a third
+        let row = [kiss[0], kiss[1], f(265.0, 110.0, 90.0, 0.6)];
+        assert_eq!(found(&row), [100.0, 180.0]);
     }
 
     #[test]

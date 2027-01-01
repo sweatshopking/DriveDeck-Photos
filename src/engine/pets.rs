@@ -13,15 +13,16 @@ use image::imageops::{self, FilterType};
 use tract_onnx::pb::ModelProto;
 use tract_onnx::prelude::*;
 
-use super::faces::{Face, Kind, MODELS, one_long};
+use super::faces::{Face, Frame, Kind, MODELS, beside, one_long};
 use super::fetch::File;
 
 /// The picture an animal is looked for in.
 pub(super) const SIDE: usize = 416;
 /// The picture it's told by.
 const TELL: usize = 224;
-/// How sure it has to be: what's hardly seen can't be told apart either.
-const SURE: f32 = 0.5;
+/// A pet this sure counts beside another one (see `faces::beside`). Alone it has to be surer
+/// (`Kind::sure`): what's hardly seen can't be told apart either.
+const BESIDE: f32 = 0.3;
 /// Animals smaller than this (in pixels of the photo as it's looked at) say too little.
 const LEAST: f32 = 90.0;
 
@@ -91,28 +92,26 @@ impl Finder {
         })
     }
 
+    fn pet(&self, img: &RgbImage, f: &Found) -> Result<Face, String> {
+        let (w, h) = (img.width() as f32, img.height() as f32);
+        let part = imageops::crop_imm(img, f.x as u32, f.y as u32, f.w as u32, f.h as u32);
+        Ok(Face {
+            kind: f.kind,
+            x: f.x / w,
+            y: f.y / h,
+            w: f.w / w,
+            h: f.h / h,
+            sure: f.sure,
+            like: self.tell(&part.to_image()).map_err(|e| e.to_string())?,
+        })
+    }
+
     /// The cats and dogs of a photo (upright, `faces::LOOK` long at most).
     pub fn pets(&self, img: &RgbImage) -> Result<Vec<Face>, String> {
         let (w, h) = (img.width() as f32, img.height() as f32);
-        let mut out = Vec::new();
         let (rows, k) = look(&self.find, img).map_err(|e| e.to_string())?;
-        for f in one_each(read(&rows, k, (w, h))) {
-            if f.w.min(f.h) < LEAST {
-                continue;
-            }
-            let part = imageops::crop_imm(img, f.x as u32, f.y as u32, f.w as u32, f.h as u32);
-            let like = self.tell(&part.to_image()).map_err(|e| e.to_string())?;
-            out.push(Face {
-                kind: f.kind,
-                x: f.x / w,
-                y: f.y / h,
-                w: f.w / w,
-                h: f.h / h,
-                sure: f.sure,
-                like,
-            });
-        }
-        Ok(out)
+        let found = with_beside(read(&rows, k, (w, h), BESIDE));
+        found.iter().map(|f| self.pet(img, f)).collect()
     }
 
     fn tell(&self, pet: &RgbImage) -> TractResult<Vec<f32>> {
@@ -166,7 +165,7 @@ pub(super) fn look(plan: &Plan, img: &RgbImage) -> TractResult<(Vec<f32>, f32)> 
 
 /// What the model said, a row for every spot of three grids: where, how sure it's anything, and
 /// how much it's each of 80 things.
-fn read(rows: &[f32], k: f32, (w, h): (f32, f32)) -> Vec<Found> {
+fn read(rows: &[f32], k: f32, (w, h): (f32, f32), least: f32) -> Vec<Found> {
     const LONG: usize = 85;
     const CAT: usize = 5 + 15;
     const DOG: usize = 5 + 16;
@@ -187,7 +186,7 @@ fn read(rows: &[f32], k: f32, (w, h): (f32, f32)) -> Vec<Found> {
             };
             let sure = r[4] * much;
             // (a bear, a sheep or a cushion that's only a little like one isn't one)
-            if sure < SURE || r[5..].iter().any(|v| *v > much) {
+            if sure < least || r[5..].iter().any(|v| *v > much) {
                 continue;
             }
             let (cx, cy) = (
@@ -230,6 +229,21 @@ fn one_each(mut all: Vec<Found>) -> Vec<Found> {
     out
 }
 
+/// Those it's sure of, and those beside them.
+fn with_beside(all: Vec<Found>) -> Vec<Found> {
+    let (sure, mut less): (Vec<Found>, _) = all.into_iter().partition(|f| f.sure >= f.kind.sure());
+    let big = |f: &Found| f.w.min(f.h) >= LEAST;
+    let mut out = one_each(sure);
+    out.retain(big);
+    less.retain(big);
+    less.sort_by(|a, b| b.sure.total_cmp(&a.sure));
+    let at = |v: &[Found]| -> Vec<Frame> { v.iter().map(|f| [f.x, f.y, f.w, f.h]).collect() };
+    // (less than for faces: the back half of a dog, or its tail, looks a bit like a dog as well)
+    let more = beside(&at(&out), &at(&less), 0.45, 0.4);
+    out.extend(more.into_iter().map(|i| less[i]));
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -250,7 +264,7 @@ mod tests {
         }
         let r = &mut rows[at(400)..at(400) + 85];
         (r[4], r[5 + 15], r[5 + 21]) = (1.0, 0.7, 0.8);
-        let found = one_each(read(&rows, 0.5, (1280.0, 960.0)));
+        let found = one_each(read(&rows, 0.5, (1280.0, 960.0), BESIDE));
         assert_eq!(found.len(), 1);
         let f = found[0];
         assert_eq!((f.kind, f.sure), (Kind::Dog, 0.9));
@@ -287,6 +301,32 @@ mod tests {
             .map(|n| n.attribute[0].s.clone())
             .collect();
         assert_eq!(modes, [b"nearest".to_vec(), b"linear".to_vec()]);
+    }
+
+    #[test]
+    fn pets_in_a_pile_are_counted_one_by_one() {
+        let f = |kind, x: f32, sure| Found {
+            kind,
+            x,
+            y: 200.0,
+            w: 300.0,
+            h: 250.0,
+            sure,
+        };
+        let found = |all: &[Found]| -> Vec<(Kind, f32)> {
+            let all = with_beside(all.to_vec());
+            all.iter().map(|f| (f.kind, f.x)).collect()
+        };
+        let (cat, dog) = (Kind::Cat, Kind::Dog);
+        let pile = [f(cat, 100.0, 0.8), f(dog, 320.0, 0.35), f(cat, 330.0, 0.32)];
+        // (a cat and a dog in the same place are one, whichever it's surer of)
+        assert_eq!(found(&pile), [(cat, 100.0), (dog, 320.0)]);
+        // alone it's a cushion; and the same cat isn't two
+        assert!(found(&pile[1..]).is_empty());
+        assert_eq!(found(&[pile[0], f(cat, 150.0, 0.45)]), [(cat, 100.0)]);
+        assert_eq!(found(&[pile[0], f(dog, 700.0, 0.45)]), [(cat, 100.0)]);
+        // nor is its back half another one
+        assert_eq!(found(&[pile[0], f(cat, 250.0, 0.45)]), [(cat, 100.0)]);
     }
 
     /// Every cat and dog in the photos listed in `DDP_LIST`, into `DDP_OUT` (as

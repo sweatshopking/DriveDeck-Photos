@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use rusqlite::{OptionalExtension, params};
 
 use super::Library;
-use crate::engine::faces::{self, Face, Kind, LONG, alike};
+use crate::engine::faces::{self, Face, Frame, Kind, LONG, alike, shared};
 
 /// This much alike, less what's usual (`faces::usual`), and it's the same one; and this much for
 /// two groups to be one. A mix-up is worse than someone in two groups, which naming joins.
@@ -53,6 +53,34 @@ pub struct Before {
     looks: Vec<i64>,
     /// Albums that fill themselves with them, and who that was.
     albums: Vec<(i64, i64)>,
+}
+
+/// A face as it's kept: where and how sure, what it's like, and its kind.
+pub(super) type FaceRow = ([f64; 5], Vec<u8>, i64);
+
+fn row(f: &Face) -> FaceRow {
+    let at = [f.x, f.y, f.w, f.h, f.sure].map(f64::from);
+    (at, bytes(&f.like), f.kind as i64)
+}
+
+/// From five columns with where it is and how sure, what it's like, and its kind.
+pub(super) fn face_row(r: &rusqlite::Row, from: usize) -> rusqlite::Result<FaceRow> {
+    let mut at = [0.0; 5];
+    for (i, v) in at.iter_mut().enumerate() {
+        *v = r.get(from + i)?;
+    }
+    Ok((at, r.get(from + 5)?, r.get(from + 6)?))
+}
+
+fn frame(r: &FaceRow) -> Frame {
+    std::array::from_fn(|i| r.0[i] as f32)
+}
+
+/// How much two frames are the same, when they're of the same one. (Kinds of pets are taken for each
+/// other: only people are apart.)
+fn same_one(a: &FaceRow, b: &FaceRow) -> Option<f32> {
+    let much = shared(&frame(a), &frame(b)).0;
+    (much > 0.5 && a.1.len() == b.1.len()).then_some(much)
 }
 
 /// A photo to look for faces in.
@@ -207,19 +235,89 @@ impl Library {
 
     /// Keeps the faces of a photo, in place of any it had.
     pub fn put_faces(&self, t: &ToLook, found: &[Face]) -> rusqlite::Result<()> {
-        self.db
-            .execute("DELETE FROM main.faces WHERE item = ?1", [t.item])?;
-        for f in found {
-            self.db.execute(
-                "INSERT INTO main.faces (item, x, y, w, h, sure, like, kind) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                params![t.item, f.x, f.y, f.w, f.h, f.sure, bytes(&f.like), f.kind as i64],
-            )?;
+        self.put_rows(t.item, t.modified, found.iter().map(row).collect())
+    }
+
+    /// The same. Looked at once more, and the photo is still what it was: whoever was found in the
+    /// same place stays who they were, and nobody with a name goes.
+    pub(super) fn put_rows(
+        &self,
+        item: i64,
+        modified: i64,
+        found: Vec<FaceRow>,
+    ) -> rusqlite::Result<()> {
+        let mut old: Vec<(i64, Option<i64>, FaceRow)> = self
+            .db
+            .prepare_cached(
+                "SELECT f.id, f.grp, f.x, f.y, f.w, f.h, f.sure, f.like, f.kind FROM main.faces f
+                 JOIN main.faced d ON d.item = f.item AND d.modified = ?2 WHERE f.item = ?1",
+            )?
+            .query_map([item, modified], |r| {
+                Ok((r.get(0)?, r.get(1)?, face_row(r, 2)?))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        let mut pairs: Vec<(f32, usize, usize)> = Vec::new();
+        for (i, f) in found.iter().enumerate() {
+            let much = old.iter().enumerate();
+            pairs.extend(much.filter_map(|(k, o)| Some((same_one(f, &o.2)?, i, k))));
+        }
+        pairs.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let mut is: Vec<Option<i64>> = vec![None; found.len()];
+        let mut taken: HashSet<i64> = HashSet::new();
+        for (_, i, k) in pairs {
+            if is[i].is_none() && taken.insert(old[k].0) {
+                is[i] = Some(old[k].0);
+            }
+        }
+        old.retain(|o| taken.contains(&o.0) || o.1.is_some_and(|g| g > 0));
+        let stay: HashSet<i64> = old.iter().map(|o| o.0).collect();
+        let all: Vec<i64> = self
+            .db
+            .prepare_cached("SELECT id FROM main.faces WHERE item = ?1")?
+            .query_map([item], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        for id in all.into_iter().filter(|id| !stay.contains(id)) {
+            self.db
+                .execute("DELETE FROM main.faces WHERE id = ?1", [id])?;
+        }
+        for (f, id) in found.iter().zip(is) {
+            match id {
+                Some(id) => self.change_face(id, f)?,
+                None => self.new_face(item, f)?,
+            }
         }
         self.db.execute(
             "INSERT OR REPLACE INTO main.faced (item, version, modified) VALUES (?1, ?2, ?3)",
-            params![t.item, faces::VERSION, t.modified],
+            params![item, faces::VERSION, modified],
         )?;
         Ok(())
+    }
+
+    fn new_face(&self, item: i64, (at, like, kind): &FaceRow) -> rusqlite::Result<()> {
+        self.db.prepare_cached(
+            "INSERT INTO main.faces (item, x, y, w, h, sure, like, kind) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        )?
+        .execute(params![item, at[0], at[1], at[2], at[3], at[4], like, kind])
+        .map(|_| ())
+    }
+
+    fn change_face(&self, id: i64, (at, like, kind): &FaceRow) -> rusqlite::Result<()> {
+        self.db.prepare_cached(
+            "UPDATE main.faces SET x = ?2, y = ?3, w = ?4, h = ?5, sure = ?6, like = ?7, kind = ?8 WHERE id = ?1",
+        )?
+        .execute(params![id, at[0], at[1], at[2], at[3], at[4], like, kind])
+        .map(|_| ())
+    }
+
+    /// The faces in a photo: number, where, and the kind.
+    pub fn faces_in(&self, item: i64) -> rusqlite::Result<Vec<(i64, Frame, Kind)>> {
+        self.db
+            .prepare_cached("SELECT id, x, y, w, h, kind FROM main.faces WHERE item = ?1")?
+            .query_map([item], |r| {
+                let at = [r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?];
+                Ok((r.get(0)?, at, Kind::of(r.get(5)?)))
+            })?
+            .collect()
     }
 
     /// Puts the faces that are in no group yet in the one they fit, or a new one. True if any were.
@@ -319,11 +417,11 @@ impl Library {
         afresh: bool,
         gone: &HashSet<i64>,
     ) -> rusqlite::Result<Option<Vec<(i64, i64)>>> {
-        type Row = (i64, i64, Option<i64>, Vec<f32>);
+        type Row = (i64, i64, Option<i64>, Vec<f32>, f32);
         let mut all: Vec<Row> = self
             .db
             .prepare(
-                "SELECT id, item, grp, like FROM main.faces
+                "SELECT id, item, grp, like, sure FROM main.faces
                  WHERE item IN (SELECT id FROM main.items) ORDER BY w * h * sure DESC",
             )?
             .query_map([], |r| {
@@ -332,6 +430,7 @@ impl Library {
                     r.get(1)?,
                     r.get(2)?,
                     numbers(&r.get::<_, Vec<u8>>(3)?),
+                    r.get(4)?,
                 ))
             })?
             .collect::<rusqlite::Result<_>>()?;
@@ -378,7 +477,7 @@ impl Library {
                     .push((faces::usual(&like), like));
             }
         }
-        for (_, item, g, like) in &all {
+        for (_, item, g, like, _) in &all {
             if let Some(g) = g {
                 let g = group(*g, like.len(), &mut groups);
                 groups[g].add(like);
@@ -392,9 +491,16 @@ impl Library {
             not.get(&g.id)
                 .is_some_and(|n| n.iter().any(|(u, x)| alike(x, like) - u - usual > least))
         };
-        for (id, item, _, like) in all.iter().filter(|f| f.2.is_none()) {
+        for (id, item, _, like, sure) in all.iter().filter(|f| f.2.is_none()) {
             let (usual, pet) = (faces::usual(like), like.len() != LONG);
-            let same = limits(pet).0;
+            // (one that's half hidden is easily taken for somebody else: it has to be as much like
+            // them as two groups)
+            let least = if pet { Kind::Dog } else { Kind::Person }.sure();
+            let same = if *sure < least {
+                limits(pet).1
+            } else {
+                limits(pet).0
+            };
             // (nobody is in a photo twice)
             let best = groups
                 .iter()
@@ -1057,6 +1163,159 @@ mod tests {
         lib.forget_people().unwrap();
         assert!(lib.people().unwrap().is_empty());
         assert_eq!(lib.to_look(false).unwrap().len(), 1);
+    }
+
+    /// Somebody's face at a place of their own in the photo.
+    fn at(x: f32, who: usize, sure: f32) -> Face {
+        Face {
+            x,
+            sure,
+            ..face(who, 0)
+        }
+    }
+
+    /// The photo that `add` made of this number.
+    fn first(lib: &Library, n: usize) -> ToLook {
+        let path = format!("{n}.jpg");
+        let q = "SELECT id, modified FROM items WHERE path = ?1";
+        let (item, modified) =
+            (lib.db.query_row(q, [&path], |r| Ok((r.get(0)?, r.get(1)?)))).unwrap();
+        ToLook {
+            item,
+            account: "a".into(),
+            path,
+            modified,
+            online: false,
+        }
+    }
+
+    /// Who's in a photo: the name, and where.
+    fn who(lib: &Library, item: i64) -> Vec<(String, f32)> {
+        let all = lib.people().unwrap();
+        let mut v: Vec<(String, f32)> = all
+            .iter()
+            .flat_map(|p| p.faces.iter().map(move |f| (p.name.clone(), f)))
+            .filter(|(_, f)| f.1 == item)
+            .map(|(n, f)| (n, f.2[0]))
+            .collect();
+        v.sort_by(|a, b| a.1.total_cmp(&b.1));
+        v
+    }
+
+    #[test]
+    fn looked_at_again_nobody_loses_their_name() {
+        let lib = library(&[&[1], &[1], &[2], &[]]);
+        let (ann, _) = lib.name_person(lib.people().unwrap()[0].id, "Ann").unwrap();
+        // one that isn't much like her was given her name by hand
+        let odd = lib
+            .people()
+            .unwrap()
+            .iter()
+            .find(|p| p.id != ann)
+            .unwrap()
+            .id;
+        lib.name_person(odd, "ann").unwrap();
+        assert_eq!(sizes(&lib), [("Ann".into(), 3)]);
+        let was: Vec<_> = (0..3)
+            .map(|n| lib.faces_in(first(&lib, n).item).unwrap())
+            .collect();
+
+        // an older version looked at them: they're looked at again
+        lib.db.execute("UPDATE faced SET version = 2", []).unwrap();
+        assert_eq!(lib.to_look(false).unwrap().len(), 4);
+        // this time there's another one beside each; the frame is a little different, too
+        for n in 0..3 {
+            let who = if n == 2 { 2 } else { 1 };
+            let found = [at(0.5, 20 + n, 0.6), at(0.21, who, 0.9)];
+            lib.put_faces(&first(&lib, n), &found).unwrap();
+        }
+        lib.sort_faces().unwrap();
+        for (n, was) in was.iter().enumerate() {
+            let t = first(&lib, n);
+            assert_eq!(
+                who(&lib, t.item),
+                [("Ann".into(), 0.21), (String::new(), 0.5)]
+            );
+            assert!(
+                lib.faces_in(t.item)
+                    .unwrap()
+                    .iter()
+                    .any(|f| f.0 == was[0].0)
+            );
+        }
+        assert_eq!(lib.to_look(false).unwrap().len(), 1);
+        // she isn't found this time: her name there stays. One without a name just goes
+        lib.put_faces(&first(&lib, 2), &[]).unwrap();
+        assert_eq!(who(&lib, first(&lib, 2).item), [("Ann".into(), 0.21)]);
+        // the photo itself is another one now: it's all found anew
+        lib.db
+            .execute("UPDATE items SET modified = 99", [])
+            .unwrap();
+        let t = ToLook {
+            modified: 99,
+            ..first(&lib, 2)
+        };
+        lib.put_faces(&t, &[]).unwrap();
+        assert!(who(&lib, t.item).is_empty());
+    }
+
+    #[test]
+    fn half_hidden_it_has_to_be_more_like_them() {
+        // (as much like her as 0.42, less what's usual: enough for one it's sure of)
+        let lib = library(&[&[1], &[1]]);
+        let one = |sure: f32, like: f32| {
+            let mut f = face(1, 0);
+            let (mut other, mid) = (vec![0.0; LONG], face(1, 0).like);
+            other[7] = 1.0;
+            let much = (0..1000).map(|i| i as f32 / 1000.0).find(|m| {
+                let v: Vec<f32> = mid
+                    .iter()
+                    .zip(&other)
+                    .map(|(a, b)| a * m + b * (1.0 - m))
+                    .collect();
+                f.like = faces::one_long(v);
+                alike(&f.like, &mid) - faces::usual(&f.like) - faces::usual(&mid) > like
+            });
+            assert!(much.is_some());
+            f.sure = sure;
+            f
+        };
+        let groups = |f: Face| {
+            lib.put_faces(&first(&lib, 1), &[]).unwrap();
+            lib.put_faces(&first(&lib, 1), &[f]).unwrap();
+            lib.sort_faces().unwrap();
+            lib.people().unwrap().len()
+        };
+        assert_eq!(groups(one(0.9, 0.41)), 1);
+        assert_eq!(groups(one(0.6, 0.41)), 2);
+        assert_eq!(groups(one(0.6, 0.5)), 1);
+    }
+
+    #[test]
+    fn a_name_never_goes_to_whoever_is_beside_them() {
+        let lib = library(&[&[1], &[1]]);
+        lib.name_person(lib.people().unwrap()[0].id, "Tom").unwrap();
+        let t = first(&lib, 0);
+        // he's missed this time, and there's a bigger one behind him and a smaller one before him
+        let found = [
+            Face {
+                w: 0.7,
+                h: 0.6,
+                ..at(0.1, 7, 0.9)
+            },
+            Face {
+                w: 0.1,
+                h: 0.1,
+                ..at(0.25, 8, 0.9)
+            },
+        ];
+        lib.put_faces(&t, &found).unwrap();
+        lib.sort_faces().unwrap();
+        let none = String::new;
+        assert_eq!(
+            who(&lib, t.item),
+            [(none(), 0.1), ("Tom".into(), 0.2), (none(), 0.25)]
+        );
     }
 
     #[test]

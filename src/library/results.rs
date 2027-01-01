@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 
 use super::Library;
+use super::people::{FaceRow, face_row};
 use crate::engine::{content, faces};
 
 /// The parts' own version: another one is left alone.
@@ -127,15 +128,6 @@ struct About {
 }
 
 type Two = (Option<Vec<u8>>, Option<Vec<u8>>);
-type FaceRow = ([f64; 5], Vec<u8>, i64);
-
-fn face_row(r: &rusqlite::Row, from: usize) -> rusqlite::Result<FaceRow> {
-    let mut at = [0.0; 5];
-    for (i, v) in at.iter_mut().enumerate() {
-        *v = r.get(from + i)?;
-    }
-    Ok((at, r.get(from + 5)?, r.get(from + 6)?))
-}
 
 /// Faces as they can be: anything else was damaged on its way.
 fn sound((at, like, kind): &FaceRow) -> bool {
@@ -351,17 +343,7 @@ impl Library {
                 faces::VERSION,
             )?
         {
-            self.db
-                .execute("DELETE FROM main.faces WHERE item = ?1", [item])?;
-            for (at, like, kind) in found {
-                self.db.prepare_cached(
-                    "INSERT INTO main.faces (item, x, y, w, h, sure, like, kind) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                )?.execute(params![item, at[0], at[1], at[2], at[3], at[4], like, kind])?;
-            }
-            self.db.execute(
-                "INSERT OR REPLACE INTO main.faced (item, version, modified) VALUES (?1, ?2, ?3)",
-                params![item, faces::VERSION, modified],
-            )?;
+            self.put_rows(item, modified, found.clone())?;
             note(FACES)?;
         }
         if let Some(row) = a.seen.as_ref().filter(|_| s.seen)
