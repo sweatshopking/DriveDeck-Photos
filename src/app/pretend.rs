@@ -146,6 +146,30 @@ fn the_arrow_keys_pass_by_what_a_menu_does_not_have() {
     );
 }
 
+/// (Two things with one number: a click on the second does the first.)
+#[test]
+fn each_thing_in_a_menu_has_a_number_of_its_own() {
+    let ui = std::str::from_utf8(include_bytes!("../../ui/app.slint")).unwrap();
+    let twice = |text: &str, before: &str| {
+        let mut all: Vec<u32> = (text.split(before).skip(1))
+            .filter_map(|t| {
+                let end = t.find(|c: char| !c.is_ascii_digit());
+                t[..end.unwrap_or(t.len())].parse().ok()
+            })
+            .collect();
+        all.sort();
+        let twice: Vec<_> = (all.windows(2)).filter(|w| w[0] == w[1]).collect();
+        assert!(!all.is_empty() && twice.is_empty(), "{twice:?}");
+    };
+    let menus: Vec<_> = ui.split("rows: [").skip(1).collect();
+    assert!(menus.len() > 5);
+    for m in menus {
+        twice(m.split_once("];").unwrap().0, "id: ");
+    }
+    let does = ui.split_once("function photo-does(").unwrap().1;
+    twice(does.split_once("\n    }").unwrap().0, "what == ");
+}
+
 #[test]
 fn a_click_points_out_the_one_that_was_missed() {
     use slint::platform::Key;

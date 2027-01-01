@@ -1167,7 +1167,7 @@ export component PhotosWindow inherits Window {
             { id: 3, icon: @image-url("icons/copy.svg"), text: @tr("Copy"), keys: "Ctrl C", away: root.menu-many },
             { id: 4, icon: @image-url("icons/file.svg"), text: root.menu-many ? @tr("Copy files") : @tr("Copy file") },
             { id: 25, icon: @image-url("icons/save.svg"), text: root.menu-many ? @tr("Save copies…") : @tr("Save a copy…"), keys: "Ctrl S" },
-            { id: 28, icon: @image-url("icons/print.svg"), text: @tr("Print…"), keys: "Ctrl P" },
+            { id: 31, icon: @image-url("icons/print.svg"), text: @tr("Print…"), keys: "Ctrl P" },
             { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: !root.keeps || (!root.menu-many && !root.menu-far) },
             { id: 16, icon: @image-url("icons/link.svg"), text: root.menu-many ? @tr("Share links…") : @tr("Share a link…") },
             { line: true },
@@ -1206,7 +1206,7 @@ export component PhotosWindow inherits Window {
             { id: 4, icon: @image-url("icons/file.svg"), text: @tr("Copy file") },
             { id: 27, icon: @image-url("icons/text.svg"), text: @tr("Copy the text in it"), away: root.v-loose || !root.v-text },
             { id: 25, icon: @image-url("icons/save.svg"), text: @tr("Save a copy…"), keys: "Ctrl S", away: root.v-loose },
-            { id: 28, icon: @image-url("icons/print.svg"), text: @tr("Print…"), keys: "Ctrl P" },
+            { id: 31, icon: @image-url("icons/print.svg"), text: @tr("Print…"), keys: "Ctrl P" },
             { id: 26, icon: @image-url("icons/cloud.svg"), text: @tr("Keep on this computer…"), away: root.v-loose || !root.keeps || !root.v-far },
             { id: 16, icon: @image-url("icons/link.svg"), text: @tr("Share a link…"), away: root.v-loose },
             { line: true, away: root.v-loose },
@@ -1253,7 +1253,7 @@ export component PhotosWindow inherits Window {
         else if what == 21 { S.start(id); }
         else if what == 22 { H.does(id); }
         else if what == 25 { W.ask(id); }
-        else if what == 28 { R.ask(id); }
+        else if what == 31 { R.ask(id); }
         else if what == 26 { J.ask(id); }
         else if what == 27 { root.copy-text(id); }
         else if what == 28 { P.point(id, P.inside-pet); }
