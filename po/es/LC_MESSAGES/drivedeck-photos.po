@@ -2926,6 +2926,12 @@ msgstr "Solo está en línea, por eso no se elimina desde aquí: no se podría r
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Otro programa tiene abierto el archivo. Vuelve a intentarlo en un momento."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "El portapapeles cambió mientras tanto, así que esta foto no se copió. Cópiala otra vez"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "No se ha podido copiar esta foto. Inténtalo de nuevo"
+
 msgid "It couldn't be deleted."
 msgstr "No se pudo eliminar."
 

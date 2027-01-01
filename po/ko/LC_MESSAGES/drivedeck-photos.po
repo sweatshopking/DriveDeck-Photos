@@ -2904,6 +2904,12 @@ msgstr "온라인에만 있으므로 여기서는 삭제되지 않습니다. 되
 msgid "Another program has the file open. Try again in a moment."
 msgstr "다른 프로그램에서 파일을 열어 두었습니다. 잠시 후 다시 시도하세요."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "그사이 클립보드가 바뀌어 이 사진은 복사되지 않았습니다. 다시 복사하세요"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "이 사진을 복사하지 못했습니다. 다시 시도하세요"
+
 msgid "It couldn't be deleted."
 msgstr "삭제할 수 없었습니다."
 

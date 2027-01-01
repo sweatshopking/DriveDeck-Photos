@@ -2917,6 +2917,12 @@ msgstr ""
 msgid "Another program has the file open. Try again in a moment."
 msgstr ""
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr ""
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr ""
+
 msgid "It couldn't be deleted."
 msgstr ""
 

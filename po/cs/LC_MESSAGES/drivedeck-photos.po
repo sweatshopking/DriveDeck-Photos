@@ -2948,6 +2948,12 @@ msgstr "Je jen online, proto se odtud nesmaže: nešlo by to vrátit. Smažte to
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Soubor má otevřený jiný program. Zkuste to za chvíli znovu."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Schránka se mezitím změnila, takže tato fotka se nezkopírovala. Zkopírujte ji znovu"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Tuto fotku se nepodařilo zkopírovat. Zkuste to znovu"
+
 msgid "It couldn't be deleted."
 msgstr "Nepodařilo se to smazat."
 

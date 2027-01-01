@@ -2926,6 +2926,12 @@ msgstr "Está apenas on-line, por isso não é excluído daqui: não seria poss�
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Outro programa está com o arquivo aberto. Tente de novo daqui a pouco."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "A área de transferência mudou nesse meio-tempo, então esta foto não foi copiada. Copie-a de novo"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Não foi possível copiar esta foto. Tente de novo"
+
 msgid "It couldn't be deleted."
 msgstr "Não foi possível excluir."
 

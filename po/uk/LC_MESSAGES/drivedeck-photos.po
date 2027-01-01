@@ -2948,6 +2948,12 @@ msgstr "Файл є лише онлайн, тому звідси він не в�
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Файл відкрито в іншій програмі. Спробуйте ще раз за мить."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Буфер обміну тим часом змінився, тому цю фотографію не скопійовано. Скопіюйте її ще раз"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Не вдалося скопіювати цю фотографію. Спробуйте ще раз"
+
 msgid "It couldn't be deleted."
 msgstr "Не вдалося видалити."
 

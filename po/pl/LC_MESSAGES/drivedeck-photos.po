@@ -2948,6 +2948,12 @@ msgstr "Jest tylko online, więc nie jest stąd usuwane: nie dałoby się tego p
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Plik jest otwarty w innym programie. Spróbuj ponownie za chwilę."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Schowek zmienił się w międzyczasie, więc to zdjęcie nie zostało skopiowane. Skopiuj je ponownie"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Nie udało się skopiować tego zdjęcia. Spróbuj ponownie"
+
 msgid "It couldn't be deleted."
 msgstr "Nie udało się tego usunąć."
 

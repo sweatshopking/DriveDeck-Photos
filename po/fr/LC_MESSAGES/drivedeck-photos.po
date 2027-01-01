@@ -2926,6 +2926,12 @@ msgstr "Il est seulement en ligne et n'est donc pas supprimé d'ici : il ne pour
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Un autre programme a ouvert le fichier. Réessayez dans un instant."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Le presse-papiers a changé entre-temps, cette photo n'a donc pas été copiée. Copiez-la à nouveau"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Cette photo n'a pas pu être copiée. Réessayez"
+
 msgid "It couldn't be deleted."
 msgstr "Il n'a pas pu être supprimé."
 

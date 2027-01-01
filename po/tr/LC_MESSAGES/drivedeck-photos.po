@@ -2926,6 +2926,12 @@ msgstr "Yalnızca çevrimiçi olduğu için buradan silinmez: geri getirilemezdi
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Dosya başka bir programda açık. Biraz sonra yeniden deneyin."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Pano bu arada değişti, bu yüzden bu fotoğraf kopyalanmadı. Yeniden kopyalayın"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Bu fotoğraf kopyalanamadı. Yeniden deneyin"
+
 msgid "It couldn't be deleted."
 msgstr "Silinemedi."
 

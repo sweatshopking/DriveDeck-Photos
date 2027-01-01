@@ -2904,6 +2904,12 @@ msgstr "オンラインにしかないため、ここからは削除されませ
 msgid "Another program has the file open. Try again in a moment."
 msgstr "ほかのプログラムがこのファイルを開いています。しばらくしてからもう一度お試しください。"
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "その間にクリップボードの内容が変わったため、この写真はコピーされませんでした。もう一度コピーしてください"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "この写真をコピーできませんでした。もう一度お試しください"
+
 msgid "It couldn't be deleted."
 msgstr "削除できませんでした。"
 

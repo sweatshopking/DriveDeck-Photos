@@ -24,6 +24,23 @@ pub use windows::Clipboard;
 pub struct Later {
     done: Mutex<Option<Option<Arc<Vec<u8>>>>>,
     ready: Condvar,
+    #[cfg(windows)]
+    taken: Mutex<Option<Went>>,
+    #[cfg(windows)]
+    told: Condvar,
+}
+
+/// What came of copying a picture.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(not(windows), allow(dead_code))]
+pub enum Went {
+    /// It's there to be pasted.
+    Copied,
+    /// Something was copied in another program meanwhile, and stays.
+    Replaced,
+    /// Something newer was copied here, which has its own word to say.
+    Newer,
+    Failed,
 }
 
 impl Later {
@@ -40,6 +57,29 @@ impl Later {
             }
             d = self.ready.wait(d).unwrap_or_else(|e| e.into_inner());
         }
+    }
+
+    /// Whether it's on the clipboard, once that's known. (On Linux it is from the start: it's given when somebody pastes.)
+    #[cfg(not(windows))]
+    pub fn went(&self) -> Went {
+        Went::Copied
+    }
+
+    #[cfg(windows)]
+    pub fn went(&self) -> Went {
+        let mut t = self.taken.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            if let Some(t) = *t {
+                return t;
+            }
+            t = self.told.wait(t).unwrap_or_else(|e| e.into_inner());
+        }
+    }
+
+    #[cfg(windows)]
+    fn say(&self, went: Went) {
+        *self.taken.lock().unwrap_or_else(|e| e.into_inner()) = Some(went);
+        self.told.notify_all();
     }
 }
 

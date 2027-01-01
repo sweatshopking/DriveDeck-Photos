@@ -5,7 +5,7 @@
 //! blurred backdrop, selection. Everything here runs on the window's thread except the workers.
 
 use crate::changes::{self, Change, Target};
-use crate::clipboard::{Clipboard, Content, Later};
+use crate::clipboard::{Clipboard, Content, Later, Went};
 use crate::settings::Background;
 use crate::storage::files::{self, Trashed};
 use crate::storage::sources::{self, Source};
@@ -5248,11 +5248,21 @@ fn copy(s: &mut State, ui: &PhotosWindow, id: i32, files: bool) {
         let made = crate::online::here(&first)
             .ok()
             .and_then(|f| thumbs::full_png(&f));
-        let note = match &made {
-            Some((_, w, h)) => tr!("Copied at full size, {} × {}", w, h),
+        let (png, size) = made.map(|(png, w, h)| (png, (w, h))).unzip();
+        picture.set(png);
+        let note = match size {
+            Some((w, h)) => match picture.went() {
+                Went::Copied => tr!("Copied at full size, {} × {}", w, h),
+                Went::Replaced => {
+                    tr!(
+                        "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+                    )
+                }
+                Went::Newer => return,
+                Went::Failed => tr!("This photo couldn't be copied. Try it again"),
+            },
             None => tr!("This photo can't be read, so it wasn't copied"),
         };
-        picture.set(made.map(|m| m.0));
         let _ = slint::invoke_from_event_loop(move || {
             with(|_, ui| {
                 if ui.get_note() == tr!("Copying…").as_str() {

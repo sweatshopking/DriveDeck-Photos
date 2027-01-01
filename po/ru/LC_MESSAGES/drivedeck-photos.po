@@ -2948,6 +2948,12 @@ msgstr "Файл есть только в сети, поэтому отсюда 
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Файл открыт в другой программе. Повторите попытку чуть позже."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Буфер обмена тем временем изменился, поэтому это фото не скопировано. Скопируйте его ещё раз"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Не удалось скопировать это фото. Попробуйте снова"
+
 msgid "It couldn't be deleted."
 msgstr "Не удалось удалить."
 

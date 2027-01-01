@@ -2926,6 +2926,12 @@ msgstr "Het staat alleen online en wordt daarom hier niet verwijderd: het zou ni
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Een ander programma heeft het bestand geopend. Probeer het zo nog eens."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Het klembord is intussen veranderd, dus deze foto is niet gekopieerd. Kopieer hem opnieuw"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Deze foto kon niet worden gekopieerd. Probeer het opnieuw"
+
 msgid "It couldn't be deleted."
 msgstr "Het kon niet worden verwijderd."
 

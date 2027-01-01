@@ -2926,6 +2926,12 @@ msgstr "Den finns bara online och tas därför inte bort härifrån: den skulle 
 msgid "Another program has the file open. Try again in a moment."
 msgstr "Ett annat program har filen öppen. Försök igen om en stund."
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Urklipp ändrades under tiden, så det här fotot kopierades inte. Kopiera det igen"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Det gick inte att kopiera det här fotot. Försök igen"
+
 msgid "It couldn't be deleted."
 msgstr "Det gick inte att ta bort."
 

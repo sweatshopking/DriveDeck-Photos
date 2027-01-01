@@ -2904,6 +2904,12 @@ msgstr "它仅在线上，因此不会从这里删除：否则无法恢复。请
 msgid "Another program has the file open. Try again in a moment."
 msgstr "另一个程序正在使用该文件。请稍后再试。"
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "剪贴板在此期间发生了变化，因此没有复制这张照片。请再复制一次"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "无法复制这张照片。请重试"
+
 msgid "It couldn't be deleted."
 msgstr "无法删除。"
 
