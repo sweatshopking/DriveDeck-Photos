@@ -51,10 +51,14 @@ impl Room {
             // (the whole file and the picture in it)
             return self.take(40_000_000);
         }
-        let size = ImageReader::open(path)
-            .ok()
-            .and_then(|r| r.with_guessed_format().ok()?.into_dimensions().ok());
-        // (not known, as for HEIC: a big phone photo)
+        let size = if is_heif(path) {
+            super::heif::size(path)
+        } else {
+            ImageReader::open(path)
+                .ok()
+                .and_then(|r| r.with_guessed_format().ok()?.into_dimensions().ok())
+        };
+        // (not known: a big phone photo)
         self.take(size.map_or(24_000_000, |(w, h)| u64::from(w) * u64::from(h)))
     }
 
@@ -123,12 +127,17 @@ pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<V
     std::panic::catch_unwind(|| read(path)).unwrap_or_default()
 }
 
+fn is_heif(path: &Path) -> bool {
+    let ext = path.extension().and_then(|e| e.to_str());
+    ext.is_some_and(|e| {
+        ["heic", "heif", "hif", "avif"]
+            .iter()
+            .any(|h| e.eq_ignore_ascii_case(h))
+    })
+}
+
 fn read(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
-    let ext = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_ascii_lowercase);
-    if matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif")) {
+    if is_heif(path) {
         return super::heif::decode(path).map(|(i, c)| (DynamicImage::ImageRgba8(i), c));
     }
     if super::file_types::is_raw(path) {
@@ -194,6 +203,8 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
             .generate_thumbnail(&fp, size, ThumbnailQuality::Normal, img)
             .ok()
             .map(|_| out),
+        // (it ended Photos before, or Photos is closing: that says nothing for good)
+        None if super::tried::notes().left_alone(path) => None,
         None => {
             let _ = t.write_failed_thumbnail(&fp);
             None

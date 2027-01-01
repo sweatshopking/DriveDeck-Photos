@@ -565,21 +565,9 @@ pub enum NoStill {
     NotNow,
 }
 
-/// The videos a picture is being made of.
-fn open_now() -> &'static Notes {
-    static NOTES: OnceLock<Notes> = OnceLock::new();
-    let dir = || drivedeck_core::core::cache_home().join("drivedeck-photos/videos-open");
-    NOTES.get_or_init(|| Notes::new(dir()))
-}
-
-/// Photos is closing: no more pictures of videos.
-pub fn leave() {
-    open_now().leave();
-}
-
 /// A picture from near a video's start, no side longer than `most`.
 pub fn still(file: &Path, most: u32) -> Result<RgbaImage, NoStill> {
-    still_with(open_now(), file, most)
+    still_with(super::tried::notes(), file, most)
 }
 
 fn still_with(notes: &Notes, file: &Path, most: u32) -> Result<RgbaImage, NoStill> {

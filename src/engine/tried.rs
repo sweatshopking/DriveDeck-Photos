@@ -4,24 +4,42 @@
 //! Which file was being opened when Photos ended all at once. A library that's loaded (mpv's, and what it uses itself) can end the
 //! whole app over one file, and nothing here can catch that. The same file would be next again at every start. So there's a note of
 //! each while it's open. One that's still there afterwards is of a file that may have ended Photos. Once can be chance: the
-//! computer went off, or it was another file's fault. After the second time it's left alone until it changes, or until there's another
-//! version of Photos.
+//! computer went off, or it was the fault of another that was open just then. So the second time it's opened with no other beside it:
+//! if Photos ends again, it was this one. Then it's left alone until it changes, or until there's another version of Photos.
 
 use sha2::{Digest, Sha256};
 use std::fs::{File, TryLockError};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Mutex, MutexGuard, OnceLock, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 pub struct Notes {
     dir: PathBuf,
     now: Mutex<Now>,
+    /// Held by each that's open: together by most, and alone by one that may have ended Photos before.
+    beside: RwLock<()>,
 }
 
 #[derive(Default)]
 struct Now {
     open: Vec<PathBuf>,
     closing: bool,
+    /// What `begin` said no to.
+    left: Vec<PathBuf>,
+}
+
+/// (never looked into: it's there to be let go of)
+enum Beside<'a> {
+    Others { _it: RwLockReadGuard<'a, ()> },
+    Nobody { _it: RwLockWriteGuard<'a, ()> },
+}
+
+/// The notes of this Photos: of photos that a library opens, and of videos. (One thread opens one file at a time: a second one
+/// inside the first could wait for ever.)
+pub fn notes() -> &'static Notes {
+    static NOTES: OnceLock<Notes> = OnceLock::new();
+    let dir = || drivedeck_core::core::cache_home().join("drivedeck-photos/files-open");
+    NOTES.get_or_init(|| Notes::new(dir()))
 }
 
 /// The file is open. The note goes when this does.
@@ -29,6 +47,7 @@ pub struct Trying<'a> {
     notes: &'a Notes,
     /// (None: nowhere to keep it, or it's open elsewhere too, where there's a note already)
     note: Option<(PathBuf, File)>,
+    _beside: Beside<'a>,
 }
 
 impl Notes {
@@ -36,6 +55,7 @@ impl Notes {
         Self {
             dir,
             now: Mutex::default(),
+            beside: RwLock::new(()),
         }
     }
 
@@ -45,15 +65,20 @@ impl Notes {
 
     /// Before a file is opened. None: it ended Photos twice, or Photos is closing.
     pub fn begin(&self, file: &Path) -> Option<Trying<'_>> {
-        let mut now = self.now();
-        if now.closing {
+        if self.now().closing {
             return None;
         }
+        let others = || Beside::Others {
+            _it: self.beside.read().unwrap_or_else(|e| e.into_inner()),
+        };
+        let without = || {
+            Some(Trying {
+                notes: self,
+                note: None,
+                _beside: others(),
+            })
+        };
         let at = self.dir.join(name(file));
-        let without = Some(Trying {
-            notes: self,
-            note: None,
-        });
         let _ = std::fs::create_dir_all(&self.dir);
         let how = File::options()
             .read(true)
@@ -62,21 +87,38 @@ impl Notes {
             .create(true)
             .open(&at);
         let Ok(mut note) = how else {
-            return without;
+            return without();
         };
         // (whoever has it open holds it, and the system lets go of it however that one ends)
         match note.try_lock() {
             Ok(()) => {}
-            Err(TryLockError::WouldBlock | TryLockError::Error(_)) => return without,
+            Err(TryLockError::WouldBlock | TryLockError::Error(_)) => return without(),
         }
         // (a line for each time; reading them leads to the end, where the next one goes)
         let mut before = String::new();
         let _ = note.read_to_string(&mut before);
-        if before.lines().count() > 1 {
+        let times = before.lines().count();
+        if times > 1 {
             crate::note!(
                 "Photos ended twice while this was open, so it's left alone: {}",
                 crate::log::own(file.display())
             );
+            let mut now = self.now();
+            if !now.left.iter().any(|p| p == file) {
+                now.left.push(file.to_path_buf());
+            }
+            return None;
+        }
+        // (waited for before it's written down: what ends Photos meanwhile isn't this one)
+        let beside = if times == 0 {
+            others()
+        } else {
+            Beside::Nobody {
+                _it: self.beside.write().unwrap_or_else(|e| e.into_inner()),
+            }
+        };
+        let mut now = self.now();
+        if now.closing {
             return None;
         }
         // (for whoever looks for the one that did it)
@@ -85,7 +127,14 @@ impl Notes {
         Some(Trying {
             notes: self,
             note: Some((at, note)),
+            _beside: beside,
         })
+    }
+
+    /// Whether `begin` said no to it: then nothing is known about the file itself.
+    pub fn left_alone(&self, file: &Path) -> bool {
+        let now = self.now();
+        now.closing || now.left.iter().any(|p| p == file)
     }
 
     /// Photos is closing as it should: what's still open didn't end it.
@@ -166,6 +215,7 @@ pub(crate) mod tests {
         crash_over(&notes.dir, &a);
         assert!(notes.begin(&a).is_none(), "it ended Photos twice");
         assert!(notes.begin(&a).is_none(), "still so the next time");
+        assert!(notes.left_alone(&a) && !notes.left_alone(&b));
         assert!(notes.begin(&b).is_some(), "the others are fine");
         std::fs::write(&a, "another film").unwrap();
         assert!(notes.begin(&a).is_some(), "it changed: tried again");
@@ -191,6 +241,28 @@ pub(crate) mod tests {
         assert!(other.begin(&a).is_some(), "in another");
         drop(first);
         assert!(notes.begin(&a).is_some());
+    }
+
+    #[test]
+    fn one_that_may_have_ended_photos_is_opened_alone() {
+        use std::sync::mpsc::channel;
+        use std::time::Duration;
+        let d = tempfile::tempdir().unwrap();
+        let (notes, a, b) = two(d.path());
+        crash_over(&notes.dir, &a);
+        let first = notes.begin(&b);
+        let (to, from) = channel();
+        std::thread::scope(|s| {
+            s.spawn(|| {
+                let open = notes.begin(&a);
+                to.send(open.is_some()).unwrap();
+            });
+            let early = from.recv_timeout(Duration::from_millis(300));
+            assert!(early.is_err(), "not beside another");
+            drop(first);
+            assert!(from.recv_timeout(Duration::from_secs(20)).unwrap());
+        });
+        assert!(notes.begin(&a).is_some(), "it went well: forgotten");
     }
 
     #[test]

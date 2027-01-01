@@ -22,7 +22,7 @@ pub fn read(path: &Path) -> Option<DynamicImage> {
     let inside = pictures(&file);
     let big = inside.first().is_some_and(|p| p.1.max(p.2) >= PLENTY);
     let small = upright(&file, &inside);
-    if !big && let Some(img) = develop(&file) {
+    if !big && let Some(img) = develop(path, &file) {
         let mut img = img.into_rgb8();
         if let Some(s) = small {
             like(&mut img, &s.into_rgb8());
@@ -86,7 +86,7 @@ fn like(img: &mut RgbImage, small: &RgbImage) {
 /// The same from the picture inside only: quick, for the timeline.
 pub fn quick(path: &Path) -> Option<DynamicImage> {
     let file = std::fs::read(path).ok()?;
-    upright(&file, &pictures(&file)).or_else(|| develop(&file))
+    upright(&file, &pictures(&file)).or_else(|| develop(path, &file))
 }
 
 /// The biggest of the pictures inside that can be read, turned as the camera says.
@@ -332,8 +332,9 @@ pub fn develops() -> bool {
 }
 
 /// Develops it with libraw: the camera's white, in sRGB, the right way up.
-fn develop(file: &[u8]) -> Option<DynamicImage> {
+fn develop(path: &Path, file: &[u8]) -> Option<DynamicImage> {
     let l = library()?;
+    let _trying = super::tried::notes().begin(path)?;
     // SAFETY: the names and types are those of libraw's own C header (the same since 0.17); what
     // it gives is given back below, whatever happens; `file` outlives it
     unsafe {
@@ -458,7 +459,7 @@ mod tests {
         );
         assert!(sizes(&file).is_empty() && sizes(b"II*\0\xff\xff\xff\xff").is_empty());
         assert!(pictures(b"").is_empty() && notes(b"").is_none());
-        assert!(notes(b"II").is_none() && develop(b"not one").is_none());
+        assert!(notes(b"II").is_none() && develop(Path::new("not one"), b"not one").is_none());
     }
 
     /// DDP_RAWS: a folder with RAW photos of many cameras (raw.pixls.us).
