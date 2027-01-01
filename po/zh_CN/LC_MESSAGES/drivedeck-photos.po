@@ -675,8 +675,8 @@ msgstr "解决…"
 msgid "The first steps"
 msgstr "入门"
 
-msgid "What Photos can do, in five short cards"
-msgstr "用五张简短的卡片介绍“照片”能做什么"
+msgid "How to use Photos, and what it can do"
+msgstr ""
 
 msgid "Show"
 msgstr "显示"
@@ -1522,11 +1522,14 @@ msgstr "欢迎使用“照片”"
 msgid "Choose a background"
 msgstr "选择背景"
 
+msgid "Find your way"
+msgstr ""
+
+msgid "Do things with your photos"
+msgstr ""
+
 msgid "Find people and things"
 msgstr "查找人物和事物"
-
-msgid "Look around"
-msgstr "四处看看"
 
 msgid "What goes online"
 msgstr "哪些内容会联网"
@@ -1537,17 +1540,65 @@ msgstr "你的所有照片和视频按日期集中在一处：来自你的云账
 msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
 msgstr "试试看：窗口会随你的选择而变化。你随时可以用顶部的按钮或在“选项”中再次更改。"
 
-msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
-msgstr "“照片”可以把照片中的人物和宠物归到一起，还能找到“沙滩上的狗”或标牌上的文字。\n\n在你从“选项”中开启之前，这些功能全部关闭。每个部分只需下载一次，你的照片始终只在这台电脑上查看。"
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr ""
 
-msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
-msgstr "“文件夹”显示你自己的文件夹，“地图”显示照片的拍摄地点。你可以创建相册、添加星级和标签，并用密码隐藏私密内容。\n\n右键单击照片或文件夹，即可查看可以进行的操作。"
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr ""
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
 msgstr "“照片”没有自己的服务器，不会把任何关于你的信息发送到任何地方。\n\n如果你更改、移动或删除云端的照片，云端也会随之改变。删除的照片会进入回收站。"
 
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr ""
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr ""
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr ""
+
+msgid "Where your photos were taken."
+msgstr ""
+
+msgid "Your own folders, as they are."
+msgstr ""
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr ""
+
+msgid "Right-click"
+msgstr ""
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr ""
+
+msgid "Several at once"
+msgstr ""
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr ""
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."
+msgstr ""
+
+msgid "Keep order"
+msgstr ""
+
+msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgstr ""
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr ""
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr ""
+
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "在你开启之前，电脑之间的同步是关闭的。“选项”中准确说明了它会在你自己的 OneDrive 中保存什么。"
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr ""
 
 msgid "Skip"
 msgstr "跳过"
@@ -1693,11 +1744,14 @@ msgstr "要添加帐户，请在选项中关闭“保持离线”。"
 msgid "Add an account"
 msgstr "添加帐户"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "你在浏览器中通过该服务自己的页面登录。“照片”不会看到你的密码，照片也会留在原处。"
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr ""
 
 msgid "That isn't the address of a server."
 msgstr "这不是服务器的地址。"
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr ""
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "浏览器会打开登录页面。登录后回到这里，接下来会自动继续。"
@@ -1810,17 +1864,74 @@ msgstr "个人"
 msgid "Work or school"
 msgstr "工作或学校"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr ""
+
+msgid "Get it ({} MB)"
+msgstr ""
+
+msgid "More about it"
+msgstr ""
+
+msgid "Getting icloudpd…"
+msgstr ""
+
+msgid "It doesn't run on this computer."
+msgstr ""
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr ""
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr ""
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr ""
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr ""
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr ""
+
+msgid "Which iCloud is it?"
+msgstr ""
+
+msgid "Where should your iCloud photos go?"
+msgstr ""
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr ""
+
+msgid "Sign in to iCloud"
+msgstr ""
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr ""
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr ""
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr ""
+
+msgid "Apple doesn't let it in"
+msgstr ""
+
+msgid "Disconnect {}?"
+msgstr "断开 {} 的连接？"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr ""
+
+msgid "Disconnect"
+msgstr "断开连接"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "它的照片不再显示在这里。那边不会删除任何内容。你的相册、名称和收藏会保留，重新连接后就会恢复。"
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeck 会继续使用它。"
-
-msgid "Disconnect {}?"
-msgstr "断开 {} 的连接？"
-
-msgid "Disconnect"
-msgstr "断开连接"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "正在获取所需内容，755 MB 的 {}%"
@@ -3026,6 +3137,39 @@ msgstr "无法使用该名称。"
 
 msgid "That isn't in the synced folder."
 msgstr "它不在同步的文件夹中。"
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr ""
+
+msgid "Not looking for new photos"
+msgstr ""
+
+msgid "Looking for new photos…"
+msgstr ""
+
+msgid "Copying photos: {} so far"
+msgstr ""
+
+msgid "Stopped: this drive is nearly full"
+msgstr ""
+
+msgid "The program icloudpd is gone"
+msgstr ""
+
+msgid "The last check didn't work. It's tried again later"
+msgstr ""
+
+msgid "Looks for photos soon"
+msgstr ""
+
+msgid "Checked just now"
+msgstr ""
+
+msgid "Checked {} minutes ago"
+msgstr ""
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr ""
 
 msgid "This service can't do that."
 msgstr "此服务无法做到。"

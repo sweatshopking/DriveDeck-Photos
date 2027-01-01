@@ -5,6 +5,7 @@
 //! (`caps`), and the screens offer only that.
 
 pub mod files;
+pub mod icloud;
 pub mod nextcloud;
 pub mod onedrive;
 pub mod sources;

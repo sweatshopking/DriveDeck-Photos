@@ -676,8 +676,8 @@ msgstr "Düzelt…"
 msgid "The first steps"
 msgstr "İlk adımlar"
 
-msgid "What Photos can do, in five short cards"
-msgstr "Fotoğraflar’ın yapabildikleri, beş kısa kartta"
+msgid "How to use Photos, and what it can do"
+msgstr ""
 
 msgid "Show"
 msgstr "Göster"
@@ -1524,11 +1524,14 @@ msgstr "Fotoğraflar’a hoş geldiniz"
 msgid "Choose a background"
 msgstr "Bir arka plan seçin"
 
+msgid "Find your way"
+msgstr ""
+
+msgid "Do things with your photos"
+msgstr ""
+
 msgid "Find people and things"
 msgstr "Kişileri ve nesneleri bulun"
-
-msgid "Look around"
-msgstr "Etrafa göz atın"
 
 msgid "What goes online"
 msgstr "İnternete neler gider"
@@ -1539,17 +1542,65 @@ msgstr "Tüm fotoğraf ve videolarınız tarihe göre tek bir yerde: bulut hesap
 msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
 msgstr "Deneyin: siz seçtikçe pencere değişir. Üstteki düğmeyle veya Seçenekler’de istediğiniz zaman yeniden değiştirebilirsiniz."
 
-msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
-msgstr "Fotoğraflar, fotoğraflarınızdaki kişileri ve evcil hayvanları bir araya getirebilir; “plajda köpek” aramasını veya bir tabeladaki sözcükleri bulabilir.\n\nSeçenekler’de açana kadar hepsi kapalıdır. Her parça bir kez indirilir ve fotoğraflarınıza her zaman yalnızca bu bilgisayarda bakılır."
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr ""
 
-msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
-msgstr "Klasörler kendi klasörlerinizi, Harita ise fotoğraflarınızın nerede çekildiğini gösterir. Albümler oluşturun, yıldız ve etiket verin, özel olanları bir parolanın arkasına gizleyin.\n\nNeler yapabileceğinizi görmek için bir fotoğrafa veya klasöre sağ tıklayın."
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr ""
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
 msgstr "Fotoğraflar’ın kendi sunucusu yoktur ve sizinle ilgili hiçbir şeyi hiçbir yere göndermez.\n\nBulutunuzdaki bir fotoğrafı değiştirir, taşır veya silerseniz orada da değişir. Silinen fotoğraflar geri dönüşüm kutusuna gider."
 
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr ""
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr ""
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr ""
+
+msgid "Where your photos were taken."
+msgstr ""
+
+msgid "Your own folders, as they are."
+msgstr ""
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr ""
+
+msgid "Right-click"
+msgstr ""
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr ""
+
+msgid "Several at once"
+msgstr ""
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr ""
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."
+msgstr ""
+
+msgid "Keep order"
+msgstr ""
+
+msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgstr ""
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr ""
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr ""
+
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Bilgisayarlarınız arasındaki eşitleme, siz açana kadar kapalıdır. Kendi OneDrive’ınıza tam olarak neleri kaydettiği Seçenekler’de yazar."
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr ""
 
 msgid "Skip"
 msgstr "Atla"
@@ -1695,11 +1746,14 @@ msgstr "Hesap eklemek için Seçenekler’den “Çevrimdışı kal” ayarını
 msgid "Add an account"
 msgstr "Hesap ekle"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "Tarayıcınızda, hizmetin kendi sayfasında oturum açarsınız. Fotoğraflar parolanızı asla görmez, fotoğraflarınız da oldukları yerde kalır."
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr ""
 
 msgid "That isn't the address of a server."
 msgstr "Bu bir sunucu adresi değil."
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr ""
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "Tarayıcınız oturum açacağınız sayfayı açar. Sonra buraya dönün: gerisi kendiliğinden devam eder."
@@ -1812,17 +1866,74 @@ msgstr "Kişisel"
 msgid "Work or school"
 msgstr "İş veya okul"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr ""
+
+msgid "Get it ({} MB)"
+msgstr ""
+
+msgid "More about it"
+msgstr ""
+
+msgid "Getting icloudpd…"
+msgstr ""
+
+msgid "It doesn't run on this computer."
+msgstr ""
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr ""
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr ""
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr ""
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr ""
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr ""
+
+msgid "Which iCloud is it?"
+msgstr ""
+
+msgid "Where should your iCloud photos go?"
+msgstr ""
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr ""
+
+msgid "Sign in to iCloud"
+msgstr ""
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr ""
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr ""
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr ""
+
+msgid "Apple doesn't let it in"
+msgstr ""
+
+msgid "Disconnect {}?"
+msgstr "{} bağlantısı kesilsin mi?"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr ""
+
+msgid "Disconnect"
+msgstr "Bağlantıyı kes"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "Fotoğrafları artık burada gösterilmez. Orada hiçbir şey silinmez. Albümleriniz, adlarınız ve favorileriniz kalır, yeniden bağladığınızda geri gelir."
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeck kullanmaya devam eder."
-
-msgid "Disconnect {}?"
-msgstr "{} bağlantısı kesilsin mi?"
-
-msgid "Disconnect"
-msgstr "Bağlantıyı kes"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Gerekenler alınıyor, 755 MB’ın %{} kadarı"
@@ -3048,6 +3159,39 @@ msgstr "Bu ad kullanılamaz."
 
 msgid "That isn't in the synced folder."
 msgstr "Bu, eşitlenen klasörde değil."
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr ""
+
+msgid "Not looking for new photos"
+msgstr ""
+
+msgid "Looking for new photos…"
+msgstr ""
+
+msgid "Copying photos: {} so far"
+msgstr ""
+
+msgid "Stopped: this drive is nearly full"
+msgstr ""
+
+msgid "The program icloudpd is gone"
+msgstr ""
+
+msgid "The last check didn't work. It's tried again later"
+msgstr ""
+
+msgid "Looks for photos soon"
+msgstr ""
+
+msgid "Checked just now"
+msgstr ""
+
+msgid "Checked {} minutes ago"
+msgstr ""
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr ""
 
 msgid "This service can't do that."
 msgstr "Bu hizmet bunu yapamıyor."

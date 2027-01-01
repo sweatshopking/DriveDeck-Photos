@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Adding an account, and taking it off again: a OneDrive, or a person's own Nextcloud server. Either way
-//! they sign in on the service's own page in their browser, so no password is ever typed into Photos.
+//! Adding an account, and taking it off again: a OneDrive, a person's own Nextcloud server, or iCloud. They
+//! sign in on a page in their browser (the service's own; for iCloud, that of the program that copies the
+//! photos), so no password is ever typed into Photos.
 //!
 //! One question at a time (ui/connect.slint shows a page of words, choices or a field, and buttons).
 //! What takes a while runs on threads; whatever they find counts only while the same try is still going on.
 
 use super::*;
-use crate::storage::{self, onedrive};
+use crate::storage::{self, icloud, onedrive};
 use drivedeck_core::nextcloud::{self as nc, NoServer, Server, Wrong};
 use drivedeck_core::signin::{self, Client, SignIn};
 use drivedeck_core::{cloud, graph, tr};
@@ -29,6 +30,12 @@ enum At {
     Browser(String),
     /// The program that signs in to OneDrive isn't there.
     NoClient,
+    /// The program that copies from iCloud isn't there.
+    NoIcloud,
+    /// Whose iCloud is asked for, and where its photos go.
+    Apple(PathBuf),
+    /// Signing in to that iCloud didn't work.
+    AppleFailed(icloud::Known),
     /// Take this one off?
     Off(String),
     Done,
@@ -107,6 +114,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
     q.on_pick(|i| {
         with(|_, ui| match i {
             0 => onedrive_now(ui),
+            2 => icloud_now(ui),
             _ => ask_address(ui, String::new()),
         });
     });
@@ -117,6 +125,11 @@ pub(super) fn connect(ui: &PhotosWindow) {
         with(|_, ui| match at() {
             At::Sure(..) => ask_address(ui, String::new()),
             At::NoClient => onedrive_now(ui),
+            At::NoIcloud => {
+                std::thread::spawn(|| crate::desktop::open_link(icloud::ABOUT));
+            }
+            At::Apple(_) => another_folder(ui),
+            At::AppleFailed(k) => apple_sign_in(ui, k),
             At::Browser(page) => {
                 std::thread::spawn(move || crate::desktop::open_link(&page));
             }
@@ -152,14 +165,15 @@ fn choose(ui: &PhotosWindow) {
         Page {
             title: tr!("Add an account"),
             text: tr!(
-                "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+                "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
             ),
             ..Page::default()
         },
     );
-    let both: Vec<slint::SharedString> = vec!["OneDrive".into(), "Nextcloud".into()];
+    let all: Vec<slint::SharedString> =
+        vec!["OneDrive".into(), "Nextcloud".into(), "iCloud".into()];
     ui.global::<U>()
-        .set_choices(ModelRc::new(VecModel::from(both)));
+        .set_choices(ModelRc::new(VecModel::from(all)));
 }
 
 fn go(ui: &PhotosWindow, typed: &str) {
@@ -177,6 +191,18 @@ fn go(ui: &PhotosWindow, typed: &str) {
         At::NoClient => {
             std::thread::spawn(|| crate::desktop::open_link(signin::INSTALL_PAGE));
         }
+        At::NoIcloud => get_icloudpd(ui),
+        At::Apple(folder) if icloud::is_who(typed) => apple_sign_in(
+            ui,
+            icloud::Known {
+                who: typed.to_string(),
+                folder,
+                ..icloud::Known::default()
+            },
+        ),
+        At::Apple(_) => ui
+            .global::<U>()
+            .set_error(tr!("Type the email address or phone number of your Apple Account.").into()),
         At::Off(id) => take_off(ui, id),
         _ => {}
     }
@@ -592,6 +618,268 @@ fn know(dir: &Path) -> Result<String, String> {
     Ok(id)
 }
 
+// ---- iCloud ----
+
+fn icloud_now(ui: &PhotosWindow) {
+    // (one is all there is room for)
+    if icloud::known().is_some() {
+        return more(ui, icloud::ID.into());
+    }
+    let me = another_try();
+    ui.global::<U>().set_typed(Default::default());
+    wait(ui, "iCloud".into());
+    std::thread::spawn(move || {
+        if icloud::program().is_some() {
+            let folder = icloud_folder();
+            let page = apple_page(&folder);
+            tell(me, At::Apple(folder), page);
+        } else {
+            tell(me, At::NoIcloud, no_icloudpd(String::new()));
+        }
+    });
+}
+
+fn no_icloudpd(error: String) -> Page {
+    Page {
+        title: tr!("One more program is needed"),
+        text: tr!(
+            "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+        ),
+        error,
+        main: icloud::offered().map_or(String::new(), |f| {
+            tr!("Get it ({} MB)", f.size.div_ceil(1_000_000))
+        }),
+        other: tr!("More about it"),
+        ..Page::default()
+    }
+}
+
+fn get_icloudpd(ui: &PhotosWindow) {
+    let me = another_try();
+    wait(ui, tr!("Getting icloudpd…"));
+    std::thread::spawn(move || {
+        let got = icloud::get_program(&mut |_| TRY.load(Ordering::Acquire) == me);
+        let why = match got {
+            Ok(()) if icloud::program().is_some() => {
+                let folder = icloud_folder();
+                let page = apple_page(&folder);
+                tell(me, At::Apple(folder), page);
+                return;
+            }
+            Ok(()) => tr!("It doesn't run on this computer."),
+            Err(e) => e,
+        };
+        tell(me, At::NoIcloud, no_icloudpd(why));
+    });
+}
+
+/// Where they go: beside the other pictures, but never where they'd be sent on to another cloud.
+fn icloud_folder() -> PathBuf {
+    let home = std::env::var_os("HOME").map_or_else(std::env::temp_dir, PathBuf::from);
+    let accounts = storage::accounts();
+    crate::desktop::pictures()
+        .filter(|p| sources::synced_by(p, &accounts).is_none())
+        .unwrap_or(home)
+        .join("iCloud Photos")
+}
+
+fn apple_page(folder: &Path) -> Page {
+    let mut text = vec![tr!(
+        "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}",
+        folder.display()
+    )];
+    if let Some(free) = icloud::free(folder) {
+        text.push(tr!(
+            "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud.",
+            graph::human_size(free)
+        ));
+    }
+    text.push(tr!(
+        "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+    ));
+    text.push(tr!(
+        "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+    ));
+    text.push(tr!(
+        "The email address or phone number of your Apple Account:"
+    ));
+    Page {
+        title: tr!("Which iCloud is it?"),
+        text: text.join("\n\n"),
+        field: "name@example.com".into(),
+        main: tr!("Next"),
+        other: tr!("Another folder…"),
+        ..Page::default()
+    }
+}
+
+fn another_folder(ui: &PhotosWindow) {
+    let me = TRY.load(Ordering::Acquire);
+    let typed = ui.global::<U>().get_typed();
+    std::thread::spawn(move || {
+        let picked = crate::desktop::pick_folder(&tr!("Where should your iCloud photos go?"));
+        let Ok(Some(folder)) = picked else {
+            return;
+        };
+        let mut page = apple_page(&folder);
+        if sources::synced_by(&folder, &storage::accounts()).is_some() {
+            page.error = tr!(
+                "That folder is synced: your iCloud photos would be uploaded to that account too."
+            );
+        }
+        let _ = slint::invoke_from_event_loop(move || {
+            if TRY.load(Ordering::Acquire) == me {
+                set_at(At::Apple(folder));
+                with(|_, ui| {
+                    show(ui, page);
+                    ui.global::<U>().set_typed(typed);
+                });
+            }
+        });
+    });
+}
+
+fn apple_sign_in(ui: &PhotosWindow, k: icloud::Known) {
+    let me = another_try();
+    let title = tr!("Sign in to iCloud");
+    show(ui, in_browser(title.clone(), ""));
+    // (a check that's going on would use the same sign-in)
+    icloud::stop();
+    std::thread::spawn(move || {
+        let failed = |why: String| {
+            let p = Page {
+                title: tr!("Signing in didn't work"),
+                text: why,
+                other: tr!("Try again"),
+                ..Page::default()
+            };
+            tell(me, At::AppleFailed(k.clone()), p);
+        };
+        let Some(program) = icloud::program() else {
+            tell(me, At::NoIcloud, no_icloudpd(String::new()));
+            return;
+        };
+        let mut run = match icloud::Run::start(&program, &k, true, false) {
+            Ok(r) => r,
+            Err(e) => return failed(tr!("Couldn't start the sign-in process: {}", e)),
+        };
+        let (from, mut opened) = (std::time::Instant::now(), false);
+        loop {
+            std::thread::sleep(Duration::from_millis(500));
+            if TRY.load(Ordering::Acquire) != me {
+                drop(run);
+                // (nothing of one that was called off stays)
+                if icloud::known().is_none() {
+                    let _ = icloud::forget();
+                }
+                return;
+            }
+            match run.ended() {
+                Some(Ok(())) => break,
+                Some(Err(icloud::Trouble::Closed)) => return failed(closed_words()),
+                Some(Err(_)) => {
+                    return failed(tr!(
+                        "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+                    ));
+                }
+                None => {}
+            }
+            if !opened && run.now() == icloud::Now::Asks {
+                opened = true;
+                let page = run.page();
+                tell(
+                    me,
+                    At::Browser(page.clone()),
+                    in_browser(title.clone(), &page),
+                );
+                std::thread::spawn(move || crate::desktop::open_link(&page));
+            }
+            if from.elapsed() > Duration::from_secs(20 * 60) {
+                return failed(tr!("That took too long. Try again."));
+            }
+        }
+        // (whatever was wrong before is over; when it last looked still counts)
+        let k = icloud::Known {
+            asks: false,
+            paused: false,
+            fails: 0,
+            trouble: icloud::Trouble::None,
+            ..k.clone()
+        };
+        let kept = std::fs::create_dir_all(&k.folder).and_then(|()| icloud::keep(&k));
+        if let Err(e) = kept {
+            return failed(tr!("It can't be kept on this computer: {}", e));
+        }
+        icloud::wake();
+        let mut st = crate::settings::load();
+        // (one that's in a folder that's shown already is shown with it)
+        let _ = sources::add_folder(&mut st, &storage::accounts(), &k.folder);
+        crate::settings::save(&st);
+        look_again();
+        let p = Page {
+            title: tr!("Connected"),
+            text: tr!(
+                "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+            ),
+            ..Page::default()
+        };
+        tell(me, At::Done, p);
+    });
+}
+
+fn closed_words() -> String {
+    tr!(
+        "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+    )
+}
+
+/// The switch beside it: look for new photos, or don't.
+pub(super) fn icloud_on(on: bool) {
+    icloud::change(|k| k.paused = !on);
+    if on {
+        icloud::wake();
+    } else {
+        icloud::stop();
+    }
+}
+
+/// Looks for new iCloud photos for as long as Photos is open.
+pub(super) fn watch_icloud() {
+    icloud::watch(|| {
+        let _ = slint::invoke_from_event_loop(|| {
+            with(|s, ui| {
+                if ui.get_options() {
+                    show_options(s, ui);
+                }
+            });
+        });
+    });
+}
+
+/// Its last check didn't work: what to do about it.
+fn icloud_again(ui: &PhotosWindow, k: icloud::Known) {
+    match k.trouble {
+        icloud::Trouble::Program => {
+            set_at(At::NoIcloud);
+            show(ui, no_icloudpd(String::new()));
+        }
+        // (from now on it asks to be let in, which shows on the iPhone)
+        icloud::Trouble::Closed => {
+            let k = icloud::Known { consent: true, ..k };
+            icloud::change(|k| k.consent = true);
+            set_at(At::AppleFailed(k));
+            let p = Page {
+                title: tr!("Apple doesn't let it in"),
+                text: closed_words(),
+                other: tr!("Try again"),
+                ..Page::default()
+            };
+            show(ui, p);
+        }
+        _ => icloud::wake(),
+    }
+}
+
 // ---- off again ----
 
 /// Can this one be taken off here? (What's DriveDeck's is only ever not shown.)
@@ -601,6 +889,29 @@ pub(super) fn is_ours(id: &str) -> bool {
 
 /// The link beside an account in Options: signs in again when that's needed, else asks whether it goes.
 pub(super) fn more(ui: &PhotosWindow, id: String) {
+    if id == icloud::ID {
+        let Some(k) = icloud::known() else {
+            return;
+        };
+        if k.asks {
+            return apple_sign_in(ui, k);
+        }
+        if k.trouble != icloud::Trouble::None && !k.paused {
+            another_try();
+            return icloud_again(ui, k);
+        }
+        another_try();
+        set_at(At::Off(id));
+        let p = Page {
+            title: tr!("Disconnect {}?", "iCloud"),
+            text: tr!(
+                "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+            ),
+            main: tr!("Disconnect"),
+            ..Page::default()
+        };
+        return show(ui, p);
+    }
     if crate::online::refused(&id) {
         return match nc::account(&id) {
             Some(a) => look_up(ui, a.server.clone(), a.certificate.clone(), true),
@@ -635,6 +946,12 @@ fn take_off(ui: &PhotosWindow, id: String) {
     ui.global::<U>().set_open(false);
     ui.invoke_take_keys();
     std::thread::spawn(move || {
+        if id == icloud::ID {
+            if let Err(e) = icloud::forget() {
+                crate::note!("iCloud: its sign-in couldn't be removed: {e}");
+            }
+            return look_again();
+        }
         if let Some(a) = nc::account(&id) {
             // (DriveDeck needs it: it's only not shown here)
             if !a.sign_out("photos") {
@@ -698,7 +1015,7 @@ case "$a" in *code=bad*) echo invalid_grant;; *) echo "$a" > "$2/refresh_token";
         };
         let asked = || {
             q.invoke_begin();
-            assert!(q.get_open() && q.get_choices().row_count() == 2);
+            assert!(q.get_open() && q.get_choices().row_count() == 3);
             q.invoke_pick(0);
             assert!(q.get_waits());
             until("asks for the address", &|| !q.get_field().is_empty());

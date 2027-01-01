@@ -878,6 +878,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     add_photos::connect(&ui);
     save_copies::connect(&ui);
     updates::connect(&ui);
+    connect::watch_icloud();
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()
         .set_there(quick(|l| l.password()).flatten().is_some());
@@ -2037,6 +2038,10 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_option_account(|i, on| {
         change_sources(|st, _| {
             let id = OPTIONS.with(|o| o.borrow().0.get(i as usize).cloned())?;
+            if id == crate::storage::icloud::ID {
+                connect::icloud_on(on);
+                return None;
+            }
             if on {
                 st.accounts_off.retain(|a| *a != id);
             } else {
@@ -4717,6 +4722,7 @@ fn short_path(p: &std::path::Path) -> String {
 
 /// Fills in the lists in Options.
 fn show_options(s: &State, ui: &PhotosWindow) {
+    use crate::storage::icloud;
     ui.global::<P>().set_on(s.people_on);
     let st = crate::settings::load();
     let accounts = crate::storage::accounts();
@@ -4765,6 +4771,21 @@ fn show_options(s: &State, ui: &PhotosWindow) {
                 true if crate::online::refused(&a.id) => tr!("Sign in…").into(),
                 true => tr!("Disconnect…").into(),
                 false => Default::default(),
+            },
+        });
+    }
+    if let Some(k) = icloud::known() {
+        ids.0.push(icloud::ID.into());
+        rows[0].push(OptionRow {
+            name: "iCloud".into(),
+            detail: format!("{}  ·  {}", icloud::state(&k), short_path(&k.folder)).into(),
+            on: !k.paused,
+            more: if k.asks {
+                tr!("Sign in…").into()
+            } else if k.trouble != icloud::Trouble::None && !k.paused {
+                tr!("Try again").into()
+            } else {
+                tr!("Disconnect…").into()
             },
         });
     }

@@ -677,8 +677,8 @@ msgstr "Napraw…"
 msgid "The first steps"
 msgstr "Pierwsze kroki"
 
-msgid "What Photos can do, in five short cards"
-msgstr "Co potrafi Photos, na pięciu krótkich kartach"
+msgid "How to use Photos, and what it can do"
+msgstr ""
 
 msgid "Show"
 msgstr "Pokaż"
@@ -1526,11 +1526,14 @@ msgstr "Witaj w Photos"
 msgid "Choose a background"
 msgstr "Wybierz tło"
 
+msgid "Find your way"
+msgstr ""
+
+msgid "Do things with your photos"
+msgstr ""
+
 msgid "Find people and things"
 msgstr "Znajdź osoby i rzeczy"
-
-msgid "Look around"
-msgstr "Rozejrzyj się"
 
 msgid "What goes online"
 msgstr "Co trafia do internetu"
@@ -1541,17 +1544,65 @@ msgstr "Wszystkie Twoje zdjęcia i filmy w jednym miejscu, według daty: z kont 
 msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
 msgstr "Wypróbuj je: okno zmienia się wraz z wyborem. Możesz to zmienić w każdej chwili przyciskiem u góry lub w Opcjach."
 
-msgid "Photos can put the people and pets in your photos together, and find “dog on a beach” or the words on a sign.\n\nIt's all off until you turn it on in Options. Each part is fetched once, and your photos are only ever looked at on this computer."
-msgstr "Photos potrafi zebrać razem osoby i zwierzęta z Twoich zdjęć oraz znaleźć „pies na plaży” albo słowa na tablicy.\n\nWszystko jest wyłączone, dopóki nie włączysz tego w Opcjach. Każda część jest pobierana raz, a zdjęcia są przeglądane zawsze tylko na tym komputerze."
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr ""
 
-msgid "Folders shows your own folders, and Map where your photos were taken. Make albums, give stars and tags, and hide what's private behind a password.\n\nRight-click a photo or a folder to see what you can do with it."
-msgstr "Foldery pokazują Twoje własne foldery, a Mapa, gdzie zrobiono zdjęcia. Twórz albumy, dodawaj gwiazdki i tagi, a prywatne zdjęcia ukryj za hasłem.\n\nKliknij zdjęcie lub folder prawym przyciskiem, aby zobaczyć, co możesz z nim zrobić."
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr ""
 
 msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
 msgstr "Photos nie ma własnych serwerów i nigdzie nie wysyła informacji o Tobie.\n\nJeśli zmienisz, przeniesiesz lub usuniesz zdjęcie, które jest w Twojej chmurze, zmieni się ono także tam. Usunięte zdjęcia trafiają do kosza."
 
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr ""
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr ""
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr ""
+
+msgid "Where your photos were taken."
+msgstr ""
+
+msgid "Your own folders, as they are."
+msgstr ""
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr ""
+
+msgid "Right-click"
+msgstr ""
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr ""
+
+msgid "Several at once"
+msgstr ""
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr ""
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, and an eraser. Your original is kept."
+msgstr ""
+
+msgid "Keep order"
+msgstr ""
+
+msgid "Favourites, stars, tags, and albums. Private photos go behind a password."
+msgstr ""
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr ""
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr ""
+
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Synchronizacja między Twoimi komputerami jest wyłączona, dopóki jej nie włączysz. W Opcjach jest dokładnie napisane, co zapisuje w Twoim własnym OneDrive."
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr ""
 
 msgid "Skip"
 msgstr "Pomiń"
@@ -1697,11 +1748,14 @@ msgstr "Aby dodać konto, wyłącz „Pozostań offline” w Opcjach."
 msgid "Add an account"
 msgstr "Dodaj konto"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "Logujesz się w przeglądarce, na stronie samej usługi. Photos nigdy nie widzi Twojego hasła, a Twoje zdjęcia zostają tam, gdzie są."
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr ""
 
 msgid "That isn't the address of a server."
 msgstr "To nie jest adres serwera."
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr ""
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "W przeglądarce otworzy się strona logowania. Potem wróć tutaj: reszta zrobi się sama."
@@ -1814,17 +1868,74 @@ msgstr "Osobiste"
 msgid "Work or school"
 msgstr "Służbowe lub szkolne"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr ""
+
+msgid "Get it ({} MB)"
+msgstr ""
+
+msgid "More about it"
+msgstr ""
+
+msgid "Getting icloudpd…"
+msgstr ""
+
+msgid "It doesn't run on this computer."
+msgstr ""
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr ""
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr ""
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr ""
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr ""
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr ""
+
+msgid "Which iCloud is it?"
+msgstr ""
+
+msgid "Where should your iCloud photos go?"
+msgstr ""
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr ""
+
+msgid "Sign in to iCloud"
+msgstr ""
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr ""
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr ""
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr ""
+
+msgid "Apple doesn't let it in"
+msgstr ""
+
+msgid "Disconnect {}?"
+msgstr "Odłączyć {}?"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr ""
+
+msgid "Disconnect"
+msgstr "Odłącz"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "Zdjęcia z niego nie będą tu już widoczne. Tam nic nie zostanie usunięte. Twoje albumy, imiona i ulubione zostają i wrócą, gdy połączysz je ponownie."
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeck nadal będzie go używać."
-
-msgid "Disconnect {}?"
-msgstr "Odłączyć {}?"
-
-msgid "Disconnect"
-msgstr "Odłącz"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Pobieranie tego, co potrzebne, {}% z 755 MB"
@@ -3070,6 +3181,39 @@ msgstr "Tej nazwy nie można użyć."
 
 msgid "That isn't in the synced folder."
 msgstr "To nie jest w synchronizowanym folderze."
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr ""
+
+msgid "Not looking for new photos"
+msgstr ""
+
+msgid "Looking for new photos…"
+msgstr ""
+
+msgid "Copying photos: {} so far"
+msgstr ""
+
+msgid "Stopped: this drive is nearly full"
+msgstr ""
+
+msgid "The program icloudpd is gone"
+msgstr ""
+
+msgid "The last check didn't work. It's tried again later"
+msgstr ""
+
+msgid "Looks for photos soon"
+msgstr ""
+
+msgid "Checked just now"
+msgstr ""
+
+msgid "Checked {} minutes ago"
+msgstr ""
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr ""
 
 msgid "This service can't do that."
 msgstr "Ta usługa tego nie potrafi."
