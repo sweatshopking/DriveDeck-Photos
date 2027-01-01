@@ -1,15 +1,18 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Stars and tags of the photo being looked at.
+// Stars, tags, and the category of the photo being looked at.
 
 import { T, Icon, Link } from "parts.slint";
+import { MenuRow } from "menu.slint";
 
 // (as many tags as fit beside each other)
 export struct TagRow { tags: [string] }
 
 export global K {
     in property <int> stars; in property <[TagRow]> tags;
+    in property <string> category; in property <bool> suggested; in property <[MenuRow]> categories;
+    callback list-categories(int); callback choose-category(int, int);
     callback set-stars(int, int);       // the photo (-1: the picked ones), how many
     callback ask-tag(int); callback do-tag(string); callback no-tag(int, string); callback find-tag(string);
     // whether they go into the photos' files too, and how many don't have theirs yet
@@ -44,4 +47,17 @@ export component Tags inherits VerticalLayout {
                     Icon { x: 4px; y: 7px; width: 14px; height: 14px; source: @image-url("icons/close.svg"); tone: x-ta.has-hover ? T.ink : T.faint; }
                     x-ta := TouchArea { mouse-cursor: pointer; clicked => { K.no-tag(root.photo, t); } } } } } }
     HorizontalLayout { alignment: start; Link { text: @tr("Add a tag"); clicked => { K.ask-tag(root.photo); } } }
+}
+
+// one of a few, suggested by Photos until another one is chosen
+export component Category inherits HorizontalLayout {
+    callback choose(length, length);
+    spacing: 8px; alignment: start;
+    b := Rectangle { height: 28px; border-radius: 14px; background: ta.has-hover ? #ffffff29 : #ffffff14;
+        accessible-role: button; accessible-label: K.category == "" ? @tr("Choose a category") : @tr("Category: {}", K.category); accessible-action-default => { root.choose(b.absolute-position.x, b.absolute-position.y + 34px); }
+        ta := TouchArea { mouse-cursor: pointer; clicked => { root.choose(b.absolute-position.x, b.absolute-position.y + 34px); } }
+        HorizontalLayout { padding-left: 10px; padding-right: 12px; spacing: 7px;
+            VerticalLayout { alignment: center; Icon { width: 15px; height: 15px; source: @image-url("icons/category.svg"); tone: T.faint; } }
+            Text { text: K.category == "" ? @tr("Choose a category") : K.category; font-size: 13px; color: T.ink; vertical-alignment: center; } } }
+    if K.category != "" && K.suggested: Text { text: @tr("Suggested"); font-size: 11px; color: T.faint; vertical-alignment: center; }
 }

@@ -23,14 +23,17 @@ msgstr "停止"
 msgid "Select"
 msgstr "选择"
 
+msgid "Not in a subfolder"
+msgstr "不在子文件夹中"
+
 msgid "Put away until tomorrow"
 msgstr "隐藏到明天"
 
-msgid "Show my Pictures folder"
-msgstr "显示我的“图片”文件夹"
-
 msgid "Show my OneDrive folder"
 msgstr "显示我的 OneDrive 文件夹"
+
+msgid "Show my Pictures folder"
+msgstr "显示我的“图片”文件夹"
 
 msgid "Another folder…"
 msgstr "其他文件夹…"
@@ -43,12 +46,6 @@ msgstr "添加帐户…"
 
 msgid "Options"
 msgstr "选项"
-
-msgid "Not in a subfolder"
-msgstr "不在子文件夹中"
-
-msgid "NOTHING YET"
-msgstr "还没有内容"
 
 msgid "No folders with photos here."
 msgstr "这里没有含照片的文件夹。"
@@ -258,6 +255,9 @@ msgstr "移出"
 msgid "Not them"
 msgstr "不是此人"
 
+msgid "Edit"
+msgstr "编辑"
+
 msgid "Move to…"
 msgstr "移动到…"
 
@@ -378,9 +378,6 @@ msgstr "文件"
 msgid "Open in the file manager"
 msgstr "在文件管理器中打开"
 
-msgid "Edit"
-msgstr "编辑"
-
 msgid "Update"
 msgstr "更新"
 
@@ -402,8 +399,11 @@ msgstr "姓名、相册、收藏、私密照片以及在照片中找到的内容
 msgid "Sync with your other computers"
 msgstr "与你的其他电脑同步"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "请在每台电脑的“照片”中开启。使用 OneDrive 文件夹 {}"
+msgid "Turn it on in Photos on each of them"
+msgstr "请在每台电脑的“照片”中开启"
+
+msgid "What's saved?"
+msgstr "会保存什么？"
 
 msgid "Accounts"
 msgstr "帐户"
@@ -543,8 +543,8 @@ msgstr "按照片内容查找"
 msgid "On. Turning it off frees 755 MB"
 msgstr "已开启。关闭可释放 755 MB"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "只下载一次 755 MB，之后不再联网"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr "还会把照片分到各个类别。只下载一次 755 MB，之后不再联网"
 
 msgid "Find photos by the words in them"
 msgstr "按照片中的文字查找"
@@ -640,11 +640,32 @@ msgstr "玻璃、柔光或深色。选择玻璃会开启 KDE 的模糊效果"
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "柔光或深色。桌面的模糊效果开启时，玻璃会自动出现"
 
+msgid "Feedback"
+msgstr "反馈"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "你喜欢什么，缺少什么，哪里不顺手？都很有帮助。"
+
+msgid "Say what you think of Photos"
+msgstr "说说你对“照片”的看法"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "打开 GitHub 上的一个页面，由你自己撰写并发送"
+
+msgid "Write…"
+msgstr "撰写…"
+
+msgid "Report a bug"
+msgstr "报告错误"
+
+msgid "You read it and send it yourself"
+msgstr "由你自己阅读并发送"
+
+msgid "Report…"
+msgstr "报告…"
+
 msgid "Help"
 msgstr "帮助"
-
-msgid "Photos {} is being installed. This window closes, and opens again by itself"
-msgstr "正在安装“照片”{}。此窗口会关闭，然后自动重新打开"
 
 msgid "Photos {} is out"
 msgstr "“照片”{} 已发布"
@@ -679,14 +700,20 @@ msgstr "你的系统缺少一个组件，可免费添加"
 msgid "Fix…"
 msgstr "解决…"
 
-msgid "Report a bug"
-msgstr "报告错误"
+msgid "The first steps"
+msgstr "入门"
 
-msgid "You read it and send it yourself"
-msgstr "由你自己阅读并发送"
+msgid "How to use Photos, and what it can do"
+msgstr "如何使用“照片”，以及它能做什么"
 
-msgid "Report…"
-msgstr "报告…"
+msgid "Show"
+msgstr "显示"
+
+msgid "Log"
+msgstr "日志"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "“照片”为防出错而记下的内容，只保存在此电脑上"
 
 msgid "Find a town"
 msgstr "查找城镇"
@@ -748,8 +775,44 @@ msgstr "要复制的命令"
 msgid "The link"
 msgstr "链接"
 
-msgid "Open Microsoft Store"
-msgstr "打开 Microsoft Store"
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "会附上日志的最后几行，其中不含你的名称、文件和地点："
+
+msgid "What you chose"
+msgstr "你选择的内容"
+
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "名称、相册、收藏、星级、标签、类别、你设置的地点、你排除的文件夹和一些设置。这样你只需要做一次。"
+
+msgid "What Photos found"
+msgstr "“照片”找到的内容"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "人脸的位置和用于匹配的数字、搜索所需的数据、用来分辨重复照片的数据，以及每张照片的名称和文件夹。这样你的其他电脑无需从头开始。"
+
+msgid "Your private place"
+msgstr "你的私密空间"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "其中有哪些照片（以代码而非名称表示），以及用于核对密码的数据，而不是密码本身。这样它们在每台电脑上都是私密的。"
+
+msgid "Never saved there"
+msgstr "绝不会保存的内容"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "你的照片、照片的缩略图，以及从照片中识别出的文字。"
+
+msgid "Where the files are"
+msgstr "文件的位置"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "只在你自己的 OneDrive 的 {} 中。能打开你的 OneDrive 的人也能打开这些文件。"
+
+msgid "When you turn it off"
+msgstr "关闭后"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "这台电脑的文件会从那里移除。你的照片保持原样。"
 
 msgid "Cancel"
 msgstr "取消"
@@ -762,6 +825,15 @@ msgstr "正在创建…"
 
 msgid "Make the link"
 msgstr "创建链接"
+
+msgid "Open Microsoft Store"
+msgstr "打开 Microsoft Store"
+
+msgid "Open the folder"
+msgstr "打开文件夹"
+
+msgid "Turn on"
+msgstr "开启"
 
 msgid "Open GitHub"
 msgstr "打开 GitHub"
@@ -796,6 +868,9 @@ msgstr "保存副本…"
 msgid "Print…"
 msgstr "打印…"
 
+msgid "Edit together…"
+msgstr "一起编辑…"
+
 msgid "Keep on this computer…"
 msgstr "保留在此电脑上…"
 
@@ -813,6 +888,9 @@ msgstr "星级…"
 
 msgid "Add a tag…"
 msgstr "添加标签…"
+
+msgid "Category…"
+msgstr "类别…"
 
 msgid "Add a location…"
 msgstr "添加位置…"
@@ -1024,6 +1102,9 @@ msgstr "尚未更改。你的原图始终会保留。"
 msgid "Take away {}"
 msgstr "去掉{}"
 
+msgid "Copy this look"
+msgstr "复制此效果"
+
 msgid "Start over"
 msgstr "重新开始"
 
@@ -1044,6 +1125,9 @@ msgstr "擦除"
 
 msgid "Sky"
 msgstr "天空"
+
+msgid "Blur"
+msgstr "虚化"
 
 msgid "Improved. Put it back"
 msgstr "已改善。还原"
@@ -1249,6 +1333,33 @@ msgstr "镜像天空"
 msgid "Water keeps the old sky in it."
 msgstr "水面仍会映出原来的天空。"
 
+msgid "Blur the background"
+msgstr "虚化背景"
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr "让照片的主体保持清晰，把后面的部分虚化，就像好相机拍的那样。"
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr "这张照片里没有明显突出的主体，所以没有可以虚化的背景。"
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr "正在找出前面的人或物。大约需要 15 秒…"
+
+msgid "Found it. How much blur?"
+msgstr "找到了。要虚化多少？"
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr "只下载一次 98 MB，之后不再联网"
+
+msgid "A little"
+msgstr "一点"
+
+msgid "More"
+msgstr "更多"
+
+msgid "A lot"
+msgstr "很多"
+
 msgid "Throw away your changes?"
 msgstr "要放弃更改吗？"
 
@@ -1260,6 +1371,12 @@ msgstr "继续编辑"
 
 msgid "Throw away"
 msgstr "放弃"
+
+msgid "NOTHING YET"
+msgstr "还没有内容"
+
+msgid "What you can do with them"
+msgstr "可以对它们做什么"
 
 msgid "Pick the folder they go in, or type a new one."
 msgstr "选择要放入的文件夹，或输入新文件夹。"
@@ -1281,6 +1398,33 @@ msgstr "请稍候…"
 
 msgid "Keep here"
 msgstr "保留在这里"
+
+msgid "Turn left"
+msgstr "向左旋转"
+
+msgid "Turn right"
+msgstr "向右旋转"
+
+msgid "As it is"
+msgstr "原尺寸"
+
+msgid "Improve each"
+msgstr "逐张改善"
+
+msgid "The look you copied"
+msgstr "复制的效果"
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr "要让它们具有某张照片的效果，请先编辑那张照片，并在那里按“复制此效果”。"
+
+msgid "Save as copies"
+msgstr "保存为副本"
+
+msgid "The photos stay as they are"
+msgstr "照片保持原样"
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr "关闭：照片会被更改。“撤销”可以恢复"
 
 msgid "1 photo"
 msgstr "1 张照片"
@@ -1319,6 +1463,15 @@ msgstr "去掉标签“{}”"
 msgid "Add a tag"
 msgstr "添加标签"
 
+msgid "Choose a category"
+msgstr "选择类别"
+
+msgid "Category: {}"
+msgstr "类别：{}"
+
+msgid "Suggested"
+msgstr "建议"
+
 msgid "Zoom out"
 msgstr "缩小"
 
@@ -1342,9 +1495,6 @@ msgstr "点击漏掉的脸"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "“照片”可以把同一个人、猫或狗的照片放在一起，方便你命名和查找。一切都在这台电脑上完成，关闭后会全部忘记。面孔和姓名只会进入你自己的 OneDrive，而且仅在你与其他电脑共享时才会。"
-
-msgid "Turn on"
-msgstr "开启"
 
 msgid "Try again"
 msgstr "重试"
@@ -1414,9 +1564,6 @@ msgstr "再输入一次"
 
 msgid "Size"
 msgstr "尺寸"
-
-msgid "As it is"
-msgstr "原尺寸"
 
 msgid "Large"
 msgstr "大"
@@ -1504,6 +1651,102 @@ msgstr "{} 秒"
 
 msgid "End the slideshow"
 msgstr "结束放映"
+
+msgid "Welcome to Photos"
+msgstr "欢迎使用“照片”"
+
+msgid "Choose a background"
+msgstr "选择背景"
+
+msgid "Find your way"
+msgstr "认识界面"
+
+msgid "Do things with your photos"
+msgstr "用照片做些什么"
+
+msgid "Find people and things"
+msgstr "查找人物和事物"
+
+msgid "What goes online"
+msgstr "哪些内容会联网"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "你的所有照片和视频按日期集中在一处：来自你的云账户，也来自这台电脑上的任何文件夹。\n\n它们会留在原处。你可以在“选项”中选择显示哪些内容。"
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "试试看：窗口会随你的选择而变化。你随时可以用顶部的按钮或在“选项”中再次更改。"
+
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr "地图和城镇名称是内置的，可离线使用。你还可以添加更多："
+
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "打开你想要的功能。每个部分只下载一次，你的照片只会在这台电脑上分析。"
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "“照片”没有自己的服务器，不会把任何关于你的信息发送到任何地方。\n\n如果你更改、移动或删除云端的照片，云端也会随之改变。删除的照片会进入回收站。"
+
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr "所有内容按日期排列。点击或拖动右侧的条可跳到某个月，然后用上下键逐月浏览。"
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr "你自己创建的合集，以及通过搜索自动填充的合集。"
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr "打开后，这里会显示照片中的人物和宠物。给他们起个名字，方便查找。"
+
+msgid "Where your photos were taken."
+msgstr "你的照片是在哪里拍的。"
+
+msgid "Your own folders, as they are."
+msgstr "你自己的文件夹，原样显示。"
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr "按 Ctrl K，然后输入地点、名称、日期或相机。"
+
+msgid "Right-click"
+msgstr "右键点击"
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr "在照片、文件夹或相册上：可以对它做的一切。"
+
+msgid "Several at once"
+msgstr "一次选择多张"
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr "点击照片上的圆圈，或按住 Ctrl 或 Shift 再点击。会出现一个条，显示可以做的事。"
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "打开照片并选择“编辑”：一键调光、裁剪、滤镜、新的天空、背景虚化和橡皮擦。原图会保留。"
+
+msgid "Keep order"
+msgstr "保持整洁"
+
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
+msgstr "收藏、星级、标签、类别和相册。私密照片由密码保护。"
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr "大多数操作之后，底部会有“撤销”，删除的照片会留在回收站。"
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr "“照片”目前处于离线状态，所以无法下载任何内容。开关在“选项”中。"
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "在你开启之前，电脑之间的同步是关闭的。“选项”中准确说明了它会在你自己的 OneDrive 中保存什么。"
+
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "iCloud 有所不同：它的照片会复制到这台电脑，你在这里做的任何事都不会改变那边的照片。"
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr "这些卡片在“选项”的“帮助”里，随时可以再看。"
+
+msgid "Skip"
+msgstr "跳过"
+
+msgid "Start"
+msgstr "开始"
+
+msgid "Next"
+msgstr "下一步"
 
 msgid "Add a folder of photos"
 msgstr "添加照片文件夹"
@@ -1640,11 +1883,14 @@ msgstr "要添加帐户，请在选项中关闭“保持离线”。"
 msgid "Add an account"
 msgstr "添加帐户"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "你在浏览器中通过该服务自己的页面登录。“照片”不会看到你的密码，照片也会留在原处。"
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "你在浏览器的页面上登录。“照片”永远看不到你的密码，你的照片也会留在原处。"
 
 msgid "That isn't the address of a server."
 msgstr "这不是服务器的地址。"
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr "输入你的 Apple 账户的电子邮件地址或电话号码。"
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "浏览器会打开登录页面。登录后回到这里，接下来会自动继续。"
@@ -1657,9 +1903,6 @@ msgstr "你的 Nextcloud 在哪里？"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "输入它的地址，或者在浏览器中打开你的文件时复制地址。"
-
-msgid "Next"
-msgstr "下一步"
 
 msgid "Looking for your server…"
 msgstr "正在查找你的服务器…"
@@ -1760,17 +2003,74 @@ msgstr "个人"
 msgid "Work or school"
 msgstr "工作或学校"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr "Apple 没有提供让其他应用显示 iCloud 照片的官方方式。免费程序 icloudpd 可以把它们复制到这台电脑。它不是由 Apple 或“照片”的开发者制作的。"
+
+msgid "Get it ({} MB)"
+msgstr "获取（{} MB）"
+
+msgid "More about it"
+msgstr "了解更多"
+
+msgid "Getting icloudpd…"
+msgstr "正在获取 icloudpd…"
+
+msgid "It doesn't run on this computer."
+msgstr "它无法在这台电脑上运行。"
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr "你的所有 iCloud 照片和视频都会复制到这个文件夹，“照片”打开时，新的内容每小时复制一次：\n{}"
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr "那里还有 {} 可用空间。你的 iPhone 会在“设置”中你的名字下的 iCloud 里显示照片占用了多少空间。"
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr "你在“照片”中删除或更改的内容，在 iCloud 中保持原样；你在 iCloud 中删除的内容也会留在这里。"
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr "接下来，icloudpd 会在浏览器中打开一个页面。你在那里输入 Apple 密码和 Apple 发给你的验证码。该页面在这台电脑上，icloudpd 只会把它们发送给 Apple。"
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr "你的 Apple 账户的电子邮件地址或电话号码："
+
+msgid "Which iCloud is it?"
+msgstr "是哪个 iCloud？"
+
+msgid "Where should your iCloud photos go?"
+msgstr "你的 iCloud 照片要放在哪里？"
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr "该文件夹正在同步：你的 iCloud 照片也会上传到那个帐户。"
+
+msgid "Sign in to iCloud"
+msgstr "登录 iCloud"
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr "Apple 没有让 icloudpd 登录，或者没有网络连接。请等几分钟再试：尝试次数过多，Apple 可能会锁定帐户。"
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr "照片会随着复制陆续出现。第一次可能需要几个小时：只要“照片”打开着就会继续。每隔几周或几个月，Apple 会要求你重新登录。到时“选项”会提示。"
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr "Apple 不允许其他程序访问此帐户的照片。在 iPhone 上打开“设置”、你的名字、iCloud，然后打开“在网页上访问 iCloud 数据”。如果使用高级数据保护，iPhone 随后会请你允许：请在两分钟内同意。"
+
+msgid "Apple doesn't let it in"
+msgstr "Apple 不允许它访问"
+
+msgid "Disconnect {}?"
+msgstr "断开 {} 的连接？"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr "“照片”不再查找新照片，并会忘记登录信息。已复制的内容留在这台电脑上，iCloud 中不会有任何变化。"
+
+msgid "Disconnect"
+msgstr "断开连接"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "它的照片不再显示在这里。那边不会删除任何内容。你的相册、名称和收藏会保留，重新连接后就会恢复。"
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeck 会继续使用它。"
-
-msgid "Disconnect {}?"
-msgstr "断开 {} 的连接？"
-
-msgid "Disconnect"
-msgstr "断开连接"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "正在获取所需内容，755 MB 的 {}%"
@@ -1921,8 +2221,44 @@ msgstr "无法读取这张照片。"
 msgid "Saved as {}"
 msgstr "已保存为 {}"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr "“照片”无法编辑这些内容。视频和 GIF 保持原样。"
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr "视频和 GIF 保持原样：{} 个。"
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr "{}无法在原处保存，例如 HEIC 和 RAW：会在每张旁边创建一个编辑后的副本。"
+
+msgid "Edit {} together"
+msgstr "一起编辑{}"
+
+msgid "Editing photos"
+msgstr "正在编辑照片"
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr "有些照片含有 HDR、每色 16 位或短视频，编辑后的照片无法保留这些。原图中仍然有。"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "要看街道，请在选项中打开“在地图上显示街道”"
+
+msgid "Every category"
+msgstr "所有类别"
+
+msgid "As Photos suggests"
+msgstr "按“照片”的建议"
+
+msgid "Nothing changed"
+msgstr "没有任何更改"
+
+msgid "{} sorted as Photos suggests"
+msgstr "已按“照片”的建议分类：{}"
+
+msgid "{} in no category now"
+msgstr "现在没有类别：{}"
+
+msgid "{} now in “{}”"
+msgstr "{}现在在“{}”中"
 
 msgid "Saving the stars and tags in the photos…"
 msgstr "正在把星级和标签保存到照片里…"
@@ -2058,6 +2394,9 @@ msgstr "要保留这张并删除另外 {} 张吗？"
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "“照片”{} 已就绪，下次打开时生效"
 
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "正在安装“照片”{}。此窗口会关闭，然后自动重新打开"
+
 msgid "It couldn't be removed: {}"
 msgstr "未能移除：{}"
 
@@ -2166,6 +2505,12 @@ msgstr "已重新在“人物”中显示"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "请说明出了什么问题。随后会在 GitHub 上打开一份包含以下内容的新报告，由你阅读并发送：\n\n{}"
+
+msgid "What sync saves"
+msgstr "同步会保存什么"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "文件夹还不存在。“照片”会在首次同步时创建它。"
 
 msgid "Say in a few words what went wrong."
 msgstr "请用几句话说明出了什么问题。"
@@ -2420,6 +2765,12 @@ msgstr "正在复制…"
 msgid "Copied at full size, {} × {}"
 msgstr "已按完整尺寸复制，{} × {}"
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "剪贴板在此期间发生了变化，因此没有复制这张照片。请再复制一次"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "无法复制这张照片。请重试"
+
 msgid "This photo can't be read, so it wasn't copied"
 msgstr "无法读取这张照片，因此没有复制"
 
@@ -2440,6 +2791,9 @@ msgstr "要删除{}吗？"
 
 msgid "Rename {}"
 msgstr "重命名 {}"
+
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr "每张都会得到这个名称和一个编号，按日期从最早的开始：“海滩 1”“海滩 2”，依此类推。"
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "它们在不同的帐户中。请分别移动每个帐户的照片。"
@@ -2567,6 +2921,12 @@ msgstr "已移动"
 msgid "Saved"
 msgstr "已保存"
 
+msgid "{} edited"
+msgstr "已编辑{}"
+
+msgid "{} renamed"
+msgstr "已重命名 {} 个"
+
 msgid "{} moved"
 msgstr "已移动{}"
 
@@ -2575,6 +2935,9 @@ msgstr "。并非全部：{}"
 
 msgid "Taken out again: {}"
 msgstr "已重新移除：{}"
+
+msgid "{} are back as they were"
+msgstr "已恢复原样：{}"
 
 msgid "{} are back where they were"
 msgstr "已放回原处：{}"
@@ -2740,8 +3103,14 @@ msgstr "无法读取这张照片，因此无法编辑。"
 msgid "That didn't work. Try a smaller part of it."
 msgstr "没有成功。请试试更小的一部分。"
 
+msgid "Something went wrong."
+msgstr "出了点问题。"
+
 msgid "Photos with a sky you like"
 msgstr "有你喜欢的天空的照片"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr "已复制。选择其他照片，按“编辑”，然后选择“复制的效果”。"
 
 msgid "There's nothing to improve in this one."
 msgstr "这张没有需要改善的地方。"
@@ -2755,14 +3124,47 @@ msgstr "强力橡皮擦"
 msgid "suggesting crops"
 msgstr "裁剪建议"
 
+msgid "the background blur"
+msgstr "背景虚化"
+
+msgid "The files can't be used: {}"
+msgstr "无法使用这些文件：{}"
+
+msgid "Animals"
+msgstr "动物"
+
+msgid "Food"
+msgstr "食物"
+
+msgid "Plants"
+msgstr "植物"
+
+msgid "Landscapes"
+msgstr "风景"
+
+msgid "Buildings"
+msgstr "建筑"
+
+msgid "Vehicles"
+msgstr "交通工具"
+
+msgid "Documents"
+msgstr "文档"
+
+msgid "Screenshots"
+msgstr "屏幕截图"
+
+msgid "Art"
+msgstr "艺术"
+
+msgid "No category"
+msgstr "无类别"
+
 msgid "the search"
 msgstr "搜索"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "未能准备文件：{}"
-
-msgid "The files can't be used: {}"
-msgstr "无法使用这些文件：{}"
 
 msgid "Vivid"
 msgstr "鲜艳"
@@ -2794,6 +3196,9 @@ msgstr[0] "已去除 {n} 个物体"
 
 msgid "New sky"
 msgstr "新天空"
+
+msgid "Background blur {}"
+msgstr "背景虚化 {}"
 
 msgid "{} filter"
 msgstr "“{}”滤镜"
@@ -2835,6 +3240,15 @@ msgstr "下载中途停止。请重试。"
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "下载的内容不正确，因此没有使用。"
 
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows 不支持这种 HEIC 照片。这是 Windows 自带解码器的限制，不是“照片”的问题。文件保持原样。"
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows 不支持这种 HEVC 视频。这是 Windows 自带解码器的限制，不是“照片”的问题。文件保持原样。"
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "这个文件本应能打开，却没有打开。文件可能已损坏。如果其他程序能打开它，那就是“照片”的问题：请在选项末尾报告。"
+
 msgid "This photo's notes can't be changed safely."
 msgstr "无法安全更改这张照片的信息。"
 
@@ -2865,20 +3279,32 @@ msgstr "你的相册由更新版本的 DriveDeck Photos 创建。请更新“照
 msgid "HEIC photos need one more thing"
 msgstr "HEIC 照片还需要一样东西"
 
-msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr "HEIC 是 iPhone 保存照片的格式。由于许可证的原因，许多 Linux 系统没有附带打开它的组件，可免费添加。"
-
 msgid "AVIF photos need one more thing"
 msgstr "AVIF 照片还需要一样东西"
-
-msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr "你的系统还没有打开这些照片的组件，可免费添加。"
 
 msgid "Videos need one more thing"
 msgstr "视频还需要一样东西"
 
+msgid "This video needs one more thing"
+msgstr "这个视频还需要一样东西"
+
 msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
 msgstr "“照片”自带打开这些文件所需的组件，但这里缺少它。请重新安装“照片”。"
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "这个版本的 Windows 不带用于照片和视频的组件。请在 Windows 设置中找到“可选功能”，添加 Media Feature Pack，然后重新启动电脑。"
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhone 以 HEIC 保存照片，许多手机和相机以 HEVC 保存视频。“照片”用 Windows 自己的组件打开这两种文件，而你的 Windows 还没有这个组件。Microsoft 在其 Store 中以 HEVC Video Extensions 的名称出售它。"
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "2027 年 1 月它在美国的价格是 0.99 美元，各国价格不同。安装后，请关闭“照片”再重新打开。"
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "HEIC 是 iPhone 保存照片的格式。由于许可证的原因，许多 Linux 系统没有附带打开它的组件，可免费添加。"
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "你的系统还没有打开这些照片的组件，可免费添加。"
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "“照片”使用免费播放器 mpv 播放视频，你的系统上还没有它。"
@@ -2915,6 +3341,9 @@ msgstr "无法播放这张照片的动态部分"
 
 msgid "This video can't be played. It may be damaged."
 msgstr "无法播放此视频。它可能已损坏。"
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "这个视频还不能播放：Windows 缺少用于 HEVC 的组件，可以添加。"
 
 msgid "This video can't be shown on this screen."
 msgstr "此视频无法在此屏幕上显示。"
@@ -2989,47 +3418,17 @@ msgstr "可以在 OneDrive 网站上停止分享：在那里右键单击它，�
 msgid "It isn't a file."
 msgstr "它不是文件。"
 
-msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
-msgstr "未删除：此驱动器没有回收站，或者文件太大，回收站放不下。"
-
 msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
 msgstr "它仅在线上，因此不会从这里删除：否则无法恢复。请在资源管理器中删除。"
 
-msgid "Another program has the file open. Try again in a moment."
-msgstr "另一个程序正在使用该文件。请稍后再试。"
-
-msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
-msgstr "剪贴板在此期间发生了变化，因此没有复制这张照片。请再复制一次"
-
-msgid "This photo couldn't be copied. Try it again"
-msgstr "无法复制这张照片。请重试"
-
-msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows 不支持这种 HEIC 照片。这是 Windows 自带解码器的限制，不是“照片”的问题。文件保持原样。"
-
-msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows 不支持这种 HEVC 视频。这是 Windows 自带解码器的限制，不是“照片”的问题。文件保持原样。"
-
-msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
-msgstr "这个文件本应能打开，却没有打开。文件可能已损坏。如果其他程序能打开它，那就是“照片”的问题：请在选项末尾报告。"
-
-msgid "This video needs one more thing"
-msgstr "这个视频还需要一样东西"
-
-msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
-msgstr "这个版本的 Windows 不带用于照片和视频的组件。请在 Windows 设置中找到“可选功能”，添加 Media Feature Pack，然后重新启动电脑。"
-
-msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
-msgstr "iPhone 以 HEIC 保存照片，许多手机和相机以 HEVC 保存视频。“照片”用 Windows 自己的组件打开这两种文件，而你的 Windows 还没有这个组件。Microsoft 在其 Store 中以 HEVC Video Extensions 的名称出售它。"
-
-msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
-msgstr "2027 年 1 月它在美国的价格是 0.99 美元，各国价格不同。安装后，请关闭“照片”再重新打开。"
-
-msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
-msgstr "这个视频还不能播放：Windows 缺少用于 HEVC 的组件，可以添加。"
-
 msgid "It couldn't be deleted."
 msgstr "无法删除。"
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "未删除：此驱动器没有回收站，或者文件太大，回收站放不下。"
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "另一个程序正在使用该文件。请稍后再试。"
 
 msgid "The file changed while it was being moved."
 msgstr "文件在移动过程中发生了变化。"
@@ -3048,6 +3447,39 @@ msgstr "无法使用该名称。"
 
 msgid "That isn't in the synced folder."
 msgstr "它不在同步的文件夹中。"
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr "没有适用于这种电脑的 icloudpd。"
+
+msgid "Not looking for new photos"
+msgstr "不查找新照片"
+
+msgid "Looking for new photos…"
+msgstr "正在查找新照片…"
+
+msgid "Copying photos: {} so far"
+msgstr "正在复制照片：目前 {} 张"
+
+msgid "Stopped: this drive is nearly full"
+msgstr "已停止：此磁盘快满了"
+
+msgid "The program icloudpd is gone"
+msgstr "icloudpd 程序不见了"
+
+msgid "The last check didn't work. It's tried again later"
+msgstr "上次检查没有成功。稍后会再试"
+
+msgid "Looks for photos soon"
+msgstr "很快会查找照片"
+
+msgid "Checked just now"
+msgstr "刚刚检查过"
+
+msgid "Checked {} minutes ago"
+msgstr "{} 分钟前检查过"
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr "“照片”打开时，每小时查找一次新照片"
 
 msgid "This service can't do that."
 msgstr "此服务无法做到。"

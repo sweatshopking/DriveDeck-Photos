@@ -69,6 +69,8 @@ pub struct Settings {
     pub no_memories: bool,
     /// What's found in the photos goes to your other computers, through OneDrive. Off until asked for.
     pub share_results: bool,
+    /// The first steps are still to be shown: set when Photos opens for the first time.
+    pub welcome: bool,
     pub memories_seen: Option<String>,
     /// How long the slideshow shows each photo.
     pub slide_seconds: Option<u32>,
@@ -170,6 +172,29 @@ pub fn take(s: &mut Settings, name: &str, v: Option<Value>) {
 /// The last settings that could be read: they count while the file is broken (it's being edited).
 static GOOD: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
+/// Are the first steps to be shown? Only to who is new here, and until they were seen or skipped.
+pub fn welcome() -> bool {
+    let mut s = load();
+    if new_here(&file()) {
+        s.welcome = true;
+        save(&s);
+    }
+    s.welcome
+}
+
+/// (a file that can't be looked at is there)
+fn new_here(file: &std::path::Path) -> bool {
+    matches!(file.try_exists(), Ok(false))
+}
+
+pub fn welcomed() {
+    let mut s = load();
+    if s.welcome {
+        s.welcome = false;
+        save(&s);
+    }
+}
+
 pub fn load() -> Settings {
     from_json(&good(std::fs::read_to_string(file()).ok(), &GOOD))
 }
@@ -262,6 +287,7 @@ fn from_json(text: &str) -> Settings {
             Some((side("width")?, side("height")?, full))
         }),
         share_results: v["share_results"].as_bool().unwrap_or(false),
+        welcome: v["welcome"].as_bool().unwrap_or(false),
         no_memories: v
             .get("no_memories")
             .and_then(Value::as_bool)
@@ -367,6 +393,7 @@ fn with(mut v: Value, s: &Settings) -> Value {
     v["marks_in_files"] = json!(s.marks_in_files);
     v["no_memories"] = json!(s.no_memories);
     v["share_results"] = json!(s.share_results);
+    v["welcome"] = json!(s.welcome);
     v["slide_seconds"] = json!(s.slide_seconds);
     v["copy_png"] = json!(s.copy_png);
     v["copy_size"] = json!(s.copy_size);
@@ -408,6 +435,16 @@ mod tests {
         assert!(!may_go_online(Err(Error::from(
             ErrorKind::PermissionDenied
         ))));
+    }
+
+    #[test]
+    fn the_first_steps_are_for_who_is_new() {
+        let dir = tempfile::tempdir().unwrap();
+        let f = dir.path().join("settings.json");
+        assert!(new_here(&f));
+        std::fs::write(&f, "{}").unwrap();
+        assert!(!new_here(&f) && !from_json("{}").welcome);
+        assert!(from_json(r#"{"welcome": true}"#).welcome);
     }
 
     #[test]

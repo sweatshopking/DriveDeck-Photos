@@ -16,6 +16,9 @@ const RGBA: c_int = 11;
 /// 16 bits each, the small end first.
 const DEEP: c_int = 14;
 const TOGETHER: c_int = 10;
+/// More pixels than this aren't opened: each takes 8 bytes and more, and a tiny file can say it has any number of them. (The
+/// biggest phone photos have 200 million.)
+const MOST: u64 = 250_000_000;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -37,6 +40,8 @@ struct Lib {
     read: unsafe extern "C" fn(Any, *const c_void, usize, *const c_void) -> Said,
     first: unsafe extern "C" fn(Any, *mut Any) -> Said,
     free_handle: unsafe extern "C" fn(Any),
+    wide: unsafe extern "C" fn(Any) -> c_int,
+    high: unsafe extern "C" fn(Any) -> c_int,
     decode: unsafe extern "C" fn(Any, *mut Any, c_int, c_int, *const c_void) -> Said,
     free_image: unsafe extern "C" fn(Any),
     width: unsafe extern "C" fn(Any, c_int) -> c_int,
@@ -100,6 +105,8 @@ fn find() -> Option<Lib> {
                 read: get!(c"heif_context_read_from_memory_without_copy"),
                 first: get!(c"heif_context_get_primary_image_handle"),
                 free_handle: get!(c"heif_image_handle_release"),
+                wide: get!(c"heif_image_handle_get_width"),
+                high: get!(c"heif_image_handle_get_height"),
                 decode: get!(c"heif_decode_image"),
                 free_image: get!(c"heif_image_release"),
                 width: get!(c"heif_image_get_width"),
@@ -145,24 +152,26 @@ fn went(what: &str, s: Said) -> Option<()> {
     if !s.text.is_null() {
         // SAFETY: a text of the library's own, there as long as it is
         let text = unsafe { CStr::from_ptr(s.text) }.to_string_lossy();
-        eprintln!("libheif couldn't {what}: {text}");
+        crate::note!("libheif couldn't {what}: {text}");
         super::hevc::note(super::hevc::of(&text));
     }
     None
 }
 
-/// An opened file and its photo. (In this order: the photo is given back first, and what the library reads it
-/// from last.)
+/// An opened file and its photo. (In this order: the photo is given back first, then what the library reads it
+/// from, and the note of it goes last.)
 struct Opened {
     handle: Held,
     _ctx: Held,
     #[cfg(windows)]
     _file: Vec<u8>,
+    _trying: super::tried::Trying<'static>,
 }
 
 fn open(l: &Lib, path: &Path) -> Option<Opened> {
     #[cfg(not(windows))]
     let name = super::c_path(path)?;
+    let trying = super::tried::notes().begin(path)?;
     #[cfg(windows)]
     let file = std::fs::read(path).ok()?;
     // SAFETY: every pointer is the library's own and is checked before it's used; `file` stays where it is, and
@@ -184,12 +193,31 @@ fn open(l: &Lib, path: &Path) -> Option<Opened> {
             _ctx: ctx,
             #[cfg(windows)]
             _file: file,
+            _trying: trying,
         })
     }
 }
 
+/// How big the file says it is.
+fn size_of(l: &Lib, handle: &Held) -> Option<(u32, u32)> {
+    // SAFETY: as in `open`
+    let (w, h) = unsafe { ((l.wide)(handle.0), (l.high)(handle.0)) };
+    Some((u32::try_from(w).ok()?, u32::try_from(h).ok()?))
+}
+
+/// The same without decoding anything.
+pub fn size(path: &Path) -> Option<(u32, u32)> {
+    let l = lib()?;
+    size_of(l, &open(l, path)?.handle)
+}
+
 /// Its pixels, one after the other, and the decoded picture they came from.
 fn pixels(l: &Lib, handle: &Held, kind: c_int, each: usize) -> Option<(u32, u32, Vec<u8>, Held)> {
+    let (w, h) = size_of(l, handle)?;
+    if u64::from(w) * u64::from(h) > MOST {
+        crate::note!("A photo is too big to open: {w} x {h}");
+        return None;
+    }
     // SAFETY: as in `open`; the picture is copied, row by row as long as it says each is, before
     // it's given back
     unsafe {
@@ -326,4 +354,26 @@ pub fn deep(path: &Path) -> Option<Deep> {
         primaries,
         transfer,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn one_that_says_it_is_huge_is_not_opened() {
+        if lib().is_none() {
+            return;
+        }
+        let mut file = include_bytes!("samples/t.avif").to_vec();
+        let at = file.windows(4).position(|w| w == b"ispe").unwrap() + 8;
+        file[at..at + 4].copy_from_slice(&20_000u32.to_be_bytes());
+        file[at + 4..at + 8].copy_from_slice(&20_000u32.to_be_bytes());
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("huge.avif");
+        std::fs::write(&f, file).unwrap();
+        assert_eq!(size(&f), Some((20_000, 20_000)));
+        assert!(decode(&f).is_none());
+        std::fs::write(&f, include_bytes!("samples/t.avif")).unwrap();
+        assert_eq!(size(&f).map(|s| s.0), Some(64));
+    }
 }

@@ -80,6 +80,9 @@ The installer is made with NSIS (zlib licence).
   > CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
   > OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
   > OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+- libjpeg-turbo 3.1.0 (IJG and BSD-3-Clause, https://libjpeg-turbo.org), which turns JPEGs without loss. This software is based
+  in part on the work of the Independent JPEG Group. Its license files are in `usr/share/licenses/drivedeck-photos`, or `licences`
+  on Windows.
 - Fonts: Familjen Grotesk and IBM Plex Mono (SIL Open Font License 1.1).
 
 ## Fetched when you ask for it
@@ -91,6 +94,8 @@ The installer is made with NSIS (zlib licence).
   https://github.com/advimman/lama). The strong eraser: Moebius (HUSTVL License 1.0, HUST Vision Lab and VIVO AI Lab,
   https://github.com/hustvl/Moebius), as made into ONNX by Simon Willison
   (https://huggingface.co/simonw/Moebius-ONNX).
+- Blurring the background: BiRefNet lite (MIT, Peng Zheng and others, https://github.com/ZhengPeng7/BiRefNet), as made
+  into ONNX by Studio Ludens (https://huggingface.co/studioludens/birefnet-lite-512).
 - Suggested crops: YuNet and YOLOX-tiny, as for People.
 - Search by what's in photos: SigLIP 2 base (Apache 2.0, Google).
 - Search by the words in photos: PP-OCRv6 small, and PP-OCRv5 mobile for Cyrillic and Korean (Apache 2.0, PaddlePaddle,

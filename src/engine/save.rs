@@ -174,14 +174,30 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         .and_then(|mut d| image::ImageDecoder::orientation(&mut d))
         .ok();
     let layer = gain_map(&original).and_then(|g| edited_layer(g, turn, edit, how.long));
-    let rgb = DynamicImage::ImageRgba8(img).into_rgb8();
-    let mut main = Vec::new();
-    let mut to = JpegEncoder::new_with_quality(&mut main, QUALITY);
-    if let Some(c) = colours {
-        let _ = to.set_icc_profile(c);
-    }
-    to.write_image(&rgb, size.0, size.1, image::ExtendedColorType::Rgb8)
-        .map_err(|e| e.to_string())?;
+    // (only turned: its own numbers in another order, which loses nothing)
+    let turned = turn
+        .filter(|_| jpeg && how.long == 0)
+        .and_then(|t| super::turning::turned(&original, edit, t, size));
+    let main = if let Some(turned) = turned {
+        let mut main = vec![0xff, 0xd8];
+        for (kind, inside) in parts(&original).0 {
+            if kind == 0xe2 && inside.starts_with(b"ICC_PROFILE\0") {
+                part(&mut main, kind, inside);
+            }
+        }
+        main.extend(&turned[2..]);
+        main
+    } else {
+        let rgb = DynamicImage::ImageRgba8(img).into_rgb8();
+        let mut main = Vec::new();
+        let mut to = JpegEncoder::new_with_quality(&mut main, QUALITY);
+        if let Some(c) = colours {
+            let _ = to.set_icc_profile(c);
+        }
+        to.write_image(&rgb, size.0, size.1, image::ExtendedColorType::Rgb8)
+            .map_err(|e| e.to_string())?;
+        main
+    };
 
     let mut before = Vec::new();
     if let Some(e) = exif {
@@ -567,6 +583,9 @@ fn edited_layer(
     }
     if let Some(s) = &edit.sky {
         s.sky.plain(&mut img, super::hdr::no_gain(layer)?);
+    }
+    if let Some(b) = &edit.blur {
+        b.front.lay(&mut img, b.much, true);
     }
     if !edit.marks.is_empty() {
         edit.cover(&mut img, super::hdr::no_gain(layer)?);

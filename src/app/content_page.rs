@@ -49,12 +49,16 @@ pub(super) fn connect(ui: &PhotosWindow) {
             }
             std::thread::spawn(|| {
                 if let Err(e) = content::forget(&library_file()) {
-                    eprintln!("photos: {e}");
+                    crate::note!("forgetting what photos show: {e}");
                 }
                 crate::results::due();
                 // (turned on again meanwhile: from the start)
                 let _ = slint::invoke_from_event_loop(|| {
-                    with(|s, _| look(s));
+                    with(|s, ui| {
+                        // (what they look like is forgotten too)
+                        marks_changed(s, ui);
+                        look(s);
+                    });
                 });
             });
         });
@@ -85,6 +89,12 @@ pub(super) fn afresh(s: &mut State, ui: &PhotosWindow) {
         return;
     }
     s.content.asked.clear();
+    if let Some(m) = quick(|l| l.marks()) {
+        s.marks = m;
+    }
+    if let Some(i) = s.viewing {
+        marks::here(s, ui, s.items[i].id);
+    }
     albums::shelves(s);
     apply_filter(s);
     show(s, ui);

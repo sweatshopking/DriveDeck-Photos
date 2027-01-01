@@ -22,6 +22,7 @@ pub struct Spot {
     pub scale: i32,
     pub kind: i32,
     pub stars: u8,
+    pub category: u8,
     /// The album whose albums are shown.
     pub inside: i64,
     pub only: Option<String>,

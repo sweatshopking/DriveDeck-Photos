@@ -23,14 +23,17 @@ msgstr "Durdur"
 msgid "Select"
 msgstr "Seç"
 
+msgid "Not in a subfolder"
+msgstr "Alt klasörde olmayanlar"
+
 msgid "Put away until tomorrow"
 msgstr "Yarına kadar gizle"
 
-msgid "Show my Pictures folder"
-msgstr "Resimler klasörümü göster"
-
 msgid "Show my OneDrive folder"
 msgstr "OneDrive klasörümü göster"
+
+msgid "Show my Pictures folder"
+msgstr "Resimler klasörümü göster"
 
 msgid "Another folder…"
 msgstr "Başka klasör…"
@@ -43,12 +46,6 @@ msgstr "Hesap ekle…"
 
 msgid "Options"
 msgstr "Seçenekler"
-
-msgid "Not in a subfolder"
-msgstr "Alt klasörde olmayanlar"
-
-msgid "NOTHING YET"
-msgstr "HENÜZ BİR ŞEY YOK"
 
 msgid "No folders with photos here."
 msgstr "Burada fotoğraf içeren klasör yok."
@@ -259,6 +256,9 @@ msgstr "Çıkar"
 msgid "Not them"
 msgstr "O değil"
 
+msgid "Edit"
+msgstr "Düzenle"
+
 msgid "Move to…"
 msgstr "Taşı…"
 
@@ -379,9 +379,6 @@ msgstr "Dosya"
 msgid "Open in the file manager"
 msgstr "Dosya yöneticisinde aç"
 
-msgid "Edit"
-msgstr "Düzenle"
-
 msgid "Update"
 msgstr "Güncelle"
 
@@ -403,8 +400,11 @@ msgstr "Adlar, albümler, favoriler, özel fotoğraflar ve fotoğraflarında bul
 msgid "Sync with your other computers"
 msgstr "Diğer bilgisayarlarınla eşitle"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Her birinde Fotoğraflar’da açın. {} adlı OneDrive klasörünü kullanır"
+msgid "Turn it on in Photos on each of them"
+msgstr "Her birinde Fotoğraflar’da açın"
+
+msgid "What's saved?"
+msgstr "Neler kaydedilir?"
 
 msgid "Accounts"
 msgstr "Hesaplar"
@@ -544,8 +544,8 @@ msgstr "Fotoğrafları içindekilere göre bul"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Açık. Kapatmak 755 MB yer açar"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Bir kez 755 MB indirir, sonra hiç çevrimiçi olmaz"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr "Onları kategorilere de ayırır. Bir kez 755 MB indirir, sonra hiç çevrimiçi olmaz"
 
 msgid "Find photos by the words in them"
 msgstr "Fotoğrafları içindeki yazılarla bul"
@@ -642,11 +642,32 @@ msgstr "Cam, Işıltı ya da Koyu. Cam seçilince KDE’nin bulanıklığı aç�
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Işıltı ya da Koyu. Masaüstünün bulanıklık efekti açıkken Cam kendiliğinden gelir"
 
+msgid "Feedback"
+msgstr "Geri bildirim"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Neyi beğeniyorsunuz, ne eksik, ne sizi zorluyor? Hepsi yardımcı olur."
+
+msgid "Say what you think of Photos"
+msgstr "Fotoğraflar hakkında ne düşündüğünüzü söyleyin"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "GitHub’da bir sayfa açar; kendiniz yazıp gönderirsiniz"
+
+msgid "Write…"
+msgstr "Yaz…"
+
+msgid "Report a bug"
+msgstr "Hata bildir"
+
+msgid "You read it and send it yourself"
+msgstr "Kendiniz okur ve gönderirsiniz"
+
+msgid "Report…"
+msgstr "Bildir…"
+
 msgid "Help"
 msgstr "Yardım"
-
-msgid "Photos {} is being installed. This window closes, and opens again by itself"
-msgstr "Fotoğraflar {} yükleniyor. Bu pencere kapanır ve kendiliğinden yeniden açılır"
 
 msgid "Photos {} is out"
 msgstr "Fotoğraflar {} çıktı"
@@ -681,14 +702,20 @@ msgstr "Sisteminizde bir parça eksik. Eklemesi ücretsizdir"
 msgid "Fix…"
 msgstr "Düzelt…"
 
-msgid "Report a bug"
-msgstr "Hata bildir"
+msgid "The first steps"
+msgstr "İlk adımlar"
 
-msgid "You read it and send it yourself"
-msgstr "Kendiniz okur ve gönderirsiniz"
+msgid "How to use Photos, and what it can do"
+msgstr "Fotoğraflar nasıl kullanılır ve neler yapabilir"
 
-msgid "Report…"
-msgstr "Bildir…"
+msgid "Show"
+msgstr "Göster"
+
+msgid "Log"
+msgstr "Günlük"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "Bir şeyler ters giderse diye Fotoğraflar'ın tuttuğu notlar. Bu bilgisayarda kalır"
 
 msgid "Find a town"
 msgstr "Şehir bul"
@@ -750,8 +777,44 @@ msgstr "Kopyalanacak satır"
 msgid "The link"
 msgstr "Bağlantı"
 
-msgid "Open Microsoft Store"
-msgstr "Microsoft Store’u aç"
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "Günlüğün son satırları da eklenir; adlarınız, dosyalarınız ve yerleriniz olmadan:"
+
+msgid "What you chose"
+msgstr "Sizin seçtikleriniz"
+
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Adlar, albümler, favoriler, yıldızlar, etiketler, kategoriler, belirlediğiniz yerler, dışarıda bıraktığınız klasörler ve birkaç ayar. Böylece bunu yalnızca bir kez yaparsınız."
+
+msgid "What Photos found"
+msgstr "Fotoğraflar’ın buldukları"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Yüzlerin yeri ve onları karşılaştıran sayılar, aramanın gerektirdikleri ve kopyaları ayırt eden veriler; her fotoğrafın adı ve klasörüyle birlikte. Böylece diğer bilgisayarlarınız baştan başlamaz."
+
+msgid "Your private place"
+msgstr "Özel alanınız"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "İçinde hangi fotoğrafların olduğu (adlarıyla değil, kod olarak) ve parolanın kendisi değil, onu doğrulayan bir veri. Böylece her bilgisayarda gizli kalırlar."
+
+msgid "Never saved there"
+msgstr "Oraya asla kaydedilmeyenler"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Fotoğraflarınız, küçük resimleri ve içlerinde okunan sözcükler."
+
+msgid "Where the files are"
+msgstr "Dosyaların yeri"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Yalnızca kendi OneDrive’ınızdaki {} içinde. OneDrive’ınızı açabilen herkes bu dosyaları da açabilir."
+
+msgid "When you turn it off"
+msgstr "Kapattığınızda"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "Bu bilgisayarın dosyaları oradan kaldırılır. Fotoğraflarınız olduğu gibi kalır."
 
 msgid "Cancel"
 msgstr "Vazgeç"
@@ -764,6 +827,15 @@ msgstr "Oluşturuluyor…"
 
 msgid "Make the link"
 msgstr "Bağlantı oluştur"
+
+msgid "Open Microsoft Store"
+msgstr "Microsoft Store’u aç"
+
+msgid "Open the folder"
+msgstr "Klasörü aç"
+
+msgid "Turn on"
+msgstr "Aç"
 
 msgid "Open GitHub"
 msgstr "GitHub’ı aç"
@@ -798,6 +870,9 @@ msgstr "Kopyasını kaydet…"
 msgid "Print…"
 msgstr "Yazdır…"
 
+msgid "Edit together…"
+msgstr "Birlikte düzenle…"
+
 msgid "Keep on this computer…"
 msgstr "Bu bilgisayarda tut…"
 
@@ -815,6 +890,9 @@ msgstr "Yıldızlar…"
 
 msgid "Add a tag…"
 msgstr "Etiket ekle…"
+
+msgid "Category…"
+msgstr "Kategori…"
 
 msgid "Add a location…"
 msgstr "Konum ekle…"
@@ -1026,6 +1104,9 @@ msgstr "Henüz bir şey değişmedi. Özgün hali her zaman saklanır."
 msgid "Take away {}"
 msgstr "{} öğesini kaldır"
 
+msgid "Copy this look"
+msgstr "Bu görünümü kopyala"
+
 msgid "Start over"
 msgstr "Baştan başla"
 
@@ -1046,6 +1127,9 @@ msgstr "Sil"
 
 msgid "Sky"
 msgstr "Gökyüzü"
+
+msgid "Blur"
+msgstr "Bulanıklık"
 
 msgid "Improved. Put it back"
 msgstr "İyileştirildi. Geri al"
@@ -1251,6 +1335,33 @@ msgstr "Gökyüzünü aynala"
 msgid "Water keeps the old sky in it."
 msgstr "Suda eski gökyüzü yansımaya devam eder."
 
+msgid "Blur the background"
+msgstr "Arka planı bulanıklaştır"
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr "Fotoğrafın konusunu net tutar, arkasındakini iyi bir kamera gibi bulanıklaştırır."
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr "Bu fotoğrafta belirgin biçimde öne çıkan bir şey yok, bu yüzden bulanıklaştırılacak arka plan da yok."
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr "Önde kimin veya neyin olduğu bulunuyor. Yaklaşık 15 saniye sürer…"
+
+msgid "Found it. How much blur?"
+msgstr "Bulundu. Ne kadar bulanık olsun?"
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr "Bir kez 98 MB indirir, sonra hiç çevrimiçi olmaz"
+
+msgid "A little"
+msgstr "Biraz"
+
+msgid "More"
+msgstr "Daha çok"
+
+msgid "A lot"
+msgstr "Çok"
+
 msgid "Throw away your changes?"
 msgstr "Değişiklikleriniz atılsın mı?"
 
@@ -1262,6 +1373,12 @@ msgstr "Düzenlemeye devam et"
 
 msgid "Throw away"
 msgstr "At"
+
+msgid "NOTHING YET"
+msgstr "HENÜZ BİR ŞEY YOK"
+
+msgid "What you can do with them"
+msgstr "Bunlarla neler yapabilirsiniz"
 
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Gidecekleri klasörü seçin veya yenisini yazın."
@@ -1283,6 +1400,33 @@ msgstr "Bir dakika…"
 
 msgid "Keep here"
 msgstr "Burada tut"
+
+msgid "Turn left"
+msgstr "Sola döndür"
+
+msgid "Turn right"
+msgstr "Sağa döndür"
+
+msgid "As it is"
+msgstr "Olduğu gibi"
+
+msgid "Improve each"
+msgstr "Her birini iyileştir"
+
+msgid "The look you copied"
+msgstr "Kopyaladığınız görünüm"
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr "Onlara bir fotoğrafın görünümünü vermek için önce onu düzenleyin ve orada “Bu görünümü kopyala”ya basın."
+
+msgid "Save as copies"
+msgstr "Kopya olarak kaydet"
+
+msgid "The photos stay as they are"
+msgstr "Fotoğraflar olduğu gibi kalır"
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr "Kapalı: fotoğraflar değişir. Geri al onları geri getirir"
 
 msgid "1 photo"
 msgstr "1 fotoğraf"
@@ -1322,6 +1466,15 @@ msgstr "{} etiketini kaldır"
 msgid "Add a tag"
 msgstr "Etiket ekle"
 
+msgid "Choose a category"
+msgstr "Kategori seçin"
+
+msgid "Category: {}"
+msgstr "Kategori: {}"
+
+msgid "Suggested"
+msgstr "Önerilen"
+
 msgid "Zoom out"
 msgstr "Küçült"
 
@@ -1345,9 +1498,6 @@ msgstr "Eksik olan yüze tıklayın"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Fotoğraflar aynı kişinin, kedinin veya köpeğin resimlerini bir araya getirebilir; böylece onlara ad verip bulabilirsiniz. Her şey bu bilgisayarda olur ve kapatınca hepsi unutulur. Yüzler ve adlar yalnızca kendi OneDrive’ınıza gider, o da yalnızca diğer bilgisayarlarınızla paylaşırsanız."
-
-msgid "Turn on"
-msgstr "Aç"
 
 msgid "Try again"
 msgstr "Yeniden dene"
@@ -1417,9 +1567,6 @@ msgstr "Bir kez daha"
 
 msgid "Size"
 msgstr "Boyut"
-
-msgid "As it is"
-msgstr "Olduğu gibi"
 
 msgid "Large"
 msgstr "Büyük"
@@ -1507,6 +1654,102 @@ msgstr "{} sn"
 
 msgid "End the slideshow"
 msgstr "Slayt gösterisini bitir"
+
+msgid "Welcome to Photos"
+msgstr "Fotoğraflar’a hoş geldiniz"
+
+msgid "Choose a background"
+msgstr "Bir arka plan seçin"
+
+msgid "Find your way"
+msgstr "Yolunuzu bulun"
+
+msgid "Do things with your photos"
+msgstr "Fotoğraflarınızla bir şeyler yapın"
+
+msgid "Find people and things"
+msgstr "Kişileri ve nesneleri bulun"
+
+msgid "What goes online"
+msgstr "İnternete neler gider"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Tüm fotoğraf ve videolarınız tarihe göre tek bir yerde: bulut hesaplarınızdan ve bu bilgisayardaki herhangi bir klasörden.\n\nOldukları yerde kalırlar. Nelerin gösterileceğini Seçenekler’de belirlersiniz."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Deneyin: siz seçtikçe pencere değişir. Üstteki düğmeyle veya Seçenekler’de istediğiniz zaman yeniden değiştirebilirsiniz."
+
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr "Harita ve şehir adları yerleşiktir ve çevrimdışı çalışır. Daha fazlasını ekleyebilirsiniz:"
+
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "İstediklerinizi açın. Her parça bir kez indirilir ve fotoğraflarınıza yalnızca bu bilgisayarda bakılır."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Fotoğraflar’ın kendi sunucusu yoktur ve sizinle ilgili hiçbir şeyi hiçbir yere göndermez.\n\nBulutunuzdaki bir fotoğrafı değiştirir, taşır veya silerseniz orada da değişir. Silinen fotoğraflar geri dönüşüm kutusuna gider."
+
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr "Her şey tarihe göre. Bir aya gitmek için sağdaki çubuğa tıklayın veya sürükleyin; sonra Yukarı ve Aşağı birer ay ilerler."
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr "Sizin oluşturduğunuz ve bir aramayla kendiliğinden dolan koleksiyonlar."
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr "Bunu açtığınızda fotoğraflarınızdaki kişiler ve evcil hayvanlar. Bulmak için onlara ad verin."
+
+msgid "Where your photos were taken."
+msgstr "Fotoğraflarınızın çekildiği yerler."
+
+msgid "Your own folders, as they are."
+msgstr "Kendi klasörleriniz, olduğu gibi."
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr "Ctrl K, sonra bir yer, ad, tarih veya kamera."
+
+msgid "Right-click"
+msgstr "Sağ tıklama"
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr "Bir fotoğraf, klasör veya albüm üzerinde: onunla yapabileceğiniz her şey."
+
+msgid "Several at once"
+msgstr "Birkaçı birden"
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr "Fotoğrafın üzerindeki daireye tıklayın veya Ctrl ya da Shift’i basılı tutup tıklayın. Yapabileceklerinizi gösteren bir çubuk çıkar."
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "Bir fotoğraf açıp Düzenle’yi seçin: tek basışla ışık, kırpma, filtreler, yeni bir gökyüzü, bulanık arka plan ve silgi. Özgün fotoğrafınız saklanır."
+
+msgid "Keep order"
+msgstr "Düzenli tutun"
+
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
+msgstr "Favoriler, yıldızlar, etiketler, kategoriler ve albümler. Özel fotoğraflar parolayla korunur."
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr "Çoğu işlemden sonra altta Geri al vardır; silinen fotoğraflar geri dönüşüm kutusunda bekler."
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr "Fotoğraflar şu anda çevrimdışı, bu yüzden hiçbir şey indirilemez. Anahtarı Seçenekler’dedir."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Bilgisayarlarınız arasındaki eşitleme, siz açana kadar kapalıdır. Kendi OneDrive’ınıza tam olarak neleri kaydettiği Seçenekler’de yazar."
+
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "iCloud farklıdır: oradaki fotoğraflar bu bilgisayara kopyalanır ve burada yaptığınız hiçbir şey onları orada değiştirmez."
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr "Bu kartlar istediğiniz zaman Seçenekler’de, Yardım altındadır."
+
+msgid "Skip"
+msgstr "Atla"
+
+msgid "Start"
+msgstr "Başla"
+
+msgid "Next"
+msgstr "İleri"
 
 msgid "Add a folder of photos"
 msgstr "Bir fotoğraf klasörü ekle"
@@ -1643,11 +1886,14 @@ msgstr "Hesap eklemek için Seçenekler’den “Çevrimdışı kal” ayarını
 msgid "Add an account"
 msgstr "Hesap ekle"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "Tarayıcınızda, hizmetin kendi sayfasında oturum açarsınız. Fotoğraflar parolanızı asla görmez, fotoğraflarınız da oldukları yerde kalır."
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Tarayıcınızdaki bir sayfada oturum açarsınız. Fotoğraflar parolanızı hiç görmez ve fotoğraflarınız olduğu yerde kalır."
 
 msgid "That isn't the address of a server."
 msgstr "Bu bir sunucu adresi değil."
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr "Apple Hesabınızın e-posta adresini veya telefon numarasını yazın."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "Tarayıcınız oturum açacağınız sayfayı açar. Sonra buraya dönün: gerisi kendiliğinden devam eder."
@@ -1660,9 +1906,6 @@ msgstr "Nextcloud’unuz nerede?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Adresini yazın ya da dosyalarınız orada açıkken tarayıcınızdan kopyalayın."
-
-msgid "Next"
-msgstr "İleri"
 
 msgid "Looking for your server…"
 msgstr "Sunucunuz aranıyor…"
@@ -1763,17 +2006,74 @@ msgstr "Kişisel"
 msgid "Work or school"
 msgstr "İş veya okul"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr "Apple’ın, iCloud fotoğraflarınızı başka uygulamalarda göstermek için resmî bir yolu yoktur. Ücretsiz bir program olan icloudpd onları bu bilgisayara kopyalayabilir. Apple’a ya da Fotoğraflar’ı yapanlara ait değildir."
+
+msgid "Get it ({} MB)"
+msgstr "İndir ({} MB)"
+
+msgid "More about it"
+msgstr "Hakkında daha fazla bilgi"
+
+msgid "Getting icloudpd…"
+msgstr "icloudpd indiriliyor…"
+
+msgid "It doesn't run on this computer."
+msgstr "Bu bilgisayarda çalışmıyor."
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr "Tüm iCloud fotoğraflarınız ve videolarınız bu klasöre kopyalanır; Fotoğraflar açıkken yenileri de her saat eklenir:\n{}"
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr "Orada {} boş. Fotoğraflarınızın ne kadar yer tuttuğunu iPhone’unuz Ayarlar’da, adınızın altında, iCloud’da gösterir."
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr "Fotoğraflar’da sildiğiniz veya değiştirdiğiniz şeyler iCloud’da olduğu gibi kalır; iCloud’da sildikleriniz de burada kalır."
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr "Sonra icloudpd tarayıcınızda bir sayfa açar. Orada Apple parolanızı ve Apple’ın gönderdiği kodu yazarsınız. Sayfa bu bilgisayardadır ve icloudpd bunları yalnızca Apple’a gönderir."
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr "Apple Hesabınızın e-posta adresi veya telefon numarası:"
+
+msgid "Which iCloud is it?"
+msgstr "Hangi iCloud?"
+
+msgid "Where should your iCloud photos go?"
+msgstr "iCloud fotoğraflarınız nereye konsun?"
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr "Bu klasör eşitleniyor: iCloud fotoğraflarınız o hesaba da yüklenir."
+
+msgid "Sign in to iCloud"
+msgstr "iCloud’da oturum açın"
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr "Apple, icloudpd’yi içeri almadı veya bağlantı yok. Yeniden denemeden önce birkaç dakika bekleyin: Apple çok sayıda denemeden sonra hesabı kilitleyebilir."
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr "Fotoğraflarınız kopyalandıkça görünür. İlk seferi saatler sürebilir: Fotoğraflar açık oldukça devam eder. Apple birkaç haftada veya ayda bir yeniden oturum açmanızı ister. O zaman Seçenekler bunu söyler."
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr "Apple bu hesabın fotoğraflarını başka programlara kapalı tutuyor. iPhone’unuzda Ayarlar’ı, adınızı, iCloud’u açın ve “iCloud Verilerine Web’de Eriş” seçeneğini etkinleştirin. Gelişmiş Veri Koruma açıksa iPhone’unuz ardından izin ister: iki dakika içinde onaylayın."
+
+msgid "Apple doesn't let it in"
+msgstr "Apple içeri almıyor"
+
+msgid "Disconnect {}?"
+msgstr "{} bağlantısı kesilsin mi?"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr "Fotoğraflar artık yenilerini aramaz ve oturumu unutur. Kopyalananlar bu bilgisayarda kalır ve iCloud’da hiçbir şey değişmez."
+
+msgid "Disconnect"
+msgstr "Bağlantıyı kes"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "Fotoğrafları artık burada gösterilmez. Orada hiçbir şey silinmez. Albümleriniz, adlarınız ve favorileriniz kalır, yeniden bağladığınızda geri gelir."
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeck kullanmaya devam eder."
-
-msgid "Disconnect {}?"
-msgstr "{} bağlantısı kesilsin mi?"
-
-msgid "Disconnect"
-msgstr "Bağlantıyı kes"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Gerekenler alınıyor, 755 MB’ın %{} kadarı"
@@ -1926,8 +2226,44 @@ msgstr "Bu fotoğraf okunamıyor."
 msgid "Saved as {}"
 msgstr "{} olarak kaydedildi"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr "Fotoğraflar bunları düzenleyemez. Videolar ve GIF’ler olduğu gibi kalır."
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr "Videolar ve GIF’ler olduğu gibi kalır: {}."
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr "{} kendi yerine kaydedilemez (HEIC ve RAW gibi): her birinin yanına düzenlenmiş bir kopya konur."
+
+msgid "Edit {} together"
+msgstr "Birlikte düzenle: {}"
+
+msgid "Editing photos"
+msgstr "Fotoğraflar düzenleniyor"
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr "Bazılarında HDR, renk başına 16 bit veya kısa bir video vardı; düzenlenen fotoğraf bunları koruyamaz. Özgün dosyalarda hâlâ var."
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Sokaklar için Seçenekler'de “Haritada sokakları göster”i açın"
+
+msgid "Every category"
+msgstr "Her kategori"
+
+msgid "As Photos suggests"
+msgstr "Fotoğraflar’ın önerdiği gibi"
+
+msgid "Nothing changed"
+msgstr "Hiçbir şey değişmedi"
+
+msgid "{} sorted as Photos suggests"
+msgstr "{} Fotoğraflar’ın önerdiği gibi ayrıldı"
+
+msgid "{} in no category now"
+msgstr "{} artık hiçbir kategoride değil"
+
+msgid "{} now in “{}”"
+msgstr "{} artık “{}” içinde"
 
 msgid "Saving the stars and tags in the photos…"
 msgstr "Yıldızlar ve etiketler fotoğraflara kaydediliyor…"
@@ -2065,6 +2401,9 @@ msgstr "Bu tutulup diğer {} tanesi silinsin mi?"
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Fotoğraflar {} hazır. Fotoğraflar’ı bir sonraki açışınızda gelir"
 
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Fotoğraflar {} yükleniyor. Bu pencere kapanır ve kendiliğinden yeniden açılır"
+
 msgid "It couldn't be removed: {}"
 msgstr "Kaldırılamadı: {}"
 
@@ -2174,6 +2513,12 @@ msgstr "Kişiler’de yeniden gösteriliyor"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Neyin ters gittiğini yazın. Ardından GitHub’da bunları içeren yeni bir bildirim açılır; okuyup siz gönderirsiniz:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Eşitlemenin kaydettikleri"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "Klasör henüz yok. Fotoğraflar onu ilk eşitlemede oluşturur."
 
 msgid "Say in a few words what went wrong."
 msgstr "Neyin ters gittiğini birkaç sözcükle yazın."
@@ -2435,6 +2780,12 @@ msgstr "Kopyalanıyor…"
 msgid "Copied at full size, {} × {}"
 msgstr "Tam boyutta kopyalandı, {} × {}"
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Pano bu arada değişti, bu yüzden bu fotoğraf kopyalanmadı. Yeniden kopyalayın"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Bu fotoğraf kopyalanamadı. Yeniden deneyin"
+
 msgid "This photo can't be read, so it wasn't copied"
 msgstr "Bu fotoğraf okunamıyor, bu yüzden kopyalanmadı"
 
@@ -2455,6 +2806,9 @@ msgstr "Silinsin mi: {}?"
 
 msgid "Rename {}"
 msgstr "Yeniden adlandır: {}"
+
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr "Her biri bu adı ve tarihe göre, en eskisi önce olmak üzere bir numara alır: “Plaj 1”, “Plaj 2” vb."
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "Bunlar farklı hesaplarda. Her hesabın fotoğraflarını ayrı taşıyın."
@@ -2585,6 +2939,12 @@ msgstr "Taşındı"
 msgid "Saved"
 msgstr "Kaydedildi"
 
+msgid "{} edited"
+msgstr "{} düzenlendi"
+
+msgid "{} renamed"
+msgstr "{} yeniden adlandırıldı"
+
 msgid "{} moved"
 msgstr "{} taşındı"
 
@@ -2593,6 +2953,9 @@ msgstr ". Hepsi değil: {}"
 
 msgid "Taken out again: {}"
 msgstr "Yeniden çıkarılan: {}"
+
+msgid "{} are back as they were"
+msgstr "{} eski hâline döndü"
 
 msgid "{} are back where they were"
 msgstr "Yeniden oldukları yerde: {}"
@@ -2760,8 +3123,14 @@ msgstr "Bu fotoğraf okunamıyor, bu yüzden düzenlenemez."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Olmadı. Daha küçük bir parçayla deneyin."
 
+msgid "Something went wrong."
+msgstr "Bir şeyler ters gitti."
+
 msgid "Photos with a sky you like"
 msgstr "Beğendiğiniz bir gökyüzü olan fotoğraflar"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr "Kopyalandı. Başka fotoğraflar seçin, Düzenle’ye basın ve “Kopyaladığınız görünüm”ü seçin."
 
 msgid "There's nothing to improve in this one."
 msgstr "Bunda iyileştirilecek bir şey yok."
@@ -2775,14 +3144,47 @@ msgstr "güçlü silgi"
 msgid "suggesting crops"
 msgstr "kırpma önerisi"
 
+msgid "the background blur"
+msgstr "arka plan bulanıklığı"
+
+msgid "The files can't be used: {}"
+msgstr "Dosyalar kullanılamıyor: {}"
+
+msgid "Animals"
+msgstr "Hayvanlar"
+
+msgid "Food"
+msgstr "Yiyecek"
+
+msgid "Plants"
+msgstr "Bitkiler"
+
+msgid "Landscapes"
+msgstr "Manzaralar"
+
+msgid "Buildings"
+msgstr "Binalar"
+
+msgid "Vehicles"
+msgstr "Taşıtlar"
+
+msgid "Documents"
+msgstr "Belgeler"
+
+msgid "Screenshots"
+msgstr "Ekran görüntüleri"
+
+msgid "Art"
+msgstr "Sanat"
+
+msgid "No category"
+msgstr "Kategori yok"
+
 msgid "the search"
 msgstr "arama"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "Dosyalar hazırlanamadı: {}"
-
-msgid "The files can't be used: {}"
-msgstr "Dosyalar kullanılamıyor: {}"
 
 msgid "Vivid"
 msgstr "Canlı"
@@ -2815,6 +3217,9 @@ msgstr[1] "{n} şey kaldırıldı"
 
 msgid "New sky"
 msgstr "Yeni gökyüzü"
+
+msgid "Background blur {}"
+msgstr "Arka plan bulanıklığı {}"
 
 msgid "{} filter"
 msgstr "{} filtresi"
@@ -2857,6 +3262,15 @@ msgstr "İndirme yarıda kaldı. Yeniden deneyin."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "İndirilen şey olması gereken değil, bu yüzden kullanılmadı."
 
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows bu tür HEIC fotoğrafları desteklemiyor. Bu, Windows’un kendi kod çözücüsünün bir sınırı, Fotoğraflar’ın hatası değil. Dosya olduğu gibi duruyor."
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows bu tür HEVC videoları desteklemiyor. Bu, Windows’un kendi kod çözücüsünün bir sınırı, Fotoğraflar’ın hatası değil. Dosya olduğu gibi duruyor."
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "Bunun açılması gerekirdi ama açılmadı. Dosya bozuk olabilir. Başka bir program açıyorsa bu Fotoğraflar’ın hatasıdır: lütfen Seçenekler’in sonundan bildirin."
+
 msgid "This photo's notes can't be changed safely."
 msgstr "Bu fotoğrafın bilgileri güvenle değiştirilemiyor."
 
@@ -2887,20 +3301,32 @@ msgstr "Albümlerinizi daha yeni bir DriveDeck Photos oluşturmuş. Açmak için
 msgid "HEIC photos need one more thing"
 msgstr "HEIC fotoğraflar için bir şey daha gerekiyor"
 
-msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr "HEIC, iPhone’ların fotoğraf kaydetme biçimidir. Birçok Linux sistemi, lisansı yüzünden bunları açan parçayı eklemez. Eklemesi ücretsizdir."
-
 msgid "AVIF photos need one more thing"
 msgstr "AVIF fotoğraflar için bir şey daha gerekiyor"
-
-msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr "Sisteminizde bu fotoğrafları açan parça henüz yok. Eklemesi ücretsizdir."
 
 msgid "Videos need one more thing"
 msgstr "Videolar için bir şey daha gerekiyor"
 
+msgid "This video needs one more thing"
+msgstr "Bu video için bir şey daha gerekiyor"
+
 msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
 msgstr "Fotoğraflar bunları açan parçayla birlikte gelir, ama burada o parça eksik. Fotoğraflar’ı yeniden yükleyin."
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "Windows’un bu sürümü fotoğraf ve video parçaları olmadan gelir. Windows Ayarları’nda İsteğe bağlı özellikler’i bulun ve Media Feature Pack’i ekleyin. Ardından bilgisayarı yeniden başlatın."
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhone’lar fotoğrafları HEIC olarak, birçok telefon ve kamera da videoları HEVC olarak kaydeder. Fotoğraflar ikisini de Windows’un kendi parçasıyla açar; sizin Windows’unuzda bu parça henüz yok. Microsoft bunu Store’da HEVC Video Extensions adıyla satıyor."
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "Ocak 2027’de ABD’de 0,99 $ idi ve fiyat ülkeye göre değişir. Yükleyin, sonra Fotoğraflar’ı kapatıp yeniden açın."
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "HEIC, iPhone’ların fotoğraf kaydetme biçimidir. Birçok Linux sistemi, lisansı yüzünden bunları açan parçayı eklemez. Eklemesi ücretsizdir."
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "Sisteminizde bu fotoğrafları açan parça henüz yok. Eklemesi ücretsizdir."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Fotoğraflar videoları, sisteminizde henüz olmayan ücretsiz oynatıcı mpv ile oynatır."
@@ -2937,6 +3363,9 @@ msgstr "Bu fotoğrafın hareketli kısmı oynatılamıyor"
 
 msgid "This video can't be played. It may be damaged."
 msgstr "Bu video oynatılamıyor. Hasarlı olabilir."
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "Bu video henüz oynatılamıyor: Windows’ta HEVC için olan parça eksik ve eklenebilir."
 
 msgid "This video can't be shown on this screen."
 msgstr "Bu video bu ekranda gösterilemiyor."
@@ -3012,47 +3441,17 @@ msgstr "Paylaşımı OneDrive web sitesinde durdurabilirsiniz: orada sağ tıkla
 msgid "It isn't a file."
 msgstr "Bu bir dosya değil."
 
-msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
-msgstr "Silinmedi: bu sürücünün geri dönüşüm kutusu yok veya dosya kutu için çok büyük."
-
 msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
 msgstr "Yalnızca çevrimiçi olduğu için buradan silinmez: geri getirilemezdi. Dosya Gezgini'nde silin."
 
-msgid "Another program has the file open. Try again in a moment."
-msgstr "Dosya başka bir programda açık. Biraz sonra yeniden deneyin."
-
-msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
-msgstr "Pano bu arada değişti, bu yüzden bu fotoğraf kopyalanmadı. Yeniden kopyalayın"
-
-msgid "This photo couldn't be copied. Try it again"
-msgstr "Bu fotoğraf kopyalanamadı. Yeniden deneyin"
-
-msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows bu tür HEIC fotoğrafları desteklemiyor. Bu, Windows’un kendi kod çözücüsünün bir sınırı, Fotoğraflar’ın hatası değil. Dosya olduğu gibi duruyor."
-
-msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows bu tür HEVC videoları desteklemiyor. Bu, Windows’un kendi kod çözücüsünün bir sınırı, Fotoğraflar’ın hatası değil. Dosya olduğu gibi duruyor."
-
-msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
-msgstr "Bunun açılması gerekirdi ama açılmadı. Dosya bozuk olabilir. Başka bir program açıyorsa bu Fotoğraflar’ın hatasıdır: lütfen Seçenekler’in sonundan bildirin."
-
-msgid "This video needs one more thing"
-msgstr "Bu video için bir şey daha gerekiyor"
-
-msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
-msgstr "Windows’un bu sürümü fotoğraf ve video parçaları olmadan gelir. Windows Ayarları’nda İsteğe bağlı özellikler’i bulun ve Media Feature Pack’i ekleyin. Ardından bilgisayarı yeniden başlatın."
-
-msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
-msgstr "iPhone’lar fotoğrafları HEIC olarak, birçok telefon ve kamera da videoları HEVC olarak kaydeder. Fotoğraflar ikisini de Windows’un kendi parçasıyla açar; sizin Windows’unuzda bu parça henüz yok. Microsoft bunu Store’da HEVC Video Extensions adıyla satıyor."
-
-msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
-msgstr "Ocak 2027’de ABD’de 0,99 $ idi ve fiyat ülkeye göre değişir. Yükleyin, sonra Fotoğraflar’ı kapatıp yeniden açın."
-
-msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
-msgstr "Bu video henüz oynatılamıyor: Windows’ta HEVC için olan parça eksik ve eklenebilir."
-
 msgid "It couldn't be deleted."
 msgstr "Silinemedi."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Silinmedi: bu sürücünün geri dönüşüm kutusu yok veya dosya kutu için çok büyük."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Dosya başka bir programda açık. Biraz sonra yeniden deneyin."
 
 msgid "The file changed while it was being moved."
 msgstr "Dosya taşınırken değişti."
@@ -3071,6 +3470,39 @@ msgstr "Bu ad kullanılamaz."
 
 msgid "That isn't in the synced folder."
 msgstr "Bu, eşitlenen klasörde değil."
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr "Bu tür bilgisayar için icloudpd yok."
+
+msgid "Not looking for new photos"
+msgstr "Yeni fotoğraf aranmıyor"
+
+msgid "Looking for new photos…"
+msgstr "Yeni fotoğraflar aranıyor…"
+
+msgid "Copying photos: {} so far"
+msgstr "Fotoğraflar kopyalanıyor: şimdiye kadar {}"
+
+msgid "Stopped: this drive is nearly full"
+msgstr "Durdu: bu sürücü neredeyse dolu"
+
+msgid "The program icloudpd is gone"
+msgstr "icloudpd programı artık yok"
+
+msgid "The last check didn't work. It's tried again later"
+msgstr "Son denetim başarısız oldu. Daha sonra yeniden denenecek"
+
+msgid "Looks for photos soon"
+msgstr "Yakında fotoğraf arayacak"
+
+msgid "Checked just now"
+msgstr "Az önce denetlendi"
+
+msgid "Checked {} minutes ago"
+msgstr "{} dakika önce denetlendi"
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr "Fotoğraflar açıkken her saat yeni fotoğraf arar"
 
 msgid "This service can't do that."
 msgstr "Bu hizmet bunu yapamıyor."

@@ -81,7 +81,7 @@ pub fn make_folder(account: &str) {
     if crate::settings::online()
         && let Err(e) = crate::online::folder_id(account, FOLDER)
     {
-        eprintln!("sharing: {}", e.words);
+        crate::note!("sharing: {}", e.words);
     }
 }
 
@@ -119,7 +119,7 @@ pub fn share(library: &Path, places: &[Place]) -> Got {
         chosen.and(each(library, places, &st, &mut got.results))
     });
     if let Err(e) = &done {
-        eprintln!("sharing: {e}");
+        crate::note!("sharing: {e}");
     }
     *FAILED.lock().unwrap_or_else(|e| e.into_inner()) = done.err().map(|_| Instant::now());
     let mine = |f: &(PathBuf, u64, SystemTime)| {
@@ -291,7 +291,7 @@ pub fn stop(library: &Path) -> bool {
     left.retain(|(account, root)| match take_out(library, account, root) {
         Ok(gone) => !gone,
         Err(e) => {
-            eprintln!("sharing: {e}");
+            crate::note!("sharing: {e}");
             true
         }
     });

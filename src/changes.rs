@@ -48,6 +48,8 @@ pub enum Change {
     /// A photo's content was changed: the file with what it was, and the file with the original of
     /// that, if it wasn't the original itself. And what was written, to know it again.
     Edited(Target, PathBuf, Option<String>, [u8; 32]),
+    /// Several at once, one after the other.
+    Many(Vec<Change>),
     /// Photos became favourites, or no longer are.
     Hearts(Vec<i64>, bool),
     /// Photos got stars or tags, or lost them: what was before.
@@ -83,7 +85,8 @@ impl Change {
             | Change::Private(v, _)
             | Change::Album(_, v, _) => v.len(),
             Change::Places(v, _) => v.len(),
-            Change::Marked(b) => b.stars.len() + b.tags.len(),
+            Change::Many(v) => v.iter().map(Change::len).sum(),
+            Change::Marked(b) => b.stars.len() + b.tags.len() + b.kinds.len(),
             Change::Made(_)
             | Change::MadeOnline(..)
             | Change::EditedOnline(..)
@@ -109,6 +112,7 @@ impl Change {
                 let far = far.iter().map(|x| &x.0);
                 v.iter().map(|x| &x.0).chain(far).collect()
             }
+            Change::Many(v) => return v.iter().map(Change::things).sum(),
             _ => return self.len(),
         };
         let name = |t: &Target| {
@@ -1505,6 +1509,21 @@ pub fn undo(
                 crate::online::join(lib, &a);
             }
             Change::MovedOnline(here, left)
+        }
+        Change::Many(all) => {
+            let mut left = Vec::new();
+            for c in all.into_iter().rev() {
+                let all = c.len();
+                let (back, rest) = undo(lib, c, trash);
+                never += all - back;
+                if let Some((c, why)) = rest {
+                    problem.get_or_insert(why);
+                    never -= c.len();
+                    left.extend((!c.is_empty()).then_some(c));
+                }
+            }
+            left.reverse();
+            Change::Many(left)
         }
         Change::MadeOnline(t, f) => match crate::online::delete(&f) {
             // (gone already: that's what was wanted)

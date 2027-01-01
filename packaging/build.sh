@@ -35,7 +35,7 @@ install_deps_ubuntu() {
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
     apt-get install -y -qq --no-install-recommends \
-        ca-certificates curl git make gcc g++ pkg-config file dpkg-dev \
+        ca-certificates curl git make cmake gcc g++ pkg-config file dpkg-dev \
         xz-utils libdbus-1-dev \
         libfontconfig1-dev libfreetype-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
         libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libegl1-mesa-dev \
@@ -46,7 +46,7 @@ install_deps_ubuntu() {
 install_deps_fedora() {
     log "Installing build dependencies (dnf)"
     dnf install -y -q \
-        ca-certificates curl git make gcc gcc-c++ pkgconf-pkg-config file rpm-build \
+        ca-certificates curl git make cmake gcc gcc-c++ pkgconf-pkg-config file rpm-build \
         xz dbus-devel \
         fontconfig-devel freetype-devel libxkbcommon-devel libxkbcommon-x11-devel wayland-devel \
         libX11-devel libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel mesa-libEGL-devel \
@@ -79,6 +79,7 @@ stage_tree() {
     # "Open in Photos" in Dolphin's menu (it only starts what's marked as runnable)
     install -Dm755 "$ROOT/packaging/$APP-servicemenu.desktop" "$dest/usr/share/kio/servicemenus/$APP.desktop"
     install -Dm644 "$ROOT/LICENSE" "$dest/usr/share/licenses/$APP/LICENSE"
+    install -Dm644 -t "$dest/usr/share/licenses/$APP" "$ROOT"/packaging/licences/*
     install -Dm644 "$ROOT/packaging/THIRD-PARTY.md" "$dest/usr/share/doc/$APP/THIRD-PARTY.md"
 }
 
@@ -100,8 +101,8 @@ Section: graphics
 Priority: optional
 Architecture: $DEB_ARCH
 Maintainer: sweatshopking <336541686+sweatshopking@users.noreply.github.com>
-Depends: $linked, $runtime
-Recommends: libmpv2 | libmpv1, libheif-plugin-libde265 | libheif1 (<< 1.17), libraw23t64 | libraw24 | libraw23 | libraw20, xdg-desktop-portal
+Depends: $linked, $runtime, libmpv2 | libmpv1, libheif-plugin-libde265 | libheif1 (<< 1.17), libraw23t64 | libraw24 | libraw23 | libraw20
+Recommends: xdg-desktop-portal
 Homepage: https://github.com/sweatshopking/DriveDeck-Photos
 Description: DriveDeck Photos: see, find and edit the photos you keep in the cloud
  A photo library, viewer and editor for the photos and videos you keep in the
@@ -136,6 +137,7 @@ build_appimage() {
     rm -rf "$appdir"
     install -Dm644 "$ROOT/packaging/$APPSTREAM_ID.metainfo.xml" "$appdir/usr/share/metainfo/$APPSTREAM_ID.metainfo.xml"
     install -Dm644 "$ROOT/LICENSE" "$appdir/usr/share/licenses/$APP/LICENSE"
+    install -Dm644 -t "$appdir/usr/share/licenses/$APP" "$ROOT"/packaging/licences/*
     install -Dm644 "$ROOT/packaging/THIRD-PARTY.md" "$appdir/usr/share/doc/$APP/THIRD-PARTY.md"
     local expected_sha256
     if [ "$LINUXDEPLOY_TAG" = "1-alpha-20251107-1" ]; then

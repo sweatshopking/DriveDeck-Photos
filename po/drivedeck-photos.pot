@@ -14,13 +14,16 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
+msgid "Not in a subfolder"
+msgstr ""
+
 msgid "Put away until tomorrow"
 msgstr ""
 
-msgid "Show my Pictures folder"
+msgid "Show my OneDrive folder"
 msgstr ""
 
-msgid "Show my OneDrive folder"
+msgid "Show my Pictures folder"
 msgstr ""
 
 msgid "Another folder…"
@@ -33,12 +36,6 @@ msgid "Add an account…"
 msgstr ""
 
 msgid "Options"
-msgstr ""
-
-msgid "Not in a subfolder"
-msgstr ""
-
-msgid "NOTHING YET"
 msgstr ""
 
 msgid "No folders with photos here."
@@ -250,6 +247,9 @@ msgstr ""
 msgid "Not them"
 msgstr ""
 
+msgid "Edit"
+msgstr ""
+
 msgid "Move to…"
 msgstr ""
 
@@ -370,9 +370,6 @@ msgstr ""
 msgid "Open in the file manager"
 msgstr ""
 
-msgid "Edit"
-msgstr ""
-
 msgid "Update"
 msgstr ""
 
@@ -394,7 +391,10 @@ msgstr ""
 msgid "Sync with your other computers"
 msgstr ""
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
+msgid "Turn it on in Photos on each of them"
+msgstr ""
+
+msgid "What's saved?"
 msgstr ""
 
 msgid "Accounts"
@@ -535,7 +535,7 @@ msgstr ""
 msgid "On. Turning it off frees 755 MB"
 msgstr ""
 
-msgid "Fetches 755 MB once, then never goes online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
 msgstr ""
 
 msgid "Find photos by the words in them"
@@ -633,10 +633,31 @@ msgstr ""
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr ""
 
-msgid "Help"
+msgid "Feedback"
 msgstr ""
 
-msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr ""
+
+msgid "Say what you think of Photos"
+msgstr ""
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr ""
+
+msgid "Write…"
+msgstr ""
+
+msgid "Report a bug"
+msgstr ""
+
+msgid "You read it and send it yourself"
+msgstr ""
+
+msgid "Report…"
+msgstr ""
+
+msgid "Help"
 msgstr ""
 
 msgid "Photos {} is out"
@@ -672,13 +693,19 @@ msgstr ""
 msgid "Fix…"
 msgstr ""
 
-msgid "Report a bug"
+msgid "The first steps"
 msgstr ""
 
-msgid "You read it and send it yourself"
+msgid "How to use Photos, and what it can do"
 msgstr ""
 
-msgid "Report…"
+msgid "Show"
+msgstr ""
+
+msgid "Log"
+msgstr ""
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
 msgstr ""
 
 msgid "Find a town"
@@ -741,7 +768,43 @@ msgstr ""
 msgid "The link"
 msgstr ""
 
-msgid "Open Microsoft Store"
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr ""
+
+msgid "What you chose"
+msgstr ""
+
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr ""
+
+msgid "What Photos found"
+msgstr ""
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr ""
+
+msgid "Your private place"
+msgstr ""
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr ""
+
+msgid "Never saved there"
+msgstr ""
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr ""
+
+msgid "Where the files are"
+msgstr ""
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr ""
+
+msgid "When you turn it off"
+msgstr ""
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
 msgstr ""
 
 msgid "Cancel"
@@ -754,6 +817,15 @@ msgid "Making it…"
 msgstr ""
 
 msgid "Make the link"
+msgstr ""
+
+msgid "Open Microsoft Store"
+msgstr ""
+
+msgid "Open the folder"
+msgstr ""
+
+msgid "Turn on"
 msgstr ""
 
 msgid "Open GitHub"
@@ -789,6 +861,9 @@ msgstr ""
 msgid "Print…"
 msgstr ""
 
+msgid "Edit together…"
+msgstr ""
+
 msgid "Keep on this computer…"
 msgstr ""
 
@@ -805,6 +880,9 @@ msgid "Stars…"
 msgstr ""
 
 msgid "Add a tag…"
+msgstr ""
+
+msgid "Category…"
 msgstr ""
 
 msgid "Add a location…"
@@ -1017,6 +1095,9 @@ msgstr ""
 msgid "Take away {}"
 msgstr ""
 
+msgid "Copy this look"
+msgstr ""
+
 msgid "Start over"
 msgstr ""
 
@@ -1036,6 +1117,9 @@ msgid "Erase"
 msgstr ""
 
 msgid "Sky"
+msgstr ""
+
+msgid "Blur"
 msgstr ""
 
 msgid "Improved. Put it back"
@@ -1242,6 +1326,33 @@ msgstr ""
 msgid "Water keeps the old sky in it."
 msgstr ""
 
+msgid "Blur the background"
+msgstr ""
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr ""
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr ""
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr ""
+
+msgid "Found it. How much blur?"
+msgstr ""
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr ""
+
+msgid "A little"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "A lot"
+msgstr ""
+
 msgid "Throw away your changes?"
 msgstr ""
 
@@ -1252,6 +1363,12 @@ msgid "Keep editing"
 msgstr ""
 
 msgid "Throw away"
+msgstr ""
+
+msgid "NOTHING YET"
+msgstr ""
+
+msgid "What you can do with them"
 msgstr ""
 
 msgid "Pick the folder they go in, or type a new one."
@@ -1273,6 +1390,33 @@ msgid "One moment…"
 msgstr ""
 
 msgid "Keep here"
+msgstr ""
+
+msgid "Turn left"
+msgstr ""
+
+msgid "Turn right"
+msgstr ""
+
+msgid "As it is"
+msgstr ""
+
+msgid "Improve each"
+msgstr ""
+
+msgid "The look you copied"
+msgstr ""
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr ""
+
+msgid "Save as copies"
+msgstr ""
+
+msgid "The photos stay as they are"
+msgstr ""
+
+msgid "Off: the photos change. Undo brings them back"
 msgstr ""
 
 msgid "1 photo"
@@ -1313,6 +1457,15 @@ msgstr ""
 msgid "Add a tag"
 msgstr ""
 
+msgid "Choose a category"
+msgstr ""
+
+msgid "Category: {}"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
 msgid "Zoom out"
 msgstr ""
 
@@ -1335,9 +1488,6 @@ msgid "Click the face that was missed"
 msgstr ""
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
-msgstr ""
-
-msgid "Turn on"
 msgstr ""
 
 msgid "Try again"
@@ -1407,9 +1557,6 @@ msgid "Once more"
 msgstr ""
 
 msgid "Size"
-msgstr ""
-
-msgid "As it is"
 msgstr ""
 
 msgid "Large"
@@ -1497,6 +1644,102 @@ msgid "{} s"
 msgstr ""
 
 msgid "End the slideshow"
+msgstr ""
+
+msgid "Welcome to Photos"
+msgstr ""
+
+msgid "Choose a background"
+msgstr ""
+
+msgid "Find your way"
+msgstr ""
+
+msgid "Do things with your photos"
+msgstr ""
+
+msgid "Find people and things"
+msgstr ""
+
+msgid "What goes online"
+msgstr ""
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr ""
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr ""
+
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr ""
+
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr ""
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr ""
+
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr ""
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr ""
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr ""
+
+msgid "Where your photos were taken."
+msgstr ""
+
+msgid "Your own folders, as they are."
+msgstr ""
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr ""
+
+msgid "Right-click"
+msgstr ""
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr ""
+
+msgid "Several at once"
+msgstr ""
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr ""
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr ""
+
+msgid "Keep order"
+msgstr ""
+
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
+msgstr ""
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr ""
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr ""
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr ""
+
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr ""
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Next"
 msgstr ""
 
 msgid "Add a folder of photos"
@@ -1634,10 +1877,13 @@ msgstr ""
 msgid "Add an account"
 msgstr ""
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
 msgstr ""
 
 msgid "That isn't the address of a server."
+msgstr ""
+
+msgid "Type the email address or phone number of your Apple Account."
 msgstr ""
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
@@ -1650,9 +1896,6 @@ msgid "Where is your Nextcloud?"
 msgstr ""
 
 msgid "Type its address, or copy it from your browser while your files are open there."
-msgstr ""
-
-msgid "Next"
 msgstr ""
 
 msgid "Looking for your server…"
@@ -1754,16 +1997,73 @@ msgstr ""
 msgid "Work or school"
 msgstr ""
 
-msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
 msgstr ""
 
-msgid "DriveDeck goes on using it."
+msgid "Get it ({} MB)"
+msgstr ""
+
+msgid "More about it"
+msgstr ""
+
+msgid "Getting icloudpd…"
+msgstr ""
+
+msgid "It doesn't run on this computer."
+msgstr ""
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr ""
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr ""
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr ""
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr ""
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr ""
+
+msgid "Which iCloud is it?"
+msgstr ""
+
+msgid "Where should your iCloud photos go?"
+msgstr ""
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr ""
+
+msgid "Sign in to iCloud"
+msgstr ""
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr ""
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr ""
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr ""
+
+msgid "Apple doesn't let it in"
 msgstr ""
 
 msgid "Disconnect {}?"
 msgstr ""
 
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr ""
+
 msgid "Disconnect"
+msgstr ""
+
+msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
+msgstr ""
+
+msgid "DriveDeck goes on using it."
 msgstr ""
 
 msgid "Fetching what it needs, {} % of 755 MB"
@@ -1917,7 +2217,43 @@ msgstr ""
 msgid "Saved as {}"
 msgstr ""
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr ""
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr ""
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr ""
+
+msgid "Edit {} together"
+msgstr ""
+
+msgid "Editing photos"
+msgstr ""
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr ""
+
 msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr ""
+
+msgid "Every category"
+msgstr ""
+
+msgid "As Photos suggests"
+msgstr ""
+
+msgid "Nothing changed"
+msgstr ""
+
+msgid "{} sorted as Photos suggests"
+msgstr ""
+
+msgid "{} in no category now"
+msgstr ""
+
+msgid "{} now in “{}”"
 msgstr ""
 
 msgid "Saving the stars and tags in the photos…"
@@ -2056,6 +2392,9 @@ msgstr ""
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr ""
 
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr ""
+
 msgid "It couldn't be removed: {}"
 msgstr ""
 
@@ -2164,6 +2503,12 @@ msgid "Shown in People again"
 msgstr ""
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
+msgstr ""
+
+msgid "What sync saves"
+msgstr ""
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
 msgstr ""
 
 msgid "Say in a few words what went wrong."
@@ -2426,6 +2771,12 @@ msgstr ""
 msgid "Copied at full size, {} × {}"
 msgstr ""
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr ""
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr ""
+
 msgid "This photo can't be read, so it wasn't copied"
 msgstr ""
 
@@ -2445,6 +2796,9 @@ msgid "Delete {}?"
 msgstr ""
 
 msgid "Rename {}"
+msgstr ""
+
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
 msgstr ""
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
@@ -2576,6 +2930,12 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
+msgid "{} edited"
+msgstr ""
+
+msgid "{} renamed"
+msgstr ""
+
 msgid "{} moved"
 msgstr ""
 
@@ -2583,6 +2943,9 @@ msgid ". Not all of them: {}"
 msgstr ""
 
 msgid "Taken out again: {}"
+msgstr ""
+
+msgid "{} are back as they were"
 msgstr ""
 
 msgid "{} are back where they were"
@@ -2751,7 +3114,13 @@ msgstr ""
 msgid "That didn't work. Try a smaller part of it."
 msgstr ""
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Photos with a sky you like"
+msgstr ""
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
 msgstr ""
 
 msgid "There's nothing to improve in this one."
@@ -2766,13 +3135,46 @@ msgstr ""
 msgid "suggesting crops"
 msgstr ""
 
+msgid "the background blur"
+msgstr ""
+
+msgid "The files can't be used: {}"
+msgstr ""
+
+msgid "Animals"
+msgstr ""
+
+msgid "Food"
+msgstr ""
+
+msgid "Plants"
+msgstr ""
+
+msgid "Landscapes"
+msgstr ""
+
+msgid "Buildings"
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Screenshots"
+msgstr ""
+
+msgid "Art"
+msgstr ""
+
+msgid "No category"
+msgstr ""
+
 msgid "the search"
 msgstr ""
 
 msgid "The files couldn't be prepared: {}"
-msgstr ""
-
-msgid "The files can't be used: {}"
 msgstr ""
 
 msgid "Vivid"
@@ -2805,6 +3207,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "New sky"
+msgstr ""
+
+msgid "Background blur {}"
 msgstr ""
 
 msgid "{} filter"
@@ -2848,6 +3253,15 @@ msgstr ""
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr ""
 
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr ""
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr ""
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr ""
+
 msgid "This photo's notes can't be changed safely."
 msgstr ""
 
@@ -2878,19 +3292,31 @@ msgstr ""
 msgid "HEIC photos need one more thing"
 msgstr ""
 
-msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr ""
-
 msgid "AVIF photos need one more thing"
-msgstr ""
-
-msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
 msgstr ""
 
 msgid "Videos need one more thing"
 msgstr ""
 
+msgid "This video needs one more thing"
+msgstr ""
+
 msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
+msgstr ""
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr ""
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr ""
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr ""
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr ""
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
 msgstr ""
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
@@ -2927,6 +3353,9 @@ msgid "The moving part of this photo can't be played"
 msgstr ""
 
 msgid "This video can't be played. It may be damaged."
+msgstr ""
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
 msgstr ""
 
 msgid "This video can't be shown on this screen."
@@ -3003,46 +3432,16 @@ msgstr ""
 msgid "It isn't a file."
 msgstr ""
 
-msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
-msgstr ""
-
 msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
 msgstr ""
 
-msgid "Another program has the file open. Try again in a moment."
-msgstr ""
-
-msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
-msgstr ""
-
-msgid "This photo couldn't be copied. Try it again"
-msgstr ""
-
-msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr ""
-
-msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr ""
-
-msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
-msgstr ""
-
-msgid "This video needs one more thing"
-msgstr ""
-
-msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
-msgstr ""
-
-msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
-msgstr ""
-
-msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
-msgstr ""
-
-msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
-msgstr ""
-
 msgid "It couldn't be deleted."
+msgstr ""
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr ""
+
+msgid "Another program has the file open. Try again in a moment."
 msgstr ""
 
 msgid "The file changed while it was being moved."
@@ -3061,6 +3460,39 @@ msgid "That name can't be used."
 msgstr ""
 
 msgid "That isn't in the synced folder."
+msgstr ""
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr ""
+
+msgid "Not looking for new photos"
+msgstr ""
+
+msgid "Looking for new photos…"
+msgstr ""
+
+msgid "Copying photos: {} so far"
+msgstr ""
+
+msgid "Stopped: this drive is nearly full"
+msgstr ""
+
+msgid "The program icloudpd is gone"
+msgstr ""
+
+msgid "The last check didn't work. It's tried again later"
+msgstr ""
+
+msgid "Looks for photos soon"
+msgstr ""
+
+msgid "Checked just now"
+msgstr ""
+
+msgid "Checked {} minutes ago"
+msgstr ""
+
+msgid "Looks for new photos every hour while Photos is open"
 msgstr ""
 
 msgid "This service can't do that."

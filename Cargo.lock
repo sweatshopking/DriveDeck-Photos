@@ -1274,7 +1274,7 @@ dependencies = [
 
 [[package]]
 name = "drivedeck-photos"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "arboard",
  "brotli-decompressor",
@@ -1314,6 +1314,7 @@ dependencies = [
  "tract-onnx 0.22.7",
  "tract-onnx 0.23.12",
  "trash",
+ "turbojpeg-sys",
  "ureq",
  "url",
  "walkdir 2.5.1",
@@ -6277,6 +6278,17 @@ name = "ttf-parser"
 version = "0.25.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
+
+[[package]]
+name = "turbojpeg-sys"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "49b5a974bc59382d35927e3a07eef2ba9a24fe7227cefe52ec44b508e1b90f86"
+dependencies = [
+ "anyhow",
+ "cmake",
+ "libc",
+]
 
 [[package]]
 name = "typed-index-collections"

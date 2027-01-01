@@ -68,6 +68,7 @@ pub fn start(library: PathBuf, mut places: Vec<Place>, tell: impl Fn(News) + Sen
             let run = RUN.load(Ordering::SeqCst);
             while AGAIN.swap(false, Ordering::SeqCst) && on(run) {
                 if let Err(e) = look(&library, run, &tell) {
+                    crate::note!("looking for people stopped: {e}");
                     tell(News::Problem(e));
                     break;
                 }

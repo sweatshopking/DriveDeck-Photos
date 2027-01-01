@@ -23,6 +23,7 @@ def entries(text):
     return out
 
 def without_tests(text):
+    # (with its texts in it: "mod pretend;" is only the name of another file)
     cut = re.search(r"\n#\[cfg\(test\)\]\nmod \w+ \{", text)
     return text[: cut.start()] if cut else text
 

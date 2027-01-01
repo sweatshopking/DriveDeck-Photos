@@ -23,14 +23,17 @@ msgstr "Stoppen"
 msgid "Select"
 msgstr "Selecteren"
 
+msgid "Not in a subfolder"
+msgstr "Niet in een submap"
+
 msgid "Put away until tomorrow"
 msgstr "Verbergen tot morgen"
 
-msgid "Show my Pictures folder"
-msgstr "Mijn map Afbeeldingen tonen"
-
 msgid "Show my OneDrive folder"
 msgstr "Mijn OneDrive-map tonen"
+
+msgid "Show my Pictures folder"
+msgstr "Mijn map Afbeeldingen tonen"
 
 msgid "Another folder…"
 msgstr "Andere map…"
@@ -43,12 +46,6 @@ msgstr "Account toevoegen…"
 
 msgid "Options"
 msgstr "Opties"
-
-msgid "Not in a subfolder"
-msgstr "Niet in een submap"
-
-msgid "NOTHING YET"
-msgstr "NOG NIETS"
 
 msgid "No folders with photos here."
 msgstr "Hier zijn geen mappen met foto's."
@@ -259,6 +256,9 @@ msgstr "Eruit halen"
 msgid "Not them"
 msgstr "Niet die persoon"
 
+msgid "Edit"
+msgstr "Bewerken"
+
 msgid "Move to…"
 msgstr "Verplaatsen…"
 
@@ -379,9 +379,6 @@ msgstr "Bestand"
 msgid "Open in the file manager"
 msgstr "In bestandsbeheer openen"
 
-msgid "Edit"
-msgstr "Bewerken"
-
 msgid "Update"
 msgstr "Bijwerken"
 
@@ -403,8 +400,11 @@ msgstr "Namen, albums, favorieten, privéfoto's en wat er in je foto's wordt gev
 msgid "Sync with your other computers"
 msgstr "Synchroniseren met je andere computers"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Zet het in Foto's aan op elk van je computers. Gebruikt de OneDrive-map {}"
+msgid "Turn it on in Photos on each of them"
+msgstr "Zet het in Foto's aan op elk van je computers"
+
+msgid "What's saved?"
+msgstr "Wat wordt er bewaard?"
 
 msgid "Accounts"
 msgstr "Accounts"
@@ -544,8 +544,8 @@ msgstr "Foto's vinden op wat erop staat"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Aan. Uitzetten maakt 755 MB vrij"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Haalt één keer 755 MB op en gaat daarna nooit online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr "Deelt ze ook in categorieën in. Haalt één keer 755 MB op en gaat daarna nooit online"
 
 msgid "Find photos by the words in them"
 msgstr "Foto's vinden op de woorden die erop staan"
@@ -642,11 +642,32 @@ msgstr "Glas, Gloed of Donker. Met Glas gaat het vervagen van KDE aan"
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Gloed of Donker. Glas komt vanzelf als het vervagingseffect van het bureaublad aan staat"
 
+msgid "Feedback"
+msgstr "Feedback"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Wat vind je goed, wat ontbreekt, wat zit je in de weg? Alles helpt."
+
+msgid "Say what you think of Photos"
+msgstr "Zeg wat je van Foto's vindt"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "Opent een pagina op GitHub, waar je het zelf schrijft en verstuurt"
+
+msgid "Write…"
+msgstr "Schrijven…"
+
+msgid "Report a bug"
+msgstr "Een fout melden"
+
+msgid "You read it and send it yourself"
+msgstr "Je leest het en verstuurt het zelf"
+
+msgid "Report…"
+msgstr "Melden…"
+
 msgid "Help"
 msgstr "Hulp"
-
-msgid "Photos {} is being installed. This window closes, and opens again by itself"
-msgstr "Foto's {} wordt geïnstalleerd. Dit venster sluit en gaat vanzelf weer open"
 
 msgid "Photos {} is out"
 msgstr "Foto's {} is er"
@@ -681,14 +702,20 @@ msgstr "Je systeem mist één onderdeel. Toevoegen is gratis"
 msgid "Fix…"
 msgstr "Oplossen…"
 
-msgid "Report a bug"
-msgstr "Een fout melden"
+msgid "The first steps"
+msgstr "De eerste stappen"
 
-msgid "You read it and send it yourself"
-msgstr "Je leest het en verstuurt het zelf"
+msgid "How to use Photos, and what it can do"
+msgstr "Hoe je Foto's gebruikt, en wat het kan"
 
-msgid "Report…"
-msgstr "Melden…"
+msgid "Show"
+msgstr "Tonen"
+
+msgid "Log"
+msgstr "Logboek"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "Wat Foto's opschrijft voor het geval er iets misgaat. Het blijft op deze computer"
 
 msgid "Find a town"
 msgstr "Plaats zoeken"
@@ -750,8 +777,44 @@ msgstr "De regel om te kopiëren"
 msgid "The link"
 msgstr "De koppeling"
 
-msgid "Open Microsoft Store"
-msgstr "Microsoft Store openen"
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "De laatste regels van het logboek gaan mee, zonder je namen, bestanden en plaatsen:"
+
+msgid "What you chose"
+msgstr "Wat jij hebt gekozen"
+
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Namen, albums, favorieten, sterren, labels, categorieën, plaatsen die je instelde, mappen die je wegliet en een paar instellingen. Zo doe je het maar één keer."
+
+msgid "What Photos found"
+msgstr "Wat Foto's heeft gevonden"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Waar gezichten zijn en de getallen waarmee ze worden vergeleken, wat het zoeken nodig heeft en wat duplicaten onderscheidt, met de naam en map van elke foto. Zo beginnen je andere computers niet opnieuw."
+
+msgid "Your private place"
+msgstr "Je privéplek"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "Welke foto's erin zitten, als codes en niet met hun naam, en een controle voor het wachtwoord, niet het wachtwoord zelf. Zo zijn ze op elke computer privé."
+
+msgid "Never saved there"
+msgstr "Wat daar nooit wordt bewaard"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Je foto's, kleine versies ervan en de woorden die erin zijn gelezen."
+
+msgid "Where the files are"
+msgstr "Waar de bestanden staan"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Alleen in {} in je eigen OneDrive. Wie jouw OneDrive kan openen, kan deze bestanden ook openen."
+
+msgid "When you turn it off"
+msgstr "Als je het uitzet"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "De bestanden van deze computer worden daar weggehaald. Je foto's blijven zoals ze zijn."
 
 msgid "Cancel"
 msgstr "Annuleren"
@@ -764,6 +827,15 @@ msgstr "Maken…"
 
 msgid "Make the link"
 msgstr "Koppeling maken"
+
+msgid "Open Microsoft Store"
+msgstr "Microsoft Store openen"
+
+msgid "Open the folder"
+msgstr "De map openen"
+
+msgid "Turn on"
+msgstr "Aanzetten"
 
 msgid "Open GitHub"
 msgstr "GitHub openen"
@@ -798,6 +870,9 @@ msgstr "Kopie opslaan…"
 msgid "Print…"
 msgstr "Afdrukken…"
 
+msgid "Edit together…"
+msgstr "Samen bewerken…"
+
 msgid "Keep on this computer…"
 msgstr "Op deze computer bewaren…"
 
@@ -815,6 +890,9 @@ msgstr "Sterren…"
 
 msgid "Add a tag…"
 msgstr "Label toevoegen…"
+
+msgid "Category…"
+msgstr "Categorie…"
 
 msgid "Add a location…"
 msgstr "Locatie toevoegen…"
@@ -1026,6 +1104,9 @@ msgstr "Er is nog niets gewijzigd. Je origineel blijft altijd bewaard."
 msgid "Take away {}"
 msgstr "{} weghalen"
 
+msgid "Copy this look"
+msgstr "Deze stijl kopiëren"
+
 msgid "Start over"
 msgstr "Opnieuw beginnen"
 
@@ -1046,6 +1127,9 @@ msgstr "Wissen"
 
 msgid "Sky"
 msgstr "Lucht"
+
+msgid "Blur"
+msgstr "Vervagen"
 
 msgid "Improved. Put it back"
 msgstr "Verbeterd. Terugzetten"
@@ -1251,6 +1335,33 @@ msgstr "Lucht spiegelen"
 msgid "Water keeps the old sky in it."
 msgstr "Water blijft de oude lucht weerspiegelen."
 
+msgid "Blur the background"
+msgstr "De achtergrond vervagen"
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr "Houdt scherp waar de foto om draait en vervaagt wat erachter is, zoals een goede camera doet."
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr "In deze foto springt niets duidelijk naar voren, dus er is geen achtergrond om te vervagen."
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr "Zoekt wie of wat vooraan staat. Dit duurt ongeveer 15 seconden…"
+
+msgid "Found it. How much blur?"
+msgstr "Gevonden. Hoeveel vervaging?"
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr "Haalt één keer 98 MB op en gaat daarna nooit online"
+
+msgid "A little"
+msgstr "Een beetje"
+
+msgid "More"
+msgstr "Meer"
+
+msgid "A lot"
+msgstr "Veel"
+
 msgid "Throw away your changes?"
 msgstr "Je wijzigingen weggooien?"
 
@@ -1262,6 +1373,12 @@ msgstr "Verder bewerken"
 
 msgid "Throw away"
 msgstr "Weggooien"
+
+msgid "NOTHING YET"
+msgstr "NOG NIETS"
+
+msgid "What you can do with them"
+msgstr "Wat je ermee kunt doen"
 
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Kies de map waar ze in komen, of typ een nieuwe."
@@ -1283,6 +1400,33 @@ msgstr "Een ogenblik…"
 
 msgid "Keep here"
 msgstr "Hier bewaren"
+
+msgid "Turn left"
+msgstr "Linksom draaien"
+
+msgid "Turn right"
+msgstr "Rechtsom draaien"
+
+msgid "As it is"
+msgstr "Zoals hij is"
+
+msgid "Improve each"
+msgstr "Elke foto verbeteren"
+
+msgid "The look you copied"
+msgstr "De gekopieerde stijl"
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr "Om ze de stijl van één foto te geven, bewerk je die eerst en druk je daar op “Deze stijl kopiëren”."
+
+msgid "Save as copies"
+msgstr "Opslaan als kopieën"
+
+msgid "The photos stay as they are"
+msgstr "De foto's blijven zoals ze zijn"
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr "Uit: de foto's veranderen. Ongedaan maken zet ze terug"
 
 msgid "1 photo"
 msgstr "1 foto"
@@ -1322,6 +1466,15 @@ msgstr "Label {} weghalen"
 msgid "Add a tag"
 msgstr "Label toevoegen"
 
+msgid "Choose a category"
+msgstr "Kies een categorie"
+
+msgid "Category: {}"
+msgstr "Categorie: {}"
+
+msgid "Suggested"
+msgstr "Voorgesteld"
+
 msgid "Zoom out"
 msgstr "Uitzoomen"
 
@@ -1345,9 +1498,6 @@ msgstr "Klik op het gezicht dat ontbreekt"
 
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Foto's kan beelden van dezelfde persoon, kat of hond bij elkaar zetten, zodat je ze een naam kunt geven en kunt terugvinden. Alles gebeurt op deze pc, en uitzetten vergeet alles. Gezichten en namen gaan alleen naar je eigen OneDrive, en alleen als je deelt met je andere computers."
-
-msgid "Turn on"
-msgstr "Aanzetten"
 
 msgid "Try again"
 msgstr "Opnieuw proberen"
@@ -1417,9 +1567,6 @@ msgstr "Nog een keer"
 
 msgid "Size"
 msgstr "Grootte"
-
-msgid "As it is"
-msgstr "Zoals hij is"
 
 msgid "Large"
 msgstr "Groot"
@@ -1507,6 +1654,102 @@ msgstr "{} s"
 
 msgid "End the slideshow"
 msgstr "Diavoorstelling beëindigen"
+
+msgid "Welcome to Photos"
+msgstr "Welkom bij Foto's"
+
+msgid "Choose a background"
+msgstr "Kies een achtergrond"
+
+msgid "Find your way"
+msgstr "Vind je weg"
+
+msgid "Do things with your photos"
+msgstr "Doe iets met je foto's"
+
+msgid "Find people and things"
+msgstr "Vind mensen en dingen"
+
+msgid "What goes online"
+msgstr "Wat er online gaat"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Al je foto's en video's op één plek, op datum: uit je cloudaccounts en uit elke map op deze computer.\n\nZe blijven waar ze zijn. In Opties kies je wat er te zien is."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Probeer ze uit: het venster verandert terwijl je kiest. Je kunt het altijd weer wijzigen, met de knop bovenaan of in Opties."
+
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr "De kaart en de plaatsnamen zijn ingebouwd en werken offline. Je kunt meer toevoegen:"
+
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "Zet aan wat je wilt. Elk onderdeel wordt één keer opgehaald, en je foto's worden alleen op deze computer bekeken."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Foto's heeft geen eigen servers en stuurt niets over jou ergens heen.\n\nAls je een foto die in je cloud staat wijzigt, verplaatst of verwijdert, verandert die daar ook. Verwijderde foto's gaan naar de prullenbak."
+
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr "Alles op datum. Klik op de balk rechts of sleep eraan om naar een maand te gaan. Daarna gaan Omhoog en Omlaag een maand per keer."
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr "Verzamelingen die je zelf maakt, en die zichzelf vullen met een zoekopdracht."
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr "De personen en huisdieren in je foto's, zodra je dat aanzet. Geef ze een naam om ze te vinden."
+
+msgid "Where your photos were taken."
+msgstr "Waar je foto's zijn gemaakt."
+
+msgid "Your own folders, as they are."
+msgstr "Je eigen mappen, zoals ze zijn."
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr "Ctrl K, en dan een plaats, een naam, een datum of een camera."
+
+msgid "Right-click"
+msgstr "Rechtsklikken"
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr "Op een foto, een map of een album: alles wat je ermee kunt doen."
+
+msgid "Several at once"
+msgstr "Meerdere tegelijk"
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr "Klik op het rondje op een foto, of houd Ctrl of Shift ingedrukt en klik. Er verschijnt een balk met wat je kunt doen."
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "Open een foto en kies Bewerken: licht met één klik, bijsnijden, filters, een nieuwe lucht, een vage achtergrond en een gum. Je origineel blijft bewaard."
+
+msgid "Keep order"
+msgstr "Hou orde"
+
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
+msgstr "Favorieten, sterren, labels, categorieën en albums. Privéfoto's gaan achter een wachtwoord."
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr "Na de meeste dingen staat Ongedaan maken onderaan, en verwijderde foto's wachten in de prullenbak."
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr "Foto's blijft nu offline, dus er kan niets worden opgehaald. De schakelaar staat in Opties."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Synchroniseren tussen je computers staat uit tot je het aanzet. In Opties staat precies wat het in je eigen OneDrive bewaart."
+
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "iCloud is anders: de foto's daarvan worden naar deze computer gekopieerd, en niets wat je hier doet verandert ze daar."
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr "Deze kaarten staan in Opties, onder Hulp, als je ze nog eens wilt zien."
+
+msgid "Skip"
+msgstr "Overslaan"
+
+msgid "Start"
+msgstr "Beginnen"
+
+msgid "Next"
+msgstr "Volgende"
 
 msgid "Add a folder of photos"
 msgstr "Een map met foto's toevoegen"
@@ -1643,11 +1886,14 @@ msgstr "Zet ‘Offline blijven’ uit bij Opties om een account toe te voegen."
 msgid "Add an account"
 msgstr "Account toevoegen"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "Je logt in op de pagina van de dienst zelf, in je browser. Foto's ziet je wachtwoord nooit, en je foto's blijven waar ze zijn."
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Je logt in op een pagina in je browser. Foto's ziet je wachtwoord nooit, en je foto's blijven waar ze zijn."
 
 msgid "That isn't the address of a server."
 msgstr "Dat is niet het adres van een server."
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr "Typ het e-mailadres of telefoonnummer van je Apple Account."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "Je browser opent de pagina waar je inlogt. Kom daarna hier terug: het gaat vanzelf verder."
@@ -1660,9 +1906,6 @@ msgstr "Waar is je Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Typ het adres, of kopieer het uit je browser terwijl je bestanden daar open zijn."
-
-msgid "Next"
-msgstr "Volgende"
 
 msgid "Looking for your server…"
 msgstr "Je server wordt gezocht…"
@@ -1763,17 +2006,74 @@ msgstr "Persoonlijk"
 msgid "Work or school"
 msgstr "Werk of school"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr "Apple heeft geen officiële manier om je iCloud-foto's in andere apps te tonen. Een gratis programma, icloudpd, kan ze naar deze computer kopiëren. Het is niet van Apple, en ook niet van de makers van Foto's."
+
+msgid "Get it ({} MB)"
+msgstr "Ophalen ({} MB)"
+
+msgid "More about it"
+msgstr "Meer erover"
+
+msgid "Getting icloudpd…"
+msgstr "icloudpd ophalen…"
+
+msgid "It doesn't run on this computer."
+msgstr "Het werkt niet op deze computer."
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr "Al je iCloud-foto's en -video's worden naar deze map gekopieerd, en nieuwe elk uur zolang Foto's open is:\n{}"
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr "Daar is {} vrij. Je iPhone laat zien hoeveel ruimte je foto's innemen, in Instellingen, onder je naam, iCloud."
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr "Wat je in Foto's verwijdert of wijzigt, blijft in iCloud zoals het is, en wat je in iCloud verwijdert, blijft hier."
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr "Daarna opent icloudpd een pagina in je browser. Daar typ je je Apple-wachtwoord en de code die Apple je stuurt. De pagina staat op deze computer, en icloudpd stuurt ze alleen naar Apple."
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr "Het e-mailadres of telefoonnummer van je Apple Account:"
+
+msgid "Which iCloud is it?"
+msgstr "Welke iCloud is het?"
+
+msgid "Where should your iCloud photos go?"
+msgstr "Waar moeten je iCloud-foto's komen?"
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr "Die map wordt gesynchroniseerd: je iCloud-foto's zouden ook naar dat account worden geüpload."
+
+msgid "Sign in to iCloud"
+msgstr "Inloggen bij iCloud"
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr "Apple liet icloudpd niet binnen, of er is geen verbinding. Wacht een paar minuten voor je het opnieuw probeert: Apple kan een account na veel pogingen vergrendelen."
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr "Je foto's verschijnen terwijl ze worden gekopieerd. De eerste keer kan uren duren: het gaat door zolang Foto's open is. Om de paar weken of maanden wil Apple dat je opnieuw inlogt. Opties zegt het dan."
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr "Apple houdt de foto's van dit account gesloten voor andere programma's. Open op je iPhone Instellingen, je naam, iCloud, en zet “Toegang tot iCloud-gegevens op het web” aan. Met Geavanceerde gegevensbeveiliging vraagt je iPhone je daarna om toestemming: zeg binnen twee minuten ja."
+
+msgid "Apple doesn't let it in"
+msgstr "Apple laat het niet binnen"
+
+msgid "Disconnect {}?"
+msgstr "{} loskoppelen?"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr "Foto's zoekt niet meer naar nieuwe foto's en vergeet de aanmelding. Wat gekopieerd is, blijft op deze computer, en in iCloud verandert niets."
+
+msgid "Disconnect"
+msgstr "Loskoppelen"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "De foto's ervan worden hier niet meer getoond. Daar wordt niets verwijderd. Je albums, namen en favorieten blijven, en zijn terug als je het weer verbindt."
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeck blijft het gebruiken."
-
-msgid "Disconnect {}?"
-msgstr "{} loskoppelen?"
-
-msgid "Disconnect"
-msgstr "Loskoppelen"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Ophalen wat nodig is, {}% van 755 MB"
@@ -1926,8 +2226,44 @@ msgstr "Deze foto kan niet worden gelezen."
 msgid "Saved as {}"
 msgstr "Opgeslagen als {}"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr "Foto's kan deze niet bewerken. Video's en gifs blijven zoals ze zijn."
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr "Video's en gifs blijven zoals ze zijn: {}."
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr "Niet op hun plek op te slaan, zoals HEIC en RAW: {}. Naast elke foto komt een bewerkte kopie."
+
+msgid "Edit {} together"
+msgstr "{} samen bewerken"
+
+msgid "Editing photos"
+msgstr "Foto's bewerken"
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr "Sommige hadden HDR, 16 bits per kleur of een korte video erin, en die kan een bewerkte foto niet behouden. De originelen hebben het nog."
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Zet voor straten “Straten op de kaart tonen” aan bij Opties"
+
+msgid "Every category"
+msgstr "Elke categorie"
+
+msgid "As Photos suggests"
+msgstr "Zoals Foto's voorstelt"
+
+msgid "Nothing changed"
+msgstr "Niets veranderd"
+
+msgid "{} sorted as Photos suggests"
+msgstr "{} ingedeeld zoals Foto's voorstelt"
+
+msgid "{} in no category now"
+msgstr "{} nu in geen categorie"
+
+msgid "{} now in “{}”"
+msgstr "{} nu in “{}”"
 
 msgid "Saving the stars and tags in the photos…"
 msgstr "Sterren en labels worden in de foto's opgeslagen…"
@@ -2065,6 +2401,9 @@ msgstr "Deze houden en de andere {} verwijderen?"
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Foto's {} is klaar. Het is er de volgende keer dat je Foto's opent"
 
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Foto's {} wordt geïnstalleerd. Dit venster sluit en gaat vanzelf weer open"
+
 msgid "It couldn't be removed: {}"
 msgstr "Het kon niet worden verwijderd: {}"
 
@@ -2174,6 +2513,12 @@ msgstr "Weer te zien bij Personen"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Vertel wat er misging. Er gaat dan op GitHub een nieuwe melding open met dit erin, die jij leest en verstuurt:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Wat synchroniseren bewaart"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "De map is er nog niet. Foto's maakt die bij de eerste keer synchroniseren."
 
 msgid "Say in a few words what went wrong."
 msgstr "Vertel in een paar woorden wat er misging."
@@ -2435,6 +2780,12 @@ msgstr "Kopiëren…"
 msgid "Copied at full size, {} × {}"
 msgstr "Op volle grootte gekopieerd, {} × {}"
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Het klembord is intussen veranderd, dus deze foto is niet gekopieerd. Kopieer hem opnieuw"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Deze foto kon niet worden gekopieerd. Probeer het opnieuw"
+
 msgid "This photo can't be read, so it wasn't copied"
 msgstr "Deze foto kan niet worden gelezen en is dus niet gekopieerd"
 
@@ -2455,6 +2806,9 @@ msgstr "{} verwijderen?"
 
 msgid "Rename {}"
 msgstr "Naam van {} wijzigen"
+
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr "Elke foto krijgt deze naam en een nummer, op datum, de oudste eerst: “Strand 1”, “Strand 2”, enzovoort."
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "Die staan in verschillende accounts. Verplaats de foto's van elk account apart."
@@ -2585,6 +2939,12 @@ msgstr "Verplaatst"
 msgid "Saved"
 msgstr "Opgeslagen"
 
+msgid "{} edited"
+msgstr "{} bewerkt"
+
+msgid "{} renamed"
+msgstr "{} hernoemd"
+
 msgid "{} moved"
 msgstr "{} verplaatst"
 
@@ -2593,6 +2953,9 @@ msgstr ". Niet allemaal: {}"
 
 msgid "Taken out again: {}"
 msgstr "Er weer uitgehaald: {}"
+
+msgid "{} are back as they were"
+msgstr "{} weer zoals eerst"
 
 msgid "{} are back where they were"
 msgstr "Weer waar ze waren: {}"
@@ -2760,8 +3123,14 @@ msgstr "Deze foto kan niet worden gelezen, dus ook niet bewerkt."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Dat lukte niet. Probeer een kleiner deel."
 
+msgid "Something went wrong."
+msgstr "Er ging iets mis."
+
 msgid "Photos with a sky you like"
 msgstr "Foto's met een lucht die je mooi vindt"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr "Gekopieerd. Kies andere foto's, druk op Bewerken en kies “De gekopieerde stijl”."
 
 msgid "There's nothing to improve in this one."
 msgstr "Hier valt niets te verbeteren."
@@ -2775,14 +3144,47 @@ msgstr "de sterke gum"
 msgid "suggesting crops"
 msgstr "het voorstellen van uitsneden"
 
+msgid "the background blur"
+msgstr "de vervaagde achtergrond"
+
+msgid "The files can't be used: {}"
+msgstr "De bestanden kunnen niet worden gebruikt: {}"
+
+msgid "Animals"
+msgstr "Dieren"
+
+msgid "Food"
+msgstr "Eten"
+
+msgid "Plants"
+msgstr "Planten"
+
+msgid "Landscapes"
+msgstr "Landschappen"
+
+msgid "Buildings"
+msgstr "Gebouwen"
+
+msgid "Vehicles"
+msgstr "Voertuigen"
+
+msgid "Documents"
+msgstr "Documenten"
+
+msgid "Screenshots"
+msgstr "Schermafdrukken"
+
+msgid "Art"
+msgstr "Kunst"
+
+msgid "No category"
+msgstr "Geen categorie"
+
 msgid "the search"
 msgstr "het zoeken"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "De bestanden konden niet worden voorbereid: {}"
-
-msgid "The files can't be used: {}"
-msgstr "De bestanden kunnen niet worden gebruikt: {}"
 
 msgid "Vivid"
 msgstr "Levendig"
@@ -2815,6 +3217,9 @@ msgstr[1] "{n} dingen weggehaald"
 
 msgid "New sky"
 msgstr "Nieuwe lucht"
+
+msgid "Background blur {}"
+msgstr "Achtergrondvervaging {}"
 
 msgid "{} filter"
 msgstr "Filter {}"
@@ -2857,6 +3262,15 @@ msgstr "Het downloaden stopte halverwege. Probeer het opnieuw."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Wat is gedownload is niet wat het moet zijn en is dus niet gebruikt."
 
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows ondersteunt dit soort HEIC-foto's niet. Dat is een beperking van de decoder van Windows, geen fout in Foto's. Het bestand is zoals het was."
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows ondersteunt dit soort HEVC-video's niet. Dat is een beperking van de decoder van Windows, geen fout in Foto's. Het bestand is zoals het was."
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "Dit had open moeten gaan, maar dat gebeurde niet. Het bestand is misschien beschadigd. Als een ander programma het wel opent, is het een fout in Foto's: meld het, onderaan in Opties."
+
 msgid "This photo's notes can't be changed safely."
 msgstr "De gegevens in deze foto kunnen niet veilig worden gewijzigd."
 
@@ -2887,20 +3301,32 @@ msgstr "Je albums zijn gemaakt door een nieuwere DriveDeck Photos. Werk Foto's b
 msgid "HEIC photos need one more thing"
 msgstr "HEIC-foto's hebben nog één ding nodig"
 
-msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr "iPhones slaan foto's op als HEIC. Veel Linux-systemen laten het onderdeel dat ze opent weg vanwege de licentie. Toevoegen is gratis."
-
 msgid "AVIF photos need one more thing"
 msgstr "AVIF-foto's hebben nog één ding nodig"
-
-msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr "Je systeem heeft het onderdeel dat deze foto's opent nog niet. Toevoegen is gratis."
 
 msgid "Videos need one more thing"
 msgstr "Video's hebben nog één ding nodig"
 
+msgid "This video needs one more thing"
+msgstr "Deze video heeft nog één ding nodig"
+
 msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
 msgstr "Foto's brengt mee wat deze opent, maar hier ontbreekt het. Installeer Foto's opnieuw."
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "Deze editie van Windows komt zonder de onderdelen voor foto's en video's. Zoek in de Instellingen van Windows naar Optionele onderdelen en voeg het Media Feature Pack toe. Start de computer daarna opnieuw op."
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhones bewaren foto's als HEIC, en veel telefoons en camera's bewaren video's als HEVC. Foto's opent beide met het onderdeel van Windows zelf, dat jouw Windows nog niet heeft. Microsoft verkoopt het in zijn Store als HEVC Video Extensions."
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "In januari 2027 kostte het $ 0,99 in de VS, en de prijs verschilt per land. Installeer het, sluit Foto's en open het weer."
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "iPhones slaan foto's op als HEIC. Veel Linux-systemen laten het onderdeel dat ze opent weg vanwege de licentie. Toevoegen is gratis."
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "Je systeem heeft het onderdeel dat deze foto's opent nog niet. Toevoegen is gratis."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Foto's speelt video's af met mpv, een gratis speler die nog niet op je systeem staat."
@@ -2937,6 +3363,9 @@ msgstr "Het bewegende deel van deze foto kan niet worden afgespeeld"
 
 msgid "This video can't be played. It may be damaged."
 msgstr "Deze video kan niet worden afgespeeld. Misschien is hij beschadigd."
+
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "Deze video kan nog niet worden afgespeeld: Windows mist het onderdeel voor HEVC, en dat kan worden toegevoegd."
 
 msgid "This video can't be shown on this screen."
 msgstr "Deze video kan niet op dit scherm worden getoond."
@@ -3012,47 +3441,17 @@ msgstr "Je kunt stoppen met delen op de website van OneDrive: klik er daar met r
 msgid "It isn't a file."
 msgstr "Het is geen bestand."
 
-msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
-msgstr "Het is niet verwijderd: deze schijf heeft geen prullenbak, of het bestand is er te groot voor."
-
 msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
 msgstr "Het staat alleen online en wordt daarom hier niet verwijderd: het zou niet terug te halen zijn. Verwijder het in Verkenner."
 
-msgid "Another program has the file open. Try again in a moment."
-msgstr "Een ander programma heeft het bestand geopend. Probeer het zo nog eens."
-
-msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
-msgstr "Het klembord is intussen veranderd, dus deze foto is niet gekopieerd. Kopieer hem opnieuw"
-
-msgid "This photo couldn't be copied. Try it again"
-msgstr "Deze foto kon niet worden gekopieerd. Probeer het opnieuw"
-
-msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows ondersteunt dit soort HEIC-foto's niet. Dat is een beperking van de decoder van Windows, geen fout in Foto's. Het bestand is zoals het was."
-
-msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows ondersteunt dit soort HEVC-video's niet. Dat is een beperking van de decoder van Windows, geen fout in Foto's. Het bestand is zoals het was."
-
-msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
-msgstr "Dit had open moeten gaan, maar dat gebeurde niet. Het bestand is misschien beschadigd. Als een ander programma het wel opent, is het een fout in Foto's: meld het, onderaan in Opties."
-
-msgid "This video needs one more thing"
-msgstr "Deze video heeft nog één ding nodig"
-
-msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
-msgstr "Deze editie van Windows komt zonder de onderdelen voor foto's en video's. Zoek in de Instellingen van Windows naar Optionele onderdelen en voeg het Media Feature Pack toe. Start de computer daarna opnieuw op."
-
-msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
-msgstr "iPhones bewaren foto's als HEIC, en veel telefoons en camera's bewaren video's als HEVC. Foto's opent beide met het onderdeel van Windows zelf, dat jouw Windows nog niet heeft. Microsoft verkoopt het in zijn Store als HEVC Video Extensions."
-
-msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
-msgstr "In januari 2027 kostte het $ 0,99 in de VS, en de prijs verschilt per land. Installeer het, sluit Foto's en open het weer."
-
-msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
-msgstr "Deze video kan nog niet worden afgespeeld: Windows mist het onderdeel voor HEVC, en dat kan worden toegevoegd."
-
 msgid "It couldn't be deleted."
 msgstr "Het kon niet worden verwijderd."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Het is niet verwijderd: deze schijf heeft geen prullenbak, of het bestand is er te groot voor."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Een ander programma heeft het bestand geopend. Probeer het zo nog eens."
 
 msgid "The file changed while it was being moved."
 msgstr "Het bestand veranderde tijdens het verplaatsen."
@@ -3071,6 +3470,39 @@ msgstr "Die naam kan niet worden gebruikt."
 
 msgid "That isn't in the synced folder."
 msgstr "Dat staat niet in de gesynchroniseerde map."
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr "Er is geen icloudpd voor dit soort computer."
+
+msgid "Not looking for new photos"
+msgstr "Zoekt niet naar nieuwe foto's"
+
+msgid "Looking for new photos…"
+msgstr "Zoekt naar nieuwe foto's…"
+
+msgid "Copying photos: {} so far"
+msgstr "Foto's kopiëren: {} tot nu toe"
+
+msgid "Stopped: this drive is nearly full"
+msgstr "Gestopt: deze schijf is bijna vol"
+
+msgid "The program icloudpd is gone"
+msgstr "Het programma icloudpd is weg"
+
+msgid "The last check didn't work. It's tried again later"
+msgstr "De laatste controle lukte niet. Het wordt later opnieuw geprobeerd"
+
+msgid "Looks for photos soon"
+msgstr "Zoekt binnenkort naar foto's"
+
+msgid "Checked just now"
+msgstr "Zojuist gecontroleerd"
+
+msgid "Checked {} minutes ago"
+msgstr "{} minuten geleden gecontroleerd"
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr "Zoekt elk uur naar nieuwe foto's zolang Foto's open is"
 
 msgid "This service can't do that."
 msgstr "Deze dienst kan dat niet."

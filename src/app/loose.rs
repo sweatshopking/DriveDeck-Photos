@@ -41,7 +41,7 @@ pub(super) fn choose() {
                 }
                 Ok(None) => {}
                 Err(e) => {
-                    eprintln!("File picker: {e}");
+                    crate::note!("File picker: {e}");
                     ui.set_note(tr!("The folder picker couldn't be opened.").into());
                     ui.set_note_undo(false);
                 }
@@ -106,9 +106,7 @@ fn opened(
             .unwrap_or_default()
             .into(),
     );
-    let when = local_time(item.when);
-    let when = format!("{} · {}", words::day_named(&when, true), words::time(&when));
-    ui.set_v_when(words::caps(&when).into());
+    ui.set_v_when(words::caps(&day_and_time(&item)).into());
     ui.set_v_where_kept(tr!("Not in your library").into());
     ui.set_v_far(false);
     ui.set_v_problem("".into());
@@ -164,11 +162,14 @@ fn described(
         .and_then(|d| d.modified().ok())
         .map(|t| chrono::DateTime::<Local>::from(t).naive_local());
     let taken = m.taken.map(|t| t.naive_local()).or(m.taken_local);
+    let secs = |t: chrono::NaiveDateTime| t.and_utc().timestamp();
+    let name = file.file_name().unwrap_or_default().to_string_lossy();
+    let at = crate::library::moment(&name, taken.map(secs), changed.map_or(0, secs));
     let item = Item {
         path: file.to_string_lossy().into_owned(),
         video,
         size,
-        when: (taken.or(changed)).map_or(0, |t| t.and_utc().timestamp()),
+        when: at.when,
         width: m.width,
         height: m.height,
         hdr: m.hdr,
@@ -176,7 +177,8 @@ fn described(
         seconds: m.seconds,
         moves: m.moves,
         model: m.model.clone(),
-        dated: taken.is_some(),
+        dated: at.dated,
+        only_day: at.only_day,
         ..Item::default()
     };
     let d = Details {
@@ -211,7 +213,7 @@ pub(super) fn take_in(s: &State, ui: &PhotosWindow, file: PathBuf, account: Stri
             .map_err(|e| e.to_string())
             .and_then(|l| scan::add(&l, &account, &root.join(&rel), &rel));
         if let Err(e) = &added {
-            eprintln!("{rel}: {e}");
+            crate::note!("adding {}: {e}", crate::log::own(&rel));
         }
         load_then(move |s, ui| match in_timeline(s, ui, &account, &rel) {
             Some(i) => super::open(s, ui, i),
@@ -330,5 +332,16 @@ mod tests {
         assert!(!item.dated && item.when > item.size as i64);
         let (item, _) = described(&file, true, &Metadata::default(), None);
         assert_eq!((item.when, item.video), (0, true));
+        // one of WhatsApp: the day in its name, and no time that nobody knows
+        let file = d.path().join("VID-20210629-WA0000.mp4");
+        let (item, _) = described(&file, true, &Metadata::default(), None);
+        assert!(item.dated && item.only_day);
+        let says = day_and_time(&item);
+        assert!(says.contains("2021") && !says.contains('·'), "{says}");
+        let says = day_and_time(&Item {
+            only_day: false,
+            ..item
+        });
+        assert!(says.contains(" · "), "{says}");
     }
 }

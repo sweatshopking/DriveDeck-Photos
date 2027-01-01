@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Several photos edited in one go: turned, and given one look. The first few show how it comes out.
+
+import { T, Icon, PushButton, OptionLine } from "parts.slint";
+
+export global B {
+    in-out property <bool> open; in property <string> title; in property <string> text;
+    in property <[image]> pictures;
+    in-out property <int> turns; in-out property <int> look;    // 0 as it is, 1 improved, 2 the copied one, 3 and on: the filters
+    in property <[string]> filters; in property <bool> has-copied;
+    in-out property <bool> copies; in property <bool> only-copies;
+    in property <bool> ready;
+    in property <string> doing; in property <float> done: -1;   // 0 to 1 while it's going on
+    callback ask(int); callback changed(); callback save(); callback stop();
+}
+
+component Pick inherits Rectangle {
+    in property <string> text; in property <image> icon; in property <bool> on; callback used();
+    width: l.preferred-width; height: 36px; border-radius: 10px;
+    background: root.on ? #7ee0c338 : ta.has-hover ? #ffffff1f : #ffffff0f;
+    accessible-role: button; accessible-label: root.text; accessible-checkable: true; accessible-checked: root.on; accessible-action-default => { root.used(); }
+    l := HorizontalLayout { padding-left: 14px; padding-right: 14px; spacing: 8px;
+        if root.icon.width > 0: VerticalLayout { alignment: center; Icon { source: root.icon; tone: root.on ? T.accent : T.ink; } }
+        Text { text: root.text; font-size: 14px; color: root.on ? T.accent : T.ink; vertical-alignment: center; } }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.used(); } }
+}
+
+export component EditMany inherits Rectangle {
+    callback closed();
+    function looks(i: int) { B.look = i; B.changed(); }
+    function turned(by: int) { B.turns = mod(B.turns + by, 4); B.changed(); }
+    background: #000000a6;
+    TouchArea { clicked => { root.closed(); } scroll-event(e) => { return accept; } }
+    keys := FocusScope { width: 0px; height: 0px; init => { self.focus(); }
+        key-pressed(e) => { if e.text == Key.Escape { root.closed(); } else if e.text == Key.Return && B.ready { B.save(); } return accept; } }
+    Rectangle { width: min(680px, parent.width - 40px); height: l.preferred-height; x: (parent.width - self.width) / 2; y: max(10px, (parent.height - self.height) / 2);
+        border-radius: 18px; background: #1b1e23fa; border-width: 1px; border-color: #ffffff29; drop-shadow-blur: 40px; drop-shadow-color: #000000b3;
+        TouchArea { }
+        l := VerticalLayout { padding: 26px; spacing: 14px;
+            Text { text: B.title; font-size: 21px; font-weight: 600; color: T.ink; wrap: word-wrap; }
+            if B.text != "": Text { text: B.text; font-size: 13px; color: T.dim; wrap: word-wrap; }
+            if B.pictures.length > 0: HorizontalLayout { height: 120px; spacing: 8px;
+                for p in B.pictures: Image { source: p; image-fit: contain; horizontal-stretch: 1; min-width: 0px; } }
+            HorizontalLayout { spacing: 8px; alignment: start;
+                Pick { text: @tr("Turn left"); icon: @image-url("icons/turn-left.svg"); used => { root.turned(3); } }
+                Pick { text: @tr("Turn right"); icon: @image-url("icons/turn-right.svg"); used => { root.turned(1); } } }
+            HorizontalLayout { spacing: 8px; alignment: start;
+                Pick { text: @tr("As it is"); on: B.look == 0; used => { root.looks(0); } }
+                Pick { text: @tr("Improve each"); on: B.look == 1; used => { root.looks(1); } }
+                if B.has-copied: Pick { text: @tr("The look you copied"); on: B.look == 2; used => { root.looks(2); } } }
+            FlexboxLayout { spacing: 8px;
+                for f[i] in B.filters: Pick { text: f; on: B.look == i + 3; used => { root.looks(i + 3); } } }
+            if !B.has-copied: Text { text: @tr("To give them the look of one photo, edit that one first and press “Copy this look” there."); font-size: 13px; color: T.dim; wrap: word-wrap; }
+            if !B.only-copies: OptionLine { name: @tr("Save as copies"); detail: B.copies ? @tr("The photos stay as they are") : @tr("Off: the photos change. Undo brings them back"); on: B.copies; used => { B.copies = !B.copies; } }
+            HorizontalLayout { alignment: end; spacing: 10px;
+                PushButton { text: @tr("Cancel"); clicked => { root.closed(); } }
+                PushButton { text: @tr("Save"); main: true; enabled: B.ready; clicked => { B.save(); } } } } }
+}
+
+// how far it is
+export component ManyBar inherits Rectangle {
+    width: max(250px, d.preferred-width + 90px); height: 44px; border-radius: 12px; background: #1b1e23f2; border-width: 1px; border-color: #ffffff24;
+    d := Text { x: 16px; y: 9px; text: B.doing; font-size: 13px; color: T.ink; }
+    Rectangle { x: 16px; y: 32px; width: root.width - 90px; height: 3px; border-radius: 1.5px; background: #ffffff1f;
+        Rectangle { x: 0; width: parent.width * clamp(B.done, 0, 1); height: 3px; border-radius: 1.5px; background: T.accent; } }
+    Text { x: root.width - self.width - 16px; height: 100%; vertical-alignment: center; text: @tr("Stop"); font-size: 13px; font-weight: 600; color: ta.has-hover ? T.ink : T.accent;
+        accessible-role: button; accessible-label: @tr("Stop"); accessible-action-default => { B.stop(); }
+        ta := TouchArea { mouse-cursor: pointer; clicked => { B.stop(); } } }
+}

@@ -48,7 +48,7 @@ fn open_in(folder: &std::path::Path, name: &str) -> Option<Library> {
     match unsafe { Windows::load_with_flags(&at, from) } {
         Ok(l) => Some(l.into()),
         Err(e) => {
-            eprintln!("{} can't be opened: {e}", at.display());
+            crate::note!("{} can't be opened: {e}", crate::log::own(at.display()));
             None
         }
     }

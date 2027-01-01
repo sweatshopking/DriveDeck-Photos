@@ -87,6 +87,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
             s.only_here = r.only_here;
             from_the_top(s, ui);
             (s.kind, s.stars, s.only, s.query) = (r.kind, r.stars, r.only, r.query);
+            s.category = r.category;
             ui.set_search_text(s.query.as_str().into());
             s.page.changing = Some(id);
             filtered(s, ui);
@@ -111,6 +112,7 @@ fn now(s: &State) -> Option<Rule> {
         query: s.query.trim().into(),
         kind: s.kind,
         stars: s.stars,
+        category: s.category,
         only: s.only.clone(),
         folder: s.filter.clone(),
         only_here: s.only_here && s.filter.is_some(),
@@ -371,6 +373,7 @@ pub(super) fn fitting<'a>(s: &'a State, r: &Rule) -> Vec<&'a Item> {
             r.only.as_ref().is_none_or(is)
         })
         .filter(|i| r.stars == 0 || s.marks.stars.get(&i.id).is_some_and(|n| *n >= r.stars))
+        .filter(|i| r.category == 0 || marks::category(s, i) == r.category % marks::NONE)
         // (what's not read yet doesn't hide anything: it's looked at again then)
         .filter(|i| {
             words.is_empty()

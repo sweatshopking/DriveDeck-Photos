@@ -120,10 +120,14 @@ CREATE TABLE yours.deleted (file INTEGER PRIMARY KEY) WITHOUT ROWID;
 CREATE TABLE yours.no_receipts (file INTEGER PRIMARY KEY);
 ",
     "
+-- the category you gave (0: none), whatever it looks like
+CREATE TABLE yours.kinds (file INTEGER PRIMARY KEY, kind INTEGER NOT NULL);
+",
+    "
 -- people and pets you pointed out, where two were taken for one (library/people.rs): where in the
 -- photo (as it was then), and what they're like. was: the frame that had both, and has only this
 -- one since
-CREATE TABLE yours.pointed (
+CREATE TABLE IF NOT EXISTS yours.pointed (
     file INTEGER NOT NULL,
     modified INTEGER NOT NULL,
     kind INTEGER NOT NULL,
@@ -132,7 +136,9 @@ CREATE TABLE yours.pointed (
     like BLOB NOT NULL,
     was_x REAL, was_y REAL, was_w REAL, was_h REAL
 );
-CREATE INDEX yours.pointed_file ON pointed (file);
+CREATE INDEX IF NOT EXISTS yours.pointed_file ON pointed (file);
+-- (a test version of January 2027 had this one as its 14th step, and never the one with the categories)
+CREATE TABLE IF NOT EXISTS yours.kinds (file INTEGER PRIMARY KEY, kind INTEGER NOT NULL);
 ",
 ];
 
@@ -168,6 +174,8 @@ pub struct Rule {
     pub kind: i32,
     /// So many or more.
     pub stars: u8,
+    /// One category (engine/category.rs); 0: any, `NO_CATEGORY`: those without one.
+    pub category: u8,
     /// One account or added folder.
     pub only: Option<String>,
     /// (account, "Trips/North/"), and whether without its subfolders.
@@ -180,6 +188,7 @@ impl Rule {
     fn to_json(&self) -> String {
         json!({
             "query": self.query, "kind": self.kind, "stars": self.stars, "only": self.only,
+            "category": self.category,
             "folder": self.folder, "only_here": self.only_here, "person": self.person,
         })
         .to_string()
@@ -192,6 +201,7 @@ impl Rule {
             query: text(&v["query"]).unwrap_or_default(),
             kind: v["kind"].as_i64().unwrap_or(0).clamp(0, 2) as i32,
             stars: v["stars"].as_u64().unwrap_or(0).min(5) as u8,
+            category: v["category"].as_u64().unwrap_or(0).min(255) as u8,
             only: text(&v["only"]),
             folder: text(&v["folder"][0]).zip(text(&v["folder"][1])),
             only_here: v["only_here"].as_bool().unwrap_or(false),
@@ -1126,6 +1136,7 @@ impl Library {
             "stacked",
             "stars",
             "tags",
+            "kinds",
             "deleted",
             "pointed",
         ]
@@ -1183,6 +1194,73 @@ mod tests {
         lib.put("a", path, false, size, 7, None, &Metadata::default(), 1)
             .unwrap();
         lib.id_of("a", path).unwrap().unwrap()
+    }
+
+    /// Libraries of 0.1.1, of 0.1.2, and of the test version that had the 15th step as its 14th.
+    #[test]
+    fn libraries_of_earlier_versions_open_with_all_that_s_in_them() {
+        let pointed = MIGRATIONS[14];
+        let cases = [
+            (19, MIGRATIONS[..13].to_vec()),
+            (20, MIGRATIONS[..14].to_vec()),
+            (19, [&MIGRATIONS[..13], &[pointed]].concat()),
+        ];
+        for (n, (library, yours)) in cases.into_iter().enumerate() {
+            let d = tempfile::tempdir().unwrap();
+            let file = d.path().join("library.db");
+            let db = rusqlite::Connection::open(&file).unwrap();
+            db.execute("ATTACH ?1 AS yours", [beside(&file).to_string_lossy()])
+                .unwrap();
+            for m in &super::super::MIGRATIONS[..library] {
+                db.execute_batch(m).unwrap();
+            }
+            for m in &yours {
+                db.execute_batch(m).unwrap();
+            }
+            if n == 2 {
+                // (as it was there)
+                db.execute_batch("DROP TABLE yours.kinds").unwrap();
+            }
+            db.execute_batch(&format!(
+                "PRAGMA main.user_version = {library}; PRAGMA yours.user_version = {};
+                 INSERT INTO items (id, account, path, size, modified, meta_version) VALUES (7, 'a', 'x.jpg', 5, 6, 1);
+                 INSERT INTO yours.files (id, account, path, size, modified) VALUES (3, 'a', 'x.jpg', 5, 6);
+                 INSERT INTO yours.hearts SELECT 3; INSERT INTO yours.stars (file, stars) VALUES (3, 4);
+                 INSERT INTO yours.tags (file, tag, has) VALUES (3, 'sea', 1);",
+                yours.len()
+            ))
+            .unwrap();
+            if n == 1 {
+                db.execute_batch("INSERT INTO yours.kinds VALUES (3, 2)")
+                    .unwrap();
+            }
+            if n == 2 {
+                db.execute_batch(
+                    "INSERT INTO yours.pointed (file, modified, kind, x, y, w, h, sure, like)
+                     VALUES (3, 6, 0, 0.1, 0.1, 0.2, 0.2, 1, x'00')",
+                )
+                .unwrap();
+            }
+            drop(db);
+            // (the second time there's nothing left to do)
+            for _ in 0..2 {
+                let lib = Library::open(&file).unwrap();
+                let m = lib.marks().unwrap();
+                assert!(lib.hearts().unwrap().contains(&7), "{n}");
+                assert_eq!((m.stars[&7], m.tags[&7].join(" ")), (4, "sea".into()));
+                assert_eq!(m.kinds.get(&7), (n == 1).then_some(&2));
+                let count = |t: &str| -> i64 {
+                    let sql = format!("SELECT COUNT(*) FROM yours.{t}");
+                    lib.db.query_row(&sql, [], |r| r.get(0)).unwrap()
+                };
+                assert_eq!(count("pointed"), i64::from(n == 2));
+                let v = |of: &str| -> i64 {
+                    let sql = format!("PRAGMA {of}.user_version");
+                    lib.db.query_row(&sql, [], |r| r.get(0)).unwrap()
+                };
+                assert_eq!((v("main"), v("yours")), (20, 15));
+            }
+        }
     }
 
     #[test]
@@ -1424,6 +1502,7 @@ mod tests {
             query: "“dog” on\na beach".into(),
             kind: 2,
             stars: 4,
+            category: 3,
             only: Some("a".into()),
             folder: Some(("a".into(), "Trips/".into())),
             only_here: true,

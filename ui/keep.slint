@@ -3,7 +3,7 @@
 
 // "Keep on this device": which OneDrive folder, and what that means.
 
-import { T, PushButton } from "parts.slint";
+import { T, PushButton, ScrollBar } from "parts.slint";
 
 export struct KeepRow { path: string, name: string, here: bool, from: bool }
 
@@ -49,11 +49,13 @@ export component KeepHere inherits Rectangle {
                         edited => { J.typed(self.text); }
                         accepted => { if J.ready && !J.busy { J.keep(); } } } }
                 if in-t.text == "": Text { x: 14px; height: 100%; vertical-alignment: center; text: @tr("Find a folder, or type a new one"); font-size: 15px; color: T.faint; } }
-            Flickable { height: min(228px, max(1, J.rows.length + (J.new != "" ? 1 : 0)) * 38px); content-height: rows-l.preferred-height;
+            Rectangle { height: min(228px, max(1, J.rows.length + (J.new != "" ? 1 : 0)) * 38px);
+              rows-f := Flickable { x: 0; width: parent.width - 14px; height: parent.height; content-height: rows-l.preferred-height;
                 rows-l := VerticalLayout { alignment: start;
                     if J.new != "": Row { name: "+  " + @tr("Make “{}”", J.new); new: true; at: J.chosen && J.picked == J.new; used => { J.pick(J.new); } }
                     for f in J.rows: Row { name: f.name; at: J.chosen && J.picked == f.path;
                         note: f.from && f.here ? @tr("It's in here · on this computer") : f.from ? @tr("It's in here") : f.here ? @tr("On this computer") : ""; used => { J.pick(f.path); } } } }
+              ScrollBar { x: parent.width - self.width; height: parent.height; seen: rows-f.height; all: rows-f.content-height; at <=> rows-f.content-y; } }
             if J.about != "": Text { text: J.about; font-size: 14px; color: T.ink; wrap: word-wrap; }
             if J.warning != "": Rectangle { border-radius: 10px; background: #ffc46b1f; border-width: 1px; border-color: #ffc46b66;
                 VerticalLayout { padding: 12px; Text { text: J.warning; font-size: 13px; color: #ffd596; wrap: word-wrap; } } }

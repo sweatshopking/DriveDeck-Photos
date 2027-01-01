@@ -32,7 +32,8 @@ pub fn is_hidden(item: i64) -> bool {
 fn same(a: &Item, b: &Item) -> bool {
     // (services write whole seconds, some of them the next one)
     let changed = (a.modified - b.modified).abs() <= 2;
-    let taken = a.dated && b.dated;
+    // (a day that's only in the name says no more than the name)
+    let taken = a.dated && b.dated && !a.only_day && !b.only_day;
     a.size == b.size
         && a.size > 0
         && a.video == b.video
@@ -185,6 +186,9 @@ impl Library {
         for (i, o) in &new {
             // (what you said about the one that's shown counts: also that it has no stars, or not
             // this tag)
+            if let (Some(n), None) = (marks.kinds.get(i), marks.kinds.get(o)) {
+                self.set_kind(&[*o], Some(*n))?;
+            }
             let tags = marks.tags.get(i).map_or(&[][..], Vec::as_slice);
             if tags.is_empty() && !marks.stars.contains_key(i) {
                 continue;
@@ -277,6 +281,15 @@ mod tests {
             !find(&[a, b]).is_empty()
         };
         assert!(taken(100, 100) && !taken(100, 101));
+        // only the day is known, from the name: neither a proof nor a doubt
+        let named = |modified: i64| {
+            let (mut a, mut b) = (a.clone(), item(2, NC, "a.jpg"));
+            (a.dated, b.dated, b.only_day) = (true, true, true);
+            (a.when, b.when) = (0, 9 * 86_400);
+            b.modified += modified;
+            !find(&[a, b]).is_empty()
+        };
+        assert!(named(0) && !named(5000));
         // nothing in it: no proof of anything
         let (mut x, mut y) = (a.clone(), item(2, NC, "a.jpg"));
         (x.size, y.size) = (0, 0);

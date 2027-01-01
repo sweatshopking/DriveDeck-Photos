@@ -63,7 +63,7 @@ fn begin(from: &mut dyn JxlBitstreamInput) -> Option<(JxlDecoder, (usize, usize)
         Ok(Event::BasicInfo) => {}
         Ok(_) => return None,
         Err(e) => {
-            eprintln!("a JPEG XL photo couldn't be opened: {e}");
+            crate::note!("a JPEG XL photo couldn't be opened: {e}");
             return None;
         }
     }
@@ -190,7 +190,7 @@ fn open(path: &Path) -> Option<Opened> {
     let went = |what: jxl::error::Result<_>| match what {
         Ok(e) => Some(e),
         Err(e) => {
-            eprintln!("a JPEG XL photo couldn't be read: {e}");
+            crate::note!("a JPEG XL photo couldn't be read: {e}");
             None
         }
     };
