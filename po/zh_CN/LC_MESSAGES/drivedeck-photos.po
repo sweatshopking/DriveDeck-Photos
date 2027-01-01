@@ -576,6 +576,28 @@ msgstr "强力橡皮擦"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "已开启（编辑器中）。关闭可释放 1.2 GB"
 
+msgid "Stars and tags"
+msgstr "星级和标签"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "“照片”把它们存在自己的图库里。也存进照片后，其他应用就能看到。"
+
+msgid "Save them in the photos too"
+msgstr "也保存到照片文件里"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "这台电脑上的 JPEG 和 PNG。云端会重新上传改动过的文件"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "还有 {n} 张照片没有保存"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "照片原来的样子会保留一段时间，最多 2 GB"
+
+msgid "Save"
+msgstr "保存"
+
 msgid "Tidy up"
 msgstr "整理"
 
@@ -962,9 +984,6 @@ msgstr "重做"
 
 msgid "Hold to compare"
 msgstr "按住以比较"
-
-msgid "Save"
-msgstr "保存"
 
 msgid "Saving…"
 msgstr "正在保存…"
@@ -1857,6 +1876,15 @@ msgstr "已保存为 {}"
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "要看街道，请在选项中打开“在地图上显示街道”"
 
+msgid "Saving the stars and tags in the photos…"
+msgstr "正在把星级和标签保存到照片里…"
+
+msgid "Stars and tags saved in {}"
+msgstr "星级和标签已保存到{}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "只有“照片”应用里有{}的星级和标签：{}"
+
 msgid "Stars taken away"
 msgstr "已去掉星级"
 
@@ -2738,14 +2766,14 @@ msgstr "下载中途停止。请重试。"
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "下载的内容不正确，因此没有使用。"
 
+msgid "This photo's notes can't be changed safely."
+msgstr "无法安全更改这张照片的信息。"
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "暂时无法播放此视频：你的系统缺少免费播放器 mpv。"
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "无法使用猫狗识别文件：{}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "无法安全更改这张照片的信息。"
 
 msgid "There's too little clear sky in that photo."
 msgstr "那张照片中没有遮挡的天空太少。"

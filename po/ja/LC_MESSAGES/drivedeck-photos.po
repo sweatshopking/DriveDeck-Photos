@@ -576,6 +576,28 @@ msgstr "強力な消しゴム"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "オン（編集画面）。オフにすると1.2 GB空きます"
 
+msgid "Stars and tags"
+msgstr "星とタグ"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "「写真」は自分のライブラリに保存します。写真にも保存すると、ほかのアプリでも見られます。"
+
+msgid "Save them in the photos too"
+msgstr "写真にも保存する"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "このPCのJPEGとPNG。変わったファイルはクラウドに再送されます"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "まだ入っていない写真が{n}枚あります"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "元の写真はしばらく残ります（2 GBまで）"
+
+msgid "Save"
+msgstr "保存"
+
 msgid "Tidy up"
 msgstr "整理"
 
@@ -962,9 +984,6 @@ msgstr "やり直す"
 
 msgid "Hold to compare"
 msgstr "押している間、比べられます"
-
-msgid "Save"
-msgstr "保存"
 
 msgid "Saving…"
 msgstr "保存しています…"
@@ -1857,6 +1876,15 @@ msgstr "{}として保存しました"
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "道路を見るには、オプションで「地図に道路を表示」をオンにしてください"
 
+msgid "Saving the stars and tags in the photos…"
+msgstr "星とタグを写真に保存しています…"
+
+msgid "Stars and tags saved in {}"
+msgstr "星とタグを保存しました: {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "星とタグは「写真」アプリだけにあります ({}): {}"
+
 msgid "Stars taken away"
 msgstr "星を外しました"
 
@@ -2738,14 +2766,14 @@ msgstr "ダウンロードが途中で止まりました。もう一度お試し
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "ダウンロードしたものが正しくないため、使いませんでした。"
 
+msgid "This photo's notes can't be changed safely."
+msgstr "この写真の情報は安全に変更できません。"
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "この動画はまだ再生できません。無料のプレーヤーmpvがシステムにありません。"
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "猫と犬用のファイルを使えません: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "この写真の情報は安全に変更できません。"
 
 msgid "There's too little clear sky in that photo."
 msgstr "その写真には空の部分が少なすぎます。"

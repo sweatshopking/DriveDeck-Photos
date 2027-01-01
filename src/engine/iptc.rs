@@ -11,10 +11,16 @@ use exif::{Context, Exif, In, Tag, Value};
 const ITS_OWN: Tag = Tag(Context::Tiff, 33723);
 const PHOTOSHOP: Tag = Tag(Context::Tiff, 34377);
 
+/// How Photoshop's part of a JPEG begins.
+pub(super) const NAME: &[u8] = b"Photoshop 3.0\0";
+const KEYWORDS: u16 = 0x0404;
+/// A sum of those notes: where it isn't right, some apps take them for newer than all others.
+const SUM: u16 = 0x0425;
+
 /// The words a photo is sorted under, each once. `file`: all of it, or its first part.
 pub fn tags(file: &[u8], notes: Option<&Exif>) -> Vec<String> {
     let of = |tag| notes.and_then(|e| bytes(e, tag)).unwrap_or_default();
-    let photoshop = |b: &[u8]| listed(resource(b, 0x0404).unwrap_or_default());
+    let photoshop = |b: &[u8]| listed(resource(b, KEYWORDS).unwrap_or_default());
     let mut found = photoshop(&in_jpeg(file));
     if found.is_empty() {
         found = listed(&of(ITS_OWN));
@@ -27,7 +33,6 @@ pub fn tags(file: &[u8], notes: Option<&Exif>) -> Vec<String> {
 
 /// Photoshop's part of a JPEG, put together again when it's in more than one piece.
 fn in_jpeg(file: &[u8]) -> Vec<u8> {
-    const NAME: &[u8] = b"Photoshop 3.0\0";
     let (mut out, mut at) = (Vec::new(), 2);
     if !file.starts_with(&[0xff, 0xd8]) {
         return out;
@@ -73,6 +78,156 @@ fn resource(mut all: &[u8], wanted: u16) -> Option<&[u8]> {
         }
         all = rest.get(long.checked_add(long & 1)?..)?;
     }
+}
+
+/// One of the things in Photoshop's part: its number, all of it, and where what's in it starts and ends.
+struct One<'a> {
+    id: u16,
+    all: &'a [u8],
+    inside: std::ops::Range<usize>,
+}
+
+/// All of them in order, and what's left where that stops being clear.
+fn resources(mut b: &[u8]) -> (Vec<One<'_>>, &[u8]) {
+    let mut out = Vec::new();
+    let one = |b: &[u8]| {
+        let rest = b.strip_prefix(b"8BIM")?;
+        let id = u16::from_be_bytes(rest.get(..2)?.try_into().ok()?);
+        let from = 6 + ((usize::from(*rest.get(2)?) + 2) & !1) + 4;
+        let long = u32::from_be_bytes(b.get(from - 4..from)?.try_into().ok()?) as usize;
+        let to = from.checked_add(long)?;
+        b.get(from..to)?;
+        // (the last one may not be filled up)
+        Some((id, from..to, (to + (long & 1)).min(b.len())))
+    };
+    while let Some((id, inside, end)) = one(b) {
+        out.push(One {
+            id,
+            all: &b[..end],
+            inside,
+        });
+        b = &b[end..];
+    }
+    (out, b)
+}
+
+/// One note: which, and all of it.
+type Note<'a> = ((u8, u8), &'a [u8]);
+
+/// The notes in a list one by one. None: it isn't only that.
+fn notes(mut all: &[u8]) -> Option<Vec<Note<'_>>> {
+    let mut out = Vec::new();
+    while let Some(&[0x1c, record, set, a, b]) = all.get(..5) {
+        let long = usize::from(u16::from_be_bytes([a, b]));
+        // (very long ones, which say so in another way, aren't taken apart)
+        if long & 0x8000 != 0 {
+            return None;
+        }
+        out.push(((record, set), all.get(..5 + long)?));
+        all = &all[5 + long..];
+    }
+    // (filled up with zeros)
+    all.iter().all(|b| *b == 0).then_some(out)
+}
+
+/// Is a keyword one of these? (Only the first 64 bytes of a long one may be there.)
+fn one_of(these: &[String], n: &[u8], utf8: bool) -> bool {
+    let w = word(n, utf8).to_lowercase();
+    let cut = n.len() >= 5 + 60;
+    these
+        .iter()
+        .map(|t| t.to_lowercase())
+        .any(|t| t == w || cut && t.starts_with(&w))
+}
+
+fn word(n: &[u8], utf8: bool) -> String {
+    let t = text(&n[5..], utf8);
+    t.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn is_utf8(list: &[Note]) -> bool {
+    list.iter()
+        .any(|n| n.0 == (1, 90) && n.1.ends_with(b"\x1b%G"))
+}
+
+/// Photoshop's part (after its name) without the keywords in `gone` and with those in `more`, where
+/// it has any: all others stay, whether Photos shows them or not. New ones go in when they can be
+/// written with the letters it uses. Some(None): it has none. None: it can't be changed safely.
+pub(super) fn with_tags(part: &[u8], gone: &[String], more: &[String]) -> Option<Option<Vec<u8>>> {
+    let (all, rest) = resources(part);
+    let holds = |o: &One| o.id == KEYWORDS && !listed(&o.all[o.inside.clone()]).is_empty();
+    match all.iter().filter(|o| o.id == KEYWORDS).count() {
+        _ if !all.iter().any(holds) => return Some(None),
+        1 => {}
+        _ => return None,
+    }
+    let old = all.iter().find(|o| holds(o))?;
+    let list = notes(&old.all[old.inside.clone()])?;
+    let utf8 = is_utf8(&list);
+    let mut have: Vec<String> = Vec::new();
+    let mut new: Vec<Vec<u8>> = Vec::new();
+    let mut after = 0;
+    for (kind, n) in &list {
+        if *kind == (2, 25) {
+            after = new.len();
+            if one_of(gone, n, utf8) {
+                continue;
+            }
+            have.push(word(n, utf8));
+            after += 1;
+        }
+        new.push(n.to_vec());
+    }
+    let same = crate::library::marks::same;
+    let more: Vec<_> = more
+        .iter()
+        // (64 is the most one may have)
+        .filter(|t| (utf8 || t.is_ascii()) && t.len() <= 64 && !have.iter().any(|h| same(h, t)))
+        .map(|t| [&[0x1c, 2, 25, 0, t.len() as u8], t.as_bytes()].concat())
+        .collect();
+    new.splice(after..after, more);
+    let new = new.concat();
+    let mut out = Vec::with_capacity(part.len() + 64);
+    for o in &all {
+        let inside = match o.id {
+            KEYWORDS => new.clone(),
+            SUM if o.inside.len() == 16 => md5::compute(&new).0.to_vec(),
+            _ => {
+                out.extend(o.all);
+                continue;
+            }
+        };
+        out.extend(&o.all[..o.inside.start - 4]);
+        out.extend(u32::try_from(inside.len()).ok()?.to_be_bytes());
+        out.extend(&inside);
+        if inside.len() % 2 == 1 {
+            out.push(0);
+        }
+    }
+    out.extend(rest);
+    Some(Some(out))
+}
+
+/// All that's in Photoshop's part but these keywords and the sum of them, to compare two.
+pub(super) fn but_tags(part: &[u8], these: &[String]) -> Vec<Vec<u8>> {
+    let (all, rest) = resources(part);
+    let mut out = Vec::new();
+    for o in all {
+        let inside = &o.all[o.inside.clone()];
+        match (o.id, notes(inside)) {
+            (KEYWORDS, Some(n)) => {
+                let utf8 = is_utf8(&n);
+                let others = n
+                    .into_iter()
+                    .filter(|n| n.0 != (2, 25) || !one_of(these, n.1, utf8));
+                out.extend(others.map(|n| n.1.to_vec()));
+            }
+            (SUM, _) => {}
+            _ => out.push([&o.id.to_be_bytes(), inside].concat()),
+        }
+    }
+    out.push(rest.to_vec());
+    out
 }
 
 /// The keywords (2:25) in a list of notes.

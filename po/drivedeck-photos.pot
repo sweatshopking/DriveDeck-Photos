@@ -568,6 +568,29 @@ msgstr ""
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr ""
 
+msgid "Stars and tags"
+msgstr ""
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr ""
+
+msgid "Save them in the photos too"
+msgstr ""
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr ""
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
 msgid "Tidy up"
 msgstr ""
 
@@ -953,9 +976,6 @@ msgid "Redo"
 msgstr ""
 
 msgid "Hold to compare"
-msgstr ""
-
-msgid "Save"
 msgstr ""
 
 msgid "Saving…"
@@ -1850,6 +1870,15 @@ msgid "Saved as {}"
 msgstr ""
 
 msgid "For streets, turn on “Show streets on the map” in Options"
+msgstr ""
+
+msgid "Saving the stars and tags in the photos…"
+msgstr ""
+
+msgid "Stars and tags saved in {}"
+msgstr ""
+
+msgid "Only Photos has the stars and tags of {}: {}"
 msgstr ""
 
 msgid "Stars taken away"
@@ -2750,13 +2779,13 @@ msgstr ""
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr ""
 
+msgid "This photo's notes can't be changed safely."
+msgstr ""
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr ""
 
 msgid "The files for cats and dogs can't be used: {}"
-msgstr ""
-
-msgid "This photo's notes can't be changed safely."
 msgstr ""
 
 msgid "There's too little clear sky in that photo."

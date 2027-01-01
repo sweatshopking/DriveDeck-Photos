@@ -577,6 +577,29 @@ msgstr "Det starka suddgummit"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "På, i redigeraren. Om du stänger av det frigörs 1,2 GB"
 
+msgid "Stars and tags"
+msgstr "Stjärnor och taggar"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Photos har dem i sitt eget bibliotek. Sparas de i fotona också ser andra appar dem."
+
+msgid "Save them in the photos too"
+msgstr "Spara dem i fotona också"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG och PNG på den här datorn. Molnet laddar upp ändrade filer igen"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} foto har dem inte än"
+msgstr[1] "{n} foton har dem inte än"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Fotona som de var sparas ett tag, upp till 2 GB"
+
+msgid "Save"
+msgstr "Spara"
+
 msgid "Tidy up"
 msgstr "Städa upp"
 
@@ -963,9 +986,6 @@ msgstr "Gör om"
 
 msgid "Hold to compare"
 msgstr "Håll in för att jämföra"
-
-msgid "Save"
-msgstr "Spara"
 
 msgid "Saving…"
 msgstr "Sparar…"
@@ -1860,6 +1880,15 @@ msgstr "Sparat som {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Slå på ”Visa gator på kartan” i Alternativ för att se gator"
+
+msgid "Saving the stars and tags in the photos…"
+msgstr "Sparar stjärnor och taggar i fotona…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Stjärnor och taggar sparade i {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Bara Photos har stjärnorna och taggarna för {}: {}"
 
 msgid "Stars taken away"
 msgstr "Stjärnorna borttagna"
@@ -2759,14 +2788,14 @@ msgstr "Hämtningen stannade halvvägs. Försök igen."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Det som hämtades är inte vad det ska vara, så det användes inte."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "Uppgifterna i det här fotot kan inte ändras på ett säkert sätt."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Den här videon kan inte spelas upp än: systemet saknar mpv, en gratis spelare."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Filerna för katter och hundar går inte att använda: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Uppgifterna i det här fotot kan inte ändras på ett säkert sätt."
 
 msgid "There's too little clear sky in that photo."
 msgstr "Det finns för lite klar himmel på det fotot."

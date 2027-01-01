@@ -578,6 +578,30 @@ msgstr "Silná guma"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "Zapnuto v editoru. Vypnutím uvolníte 1,2 GB"
 
+msgid "Stars and tags"
+msgstr "Hvězdičky a štítky"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Photos je má ve vlastní knihovně. Když jsou uložené i ve fotkách, uvidí je i jiné aplikace."
+
+msgid "Save them in the photos too"
+msgstr "Ukládat je i do fotek"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG a PNG v tomto počítači. Cloud pak změněné soubory nahraje znovu"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} fotka je ještě nemá"
+msgstr[1] "{n} fotky je ještě nemají"
+msgstr[2] "{n} fotek je ještě nemá"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Fotky v původní podobě se nějakou dobu uchovají, do 2 GB"
+
+msgid "Save"
+msgstr "Uložit"
+
 msgid "Tidy up"
 msgstr "Úklid"
 
@@ -964,9 +988,6 @@ msgstr "Znovu"
 
 msgid "Hold to compare"
 msgstr "Podržením porovnáte"
-
-msgid "Save"
-msgstr "Uložit"
 
 msgid "Saving…"
 msgstr "Ukládá se…"
@@ -1864,6 +1885,15 @@ msgstr "Uloženo jako {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Ulice zapnete v Možnostech volbou „Zobrazit ulice na mapě“"
+
+msgid "Saving the stars and tags in the photos…"
+msgstr "Hvězdičky a štítky se ukládají do fotek…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Hvězdičky a štítky uloženy: {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Hvězdičky a štítky má jen Photos ({}): {}"
 
 msgid "Stars taken away"
 msgstr "Hvězdičky odebrány"
@@ -2780,14 +2810,14 @@ msgstr "Stahování se zastavilo v půlce. Zkuste to znovu."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Stáhlo se něco jiného, než mělo, takže se to nepoužilo."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "Údaje v této fotce nelze bezpečně změnit."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Toto video zatím nelze přehrát: v systému chybí mpv, přehrávač zdarma."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Soubory pro kočky a psy nelze použít: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Údaje v této fotce nelze bezpečně změnit."
 
 msgid "There's too little clear sky in that photo."
 msgstr "Na té fotce je málo čisté oblohy."

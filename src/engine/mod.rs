@@ -20,6 +20,7 @@ pub mod gps;
 pub mod hdr;
 pub mod iptc;
 pub mod lines;
+pub mod marks_in;
 pub mod metadata;
 pub mod motion;
 pub mod movie;

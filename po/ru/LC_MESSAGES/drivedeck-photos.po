@@ -578,6 +578,30 @@ msgstr "Сильный ластик"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "Включён, в редакторе. Выключение освободит 1,2 ГБ"
 
+msgid "Stars and tags"
+msgstr "Звёзды и метки"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "«Фото» хранит их в своей библиотеке. Если они есть и в самих фотографиях, их видят другие программы."
+
+msgid "Save them in the photos too"
+msgstr "Сохранять их и в фотографиях"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG и PNG на этом ПК. Облако заново загрузит изменённые файлы"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "В {n} фото их ещё нет"
+msgstr[1] "В {n} фото их ещё нет"
+msgstr[2] "В {n} фото их ещё нет"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Прежние версии фотографий какое-то время хранятся, до 2 ГБ"
+
+msgid "Save"
+msgstr "Сохранить"
+
 msgid "Tidy up"
 msgstr "Порядок"
 
@@ -964,9 +988,6 @@ msgstr "Повторить"
 
 msgid "Hold to compare"
 msgstr "Удерживайте, чтобы сравнить"
-
-msgid "Save"
-msgstr "Сохранить"
 
 msgid "Saving…"
 msgstr "Сохранение…"
@@ -1864,6 +1885,15 @@ msgstr "Сохранено как {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Чтобы видеть улицы, включите «Показывать улицы на карте» в параметрах"
+
+msgid "Saving the stars and tags in the photos…"
+msgstr "Звёзды и метки сохраняются в фотографиях…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Звёзды и метки сохранены: {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Звёзды и метки есть только в приложении «Фото» ({}): {}"
 
 msgid "Stars taken away"
 msgstr "Звёзды убраны"
@@ -2780,14 +2810,14 @@ msgstr "Загрузка остановилась на полпути. Попр�
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Загружено не то, что нужно, поэтому оно не использовано."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "Сведения в этом фото нельзя изменить безопасно."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Это видео пока нельзя воспроизвести: в системе нет mpv, бесплатного проигрывателя."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Файлы для кошек и собак нельзя использовать: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Сведения в этом фото нельзя изменить безопасно."
 
 msgid "There's too little clear sky in that photo."
 msgstr "На том фото слишком мало открытого неба."

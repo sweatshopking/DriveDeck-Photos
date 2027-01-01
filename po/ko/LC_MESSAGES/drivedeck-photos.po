@@ -576,6 +576,28 @@ msgstr "강력한 지우개"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "켜짐(편집기에서). 끄면 1.2GB가 확보됩니다"
 
+msgid "Stars and tags"
+msgstr "별점과 태그"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "사진 앱은 이것을 자체 라이브러리에 보관합니다. 사진에도 저장하면 다른 앱에서도 보입니다."
+
+msgid "Save them in the photos too"
+msgstr "사진에도 저장"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "이 PC의 JPEG와 PNG. 바뀐 파일은 클라우드에 다시 올라갑니다"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "아직 저장되지 않은 사진이 {n}장 있습니다"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "이전 상태의 사진을 한동안 보관합니다(최대 2GB)"
+
+msgid "Save"
+msgstr "저장"
+
 msgid "Tidy up"
 msgstr "정리"
 
@@ -962,9 +984,6 @@ msgstr "다시 실행"
 
 msgid "Hold to compare"
 msgstr "누르고 있으면 비교"
-
-msgid "Save"
-msgstr "저장"
 
 msgid "Saving…"
 msgstr "저장 중…"
@@ -1857,6 +1876,15 @@ msgstr "{}(으)로 저장했습니다"
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "거리를 보려면 옵션에서 “지도에 거리 표시”를 켜세요"
 
+msgid "Saving the stars and tags in the photos…"
+msgstr "사진에 별점과 태그를 저장하는 중…"
+
+msgid "Stars and tags saved in {}"
+msgstr "별점과 태그를 저장했습니다: {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "별점과 태그가 사진 앱에만 있습니다({}): {}"
+
 msgid "Stars taken away"
 msgstr "별점을 지웠습니다"
 
@@ -2738,14 +2766,14 @@ msgstr "내려받기가 중간에 멈췄습니다. 다시 시도하세요."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "내려받은 것이 올바르지 않아 쓰지 않았습니다."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "이 사진의 정보는 안전하게 바꿀 수 없습니다."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "이 동영상은 아직 재생할 수 없습니다. 시스템에 무료 플레이어 mpv가 없습니다."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "고양이와 개용 파일을 쓸 수 없습니다: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "이 사진의 정보는 안전하게 바꿀 수 없습니다."
 
 msgid "There's too little clear sky in that photo."
 msgstr "그 사진에는 가려지지 않은 하늘이 너무 적습니다."

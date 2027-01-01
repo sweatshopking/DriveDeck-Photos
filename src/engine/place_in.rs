@@ -355,24 +355,36 @@ fn jpeg(file: &[u8], at: Option<(f64, f64)>) -> Option<Vec<u8>> {
     let old = have.map(|(a, b)| &file[a + 4 + EXIF.len()..b]);
     let new = [EXIF, &notes(old, at)?].concat();
     let size = u16::try_from(new.len() + 2).ok()?;
-    let (from, to) = have.unwrap_or((put, put));
-    let mut out = Vec::with_capacity(file.len() + new.len() + 4);
-    out.extend(&file[..from]);
-    out.extend([0xff, 0xe1]);
-    out.extend(size.to_be_bytes());
-    out.extend(&new);
-    out.extend(&file[to..]);
-    // The index says how long the first picture is, and where the others are, counted from the
-    // index itself.
+    let part = [&[0xff, 0xe1][..], &size.to_be_bytes(), &new].concat();
+    with_part(file, have.unwrap_or((put, put)), &part, index)
+}
+
+/// The JPEG with another part in the place of this one. `index`: where the index of its second
+/// picture starts, which says how long the first picture is, and where the others are, counted from
+/// the index itself.
+pub(super) fn with_part(
+    file: &[u8],
+    (from, to): (usize, usize),
+    part: &[u8],
+    index: Option<usize>,
+) -> Option<Vec<u8>> {
+    let mut out = Vec::with_capacity(file.len() + part.len());
+    out.extend(file.get(..from)?);
+    out.extend(part);
+    out.extend(file.get(to..)?);
     if let Some(index) = index {
-        let more = (out.len() - file.len()) as u32;
+        let more = i32::try_from(out.len() as i64 - file.len() as i64).ok()?;
         let before = from < index;
         let t = Tiff::new(file.get(index..)?)?;
         let e = t
             .entries(t.long(4)? as usize)
             .into_iter()
             .find(|e| e.tag == 0xb002)?;
-        let base = if before { index + more as usize } else { index };
+        let base = if before {
+            index.checked_add_signed(more as isize)?
+        } else {
+            index
+        };
         for n in 0..e.bytes() / 16 {
             let e = e.data + n * 16;
             let mut set = |at: usize, v: u32| {
@@ -385,9 +397,9 @@ fn jpeg(file: &[u8], at: Option<(f64, f64)>) -> Option<Vec<u8>> {
                     .map(|b| b.copy_from_slice(&v))
             };
             if n == 0 {
-                set(e + 4, t.long(e + 4)?.checked_add(more)?)?;
+                set(e + 4, t.long(e + 4)?.checked_add_signed(more)?)?;
             } else if !before && t.long(e + 8)? > 0 {
-                set(e + 8, t.long(e + 8)?.checked_add(more)?)?;
+                set(e + 8, t.long(e + 8)?.checked_add_signed(more)?)?;
             }
         }
     }
@@ -421,7 +433,7 @@ fn png(file: &[u8], at: Option<(f64, f64)>) -> Option<Vec<u8>> {
 }
 
 /// PNG's sum over a part.
-fn check(b: &[u8]) -> u32 {
+pub(super) fn check(b: &[u8]) -> u32 {
     !b.iter().fold(!0u32, |mut c, b| {
         c ^= u32::from(*b);
         for _ in 0..8 {

@@ -577,6 +577,29 @@ msgstr "La gomme puissante"
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "Activée, dans l'éditeur. La désactiver libère 1,2 Go"
 
+msgid "Stars and tags"
+msgstr "Étoiles et étiquettes"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Photos les garde dans sa propre bibliothèque. Enregistrées aussi dans les photos, d'autres applications les voient."
+
+msgid "Save them in the photos too"
+msgstr "Les enregistrer aussi dans les photos"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG et PNG sur ce PC. Le cloud renvoie ensuite les fichiers modifiés"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} photo ne les a pas encore"
+msgstr[1] "{n} photos ne les ont pas encore"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Les photos telles qu'elles étaient sont gardées un moment, jusqu'à 2 Go"
+
+msgid "Save"
+msgstr "Enregistrer"
+
 msgid "Tidy up"
 msgstr "Ranger"
 
@@ -963,9 +986,6 @@ msgstr "Rétablir"
 
 msgid "Hold to compare"
 msgstr "Maintenir pour comparer"
-
-msgid "Save"
-msgstr "Enregistrer"
 
 msgid "Saving…"
 msgstr "Enregistrement…"
@@ -1860,6 +1880,15 @@ msgstr "Enregistré sous {}"
 
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Pour les rues, activez « Afficher les rues sur la carte » dans les Options"
+
+msgid "Saving the stars and tags in the photos…"
+msgstr "Enregistrement des étoiles et étiquettes dans les photos…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Étoiles et étiquettes enregistrées dans {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Seule l'application Photos a les étoiles et étiquettes de {} : {}"
 
 msgid "Stars taken away"
 msgstr "Étoiles retirées"
@@ -2759,14 +2788,14 @@ msgstr "Le téléchargement s'est arrêté en route. Réessayez."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Ce qui a été téléchargé n'est pas ce qu'il fallait et n'a donc pas été utilisé."
 
+msgid "This photo's notes can't be changed safely."
+msgstr "Les informations de cette photo ne peuvent pas être modifiées sans risque."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Cette vidéo ne peut pas encore être lue : il manque à votre système mpv, un lecteur gratuit."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Les fichiers pour les chats et chiens sont inutilisables : {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Les informations de cette photo ne peuvent pas être modifiées sans risque."
 
 msgid "There's too little clear sky in that photo."
 msgstr "Il y a trop peu de ciel dégagé sur cette photo."
