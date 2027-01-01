@@ -75,7 +75,7 @@ it, and one built for developing also in `DDP_LIBS`; nowhere else.
 **The installer:** `packaging/windows/build.sh` makes `dist/DriveDeck-Photos-<version>-x86_64-setup.exe`, and with `aarch64` behind it the one for PCs with an ARM
 processor (once: `rustup target add aarch64-pc-windows-gnullvm`, and the libraries with `ARCH=aarch64`). It checks that nothing asks for a DLL
 that isn't Windows' own or in the package. CI installs both on machines without any of the tools, opens Photos there and takes a picture
-(`packaging/windows/smoke-test.ps1`): that's also where ARM is tried, as nobody here has such a PC.
+(`packaging/windows/smoke-test.ps1`, and `installer-test.sh` beside it, which checks that nobody's own files are touched): that's also where ARM is tried, as nobody here has such a PC.
 
 **By hand, without the sandbox,** Photos keeps its things in `%APPDATA%\drivedeck-photos` (settings), `%LOCALAPPDATA%\drivedeck-photos`
 (library) and `%LOCALAPPDATA%\DriveDeck\cache`. `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` win over these.

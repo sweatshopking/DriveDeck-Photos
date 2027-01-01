@@ -39,6 +39,10 @@ if [ "$ARCH" = x86_64 ]; then
 fi
 
 echo "==> The installer"
+# (the names of all that it installs: installer.nsi deletes only those. The folders in there are the two that it knows)
+LIST=$(cd "$STAGE" && { find . -type f | sed 's|^\./||'; echo uninstall.exe; } | LC_ALL=C sort | tr / '\\')
+if grep -vE '^((lib|licences)\\)?[A-Za-z0-9._+-]+$' <<< "$LIST"; then echo "installer.nsi can't take that away again" >&2; exit 1; fi
+echo "$LIST" > "$STAGE/drivedeck-photos-files.txt"
 # (every kind that Photos shows, from its own list; not those that are mostly program code)
 sed -n '/_SUFFIXES: .*= \[\|_SUFFIXES: .*= &\[/,/\];/p' src/engine/file_types.rs | grep -oE '"[a-z0-9]+"' | tr -d '"' | grep -vxE 'ts|mod|tod' | sort -u | sed 's/.*/!insertmacro KIND "&"/' > target/kinds.nsh
 [ "$(wc -l < target/kinds.nsh)" -gt 50 ] || { echo "The list of kinds isn't right" >&2; exit 1; }

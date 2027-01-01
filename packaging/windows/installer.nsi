@@ -6,6 +6,7 @@ Unicode true
 SetCompressor /SOLID zlib
 !include MUI2.nsh
 !include FileFunc.nsh
+!include TextFunc.nsh
 !include LogicLib.nsh
 !include x64.nsh
 !include WinVer.nsh
@@ -17,6 +18,8 @@ SetCompressor /SOLID zlib
   !define CHIP "x64"
 !endif
 !define EXE "drivedeck-photos.exe"
+; what Photos put into its folder, a name on each line (build.sh writes it): only those are ever deleted there
+!define LIST "drivedeck-photos-files.txt"
 !define GONE "Software\Microsoft\Windows\CurrentVersion\Uninstall\DriveDeckPhotos"
 !define OPEN "Software\Classes\Applications\${EXE}"
 
@@ -125,6 +128,160 @@ FunctionEnd
 !insertmacro WAIT ""
 !insertmacro WAIT "un."
 
+!macro TAKE_FOLDER un folder
+  StrCpy $R8 "${folder}"
+  Call ${un}IsLink
+  ${If} $R9 = 0
+    RMDir $R8
+  ${EndIf}
+!macroend
+; $R9 is 1 when the folder $R8 is a link to another place: what's behind it isn't Photos'. (Windows marks those, and folders
+; that OneDrive looks after, too, which have a number of their own)
+!macro TAKE_AWAY un
+Function ${un}IsLink
+  StrCpy $R9 0
+  ; (a WIN32_FIND_DATAW: the marks are at its start, and the number behind them at 36)
+  System::Alloc 592
+  Pop $R5
+  System::Call 'kernel32::FindFirstFileW(w R8, p R5) p.R6'
+  ${If} $R6 <> -1
+    System::Call 'kernel32::FindClose(p R6)'
+    System::Call '*$R5(i .R3)'
+    IntOp $R4 $R5 + 36
+    System::Call '*$R4(i .R4)'
+    IntOp $R3 $R3 & 0x400
+    IntOp $R4 $R4 & 0xFFFF0FFF
+    ${If} $R3 <> 0
+    ${AndIf} $R4 <> 0x9000001A
+      StrCpy $R9 1
+    ${EndIf}
+  ${EndIf}
+  System::Free $R5
+FunctionEnd
+
+; Deletes what Photos put into its folder, one file after the other, and its folders when nothing else is in them.
+Function ${un}TakeAway
+  ClearErrors
+  FileOpen $R0 "$INSTDIR\${LIST}" r
+  ${IfNot} ${Errors}
+    ${Do}
+      ClearErrors
+      FileRead $R0 $R1
+      ${If} ${Errors}
+        ${Break}
+      ${EndIf}
+      ${TrimNewLines} $R1 $R1
+      ${If} $R1 != ""
+        ${GetParent} "$INSTDIR\$R1" $R8
+        StrCpy $R9 0
+        ${If} $R8 != $INSTDIR
+          Call ${un}IsLink
+        ${EndIf}
+        ${If} $R9 = 0
+          Delete "$INSTDIR\$R1"
+        ${EndIf}
+      ${EndIf}
+    ${Loop}
+    FileClose $R0
+  ${EndIf}
+  !insertmacro TAKE_FOLDER "${un}" "$INSTDIR\lib"
+  !insertmacro TAKE_FOLDER "${un}" "$INSTDIR\licences"
+FunctionEnd
+!macroend
+!insertmacro TAKE_AWAY ""
+!insertmacro TAKE_AWAY "un."
+
+; Photos gets a folder of its own: one that's empty, new, or its own already. In any other it makes one, as "Browse" does.
+Function OwnFolder
+  StrCpy $R2 $INSTDIR
+  StrCpy $R0 1
+  ${Do}
+    ${If} ${FileExists} "$INSTDIR\${LIST}"
+    ${OrIfNot} ${FileExists} $INSTDIR
+      ${Break}
+    ${EndIf}
+    ${DirState} $INSTDIR $R1
+    ${If} $R1 = 0
+      ${Break}
+    ${EndIf}
+    StrCpy $INSTDIR "$R2\${APP}"
+    ${If} $R0 > 1
+      StrCpy $INSTDIR "$R2\${APP} $R0"
+    ${EndIf}
+    IntOp $R0 $R0 + 1
+  ${Loop}
+FunctionEnd
+
+; Moves $R1 in Photos' folder out of the way, for somebody's own file with the name of one of Photos'.
+Function SetAside
+  StrCpy $R3 "$INSTDIR\$R1.yours"
+  StrCpy $R4 2
+  ${While} ${FileExists} $R3
+    StrCpy $R3 "$INSTDIR\$R1.yours-$R4"
+    IntOp $R4 $R4 + 1
+  ${EndWhile}
+  ClearErrors
+  Rename "$INSTDIR\$R1" $R3
+  ${If} ${Errors}
+    SetErrorLevel 4
+    Abort
+  ${EndIf}
+FunctionEnd
+
+!macro KEEP_FOLDER folder
+  StrCpy $R1 "${folder}"
+  StrCpy $R8 "$INSTDIR\${folder}"
+  Call IsLink
+  ${If} $R9 = 1
+    Call SetAside
+  ${EndIf}
+!macroend
+; What's there with a name that Photos is about to write, and that it didn't put there itself, is somebody's own.
+Function KeepTheirs
+  !insertmacro KEEP_FOLDER "lib"
+  !insertmacro KEEP_FOLDER "licences"
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\${LIST}" "${STAGE}\${LIST}"
+  FileOpen $R0 "$PLUGINSDIR\${LIST}" r
+  ${Do}
+    ClearErrors
+    FileRead $R0 $R1
+    ${If} ${Errors}
+      ${Break}
+    ${EndIf}
+    ${TrimNewLines} $R1 $R1
+    ${If} ${FileExists} "$INSTDIR\$R1"
+      Call IsOurs
+      ${If} $R9 = 0
+        Call SetAside
+      ${EndIf}
+    ${EndIf}
+  ${Loop}
+  FileClose $R0
+FunctionEnd
+
+; $R9 is 1 when $R1 is on the list of what's installed.
+Function IsOurs
+  StrCpy $R9 0
+  ClearErrors
+  FileOpen $R6 "$INSTDIR\${LIST}" r
+  ${IfNot} ${Errors}
+    ${Do}
+      ClearErrors
+      FileRead $R6 $R5
+      ${If} ${Errors}
+        ${Break}
+      ${EndIf}
+      ${TrimNewLines} $R5 $R5
+      ${If} $R5 == $R1
+        StrCpy $R9 1
+        ${Break}
+      ${EndIf}
+    ${Loop}
+    FileClose $R6
+  ${EndIf}
+FunctionEnd
+
 Function .onInit
   ; (Windows 11 on an ARM processor runs what's made for x64, too; Windows 10 there doesn't)
   StrCpy $0 0
@@ -151,13 +308,15 @@ Function .onInit
 FunctionEnd
 
 Section
+  Call OwnFolder
   Call WaitTillClosed
-  ; (what an older version had in there and this one doesn't: only the folders that are Photos' own)
-  RMDir /r "$INSTDIR\lib"
-  RMDir /r "$INSTDIR\licences"
+  Call KeepTheirs
+  ; (also what an older version had in there and this one doesn't)
+  Call TakeAway
   SetOutPath "$INSTDIR"
-  File /r "${STAGE}\*"
+  File "${STAGE}\${LIST}"
   WriteUninstaller "$INSTDIR\uninstall.exe"
+  File /r "${STAGE}\*"
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
 
   WriteRegStr HKCU "${GONE}" "DisplayName" "${APP}"
@@ -169,7 +328,7 @@ Section
   WriteRegStr HKCU "${GONE}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
   WriteRegDWORD HKCU "${GONE}" "NoModify" 1
   WriteRegDWORD HKCU "${GONE}" "NoRepair" 1
-  ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
+  SectionGetSize 0 $0
   WriteRegDWORD HKCU "${GONE}" "EstimatedSize" $0
 
   ; "Open with": it's in the list for these, and takes over none of them
@@ -192,14 +351,10 @@ SectionEnd
 ; The photos, the library and the settings stay: they aren't in this folder.
 Section Uninstall
   Call un.WaitTillClosed
-  RMDir /r "$INSTDIR\lib"
-  RMDir /r "$INSTDIR\licences"
-  Delete "$INSTDIR\${EXE}"
-  Delete "$INSTDIR\LICENSE.txt"
-  Delete "$INSTDIR\THIRD-PARTY.md"
-  Delete "$INSTDIR\uninstall.exe"
+  Call un.TakeAway
+  Delete "$INSTDIR\${LIST}"
   ; (only when it's empty: whatever else somebody put there stays)
-  RMDir "$INSTDIR"
+  !insertmacro TAKE_FOLDER "un." $INSTDIR
   Delete "$SMPROGRAMS\${APP}.lnk"
   DeleteRegKey HKCU "${GONE}"
   DeleteRegKey HKCU "${OPEN}"

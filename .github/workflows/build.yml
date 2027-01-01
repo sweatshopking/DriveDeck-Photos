@@ -217,6 +217,8 @@ jobs:
           path: dist
       - shell: powershell
         run: packaging\windows\smoke-test.ps1 -Setup (Get-ChildItem dist\*-setup.exe).FullName -Out dist\smoke-${{ matrix.arch }}-on-${{ matrix.runner }}.png
+      - shell: bash
+        run: packaging/windows/installer-test.sh dist/*-setup.exe
       - uses: actions/upload-artifact@v7
         if: always()
         with:
