@@ -6,6 +6,7 @@
 
 pub mod colours;
 pub mod content;
+pub mod develop;
 pub mod edit;
 pub mod eraser;
 pub mod faces;

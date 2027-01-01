@@ -313,7 +313,7 @@ struct Made {
 type Any = *mut c_void;
 
 /// The system's libraw, or the one that came with Photos, if there is one.
-fn library() -> Option<&'static libloading::Library> {
+pub(super) fn library() -> Option<&'static libloading::Library> {
     // (it stays: the threads it starts may outlive the photo)
     static LIBRARY: OnceLock<libloading::Library> = OnceLock::new();
     if LIBRARY.get().is_none() {
