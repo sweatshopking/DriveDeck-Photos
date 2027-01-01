@@ -15,6 +15,10 @@ from source by `packaging/windows-libs/build.sh`. `lib/BUNDLED-LIBRARIES.txt` sa
 `licences` has their licences and those of the Rust libraries, and the exact sources are beside each release, in `windows-libs-sources.tar`. On Linux, Photos
 uses the system's.
 
+Portions of this software are copyright © 1996-2026 The FreeType Project (https://freetype.org). All rights reserved.
+
+This software is based in part on the work of the Independent JPEG Group (through FFmpeg).
+
 The installer is made with NSIS (zlib licence).
 
 ## In the app

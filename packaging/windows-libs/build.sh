@@ -230,12 +230,14 @@ done
   while read -r name sum; do [ -z "$name" ] || echo "  $name  sha256:$sum"; done <<<"$LIBRAW_FIXES"; echo
   while read -r name version address sum; do [ -z "$name" ] || echo "$name $version  $address  sha256:$sum"; done <<<"$SOURCES"
   echo "libplacebo $PLACEBO  https://github.com/haasn/libplacebo  commit $PLACEBO_AT, with its submodules fast_float, jinja, markupsafe and Vulkan-Headers (only what they declare is used)"
-  echo "Compiler: llvm-mingw $LLVM (its licences: llvm-mingw-LICENSE.TXT)"; echo
+  echo "Compiler: llvm-mingw $LLVM (its licences: llvm-mingw-LICENSE.TXT, and COPYING.MinGW-w64-runtime.txt and COPYING.winpthreads.txt for the parts of mingw-w64 that are in each file)"; echo
   echo "FFmpeg: $configured"
 } > "$OUT/lib/BUNDLED-LIBRARIES.txt"
 lic() { local n=$1 f; shift; for f in "$@"; do cp "$SRC/$n/$f" "$OUT/licences/$n-$(basename "$f")"; done; }
 lic libheif COPYING; lic libde265 COPYING; lic dav1d COPYING; lic LibRaw COPYRIGHT LICENSE.LGPL; lic zlib LICENSE; lic ffmpeg LICENSE.md COPYING.LGPLv2.1; lic freetype LICENSE.TXT docs/FTL.TXT
 lic fribidi COPYING; lic harfbuzz COPYING; lic libass COPYING; lic libplacebo LICENSE; lic mpv LICENSE.GPL Copyright; cp "$W/llvm/LICENSE.TXT" "$OUT/licences/llvm-mingw-LICENSE.TXT"
+# (parts of the compiler's own runtime are in each DLL: mingw-w64's, and its threads)
+cp "$W/llvm/$T/share/mingw32"/COPYING.{MinGW-w64-runtime,winpthreads}.txt "$OUT/licences/"
 archives=(); while read -r n v a s; do [ -z "$n" ] || archives+=("$n-$v.tar.${a##*.tar.}"); done <<<"$SOURCES"
 tar -cf "$OUT/sources.tar" --exclude=.git -C "$SRC" libplacebo -C "$DL" "${archives[@]}" -C "$HERE" build.sh patches
 (cd "$OUT" && sha256sum lib/*.dll test/*.exe); ls -l "$OUT"/lib "$OUT"/sources.tar | awk '{print $5,$9}'
