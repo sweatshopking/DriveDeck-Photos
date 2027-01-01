@@ -10,8 +10,9 @@ the GPL-3.0. Slint is used under its GPL-3.0 option. The thumbnail code comes fr
 - Maps: Natural Earth (public domain).
 - Places: GeoNames (CC BY 4.0, https://www.geonames.org).
 - `data/strangers.ddp`, which tells faces and pets apart better: averages over groups of photos from FairFace (CC BY 4.0,
-  Kimmo Kärkkäinen and Jungseock Joo, https://github.com/joojs/fairface) and COCO (https://cocodataset.org). No single
-  photo or face is in it.
+  Kimmo Kärkkäinen and Jungseock Joo, https://github.com/joojs/fairface), Open Images (photos CC BY 2.0,
+  https://storage.googleapis.com/openimages/web/index.html), and COCO (https://cocodataset.org). No single photo or face is
+  in it.
 - `assets/models/sky.onnx`, which finds the sky in a photo: from Sky-Segmentation-and-Post-processing
   (https://github.com/xiongzhu666/Sky-Segmentation-and-Post-processing), made into ONNX. Its license, MIT:
 

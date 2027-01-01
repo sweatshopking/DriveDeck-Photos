@@ -305,17 +305,22 @@ pub fn alike(a: &[f32], b: &[f32]) -> f32 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
 
+/// Kinds of people's faces in data/strangers.ddp: 256 of strangers, then 64 of poor pictures.
+const PEOPLE: usize = 256 + 64;
+
 /// How much one looks like just anybody, to be taken off how alike two are (`usual` of both).
 ///
 /// Models know grown-ups from some parts of the world best. To them, small children are all much
 /// alike, and so are people of some groups and cats. So each is compared with 256 kinds of
 /// strangers (64 for pets): who's close to several of those has to be more alike to someone to
-/// be them. The kinds are averages over groups of public photos, FairFace (CC BY 4.0) and COCO;
-/// nobody's own face is in them. Made and measured with `tools/strangers.py`.
+/// be them. So are 64 kinds of blurred faces and ones turned away, which look like each other more
+/// than like who they are. The kinds are averages over groups of public photos, FairFace (CC BY
+/// 4.0), Open Images (CC BY 2.0) and COCO; nobody's own face is in them. Made with
+/// `tools/strangers.py`, which says from what.
 pub fn usual(like: &[f32]) -> f32 {
     static KINDS: std::sync::LazyLock<[Vec<f32>; 2]> = std::sync::LazyLock::new(|| {
         let all = include_bytes!("../../data/strangers.ddp");
-        let (people, pets) = all.split_at(256 * LONG);
+        let (people, pets) = all.split_at(PEOPLE * LONG);
         let row = |r: &[u8]| one_long(r.iter().map(|b| f32::from(*b as i8)).collect());
         [
             people.chunks(LONG).flat_map(row).collect(),
@@ -686,10 +691,10 @@ mod tests {
     #[test]
     fn like_everybody_counts_for_less() {
         let all = include_bytes!("../../data/strangers.ddp");
-        assert_eq!(all.len(), 256 * LONG + 64 * Kind::Cat.long());
+        assert_eq!(all.len(), PEOPLE * LONG + 64 * Kind::Cat.long());
         let row = |r: &[u8]| one_long(r.iter().map(|b| f32::from(*b as i8)).collect::<Vec<f32>>());
         // a kind of stranger is very usual; what's like nobody isn't
-        for r in [&all[..LONG], &all[256 * LONG..][..384]] {
+        for r in [&all[..LONG], &all[PEOPLE * LONG..][..384]] {
             let one = row(r);
             let odd: Vec<f32> = (0..one.len())
                 .map(|i| if i == 5 { 1.0 } else { 0.0 })
@@ -697,6 +702,26 @@ mod tests {
             assert!(usual(&one) > 0.12 && usual(&one) <= 0.25, "{}", usual(&one));
             assert!(usual(&odd) < 0.1, "{}", usual(&odd));
         }
+    }
+
+    #[test]
+    fn two_blurred_faces_are_two() {
+        let all = include_bytes!("../../data/strangers.ddp");
+        let poor = all[256 * LONG..PEOPLE * LONG].chunks(LONG);
+        let taken = poor.filter(|kind| {
+            // (two that are mostly what blur makes of anybody, and a little themselves)
+            let one = |step: usize| {
+                let mut v = one_long(kind.iter().map(|b| f32::from(*b as i8)).collect());
+                for i in (0..LONG).step_by(step) {
+                    v[i] += if i % 2 == 0 { 0.2 } else { -0.2 };
+                }
+                one_long(v)
+            };
+            let (a, b) = (one(3), one(5));
+            alike(&a, &b) - usual(&a) - usual(&b) > 0.38
+        });
+        // (without those kinds it's 41 of the 64)
+        assert!(taken.count() < 10);
     }
 
     #[test]
