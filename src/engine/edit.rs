@@ -861,13 +861,16 @@ pub fn auto(img: &RgbaImage) -> Light {
     // (and what has nothing bright in it at all was taken with too little light)
     let up = less(mid, 0.5) * 1.15 * room + less(white, 0.85) * 1.1;
     let range = white - black;
+    // (then it takes a lot more, and contrast would take it back: that darkens what's dark)
+    let dim = ((0.55 - white) / 0.3).clamp(0.0, 1.0);
     let light = Light {
         // (never darker: what's burnt out would only turn grey)
-        exposure: (up * (1.0 - 0.7 * night)).min(0.55),
+        exposure: (up * (1.0 - 0.7 * night)).min(0.55 + 0.45 * dim),
         // (a little more of it suits nearly every photo, and a flat one a lot; not one that's
         // black and white nearly everywhere already)
         contrast: (0.32 + less(range, 0.88) * 0.8 - more(bright - dark, 0.6) * 0.9)
-            .clamp(0.06, 0.55),
+            .clamp(0.06, 0.55)
+            * (1.0 - 0.7 * dim),
         // (dark parts of a photo that's bright enough elsewhere)
         shadows: ((0.1 + less(dark, 0.26) * 1.5) * ((bright - 0.3) / 0.4).clamp(0.0, 1.0))
             .clamp(0.0, 0.42)

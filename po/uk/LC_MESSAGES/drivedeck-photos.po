@@ -521,6 +521,9 @@ msgstr "Завантаження списку, {}%"
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
 msgstr "Увімкнено, для всього світу. Вимкнення звільнить 97 МБ"
 
+msgid "On. The list comes by itself, 97 MB once"
+msgstr "Увімкнено. Список завантажиться сам, один раз 97 МБ"
+
 msgid "Fetches 97 MB once, then never goes online"
 msgstr "Один раз завантажує 97 МБ, а потім ніколи не виходить в інтернет"
 
@@ -607,6 +610,15 @@ msgstr "Зберегти"
 
 msgid "Tidy up"
 msgstr "Лад у фотографіях"
+
+msgid "Screenshots, documents, and more"
+msgstr "Знімки екрана, документи та інше"
+
+msgid "Delete them in one go, or leave them out of the timeline"
+msgstr "Видалити їх разом або не показувати на часовій шкалі"
+
+msgid "Tidy up…"
+msgstr "Навести лад…"
 
 msgid "Duplicates"
 msgstr "Дублікати"
@@ -1068,7 +1080,10 @@ msgid "{} ticked · {}"
 msgstr "Позначено: {} · {}"
 
 msgid "Delete it…"
-msgstr "Видалити його…"
+msgid_plural "Delete these {n}…"
+msgstr[0] "Видалити…"
+msgstr[1] "Видалити ці {n}…"
+msgstr[2] "Видалити ці {n}…"
 
 msgid "Delete the first {}…"
 msgstr "Видалити перші {}…"
@@ -1730,6 +1745,36 @@ msgstr "{} с"
 msgid "End the slideshow"
 msgstr "Завершити слайд-шоу"
 
+msgid "Leave them out of the timeline"
+msgstr "Не показувати їх на часовій шкалі"
+
+msgid "Nothing happens until you press the button, and everything can be undone."
+msgstr "Нічого не станеться, доки ви не натиснете кнопку, і все можна скасувати."
+
+msgid "Tick all"
+msgstr "Позначити всі"
+
+msgid "Tick this one"
+msgstr "Позначити це"
+
+msgid "{} marked for the bin"
+msgstr "До кошика: {}"
+
+msgid "There's no picture of this one to show. Keep it, and look at it later."
+msgstr "Для цього немає зображення. Залиште його й подивіться пізніше."
+
+msgid "← To the bin"
+msgstr "← До кошика"
+
+msgid "Go back one"
+msgstr "На одне назад"
+
+msgid "Stop here"
+msgstr "Зупинитися тут"
+
+msgid "Keep →"
+msgstr "Залишити →"
+
 msgid "Welcome to Photos"
 msgstr "Вітаємо в Photos"
 
@@ -1807,6 +1852,9 @@ msgstr "Після більшості дій унизу є «Скасувати�
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
 msgstr "Photos зараз офлайн, тож нічого завантажити не можна. Перемикач є в Параметрах."
+
+msgid "Photos gets the list by itself, 97 MB once, and never over a connection you pay for by the amount. Options has a switch for it."
+msgstr "Photos завантажує список сам, один раз 97 МБ, і ніколи через з’єднання з оплатою за обсяг. У параметрах є перемикач."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Синхронізацію між вашими комп’ютерами вимкнено, доки ви її не ввімкнете. У Параметрах точно сказано, що вона зберігає у вашому власному OneDrive."
@@ -2135,11 +2183,14 @@ msgstr "Apple тримає фотографії цього облікового 
 msgid "Apple doesn't let it in"
 msgstr "Apple її не впускає"
 
-msgid "Disconnect {}?"
-msgstr "Відключити {}?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "Photos більше не шукає нові й забуває вхід. Скопійоване залишається на цьому комп'ютері, а в iCloud нічого не змінюється."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "Спершу під'єднайте його: найновіші фото, можливо, ще чекають на перенесення туди."
+
+msgid "Disconnect {}?"
+msgstr "Відключити {}?"
 
 msgid "Disconnect"
 msgstr "Відключити"
@@ -2476,6 +2527,162 @@ msgstr "Видалити іншу?"
 
 msgid "Keep this one and delete the other {}?"
 msgstr "Залишити цю, а інші ({}) видалити?"
+
+msgid "In an album"
+msgstr "В альбомі"
+
+msgid "Has stars or tags"
+msgstr "Має зірки або мітки"
+
+msgid "Edited"
+msgstr "Змінено"
+
+msgid "Only online"
+msgstr "Лише онлайн"
+
+msgid "Not sure"
+msgstr "Не точно"
+
+msgid "Close the private place first."
+msgstr "Спершу закрийте приватне місце."
+
+msgid "Screenshots"
+msgstr "Знімки екрана"
+
+msgid "Untick the ones to keep, then delete the rest in one go. Favourites, edited ones, ones in albums, and ones Photos isn't sure about are left for you to decide."
+msgstr "Зніміть позначки з тих, які хочете залишити, і видаліть решту разом. Улюблені, змінені, ті, що в альбомах, і ті, щодо яких Photos не певен, залишено на ваш розсуд."
+
+msgid "No screenshots"
+msgstr "Немає знімків екрана"
+
+msgid "Documents"
+msgstr "Документи"
+
+msgid "Tick what may go. Receipts, letters, and notes can be worth keeping, so nothing is ticked for you."
+msgstr "Позначте, що можна видалити. Чеки, листи й нотатки можуть знадобитися, тому нічого не позначено."
+
+msgid "No documents"
+msgstr "Немає документів"
+
+msgid "Missing places"
+msgstr "Місця, яких бракує"
+
+msgid "These don't say where they were taken, but photos from just before or after do. Look at the map, untick what's wrong, then add the places. Those it can only guess aren't ticked."
+msgstr "Ці не кажуть, де їх знято, але фото незадовго до чи після кажуть. Подивіться на карту, зніміть позначки з того, що неправильно, і додайте місця. Ті, що лише здогад, не позначено."
+
+msgid "Nothing to fill in"
+msgstr "Нічого доповнювати"
+
+msgid "Dark photos"
+msgstr "Темні фото"
+
+msgid "On the left as it is, on the right as it would become. Tick the ones to improve: some are dark on purpose."
+msgstr "Ліворуч як є, праворуч як стане. Позначте ті, які слід покращити: деякі темні навмисно."
+
+msgid "No dark photos"
+msgstr "Немає темних фото"
+
+msgid "Trips"
+msgstr "Подорожі"
+
+msgid "Days in a row away from home, found by where your photos were taken. One press makes an album of each."
+msgstr "Дні поспіль далеко від дому, знайдені за місцями ваших фото. Одне натискання робить альбом із кожної."
+
+msgid "No trips found"
+msgstr "Подорожей не знайдено"
+
+msgid "Quick sort"
+msgstr "Швидке сортування"
+
+msgid "Go through a month photo by photo: the right arrow keeps it, the left one marks it for the bin. Stop whenever you like. Nothing is deleted until you've seen what's marked and press the button."
+msgstr "Перегляньте місяць фото за фото: стрілка праворуч залишає, ліворуч позначає для кошика. Зупиніться, коли захочете. Нічого не видаляється, доки ви не переглянете позначене й не натиснете кнопку."
+
+msgid "No photos"
+msgstr "Немає фото"
+
+msgid "This is what you marked. Untick the ones to keep after all, then delete the rest."
+msgstr "Ось що ви позначили. Зніміть позначки з тих, які все ж хочете залишити, і видаліть решту."
+
+msgid "Nothing is marked"
+msgstr "Нічого не позначено"
+
+msgid "Looking through your photos… {}%"
+msgstr "Перегляд ваших фото… {} %"
+
+msgid "all sorted"
+msgstr "усе посортовано"
+
+msgid "{} of {} left"
+msgstr "залишилося {} із {}"
+
+msgid "None"
+msgstr "Немає"
+
+msgid "Delete them in one go: untick the ones to keep. Or leave them out of the timeline."
+msgstr "Видаліть їх разом: зніміть позначки з тих, які хочете залишити. Або не показуйте їх на часовій шкалі."
+
+msgid "Receipts, letters, and notes among your photos. They can stay out of the timeline and still be found."
+msgstr "Чеки, листи й нотатки серед ваших фото. Їх можна не показувати на часовій шкалі й усе одно знаходити."
+
+msgid "Keep or bin, photo by photo with two keys, a month at a time. Stop whenever you like."
+msgstr "Залишити чи до кошика, фото за фото двома клавішами, по місяцю. Зупиніться, коли захочете."
+
+msgid "Photos that don't say where they were taken get the place of those around them."
+msgstr "Фото, які не кажуть, де їх знято, отримують місце від сусідніх."
+
+msgid "Brighten many in one go, and see first what becomes of them."
+msgstr "Освітліть багато фото разом і спершу подивіться, що вийде."
+
+msgid "Make an album of a trip with one press."
+msgstr "Альбом із подорожі одним натисканням."
+
+msgid "In your albums"
+msgstr "У ваших альбомах"
+
+msgid "Make an album"
+msgstr "Створити альбом"
+
+msgid "Sort again"
+msgstr "Сортувати знову"
+
+msgid "See the {n} marked"
+msgid_plural "See the {n} marked"
+msgstr[0] "Переглянути позначене ({n})"
+msgstr[1] "Переглянути позначені ({n})"
+msgstr[2] "Переглянути позначені ({n})"
+
+msgid "{n} ticked"
+msgid_plural "{n} ticked"
+msgstr[0] "Позначено: {n}"
+msgstr[1] "Позначено: {n}"
+msgstr[2] "Позначено: {n}"
+
+msgid "Add the places"
+msgstr "Додати місця"
+
+msgid "Improve…"
+msgstr "Покращити…"
+
+msgid "Their RAW files go too."
+msgstr "Їхні файли RAW теж видаляються."
+
+msgid "Delete this screenshot?"
+msgstr "Видалити цей знімок екрана?"
+
+msgid "Delete this {n} screenshot?"
+msgid_plural "Delete these {n} screenshots?"
+msgstr[0] "Видалити {n} знімок екрана?"
+msgstr[1] "Видалити ці {n} знімки екрана?"
+msgstr[2] "Видалити ці {n} знімків екрана?"
+
+msgid "Delete this photo?"
+msgstr "Видалити це фото?"
+
+msgid "Delete this {n} photo?"
+msgid_plural "Delete these {n} photos?"
+msgstr[0] "Видалити {n} фото?"
+msgstr[1] "Видалити ці {n} фото?"
+msgstr[2] "Видалити ці {n} фото?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Photos {} готова. Вона з’явиться, коли ви відкриєте Photos наступного разу"
@@ -3272,12 +3479,6 @@ msgstr "Будівлі"
 msgid "Vehicles"
 msgstr "Транспорт"
 
-msgid "Documents"
-msgstr "Документи"
-
-msgid "Screenshots"
-msgstr "Знімки екрана"
-
 msgid "Art"
 msgstr "Мистецтво"
 
@@ -3595,6 +3796,9 @@ msgstr "Зупинено: цей диск майже заповнений"
 
 msgid "The program icloudpd is gone"
 msgstr "Програма icloudpd зникла"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "Деякі не вдалося помістити в цю папку: можливо, вони завеликі для її диска"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "Остання перевірка не вдалася. Спроба повториться пізніше"

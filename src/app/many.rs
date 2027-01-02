@@ -84,14 +84,19 @@ pub(super) fn connect(ui: &PhotosWindow) {
     });
 }
 
-fn can(path: &str) -> bool {
+pub(super) fn can(path: &str) -> bool {
     !crate::engine::file_types::is_supported_video(std::path::Path::new(path))
         && save::editable(std::path::Path::new(path))
 }
 
 fn ask(s: &mut State, ui: &PhotosWindow, id: i64) {
     let ids = about(s, ui, id);
-    let those = those(&s.all, &ids);
+    ask_about(s, ui, &ids, 0);
+}
+
+/// `look`: the one that's picked at first.
+pub(super) fn ask_about(s: &mut State, ui: &PhotosWindow, ids: &[i64], look: i32) {
+    let those = those(&s.all, ids);
     let all = those.len();
     let fit: Vec<&&Item> = those.iter().filter(|i| can(&i.path)).collect();
     let aside = fit
@@ -121,7 +126,7 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i64) {
     b.set_only_copies(aside == fit.len());
     b.set_has_copied(crate::editor::copied().is_some());
     b.set_turns(0);
-    b.set_look(0);
+    b.set_look(look);
     s.asked_for = fit.iter().map(|i| i.id).collect();
     show_them(s, ui);
     b.set_open(true);

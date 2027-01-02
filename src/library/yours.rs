@@ -823,6 +823,17 @@ impl Library {
             .optional()
     }
 
+    /// Which photos were edited in their place.
+    pub fn edited(&self) -> rusqlite::Result<HashSet<i64>> {
+        self.db
+            .prepare(
+                "SELECT i.id FROM yours.originals o JOIN yours.files f ON f.id = o.file
+                 JOIN main.items i ON i.account = f.account AND i.path = f.path",
+            )?
+            .query_map([], |r| r.get(0))?
+            .collect()
+    }
+
     /// Notes it, or with None that the photo is the original again.
     pub fn set_original(&self, item: i64, kept: Option<&str>) -> rusqlite::Result<()> {
         let Some(file) = self.yours_id(item)? else {
@@ -1258,7 +1269,7 @@ mod tests {
                     let sql = format!("PRAGMA {of}.user_version");
                     lib.db.query_row(&sql, [], |r| r.get(0)).unwrap()
                 };
-                assert_eq!((v("main"), v("yours")), (20, 15));
+                assert_eq!((v("main"), v("yours")), (21, 15));
             }
         }
     }

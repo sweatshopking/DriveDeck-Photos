@@ -520,6 +520,9 @@ msgstr "De lijst wordt opgehaald, {}%"
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
 msgstr "Aan, overal ter wereld. Uitzetten maakt 97 MB vrij"
 
+msgid "On. The list comes by itself, 97 MB once"
+msgstr "Aan. De lijst komt vanzelf, eenmalig 97 MB"
+
 msgid "Fetches 97 MB once, then never goes online"
 msgstr "Haalt één keer 97 MB op en gaat daarna nooit online"
 
@@ -605,6 +608,15 @@ msgstr "Opslaan"
 
 msgid "Tidy up"
 msgstr "Opruimen"
+
+msgid "Screenshots, documents, and more"
+msgstr "Schermafdrukken, documenten en meer"
+
+msgid "Delete them in one go, or leave them out of the timeline"
+msgstr "In één keer verwijderen, of buiten de tijdlijn laten"
+
+msgid "Tidy up…"
+msgstr "Opruimen…"
 
 msgid "Duplicates"
 msgstr "Dubbele foto's"
@@ -1066,7 +1078,9 @@ msgid "{} ticked · {}"
 msgstr "{} aangevinkt · {}"
 
 msgid "Delete it…"
-msgstr "Verwijderen…"
+msgid_plural "Delete these {n}…"
+msgstr[0] "Verwijderen…"
+msgstr[1] "Deze {n} verwijderen…"
 
 msgid "Delete the first {}…"
 msgstr "De eerste {} verwijderen…"
@@ -1727,6 +1741,36 @@ msgstr "{} s"
 msgid "End the slideshow"
 msgstr "Diavoorstelling beëindigen"
 
+msgid "Leave them out of the timeline"
+msgstr "Buiten de tijdlijn laten"
+
+msgid "Nothing happens until you press the button, and everything can be undone."
+msgstr "Er gebeurt niets tot je op de knop drukt, en alles kan ongedaan worden gemaakt."
+
+msgid "Tick all"
+msgstr "Alles aanvinken"
+
+msgid "Tick this one"
+msgstr "Deze aanvinken"
+
+msgid "{} marked for the bin"
+msgstr "{} voor de prullenbak"
+
+msgid "There's no picture of this one to show. Keep it, and look at it later."
+msgstr "Hier is geen afbeelding van om te tonen. Bewaar hem en bekijk hem later."
+
+msgid "← To the bin"
+msgstr "← Naar de prullenbak"
+
+msgid "Go back one"
+msgstr "Eén terug"
+
+msgid "Stop here"
+msgstr "Hier stoppen"
+
+msgid "Keep →"
+msgstr "Bewaren →"
+
 msgid "Welcome to Photos"
 msgstr "Welkom bij Foto's"
 
@@ -1804,6 +1848,9 @@ msgstr "Na de meeste dingen staat Ongedaan maken onderaan, en verwijderde foto's
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
 msgstr "Foto's blijft nu offline, dus er kan niets worden opgehaald. De schakelaar staat in Opties."
+
+msgid "Photos gets the list by itself, 97 MB once, and never over a connection you pay for by the amount. Options has a switch for it."
+msgstr "Photos haalt de lijst vanzelf op, eenmalig 97 MB, en nooit via een verbinding waarvoor je per hoeveelheid betaalt. In Opties zit er een schakelaar voor."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Synchroniseren tussen je computers staat uit tot je het aanzet. In Opties staat precies wat het in je eigen OneDrive bewaart."
@@ -2132,11 +2179,14 @@ msgstr "Apple houdt de foto's van dit account gesloten voor andere programma's. 
 msgid "Apple doesn't let it in"
 msgstr "Apple laat het niet binnen"
 
-msgid "Disconnect {}?"
-msgstr "{} loskoppelen?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "Foto's zoekt niet meer naar nieuwe foto's en vergeet de aanmelding. Wat gekopieerd is, blijft op deze computer, en in iCloud verandert niets."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "Sluit die eerst aan: de nieuwste foto's wachten misschien nog om daarheen te gaan."
+
+msgid "Disconnect {}?"
+msgstr "{} loskoppelen?"
 
 msgid "Disconnect"
 msgstr "Loskoppelen"
@@ -2469,6 +2519,158 @@ msgstr "De andere verwijderen?"
 
 msgid "Keep this one and delete the other {}?"
 msgstr "Deze houden en de andere {} verwijderen?"
+
+msgid "In an album"
+msgstr "In een album"
+
+msgid "Has stars or tags"
+msgstr "Heeft sterren of labels"
+
+msgid "Edited"
+msgstr "Bewerkt"
+
+msgid "Only online"
+msgstr "Alleen online"
+
+msgid "Not sure"
+msgstr "Niet zeker"
+
+msgid "Close the private place first."
+msgstr "Sluit eerst de privéplek."
+
+msgid "Screenshots"
+msgstr "Schermafdrukken"
+
+msgid "Untick the ones to keep, then delete the rest in one go. Favourites, edited ones, ones in albums, and ones Photos isn't sure about are left for you to decide."
+msgstr "Vink uit wat je wilt bewaren en verwijder de rest in één keer. Favorieten, bewerkte foto's, foto's in albums en foto's waarover Photos niet zeker is, laat het aan jou over."
+
+msgid "No screenshots"
+msgstr "Geen schermafdrukken"
+
+msgid "Documents"
+msgstr "Documenten"
+
+msgid "Tick what may go. Receipts, letters, and notes can be worth keeping, so nothing is ticked for you."
+msgstr "Vink aan wat weg mag. Bonnetjes, brieven en notities kunnen het bewaren waard zijn, dus er is niets aangevinkt."
+
+msgid "No documents"
+msgstr "Geen documenten"
+
+msgid "Missing places"
+msgstr "Ontbrekende plaatsen"
+
+msgid "These don't say where they were taken, but photos from just before or after do. Look at the map, untick what's wrong, then add the places. Those it can only guess aren't ticked."
+msgstr "Deze zeggen niet waar ze zijn gemaakt, maar foto's van vlak ervoor of erna wel. Kijk op de kaart, vink uit wat niet klopt en voeg de plaatsen toe. Wat alleen geraden is, is niet aangevinkt."
+
+msgid "Nothing to fill in"
+msgstr "Niets aan te vullen"
+
+msgid "Dark photos"
+msgstr "Donkere foto's"
+
+msgid "On the left as it is, on the right as it would become. Tick the ones to improve: some are dark on purpose."
+msgstr "Links zoals hij is, rechts zoals hij zou worden. Vink aan wat beter mag: sommige zijn met opzet donker."
+
+msgid "No dark photos"
+msgstr "Geen donkere foto's"
+
+msgid "Trips"
+msgstr "Reizen"
+
+msgid "Days in a row away from home, found by where your photos were taken. One press makes an album of each."
+msgstr "Dagen achter elkaar van huis, gevonden aan de hand van waar je foto's zijn gemaakt. Met één klik wordt elke reis een album."
+
+msgid "No trips found"
+msgstr "Geen reizen gevonden"
+
+msgid "Quick sort"
+msgstr "Snel sorteren"
+
+msgid "Go through a month photo by photo: the right arrow keeps it, the left one marks it for the bin. Stop whenever you like. Nothing is deleted until you've seen what's marked and press the button."
+msgstr "Loop een maand foto voor foto door: pijl rechts bewaart, pijl links is voor de prullenbak. Stop wanneer je wilt. Er wordt niets verwijderd tot je hebt gezien wat is gemarkeerd en op de knop drukt."
+
+msgid "No photos"
+msgstr "Geen foto's"
+
+msgid "This is what you marked. Untick the ones to keep after all, then delete the rest."
+msgstr "Dit heb je gemarkeerd. Vink uit wat je toch wilt bewaren en verwijder de rest."
+
+msgid "Nothing is marked"
+msgstr "Er is niets gemarkeerd"
+
+msgid "Looking through your photos… {}%"
+msgstr "Je foto's worden bekeken… {}%"
+
+msgid "all sorted"
+msgstr "alles gesorteerd"
+
+msgid "{} of {} left"
+msgstr "nog {} van {}"
+
+msgid "None"
+msgstr "Geen"
+
+msgid "Delete them in one go: untick the ones to keep. Or leave them out of the timeline."
+msgstr "In één keer verwijderen: vink uit wat je wilt bewaren. Of laat ze buiten de tijdlijn."
+
+msgid "Receipts, letters, and notes among your photos. They can stay out of the timeline and still be found."
+msgstr "Bonnetjes, brieven en notities tussen je foto's. Ze kunnen buiten de tijdlijn blijven en toch gevonden worden."
+
+msgid "Keep or bin, photo by photo with two keys, a month at a time. Stop whenever you like."
+msgstr "Bewaren of prullenbak, foto voor foto met twee toetsen, een maand tegelijk. Stop wanneer je wilt."
+
+msgid "Photos that don't say where they were taken get the place of those around them."
+msgstr "Foto's die niet zeggen waar ze zijn gemaakt, krijgen de plaats van de foto's eromheen."
+
+msgid "Brighten many in one go, and see first what becomes of them."
+msgstr "Maak er veel in één keer lichter, en zie eerst wat ervan wordt."
+
+msgid "Make an album of a trip with one press."
+msgstr "Maak met één klik een album van een reis."
+
+msgid "In your albums"
+msgstr "In je albums"
+
+msgid "Make an album"
+msgstr "Album maken"
+
+msgid "Sort again"
+msgstr "Opnieuw sorteren"
+
+msgid "See the {n} marked"
+msgid_plural "See the {n} marked"
+msgstr[0] "De gemarkeerde bekijken"
+msgstr[1] "De {n} gemarkeerde bekijken"
+
+msgid "{n} ticked"
+msgid_plural "{n} ticked"
+msgstr[0] "{n} aangevinkt"
+msgstr[1] "{n} aangevinkt"
+
+msgid "Add the places"
+msgstr "Plaatsen toevoegen"
+
+msgid "Improve…"
+msgstr "Verbeteren…"
+
+msgid "Their RAW files go too."
+msgstr "Hun RAW-bestanden gaan ook weg."
+
+msgid "Delete this screenshot?"
+msgstr "Deze schermafdruk verwijderen?"
+
+msgid "Delete this {n} screenshot?"
+msgid_plural "Delete these {n} screenshots?"
+msgstr[0] "{n} schermafdruk verwijderen?"
+msgstr[1] "Deze {n} schermafdrukken verwijderen?"
+
+msgid "Delete this photo?"
+msgstr "Deze foto verwijderen?"
+
+msgid "Delete this {n} photo?"
+msgid_plural "Delete these {n} photos?"
+msgstr[0] "{n} foto verwijderen?"
+msgstr[1] "Deze {n} foto's verwijderen?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Foto's {} is klaar. Het is er de volgende keer dat je Foto's opent"
@@ -3252,12 +3454,6 @@ msgstr "Gebouwen"
 msgid "Vehicles"
 msgstr "Voertuigen"
 
-msgid "Documents"
-msgstr "Documenten"
-
-msgid "Screenshots"
-msgstr "Schermafdrukken"
-
 msgid "Art"
 msgstr "Kunst"
 
@@ -3572,6 +3768,9 @@ msgstr "Gestopt: deze schijf is bijna vol"
 
 msgid "The program icloudpd is gone"
 msgstr "Het programma icloudpd is weg"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "Sommige konden niet in die map worden gezet: ze zijn misschien te groot voor de schijf"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "De laatste controle lukte niet. Het wordt later opnieuw geprobeerd"

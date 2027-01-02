@@ -1287,6 +1287,7 @@ dependencies = [
  "getrandom 0.4.4",
  "glow",
  "glutin",
+ "iana-time-zone",
  "image",
  "jxl",
  "kamadak-exif",

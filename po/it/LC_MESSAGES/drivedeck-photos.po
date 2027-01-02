@@ -520,6 +520,9 @@ msgstr "Recupero dell'elenco, {}%"
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
 msgstr "Attivo, in tutto il mondo. Disattivandolo si liberano 97 MB"
 
+msgid "On. The list comes by itself, 97 MB once"
+msgstr "Attivo. L'elenco arriva da solo, 97 MB una volta"
+
 msgid "Fetches 97 MB once, then never goes online"
 msgstr "Scarica 97 MB una volta, poi non va mai online"
 
@@ -605,6 +608,15 @@ msgstr "Salva"
 
 msgid "Tidy up"
 msgstr "Fai ordine"
+
+msgid "Screenshots, documents, and more"
+msgstr "Screenshot, documenti e altro"
+
+msgid "Delete them in one go, or leave them out of the timeline"
+msgstr "Eliminali in un colpo solo o lasciali fuori dalla sequenza temporale"
+
+msgid "Tidy up…"
+msgstr "Riordina…"
 
 msgid "Duplicates"
 msgstr "Doppioni"
@@ -1066,7 +1078,9 @@ msgid "{} ticked · {}"
 msgstr "{} spuntati · {}"
 
 msgid "Delete it…"
-msgstr "Elimina…"
+msgid_plural "Delete these {n}…"
+msgstr[0] "Elimina…"
+msgstr[1] "Elimina questi {n}…"
 
 msgid "Delete the first {}…"
 msgstr "Elimina le prime {}…"
@@ -1727,6 +1741,36 @@ msgstr "{} s"
 msgid "End the slideshow"
 msgstr "Termina la presentazione"
 
+msgid "Leave them out of the timeline"
+msgstr "Lasciali fuori dalla sequenza temporale"
+
+msgid "Nothing happens until you press the button, and everything can be undone."
+msgstr "Non succede nulla finché non premi il pulsante, e tutto si può annullare."
+
+msgid "Tick all"
+msgstr "Seleziona tutto"
+
+msgid "Tick this one"
+msgstr "Seleziona questa"
+
+msgid "{} marked for the bin"
+msgstr "{} da cestinare"
+
+msgid "There's no picture of this one to show. Keep it, and look at it later."
+msgstr "Di questa non c'è un'immagine da mostrare. Tienila e guardala più tardi."
+
+msgid "← To the bin"
+msgstr "← Nel cestino"
+
+msgid "Go back one"
+msgstr "Torna indietro di una"
+
+msgid "Stop here"
+msgstr "Fermati qui"
+
+msgid "Keep →"
+msgstr "Tieni →"
+
 msgid "Welcome to Photos"
 msgstr "Ti diamo il benvenuto in Foto"
 
@@ -1804,6 +1848,9 @@ msgstr "Dopo quasi ogni azione c'è Annulla in basso, e le foto eliminate aspett
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
 msgstr "Foto ora resta offline, quindi non si può scaricare niente. L'interruttore è in Opzioni."
+
+msgid "Photos gets the list by itself, 97 MB once, and never over a connection you pay for by the amount. Options has a switch for it."
+msgstr "Photos scarica l'elenco da solo, 97 MB una volta, e mai con una connessione che paghi a consumo. Nelle Opzioni c'è un interruttore."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "La sincronizzazione tra i tuoi computer è disattivata finché non la attivi. In Opzioni c'è scritto esattamente che cosa salva nel tuo OneDrive."
@@ -2132,11 +2179,14 @@ msgstr "Apple tiene le foto di questo account chiuse agli altri programmi. Sul t
 msgid "Apple doesn't let it in"
 msgstr "Apple non lo fa entrare"
 
-msgid "Disconnect {}?"
-msgstr "Disconnettere {}?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "Foto non ne cerca più di nuove e dimentica l'accesso. Ciò che è stato copiato resta su questo computer, e in iCloud non cambia niente."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "Collegala prima: le foto più recenti potrebbero essere ancora in attesa di andarci."
+
+msgid "Disconnect {}?"
+msgstr "Disconnettere {}?"
 
 msgid "Disconnect"
 msgstr "Disconnetti"
@@ -2469,6 +2519,158 @@ msgstr "Eliminare l'altra?"
 
 msgid "Keep this one and delete the other {}?"
 msgstr "Tenere questa ed eliminare le altre {}?"
+
+msgid "In an album"
+msgstr "In un album"
+
+msgid "Has stars or tags"
+msgstr "Ha stelle o etichette"
+
+msgid "Edited"
+msgstr "Modificata"
+
+msgid "Only online"
+msgstr "Solo online"
+
+msgid "Not sure"
+msgstr "Non è sicuro"
+
+msgid "Close the private place first."
+msgstr "Chiudi prima lo spazio privato."
+
+msgid "Screenshots"
+msgstr "Screenshot"
+
+msgid "Untick the ones to keep, then delete the rest in one go. Favourites, edited ones, ones in albums, and ones Photos isn't sure about are left for you to decide."
+msgstr "Deseleziona quelle da tenere, poi elimina il resto in un colpo solo. Le preferite, quelle modificate, quelle negli album e quelle di cui Photos non è sicuro restano a te da decidere."
+
+msgid "No screenshots"
+msgstr "Nessuno screenshot"
+
+msgid "Documents"
+msgstr "Documenti"
+
+msgid "Tick what may go. Receipts, letters, and notes can be worth keeping, so nothing is ticked for you."
+msgstr "Seleziona ciò che può andare. Ricevute, lettere e appunti possono valere la pena, quindi nulla è già selezionato."
+
+msgid "No documents"
+msgstr "Nessun documento"
+
+msgid "Missing places"
+msgstr "Luoghi mancanti"
+
+msgid "These don't say where they were taken, but photos from just before or after do. Look at the map, untick what's wrong, then add the places. Those it can only guess aren't ticked."
+msgstr "Queste non dicono dove sono state scattate, ma altre di poco prima o poco dopo sì. Guarda la mappa, deseleziona ciò che è sbagliato, poi aggiungi i luoghi. Quelle solo ipotizzate non sono selezionate."
+
+msgid "Nothing to fill in"
+msgstr "Nulla da completare"
+
+msgid "Dark photos"
+msgstr "Foto scure"
+
+msgid "On the left as it is, on the right as it would become. Tick the ones to improve: some are dark on purpose."
+msgstr "A sinistra com'è, a destra come diventerebbe. Seleziona quelle da migliorare: alcune sono scure di proposito."
+
+msgid "No dark photos"
+msgstr "Nessuna foto scura"
+
+msgid "Trips"
+msgstr "Viaggi"
+
+msgid "Days in a row away from home, found by where your photos were taken. One press makes an album of each."
+msgstr "Giorni di seguito lontano da casa, trovati dai luoghi delle tue foto. Un clic fa un album di ciascuno."
+
+msgid "No trips found"
+msgstr "Nessun viaggio trovato"
+
+msgid "Quick sort"
+msgstr "Cernita veloce"
+
+msgid "Go through a month photo by photo: the right arrow keeps it, the left one marks it for the bin. Stop whenever you like. Nothing is deleted until you've seen what's marked and press the button."
+msgstr "Scorri un mese foto per foto: la freccia destra la tiene, la sinistra la segna per il cestino. Fermati quando vuoi. Nulla viene eliminato finché non hai visto ciò che è segnato e premuto il pulsante."
+
+msgid "No photos"
+msgstr "Nessuna foto"
+
+msgid "This is what you marked. Untick the ones to keep after all, then delete the rest."
+msgstr "Ecco ciò che hai segnato. Deseleziona quelle da tenere comunque, poi elimina il resto."
+
+msgid "Nothing is marked"
+msgstr "Nulla è segnato"
+
+msgid "Looking through your photos… {}%"
+msgstr "Esame delle tue foto… {}%"
+
+msgid "all sorted"
+msgstr "tutte smistate"
+
+msgid "{} of {} left"
+msgstr "{} di {} rimaste"
+
+msgid "None"
+msgstr "Nessuno"
+
+msgid "Delete them in one go: untick the ones to keep. Or leave them out of the timeline."
+msgstr "Eliminali in un colpo solo: deseleziona quelli da tenere. O lasciali fuori dalla sequenza temporale."
+
+msgid "Receipts, letters, and notes among your photos. They can stay out of the timeline and still be found."
+msgstr "Ricevute, lettere e appunti tra le tue foto. Possono restare fuori dalla sequenza temporale ed essere trovati lo stesso."
+
+msgid "Keep or bin, photo by photo with two keys, a month at a time. Stop whenever you like."
+msgstr "Tieni o cestina, foto per foto con due tasti, un mese alla volta. Fermati quando vuoi."
+
+msgid "Photos that don't say where they were taken get the place of those around them."
+msgstr "Le foto che non dicono dove sono state scattate prendono il luogo di quelle intorno."
+
+msgid "Brighten many in one go, and see first what becomes of them."
+msgstr "Schiariscine molte in un colpo solo, e vedi prima come diventano."
+
+msgid "Make an album of a trip with one press."
+msgstr "Fai un album di un viaggio con un clic."
+
+msgid "In your albums"
+msgstr "Nei tuoi album"
+
+msgid "Make an album"
+msgstr "Crea un album"
+
+msgid "Sort again"
+msgstr "Smista di nuovo"
+
+msgid "See the {n} marked"
+msgid_plural "See the {n} marked"
+msgstr[0] "Vedi quella segnata"
+msgstr[1] "Vedi le {n} segnate"
+
+msgid "{n} ticked"
+msgid_plural "{n} ticked"
+msgstr[0] "{n} selezionata"
+msgstr[1] "{n} selezionate"
+
+msgid "Add the places"
+msgstr "Aggiungi i luoghi"
+
+msgid "Improve…"
+msgstr "Migliora…"
+
+msgid "Their RAW files go too."
+msgstr "Vanno via anche i loro file RAW."
+
+msgid "Delete this screenshot?"
+msgstr "Eliminare questo screenshot?"
+
+msgid "Delete this {n} screenshot?"
+msgid_plural "Delete these {n} screenshots?"
+msgstr[0] "Eliminare {n} screenshot?"
+msgstr[1] "Eliminare questi {n} screenshot?"
+
+msgid "Delete this photo?"
+msgstr "Eliminare questa foto?"
+
+msgid "Delete this {n} photo?"
+msgid_plural "Delete these {n} photos?"
+msgstr[0] "Eliminare {n} foto?"
+msgstr[1] "Eliminare queste {n} foto?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Foto {} è pronto. Ci sarà la prossima volta che apri Foto"
@@ -3252,12 +3454,6 @@ msgstr "Edifici"
 msgid "Vehicles"
 msgstr "Veicoli"
 
-msgid "Documents"
-msgstr "Documenti"
-
-msgid "Screenshots"
-msgstr "Screenshot"
-
 msgid "Art"
 msgstr "Arte"
 
@@ -3572,6 +3768,9 @@ msgstr "Fermo: questa unità è quasi piena"
 
 msgid "The program icloudpd is gone"
 msgstr "Il programma icloudpd non c'è più"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "Alcune non sono state messe in quella cartella: forse sono troppo grandi per la sua unità"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "L'ultimo controllo non è riuscito. Si riprova più tardi"

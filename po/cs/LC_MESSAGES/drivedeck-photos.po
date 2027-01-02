@@ -521,6 +521,9 @@ msgstr "Stahuje se seznam, {} %"
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
 msgstr "Zapnuto pro celý svět. Vypnutím uvolníte 97 MB"
 
+msgid "On. The list comes by itself, 97 MB once"
+msgstr "Zapnuto. Seznam přijde sám, jednou 97 MB"
+
 msgid "Fetches 97 MB once, then never goes online"
 msgstr "Jednou stáhne 97 MB a pak se už k internetu nepřipojí"
 
@@ -607,6 +610,15 @@ msgstr "Uložit"
 
 msgid "Tidy up"
 msgstr "Úklid"
+
+msgid "Screenshots, documents, and more"
+msgstr "Snímky obrazovky, dokumenty a další"
+
+msgid "Delete them in one go, or leave them out of the timeline"
+msgstr "Smazat je najednou, nebo je vynechat z časové osy"
+
+msgid "Tidy up…"
+msgstr "Uklidit…"
 
 msgid "Duplicates"
 msgstr "Duplicity"
@@ -1068,7 +1080,10 @@ msgid "{} ticked · {}"
 msgstr "Zaškrtnuto: {} · {}"
 
 msgid "Delete it…"
-msgstr "Smazat ho…"
+msgid_plural "Delete these {n}…"
+msgstr[0] "Smazat…"
+msgstr[1] "Smazat tyto {n}…"
+msgstr[2] "Smazat těchto {n}…"
 
 msgid "Delete the first {}…"
 msgstr "Smazat prvních {}…"
@@ -1730,6 +1745,36 @@ msgstr "{} s"
 msgid "End the slideshow"
 msgstr "Ukončit prezentaci"
 
+msgid "Leave them out of the timeline"
+msgstr "Vynechat z časové osy"
+
+msgid "Nothing happens until you press the button, and everything can be undone."
+msgstr "Nic se nestane, dokud nestisknete tlačítko, a všechno se dá vrátit."
+
+msgid "Tick all"
+msgstr "Zaškrtnout všechny"
+
+msgid "Tick this one"
+msgstr "Zaškrtnout tuto"
+
+msgid "{} marked for the bin"
+msgstr "Do koše: {}"
+
+msgid "There's no picture of this one to show. Keep it, and look at it later."
+msgstr "Tuto nelze zobrazit. Ponechte ji a podívejte se na ni později."
+
+msgid "← To the bin"
+msgstr "← Do koše"
+
+msgid "Go back one"
+msgstr "O jednu zpět"
+
+msgid "Stop here"
+msgstr "Tady skončit"
+
+msgid "Keep →"
+msgstr "Ponechat →"
+
 msgid "Welcome to Photos"
 msgstr "Vítejte v Photos"
 
@@ -1807,6 +1852,9 @@ msgstr "Po většině akcí je dole Vrátit a smazané fotky čekají v koši."
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
 msgstr "Photos je teď offline, takže nelze nic stáhnout. Přepínač je v Možnostech."
+
+msgid "Photos gets the list by itself, 97 MB once, and never over a connection you pay for by the amount. Options has a switch for it."
+msgstr "Photos si seznam stáhne sám, jednou 97 MB, a nikdy přes připojení placené podle množství. V Možnostech je na to přepínač."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Synchronizace mezi vašimi počítači je vypnutá, dokud ji nezapnete. V Možnostech je přesně napsáno, co ukládá do vašeho vlastního OneDrive."
@@ -2135,11 +2183,14 @@ msgstr "Apple má fotky tohoto účtu pro jiné programy zavřené. Na iPhonu ot
 msgid "Apple doesn't let it in"
 msgstr "Apple ho nepustí dovnitř"
 
-msgid "Disconnect {}?"
-msgstr "Odpojit {}?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "Photos už nové fotky nehledá a přihlášení zapomene. Co se zkopírovalo, zůstane v tomto počítači a v iCloudu se nic nezmění."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "Nejdřív ho připojte: nejnovější fotky tam možná ještě čekají na přesunutí."
+
+msgid "Disconnect {}?"
+msgstr "Odpojit {}?"
 
 msgid "Disconnect"
 msgstr "Odpojit"
@@ -2476,6 +2527,162 @@ msgstr "Smazat tu druhou?"
 
 msgid "Keep this one and delete the other {}?"
 msgstr "Ponechat tuto a ostatní ({}) smazat?"
+
+msgid "In an album"
+msgstr "V albu"
+
+msgid "Has stars or tags"
+msgstr "Má hvězdičky nebo štítky"
+
+msgid "Edited"
+msgstr "Upravená"
+
+msgid "Only online"
+msgstr "Jen online"
+
+msgid "Not sure"
+msgstr "Není jisté"
+
+msgid "Close the private place first."
+msgstr "Nejdřív zavřete soukromé místo."
+
+msgid "Screenshots"
+msgstr "Snímky obrazovky"
+
+msgid "Untick the ones to keep, then delete the rest in one go. Favourites, edited ones, ones in albums, and ones Photos isn't sure about are left for you to decide."
+msgstr "Zrušte zaškrtnutí u těch, které chcete ponechat, a zbytek smažte najednou. Oblíbené, upravené, ty v albech a ty, u kterých si Photos není jistý, nechává na vás."
+
+msgid "No screenshots"
+msgstr "Žádné snímky obrazovky"
+
+msgid "Documents"
+msgstr "Dokumenty"
+
+msgid "Tick what may go. Receipts, letters, and notes can be worth keeping, so nothing is ticked for you."
+msgstr "Zaškrtněte, co může pryč. Účtenky, dopisy a poznámky může stát za to si nechat, proto není nic zaškrtnuto."
+
+msgid "No documents"
+msgstr "Žádné dokumenty"
+
+msgid "Missing places"
+msgstr "Chybějící místa"
+
+msgid "These don't say where they were taken, but photos from just before or after do. Look at the map, untick what's wrong, then add the places. Those it can only guess aren't ticked."
+msgstr "Tyto neříkají, kde byly pořízeny, ale fotky těsně před nimi nebo po nich ano. Podívejte se na mapu, zrušte zaškrtnutí u toho, co nesedí, a místa přidejte. Co je jen odhad, není zaškrtnuto."
+
+msgid "Nothing to fill in"
+msgstr "Není co doplnit"
+
+msgid "Dark photos"
+msgstr "Tmavé fotky"
+
+msgid "On the left as it is, on the right as it would become. Tick the ones to improve: some are dark on purpose."
+msgstr "Vlevo jak vypadá, vpravo jak by vypadala. Zaškrtněte ty, které chcete vylepšit: některé jsou tmavé schválně."
+
+msgid "No dark photos"
+msgstr "Žádné tmavé fotky"
+
+msgid "Trips"
+msgstr "Cesty"
+
+msgid "Days in a row away from home, found by where your photos were taken. One press makes an album of each."
+msgstr "Dny v řadě mimo domov, nalezené podle míst vašich fotek. Jedním stiskem vznikne z každé album."
+
+msgid "No trips found"
+msgstr "Žádné cesty nenalezeny"
+
+msgid "Quick sort"
+msgstr "Rychlé třídění"
+
+msgid "Go through a month photo by photo: the right arrow keeps it, the left one marks it for the bin. Stop whenever you like. Nothing is deleted until you've seen what's marked and press the button."
+msgstr "Projděte měsíc fotku po fotce: šipka vpravo ponechá, vlevo označí do koše. Přestaňte, kdy chcete. Nic se nesmaže, dokud si označené neprohlédnete a nestisknete tlačítko."
+
+msgid "No photos"
+msgstr "Žádné fotky"
+
+msgid "This is what you marked. Untick the ones to keep after all, then delete the rest."
+msgstr "Toto jste označili. Zrušte zaškrtnutí u těch, které přece jen ponecháte, a zbytek smažte."
+
+msgid "Nothing is marked"
+msgstr "Nic není označeno"
+
+msgid "Looking through your photos… {}%"
+msgstr "Procházení fotek… {} %"
+
+msgid "all sorted"
+msgstr "vše roztříděno"
+
+msgid "{} of {} left"
+msgstr "zbývá {} z {}"
+
+msgid "None"
+msgstr "Žádné"
+
+msgid "Delete them in one go: untick the ones to keep. Or leave them out of the timeline."
+msgstr "Smažte je najednou: zrušte zaškrtnutí u těch, které chcete ponechat. Nebo je vynechte z časové osy."
+
+msgid "Receipts, letters, and notes among your photos. They can stay out of the timeline and still be found."
+msgstr "Účtenky, dopisy a poznámky mezi fotkami. Mohou zůstat mimo časovou osu a přesto se dají najít."
+
+msgid "Keep or bin, photo by photo with two keys, a month at a time. Stop whenever you like."
+msgstr "Ponechat, nebo do koše, fotku po fotce dvěma klávesami, po měsících. Přestaňte, kdy chcete."
+
+msgid "Photos that don't say where they were taken get the place of those around them."
+msgstr "Fotky, které neříkají, kde byly pořízeny, dostanou místo těch kolem."
+
+msgid "Brighten many in one go, and see first what becomes of them."
+msgstr "Zesvětlete jich mnoho najednou a předem se podívejte, co z nich bude."
+
+msgid "Make an album of a trip with one press."
+msgstr "Udělejte z cesty album jedním stiskem."
+
+msgid "In your albums"
+msgstr "Ve vašich albech"
+
+msgid "Make an album"
+msgstr "Vytvořit album"
+
+msgid "Sort again"
+msgstr "Třídit znovu"
+
+msgid "See the {n} marked"
+msgid_plural "See the {n} marked"
+msgstr[0] "Zobrazit označenou"
+msgstr[1] "Zobrazit {n} označené"
+msgstr[2] "Zobrazit {n} označených"
+
+msgid "{n} ticked"
+msgid_plural "{n} ticked"
+msgstr[0] "Zaškrtnuto: {n}"
+msgstr[1] "Zaškrtnuto: {n}"
+msgstr[2] "Zaškrtnuto: {n}"
+
+msgid "Add the places"
+msgstr "Přidat místa"
+
+msgid "Improve…"
+msgstr "Vylepšit…"
+
+msgid "Their RAW files go too."
+msgstr "Jejich soubory RAW půjdou také."
+
+msgid "Delete this screenshot?"
+msgstr "Smazat tento snímek obrazovky?"
+
+msgid "Delete this {n} screenshot?"
+msgid_plural "Delete these {n} screenshots?"
+msgstr[0] "Smazat {n} snímek obrazovky?"
+msgstr[1] "Smazat tyto {n} snímky obrazovky?"
+msgstr[2] "Smazat těchto {n} snímků obrazovky?"
+
+msgid "Delete this photo?"
+msgstr "Smazat tuto fotku?"
+
+msgid "Delete this {n} photo?"
+msgid_plural "Delete these {n} photos?"
+msgstr[0] "Smazat {n} fotku?"
+msgstr[1] "Smazat tyto {n} fotky?"
+msgstr[2] "Smazat těchto {n} fotek?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Photos {} je připravené. Bude tu, až Photos příště otevřete"
@@ -3272,12 +3479,6 @@ msgstr "Budovy"
 msgid "Vehicles"
 msgstr "Vozidla"
 
-msgid "Documents"
-msgstr "Dokumenty"
-
-msgid "Screenshots"
-msgstr "Snímky obrazovky"
-
 msgid "Art"
 msgstr "Umění"
 
@@ -3595,6 +3796,9 @@ msgstr "Zastaveno: tento disk je téměř plný"
 
 msgid "The program icloudpd is gone"
 msgstr "Program icloudpd zmizel"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "Některé se do té složky nepodařilo uložit: možná jsou pro její disk příliš velké"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "Poslední kontrola se nezdařila. Zkusí se to později"
