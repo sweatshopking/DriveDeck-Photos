@@ -9,13 +9,102 @@
 //! and last the darker corners (they belong to the picture as it's cropped).
 
 use drivedeck_core::tr;
-use image::{Rgba, RgbaImage};
+use image::{ImageBuffer, Pixel, Rgba, RgbaImage};
 use std::sync::Arc;
 
 use super::backdrop::Blur;
 use super::develop::Develop;
 use super::eraser::Patch;
 use super::sky::NewSky;
+
+/// A picture with 16 bits a colour.
+pub type Rgba16Image = ImageBuffer<Rgba<u16>, Vec<u16>>;
+
+/// With 8 bits a colour.
+pub fn to_rgba8(img: &Rgba16Image) -> RgbaImage {
+    RgbaImage::from_fn(img.width(), img.height(), |x, y| {
+        Rgba(
+            img.get_pixel(x, y)
+                .0
+                .map(|v| ((u32::from(v) + 128) / 257) as u8),
+        )
+    })
+}
+
+/// Something that's done to a picture with 8 bits a colour, done to one with 16: how much it moved each pixel is added, so
+/// that what it leaves alone keeps every bit.
+fn in_eight(img: &mut Rgba16Image, f: impl FnOnce(&mut RgbaImage)) {
+    let before = to_rgba8(img);
+    let mut after = before.clone();
+    f(&mut after);
+    for ((to, b), a) in img.iter_mut().zip(before.iter()).zip(after.iter()) {
+        if a != b {
+            let by = (i32::from(*a) - i32::from(*b)) * 257;
+            *to = (i32::from(*to) + by).clamp(0, 65535) as u16;
+        }
+    }
+}
+
+/// A colour's number in a picture: 8 or 16 bits.
+pub(super) trait Channel: image::Primitive + Copy + Send + Sync + 'static {
+    type Pixel: image::Pixel<Subpixel = Self>
+        + Copy
+        + Send
+        + Sync
+        + std::ops::Index<usize, Output = Self>
+        + std::ops::IndexMut<usize>;
+    const MAX: f32;
+    const MAX_INT: u32;
+
+    fn value(self) -> f32;
+    fn from_value(value: f32) -> Self;
+    fn integer(self) -> u32;
+    fn from_integer(value: u32) -> Self;
+}
+
+impl Channel for u8 {
+    type Pixel = Rgba<u8>;
+    const MAX: f32 = 255.0;
+    const MAX_INT: u32 = 255;
+
+    fn value(self) -> f32 {
+        f32::from(self)
+    }
+
+    fn from_value(value: f32) -> Self {
+        (value.clamp(0.0, 1.0) * <Self as Channel>::MAX + 0.5) as u8
+    }
+
+    fn integer(self) -> u32 {
+        u32::from(self)
+    }
+
+    fn from_integer(value: u32) -> Self {
+        value as u8
+    }
+}
+
+impl Channel for u16 {
+    type Pixel = Rgba<u16>;
+    const MAX: f32 = 65535.0;
+    const MAX_INT: u32 = 65535;
+
+    fn value(self) -> f32 {
+        f32::from(self)
+    }
+
+    fn from_value(value: f32) -> Self {
+        (value.clamp(0.0, 1.0) * <Self as Channel>::MAX + 0.5) as u16
+    }
+
+    fn integer(self) -> u32 {
+        u32::from(self)
+    }
+
+    fn from_integer(value: u32) -> Self {
+        value as u16
+    }
+}
 
 /// How far light and colour are moved, each from -1 to 1, 0 being as it was.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -394,6 +483,20 @@ impl Edit {
         self.finish(img)
     }
 
+    /// The same with 16 bits a colour.
+    pub fn apply_deep(&self, mut img: Rgba16Image) -> Rgba16Image {
+        if self.replaces() {
+            in_eight(&mut img, |img| self.replace(img, false));
+        }
+        self.colours_with(&mut img, true);
+        if !self.marks.is_empty() {
+            in_eight(&mut img, |img| self.draw(img));
+        }
+        let mut img = shape_with(self, img);
+        self.corners_with(&mut img);
+        img
+    }
+
     /// What isn't the photo's own: something else where things were taken out, another sky, and a
     /// blurred background.
     /// `for_screen`: in sRGB, whatever the photo's own colours are.
@@ -418,6 +521,10 @@ impl Edit {
     }
 
     pub fn colours(&self, img: &mut RgbaImage) {
+        self.colours_with(img, false);
+    }
+
+    fn colours_with<T: Channel>(&self, img: &mut ImageBuffer<T::Pixel, Vec<T>>, deep: bool) {
         let l = self.light;
         let filter = self.filter != Filter::None && self.filter_less < 0.995;
         let plain = Light {
@@ -426,7 +533,7 @@ impl Edit {
             ..l
         } == Light::default();
         if !plain || filter {
-            let tone = Tone::new(l);
+            let tone = if deep { Tone::deep(l) } else { Tone::new(l) };
             let (f, keep) = (self.filter, 1.0 - self.filter_less);
             in_rows(img, |_, row| {
                 for px in row.as_chunks_mut::<4>().0 {
@@ -436,7 +543,7 @@ impl Edit {
                         c = [0, 1, 2].map(|i| lerp(c[i], to[i], keep));
                     }
                     for i in 0..3 {
-                        px[i] = to_byte(c[i]);
+                        px[i] = T::from_value(c[i]);
                     }
                 }
             });
@@ -496,47 +603,10 @@ impl Edit {
 
     /// Mirrors, turns, straightens and crops. Also for a photo's HDR layer, which has to match.
     pub fn shape(&self, img: RgbaImage) -> RgbaImage {
-        use image::imageops;
-        if !self.shapes() {
-            return img;
-        }
-        let size = img.dimensions();
-        let (w, h) = self.size(size);
-        if self.straighten.abs() >= 0.05 {
-            let mut out = RgbaImage::new(w, h);
-            let c = self.crop;
-            let (pw, ph) = (size.0 as f32, size.1 as f32);
-            in_rows(&mut out, |y, row| {
-                let v = c.y + (y as f32 + 0.5) / h as f32 * c.h;
-                for (x, px) in row.as_chunks_mut::<4>().0.iter_mut().enumerate() {
-                    let u = c.x + (x as f32 + 0.5) / w as f32 * c.w;
-                    let (u, v) = self.to_photo((u, v), size);
-                    px.copy_from_slice(&between(&img, u * pw - 0.5, v * ph - 0.5));
-                }
-            });
-            return out;
-        }
-        // (no pixel needs changing, only its place)
-        let mut img = img;
-        if self.mirrored {
-            imageops::flip_horizontal_in_place(&mut img);
-        }
-        let img = match self.turns % 4 {
-            1 => imageops::rotate90(&img),
-            2 => imageops::rotate180(&img),
-            3 => imageops::rotate270(&img),
-            _ => img,
-        };
-        if self.crop == Crop::ALL {
-            return img;
-        }
-        let (iw, ih) = img.dimensions();
-        let x = ((self.crop.x * iw as f32).round() as u32).min(iw - w);
-        let y = ((self.crop.y * ih as f32).round() as u32).min(ih - h);
-        imageops::crop_imm(&img, x, y, w, h).to_image()
+        shape_with(self, img)
     }
 
-    fn corners(&self, img: &mut RgbaImage) {
+    fn corners_with<T: Channel>(&self, img: &mut ImageBuffer<T::Pixel, Vec<T>>) {
         let v = self.light.vignette;
         if v == 0.0 {
             return;
@@ -548,17 +618,65 @@ impl Edit {
                 let dx = (x as f32 + 0.5) / w * 2.0 - 1.0;
                 let far = smooth(((dx * dx + dy * dy) / 2.0 - 0.15) / 0.85);
                 for c in &mut px[..3] {
-                    let was = f32::from(*c) / 255.0;
+                    let was = c.value() / T::MAX;
                     let is = if v > 0.0 {
                         was * (1.0 - far * v * 0.8)
                     } else {
                         was + (1.0 - was) * far * -v * 0.6
                     };
-                    *c = to_byte(is);
+                    *c = T::from_value(is);
                 }
             }
         });
     }
+
+    fn corners(&self, img: &mut RgbaImage) {
+        self.corners_with(img);
+    }
+}
+
+fn shape_with<T: Channel>(
+    edit: &Edit,
+    img: ImageBuffer<T::Pixel, Vec<T>>,
+) -> ImageBuffer<T::Pixel, Vec<T>> {
+    use image::imageops;
+    if !edit.shapes() {
+        return img;
+    }
+    let size = img.dimensions();
+    let (w, h) = edit.size(size);
+    if edit.straighten.abs() >= 0.05 {
+        let mut out = ImageBuffer::<T::Pixel, Vec<T>>::new(w, h);
+        let c = edit.crop;
+        let (pw, ph) = (size.0 as f32, size.1 as f32);
+        in_rows(&mut out, |y, row| {
+            let v = c.y + (y as f32 + 0.5) / h as f32 * c.h;
+            for (x, px) in row.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+                let u = c.x + (x as f32 + 0.5) / w as f32 * c.w;
+                let (u, v) = edit.to_photo((u, v), size);
+                px.copy_from_slice(&between(&img, u * pw - 0.5, v * ph - 0.5));
+            }
+        });
+        return out;
+    }
+    // (no pixel needs changing, only its place)
+    let mut img = img;
+    if edit.mirrored {
+        imageops::flip_horizontal_in_place(&mut img);
+    }
+    let img = match edit.turns % 4 {
+        1 => imageops::rotate90(&img),
+        2 => imageops::rotate180(&img),
+        3 => imageops::rotate270(&img),
+        _ => img,
+    };
+    if edit.crop == Crop::ALL {
+        return img;
+    }
+    let (iw, ih) = img.dimensions();
+    let x = ((edit.crop.x * iw as f32).round() as u32).min(iw - w);
+    let y = ((edit.crop.y * ih as f32).round() as u32).min(ih - h);
+    imageops::crop_imm(&img, x, y, w, h).to_image()
 }
 
 impl Mark {
@@ -850,7 +968,7 @@ fn balance(img: &RgbaImage) -> Light {
 /// Light and colour, worked out once for all pixels.
 struct Tone {
     light: Light,
-    linear: [f32; 256],
+    linear: Vec<f32>,
     back: Vec<f32>,
     /// What the warmth and the tint multiply each colour by.
     balance: [f32; 3],
@@ -861,15 +979,24 @@ impl Tone {
     const STEPS: usize = 4096;
 
     fn new(light: Light) -> Self {
-        let mut linear = [0.0; 256];
-        for (i, v) in linear.iter_mut().enumerate() {
-            let c = i as f32 / 255.0;
-            *v = if c <= 0.04045 {
-                c / 12.92
-            } else {
-                ((c + 0.055) / 1.055).powf(2.4)
-            };
-        }
+        Self::with_steps(light, 256)
+    }
+
+    fn deep(light: Light) -> Self {
+        Self::with_steps(light, 65536)
+    }
+
+    fn with_steps(light: Light, steps: usize) -> Self {
+        let linear = (0..steps)
+            .map(|i| {
+                let c = i as f32 / (steps - 1) as f32;
+                if c <= 0.04045 {
+                    c / 12.92
+                } else {
+                    ((c + 0.055) / 1.055).powf(2.4)
+                }
+            })
+            .collect();
         let back = (0..=Self::STEPS + 1)
             .map(|i| {
                 // (finer steps in the dark, where the eye sees them)
@@ -900,10 +1027,10 @@ impl Tone {
         lerp(self.back[i], self.back[i + 1], at - i as f32)
     }
 
-    fn apply(&self, px: [u8; 3]) -> [f32; 3] {
+    fn apply<T: Channel>(&self, px: [T; 3]) -> [f32; 3] {
         let k = self.light;
         let c = [0, 1, 2].map(|i| {
-            let l = self.linear[px[i] as usize] * self.balance[i];
+            let l = self.linear[px[i].integer() as usize] * self.balance[i];
             // (brighter without white areas growing: black and white stay where they are)
             let l = if self.more > 1.0 {
                 let l = l.min(1.0);
@@ -946,7 +1073,10 @@ fn to_byte(v: f32) -> u8 {
 }
 
 /// Every row, on all of the processor's cores.
-pub(super) fn in_rows(img: &mut RgbaImage, f: impl Fn(u32, &mut [u8]) + Sync) {
+pub(super) fn in_rows<T: Channel>(
+    img: &mut ImageBuffer<T::Pixel, Vec<T>>,
+    f: impl Fn(u32, &mut [T]) + Sync,
+) {
     let (w, h) = img.dimensions();
     let row = w as usize * 4;
     if row == 0 || h == 0 {
@@ -966,7 +1096,7 @@ pub(super) fn in_rows(img: &mut RgbaImage, f: impl Fn(u32, &mut [u8]) + Sync) {
     });
 }
 
-fn sharpen(img: &mut RgbaImage, by: f32) {
+fn sharpen<T: Channel>(img: &mut ImageBuffer<T::Pixel, Vec<T>>, by: f32) {
     let from = img.clone();
     let (w, h) = from.dimensions();
     if w < 3 || h < 3 {
@@ -983,7 +1113,7 @@ fn sharpen(img: &mut RgbaImage, by: f32) {
             let (l, r) = (x.saturating_sub(1) * 4, (x + 1).min(w as usize - 1) * 4);
             let m = x * 4;
             for c in 0..3 {
-                let v = |at: usize| f32::from(raw[at + c]);
+                let v = |at: usize| raw[at + c].value();
                 let mid = v(here + m);
                 let soft = (4.0 * mid
                     + 2.0 * (v(up + m) + v(down + m) + v(here + l) + v(here + r))
@@ -992,32 +1122,33 @@ fn sharpen(img: &mut RgbaImage, by: f32) {
                     + v(down + l)
                     + v(down + r))
                     / 16.0;
-                out[m + c] = to_byte((mid + (mid - soft) * by * 2.2) / 255.0);
+                out[m + c] = T::from_value((mid + (mid - soft) * by * 2.2) / T::MAX);
             }
         }
     });
 }
 
-fn scale_by_alpha(img: &mut RgbaImage, down: bool) {
+fn scale_by_alpha<T: Channel>(img: &mut ImageBuffer<T::Pixel, Vec<T>>, down: bool) {
     in_rows(img, |_, row| {
         for p in row.as_chunks_mut::<4>().0 {
-            let a = u32::from(p[3]);
+            let a = p[3].integer();
             for c in &mut p[..3] {
-                *c = if down {
-                    (u32::from(*c) * a + 127) / 255
+                let value = if down {
+                    (c.integer() * a + T::MAX_INT / 2) / T::MAX_INT
                 } else {
-                    (u32::from(*c) * 255 + a / 2)
+                    (c.integer() * T::MAX_INT + a / 2)
                         .checked_div(a)
                         .unwrap_or(0)
-                        .min(255)
-                } as u8;
+                        .min(T::MAX_INT)
+                };
+                *c = T::from_integer(value);
             }
         }
     });
 }
 
 /// The colour at a point between pixels: from the 16 around it (Catmull-Rom, which stays sharp).
-fn between(img: &RgbaImage, x: f32, y: f32) -> [u8; 4] {
+fn between<T: Channel>(img: &ImageBuffer<T::Pixel, Vec<T>>, x: f32, y: f32) -> [T; 4] {
     let (w, h) = (img.width() as i32, img.height() as i32);
     let (fx, fy) = (x.floor(), y.floor());
     let parts = |t: f32| {
@@ -1035,13 +1166,13 @@ fn between(img: &RgbaImage, x: f32, y: f32) -> [u8; 4] {
         let sy = (fy as i32 + j as i32 - 1).clamp(0, h - 1) as u32;
         for (i, wx) in px.iter().enumerate() {
             let sx = (fx as i32 + i as i32 - 1).clamp(0, w - 1) as u32;
-            let Rgba(c) = *img.get_pixel(sx, sy);
+            let c = img.get_pixel(sx, sy).channels();
             for (s, c) in sum.iter_mut().zip(c) {
-                *s += f32::from(c) * wx * wy;
+                *s += c.value() * wx * wy;
             }
         }
     }
-    sum.map(|v| (v + 0.5).clamp(0.0, 255.0) as u8)
+    sum.map(|v| T::from_value(v.clamp(0.0, T::MAX) / T::MAX))
 }
 
 #[cfg(test)]
@@ -1074,6 +1205,290 @@ mod tests {
     /// Every pixel different: its place says what it is.
     fn sample(w: u32, h: u32) -> RgbaImage {
         RgbaImage::from_fn(w, h, |x, y| Rgba([x as u8, y as u8, 77, 255]))
+    }
+
+    fn legacy_cases() -> (RgbaImage, Vec<Edit>) {
+        let img = RgbaImage::from_fn(97, 61, |x, y| {
+            Rgba([
+                (x * 37 + y * 11 + x * y) as u8,
+                (x * 13 + y * 43 + x * y * 3) as u8,
+                (x * 71 + y * 7 + x * y * 5) as u8,
+                255,
+            ])
+        });
+        let mut edits = Vec::new();
+        for (i, filter) in Filter::ALL.into_iter().enumerate() {
+            let light = match i % 7 {
+                0 => Light {
+                    exposure: 0.37,
+                    ..Light::default()
+                },
+                1 => Light {
+                    contrast: -0.42,
+                    ..Light::default()
+                },
+                2 => Light {
+                    highlights: -0.51,
+                    ..Light::default()
+                },
+                3 => Light {
+                    shadows: 0.63,
+                    ..Light::default()
+                },
+                4 => Light {
+                    warmth: 0.29,
+                    ..Light::default()
+                },
+                5 => Light {
+                    tint: -0.34,
+                    ..Light::default()
+                },
+                _ => Light {
+                    saturation: 0.48,
+                    ..Light::default()
+                },
+            };
+            edits.push(Edit {
+                light,
+                filter,
+                filter_less: 0.23,
+                turns: (i % 4) as u8,
+                mirrored: true,
+                straighten: if i == 1 { -7.3 } else { 0.0 },
+                crop: if i == 2 {
+                    Crop {
+                        x: 0.13,
+                        y: 0.08,
+                        w: 0.79,
+                        h: 0.83,
+                    }
+                } else {
+                    Crop::ALL
+                },
+                ..Edit::default()
+            });
+        }
+        edits.push(Edit {
+            light: Light {
+                sharpness: 0.45,
+                vignette: 0.35,
+                ..Light::default()
+            },
+            ..Edit::default()
+        });
+        edits.push(Edit {
+            marks: vec![
+                Mark {
+                    pen: Pen::Pen,
+                    colour: [230, 30, 190],
+                    width: 0.035,
+                    points: vec![(0.13, 0.24), (0.45, 0.5)],
+                },
+                Mark {
+                    pen: Pen::Marker,
+                    colour: [230, 30, 190],
+                    width: 0.035,
+                    points: vec![(0.65, 0.62), (0.77, 0.62), (0.91, 0.3)],
+                },
+            ],
+            ..Edit::default()
+        });
+        edits.push(Edit {
+            light: Light {
+                sharpness: 0.27,
+                vignette: -0.31,
+                ..Light::default()
+            },
+            turns: 3,
+            mirrored: true,
+            straighten: -7.3,
+            crop: Crop {
+                x: 0.09,
+                y: 0.12,
+                w: 0.78,
+                h: 0.76,
+            },
+            ..Edit::default()
+        });
+        (img, edits)
+    }
+
+    #[test]
+    fn old_edit_checksums() {
+        let (img, edits) = legacy_cases();
+        let checksums: Vec<_> = edits
+            .iter()
+            .enumerate()
+            .map(|(i, edit)| {
+                let mut source = img.clone();
+                if i == 11 {
+                    for px in source.pixels_mut() {
+                        px[3] = 128;
+                    }
+                }
+                let result = edit.apply(source);
+                format!("{:x}", md5::compute(result.as_raw()))
+            })
+            .collect();
+        assert_eq!(
+            checksums,
+            [
+                "5f1afee49110c3f1f267fc7b17067d18",
+                "ed64b4af7d01f64acc33e8af0f7d3411",
+                "8f6c5560299ad889d288b1d957dde018",
+                "537d8dc3cde611545ba3ed748845f61b",
+                "d449b8b2d78e072dd92d42bb6f10a995",
+                "30b2397d897b2c47fb175b0fe1b9ecb9",
+                "c70e007cf7a9329762dddeba4bd1d74f",
+                "d150153142cb2b1771a4555661415b1b",
+                "018dfe4a922851769ee290ed79a79475",
+                "12c3266af1da21dfe2581716932c7e03",
+                "8526efce36e51ea6432ed10c3fc6d4bb",
+                "5fb955d10ff3ea1e58c4f4f4b6f79f7c",
+            ]
+        );
+    }
+
+    #[test]
+    fn deep_edits_stay_within_one_eight_bit_step() {
+        let (img, edits) = legacy_cases();
+        let wide = Rgba16Image::from_fn(img.width(), img.height(), |x, y| {
+            Rgba(img.get_pixel(x, y).0.map(|v| u16::from(v) * 257))
+        });
+        for (i, edit) in edits.iter().enumerate() {
+            let mut source = wide.clone();
+            if i == 11 {
+                for px in source.pixels_mut() {
+                    px[3] = 128 * 257;
+                }
+            }
+            let expected = if i == 11 {
+                let mut source = img.clone();
+                for px in source.pixels_mut() {
+                    px[3] = 128;
+                }
+                edit.apply(source)
+            } else {
+                edit.apply(img.clone())
+            };
+            let actual = image::DynamicImage::ImageRgba16(edit.apply_deep(source)).into_rgba8();
+            assert_eq!(actual.dimensions(), expected.dimensions(), "case {i}");
+            for (x, (a, b)) in actual.pixels().zip(expected.pixels()).enumerate() {
+                for c in 0..3 {
+                    assert!(
+                        a[c].abs_diff(b[c]) <= 1,
+                        "case {i}, pixel {x}, colour {c}: {} != {}",
+                        a[c],
+                        b[c]
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn deep_light_keeps_more_than_eight_bit_steps() {
+        let ramp = Rgba16Image::from_fn(65536, 1, |x, _| {
+            let value = x as u16;
+            Rgba([value, value, value, 65535])
+        });
+        let edit = Edit {
+            light: Light {
+                exposure: 0.01,
+                ..Light::default()
+            },
+            ..Edit::default()
+        };
+        let mut values: Vec<_> = edit.apply_deep(ramp).pixels().map(|p| p[0]).collect();
+        values.sort_unstable();
+        values.dedup();
+        assert!(values.len() > 20_000, "only {} output levels", values.len());
+    }
+
+    #[test]
+    fn deep_drawing_keeps_untouched_pixels_exact() {
+        let original = Rgba16Image::from_fn(37, 29, |x, y| {
+            Rgba([
+                (x * 997 + 1) as u16,
+                (y * 1103 + 17) as u16,
+                ((x + y) * 71 + 31) as u16,
+                65535,
+            ])
+        });
+        let edit = Edit {
+            marks: vec![Mark {
+                pen: Pen::Pen,
+                colour: [245, 7, 191],
+                width: 0.04,
+                points: vec![(0.02, 0.02), (0.12, 0.1)],
+            }],
+            ..Edit::default()
+        };
+        let result = edit.apply_deep(original.clone());
+        let mut drawn = false;
+        for (x, y, pixel) in result.enumerate_pixels() {
+            if x >= 10 || y >= 10 {
+                assert_eq!(pixel, original.get_pixel(x, y), "untouched at {x},{y}");
+            } else {
+                drawn |= pixel != original.get_pixel(x, y);
+            }
+        }
+        assert!(drawn);
+    }
+
+    #[test]
+    fn deep_patch_uses_its_alpha_and_keeps_the_rest_exact() {
+        let original = Rgba16Image::from_pixel(20, 20, Rgba([12345, 23456, 34567, 65535]));
+        let mut picture = RgbaImage::new(2, 2);
+        picture.put_pixel(0, 0, Rgba([255, 20, 10, 128]));
+        let patch = Arc::new(Patch {
+            at: (3, 4),
+            of: (20, 20),
+            picture,
+            shown: None,
+            marks: Vec::new(),
+            by: "test",
+        });
+        let result = Edit {
+            gone: vec![patch],
+            ..Edit::default()
+        }
+        .apply_deep(original.clone());
+        for (x, y, pixel) in result.enumerate_pixels() {
+            if (x, y) == (3, 4) {
+                let over = [255u32 * 257, 20 * 257, 10 * 257];
+                for c in 0..3 {
+                    let want =
+                        (u32::from(original.get_pixel(x, y)[c]) * 127 + over[c] * 128 + 127) / 255;
+                    assert!(u32::from(pixel[c]).abs_diff(want) < 200, "{pixel:?} {want}");
+                }
+            } else {
+                assert_eq!(pixel, original.get_pixel(x, y), "at {x},{y}");
+            }
+        }
+    }
+
+    #[test]
+    fn every_deep_edit_handles_all_small_sizes() {
+        let (_, edits) = legacy_cases();
+        for (i, edit) in edits.into_iter().enumerate() {
+            for w in 1..=9 {
+                for h in 1..=9 {
+                    let mut source = RgbaImage::from_pixel(w, h, Rgba([41, 99, 173, 255]));
+                    if i == 11 {
+                        for px in source.pixels_mut() {
+                            px[3] = 128;
+                        }
+                    }
+                    let wide = Rgba16Image::from_fn(w, h, |x, y| {
+                        let p = source.get_pixel(x, y);
+                        Rgba(p.0.map(|v| u16::from(v) * 257))
+                    });
+                    let _ = edit.apply(source);
+                    let _ = edit.apply_deep(wide);
+                }
+            }
+        }
     }
 
     #[test]
@@ -1431,9 +1846,9 @@ mod tests {
         assert!(grey(with(|l| l.shadows = 1.0), 40) > 60);
         assert!(grey(with(|l| l.highlights = -1.0), 220) < 205);
         assert!(grey(with(|l| l.contrast = 1.0), 60) < 50);
-        let warm = Tone::new(with(|l| l.warmth = 1.0)).apply([120; 3]);
+        let warm = Tone::new(with(|l| l.warmth = 1.0)).apply([120u8; 3]);
         assert!(warm[0] > warm[2]);
-        let dull = Tone::new(with(|l| l.saturation = -1.0)).apply([200, 40, 90]);
+        let dull = Tone::new(with(|l| l.saturation = -1.0)).apply([200u8, 40, 90]);
         assert!((dull[0] - dull[2]).abs() < 0.01);
         // (no slider turns lighter into darker)
         for way in [-1.0, 1.0] {
@@ -1521,5 +1936,29 @@ mod tests {
             ..Edit::default()
         };
         assert_eq!(e.steps(), ["Mono filter 50%", "Straightened +2.0°"]);
+    }
+
+    #[test]
+    fn what_fades_in_is_laid_over_sixteen_bits_once() {
+        let mut img = Rgba16Image::from_fn(64, 4, |x, _| {
+            Rgba([(x * 1000 + 77) as u16, 30000, 9, 65535])
+        });
+        let was = img.clone();
+        // (half of white over the left, nothing over the right)
+        in_eight(&mut img, |i| {
+            for (_, _, p) in i.enumerate_pixels_mut().filter(|p| p.0 < 32) {
+                p[0] = ((u32::from(p[0]) + 255) / 2) as u8;
+            }
+        });
+        for (x, y, p) in img.enumerate_pixels() {
+            let old = was.get_pixel(x, y);
+            if x < 32 {
+                let to = (i32::from(old[0]) + 65535) / 2;
+                assert!((i32::from(p[0]) - to).abs() < 400, "{x} {p:?} {to}");
+                assert_eq!(p[1], old[1]);
+            } else {
+                assert_eq!(p, old);
+            }
+        }
     }
 }

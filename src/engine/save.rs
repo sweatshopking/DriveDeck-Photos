@@ -12,9 +12,10 @@ use std::path::Path;
 
 use image::codecs::jpeg::JpegEncoder;
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
-use image::{DynamicImage, ImageEncoder, RgbaImage};
+use image::{DynamicImage, GenericImageView, ImageEncoder, RgbaImage};
 
-use super::edit::Edit;
+use super::develop;
+use super::edit::{Edit, to_rgba8};
 use super::thumbs;
 
 const QUALITY: u8 = 95;
@@ -41,6 +42,16 @@ fn ext_of(path: &Path) -> String {
         .and_then(|e| e.to_str())
         .unwrap_or_default()
         .to_ascii_lowercase()
+}
+
+fn transparent(img: &DynamicImage) -> bool {
+    match img {
+        DynamicImage::ImageRgba8(img) => img.pixels().any(|p| p[3] != 255),
+        DynamicImage::ImageRgba16(img) => img.pixels().any(|p| p[3] != 65535),
+        DynamicImage::ImageLumaA8(img) => img.pixels().any(|p| p[1] != 255),
+        DynamicImage::ImageLumaA16(img) => img.pixels().any(|p| p[1] != 65535),
+        _ => false,
+    }
 }
 
 /// Can Photos edit this kind? (A GIF may move, and would stop.)
@@ -107,32 +118,56 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
             });
         }
     }
-    let (img, colours) =
-        thumbs::decode_with_colours(path).ok_or(tr!("This photo can't be read."))?;
-    let clear = img.color().has_alpha();
+    let (img, colours) = match &edit.raw {
+        Some(how) => {
+            let photo = develop::Photo::open(path, None).ok_or(tr!("This photo can't be read."))?;
+            let ready = photo.ready(how);
+            drop(photo);
+            (DynamicImage::ImageRgba16(ready.developed(edit)), None)
+        }
+        None => thumbs::decode_with_colours(path).ok_or(tr!("This photo can't be read."))?,
+    };
+    let want_png = how.png.or(edit.raw.map(|d| d.deep).filter(|deep| *deep));
+    let left = edit.after_raw();
+    let to_do = if edit.raw.is_some() { &left } else { edit };
+    let clear = img.color().has_alpha() && transparent(&img);
     let was_hdr = super::metadata::hdr_kind(path).is_some();
     let colour = img.color();
     let deep = colour.bytes_per_pixel() / colour.channel_count() > 1;
-    // (as fine as it was, when only its size and kind change)
-    let fine = (deep && *edit == Edit::default() && how.png.unwrap_or(ext == "png"))
-        .then(|| smaller_deep(&img, how.long));
-    let img = smaller(edit.apply(img.into_rgba8()), how.long);
-    let size = img.dimensions();
+    let png_hint = want_png.unwrap_or(ext == "png" || clear);
+    let img = if deep && (png_hint || edit.raw.is_some()) {
+        // (as fine as it was, when only its size and kind change)
+        let edited = if *to_do == Edit::default() {
+            img
+        } else {
+            DynamicImage::ImageRgba16(to_do.apply_deep(img.into_rgba16()))
+        };
+        smaller_deep(&edited, how.long)
+    } else {
+        DynamicImage::ImageRgba8(smaller(to_do.apply(img.into_rgba8()), how.long))
+    };
     let video_lost = super::motion::inside(path);
-    let clear = clear && img.pixels().any(|p| p[3] != 255);
+    let clear = clear && transparent(&img);
+    let png = want_png.unwrap_or(ext == "png" || clear);
+    let size = img.dimensions();
+    let img = if png && !clear {
+        match img {
+            DynamicImage::ImageRgba8(img) => {
+                DynamicImage::ImageRgb8(DynamicImage::ImageRgba8(img).into_rgb8())
+            }
+            DynamicImage::ImageRgba16(img) => {
+                DynamicImage::ImageRgb16(DynamicImage::ImageRgba16(img).into_rgb16())
+            }
+            img => img,
+        }
+    } else {
+        img
+    };
     let mut exif = camera_notes(path, size);
     if !how.place {
         exif = exif.and_then(without_place);
     }
-    if how.png.unwrap_or(ext == "png" || clear) {
-        let depth_lost = deep && fine.is_none();
-        let img = if let Some(fine) = fine {
-            fine
-        } else if clear {
-            DynamicImage::ImageRgba8(img)
-        } else {
-            DynamicImage::ImageRgb8(DynamicImage::ImageRgba8(img).into_rgb8())
-        };
+    if png {
         let mut out = Vec::new();
         let mut to =
             PngEncoder::new_with_quality(&mut out, CompressionType::Default, FilterType::Adaptive);
@@ -153,13 +188,16 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
             bytes: out,
             ext: "png",
             hdr_lost: was_hdr,
-            depth_lost,
+            depth_lost: false,
             video_lost,
         });
     }
 
     // (a JPEG has no see-through parts: white there, as on paper)
-    let mut img = img;
+    let mut img = match img {
+        DynamicImage::ImageRgba16(img) => to_rgba8(&img),
+        img => img.into_rgba8(),
+    };
     if clear {
         for p in img.pixels_mut() {
             let a = u32::from(p[3]);
@@ -173,7 +211,10 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
     let turn = image::codecs::jpeg::JpegDecoder::new(std::io::Cursor::new(&original))
         .and_then(|mut d| image::ImageDecoder::orientation(&mut d))
         .ok();
-    let layer = gain_map(&original).and_then(|g| edited_layer(g, turn, edit, how.long));
+    // (the layer belongs to the camera's own picture)
+    let layer = gain_map(&original)
+        .filter(|_| edit.raw.is_none())
+        .and_then(|g| edited_layer(g, turn, edit, how.long));
     // (only turned: its own numbers in another order, which loses nothing)
     let turned = turn
         .filter(|_| jpeg && how.long == 0)
@@ -1032,7 +1073,136 @@ mod tests {
             ..Edit::default()
         };
         let made = finish(&f, &turned).unwrap();
-        assert!(made.depth_lost && !made.hdr_lost);
+        assert!(!made.depth_lost && !made.hdr_lost);
+        assert!(matches!(
+            image::load_from_memory(&made.bytes).unwrap().color(),
+            image::ColorType::Rgb16
+        ));
+    }
+
+    #[test]
+    fn a_developed_raw_is_saved_beside_the_original() {
+        if !develop::there() {
+            return;
+        }
+        let d = tempfile::tempdir().unwrap();
+        let file = d.path().join("one.dng");
+        let raw = develop::tests::made_up(320, 200, develop::tests::scene(320, 200));
+        std::fs::write(&file, &raw).unwrap();
+        let mut edit = Edit {
+            raw: Some(develop::Develop::default()),
+            crop: Crop {
+                w: 0.5,
+                ..Crop::ALL
+            },
+            ..Edit::default()
+        };
+        edit.light.exposure = -0.3;
+        let made = finish(&file, &edit).unwrap();
+        assert_eq!(made.ext, "jpg");
+        let jpeg = image::load_from_memory(&made.bytes).unwrap();
+        assert_eq!((jpeg.width(), jpeg.height()), (160, 200));
+        edit.raw = Some(develop::Develop {
+            deep: true,
+            ..develop::Develop::default()
+        });
+        let made = finish(&file, &edit).unwrap();
+        assert_eq!(made.ext, "png");
+        let png = image::load_from_memory(&made.bytes).unwrap();
+        assert_eq!(png.color(), image::ColorType::Rgb16);
+        let many: std::collections::HashSet<u16> = png.to_rgb16().pixels().map(|p| p[1]).collect();
+        assert!(many.len() > 2000, "{}", many.len());
+        // (the same picture, and darker than without the exposure)
+        let mean = |i: &DynamicImage| {
+            let i = i.to_rgb8();
+            i.pixels().map(|p| f64::from(p[1])).sum::<f64>() / f64::from(i.width() * i.height())
+        };
+        assert!((mean(&png) - mean(&jpeg)).abs() < 1.5);
+        edit.light.exposure = 0.0;
+        let plain = finish(&file, &edit).unwrap();
+        assert!(mean(&image::load_from_memory(&plain.bytes).unwrap()) > mean(&png) + 5.0);
+        assert!(std::fs::read(&file).unwrap() == raw);
+    }
+
+    #[test]
+    fn edited_deep_png_keeps_sixteen_bits_but_jpeg_does_not() {
+        let d = tempfile::tempdir().unwrap();
+        let deep = d.path().join("deep.png");
+        let source = image::ImageBuffer::from_fn(40, 20, |x, y| {
+            image::Rgb([
+                (x * 1501 + y * 11) as u16,
+                (x * 31 + y * 2901) as u16,
+                (x * 701 + y * 503) as u16,
+            ])
+        });
+        DynamicImage::ImageRgb16(source).save(&deep).unwrap();
+        let edit = Edit {
+            light: Light {
+                exposure: 0.15,
+                ..Light::default()
+            },
+            ..Edit::default()
+        };
+        let png = finish_as(
+            &deep,
+            &edit,
+            &How {
+                png: Some(true),
+                ..How::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(png.ext, "png");
+        assert!(!png.depth_lost);
+        let decoded = image::load_from_memory(&png.bytes).unwrap();
+        assert_eq!(decoded.color(), image::ColorType::Rgb16);
+        assert_ne!(
+            *decoded.as_rgb16().unwrap().get_pixel(20, 10),
+            image::Rgb([
+                20 * 1501 + 10 * 11,
+                20 * 31 + 10 * 2901,
+                20 * 701 + 10 * 503
+            ])
+        );
+
+        let jpeg = finish_as(
+            &deep,
+            &edit,
+            &How {
+                png: Some(false),
+                ..How::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(jpeg.ext, "jpg");
+        assert!(!jpeg.depth_lost);
+        assert_eq!(
+            image::load_from_memory(&jpeg.bytes).unwrap().color(),
+            image::ColorType::Rgb8
+        );
+
+        let shallow = d.path().join("shallow.png");
+        DynamicImage::ImageRgb8(image::RgbImage::from_pixel(
+            40,
+            20,
+            image::Rgb([20, 30, 40]),
+        ))
+        .save(&shallow)
+        .unwrap();
+        let shallow = finish_as(
+            &shallow,
+            &edit,
+            &How {
+                png: Some(true),
+                ..How::default()
+            },
+        )
+        .unwrap();
+        assert!(!shallow.depth_lost);
+        assert_eq!(
+            image::load_from_memory(&shallow.bytes).unwrap().color(),
+            image::ColorType::Rgb8
+        );
     }
 
     #[test]

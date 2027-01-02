@@ -1128,6 +1128,18 @@ msgstr ""
 msgid "Improve it for me"
 msgstr ""
 
+msgid "Reading the RAW…"
+msgstr ""
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr ""
+
+msgid "Develop the RAW"
+msgstr ""
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr ""
+
 msgid "Exposure"
 msgstr ""
 
@@ -1149,7 +1161,67 @@ msgstr ""
 msgid "Tint"
 msgstr ""
 
+msgid "The light it was taken in"
+msgstr ""
+
+msgid "As the camera thought"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Daylight"
+msgstr ""
+
+msgid "Cloudy"
+msgstr ""
+
+msgid "Shade"
+msgstr ""
+
+msgid "Light bulb"
+msgstr ""
+
+msgid "Tube light"
+msgstr ""
+
+msgid "Click something grey or white"
+msgstr ""
+
+msgid "Show what's grey"
+msgstr ""
+
 msgid "Saturation"
+msgstr ""
+
+msgid "Noise and lens"
+msgstr ""
+
+msgid "Less noise"
+msgstr ""
+
+msgid "Fewer specks of colour"
+msgstr ""
+
+msgid "Lens put right"
+msgstr ""
+
+msgid "Put the lens right"
+msgstr ""
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr ""
+
+msgid "Saves every shade (PNG)"
+msgstr ""
+
+msgid "Save every shade (PNG)"
+msgstr ""
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr ""
+
+msgid "Saved as a JPEG, as usual."
 msgstr ""
 
 msgid "Finish"
@@ -3090,10 +3162,10 @@ msgstr ""
 msgid "The library doesn't have it."
 msgstr ""
 
-msgid "The original couldn't be kept."
+msgid "The file changed meanwhile. Try again."
 msgstr ""
 
-msgid "The file changed meanwhile. Try again."
+msgid "The original couldn't be kept."
 msgstr ""
 
 msgid "Photos doesn't have the original of this photo."
@@ -3109,6 +3181,15 @@ msgid "not there"
 msgstr ""
 
 msgid "This photo can't be read, so it can't be edited."
+msgstr ""
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr ""
+
+msgid "This RAW can't be developed here."
+msgstr ""
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
 msgstr ""
 
 msgid "That didn't work. Try a smaller part of it."
@@ -3199,6 +3280,9 @@ msgid "Noir"
 msgstr ""
 
 msgid "Sepia"
+msgstr ""
+
+msgid "RAW developed"
 msgstr ""
 
 msgid "{n} thing removed"

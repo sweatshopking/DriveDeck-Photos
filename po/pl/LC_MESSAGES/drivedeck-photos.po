@@ -1139,6 +1139,18 @@ msgstr "Poprawiono. Cofnij to"
 msgid "Improve it for me"
 msgstr "Popraw za mnie"
 
+msgid "Reading the RAW…"
+msgstr "Odczytywanie RAW…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAW wywołany. Wróć do obrazu z aparatu"
+
+msgid "Develop the RAW"
+msgstr "Wywołaj RAW"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "Z tego, co zobaczyła matryca: w niebie i cieniach wraca więcej światła, a biel wybierasz samodzielnie."
+
 msgid "Exposure"
 msgstr "Ekspozycja"
 
@@ -1160,8 +1172,68 @@ msgstr "Ciepło"
 msgid "Tint"
 msgstr "Odcień"
 
+msgid "The light it was taken in"
+msgstr "Światło podczas robienia zdjęcia"
+
+msgid "As the camera thought"
+msgstr "Tak, jak ocenił aparat"
+
+msgid "Automatic"
+msgstr "Automatycznie"
+
+msgid "Daylight"
+msgstr "Światło dzienne"
+
+msgid "Cloudy"
+msgstr "Pochmurno"
+
+msgid "Shade"
+msgstr "Cień"
+
+msgid "Light bulb"
+msgstr "Żarówka"
+
+msgid "Tube light"
+msgstr "Świetlówka"
+
+msgid "Click something grey or white"
+msgstr "Kliknij coś szarego lub białego"
+
+msgid "Show what's grey"
+msgstr "Wskaż, co jest szare"
+
 msgid "Saturation"
 msgstr "Nasycenie"
+
+msgid "Noise and lens"
+msgstr "Szum i obiektyw"
+
+msgid "Less noise"
+msgstr "Mniej szumu"
+
+msgid "Fewer specks of colour"
+msgstr "Mniej kolorowych plamek"
+
+msgid "Lens put right"
+msgstr "Obiektyw skorygowany"
+
+msgid "Put the lens right"
+msgstr "Skoryguj obiektyw"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "Nie wiadomo, co ten obiektyw zniekształca lub przyciemnia, więc zostaje tak, jak jest."
+
+msgid "Saves every shade (PNG)"
+msgstr "Zapisuje każdy odcień (PNG)"
+
+msgid "Save every shade (PNG)"
+msgstr "Zapisuj każdy odcień (PNG)"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "Po 16 bitów na kolor: dużo większy plik."
+
+msgid "Saved as a JPEG, as usual."
+msgstr "Zapisywane jako JPEG, jak zwykle."
 
 msgid "Finish"
 msgstr "Wykończenie"
@@ -3119,11 +3191,11 @@ msgstr "Od tego czasu zdjęcie znowu zmieniono, więc pozostało bez zmian."
 msgid "The library doesn't have it."
 msgstr "Nie ma tego w bibliotece."
 
-msgid "The original couldn't be kept."
-msgstr "Nie udało się zachować oryginału."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Plik się w międzyczasie zmienił. Spróbuj ponownie."
+
+msgid "The original couldn't be kept."
+msgstr "Nie udało się zachować oryginału."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Photos nie ma oryginału tego zdjęcia."
@@ -3139,6 +3211,15 @@ msgstr "nie ma go tam"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Nie można odczytać tego zdjęcia, więc nie można go edytować."
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "Najpierw cofnij to, co wymazano, nowe niebo i rozmycie: powstały dla tego obrazu."
+
+msgid "This RAW can't be developed here."
+msgstr "Tego pliku RAW nie można tu wywołać."
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "To miejsce nie jest szare albo jest zbyt jasne lub zbyt ciemne. Spróbuj innego."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Nie udało się. Spróbuj z mniejszą częścią."
@@ -3229,6 +3310,9 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepia"
+
+msgid "RAW developed"
+msgstr "RAW wywołany"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

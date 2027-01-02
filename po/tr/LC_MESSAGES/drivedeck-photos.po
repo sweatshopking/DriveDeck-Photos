@@ -1137,6 +1137,18 @@ msgstr "İyileştirildi. Geri al"
 msgid "Improve it for me"
 msgstr "Benim için iyileştir"
 
+msgid "Reading the RAW…"
+msgstr "RAW okunuyor…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAW işlendi. Kameranın görüntüsüne dön"
+
+msgid "Develop the RAW"
+msgstr "RAW’ı işle"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "Sensörün gördüğünden: gökyüzüne ve gölgelere daha çok ışık geri gelir, beyazı da siz seçersiniz."
+
 msgid "Exposure"
 msgstr "Pozlama"
 
@@ -1158,8 +1170,68 @@ msgstr "Sıcaklık"
 msgid "Tint"
 msgstr "Ton"
 
+msgid "The light it was taken in"
+msgstr "Çekildiği ışık"
+
+msgid "As the camera thought"
+msgstr "Kameranın düşündüğü gibi"
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Daylight"
+msgstr "Gün ışığı"
+
+msgid "Cloudy"
+msgstr "Bulutlu"
+
+msgid "Shade"
+msgstr "Gölge"
+
+msgid "Light bulb"
+msgstr "Ampul"
+
+msgid "Tube light"
+msgstr "Floresan"
+
+msgid "Click something grey or white"
+msgstr "Gri veya beyaz bir şeye tıklayın"
+
+msgid "Show what's grey"
+msgstr "Neyin gri olduğunu göster"
+
 msgid "Saturation"
 msgstr "Doygunluk"
+
+msgid "Noise and lens"
+msgstr "Kumlanma ve lens"
+
+msgid "Less noise"
+msgstr "Daha az kumlanma"
+
+msgid "Fewer specks of colour"
+msgstr "Daha az renkli benek"
+
+msgid "Lens put right"
+msgstr "Lens düzeltildi"
+
+msgid "Put the lens right"
+msgstr "Lensi düzelt"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "Bu lensin neyi büktüğü veya kararttığı bilinmiyor, bu yüzden olduğu gibi kalıyor."
+
+msgid "Saves every shade (PNG)"
+msgstr "Her tonu kaydediyor (PNG)"
+
+msgid "Save every shade (PNG)"
+msgstr "Her tonu kaydet (PNG)"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "Renk başına 16 bit: çok daha büyük bir dosya."
+
+msgid "Saved as a JPEG, as usual."
+msgstr "Her zamanki gibi JPEG olarak kaydedilir."
 
 msgid "Finish"
 msgstr "Son dokunuş"
@@ -3099,11 +3171,11 @@ msgstr "Fotoğraf o zamandan sonra yine değişti, bu yüzden olduğu gibi bıra
 msgid "The library doesn't have it."
 msgstr "Kitaplıkta yok."
 
-msgid "The original couldn't be kept."
-msgstr "Özgün hali saklanamadı."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Dosya bu arada değişti. Yeniden deneyin."
+
+msgid "The original couldn't be kept."
+msgstr "Özgün hali saklanamadı."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Bu fotoğrafın özgün hali Fotoğraflar’da yok."
@@ -3119,6 +3191,15 @@ msgstr "yok"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Bu fotoğraf okunamıyor, bu yüzden düzenlenemez."
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "Önce silinenleri, yeni gökyüzünü ve bulanıklığı geri alın: bunlar bu görüntü için yapıldı."
+
+msgid "This RAW can't be developed here."
+msgstr "Bu RAW burada işlenemiyor."
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "Orası gri değil ya da çok parlak veya çok karanlık. Başka bir yer deneyin."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Olmadı. Daha küçük bir parçayla deneyin."
@@ -3209,6 +3290,9 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepya"
+
+msgid "RAW developed"
+msgstr "RAW işlendi"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

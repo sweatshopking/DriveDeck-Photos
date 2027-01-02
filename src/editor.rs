@@ -384,7 +384,7 @@ impl Developing {
         if let Some((_, img)) = d.lit.as_ref().filter(|l| l.0 == by) {
             return img.clone();
         }
-        let img = develop::eight(&d.ready.developed(&by));
+        let img = edit::to_rgba8(&d.ready.developed(&by));
         d.lit = Some((by, img.clone()));
         img
     }

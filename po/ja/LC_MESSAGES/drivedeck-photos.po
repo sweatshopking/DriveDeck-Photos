@@ -1135,6 +1135,18 @@ msgstr "補正済み。元に戻す"
 msgid "Improve it for me"
 msgstr "自動で補正"
 
+msgid "Reading the RAW…"
+msgstr "RAWを読み込んでいます…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAWを現像しました。カメラの画像に戻す"
+
+msgid "Develop the RAW"
+msgstr "RAWを現像"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "センサーがとらえた光から：空や影に光が戻り、何を白とするかも選べます。"
+
 msgid "Exposure"
 msgstr "露出"
 
@@ -1156,8 +1168,68 @@ msgstr "暖かさ"
 msgid "Tint"
 msgstr "色合い"
 
+msgid "The light it was taken in"
+msgstr "撮影したときの光"
+
+msgid "As the camera thought"
+msgstr "カメラの判断どおり"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Daylight"
+msgstr "日光"
+
+msgid "Cloudy"
+msgstr "くもり"
+
+msgid "Shade"
+msgstr "日陰"
+
+msgid "Light bulb"
+msgstr "電球"
+
+msgid "Tube light"
+msgstr "蛍光灯"
+
+msgid "Click something grey or white"
+msgstr "グレーか白の部分をクリック"
+
+msgid "Show what's grey"
+msgstr "グレーの部分を指定"
+
 msgid "Saturation"
 msgstr "彩度"
+
+msgid "Noise and lens"
+msgstr "ノイズとレンズ"
+
+msgid "Less noise"
+msgstr "ノイズを減らす"
+
+msgid "Fewer specks of colour"
+msgstr "色の斑点を減らす"
+
+msgid "Lens put right"
+msgstr "レンズ補正済み"
+
+msgid "Put the lens right"
+msgstr "レンズを補正"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "このレンズのゆがみや暗さは分かっていないため、そのままになります。"
+
+msgid "Saves every shade (PNG)"
+msgstr "すべての階調を保存します (PNG)"
+
+msgid "Save every shade (PNG)"
+msgstr "すべての階調を保存 (PNG)"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "1色16ビット：ファイルはずっと大きくなります。"
+
+msgid "Saved as a JPEG, as usual."
+msgstr "いつもどおりJPEGで保存されます。"
 
 msgid "Finish"
 msgstr "仕上げ"
@@ -3079,11 +3151,11 @@ msgstr "その後に写真がまた変わったため、そのままにしまし
 msgid "The library doesn't have it."
 msgstr "ライブラリにありません。"
 
-msgid "The original couldn't be kept."
-msgstr "オリジナルを残せませんでした。"
-
 msgid "The file changed meanwhile. Try again."
 msgstr "その間にファイルが変わりました。もう一度お試しください。"
+
+msgid "The original couldn't be kept."
+msgstr "オリジナルを残せませんでした。"
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "この写真のオリジナルがありません。"
@@ -3099,6 +3171,15 @@ msgstr "ありません"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "この写真は読み込めないため、編集できません。"
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "先に、消したもの、新しい空、ぼかしを取り消してください。この画像に合わせて作られています。"
+
+msgid "This RAW can't be developed here."
+msgstr "このRAWはここでは現像できません。"
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "そこはグレーではないか、明るすぎるか暗すぎます。別の場所を試してください。"
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "うまくいきませんでした。もっと小さい範囲で試してください。"
@@ -3189,6 +3270,9 @@ msgstr "ノワール"
 
 msgid "Sepia"
 msgstr "セピア"
+
+msgid "RAW developed"
+msgstr "RAWを現像"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

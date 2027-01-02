@@ -19,15 +19,13 @@ mod tone;
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
-use image::{ImageBuffer, Rgba, RgbaImage};
+use image::RgbaImage;
 
-use super::edit::{Edit, Light};
+use super::edit::{Edit, Light, Rgba16Image, to_rgba8};
 pub use balance::White;
 use curve::Curve;
 use light::{blown, decode, encode, lerp, luma, step};
 use sensor::{Sensor, Straight};
-
-pub type Deep = ImageBuffer<Rgba<u16>, Vec<u16>>;
 
 /// Which light the photo was taken in: what's white in it.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -339,20 +337,11 @@ fn table() -> &'static [u16] {
     })
 }
 
-/// With 8 bits a colour.
-pub fn eight(img: &Deep) -> RgbaImage {
-    let px = img
-        .as_raw()
-        .iter()
-        .map(|v| ((u32::from(*v) + 128) / 257) as u8);
-    RgbaImage::from_raw(img.width(), img.height(), px.collect()).unwrap_or_default()
-}
-
 impl Ready {
     /// As the camera's own picture has it, for what works on a picture: the eraser, the sky, who is in front.
     pub fn plain(&self) -> RgbaImage {
         let deep = self.light(Balance::Camera, &Light::default());
-        eight(&deep)
+        to_rgba8(&deep)
     }
 
     /// What was changed in the plain picture becomes light as if the sensor had seen it, so that everything else
@@ -391,7 +380,7 @@ impl Ready {
     }
 
     /// Developed as `edit` says, with what it takes out or puts in. What's left to do is `edit.after_raw()`.
-    pub fn developed(&self, edit: &Edit) -> Deep {
+    pub fn developed(&self, edit: &Edit) -> Rgba16Image {
         let balance = edit.raw.unwrap_or_default().balance;
         if !edit.replaces() {
             return self.light(balance, &edit.light);
@@ -425,7 +414,7 @@ impl Ready {
     }
 
     /// The light and the white of `light`, in 16 bits and sRGB. The rest of it (saturation and so on) is for `Edit`.
-    pub fn light(&self, balance: Balance, light: &Light) -> Deep {
+    pub fn light(&self, balance: Balance, light: &Light) -> Rgba16Image {
         let (w, way) = (self.w, &*self.way);
         let white = way.white_of(balance, light);
         let chosen = way.matrix_for(white);
@@ -492,9 +481,9 @@ impl Ready {
                 to[3] = 65535;
             }
         });
-        Deep::from_raw(w as u32, self.h as u32, out).unwrap_or_default()
+        Rgba16Image::from_raw(w as u32, self.h as u32, out).unwrap_or_default()
     }
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

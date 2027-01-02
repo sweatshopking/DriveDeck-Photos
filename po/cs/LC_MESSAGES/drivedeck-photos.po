@@ -1139,6 +1139,18 @@ msgstr "Vylepšeno. Vrátit zpět"
 msgid "Improve it for me"
 msgstr "Vylepšit za mě"
 
+msgid "Reading the RAW…"
+msgstr "Čte se RAW…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAW vyvolán. Zpět k obrázku z fotoaparátu"
+
+msgid "Develop the RAW"
+msgstr "Vyvolat RAW"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "Z toho, co viděl snímač: na obloze a ve stínech se vrátí více světla a bílou si zvolíte sami."
+
 msgid "Exposure"
 msgstr "Expozice"
 
@@ -1160,8 +1172,68 @@ msgstr "Teplota"
 msgid "Tint"
 msgstr "Odstín"
 
+msgid "The light it was taken in"
+msgstr "Světlo při fotografování"
+
+msgid "As the camera thought"
+msgstr "Jak určil fotoaparát"
+
+msgid "Automatic"
+msgstr "Automaticky"
+
+msgid "Daylight"
+msgstr "Denní světlo"
+
+msgid "Cloudy"
+msgstr "Zataženo"
+
+msgid "Shade"
+msgstr "Stín"
+
+msgid "Light bulb"
+msgstr "Žárovka"
+
+msgid "Tube light"
+msgstr "Zářivka"
+
+msgid "Click something grey or white"
+msgstr "Klikněte na něco šedého nebo bílého"
+
+msgid "Show what's grey"
+msgstr "Ukázat, co je šedé"
+
 msgid "Saturation"
 msgstr "Sytost"
+
+msgid "Noise and lens"
+msgstr "Šum a objektiv"
+
+msgid "Less noise"
+msgstr "Méně šumu"
+
+msgid "Fewer specks of colour"
+msgstr "Méně barevných teček"
+
+msgid "Lens put right"
+msgstr "Objektiv opraven"
+
+msgid "Put the lens right"
+msgstr "Opravit objektiv"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "Není známo, co tento objektiv zkresluje nebo ztmavuje, takže to zůstane, jak to je."
+
+msgid "Saves every shade (PNG)"
+msgstr "Ukládá každý odstín (PNG)"
+
+msgid "Save every shade (PNG)"
+msgstr "Ukládat každý odstín (PNG)"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "S 16 bity na barvu: mnohem větší soubor."
+
+msgid "Saved as a JPEG, as usual."
+msgstr "Uloží se jako JPEG, jako obvykle."
 
 msgid "Finish"
 msgstr "Dokončení"
@@ -3119,11 +3191,11 @@ msgstr "Fotka se od té doby znovu změnila, takže zůstala, jak je."
 msgid "The library doesn't have it."
 msgstr "Knihovna to nemá."
 
-msgid "The original couldn't be kept."
-msgstr "Originál se nepodařilo uchovat."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Soubor se mezitím změnil. Zkuste to znovu."
+
+msgid "The original couldn't be kept."
+msgstr "Originál se nepodařilo uchovat."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Photos nemá originál této fotky."
@@ -3139,6 +3211,15 @@ msgstr "není tam"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Tuto fotku nelze přečíst, takže ji nelze upravit."
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "Nejdřív vraťte to, co bylo vymazáno, novou oblohu a rozostření: byly vytvořeny pro tento obrázek."
+
+msgid "This RAW can't be developed here."
+msgstr "Tento RAW tu nelze vyvolat."
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "To místo není šedé, nebo je příliš světlé či příliš tmavé. Zkuste jiné."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "To se nepovedlo. Zkuste menší část."
@@ -3229,6 +3310,9 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sépie"
+
+msgid "RAW developed"
+msgstr "RAW vyvolán"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

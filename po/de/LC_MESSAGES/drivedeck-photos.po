@@ -1131,6 +1131,18 @@ msgstr "Verbessert. Zurücksetzen"
 msgid "Improve it for me"
 msgstr "Automatisch verbessern"
 
+msgid "Reading the RAW…"
+msgstr "RAW wird gelesen…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAW entwickelt. Zurück zum Bild der Kamera"
+
+msgid "Develop the RAW"
+msgstr "RAW entwickeln"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "Aus dem, was der Sensor sah: Himmel und Schatten bekommen mehr Licht zurück, und du wählst, was weiß ist."
+
 msgid "Exposure"
 msgstr "Belichtung"
 
@@ -1152,8 +1164,68 @@ msgstr "Wärme"
 msgid "Tint"
 msgstr "Tönung"
 
+msgid "The light it was taken in"
+msgstr "Das Licht bei der Aufnahme"
+
+msgid "As the camera thought"
+msgstr "Wie von der Kamera gewählt"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Daylight"
+msgstr "Tageslicht"
+
+msgid "Cloudy"
+msgstr "Bewölkt"
+
+msgid "Shade"
+msgstr "Schatten"
+
+msgid "Light bulb"
+msgstr "Glühbirne"
+
+msgid "Tube light"
+msgstr "Leuchtstoffröhre"
+
+msgid "Click something grey or white"
+msgstr "Klick auf etwas Graues oder Weißes"
+
+msgid "Show what's grey"
+msgstr "Zeigen, was grau ist"
+
 msgid "Saturation"
 msgstr "Sättigung"
+
+msgid "Noise and lens"
+msgstr "Rauschen und Objektiv"
+
+msgid "Less noise"
+msgstr "Weniger Rauschen"
+
+msgid "Fewer specks of colour"
+msgstr "Weniger Farbflecken"
+
+msgid "Lens put right"
+msgstr "Objektivfehler korrigiert"
+
+msgid "Put the lens right"
+msgstr "Objektivfehler korrigieren"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "Was dieses Objektiv verzerrt oder abdunkelt, ist nicht bekannt, also bleibt es, wie es ist."
+
+msgid "Saves every shade (PNG)"
+msgstr "Speichert jede Abstufung (PNG)"
+
+msgid "Save every shade (PNG)"
+msgstr "Jede Abstufung speichern (PNG)"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "Mit 16 Bit pro Farbe: eine viel größere Datei."
+
+msgid "Saved as a JPEG, as usual."
+msgstr "Wird wie gewohnt als JPEG gespeichert."
 
 msgid "Finish"
 msgstr "Feinschliff"
@@ -3093,11 +3165,11 @@ msgstr "Das Foto wurde seitdem noch einmal geändert und blieb deshalb, wie es i
 msgid "The library doesn't have it."
 msgstr "Die Bibliothek hat es nicht."
 
-msgid "The original couldn't be kept."
-msgstr "Das Original ließ sich nicht aufheben."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Die Datei hat sich inzwischen geändert. Versuch es noch einmal."
+
+msgid "The original couldn't be kept."
+msgstr "Das Original ließ sich nicht aufheben."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Fotos hat das Original dieses Fotos nicht."
@@ -3113,6 +3185,15 @@ msgstr "nicht da"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Dieses Foto lässt sich nicht lesen, also auch nicht bearbeiten."
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "Nimm zuerst das Entfernte, den neuen Himmel und die Unschärfe zurück: Sie wurden für dieses Bild gemacht."
+
+msgid "This RAW can't be developed here."
+msgstr "Dieses RAW kann hier nicht entwickelt werden."
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "Diese Stelle ist nicht grau oder zu hell oder zu dunkel. Versuch eine andere."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Das hat nicht geklappt. Versuche es mit einem kleineren Teil."
@@ -3203,6 +3284,9 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepia"
+
+msgid "RAW developed"
+msgstr "RAW entwickelt"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

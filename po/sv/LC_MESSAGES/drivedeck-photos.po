@@ -1137,6 +1137,18 @@ msgstr "Förbättrat. Ta tillbaka det"
 msgid "Improve it for me"
 msgstr "Förbättra det åt mig"
 
+msgid "Reading the RAW…"
+msgstr "Läser RAW-filen…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAW framkallad. Tillbaka till kamerans bild"
+
+msgid "Develop the RAW"
+msgstr "Framkalla RAW-filen"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "Från det sensorn såg: mer ljus kommer tillbaka i himlen och skuggorna, och du väljer vad som är vitt."
+
 msgid "Exposure"
 msgstr "Exponering"
 
@@ -1158,8 +1170,68 @@ msgstr "Värme"
 msgid "Tint"
 msgstr "Nyans"
 
+msgid "The light it was taken in"
+msgstr "Ljuset när den togs"
+
+msgid "As the camera thought"
+msgstr "Som kameran tyckte"
+
+msgid "Automatic"
+msgstr "Automatiskt"
+
+msgid "Daylight"
+msgstr "Dagsljus"
+
+msgid "Cloudy"
+msgstr "Molnigt"
+
+msgid "Shade"
+msgstr "Skugga"
+
+msgid "Light bulb"
+msgstr "Glödlampa"
+
+msgid "Tube light"
+msgstr "Lysrör"
+
+msgid "Click something grey or white"
+msgstr "Klicka på något grått eller vitt"
+
+msgid "Show what's grey"
+msgstr "Visa vad som är grått"
+
 msgid "Saturation"
 msgstr "Mättnad"
+
+msgid "Noise and lens"
+msgstr "Brus och objektiv"
+
+msgid "Less noise"
+msgstr "Mindre brus"
+
+msgid "Fewer specks of colour"
+msgstr "Färre färgprickar"
+
+msgid "Lens put right"
+msgstr "Objektivet korrigerat"
+
+msgid "Put the lens right"
+msgstr "Korrigera objektivet"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "Det är inte känt vad det här objektivet förvränger eller mörknar, så det får vara som det är."
+
+msgid "Saves every shade (PNG)"
+msgstr "Sparar varje nyans (PNG)"
+
+msgid "Save every shade (PNG)"
+msgstr "Spara varje nyans (PNG)"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "Med 16 bitar per färg: en mycket större fil."
+
+msgid "Saved as a JPEG, as usual."
+msgstr "Sparas som JPEG, som vanligt."
 
 msgid "Finish"
 msgstr "Finish"
@@ -3099,11 +3171,11 @@ msgstr "Fotot har ändrats igen sedan dess, så det lämnades som det är."
 msgid "The library doesn't have it."
 msgstr "Biblioteket har det inte."
 
-msgid "The original couldn't be kept."
-msgstr "Originalet gick inte att behålla."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Filen ändrades under tiden. Försök igen."
+
+msgid "The original couldn't be kept."
+msgstr "Originalet gick inte att behålla."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Photos har inte originalet till det här fotot."
@@ -3119,6 +3191,15 @@ msgstr "finns inte där"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Det här fotot kan inte läsas, så det går inte att redigera."
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "Ta först bort det som suddats ut, den nya himlen och oskärpan: de gjordes för den här bilden."
+
+msgid "This RAW can't be developed here."
+msgstr "Den här RAW-filen kan inte framkallas här."
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "Det stället är inte grått, eller så är det för ljust eller för mörkt. Prova ett annat."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Det fungerade inte. Prova med en mindre del."
@@ -3209,6 +3290,9 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepia"
+
+msgid "RAW developed"
+msgstr "RAW framkallad"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

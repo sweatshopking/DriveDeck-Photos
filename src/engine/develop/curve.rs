@@ -208,23 +208,25 @@ fn colour(
     let camera = places(theirs, |p| Some(linear(p)));
     let strong = |p: [f32; 3]| {
         let y = luma(p);
-        p.iter().map(|v| (v - y).abs()).sum::<f32>()
+        p.iter().map(|v| (v - y).abs()).sum::<f32>() / y.max(1e-4)
     };
-    let (mut a, mut b) = (0.0, 0.0);
-    for (m, c) in mine.into_iter().zip(camera) {
-        // (a colour that's as strong as can be, or next to black, says nothing)
-        if let (Some(m), Some(c)) = (m, c)
-            && c.iter().all(|v| (0.001..0.9).contains(v))
-        {
-            a += strong(m);
-            b += strong(c);
-        }
-    }
-    // (all grey: the noise of both would be compared)
-    if a < 0.01 * (SIDE * SIDE) as f32 {
+    // (only where there's a colour, and the camera's picture is neither next to black nor as strong as can be)
+    let mut all: Vec<f32> = mine
+        .into_iter()
+        .zip(camera)
+        .filter_map(|(m, c)| m.zip(c))
+        .filter(|(_, c)| c.iter().all(|v| (0.002..0.8).contains(v)))
+        .map(|(m, c)| (strong(m), strong(c)))
+        .filter(|(m, _)| *m > 0.15)
+        .map(|(m, c)| c / m)
+        .collect();
+    if all.len() < SIDE {
         return 1.1;
     }
-    (b / a).clamp(0.7, 1.6)
+    let n = all.len() / 2;
+    let middle = *all.select_nth_unstable_by(n, f32::total_cmp).1;
+    // (a camera that also shifts its colours isn't to be followed all the way)
+    middle.clamp(0.95, 1.25)
 }
 
 /// A camera's usual curve, made so much brighter or darker that the middle of the photo is as bright as in the camera's
@@ -699,16 +701,16 @@ mod tests {
         let (mut raw, _) = scene_range(128, 64, |x| x, 0.5);
         for (i, p) in raw.iter_mut().enumerate() {
             let l = p[0];
-            let c = [0.8, 1.0, 1.2][i % 3];
+            let c = [0.8, 0.9, 1.2][i % 128 * 3 / 128];
             *p = [l * c, l, l * (2.0 - c)];
         }
         let mut jpeg = Vec::new();
         for p in &raw {
             let l = luma(*p);
-            jpeg.push(p.map(|v| (encode((l + (v - l) * 1.3).max(0.0)) * 255.0).round() as u8));
+            jpeg.push(p.map(|v| (encode((l + (v - l) * 1.2).max(0.0)) * 255.0).round() as u8));
         }
         let curve = like_camera((128, 64, &raw), (128, 64, &jpeg)).unwrap();
-        assert!((curve.colour - 1.3).abs() < 0.05, "{}", curve.colour);
+        assert!((curve.colour - 1.2).abs() < 0.04, "{}", curve.colour);
     }
 
     #[test]

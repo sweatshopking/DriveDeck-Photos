@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::*;
+use image::Rgba;
 
 /// A RAW photo as the simplest cameras write it (a DNG), 16 bits and not packed, with the camera's own picture after it.
 /// `seen`: what's there, in the sensor's colours, 1 being the most it can tell.
@@ -135,7 +136,7 @@ fn ready(w: usize, h: usize, f: impl Fn(usize, usize) -> [f32; 3]) -> Ready {
     }
 }
 
-fn mean(d: &Deep) -> [f64; 3] {
+fn mean(d: &Rgba16Image) -> [f64; 3] {
     let n = f64::from(d.width() * d.height());
     std::array::from_fn(|c| d.pixels().map(|p| f64::from(p[c])).sum::<f64>() / n)
 }

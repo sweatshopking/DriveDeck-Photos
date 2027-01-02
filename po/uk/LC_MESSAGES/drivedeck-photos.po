@@ -1139,6 +1139,18 @@ msgstr "Покращено. Повернути як було"
 msgid "Improve it for me"
 msgstr "Покращити за мене"
 
+msgid "Reading the RAW…"
+msgstr "Читання RAW…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAW проявлено. Повернутися до знімка камери"
+
+msgid "Develop the RAW"
+msgstr "Проявити RAW"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "З того, що побачила матриця: у небо й тіні повертається більше світла, а білий колір обираєте ви."
+
 msgid "Exposure"
 msgstr "Експозиція"
 
@@ -1160,8 +1172,68 @@ msgstr "Теплота"
 msgid "Tint"
 msgstr "Відтінок"
 
+msgid "The light it was taken in"
+msgstr "Світло під час зйомки"
+
+msgid "As the camera thought"
+msgstr "Як вирішила камера"
+
+msgid "Automatic"
+msgstr "Автоматично"
+
+msgid "Daylight"
+msgstr "Денне світло"
+
+msgid "Cloudy"
+msgstr "Хмарно"
+
+msgid "Shade"
+msgstr "Тінь"
+
+msgid "Light bulb"
+msgstr "Лампа розжарювання"
+
+msgid "Tube light"
+msgstr "Люмінесцентна лампа"
+
+msgid "Click something grey or white"
+msgstr "Натисніть на щось сіре або біле"
+
+msgid "Show what's grey"
+msgstr "Показати, що сіре"
+
 msgid "Saturation"
 msgstr "Насиченість"
+
+msgid "Noise and lens"
+msgstr "Шум і об’єктив"
+
+msgid "Less noise"
+msgstr "Менше шуму"
+
+msgid "Fewer specks of colour"
+msgstr "Менше кольорових цяток"
+
+msgid "Lens put right"
+msgstr "Об’єктив виправлено"
+
+msgid "Put the lens right"
+msgstr "Виправити об’єктив"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "Невідомо, що цей об’єктив спотворює або затемнює, тож усе лишається як є."
+
+msgid "Saves every shade (PNG)"
+msgstr "Зберігає всі відтінки (PNG)"
+
+msgid "Save every shade (PNG)"
+msgstr "Зберігати всі відтінки (PNG)"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "16 біт на колір: файл значно більший."
+
+msgid "Saved as a JPEG, as usual."
+msgstr "Зберігається як JPEG, як зазвичай."
 
 msgid "Finish"
 msgstr "Завершення"
@@ -3119,11 +3191,11 @@ msgstr "Відтоді фотографію знову змінено, тож ї
 msgid "The library doesn't have it."
 msgstr "У бібліотеці цього немає."
 
-msgid "The original couldn't be kept."
-msgstr "Не вдалося зберегти оригінал."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Файл тим часом змінився. Спробуйте ще раз."
+
+msgid "The original couldn't be kept."
+msgstr "Не вдалося зберегти оригінал."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Photos не має оригіналу цієї фотографії."
@@ -3139,6 +3211,15 @@ msgstr "немає"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Цю фотографію не вдається прочитати, тож її не можна редагувати."
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "Спершу приберіть стерте, нове небо й розмиття: їх зроблено для цього зображення."
+
+msgid "This RAW can't be developed here."
+msgstr "Цей RAW не можна проявити тут."
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "Це місце не сіре, або воно надто світле чи надто темне. Спробуйте інше."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Не вдалося. Спробуйте меншу частину."
@@ -3229,6 +3310,9 @@ msgstr "Нуар"
 
 msgid "Sepia"
 msgstr "Сепія"
+
+msgid "RAW developed"
+msgstr "RAW проявлено"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

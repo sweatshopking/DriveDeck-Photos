@@ -1135,6 +1135,18 @@ msgstr "已改善。还原"
 msgid "Improve it for me"
 msgstr "自动改善"
 
+msgid "Reading the RAW…"
+msgstr "正在读取 RAW…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAW 已冲洗。恢复相机的图片"
+
+msgid "Develop the RAW"
+msgstr "冲洗 RAW"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "从传感器看到的内容出发：天空和阴影会找回更多光线，白色由你来选。"
+
 msgid "Exposure"
 msgstr "曝光"
 
@@ -1156,8 +1168,68 @@ msgstr "色温"
 msgid "Tint"
 msgstr "色调"
 
+msgid "The light it was taken in"
+msgstr "拍摄时的光线"
+
+msgid "As the camera thought"
+msgstr "按相机的判断"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Daylight"
+msgstr "日光"
+
+msgid "Cloudy"
+msgstr "阴天"
+
+msgid "Shade"
+msgstr "阴影处"
+
+msgid "Light bulb"
+msgstr "灯泡"
+
+msgid "Tube light"
+msgstr "荧光灯"
+
+msgid "Click something grey or white"
+msgstr "点击灰色或白色的地方"
+
+msgid "Show what's grey"
+msgstr "指出哪里是灰色"
+
 msgid "Saturation"
 msgstr "饱和度"
+
+msgid "Noise and lens"
+msgstr "噪点和镜头"
+
+msgid "Less noise"
+msgstr "减少噪点"
+
+msgid "Fewer specks of colour"
+msgstr "减少彩色斑点"
+
+msgid "Lens put right"
+msgstr "镜头已校正"
+
+msgid "Put the lens right"
+msgstr "校正镜头"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "不清楚这支镜头会让哪里变形或变暗，所以保持原样。"
+
+msgid "Saves every shade (PNG)"
+msgstr "保存所有色调（PNG）"
+
+msgid "Save every shade (PNG)"
+msgstr "保存每一种色调（PNG）"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "每种颜色 16 位：文件会大得多。"
+
+msgid "Saved as a JPEG, as usual."
+msgstr "照常保存为 JPEG。"
 
 msgid "Finish"
 msgstr "润饰"
@@ -3079,11 +3151,11 @@ msgstr "此后照片又发生了变化，因此保持原样。"
 msgid "The library doesn't have it."
 msgstr "图库中没有它。"
 
-msgid "The original couldn't be kept."
-msgstr "未能保留原图。"
-
 msgid "The file changed meanwhile. Try again."
 msgstr "文件在此期间发生了变化。请重试。"
+
+msgid "The original couldn't be kept."
+msgstr "未能保留原图。"
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "“照片”没有这张照片的原图。"
@@ -3099,6 +3171,15 @@ msgstr "不存在"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "无法读取这张照片，因此无法编辑。"
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "请先去掉擦除的内容、新的天空和模糊效果：它们是为这张图片制作的。"
+
+msgid "This RAW can't be developed here."
+msgstr "此 RAW 无法在这里冲洗。"
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "那个地方不是灰色，或者太亮或太暗。请换一个地方。"
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "没有成功。请试试更小的一部分。"
@@ -3189,6 +3270,9 @@ msgstr "黑白电影"
 
 msgid "Sepia"
 msgstr "怀旧"
+
+msgid "RAW developed"
+msgstr "RAW 已冲洗"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

@@ -1137,6 +1137,18 @@ msgstr "Verbeterd. Terugzetten"
 msgid "Improve it for me"
 msgstr "Voor mij verbeteren"
 
+msgid "Reading the RAW…"
+msgstr "RAW lezen…"
+
+msgid "RAW developed. Back to the camera's picture"
+msgstr "RAW ontwikkeld. Terug naar het beeld van de camera"
+
+msgid "Develop the RAW"
+msgstr "RAW ontwikkelen"
+
+msgid "From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."
+msgstr "Uit wat de sensor zag: er komt meer licht terug in de lucht en de schaduwen, en jij kiest het wit."
+
 msgid "Exposure"
 msgstr "Belichting"
 
@@ -1158,8 +1170,68 @@ msgstr "Warmte"
 msgid "Tint"
 msgstr "Tint"
 
+msgid "The light it was taken in"
+msgstr "Het licht van de opname"
+
+msgid "As the camera thought"
+msgstr "Zoals de camera dacht"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Daylight"
+msgstr "Daglicht"
+
+msgid "Cloudy"
+msgstr "Bewolkt"
+
+msgid "Shade"
+msgstr "Schaduw"
+
+msgid "Light bulb"
+msgstr "Gloeilamp"
+
+msgid "Tube light"
+msgstr "Tl-licht"
+
+msgid "Click something grey or white"
+msgstr "Klik op iets grijs of wits"
+
+msgid "Show what's grey"
+msgstr "Laten zien wat grijs is"
+
 msgid "Saturation"
 msgstr "Verzadiging"
+
+msgid "Noise and lens"
+msgstr "Ruis en lens"
+
+msgid "Less noise"
+msgstr "Minder ruis"
+
+msgid "Fewer specks of colour"
+msgstr "Minder kleurvlekjes"
+
+msgid "Lens put right"
+msgstr "Lens gecorrigeerd"
+
+msgid "Put the lens right"
+msgstr "Lens corrigeren"
+
+msgid "What this lens bends or darkens isn't known, so that stays as it is."
+msgstr "Het is niet bekend wat deze lens vervormt of donkerder maakt, dus dat blijft zoals het is."
+
+msgid "Saves every shade (PNG)"
+msgstr "Bewaart elke tint (PNG)"
+
+msgid "Save every shade (PNG)"
+msgstr "Elke tint bewaren (PNG)"
+
+msgid "With 16 bits a colour: a much bigger file."
+msgstr "Met 16 bits per kleur: een veel groter bestand."
+
+msgid "Saved as a JPEG, as usual."
+msgstr "Wordt zoals gewoonlijk als JPEG opgeslagen."
 
 msgid "Finish"
 msgstr "Afwerking"
@@ -3099,11 +3171,11 @@ msgstr "De foto is sindsdien weer gewijzigd en is dus gelaten zoals hij is."
 msgid "The library doesn't have it."
 msgstr "De bibliotheek heeft hem niet."
 
-msgid "The original couldn't be kept."
-msgstr "Het origineel kon niet worden bewaard."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Het bestand is intussen gewijzigd. Probeer het opnieuw."
+
+msgid "The original couldn't be kept."
+msgstr "Het origineel kon niet worden bewaard."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Foto's heeft het origineel van deze foto niet."
@@ -3119,6 +3191,15 @@ msgstr "niet hier"
 
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Deze foto kan niet worden gelezen, dus ook niet bewerkt."
+
+msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
+msgstr "Haal eerst weg wat is gewist, de nieuwe lucht en de vervaging: die zijn voor dit beeld gemaakt."
+
+msgid "This RAW can't be developed here."
+msgstr "Deze RAW kan hier niet worden ontwikkeld."
+
+msgid "That place isn't grey, or it's too bright or too dark. Try another one."
+msgstr "Die plek is niet grijs, of te licht of te donker. Probeer een andere."
 
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Dat lukte niet. Probeer een kleiner deel."
@@ -3209,6 +3290,9 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepia"
+
+msgid "RAW developed"
+msgstr "RAW ontwikkeld"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"
