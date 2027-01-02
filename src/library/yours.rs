@@ -1269,7 +1269,7 @@ mod tests {
                     let sql = format!("PRAGMA {of}.user_version");
                     lib.db.query_row(&sql, [], |r| r.get(0)).unwrap()
                 };
-                assert_eq!((v("main"), v("yours")), (20, 15));
+                assert_eq!((v("main"), v("yours")), (21, 15));
             }
         }
     }

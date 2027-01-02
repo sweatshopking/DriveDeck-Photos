@@ -211,8 +211,25 @@ fn quarter(d: NaiveDate) -> i32 {
     d.year() * 4 + d.month0() as i32 / 3
 }
 
+/// All of them, for albums: a weekend too, and as soon as it's over.
+pub fn all_trips(photos: &[Photo], today: NaiveDate) -> Vec<Memory> {
+    trips_of(photos, &Homes::of(photos), today, 1, 2)
+}
+
 /// The latest first.
 fn trips(photos: &[Photo], homes: &Homes, today: NaiveDate) -> Vec<Memory> {
+    // (over for two weeks: it's a memory by then)
+    trips_of(photos, homes, today, 2, 14)
+}
+
+/// Those of so many nights or more, that ended so many days ago or more.
+fn trips_of(
+    photos: &[Photo],
+    homes: &Homes,
+    today: NaiveDate,
+    nights: i64,
+    ago: i64,
+) -> Vec<Memory> {
     // each day: photos away, and at home
     let mut days: BTreeMap<NaiveDate, (usize, usize)> = BTreeMap::new();
     for p in photos {
@@ -234,9 +251,8 @@ fn trips(photos: &[Photo], homes: &Homes, today: NaiveDate) -> Vec<Memory> {
         }
         going = true;
     }
-    // (over for two weeks: it's a memory by then)
     runs.retain(|(a, b)| {
-        (2..LONGEST).contains(&(*b - *a).num_days()) && (today - *b).num_days() >= 14
+        (nights..LONGEST).contains(&(*b - *a).num_days()) && (today - *b).num_days() >= ago
     });
     let mut of: Vec<Vec<&Photo>> = vec![Vec::new(); runs.len()];
     for p in photos {
@@ -555,6 +571,12 @@ mod tests {
         assert_eq!(found(&v, d(2024, 6, 20)), [], "hardly back yet");
         assert!(in_season(&paris, d(2026, 6, 5)) && in_season(&paris, d(2026, 6, 20)));
         assert!(!in_season(&paris, d(2026, 8, 5)) && !in_season(&paris, d(2024, 6, 12)));
+        assert_eq!(
+            all_trips(&v, d(2024, 6, 20)).len(),
+            1,
+            "but its album can be made"
+        );
+        assert_eq!(all_trips(&v, d(2024, 6, 17)), [], "maybe it isn't over");
         // nothing says where home is
         assert_eq!(found(&v[v.len() - 4..], d(2026, 1, 5)), []);
         assert_eq!(more(&[], &[], d(2026, 1, 5)), []);
