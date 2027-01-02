@@ -1138,8 +1138,8 @@ msgstr "자동으로 보정"
 msgid "Reading the RAW…"
 msgstr "RAW 읽는 중…"
 
-msgid "RAW developed. Back to the camera's picture"
-msgstr "RAW 현상됨. 카메라 사진으로 돌아가기"
+msgid "RAW developed"
+msgstr "RAW 현상됨"
 
 msgid "Develop the RAW"
 msgstr "RAW 현상"
@@ -3270,9 +3270,6 @@ msgstr "누아르"
 
 msgid "Sepia"
 msgstr "세피아"
-
-msgid "RAW developed"
-msgstr "RAW 현상됨"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

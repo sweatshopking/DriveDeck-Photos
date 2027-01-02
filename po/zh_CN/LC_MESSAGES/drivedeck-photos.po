@@ -1138,8 +1138,8 @@ msgstr "自动改善"
 msgid "Reading the RAW…"
 msgstr "正在读取 RAW…"
 
-msgid "RAW developed. Back to the camera's picture"
-msgstr "RAW 已冲洗。恢复相机的图片"
+msgid "RAW developed"
+msgstr "RAW 已冲洗"
 
 msgid "Develop the RAW"
 msgstr "冲洗 RAW"
@@ -3270,9 +3270,6 @@ msgstr "黑白电影"
 
 msgid "Sepia"
 msgstr "怀旧"
-
-msgid "RAW developed"
-msgstr "RAW 已冲洗"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

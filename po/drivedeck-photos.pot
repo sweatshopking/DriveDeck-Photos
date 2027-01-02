@@ -1131,7 +1131,7 @@ msgstr ""
 msgid "Reading the RAW…"
 msgstr ""
 
-msgid "RAW developed. Back to the camera's picture"
+msgid "RAW developed"
 msgstr ""
 
 msgid "Develop the RAW"
@@ -3280,9 +3280,6 @@ msgid "Noir"
 msgstr ""
 
 msgid "Sepia"
-msgstr ""
-
-msgid "RAW developed"
 msgstr ""
 
 msgid "{n} thing removed"

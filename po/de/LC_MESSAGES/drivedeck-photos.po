@@ -1134,8 +1134,8 @@ msgstr "Automatisch verbessern"
 msgid "Reading the RAW…"
 msgstr "RAW wird gelesen…"
 
-msgid "RAW developed. Back to the camera's picture"
-msgstr "RAW entwickelt. Zurück zum Bild der Kamera"
+msgid "RAW developed"
+msgstr "RAW entwickelt"
 
 msgid "Develop the RAW"
 msgstr "RAW entwickeln"
@@ -3284,9 +3284,6 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepia"
-
-msgid "RAW developed"
-msgstr "RAW entwickelt"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

@@ -1140,8 +1140,8 @@ msgstr "Förbättra det åt mig"
 msgid "Reading the RAW…"
 msgstr "Läser RAW-filen…"
 
-msgid "RAW developed. Back to the camera's picture"
-msgstr "RAW framkallad. Tillbaka till kamerans bild"
+msgid "RAW developed"
+msgstr "RAW framkallad"
 
 msgid "Develop the RAW"
 msgstr "Framkalla RAW-filen"
@@ -3290,9 +3290,6 @@ msgstr "Noir"
 
 msgid "Sepia"
 msgstr "Sepia"
-
-msgid "RAW developed"
-msgstr "RAW framkallad"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"

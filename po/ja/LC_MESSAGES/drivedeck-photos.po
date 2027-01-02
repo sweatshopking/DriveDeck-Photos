@@ -1138,8 +1138,8 @@ msgstr "自動で補正"
 msgid "Reading the RAW…"
 msgstr "RAWを読み込んでいます…"
 
-msgid "RAW developed. Back to the camera's picture"
-msgstr "RAWを現像しました。カメラの画像に戻す"
+msgid "RAW developed"
+msgstr "RAWを現像"
 
 msgid "Develop the RAW"
 msgstr "RAWを現像"
@@ -3270,9 +3270,6 @@ msgstr "ノワール"
 
 msgid "Sepia"
 msgstr "セピア"
-
-msgid "RAW developed"
-msgstr "RAWを現像"
 
 msgid "{n} thing removed"
 msgid_plural "{n} things removed"
