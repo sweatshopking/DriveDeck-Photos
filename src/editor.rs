@@ -16,12 +16,13 @@ use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffe
 
 use crate::app::{E, FilterTile, PhotosWindow};
 use crate::engine::backdrop::{self, Blur, Front};
+use crate::engine::develop::{self, Balance, Develop, Photo, Ready};
 use crate::engine::edit::{self, Crop, Edit, Filter, Light, Mark, Pen};
 use crate::engine::eraser::{self, Eraser, Patch};
 use crate::engine::framing::{self, Eyes, Shape};
 use crate::engine::sky::{self, NewSky, Sky, Where};
 use crate::engine::strong;
-use crate::engine::{fetch, save, thumbs};
+use crate::engine::{fetch, file_types, save, thumbs};
 
 /// The preview's longer side.
 const SIDE: u32 = 1920;
@@ -29,6 +30,8 @@ const SIDE: u32 = 1920;
 /// What to draw next: only the latest matters.
 struct Job {
     photo: Arc<RgbaImage>,
+    /// What it's developed from, when that's what the edit says.
+    raw: Option<Arc<Photo>>,
     edit: Edit,
     /// Painted over to be taken out, not yet done.
     picked: Vec<Mark>,
@@ -41,7 +44,10 @@ static OPENED: AtomicU64 = AtomicU64::new(0);
 /// The open photo at its full size, in its own colours, for what's taken out of it.
 type Full = (Arc<RgbaImage>, Option<Vec<u8>>);
 /// Kept from one time to the next, for as long as that photo is open.
-static FULL: Mutex<Option<(u64, Full)>> = Mutex::new(None);
+static FULL: Mutex<Option<(WhichFull, Full)>> = Mutex::new(None);
+
+/// Which photo that was opened, and its noise and lens when it's a RAW that's developed.
+type WhichFull = (u64, Option<(u32, u32, bool)>);
 static ERASER: Mutex<Option<Arc<Eraser>>> = Mutex::new(None);
 static EYES: Mutex<Option<Arc<Eyes>>> = Mutex::new(None);
 static SKIES: Mutex<Option<Arc<sky::Finder>>> = Mutex::new(None);
@@ -99,6 +105,13 @@ struct Editing {
     ideas: Vec<(Shape, Crop)>,
     /// The photo's own colour profile.
     icc: Option<Vec<u8>>,
+    /// The photo as the camera has it (`photo`, `size`, and `icc` are that, or the developed RAW).
+    camera: Option<Base>,
+    /// The RAW, once it's been read, and what it looks like before anything is done to it: with the lens as it is, and put
+    /// right.
+    raw: Option<(Arc<Photo>, [Base; 2])>,
+    /// Which of them it is now.
+    on: Option<bool>,
     /// Where its sky is, once that's been looked for (it may have none), and what was gone from
     /// the photo then.
     sky: Option<(Vec<Arc<Patch>>, Option<Where>)>,
@@ -115,6 +128,9 @@ struct Editing {
     skies: Vec<PathBuf>,
 }
 
+/// What everything is done to: small, and how big the whole one is, and its own colour profile.
+type Base = (Arc<RgbaImage>, (u32, u32), Option<Vec<u8>>);
+
 /// What was gone from the photo when it was looked at, and who or what was in front then.
 type Fronts = (Vec<Arc<Patch>>, Option<Arc<Front>>);
 
@@ -128,6 +144,7 @@ fn with(ui: &PhotosWindow, f: impl FnOnce(&mut Editing)) {
     NOW.with(|n| {
         if let Some(e) = n.borrow_mut().as_mut() {
             f(e);
+            stand_on(e);
             show(e, ui);
             suggest(e, ui);
             look_for_sky(e, ui);
@@ -144,6 +161,25 @@ fn change(ui: &PhotosWindow, done: bool, f: impl FnOnce(&mut Editing)) {
             step(e);
         }
     });
+}
+
+/// The picture everything is done to goes with the edit, also when a step is undone: the camera's own, or the RAW's.
+fn stand_on(e: &mut Editing) {
+    let on = e.edit.raw.map(|d| d.lens);
+    if on == e.on {
+        return;
+    }
+    let base = match (on, &e.raw) {
+        (Some(lens), Some((_, two))) => Some(two[usize::from(lens)].clone()),
+        (Some(_), None) => return,
+        (None, _) => e.camera.clone(),
+    };
+    let Some((photo, size, icc)) = base else {
+        return;
+    };
+    (e.photo, e.size, e.icc, e.on) = (Some(photo), size, icc, on);
+    // (what was seen in the other one is a little beside it here)
+    (e.framed, e.sky, e.front, e.auto) = (None, None, None, None);
 }
 
 fn step(e: &mut Editing) {
@@ -259,6 +295,28 @@ fn show(e: &Editing, ui: &PhotosWindow) {
     g.set_picked(!e.picked.is_empty());
     g.set_can_redo(e.at + 1 < e.past.len());
     g.set_has_marks(!e.edit.marks.is_empty());
+    let raw = e.edit.raw.unwrap_or_default();
+    g.set_raw(e.edit.raw.is_some());
+    g.set_white(match raw.balance {
+        Balance::Camera => 0,
+        Balance::Auto(_) => 1,
+        Balance::Daylight => 2,
+        Balance::Cloudy => 3,
+        Balance::Shade => 4,
+        Balance::Lamp => 5,
+        Balance::Tube => 6,
+        Balance::Spot(_) => 7,
+    });
+    g.set_noise(raw.noise);
+    g.set_colour_noise(raw.colour_noise);
+    g.set_lens_on(raw.lens);
+    g.set_deep(raw.deep);
+    // (a new sky and what's instead of something gone lie on the picture they were made for)
+    g.set_raw_held(e.edit.replaces() || e.seeking || e.seeking_front || g.get_erasing());
+    let lens = e.raw.as_ref().and_then(|r| r.0.lens()).unwrap_or_default();
+    if g.get_lens() != lens {
+        g.set_lens(lens.into());
+    }
     let Some(photo) = &e.photo else { return };
     let mut edit = e.edit.clone();
     if g.get_comparing() {
@@ -275,6 +333,7 @@ fn show(e: &Editing, ui: &PhotosWindow) {
     }
     *NEXT.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(Job {
         photo: photo.clone(),
+        raw: e.raw.as_ref().map(|r| r.0.clone()),
         edit,
         picked: if g.get_tool() == 4 && !g.get_comparing() {
             e.picked.clone()
@@ -286,10 +345,56 @@ fn show(e: &Editing, ui: &PhotosWindow) {
     NEXT.1.notify_one();
 }
 
+/// A RAW that's being developed: what was worked out is kept while something after it changes.
+struct Developing {
+    photo: Arc<Photo>,
+    how: Develop,
+    ready: Ready,
+    /// What it's been lit as, and the result.
+    lit: Option<(Edit, RgbaImage)>,
+}
+
+impl Developing {
+    fn of(kept: &mut Option<Self>, photo: &Arc<Photo>, how: &Develop, edit: &Edit) -> RgbaImage {
+        let same = |d: &&mut Self| {
+            let now = (how.noise, how.colour_noise, how.lens);
+            Arc::ptr_eq(&d.photo, photo) && now == (d.how.noise, d.how.colour_noise, d.how.lens)
+        };
+        if kept.as_mut().filter(same).is_none() {
+            *kept = None;
+        }
+        let d = kept.get_or_insert_with(|| Developing {
+            photo: photo.clone(),
+            how: *how,
+            ready: photo.ready(how),
+            lit: None,
+        });
+        // (only what the light goes by)
+        let by = Edit {
+            filter: Filter::None,
+            filter_less: 0.0,
+            light: Light {
+                saturation: 0.0,
+                sharpness: 0.0,
+                vignette: 0.0,
+                ..edit.light
+            },
+            ..edit.clone()
+        };
+        if let Some((_, img)) = d.lit.as_ref().filter(|l| l.0 == by) {
+            return img.clone();
+        }
+        let img = develop::eight(&d.ready.developed(&by));
+        d.lit = Some((by, img.clone()));
+        img
+    }
+}
+
 /// Draws previews for as long as the app runs. Light and colour are kept while only the drawing or
 /// the shape changes: those then follow the hand without a wait.
 fn draw_previews(ui: slint::Weak<PhotosWindow>) {
     let mut kept: Option<(Arc<RgbaImage>, Edit, RgbaImage)> = None;
+    let mut dev: Option<Developing> = None;
     loop {
         let job = {
             let mut next = NEXT.0.lock().unwrap_or_else(|e| e.into_inner());
@@ -300,11 +405,13 @@ fn draw_previews(ui: slint::Weak<PhotosWindow>) {
                 // (closed: the copies needn't stay in the memory)
                 if OPENED.load(Ordering::Relaxed) == 0 {
                     kept = None;
+                    dev = None;
                 }
                 next = NEXT.1.wait(next).unwrap_or_else(|e| e.into_inner());
             }
         };
         let colours = Edit {
+            raw: job.edit.raw,
             gone: job.edit.gone.clone(),
             sky: job.edit.sky.clone(),
             blur: job.edit.blur.clone(),
@@ -320,9 +427,19 @@ fn draw_previews(ui: slint::Weak<PhotosWindow>) {
             .as_ref()
             .is_some_and(|(p, e, _)| Arc::ptr_eq(p, &job.photo) && *e == colours);
         if !same {
-            let mut img = (*job.photo).clone();
-            colours.replace(&mut img, true);
-            colours.colours(&mut img);
+            let img = match (&job.raw, &colours.raw) {
+                (Some(raw), Some(how)) => {
+                    let mut img = Developing::of(&mut dev, raw, how, &colours);
+                    colours.after_raw().colours(&mut img);
+                    img
+                }
+                _ => {
+                    let mut img = (*job.photo).clone();
+                    colours.replace(&mut img, true);
+                    colours.colours(&mut img);
+                    img
+                }
+            };
             kept = Some((job.photo.clone(), colours, img));
         }
         let Some((_, _, coloured)) = &kept else {
@@ -380,6 +497,9 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
     g.set_can_strong(has_strong());
     g.set_can_suggest(framing::ready(&fetch::folder()));
     g.set_can_replace(save::same_kind(&path));
+    g.set_can_raw(file_types::is_raw(&path) && develop::there());
+    g.set_reading_raw(false);
+    g.set_spotting(false);
     let size = shown.size();
     g.set_picture(shown);
     NOW.with(|n| {
@@ -398,6 +518,9 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
             framed: None,
             ideas: Vec::new(),
             icc: None,
+            camera: None,
+            raw: None,
+            on: None,
             sky: None,
             seeking: false,
             front: None,
@@ -456,6 +579,7 @@ pub fn open(ui: &PhotosWindow, path: PathBuf, shown: Image) {
                     .collect::<Vec<_>>(),
             )));
             with(&ui, |e| {
+                e.camera = Some((photo.clone(), size, icc.clone()));
                 e.photo = Some(photo);
                 e.size = size;
                 e.icc = icc;
@@ -518,6 +642,121 @@ fn give_back() {
     }
 }
 
+fn raw_held() -> String {
+    tr!(
+        "First take away what was erased, the new sky, and the blur: they were made for this picture."
+    )
+}
+
+fn set_raw(ui: &PhotosWindow, done: bool, f: impl FnOnce(&mut Develop)) {
+    change(ui, done, |e| {
+        if let Some(d) = &mut e.edit.raw {
+            f(d);
+        }
+    });
+}
+
+/// The RAW is developed instead of the camera's own picture taken, or not any more.
+fn develop_raw(ui: &PhotosWindow) {
+    let g = ui.global::<E>();
+    if g.get_reading_raw() {
+        return;
+    }
+    if g.get_raw_held() {
+        g.set_hint(raw_held().into());
+        return;
+    }
+    g.set_spotting(false);
+    let mut path = None;
+    change(ui, true, |e| {
+        if e.edit.raw.is_some() {
+            e.edit.raw = None;
+        } else if e.raw.is_some() {
+            e.edit.raw = Some(Develop::default());
+        } else if e.camera.is_some() {
+            path = Some(e.path.clone());
+        }
+    });
+    let Some(path) = path else { return };
+    g.set_reading_raw(true);
+    g.set_problem("".into());
+    let opened = OPENED.load(Ordering::Relaxed);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let read = std::panic::catch_unwind(|| {
+            let photo = Photo::open(&path, Some(SIDE as usize))?;
+            let base = |lens: bool| -> Base {
+                let how = Develop {
+                    lens,
+                    ..Develop::default()
+                };
+                (Arc::new(photo.ready(&how).plain()), photo.size(), None)
+            };
+            let plain = base(false);
+            let right = photo.lens().map_or_else(|| plain.clone(), |_| base(true));
+            Some((Arc::new(photo), [plain, right]))
+        });
+        let read = read.ok().flatten();
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if OPENED.load(Ordering::Relaxed) != opened {
+                return;
+            }
+            let g = ui.global::<E>();
+            g.set_reading_raw(false);
+            let Some(read) = read else {
+                g.set_problem(tr!("This RAW can't be developed here.").into());
+                return;
+            };
+            change(&ui, true, |e| {
+                e.raw = Some(read);
+                // (something may have been put on the camera's picture in the meantime)
+                if !e.edit.replaces() {
+                    e.edit.raw = Some(Develop::default());
+                }
+            });
+        });
+    });
+}
+
+/// What's white: worked out from the photo, or from a place in it that somebody says is grey.
+fn find_white(ui: &PhotosWindow, spot: Option<(f32, f32)>) {
+    let found = NOW.with(|n| {
+        let n = n.borrow();
+        let e = n.as_ref()?;
+        Some((e.raw.as_ref()?.0.clone(), e.edit.raw?))
+    });
+    let Some((photo, how)) = found else { return };
+    let opened = OPENED.load(Ordering::Relaxed);
+    let w = ui.as_weak();
+    std::thread::spawn(move || {
+        let ready = photo.ready(&Develop {
+            noise: 0.0,
+            colour_noise: 0.0,
+            ..how
+        });
+        let to = match spot {
+            Some((x, y)) => ready.spot(x, y).map(Balance::Spot),
+            None => Some(Balance::Auto(ready.auto())),
+        };
+        let _ = w.upgrade_in_event_loop(move |ui| {
+            if OPENED.load(Ordering::Relaxed) != opened {
+                return;
+            }
+            let g = ui.global::<E>();
+            match to {
+                Some(to) => {
+                    g.set_spotting(false);
+                    set_raw(&ui, true, |d| d.balance = to);
+                }
+                None => g.set_hint(
+                    tr!("That place isn't grey, or it's too bright or too dark. Try another one.")
+                        .into(),
+                ),
+            }
+        });
+    });
+}
+
 /// Takes out what's painted over, on a thread of its own.
 fn erase(e: &mut Editing, ui: &PhotosWindow) {
     let g = ui.global::<E>();
@@ -530,6 +769,7 @@ fn erase(e: &mut Editing, ui: &PhotosWindow) {
     g.set_erased(if big { 0.0 } else { -1.0 });
     STOP.store(false, Ordering::Release);
     let (path, marks, gone) = (e.path.clone(), e.picked.clone(), e.edit.gone.clone());
+    let raw = e.edit.raw;
     let opened = OPENED.load(Ordering::Relaxed);
     let w = ui.as_weak();
     std::thread::spawn(move || {
@@ -544,7 +784,7 @@ fn erase(e: &mut Editing, ui: &PhotosWindow) {
             OPENED.load(Ordering::Relaxed) == opened && !STOP.load(Ordering::Acquire)
         };
         let far: Option<&(dyn Fn(f32) -> bool + Sync)> = if big { Some(&far) } else { None };
-        let work = || erased(&path, opened, &gone, &marks, far);
+        let work = || erased(&path, raw, opened, &gone, &marks, far);
         let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work))
             .unwrap_or_else(|_| Err(tr!("That didn't work. Try a smaller part of it.")));
         if big {
@@ -576,20 +816,27 @@ static STOP: AtomicBool = AtomicBool::new(false);
 /// `far`: with the strong one, and it's told how far that is.
 fn erased(
     path: &std::path::Path,
+    raw: Option<Develop>,
     opened: u64,
     gone: &[Arc<Patch>],
     marks: &[Mark],
     far: Option<&(dyn Fn(f32) -> bool + Sync)>,
 ) -> Result<Patch, String> {
+    // (the same picture whatever its light)
+    let of = |d: Develop| (d.noise.to_bits(), d.colour_noise.to_bits(), d.lens);
     let (full, icc) = {
         let mut kept = locked(&FULL);
         match &*kept {
-            Some((o, f)) if *o == opened => f.clone(),
+            Some((o, f)) if *o == (opened, raw.map(of)) => f.clone(),
             _ => {
-                let (img, icc) =
-                    thumbs::decode_with_colours(path).ok_or(tr!("This photo can't be read."))?;
-                let full = (Arc::new(img.into_rgba8()), icc);
-                *kept = Some((opened, full.clone()));
+                *kept = None;
+                let full = match &raw {
+                    Some(how) => Photo::open(path, None).map(|p| (p.ready(how).plain(), None)),
+                    None => thumbs::decode_with_colours(path).map(|(i, icc)| (i.into_rgba8(), icc)),
+                };
+                let (img, icc) = full.ok_or(tr!("This photo can't be read."))?;
+                let full = (Arc::new(img), icc);
+                *kept = Some(((opened, raw.map(of)), full.clone()));
                 full
             }
         }
@@ -882,6 +1129,9 @@ fn look_for_sky(e: &mut Editing, ui: &PhotosWindow) {
             g.set_sky_seen(if found.is_some() { 2 } else { 3 });
             with(&ui, |e| {
                 e.seeking = false;
+                if !e.photo.as_ref().is_some_and(|p| Arc::ptr_eq(p, &photo)) {
+                    return;
+                }
                 g.set_settling(e.seeking_front && e.edit.blur.is_some());
                 // (a new sky reaches to where something was, now: that's the same step still)
                 let settled = e.past[e.at] == e.edit;
@@ -938,6 +1188,9 @@ fn look_for_front(e: &mut Editing, ui: &PhotosWindow) {
             g.set_front_seen(if found.is_some() { 2 } else { 3 });
             with(&ui, |e| {
                 e.seeking_front = false;
+                if !e.photo.as_ref().is_some_and(|p| Arc::ptr_eq(p, &photo)) {
+                    return;
+                }
                 g.set_settling(e.seeking && e.edit.sky.is_some());
                 // (the same step still, with what's in front now; or nothing is)
                 let settled = e.past[e.at] == e.edit && gone == e.edit.gone;
@@ -1366,9 +1619,53 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             e.edit = e.past[e.at].clone();
         }
     }));
-    on!(on_without, |ui, i| change(ui, true, |e| {
-        e.edit = e.edit.without(i as usize);
+    on!(on_without, |ui, i| {
+        let mut held = false;
+        change(ui, true, |e| {
+            let to = e.edit.without(i as usize);
+            held = to.raw.is_some() != e.edit.raw.is_some() && e.edit.replaces();
+            if !held {
+                e.edit = to;
+            }
+        });
+        if held {
+            ui.global::<E>().set_hint(raw_held().into());
+        }
+    });
+    on!(on_develop_raw, |ui| develop_raw(ui));
+    on!(on_set_balance, |ui, i| {
+        let g = ui.global::<E>();
+        g.set_spotting(i == 7 && !g.get_spotting());
+        let to = match i {
+            0 => Balance::Camera,
+            1 => return find_white(ui, None),
+            2 => Balance::Daylight,
+            3 => Balance::Cloudy,
+            4 => Balance::Shade,
+            5 => Balance::Lamp,
+            6 => Balance::Tube,
+            _ => return,
+        };
+        set_raw(ui, true, |d| d.balance = to);
+    });
+    on!(on_spot, |ui, x, y| {
+        let mut at = None;
+        with(ui, |e| at = Some(e.in_photo(x, y)));
+        find_white(ui, at);
+    });
+    on!(on_set_noise, |ui, v, done| set_raw(ui, done, |d| d.noise =
+        v.clamp(0.0, 1.0)));
+    on!(on_set_colour_noise, |ui, v, done| set_raw(ui, done, |d| {
+        d.colour_noise = v.clamp(0.0, 1.0)
     }));
+    on!(on_turn_lens, |ui| {
+        if ui.global::<E>().get_raw_held() {
+            ui.global::<E>().set_hint(raw_held().into());
+        } else {
+            set_raw(ui, true, |d| d.lens = !d.lens);
+        }
+    });
+    on!(on_turn_deep, |ui| set_raw(ui, true, |d| d.deep = !d.deep));
     on!(on_all_away, |ui| change(ui, true, |e| {
         e.edit = Edit::default();
         e.aspect = 0;

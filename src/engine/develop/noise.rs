@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: © 2026 ArtCraft Team and the craft-libs contributors
-// SPDX-FileCopyrightText: © 2026 LightCraft Team
+// SPDX-FileCopyrightText: © 2026 ArtCraft Team and the LightCraft contributors
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 
@@ -27,6 +27,7 @@ const NR_MIN_BLEND: f32 = 0.01;
 const MIN_VARIANCE: f32 = 1e-14;
 const Y_COEFFICIENTS: [f32; 3] = [0.2627, 0.6780, 0.0593];
 
+#[cfg(test)]
 /// A fitted shot-noise slope and read-noise floor for Y, R-Y and B-Y.
 ///
 /// The variance in a plane is `shot_variance[i] * luminance + read_variance[i]`. Noise is
@@ -225,6 +226,7 @@ fn robust_line(points: &[(f64, f64, f64)]) -> Option<(f32, f32, f32)> {
     Some((alpha as f32, beta as f32, ymax))
 }
 
+#[cfg(test)]
 /// Measure noise in the picture: plane order is Y, R-Y and B-Y.
 pub fn measured(w: usize, h: usize, px: &[[u16; 3]]) -> Measured {
     let (noise, samples) = measure(w, h, px);
@@ -297,7 +299,7 @@ fn pilot_pick(
     }
 }
 
-trait BlurPixel: Copy + Default + Send + Sync {
+pub(super) trait BlurPixel: Copy + Default + Send + Sync {
     fn zero() -> Self;
     fn madd(self, other: Self, weight: f32) -> Self;
 }
@@ -406,7 +408,7 @@ fn box_vertical<T: BlurPixel>(src: &[T], dst: &mut Vec<T>, w: usize, h: usize, r
     dst.truncate(w * h);
 }
 
-fn gaussian<T: BlurPixel>(w: usize, h: usize, values: &[T], sigma: f32) -> Vec<T> {
+pub(super) fn gaussian<T: BlurPixel>(w: usize, h: usize, values: &[T], sigma: f32) -> Vec<T> {
     if w == 0 || h == 0 || values.len() != w.saturating_mul(h) || sigma.is_nan() || sigma <= 0.3 {
         return values.to_vec();
     }

@@ -13,6 +13,7 @@ use image::{Rgba, RgbaImage};
 use std::sync::Arc;
 
 use super::backdrop::Blur;
+use super::develop::Develop;
 use super::eraser::Patch;
 use super::sky::NewSky;
 
@@ -147,6 +148,9 @@ impl Default for Crop {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Edit {
+    /// The RAW is developed, rather than the camera's own picture of it taken. Light and white then act on what the
+    /// sensor saw (`develop`), before everything else here.
+    pub raw: Option<Develop>,
     /// What was taken out, and what's there instead, one over the other.
     pub gone: Vec<Arc<Patch>>,
     pub sky: Option<NewSky>,
@@ -186,6 +190,9 @@ impl Edit {
     /// What's been done, in words.
     pub fn steps(&self) -> Vec<String> {
         let mut out = Vec::new();
+        if self.raw.is_some() {
+            out.push(tr!("RAW developed"));
+        }
         match self.gone.len() {
             0 => {}
             n => out.push(tr!("{n} thing removed" | "{n} things removed" % n)),
@@ -315,7 +322,8 @@ impl Edit {
     /// Takes one of `steps` away again, by its place among them.
     pub fn without(&self, step: usize) -> Edit {
         let plain = Edit::default();
-        let ways: [fn(&mut Edit, &Edit); 18] = [
+        let ways: [fn(&mut Edit, &Edit); 19] = [
+            |e, _| e.raw = None,
             |e, _| e.gone.clear(),
             |e, _| e.sky = None,
             |e, _| e.blur = None,
@@ -355,6 +363,28 @@ impl Edit {
                 left.len() + 1 == now.len() && !left.contains(gone)
             })
             .unwrap_or_else(|| self.clone())
+    }
+
+    /// Is something in it that isn't the photo's own?
+    pub fn replaces(&self) -> bool {
+        !self.gone.is_empty() || self.sky.is_some() || self.blur.is_some()
+    }
+
+    /// What's left to do once the RAW is developed.
+    pub fn after_raw(&self) -> Edit {
+        Edit {
+            raw: None,
+            gone: Vec::new(),
+            sky: None,
+            blur: None,
+            light: Light {
+                saturation: self.light.saturation,
+                sharpness: self.light.sharpness,
+                vignette: self.light.vignette,
+                ..Light::default()
+            },
+            ..self.clone()
+        }
     }
 
     /// Does all of it to a photo that's the right way up.

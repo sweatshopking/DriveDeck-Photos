@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: © 2026 ArtCraft Team and the craft-libs contributors
+// SPDX-FileCopyrightText: © 2026 ArtCraft Team and the LightCraft contributors
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 
@@ -482,7 +483,8 @@ fn identity() -> [[f32; 3]; 3] {
     [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
 }
 
-/// Read the camera's white from its camera-to-linear-sRGB matrix and sensor white multipliers.
+/// What's white in the photo's own light. `matrix`: from the camera's colours, made white, to sRGB's; `white`: what the camera
+/// multiplied each colour by, in parts of what it would be in daylight.
 pub fn as_shot(matrix: [[f32; 3]; 3], white: [f32; 3]) -> White {
     if !matrix.iter().flatten().all(|v| v.is_finite())
         || white.iter().any(|v| !v.is_finite() || *v <= 0.0)
@@ -626,8 +628,9 @@ pub fn picked(px: &[[u16; 3]], matrix: [[f32; 3]; 3], as_shot: White) -> Option<
     (clean.temp > 2000.0 && clean.temp < 25000.0 && clean.tint.abs() <= 100.0).then_some(clean)
 }
 
-/// Apply a camera-space balance. `full` gives each channel's white point as a fraction of 65535.
-pub fn apply(w: usize, h: usize, px: &mut [[u16; 3]], full: [f32; 3], m: [[f32; 3]; 3]) {
+/// For the tests: a balance on the sensor's own numbers. `full` gives each channel's white point as a fraction of 65535.
+#[cfg(test)]
+fn apply(w: usize, h: usize, px: &mut [[u16; 3]], full: [f32; 3], m: [[f32; 3]; 3]) {
     if w == 0 || h == 0 || px.is_empty() || m == identity() {
         return;
     }
@@ -662,6 +665,7 @@ pub fn apply(w: usize, h: usize, px: &mut [[u16; 3]], full: [f32; 3], m: [[f32; 
     });
 }
 
+#[cfg(test)]
 fn smoothstep(lo: f32, hi: f32, x: f32) -> f32 {
     let t = ((x - lo) / (hi - lo)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)

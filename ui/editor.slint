@@ -44,6 +44,10 @@ export global E {
     out property <[color]> colours: [#ffffff, #ff5a4d, #ffb02e, #ffe14d, #4fd18b, #4aa8ff, #b983ff, #111317];
     // a value and whether the hand let go of it (then it's a step that can be undone)
     callback set-light(int, float, bool); callback auto(); in property <bool> improved;
+    // a RAW: developed from what the sensor saw. white: 0 as the camera thought, 1 worked out, 2 daylight, 3 cloudy, 4 shade, 5 lamp, 6 tube, 7 a grey spot
+    in property <bool> can-raw; in property <bool> raw; in property <bool> reading-raw; in property <bool> raw-held; in-out property <bool> spotting;
+    in property <int> white; in property <float> noise; in property <float> colour-noise; in property <string> lens; in property <bool> lens-on; in property <bool> deep;
+    callback develop-raw(); callback set-balance(int); callback spot(float, float); callback set-noise(float, bool); callback set-colour-noise(float, bool); callback turn-lens(); callback turn-deep();
     callback set-filter(int); callback set-filter-amount(float, bool);
     callback set-straighten(float, bool); callback turn(bool); callback mirror(); callback set-aspect(int); callback swap-aspect();
     callback crop-start(); callback crop-drag(int, float, float); callback crop-end(); callback crop-reset();
@@ -165,6 +169,9 @@ export component Editor inherits Rectangle {
             height: self.width * (stage.ph / stage.pw);
             x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
             Image { width: 100%; height: 100%; source: E.picture; image-fit: fill; }
+
+            if E.tool == 0 && E.raw && E.spotting && !E.comparing: TouchArea { mouse-cursor: crosshair;
+                clicked => { E.spot(self.mouse-x / self.width, self.mouse-y / self.height); keys.focus(); } }
 
             if E.tool == 3 && !E.comparing: TouchArea { mouse-cursor: crosshair;
                 pointer-event(e) => {
@@ -297,6 +304,8 @@ export component Editor inherits Rectangle {
             content-height: max(self.height, E.tool == 0 ? a.preferred-height : E.tool == 1 ? f.preferred-height : E.tool == 2 ? c.preferred-height : E.tool == 3 ? d.preferred-height : E.tool == 4 ? er.preferred-height : E.tool == 5 ? sk.preferred-height : bl.preferred-height);
             a := VerticalLayout { visible: E.tool == 0; width: parent.width; padding-left: 20px; padding-right: 20px; padding-bottom: 16px; alignment: start;
                 Rectangle { height: 48px; TextButton { y: 5px; width: 100%; text: E.improved ? @tr("Improved. Put it back") : @tr("Improve it for me"); icon: @image-url("icons/light.svg"); on: E.improved; clicked => { E.auto(); keys.focus(); } } }
+                if E.can-raw: Rectangle { height: 46px; TextButton { y: 2px; width: 100%; text: E.reading-raw ? @tr("Reading the RAW…") : E.raw ? @tr("RAW developed. Back to the camera's picture") : @tr("Develop the RAW"); icon: @image-url("icons/edit.svg"); on: E.raw; enabled: !E.reading-raw && E.ready; clicked => { E.develop-raw(); keys.focus(); } } }
+                if E.can-raw && !E.raw: Text { text: @tr("From what the sensor saw: more light comes back in the sky and the shadows, and you choose the white."); font-size: 12px; color: T.dim; wrap: word-wrap; }
                 Head { text: @tr("Light"); }
                 Slide { label: @tr("Exposure"); value: E.light[0]; set(v, done) => { E.set-light(0, v, done); } }
                 Slide { label: @tr("Contrast"); value: E.light[1]; set(v, done) => { E.set-light(1, v, done); } }
@@ -305,7 +314,20 @@ export component Editor inherits Rectangle {
                 Head { text: @tr("Colour"); }
                 Slide { label: @tr("Warmth"); value: E.light[4]; set(v, done) => { E.set-light(4, v, done); } }
                 Slide { label: @tr("Tint"); value: E.light[5]; set(v, done) => { E.set-light(5, v, done); } }
+                if E.raw: VerticalLayout { spacing: 8px; padding-top: 4px; padding-bottom: 6px;
+                    Text { text: @tr("The light it was taken in"); font-size: 13px; color: T.ink; }
+                    for row in [[{ n: @tr("As the camera thought"), i: 0 }, { n: @tr("Automatic"), i: 1 }], [{ n: @tr("Daylight"), i: 2 }, { n: @tr("Cloudy"), i: 3 }, { n: @tr("Shade"), i: 4 }], [{ n: @tr("Light bulb"), i: 5 }, { n: @tr("Tube light"), i: 6 }]]: HorizontalLayout { spacing: 8px;
+                        for r in row: TextButton { text: r.n; on: E.white == r.i; clicked => { E.set-balance(r.i); keys.focus(); } } }
+                    TextButton { text: E.spotting ? @tr("Click something grey or white") : @tr("Show what's grey"); on: E.white == 7 || E.spotting; clicked => { E.set-balance(7); keys.focus(); } } }
                 Slide { label: @tr("Saturation"); value: E.light[6]; set(v, done) => { E.set-light(6, v, done); } }
+                if E.raw: VerticalLayout {
+                    Head { text: @tr("Noise and lens"); }
+                    Slide { label: @tr("Less noise"); least: 0; value: E.noise; set(v, done) => { E.set-noise(v, done); } }
+                    Slide { label: @tr("Fewer specks of colour"); least: 0; usual: 0.9; value: E.colour-noise; set(v, done) => { E.set-colour-noise(v, done); } }
+                    if E.lens != "": Rectangle { height: 46px; TextButton { y: 4px; width: 100%; text: E.lens-on ? @tr("Lens put right") : @tr("Put the lens right"); on: E.lens-on; clicked => { E.turn-lens(); keys.focus(); } } }
+                    Text { text: E.lens != "" ? E.lens : @tr("What this lens bends or darkens isn't known, so that stays as it is."); font-size: 12px; color: T.dim; wrap: word-wrap; }
+                    Rectangle { height: 46px; TextButton { y: 6px; width: 100%; text: E.deep ? @tr("Saves every shade (PNG)") : @tr("Save every shade (PNG)"); on: E.deep; clicked => { E.turn-deep(); keys.focus(); } } }
+                    Text { text: E.deep ? @tr("With 16 bits a colour: a much bigger file.") : @tr("Saved as a JPEG, as usual."); font-size: 12px; color: T.dim; wrap: word-wrap; } }
                 Head { text: @tr("Finish"); }
                 Slide { label: @tr("Sharpness"); least: 0; value: E.light[7]; set(v, done) => { E.set-light(7, v, done); } }
                 Slide { label: @tr("Vignette"); value: E.light[8]; set(v, done) => { E.set-light(8, v, done); } }

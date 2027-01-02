@@ -793,6 +793,7 @@ impl Vignetting {
 
 impl Lens {
     /// Where the green of output pixel `(x, y)` is read from the source.
+    #[cfg(test)]
     pub fn point(&self, w: usize, h: usize, x: f32, y: f32) -> (f32, f32) {
         let Some(mapping) = self.mapping(w, h) else {
             return (x, y);

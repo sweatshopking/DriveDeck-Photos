@@ -1,110 +1,500 @@
+// SPDX-FileCopyrightText: © 2026 ArtCraft Team and the LightCraft contributors
 // SPDX-FileCopyrightText: © 2026 sweatshopking
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: MIT AND GPL-3.0-or-later
 
-//! Develops RAW photos from what the sensor saw. Begun on January 1, 2027, and not used by the window yet: what's there is
-//! the reading (`sensor`), light that comes back (`highlights`), and the start of the brightness curve (`light`).
-//! What comes next: the note project-photos-raw.md.
-#![allow(dead_code)]
+//! Develops RAW photos from what the sensor saw: light that was too bright comes back, noise goes, the lens's
+//! bends are straightened, the white is chosen, and the light ends up as the camera's own picture has it.
+//! (How a colour that's too bright for the screen fits in, `fitted`, is LightCraft's: packaging/THIRD-PARTY.md.)
 
 mod balance;
+mod curve;
 mod highlights;
 mod lens;
 mod light;
 mod noise;
 pub(super) mod rows;
 mod sensor;
+mod tone;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+use std::path::Path;
+use std::sync::{Arc, OnceLock};
 
-    /// DDP_RAWS: a folder with RAW photos of many cameras; DDP_ONLY: part of a name. Says how each is read, and what light the
-    /// camera's own picture made of which brightness (in stops from the one that became half as bright as can be).
-    #[test]
-    #[ignore]
-    fn probe() {
-        let only = std::env::var("DDP_ONLY").unwrap_or_default();
-        let mut all: Vec<_> = std::fs::read_dir(std::env::var("DDP_RAWS").unwrap())
-            .unwrap()
-            .map(|f| f.unwrap().path())
-            .filter(|p| p.to_string_lossy().contains(&only))
-            .collect();
-        all.sort();
-        for f in all {
-            let file = std::fs::read(&f).unwrap();
-            let name = f.file_name().unwrap().to_string_lossy().into_owned();
-            let t = std::time::Instant::now();
-            let Some(mut s) = sensor::Sensor::open(&file) else {
-                println!("{name}: no");
-                continue;
-            };
-            let open = t.elapsed().as_millis();
-            let Some((mut small, size)) = s.small(1920) else {
-                println!("{name}: no small");
-                continue;
-            };
-            let took = t.elapsed().as_millis() - open;
-            let t = std::time::Instant::now();
-            highlights::bring_back(&mut small);
-            let back = t.elapsed().as_millis();
-            let m = s.matrix;
-            let mut y: Vec<f32> = small
-                .px
-                .iter()
-                .map(|p| {
-                    let p = p.map(|v| f32::from(v) / 65535.0);
-                    light::luma(m.map(|r| (r[0] * p[0] + r[1] * p[1] + r[2] * p[2]).max(0.0)))
-                })
-                .collect();
-            y.sort_by(f32::total_cmp);
-            let Some(j) = crate::engine::raw::quick(&f) else {
-                println!("{name}: no jpeg");
-                continue;
-            };
-            let j = j.thumbnail(1000, 1000).into_rgb8();
-            let d = |v: u8| {
-                let v = f32::from(v) / 255.0;
-                if v <= 0.04045 {
-                    v / 12.92
-                } else {
-                    ((v + 0.055) / 1.055).powf(2.4)
-                }
-            };
-            let e = |l: f32| {
-                if l <= 0.003_130_8 {
-                    l * 12.92
-                } else {
-                    1.055 * l.powf(1.0 / 2.4) - 0.055
-                }
-            };
-            let mut yj: Vec<f32> = j.pixels().map(|p| e(light::luma(p.0.map(d)))).collect();
-            yj.sort_by(f32::total_cmp);
-            let at = |v: f32| {
-                let i = yj.partition_point(|a| *a < v);
-                let q = i as f32 / yj.len() as f32;
-                if !(0.002..0.998).contains(&q) {
-                    f32::NAN
-                } else {
-                    y[(q * y.len() as f32) as usize]
-                }
-            };
-            let half = at(0.5);
-            let c: Vec<String> = [
-                0.03f32, 0.06, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.992,
-            ]
-            .iter()
-            .map(|v| format!("{:.2}", (at(*v) / half).log2()))
-            .collect();
-            println!(
-                "CURVE {name}: {}x{} of {size:?} jpeg {}x{} open {open} small {took} back {back} full {:.2?} white {:.2?} half {half:.3} | {}",
-                small.w,
-                small.h,
-                j.width(),
-                j.height(),
-                small.full,
-                s.white,
-                c.join(" ")
-            );
+use image::{ImageBuffer, Rgba, RgbaImage};
+
+use super::edit::{Edit, Light};
+pub use balance::White;
+use curve::Curve;
+use light::{blown, decode, encode, lerp, luma, step};
+use sensor::{Sensor, Straight};
+
+pub type Deep = ImageBuffer<Rgba<u16>, Vec<u16>>;
+
+/// Which light the photo was taken in: what's white in it.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub enum Balance {
+    /// As the camera thought.
+    #[default]
+    Camera,
+    /// Worked out from the photo.
+    Auto(White),
+    Daylight,
+    Cloudy,
+    Shade,
+    Lamp,
+    Tube,
+    /// Somebody showed what's grey.
+    Spot(White),
+}
+
+/// How a RAW photo is developed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Develop {
+    pub balance: Balance,
+    /// 0 to 1: how much of the noise goes, and of the specks of colour.
+    pub noise: f32,
+    pub colour_noise: f32,
+    /// What the lens bent, darkened, and fringed is put right.
+    pub lens: bool,
+    /// It's saved with 16 bits a colour, as a PNG.
+    pub deep: bool,
+}
+
+impl Default for Develop {
+    fn default() -> Self {
+        Develop {
+            balance: Balance::Camera,
+            noise: 0.0,
+            colour_noise: 0.9,
+            lens: true,
+            deep: false,
         }
     }
 }
+
+/// Can RAW photos be developed on this PC?
+pub fn there() -> bool {
+    sensor::there()
+}
+
+fn lenses() -> Option<&'static lens::List> {
+    static LIST: OnceLock<Option<lens::List>> = OnceLock::new();
+    LIST.get_or_init(|| lens::List::read(include_bytes!("../../../data/lenses.ddp")))
+        .as_ref()
+}
+
+/// From the sensor's numbers to light and back, the same for a small picture and the whole one.
+#[derive(Debug, Clone)]
+struct Way {
+    /// From the camera's colours to sRGB's.
+    matrix: [[f32; 3]; 3],
+    as_shot: White,
+    curve: Curve,
+    /// The most each colour can be.
+    full: [f32; 3],
+    /// The number that's the sensor's white: where the first colour of something grey is full.
+    white: f32,
+}
+
+/// A RAW photo that was read: what the sensor saw, with the light that was too bright brought back.
+pub struct Photo {
+    seen: Straight,
+    way: Arc<Way>,
+    lens: Option<lens::Lens>,
+    /// How big this is against the whole photo.
+    scale: f32,
+    /// The camera's own picture, whose shape it gets.
+    shape: Option<(u32, u32)>,
+    whole: (usize, usize),
+}
+
+/// A photo whose noise and lens are done with: what's left is the light.
+pub struct Ready {
+    w: usize,
+    h: usize,
+    px: Vec<[u16; 3]>,
+    way: Arc<Way>,
+}
+
+fn of(m: &[[f32; 3]; 3], p: [f32; 3]) -> [f32; 3] {
+    m.map(|r| r[0] * p[0] + r[1] * p[1] + r[2] * p[2])
+}
+
+fn times(a: &[[f32; 3]; 3], b: &[[f32; 3]; 3]) -> [[f32; 3]; 3] {
+    std::array::from_fn(|i| std::array::from_fn(|j| (0..3).map(|k| a[i][k] * b[k][j]).sum()))
+}
+
+fn inverse(m: &[[f32; 3]; 3]) -> Option<[[f32; 3]; 3]> {
+    let m = m.map(|r| r.map(f64::from));
+    let part = |r: usize, c: usize| {
+        let (a, b, x, y) = ((r + 1) % 3, (r + 2) % 3, (c + 1) % 3, (c + 2) % 3);
+        m[a][x] * m[b][y] - m[a][y] * m[b][x]
+    };
+    let d: f64 = (0..3).map(|c| m[0][c] * part(0, c)).sum();
+    (d.abs() > 1e-9)
+        .then(|| std::array::from_fn(|i| std::array::from_fn(|j| (part(j, i) / d) as f32)))
+}
+
+/// What's left when a picture of this size gets the shape of `like`: nothing is cut when it's about the same, or wholly
+/// another one (a camera can be told to crop its own picture).
+fn cut((w, h): (usize, usize), like: Option<(u32, u32)>) -> (usize, usize) {
+    let Some((lw, lh)) = like.filter(|l| l.0 > 0 && l.1 > 0) else {
+        return (w, h);
+    };
+    let to = f64::from(lw) / f64::from(lh);
+    let by = (w as f64 / h as f64) / to;
+    if (by - 1.0).abs() > 0.03 {
+        (w, h)
+    } else if by > 1.0 {
+        (((h as f64 * to).round() as usize).clamp(1, w), h)
+    } else {
+        (w, ((w as f64 / to).round() as usize).clamp(1, h))
+    }
+}
+
+impl Photo {
+    /// `side`: small, with no side longer than that. None: all of it.
+    pub fn open(path: &Path, side: Option<usize>) -> Option<Self> {
+        let file = std::fs::read(path).ok()?;
+        let mut s = Sensor::open(&file)?;
+        let (mut seen, whole) = match side {
+            Some(side) => s.small(side)?,
+            None => {
+                let all = s.all()?;
+                let size = (all.w, all.h);
+                (all, size)
+            }
+        };
+        let matrix = s.matrix;
+        let white = std::array::from_fn(|i| s.white[i] / s.daylight[i]);
+        drop(s);
+        drop(file);
+        highlights::bring_back(&mut seen);
+        let least = seen.full.iter().copied().fold(1.0f32, f32::min);
+        let mut way = Way {
+            matrix,
+            as_shot: balance::as_shot(matrix, white),
+            curve: Curve::usual(),
+            full: seen.full,
+            white: least.max(1e-3),
+        };
+        let camera = super::raw::quick(path).map(|j| {
+            let size = (j.width(), j.height());
+            (size, j.thumbnail(1000, 1000).into_rgb8())
+        });
+        if let Some((_, j)) = &camera {
+            // (the same numbers from the small picture and from the whole one)
+            let small;
+            let mine = if seen.w.max(seen.h) > 1920 {
+                small = seen.clone().smaller(1920);
+                &small
+            } else {
+                &seen
+            };
+            let light: Vec<[f32; 3]> = mine.px.iter().map(|p| way.light(*p)).collect();
+            let jpeg: Vec<[u8; 3]> = j.pixels().map(|p| p.0).collect();
+            let size = (j.width() as usize, j.height() as usize);
+            let (mine, jpeg) = ((mine.w, mine.h, &light[..]), (size.0, size.1, &jpeg[..]));
+            way.curve =
+                curve::like_camera(mine, jpeg).unwrap_or_else(|| curve::as_bright(mine, jpeg));
+        }
+        let lens = super::metadata::from_path(path).ok().and_then(|m| {
+            lenses()?.find(&lens::Taken {
+                maker: m.make.as_deref().unwrap_or_default(),
+                model: m.model.as_deref().unwrap_or_default(),
+                lens: m.lens.as_deref().unwrap_or_default(),
+                focal: m.focal_length? as f32,
+                aperture: m.f_number.unwrap_or(0.0) as f32,
+            })
+        });
+        Some(Photo {
+            scale: seen.w as f32 / whole.0.max(1) as f32,
+            seen,
+            way: Arc::new(way),
+            lens,
+            shape: camera.map(|c| c.0),
+            whole,
+        })
+    }
+
+    /// How big the whole photo is.
+    pub fn size(&self) -> (u32, u32) {
+        let (w, h) = cut(self.whole, self.shape);
+        (w as u32, h as u32)
+    }
+
+    /// The lens it was taken with, when what it does to a picture is known.
+    pub fn lens(&self) -> Option<&str> {
+        self.lens.as_ref().map(|l| l.name.as_str())
+    }
+
+    /// Without its noise, and with the lens put right, if that's what `how` says.
+    pub fn ready(&self, how: &Develop) -> Ready {
+        let (w, h) = (self.seen.w, self.seen.h);
+        let mut px = self.seen.px.clone();
+        noise::quieter(
+            w,
+            h,
+            &mut px,
+            self.scale,
+            [1.0; 3],
+            how.colour_noise,
+            how.noise,
+        );
+        if let Some(l) = self.lens.as_ref().filter(|_| how.lens) {
+            px = l.straighten(w, h, &px).0;
+        }
+        let full = self.seen.full;
+        let s = Straight { w, h, px, full }.middle(cut((w, h), self.shape));
+        Ready {
+            w: s.w,
+            h: s.h,
+            px: s.px,
+            way: self.way.clone(),
+        }
+    }
+}
+
+/// The colours of a light that's too bright for the screen: a strong one stays itself and gets a little darker, a pale one
+/// goes over to white. `y`: how bright it is. (LightCraft's `gamut_fit_to`, `crates/pipeline/src/finish.rs`.)
+fn fitted(c: [f32; 3], y: f32) -> [f32; 3] {
+    let y = y.clamp(0.0, 1.0);
+    let low = c
+        .iter()
+        .filter(|v| **v < 0.0)
+        .fold(1.0f32, |m, v| m.min(y / (y - v).max(1e-9)));
+    let c = c.map(|v| y + (v - y) * low);
+    let most = c[0].max(c[1]).max(c[2]);
+    if most <= 1.0 {
+        return c;
+    }
+    let t = ((most - 1.0) / (most - y).max(1e-6)).clamp(0.0, 1.0);
+    let pale = c.map(|v| v + (y - v) * t);
+    let dark = luma(c) / most;
+    let strong = step(0.5, 0.9, (most - c[0].min(c[1]).min(c[2])) / most);
+    let (lost, most_lost) = (y - dark, 0.3 * y);
+    let share = if lost > 1e-6 && most_lost > 1e-9 {
+        most_lost / lost.hypot(most_lost) * strong
+    } else {
+        0.0
+    };
+    std::array::from_fn(|i| lerp(pale[i], c[i] / most, share))
+}
+
+impl Way {
+    fn light(&self, p: [u16; 3]) -> [f32; 3] {
+        of(&self.matrix, p.map(|v| f32::from(v) / 65535.0 / self.white))
+    }
+
+    /// The camera's colours to sRGB's, when `white` is white.
+    fn matrix_for(&self, white: White) -> [[f32; 3]; 3] {
+        let m = balance::matrix_for(self.matrix, self.as_shot, white);
+        times(&self.matrix, &m)
+    }
+
+    fn white_of(&self, balance: Balance, light: &Light) -> White {
+        let w = match balance {
+            Balance::Camera => self.as_shot,
+            Balance::Auto(w) | Balance::Spot(w) => w,
+            Balance::Daylight => balance::DAYLIGHT,
+            Balance::Cloudy => balance::CLOUDY,
+            Balance::Shade => balance::SHADE,
+            Balance::Lamp => balance::LAMP,
+            Balance::Tube => balance::TUBE,
+        };
+        if light.warmth == 0.0 && light.tint == 0.0 {
+            return w;
+        }
+        White {
+            // (even steps for the eye are even steps of 1 through the temperature)
+            temp: 1e6 / (1e6 / w.temp - light.warmth * 100.0).max(20.0),
+            tint: w.tint + light.tint * 60.0,
+        }
+    }
+}
+
+/// How the contrast moves what's shown, and nothing else: black, middle grey, and white stay. (craft-libs'
+/// `ToneMap::display`.)
+fn contrast(v: f32, much: f32) -> f32 {
+    if much == 0.0 {
+        return v;
+    }
+    let p = v.clamp(0.0, 1.0).powf(1.0 / 2.2);
+    let grey = 0.18f32.powf(1.0 / 2.2);
+    let p = p + much * 0.45 * (p - grey) * (1.0 - (2.0 * p - 1.0).powi(2));
+    p.clamp(0.0, 1.0).powf(2.2)
+}
+
+/// How many stops the slider means: fine steps near the middle, a lot at its ends.
+fn stops(exposure: f32) -> f32 {
+    exposure * (1.8 + 1.7 * exposure * exposure)
+}
+
+/// From light to the file's 16 bits, looked up.
+fn table() -> &'static [u16] {
+    static TABLE: OnceLock<Vec<u16>> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        (0..=65535u32)
+            .map(|i| (encode((i as f32 / 65535.0).powi(2)) * 65535.0).round() as u16)
+            .collect()
+    })
+}
+
+/// With 8 bits a colour.
+pub fn eight(img: &Deep) -> RgbaImage {
+    let px = img
+        .as_raw()
+        .iter()
+        .map(|v| ((u32::from(*v) + 128) / 257) as u8);
+    RgbaImage::from_raw(img.width(), img.height(), px.collect()).unwrap_or_default()
+}
+
+impl Ready {
+    /// As the camera's own picture has it, for what works on a picture: the eraser, the sky, who is in front.
+    pub fn plain(&self) -> RgbaImage {
+        let deep = self.light(Balance::Camera, &Light::default());
+        eight(&deep)
+    }
+
+    /// What was changed in the plain picture becomes light as if the sensor had seen it, so that everything else
+    /// is done to it as well.
+    fn with(&self, plain: &RgbaImage, changed: &RgbaImage) -> Ready {
+        let mut made = Ready {
+            px: self.px.clone(),
+            way: self.way.clone(),
+            ..*self
+        };
+        let size = (self.w as u32, self.h as u32);
+        let Some(back) = inverse(&self.way.matrix) else {
+            return made;
+        };
+        if plain.dimensions() != size || changed.dimensions() != size {
+            return made;
+        }
+        let (way, w) = (&self.way, self.w);
+        let (old, new) = (plain.as_raw(), changed.as_raw());
+        rows::each(&mut made.px, w, |y, row| {
+            for (x, p) in row.iter_mut().enumerate() {
+                let at = (y * w + x) * 4;
+                if old[at..at + 3] == new[at..at + 3] {
+                    continue;
+                }
+                let c: [f32; 3] = std::array::from_fn(|i| decode(f32::from(new[at + i]) / 255.0));
+                let l = luma(c);
+                let was = way.curve.back(l.min(0.996));
+                let k = if l > 1e-6 { was / l } else { 1.0 };
+                let light = c.map(|v| (l + (v - l) / way.curve.colour) * k);
+                *p = of(&back, light)
+                    .map(|v| (v * way.white * 65535.0).round().clamp(0.0, 65535.0) as u16);
+            }
+        });
+        made
+    }
+
+    /// Developed as `edit` says, with what it takes out or puts in. What's left to do is `edit.after_raw()`.
+    pub fn developed(&self, edit: &Edit) -> Deep {
+        let balance = edit.raw.unwrap_or_default().balance;
+        if !edit.replaces() {
+            return self.light(balance, &edit.light);
+        }
+        let plain = self.plain();
+        let mut new = plain.clone();
+        edit.replace(&mut new, true);
+        self.with(&plain, &new).light(balance, &edit.light)
+    }
+
+    /// What's white in it, worked out from all of it.
+    pub fn auto(&self) -> White {
+        balance::auto(self.w, self.h, &self.px, self.way.matrix, self.way.as_shot)
+    }
+
+    /// What's white when this place (in parts of the width and the height) is grey.
+    pub fn spot(&self, x: f32, y: f32) -> Option<White> {
+        let at = |v: f32, n: usize| ((v.clamp(0.0, 1.0) * n as f32) as usize).min(n - 1);
+        let (x, y) = (at(x, self.w), at(y, self.h));
+        let mut some = Vec::new();
+        for y in y.saturating_sub(2)..(y + 3).min(self.h) {
+            let row = &self.px[y * self.w..][..self.w];
+            some.extend_from_slice(&row[x.saturating_sub(2)..(x + 3).min(self.w)]);
+        }
+        let full = self.way.full;
+        let blown = |p: &[u16; 3]| (0..3).any(|c| f32::from(p[c]) >= full[c] * 65535.0 * 0.99);
+        if some.iter().any(blown) {
+            return None;
+        }
+        balance::picked(&some, self.way.matrix, self.way.as_shot)
+    }
+
+    /// The light and the white of `light`, in 16 bits and sRGB. The rest of it (saturation and so on) is for `Edit`.
+    pub fn light(&self, balance: Balance, light: &Light) -> Deep {
+        let (w, way) = (self.w, &*self.way);
+        let white = way.white_of(balance, light);
+        let chosen = way.matrix_for(white);
+        let same = white == way.as_shot;
+        let by = 1.0 / 65535.0 / way.white;
+        let exposure = stops(light.exposure);
+        let to_light = |p: [u16; 3]| {
+            let v = p.map(|v| f32::from(v) * by);
+            let c = of(&chosen, v);
+            if same {
+                return c;
+            }
+            // (where there was nothing but white, it's white in every light)
+            let much = blown(std::array::from_fn(|i| {
+                f32::from(p[i]) / 65535.0 / way.full[i]
+            }));
+            if much <= 0.0 {
+                return c;
+            }
+            let plain = of(&way.matrix, v);
+            std::array::from_fn(|i| lerp(c[i], plain[i], much))
+        };
+        let around = (light.highlights != 0.0 || light.shadows != 0.0).then(|| {
+            let luma = rows::made(w, self.h, |y, row: &mut [f32]| {
+                for (to, p) in row.iter_mut().zip(&self.px[y * w..]) {
+                    *to = luma(to_light(*p));
+                }
+            });
+            tone::Around::new(w, self.h, &luma)
+        });
+        // (what's shown of which light, over its square root)
+        const STEPS: usize = 8192;
+        const MOST: f32 = 4.0;
+        let shown: Vec<f32> = (0..=STEPS)
+            .map(|i| {
+                let l = (i as f32 / STEPS as f32).powi(2) * MOST;
+                contrast(way.curve.apply(l), light.contrast)
+            })
+            .collect();
+        let table = table();
+        let colour = way.curve.colour;
+        let mut out = vec![0u16; w * self.h * 4];
+        rows::each(&mut out, w * 4, |y, row| {
+            for (x, to) in row.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+                let more = exposure
+                    + around.as_ref().map_or(0.0, |a| {
+                        a.stops(x, y, exposure, light.highlights, light.shadows)
+                    });
+                let gain = more.exp2();
+                let c = to_light(self.px[y * w + x]).map(|v| v * gain);
+                let l = luma(c);
+                let c = if l > 1e-7 {
+                    let at = (l / MOST).min(1.0).sqrt() * STEPS as f32;
+                    let i = (at as usize).min(STEPS - 1);
+                    let to = lerp(shown[i], shown[i + 1], at - i as f32);
+                    let k = to / l;
+                    fitted(c.map(|v| (l + (v - l) * colour) * k), to)
+                } else {
+                    [0.0; 3]
+                };
+                for i in 0..3 {
+                    to[i] = table[(c[i].clamp(0.0, 1.0).sqrt() * 65535.0 + 0.5) as usize];
+                }
+                to[3] = 65535;
+            }
+        });
+        Deep::from_raw(w as u32, self.h as u32, out).unwrap_or_default()
+    }
+}
+
+#[cfg(test)]
+mod tests;
