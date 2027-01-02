@@ -238,15 +238,18 @@ fn clear_halves(to: &Path) {
 #[derive(Default)]
 pub struct Bringing {
     seen: HashSet<PathBuf>,
+    /// Those that couldn't be put there: tried again when the check ends.
+    later: HashSet<PathBuf>,
 }
 
 /// Too large for the drive they'd go to, or with a name it can't have: not copied again and again, until the next start.
 static NEVER: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
 
 /// Some couldn't be put in their folder, and never will; the others were.
-pub fn some_never() -> bool {
+pub fn some_never(from: &Path) -> bool {
     let n = NEVER.lock().unwrap_or_else(|e| e.into_inner());
-    n.as_ref().is_some_and(|n| !n.is_empty())
+    n.as_ref()
+        .is_some_and(|n| n.iter().any(|f| f.starts_with(from) && f.exists()))
 }
 
 impl Bringing {
@@ -282,7 +285,7 @@ impl Bringing {
             if !to.is_dir() || away(from, to, &came) {
                 return Err(ErrorKind::NotFound.into());
             }
-            if never.contains(&file) {
+            if never.contains(&file) || (!ended && self.later.contains(&file)) {
                 continue;
             }
             any = true;
@@ -301,10 +304,13 @@ impl Bringing {
                         ErrorKind::InvalidInput,
                         ErrorKind::InvalidFilename,
                     ];
-                    if for_good.contains(&e.kind()) {
+                    // (Windows says "the drive is full" of a file that's too large for it)
+                    let too_large = e.kind() == ErrorKind::StorageFull
+                        && super::free(to).is_some_and(|f| f > m.len());
+                    if too_large || for_good.contains(&e.kind()) {
                         never.insert(file);
                     } else {
-                        seen.insert(file);
+                        self.later.insert(file);
                         problem = Err(e);
                     }
                 }
@@ -324,9 +330,9 @@ fn photos_in(to: &Path) -> Option<Vec<(PathBuf, u64)>> {
     for e in walkdir::WalkDir::new(to) {
         let e = match e {
             Ok(e) => e,
-            // (a drive's own folders can't be looked into, like lost+found)
+            // (a drive's own folders can't be looked into, like lost+found, or another's recycle bin)
             Err(e)
-                if e.depth() == 1
+                if e.depth() > 0
                     && e.io_error().map(Error::kind) == Some(ErrorKind::PermissionDenied) =>
             {
                 continue;
@@ -383,10 +389,16 @@ fn begin_in(from: &Path, to: &Path) -> Result<()> {
     let mut new = Vec::new();
     for (rel, long) in photos {
         let at = from.join(&rel);
-        if let Some(dir) = at.parent().filter(|_| !at.exists()) {
-            std::fs::create_dir_all(dir)?;
-            hold(&at, long)?;
-            new.push(named(&rel));
+        match at.metadata() {
+            // (made the last time, and then it was cut short)
+            Ok(m) if blank(&at, &m) => new.push(named(&rel)),
+            // (one that waits to be brought)
+            Ok(_) => {}
+            Err(_) => {
+                std::fs::create_dir_all(at.parent().unwrap_or(from))?;
+                hold(&at, long)?;
+                new.push(named(&rel));
+            }
         }
     }
     came.add(new)
@@ -584,6 +596,13 @@ mod tests {
         std::fs::remove_file(to.join("2026/01/IMG_1.JPG")).unwrap();
         begin_in(&from, &to).unwrap();
         assert_eq!(all_in(&from).filter(|f| !unfinished(&f.0)).count(), 0);
+        // cut short while the places were made, and connected again: they're known all the same
+        put(&to, "2026/03/IMG_3.JPG", b"three");
+        begin_in(&from, &to).unwrap();
+        std::fs::remove_file(from.join(".came.held")).unwrap();
+        begin_in(&from, &to).unwrap();
+        Bringing::default().bring(&from, &to, true).unwrap();
+        assert_eq!(long(from.join("2026/03/IMG_3.JPG")), 5);
         // (and one that can't be read says nothing)
         assert!(begin(&d.path().join("no")).is_err());
     }

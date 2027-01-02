@@ -854,7 +854,7 @@ fn one_check(k: &Known, all: bool, tell: &impl Fn(), off: &dyn Fn() -> bool) -> 
                     Some(End::Failed(Trouble::Other))
                 }
                 // (the others came)
-                (Ok(()), Some(End::Done)) if took::some_never() => Some(End::Left),
+                (Ok(()), Some(End::Done)) if took::some_never(&from) => Some(End::Left),
                 (_, end) => end,
             }
         }
