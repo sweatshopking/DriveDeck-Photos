@@ -3192,6 +3192,9 @@ msgstr "finns inte där"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Det här fotot kan inte läsas, så det går inte att redigera."
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "Ta först bort beskärningen och ritningarna: RAW-filen och kamerans bild har inte samma form."
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "Ta först bort det som suddats ut, den nya himlen och oskärpan: de gjordes för den här bilden."
 

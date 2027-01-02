@@ -3172,6 +3172,9 @@ msgstr "없음"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "이 사진은 읽을 수 없어 편집할 수 없습니다."
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "먼저 자르기와 그림을 없애세요. RAW와 카메라 사진의 모양이 서로 다릅니다."
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "먼저 지운 부분, 새 하늘, 흐림 효과를 없애세요. 이 사진에 맞춰 만든 것입니다."
 

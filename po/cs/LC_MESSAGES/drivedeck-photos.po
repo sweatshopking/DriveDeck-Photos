@@ -3212,6 +3212,9 @@ msgstr "není tam"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Tuto fotku nelze přečíst, takže ji nelze upravit."
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "Nejdřív vraťte oříznutí a kresby: RAW a obrázek z fotoaparátu nemají stejný tvar."
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "Nejdřív vraťte to, co bylo vymazáno, novou oblohu a rozostření: byly vytvořeny pro tento obrázek."
 

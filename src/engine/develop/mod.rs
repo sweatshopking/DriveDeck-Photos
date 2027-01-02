@@ -21,7 +21,8 @@ use std::sync::{Arc, OnceLock};
 
 use image::RgbaImage;
 
-use super::edit::{Edit, Light, Rgba16Image, to_rgba8};
+use super::edit::{self, Edit, Light, Rgba16Image, to_rgba8};
+use super::tried::Notes;
 pub use balance::White;
 use curve::Curve;
 use light::{blown, decode, encode, lerp, luma, step};
@@ -152,7 +153,13 @@ fn cut((w, h): (usize, usize), like: Option<(u32, u32)>) -> (usize, usize) {
 impl Photo {
     /// `side`: small, with no side longer than that. None: all of it.
     pub fn open(path: &Path, side: Option<usize>) -> Option<Self> {
+        Self::open_noted(super::tried::notes(), path, side)
+    }
+
+    fn open_noted(notes: &Notes, path: &Path, side: Option<usize>) -> Option<Self> {
         let file = std::fs::read(path).ok()?;
+        // (let go of before `quick`, which has one of its own)
+        let trying = notes.begin(path)?;
         let mut s = Sensor::open(&file)?;
         let (mut seen, whole) = match side {
             Some(side) => s.small(side)?,
@@ -165,6 +172,7 @@ impl Photo {
         let matrix = s.matrix;
         let white = std::array::from_fn(|i| s.white[i] / s.daylight[i]);
         drop(s);
+        drop(trying);
         drop(file);
         highlights::bring_back(&mut seen);
         let least = seen.full.iter().copied().fold(1.0f32, f32::min);
@@ -225,9 +233,57 @@ impl Photo {
         self.lens.as_ref().map(|l| l.name.as_str())
     }
 
+    /// Light and colour that suit it, as its own sliders mean them. (The white isn't touched: it has choices of its own.)
+    pub fn improved(&self, how: &Develop) -> Light {
+        // (a few of its dots say enough)
+        let (w, h) = (self.seen.w, self.seen.h);
+        let by = (w.max(h) / 480).max(1);
+        let px = (0..h)
+            .step_by(by)
+            .flat_map(|y| self.seen.px[y * w..][..w].iter().step_by(by).copied())
+            .collect();
+        let r = Ready {
+            w: w.div_ceil(by),
+            h: h.div_ceil(by),
+            px,
+            way: self.way.clone(),
+        };
+        let shown = |l: &Light| to_rgba8(&r.light(how.balance, l));
+        let burnt = |img: &RgbaImage| {
+            img.pixels()
+                .filter(|p| p.0[..3].iter().any(|v| *v >= 252))
+                .count()
+        };
+        let now = shown(&Light::default());
+        let mut to = edit::auto(&now);
+        (to.warmth, to.tint) = (0.0, 0.0);
+        // (as many stops as it means for a picture)
+        let (mut low, mut high) = (0.0, to.exposure);
+        for _ in 0..12 {
+            let mid = (low + high) / 2.0;
+            if stops(mid) < to.exposure * 1.8 {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+        to.exposure = (low * 100.0).round() / 100.0;
+        // (bright parts have no end to run into here, as a picture's do: no more of them may burn out)
+        let most = burnt(&now) + r.px.len() / 100;
+        while to.exposure > 0.0 && burnt(&shown(&to)) > most {
+            to.exposure = if to.exposure < 0.04 {
+                0.0
+            } else {
+                (to.exposure * 70.0).floor() / 100.0
+            };
+        }
+        to
+    }
+
     /// Without its noise, and with the lens put right, if that's what `how` says.
     pub fn ready(&self, how: &Develop) -> Ready {
         let (w, h) = (self.seen.w, self.seen.h);
+        let mut way = self.way.clone();
         let mut px = self.seen.px.clone();
         noise::quieter(
             w,
@@ -239,15 +295,24 @@ impl Photo {
             how.noise,
         );
         if let Some(l) = self.lens.as_ref().filter(|_| how.lens) {
-            px = l.straighten(w, h, &px).0;
+            let by;
+            (px, by) = l.straighten(w, h, &px);
+            // (all of it is darker by that, to have room for brighter corners: so is what's white, and what's full)
+            if by != 1.0 {
+                way = Arc::new(Way {
+                    full: way.full.map(|v| v * by),
+                    white: way.white * by,
+                    ..(*way).clone()
+                });
+            }
         }
-        let full = self.seen.full;
+        let full = way.full;
         let s = Straight { w, h, px, full }.middle(cut((w, h), self.shape));
         Ready {
             w: s.w,
             h: s.h,
             px: s.px,
-            way: self.way.clone(),
+            way,
         }
     }
 }

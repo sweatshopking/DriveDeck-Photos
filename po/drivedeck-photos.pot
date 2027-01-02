@@ -3183,6 +3183,9 @@ msgstr ""
 msgid "This photo can't be read, so it can't be edited."
 msgstr ""
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr ""
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr ""
 

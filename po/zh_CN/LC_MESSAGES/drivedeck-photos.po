@@ -3172,6 +3172,9 @@ msgstr "不存在"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "无法读取这张照片，因此无法编辑。"
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "请先去掉裁剪和绘画：RAW 和相机图片的形状不同。"
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "请先去掉擦除的内容、新的天空和模糊效果：它们是为这张图片制作的。"
 

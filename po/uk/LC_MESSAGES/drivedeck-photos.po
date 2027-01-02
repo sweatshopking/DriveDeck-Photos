@@ -3212,6 +3212,9 @@ msgstr "немає"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Цю фотографію не вдається прочитати, тож її не можна редагувати."
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "Спершу приберіть кадрування й малюнки: RAW і знімок камери мають різну форму."
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "Спершу приберіть стерте, нове небо й розмиття: їх зроблено для цього зображення."
 

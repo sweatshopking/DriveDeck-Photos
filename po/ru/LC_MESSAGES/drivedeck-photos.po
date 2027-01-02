@@ -3212,6 +3212,9 @@ msgstr "нет"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Это фото не читается, поэтому его нельзя править."
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "Сначала уберите кадрирование и рисунки: у RAW и снимка камеры разная форма."
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "Сначала уберите стёртое, новое небо и размытие: они сделаны для этого изображения."
 

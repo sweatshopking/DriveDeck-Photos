@@ -3192,6 +3192,9 @@ msgstr "niet hier"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Deze foto kan niet worden gelezen, dus ook niet bewerkt."
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "Haal eerst de uitsnede en de tekeningen weg: de RAW en het beeld van de camera hebben niet dezelfde vorm."
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "Haal eerst weg wat is gewist, de nieuwe lucht en de vervaging: die zijn voor dit beeld gemaakt."
 

@@ -3172,6 +3172,9 @@ msgstr "ありません"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "この写真は読み込めないため、編集できません。"
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "先に切り抜きと描き込みを取り消してください。RAWとカメラの画像では縦横の形が違います。"
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "先に、消したもの、新しい空、ぼかしを取り消してください。この画像に合わせて作られています。"
 

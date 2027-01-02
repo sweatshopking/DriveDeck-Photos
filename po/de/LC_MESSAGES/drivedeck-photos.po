@@ -3186,6 +3186,9 @@ msgstr "nicht da"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Dieses Foto lässt sich nicht lesen, also auch nicht bearbeiten."
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "Nimm zuerst den Zuschnitt und die Zeichnungen zurück: Das RAW und das Bild der Kamera haben nicht dieselbe Form."
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "Nimm zuerst das Entfernte, den neuen Himmel und die Unschärfe zurück: Sie wurden für dieses Bild gemacht."
 

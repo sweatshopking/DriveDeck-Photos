@@ -642,6 +642,26 @@ fn give_back() {
     }
 }
 
+/// Is the picture wanted that isn't there now, and has it another shape? Then a crop and drawings would be beside what they
+/// were made for. (Some cameras crop their own picture, to 16:9 for example.)
+fn in_the_way(e: &Editing) -> bool {
+    let (Some((_, (w, h), _)), Some((raw, _))) = (&e.camera, &e.raw) else {
+        return false;
+    };
+    (e.edit.crop != Crop::ALL || !e.edit.marks.is_empty()) && other_shape((*w, *h), raw.size())
+}
+
+fn other_shape(a: (u32, u32), b: (u32, u32)) -> bool {
+    let shape = |s: (u32, u32)| s.0.max(1) as f32 / s.1.max(1) as f32;
+    (shape(a) / shape(b) - 1.0).abs() > 0.02
+}
+
+fn shape_held() -> String {
+    tr!(
+        "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+    )
+}
+
 fn raw_held() -> String {
     tr!(
         "First take away what was erased, the new sky, and the blur: they were made for this picture."
@@ -667,8 +687,12 @@ fn develop_raw(ui: &PhotosWindow) {
         return;
     }
     g.set_spotting(false);
-    let mut path = None;
+    let (mut path, mut held) = (None, false);
     change(ui, true, |e| {
+        held = in_the_way(e);
+        if held {
+            return;
+        }
         if e.edit.raw.is_some() {
             e.edit.raw = None;
         } else if e.raw.is_some() {
@@ -677,6 +701,9 @@ fn develop_raw(ui: &PhotosWindow) {
             path = Some(e.path.clone());
         }
     });
+    if held {
+        g.set_hint(shape_held().into());
+    }
     let Some(path) = path else { return };
     g.set_reading_raw(true);
     g.set_problem("".into());
@@ -707,19 +734,31 @@ fn develop_raw(ui: &PhotosWindow) {
                 g.set_problem(tr!("This RAW can't be developed here.").into());
                 return;
             };
+            let mut why = None;
             change(&ui, true, |e| {
                 e.raw = Some(read);
-                // (something may have been put on the camera's picture in the meantime)
-                if !e.edit.replaces() {
+                // (something may have been put on the camera's picture in the meantime, or is about to be)
+                if e.edit.replaces() || g.get_erasing() {
+                    why = Some(raw_held());
+                } else if in_the_way(e) {
+                    why = Some(shape_held());
+                } else {
                     e.edit.raw = Some(Develop::default());
                 }
             });
+            if let Some(why) = why {
+                g.set_hint(why.into());
+            }
         });
     });
 }
 
+/// Counts the whites that were asked for: the last one counts, whichever is found first.
+static WHITES: AtomicU64 = AtomicU64::new(0);
+
 /// What's white: worked out from the photo, or from a place in it that somebody says is grey.
 fn find_white(ui: &PhotosWindow, spot: Option<(f32, f32)>) {
+    let nth = WHITES.fetch_add(1, Ordering::Relaxed) + 1;
     let found = NOW.with(|n| {
         let n = n.borrow();
         let e = n.as_ref()?;
@@ -739,7 +778,7 @@ fn find_white(ui: &PhotosWindow, spot: Option<(f32, f32)>) {
             None => Some(Balance::Auto(ready.auto())),
         };
         let _ = w.upgrade_in_event_loop(move |ui| {
-            if OPENED.load(Ordering::Relaxed) != opened {
+            if OPENED.load(Ordering::Relaxed) != opened || WHITES.load(Ordering::Relaxed) != nth {
                 return;
             }
             let g = ui.global::<E>();
@@ -769,7 +808,7 @@ fn erase(e: &mut Editing, ui: &PhotosWindow) {
     g.set_erased(if big { 0.0 } else { -1.0 });
     STOP.store(false, Ordering::Release);
     let (path, marks, gone) = (e.path.clone(), e.picked.clone(), e.edit.gone.clone());
-    let raw = e.edit.raw;
+    let (raw, of) = (e.edit.raw, e.photo.clone());
     let opened = OPENED.load(Ordering::Relaxed);
     let w = ui.as_weak();
     std::thread::spawn(move || {
@@ -799,15 +838,23 @@ fn erase(e: &mut Editing, ui: &PhotosWindow) {
             }
             ui.global::<E>().set_erasing(false);
             match done {
+                // (undone, or begun anew, to the other picture meanwhile: it isn't for that one)
                 Ok(patch) => change(&ui, true, |e| {
-                    e.picked.clear();
-                    e.edit.gone.push(Arc::new(patch));
+                    if same(&e.photo, &of) {
+                        e.picked.clear();
+                        e.edit.gone.push(Arc::new(patch));
+                    }
                 }),
                 Err(_) if STOP.load(Ordering::Acquire) => {}
                 Err(why) => ui.global::<E>().set_problem(why.into()),
             }
         });
     });
+}
+
+/// Is it the very same picture?
+fn same(a: &Option<Arc<RgbaImage>>, b: &Option<Arc<RgbaImage>>) -> bool {
+    matches!((a, b), (Some(a), Some(b)) if Arc::ptr_eq(a, b))
 }
 
 /// The strong eraser isn't to go on.
@@ -1129,10 +1176,10 @@ fn look_for_sky(e: &mut Editing, ui: &PhotosWindow) {
             g.set_sky_seen(if found.is_some() { 2 } else { 3 });
             with(&ui, |e| {
                 e.seeking = false;
+                g.set_settling(e.seeking_front && e.edit.blur.is_some());
                 if !e.photo.as_ref().is_some_and(|p| Arc::ptr_eq(p, &photo)) {
                     return;
                 }
-                g.set_settling(e.seeking_front && e.edit.blur.is_some());
                 // (a new sky reaches to where something was, now: that's the same step still)
                 let settled = e.past[e.at] == e.edit;
                 if let (Some(s), Some(at)) = (&mut e.edit.sky, &found)
@@ -1188,10 +1235,10 @@ fn look_for_front(e: &mut Editing, ui: &PhotosWindow) {
             g.set_front_seen(if found.is_some() { 2 } else { 3 });
             with(&ui, |e| {
                 e.seeking_front = false;
+                g.set_settling(e.seeking && e.edit.sky.is_some());
                 if !e.photo.as_ref().is_some_and(|p| Arc::ptr_eq(p, &photo)) {
                     return;
                 }
-                g.set_settling(e.seeking && e.edit.sky.is_some());
                 // (the same step still, with what's in front now; or nothing is)
                 let settled = e.past[e.at] == e.edit && gone == e.edit.gone;
                 if settled && e.edit.blur.as_ref().map(|b| &b.front) != found.as_ref() {
@@ -1407,8 +1454,15 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
     on!(on_auto, |ui| {
         let mut fine = false;
         change(ui, true, |e| {
+            // (a RAW's depends on the white that's chosen)
+            if e.edit.raw.is_some() && !e.improved() {
+                e.auto = None;
+            }
             if let Some(p) = &e.photo {
-                let to = *e.auto.get_or_insert_with(|| edit::auto(p));
+                let to = *e.auto.get_or_insert_with(|| match (&e.edit.raw, &e.raw) {
+                    (Some(how), Some((raw, _))) => raw.improved(how),
+                    _ => edit::auto(p),
+                });
                 fine = to == Light::default();
                 if !fine {
                     e.improve(to);
@@ -1620,20 +1674,28 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
         }
     }));
     on!(on_without, |ui, i| {
-        let mut held = false;
+        let g = ui.global::<E>();
+        let mut held = None;
         change(ui, true, |e| {
             let to = e.edit.without(i as usize);
-            held = to.raw.is_some() != e.edit.raw.is_some() && e.edit.replaces();
-            if !held {
+            if to.raw.is_some() != e.edit.raw.is_some() {
+                if e.edit.replaces() || g.get_erasing() {
+                    held = Some(raw_held());
+                } else if in_the_way(e) {
+                    held = Some(shape_held());
+                }
+            }
+            if held.is_none() {
                 e.edit = to;
             }
         });
-        if held {
-            ui.global::<E>().set_hint(raw_held().into());
+        if let Some(why) = held {
+            g.set_hint(why.into());
         }
     });
     on!(on_develop_raw, |ui| develop_raw(ui));
     on!(on_set_balance, |ui, i| {
+        WHITES.fetch_add(1, Ordering::Relaxed);
         let g = ui.global::<E>();
         g.set_spotting(i == 7 && !g.get_spotting());
         let to = match i {
@@ -1748,4 +1810,17 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
             save(path, edit, copy);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_another_shape_is_in_the_way() {
+        assert!(other_shape((6000, 3375), (6000, 4000)));
+        assert!(!other_shape((6000, 4000), (6024, 4016)));
+        assert!(!other_shape((1620, 1080), (6000, 4000)));
+        assert!(!other_shape((0, 0), (0, 0)));
+    }
 }

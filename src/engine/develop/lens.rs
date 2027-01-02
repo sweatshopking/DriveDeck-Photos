@@ -850,6 +850,23 @@ impl Lens {
         (made, by)
     }
 
+    /// For the tests: a lens that only darkens its corners, to less than half.
+    #[cfg(test)]
+    pub(super) fn dark_corners() -> Self {
+        Lens {
+            name: "Dark".into(),
+            crop: 1.0,
+            center_x: 0.0,
+            center_y: 0.0,
+            distortion: None,
+            tca: None,
+            vignetting: Some(Vignetting {
+                crop: 1.0,
+                terms: [-0.6, 0.0, 0.0],
+            }),
+        }
+    }
+
     fn has_effect(&self) -> bool {
         self.distortion.is_some() || self.tca.is_some() || self.vignetting.is_some()
     }

@@ -558,11 +558,20 @@ pub fn matrix_for(matrix: [[f32; 3]; 3], as_shot: White, wanted: White) -> [[f32
 
 /// Measure the grey-world white in a straight, already sensor-white-balanced picture.
 pub fn auto(w: usize, h: usize, px: &[[u16; 3]], matrix: [[f32; 3]; 3], as_shot: White) -> White {
-    let Some(n) = w.checked_mul(h) else {
-        return clean_white(as_shot);
-    };
+    measured(w, h, px, matrix, as_shot).unwrap_or_else(|| clean_white(as_shot))
+}
+
+/// The same, or nothing when there's nothing to go by.
+fn measured(
+    w: usize,
+    h: usize,
+    px: &[[u16; 3]],
+    matrix: [[f32; 3]; 3],
+    as_shot: White,
+) -> Option<White> {
+    let n = w.checked_mul(h)?;
     if w == 0 || h == 0 || px.len() != n || !matrix.iter().flatten().all(|v| v.is_finite()) {
-        return clean_white(as_shot);
+        return None;
     }
     let camera_to_srgb = matrix_f64(matrix);
     let srgb_to_2020 = REC2020_TO_XYZ
@@ -571,7 +580,7 @@ pub fn auto(w: usize, h: usize, px: &[[u16; 3]], matrix: [[f32; 3]; 3], as_shot:
         .mul(SRGB_TO_XYZ);
     let convert = srgb_to_2020.mul(camera_to_srgb);
     if !convert.finite() {
-        return clean_white(as_shot);
+        return None;
     }
     let rgb: Vec<[f32; 3]> = rows::made(w, h, |y, row: &mut [[f32; 3]]| {
         for (out, input) in row.iter_mut().zip(&px[y * w..(y + 1) * w]) {
@@ -598,20 +607,17 @@ pub fn auto(w: usize, h: usize, px: &[[u16; 3]], matrix: [[f32; 3]; 3], as_shot:
         wsum += weight;
     }
     if wsum <= 0.0 || !wsum.is_finite() {
-        return clean_white(as_shot);
+        return None;
     }
     let avg = acc.map(|v| v / wsum);
     let source = clean_white(as_shot);
     let shot = white_xy(source);
-    let Some(white) = xyz_to_xy(checked_bradford(D65, shot).apply(REC2020_TO_XYZ.apply(avg)))
-    else {
-        return source;
-    };
+    let white = xyz_to_xy(checked_bradford(D65, shot).apply(REC2020_TO_XYZ.apply(avg)))?;
     let estimate = xy_white(white);
-    White {
+    Some(White {
         temp: estimate.temp.clamp(2000.0, 50000.0).round(),
         tint: estimate.tint.clamp(-150.0, 150.0).round(),
-    }
+    })
 }
 
 /// Estimate a spot white; reject black, clipped, and strongly off-locus patches.
@@ -623,7 +629,7 @@ pub fn picked(px: &[[u16; 3]], matrix: [[f32; 3]; 3], as_shot: White) -> Option<
     {
         return None;
     }
-    let found = auto(px.len(), 1, px, matrix, as_shot);
+    let found = measured(px.len(), 1, px, matrix, as_shot)?;
     let clean = clean_white(found);
     (clean.temp > 2000.0 && clean.temp < 25000.0 && clean.tint.abs() <= 100.0).then_some(clean)
 }

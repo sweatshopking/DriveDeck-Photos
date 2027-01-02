@@ -3192,6 +3192,9 @@ msgstr "non è qui"
 msgid "This photo can't be read, so it can't be edited."
 msgstr "Questa foto non si può leggere, quindi non si può modificare."
 
+msgid "First take away the crop and the drawings: the RAW and the camera's picture don't have the same shape."
+msgstr "Prima togli il ritaglio e i disegni: il RAW e l’immagine della fotocamera non hanno la stessa forma."
+
 msgid "First take away what was erased, the new sky, and the blur: they were made for this picture."
 msgstr "Prima togli ciò che è stato cancellato, il nuovo cielo e la sfocatura: sono stati fatti per questa immagine."
 

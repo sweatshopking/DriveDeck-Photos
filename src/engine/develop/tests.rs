@@ -326,6 +326,128 @@ fn a_raw_file_is_developed_small_and_whole() {
     assert!(off < w * h * 3 * 6, "{}", off as f32 / (w * h * 3) as f32);
 }
 
+fn photo(r: &Ready, lens: Option<lens::Lens>) -> Photo {
+    Photo {
+        seen: Straight {
+            w: r.w,
+            h: r.h,
+            px: r.px.clone(),
+            full: r.way.full,
+        },
+        way: r.way.clone(),
+        lens,
+        scale: 1.0,
+        shape: None,
+        whole: (r.w, r.h),
+    }
+}
+
+/// Room for bright corners is made by making all of it darker: that isn't to be seen.
+#[test]
+fn a_lens_put_right_leaves_the_middle_as_bright() {
+    let r = ready(90, 60, |x, y| {
+        if x < 12 && y < 12 {
+            [0.95; 3]
+        } else {
+            [0.3; 3]
+        }
+    });
+    let p = photo(&r, Some(lens::Lens::dark_corners()));
+    let at = |lens: bool| {
+        let how = Develop {
+            lens,
+            colour_noise: 0.0,
+            ..Develop::default()
+        };
+        let r = p.ready(&how);
+        let grey = r.spot(0.5, 0.5).is_some();
+        (
+            r.plain().get_pixel(45, 30).0,
+            r.plain().get_pixel(89, 59).0,
+            grey,
+        )
+    };
+    let (off, on) = (at(false), at(true));
+    assert!(off.0[1].abs_diff(on.0[1]) <= 1, "{off:?} {on:?}");
+    assert!(
+        on.1[1] > off.1[1] + 20,
+        "the corner is lighter: {off:?} {on:?}"
+    );
+    assert!(off.2 && on.2);
+}
+
+/// Full is still known as full when it was made darker with the rest.
+#[test]
+fn white_stays_white_with_the_lens_put_right() {
+    let r = ready(90, 60, |_, _| [1.0; 3]);
+    let r = photo(&r, Some(lens::Lens::dark_corners())).ready(&Develop::default());
+    assert!(r.spot(0.5, 0.5).is_none());
+    let d = r.light(Balance::Lamp, &Light::default());
+    assert!(
+        d.get_pixel(45, 30).0.iter().all(|v| *v > 65000),
+        "{:?}",
+        d.get_pixel(45, 30)
+    );
+}
+
+#[test]
+fn a_place_thats_too_dark_isnt_taken_for_grey() {
+    let r = ready(20, 20, |_, _| [0.005; 3]);
+    assert_eq!(r.spot(0.5, 0.5), None);
+    let r = ready(20, 20, |_, _| [0.05; 3]);
+    assert!(r.spot(0.5, 0.5).is_some());
+}
+
+#[test]
+fn improving_a_raw_burns_nothing_and_leaves_its_white() {
+    let all = scene(300, 200);
+    for (much, cast) in [
+        (0.1, [1.0, 1.0, 1.0]),
+        (0.3, [1.0, 0.8, 0.45]),
+        (0.9, [0.6, 0.8, 1.0]),
+    ] {
+        let r = ready(300, 200, |x, y| {
+            let p = all(x, y);
+            std::array::from_fn(|i| p[i] * much * cast[i])
+        });
+        let p = photo(&r, None);
+        let how = Develop {
+            balance: Balance::Auto(r.auto()),
+            ..Develop::default()
+        };
+        let l = p.improved(&how);
+        assert_eq!((l.warmth, l.tint), (0.0, 0.0), "{l:?}");
+        let burnt = |l: &Light| {
+            let d = r.light(how.balance, l);
+            d.pixels()
+                .filter(|p| p.0[..3].iter().any(|v| *v >= 252 * 257))
+                .count()
+        };
+        let (was, is) = (burnt(&Light::default()), burnt(&l));
+        assert!(is <= was + 300 * 200 / 40, "{much}: {was} {is} {l:?}");
+        if much < 0.2 {
+            assert!(l.exposure > 0.1, "a dark one gets brighter: {l:?}");
+        }
+    }
+}
+
+#[test]
+fn a_raw_that_ended_photos_is_left_alone() {
+    if !there() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("one.dng");
+    std::fs::write(&file, made_up(64, 48, scene(64, 48))).unwrap();
+    let at = dir.path().join("notes");
+    let notes = Notes::new(at.clone());
+    assert!(Photo::open_noted(&notes, &file, None).is_some());
+    for _ in 0..2 {
+        crate::engine::tried::tests::crash_over(&at, &file);
+    }
+    assert!(Photo::open_noted(&Notes::new(at), &file, None).is_none());
+}
+
 /// DDP_RAWS: a folder with RAW photos of many cameras; DDP_ONLY: part of a name; DDP_TO: a folder for pictures of what
 /// comes out. Says how each is read, how long it takes, and how far it is from the camera's own picture.
 #[test]
@@ -400,6 +522,15 @@ fn probe() {
             save("1-camera", j);
             save("2-plain", plain.into());
             save("3-light", other.into());
+            let light = photo.improved(&Develop::default());
+            println!("    {light:?}");
+            let edit = Edit {
+                raw: Some(Develop::default()),
+                light,
+                ..Edit::default()
+            };
+            let better = edit.after_raw().apply_deep(r.developed(&edit));
+            save("4-improved", to_rgba8(&better).into());
         }
     }
 }
