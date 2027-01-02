@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 use crate::engine::fetch;
 
 mod took;
-pub use took::start_over;
+pub use took::begin;
 
 /// What stands for it among the accounts in Options.
 pub const ID: &str = "icloud:";
@@ -164,14 +164,17 @@ pub enum Trouble {
     Full,
     /// The program is gone.
     Program,
+    /// The folder the photos go to is gone, or its drive.
+    Folder,
     Other,
 }
 
-const TROUBLES: [(Trouble, &str); 5] = [
+const TROUBLES: [(Trouble, &str); 6] = [
     (Trouble::None, ""),
     (Trouble::Closed, "closed"),
     (Trouble::Full, "full"),
     (Trouble::Program, "program"),
+    (Trouble::Folder, "folder"),
     (Trouble::Other, "other"),
 ];
 
@@ -282,6 +285,10 @@ pub fn called_off(which: u64) {
 /// Disconnects it: the sign-in goes, what was copied stays.
 pub fn forget() -> std::io::Result<()> {
     stop();
+    // (a check that's going on brings what it has when it stops)
+    if let Some(k) = known().filter(|_| busy().is_none()) {
+        bring_rest(&k);
+    }
     let _one = FILE.lock().unwrap_or_else(|e| e.into_inner());
     match std::fs::remove_dir_all(home()) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
@@ -429,7 +436,11 @@ fn hears(mut out: impl Read + Send + 'static, said: Arc<Mutex<Vec<u8>>>) {
 impl Run {
     pub fn start(program: &Path, k: &Known, only_sign_in: bool, all: bool) -> std::io::Result<Run> {
         let address = an_address();
-        let to = took::folder(k);
+        // (signing in copies nothing, and the folder may not be there yet)
+        let to = match only_sign_in {
+            true => session()?,
+            false => took::folder(&k.folder)?,
+        };
         drivedeck_core::core::create_private_dir(&to)?;
         let args = arguments(&address, k, &to, &session()?, only_sign_in, all);
         Self::with(program, &args, format!("{address}:8080"))
@@ -705,6 +716,9 @@ fn may() -> bool {
 /// different.
 pub fn watch(tell: impl Fn() + Send + 'static) {
     std::thread::spawn(move || {
+        if let Some(k) = known() {
+            bring_rest(&k);
+        }
         loop {
             let asked = WAKE.swap(false, Ordering::AcqRel);
             if let Some(k) = known()
@@ -769,8 +783,28 @@ fn ended(k: &mut Known, end: End, all: bool, now: u64) {
     }
 }
 
+/// What was copied whole when Photos closed, or a check was stopped.
+fn bring_rest(k: &Known) {
+    let Ok(from) = took::folder(&k.folder) else {
+        return;
+    };
+    if let Err(e) = took::Bringing::default().bring(&from, &k.folder, true) {
+        crate::note!(
+            "iCloud: what was copied couldn't be put in its folder: {}",
+            e.kind()
+        );
+    }
+}
+
 fn one_check(k: &Known, all: bool, tell: &impl Fn(), off: &dyn Fn() -> bool) -> Option<End> {
-    let from = took::folder(k);
+    // (never made anew here: its drive may only be away, and what goes beside it would be lost to sight)
+    let Ok(from) = took::folder(&k.folder) else {
+        return Some(End::Failed(Trouble::Folder));
+    };
+    if took::is_away(&from, &k.folder) {
+        return Some(End::Failed(Trouble::Folder));
+    }
+    bring_rest(k);
     let full = || {
         [&k.folder, &from]
             .iter()
@@ -782,8 +816,7 @@ fn one_check(k: &Known, all: bool, tell: &impl Fn(), off: &dyn Fn() -> bool) -> 
     let Some(program) = program() else {
         return Some(End::Failed(Trouble::Program));
     };
-    let run = std::fs::create_dir_all(&k.folder).and_then(|()| Run::start(&program, k, false, all));
-    match run {
+    match Run::start(&program, k, false, all) {
         Ok(run) => {
             let mut bringing = took::Bringing::default();
             let mut bring = |ended: bool| bringing.bring(&from, &k.folder, ended);
@@ -861,6 +894,7 @@ pub fn state(k: &Known) -> String {
         Trouble::Closed => return tr!("Apple doesn't let it in"),
         Trouble::Full => return tr!("Stopped: this drive is nearly full"),
         Trouble::Program => return tr!("The program icloudpd is gone"),
+        Trouble::Folder => return tr!("The drive with that folder isn't connected."),
         Trouble::Other => return tr!("The last check didn't work. It's tried again later"),
     }
     if !crate::settings::online() {

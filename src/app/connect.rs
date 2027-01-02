@@ -810,10 +810,16 @@ fn apple_sign_in(ui: &PhotosWindow, k: icloud::Known) {
             trouble: icloud::Trouble::None,
             ..k.clone()
         };
-        if icloud::known().is_none() {
-            icloud::start_over(&k);
-        }
-        let kept = std::fs::create_dir_all(&k.folder).and_then(|()| icloud::keep(&k));
+        let new = icloud::known().is_none();
+        let kept = std::fs::create_dir_all(&k.folder)
+            .and_then(|()| {
+                if new {
+                    icloud::begin(&k.folder)
+                } else {
+                    Ok(())
+                }
+            })
+            .and_then(|()| icloud::keep(&k));
         if let Err(e) = kept {
             return failed(tr!("It can't be kept on this computer: {}", e));
         }

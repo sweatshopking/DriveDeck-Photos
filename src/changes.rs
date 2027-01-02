@@ -1002,12 +1002,7 @@ fn as_then(lib: &Library, id: i64, kept: &std::path::Path) {
     let Ok(m) = std::fs::metadata(kept) else {
         return;
     };
-    // (one that was kept before its date was has the date of the edit: that says nothing)
-    let (when, made) = (m.modified().ok(), m.created().ok());
-    let older = when
-        .zip(made)
-        .is_some_and(|(w, m)| w + Duration::from_secs(2) < m);
-    if older && let Err(e) = lib.same_picture(id, scan::like(&m).1) {
+    if let Err(e) = lib.same_picture(id, scan::like(&m).1) {
         crate::note!("people of a photo that's back: {e}");
     }
 }
