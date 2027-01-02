@@ -70,10 +70,18 @@ made up.)
 - **Private place** behind a password, for photos that shouldn't show anywhere else in the app. It closes by itself after a
   while. The files themselves stay as they are, so other apps can still see them.
 
+- **Tidy up:** clear out screenshots in one go, sort a month with two keys, fill in missing places from the photos around
+  them, brighten many dark photos at once, and make an album of a trip. You see what will happen first, and it can be undone.
+- **Stars and tags** can be saved in the photos themselves, for other apps.
+- **Print** one photo or many.
+
 **Edit them, without losing the original**
 - Light, colour, filters, crop, straighten, turn, and drawing. **Improve it for me** does the light in one press.
 - **Erase** something and have the gap filled in, get **crops suggested**, or put in **another sky** from a photo of your
   own. All of it on your computer.
+- **Develop RAW photos:** bright parts come back, and white, noise, light, and what the lens bent can be set. The RAW file stays
+  as it is.
+- **Blur the background**, and edit **several photos at once**.
 - **Save a copy** as JPEG or PNG, smaller if you like, and without the location if you like.
 
 **Work with the cloud**
@@ -88,6 +96,10 @@ made up.)
   nothing is synced or copied for Photos.
 - **Nextcloud** 33 or newer, also on a server at home. Your favourites are the same in both, and deleted photos go to its
   recycle bin. Photos in end-to-end encrypted folders can't be shown.
+- **iCloud:** its photos are copied into a folder you choose, and new ones come every hour. It uses the free
+  [icloudpd](https://github.com/icloud-photos-downloader/icloud_photos_downloader). What you delete or edit in Photos stays as it is in
+  iCloud. Shared libraries aren't copied yet.
+  It's new, and hasn't been tried with many accounts.
 - A photo that's in both your OneDrive and your Nextcloud shows once. Deleting it deletes both. **Filter** shows one account
   at a time.
 

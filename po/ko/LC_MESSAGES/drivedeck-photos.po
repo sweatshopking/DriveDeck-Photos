@@ -3441,6 +3441,9 @@ msgstr "검색"
 msgid "The files couldn't be prepared: {}"
 msgstr "파일을 준비하지 못했습니다: {}"
 
+msgid "There isn't enough free memory for a photo this big. Close some other programs, then try again."
+msgstr "이렇게 큰 사진을 처리할 여유 메모리가 부족합니다. 다른 프로그램을 닫은 뒤 다시 시도하세요."
+
 msgid "Vivid"
 msgstr "선명하게"
 

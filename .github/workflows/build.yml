@@ -193,6 +193,8 @@ jobs:
         run: |
           export DDP_TOOLS=$(cygpath -u "$DDP_TOOLS") DDP_WINDOWS_LIBS=$PWD/windows-libs
           packaging/windows/build.sh ${{ matrix.arch }}
+          # (the sources are the same for both: one of them, or the release would write one file twice at a time)
+          [ ${{ matrix.arch }} = x86_64 ] || rm dist/windows-libs-sources.tar
       - uses: actions/upload-artifact@v7
         with:
           name: packages-windows-${{ matrix.arch }}
@@ -227,11 +229,10 @@ jobs:
 
   # Only for a tag like v0.1.0. DriveDeck and Photos itself look for SHA256SUMS.txt and check what
   # they download against it.
-  # Only Linux for now: a release doesn't wait for anything of Windows, and has nothing of it. Once Windows is ready, smoke-test-windows
-  # goes into "needs", "windows" into the pattern, and the check below goes.
+  # A release has everything for both systems, or there is none.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: smoke-test
+    needs: [licenses, test, check-windows, smoke-test, smoke-test-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -239,13 +240,16 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: packages-{deb-appimage,rpm}-*
+          pattern: packages-{deb-appimage,rpm,windows}-*
           path: dist
           merge-multiple: true
       - name: The tag is this version
         run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
-      - name: Nothing for Windows is in it
-        run: if find dist | grep -iE 'windows|\.exe$'; then exit 1; fi
+      - name: Every package is in it
+        run: |
+          ls -la dist
+          for end in .deb .rpm .AppImage -setup.exe; do [ "$(find dist -name "*$end" | wc -l)" = 2 ] || { echo "not two of $end"; exit 1; }; done
+          tar -tf dist/windows-libs-sources.tar >/dev/null
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS.txt
       - name: Publish release

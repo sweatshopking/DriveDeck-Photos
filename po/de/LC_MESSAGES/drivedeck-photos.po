@@ -3460,6 +3460,9 @@ msgstr "die Suche"
 msgid "The files couldn't be prepared: {}"
 msgstr "Die Dateien ließen sich nicht vorbereiten: {}"
 
+msgid "There isn't enough free memory for a photo this big. Close some other programs, then try again."
+msgstr "Für ein so großes Foto ist nicht genug Speicher frei. Andere Programme schließen und es dann noch einmal versuchen."
+
 msgid "Vivid"
 msgstr "Lebhaft"
 

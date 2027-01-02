@@ -3491,6 +3491,9 @@ msgstr "hledání"
 msgid "The files couldn't be prepared: {}"
 msgstr "Soubory se nepodařilo připravit: {}"
 
+msgid "There isn't enough free memory for a photo this big. Close some other programs, then try again."
+msgstr "Na takto velkou fotku není dost volné paměti. Zavřete některé jiné programy a zkuste to znovu."
+
 msgid "Vivid"
 msgstr "Živý"
 

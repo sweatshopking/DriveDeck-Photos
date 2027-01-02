@@ -6044,6 +6044,8 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
             Ok(m) => m,
             Err(e) => return (Change::Moved(Vec::new()), Some(e)),
         };
+        // (only a picture of the same kind may take a photo's place: never a RAW's, whoever asks)
+        let copy = copy || !save::same_kind(&file);
         let done = if copy {
             changes::save_copy(lib, t, &made.bytes, made.ext)
         } else {

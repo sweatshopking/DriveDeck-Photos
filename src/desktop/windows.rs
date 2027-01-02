@@ -83,6 +83,15 @@ pub fn letter_paper() -> bool {
     got != 0 && size == 1
 }
 
+/// How much memory programs can still have, in bytes, with what can be moved out of it.
+pub fn free_memory() -> Option<u64> {
+    use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    // SAFETY: plain numbers, and it says itself how long it is
+    let mut all: MEMORYSTATUSEX = unsafe { std::mem::zeroed() };
+    all.dwLength = size_of::<MEMORYSTATUSEX>() as u32;
+    (unsafe { GlobalMemoryStatusEx(&mut all) } != 0).then_some(all.ullAvailPageFile)
+}
+
 /// Opens a web page in the browser. Nothing else is opened this way: a file would be run.
 pub fn open_link(link: &str) {
     if is_page(link) {

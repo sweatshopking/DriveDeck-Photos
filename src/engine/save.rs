@@ -120,7 +120,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
     }
     let (img, colours) = match &edit.raw {
         Some(how) => {
-            let photo = develop::Photo::open(path, None).ok_or(tr!("This photo can't be read."))?;
+            let photo = develop::Photo::whole(path)?;
             let ready = photo.ready(how);
             drop(photo);
             (DynamicImage::ImageRgba16(ready.developed(edit)), None)

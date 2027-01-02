@@ -882,10 +882,12 @@ fn erased(
             _ => {
                 *kept = None;
                 let full = match &raw {
-                    Some(how) => Photo::open(path, None).map(|p| (p.ready(how).plain(), None)),
-                    None => thumbs::decode_with_colours(path).map(|(i, icc)| (i.into_rgba8(), icc)),
+                    Some(how) => Photo::whole(path).map(|p| (p.ready(how).plain(), None)),
+                    None => thumbs::decode_with_colours(path)
+                        .map(|(i, icc)| (i.into_rgba8(), icc))
+                        .ok_or(tr!("This photo can't be read.")),
                 };
-                let (img, icc) = full.ok_or(tr!("This photo can't be read."))?;
+                let (img, icc) = full?;
                 let full = (Arc::new(img), icc);
                 *kept = Some(((opened, raw.map(of)), full.clone()));
                 full

@@ -34,6 +34,16 @@ pub fn show_in_file_manager(path: &Path) {
     }
 }
 
+/// How much memory programs can still have, in bytes, with what can be moved out of it.
+pub fn free_memory() -> Option<u64> {
+    let all = std::fs::read_to_string("/proc/meminfo").ok()?;
+    let of = |name: &str| -> Option<u64> {
+        let line = all.lines().find_map(|l| l.strip_prefix(name))?;
+        line.split_whitespace().next()?.parse().ok()
+    };
+    Some((of("MemAvailable:")? + of("SwapFree:").unwrap_or(0)) * 1024)
+}
+
 /// Opens a web page, or a place like the trash, with what the desktop opens those with.
 pub fn open_link(link: &str) {
     let _ = std::process::Command::new("xdg-open")

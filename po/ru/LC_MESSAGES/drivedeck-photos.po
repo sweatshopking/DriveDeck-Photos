@@ -3491,6 +3491,9 @@ msgstr "поиск"
 msgid "The files couldn't be prepared: {}"
 msgstr "Не удалось подготовить файлы: {}"
 
+msgid "There isn't enough free memory for a photo this big. Close some other programs, then try again."
+msgstr "Для такого большого фото не хватает свободной памяти. Закройте другие программы и попробуйте ещё раз."
+
 msgid "Vivid"
 msgstr "Яркий"
 

@@ -19,6 +19,7 @@ mod tone;
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
+use drivedeck_core::tr;
 use image::RgbaImage;
 
 use super::edit::{self, Edit, Light, Rgba16Image, to_rgba8};
@@ -154,7 +155,27 @@ fn cut((w, h): (usize, usize), like: Option<(u32, u32)>) -> (usize, usize) {
     }
 }
 
+/// Without its noise and put right, a photo needs about this much more for each of its dots, in bytes.
+const ROOM: u64 = 52;
+
+/// Is there memory for so many dots? (Not known: it's tried.)
+fn room_for(dots: usize, free: Option<u64>) -> bool {
+    free.is_none_or(|f| dots as u64 * ROOM <= f)
+}
+
 impl Photo {
+    /// All of it, to be finished: not without the memory for that. A system that runs out of it ends Photos,
+    /// and what was being done to the photo would be gone.
+    pub fn whole(path: &Path) -> Result<Self, String> {
+        let all = Self::open(path, None).ok_or(tr!("This photo can't be read."))?;
+        match room_for(all.seen.px.len(), crate::desktop::free_memory()) {
+            true => Ok(all),
+            false => Err(tr!(
+                "There isn't enough free memory for a photo this big. Close some other programs, then try again."
+            )),
+        }
+    }
+
     /// `side`: small, with no side longer than that. None: all of it.
     pub fn open(path: &Path, side: Option<usize>) -> Option<Self> {
         Self::open_noted(super::tried::notes(), path, side)

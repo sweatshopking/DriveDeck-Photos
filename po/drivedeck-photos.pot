@@ -3457,6 +3457,9 @@ msgstr ""
 msgid "The files couldn't be prepared: {}"
 msgstr ""
 
+msgid "There isn't enough free memory for a photo this big. Close some other programs, then try again."
+msgstr ""
+
 msgid "Vivid"
 msgstr ""
 

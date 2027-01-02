@@ -3466,6 +3466,9 @@ msgstr "arama"
 msgid "The files couldn't be prepared: {}"
 msgstr "Dosyalar hazırlanamadı: {}"
 
+msgid "There isn't enough free memory for a photo this big. Close some other programs, then try again."
+msgstr "Bu kadar büyük bir fotoğraf için yeterli boş bellek yok. Başka programları kapatıp yeniden deneyin."
+
 msgid "Vivid"
 msgstr "Canlı"
 

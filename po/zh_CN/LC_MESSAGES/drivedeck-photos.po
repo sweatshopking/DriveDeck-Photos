@@ -3441,6 +3441,9 @@ msgstr "搜索"
 msgid "The files couldn't be prepared: {}"
 msgstr "未能准备文件：{}"
 
+msgid "There isn't enough free memory for a photo this big. Close some other programs, then try again."
+msgstr "可用内存不足，无法处理这么大的照片。请关闭一些其他程序，然后重试。"
+
 msgid "Vivid"
 msgstr "鲜艳"
 

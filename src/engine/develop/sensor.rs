@@ -146,6 +146,13 @@ pub fn there() -> bool {
     calls().is_some()
 }
 
+/// A sensor that lies at an angle: turned by LibRaw only at the end, so its dots aren't where a size says.
+fn angled(s: &Start, dots: Dots) -> bool {
+    (s.iwidth, s.iheight) != (s.width, s.height)
+        || s.iwidth > s.raw_width && dots != Dots::None
+        || s.iheight > s.raw_height && dots != Dots::None
+}
+
 impl<'a> Sensor<'a> {
     pub fn open(file: &'a [u8]) -> Option<Self> {
         let calls = calls()?;
@@ -265,10 +272,7 @@ impl<'a> Sensor<'a> {
             let s = self.start();
             let (image, flip) = (s.image, s.flip);
             let (w, h) = (usize::from(s.iwidth), usize::from(s.iheight));
-            // (a sensor that lies at an angle: turned by LibRaw only at the end)
-            let angled = (w, h) != (usize::from(s.width), usize::from(s.height))
-                || w > usize::from(s.raw_width) && dots != Dots::None
-                || h > usize::from(s.raw_height) && dots != Dots::None;
+            let angled = angled(s, dots);
             let most = (c.most)(self.raw) as f32;
             if image.is_null() || w < 8 || h < 8 || angled || most < 1.0 {
                 (c.forget)(self.raw);
@@ -326,7 +330,7 @@ impl<'a> Sensor<'a> {
                 (c.subtract)(self.raw);
                 let s = self.start();
                 let (w, h) = (usize::from(s.iwidth), usize::from(s.iheight));
-                if !s.image.is_null() && w * h > 0 {
+                if !s.image.is_null() && w * h > 0 && !angled(s, dots) {
                     let px = std::slice::from_raw_parts(s.image, w * h);
                     self.white = baked(px, (c.most)(self.raw) as f32, self.white);
                 }
@@ -354,7 +358,11 @@ impl<'a> Sensor<'a> {
             let most = (c.most)(self.raw) as f32;
             let s = self.start();
             let (w, h) = (usize::from(s.iwidth), usize::from(s.iheight));
-            if !s.image.is_null() && matches!(dots, Dots::Bayer | Dots::Six) && most > 1.0 {
+            if !s.image.is_null()
+                && matches!(dots, Dots::Bayer | Dots::Six)
+                && most > 1.0
+                && !angled(s, dots)
+            {
                 let px = std::slice::from_raw_parts(s.image, w * h);
                 self.real = gets_to(px, w, &self.pattern(), most);
             }

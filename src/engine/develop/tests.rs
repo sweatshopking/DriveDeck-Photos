@@ -646,3 +646,18 @@ fn probe() {
         }
     }
 }
+
+#[test]
+fn a_photo_too_big_for_the_memory_is_refused_beforehand() {
+    let gb = 1u64 << 30;
+    assert!(
+        !super::room_for(100_000_000, Some(4 * gb)),
+        "100 megapixels on 8 GB"
+    );
+    assert!(
+        super::room_for(24_000_000, Some(4 * gb)) && super::room_for(100_000_000, Some(8 * gb))
+    );
+    assert!(super::room_for(100_000_000, None), "not known: tried");
+    let free = crate::desktop::free_memory().unwrap();
+    assert!(free > gb / 8 && free < 1 << 50, "{free}");
+}
