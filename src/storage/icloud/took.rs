@@ -136,7 +136,10 @@ fn bring(here: &Path, rel: &Path, to: &Path, long: u64) -> Result<()> {
         let drive = |p: &Path| files::which(p).map(|w| w.0);
         if drive(here) == drive(&dir) {
             // (what's in it is on the disk before anything says that it came)
-            std::fs::File::open(here)?.sync_all()?;
+            // (Windows wants it open for writing; one that can't be is brought all the same)
+            if let Ok(f) = std::fs::File::options().write(true).open(here) {
+                f.sync_all()?;
+            }
             // (under a second name, so that it's still here if Photos ends before its place is kept)
             let second = here.with_file_name(format!(".~{}.tmp", std::process::id()));
             let _ = std::fs::remove_file(&second);
