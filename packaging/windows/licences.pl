@@ -9,9 +9,11 @@ use strict; use warnings; use JSON::PP; use File::Basename; use File::Find;
 my $texts = dirname(__FILE__) . '/licences';
 my @from = (
   [qr/^accesskit(_|$)/ => 'AccessKit/accesskit', qw(accesskit-AUTHORS accesskit-LICENSE-APACHE accesskit-LICENSE-MIT accesskit-LICENSE.chromium)],
+  [qr/^alloc-stdlib$/ => 'dropbox/rust-alloc-no-stdlib', 'alloc-no-stdlib-LICENSE'],
   [qr/^clipboard-win$/ => 'DoumanAsh/clipboard-win', 'clipboard-win-LICENSE'], [qr/^lyon_/ => 'nical/lyon', 'lyon-LICENSE-MIT'],
   [qr/^nom-language$/ => 'rust-bakery/nom', 'nom-LICENSE'], [qr/^rspolib$/ => 'mondeja/rspolib', 'rspolib-LICENSE'],
   [qr/^taffy$/ => 'DioxusLabs/taffy', 'taffy-LICENSE'], [qr/^tract-/ => 'sonos/tract', 'tract-LICENSE-MIT'],
+  [qr/^turbojpeg-sys$/ => 'honzasp/rust-turbojpeg', qw(turbojpeg-LICENSE turbojpeg-UNLICENSE)],
   [qr/^(vtable|const-field-offset)(-macro)?$/ => 'slint-ui/slint', 'slint-MIT.txt'], [qr/^(i-slint-.*|slint(-macros)?|drivedeck-core)$/ => 'LICENSE.txt'],
 );
 sub text { open my $h, '<:raw', $_[0] or die "$_[0]: $!"; my $s = do { local $/; <$h> }; $s =~ s/\r//g; $s =~ s/\s+\z//; $s }

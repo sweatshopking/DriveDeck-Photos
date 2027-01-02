@@ -128,6 +128,7 @@ fn in_use(s: &State, ui: &PhotosWindow) -> bool {
         || crate::editor::unsaved(ui)
         || ui.get_busy()
         || ui.global::<W>().get_done() >= 0.0
+        || ui.global::<R>().get_done() >= 0.0
         || ui.global::<J>().get_busy()
 }
 
@@ -142,6 +143,7 @@ fn close_by_itself(s: &mut State, ui: &PhotosWindow) {
     // (a question may name one of them)
     ui.invoke_put_away();
     s.private.waiting.clear();
+    s.to_print.clear();
     s.album = None;
     s.person = None;
     s.filter = None;
@@ -352,6 +354,8 @@ pub(super) fn close(s: &mut State) -> bool {
     }
     s.private.open = false;
     watch(s);
+    // (pages of them may have been opened in another app)
+    std::thread::spawn(|| crate::print::clear(Duration::ZERO));
     s.all = std::mem::take(&mut s.private.aside);
     for id in &s.private.ids {
         s.images.remove(id);

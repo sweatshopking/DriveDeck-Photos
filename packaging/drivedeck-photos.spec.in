@@ -32,6 +32,7 @@ cp -a %{stage}/. %{buildroot}/
 
 %files
 %license /usr/share/licenses/drivedeck-photos/LICENSE
+%license /usr/share/licenses/drivedeck-photos/libjpeg-turbo-*
 %doc /usr/share/doc/drivedeck-photos/THIRD-PARTY.md
 /usr/bin/drivedeck-photos
 /usr/share/applications/drivedeck-photos.desktop

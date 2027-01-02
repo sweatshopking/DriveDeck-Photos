@@ -93,6 +93,9 @@ fn dropping(file: Option<PathBuf>, over: bool) {
 /// Locations being saved, or waiting for it.
 static PLACING: AtomicU64 = AtomicU64::new(0);
 
+/// The window is closed: what takes long stops after the files it's at.
+static CLOSED: AtomicBool = AtomicBool::new(false);
+
 /// Changes to files one after the other, in the order they were asked for.
 struct Turns(Mutex<(u64, u64)>, Condvar);
 static TURNS: Turns = Turns(Mutex::new((0, 0)), Condvar::new());
@@ -201,12 +204,15 @@ mod content_page;
 mod copies_page;
 mod keep_here;
 mod loose;
+mod many;
 mod map_page;
 mod marks;
 #[cfg(test)]
 mod pretend;
+mod print_page;
 mod private_place;
 mod reading_page;
+mod ribbon;
 mod save_copies;
 mod sky_page;
 mod slideshow;
@@ -216,6 +222,8 @@ mod updates;
 struct State {
     /// A file that's looked at without being in Photos.
     loose: Option<loose::Loose>,
+    /// The photos the print window is about.
+    to_print: Vec<PathBuf>,
     keep: Option<keep_here::Plan>,
     /// Where photos were added the last time.
     added_to: Option<(String, String)>,
@@ -243,6 +251,8 @@ struct State {
     /// Stars and tags; and the filter: with as many stars or more (0: any).
     marks: crate::library::marks::Marks,
     stars: u8,
+    /// One category (`marks`); 0: any.
+    category: u8,
     /// Every item, newest first; `items` is what the timeline shows (all, or one folder's).
     all: Vec<Item>,
     /// Those that are the same as one of these, in another account (library/twins.rs).
@@ -295,6 +305,11 @@ struct State {
     towns: HashMap<i64, String>,
     /// The folder being browsed: (account, prefix); account None = the list of accounts.
     browse: (Option<String>, String),
+    /// The folder whose own photos the timeline's items are, on the Folders page (None: they're
+    /// Moments'), the room left above them for its subfolders, and where Moments was then.
+    items_of: Option<(String, String)>,
+    room_above: f32,
+    moments_at: f32,
     folders: Vec<FolderEntry>,
     /// Folders picked to be left out together, where a Shift+click starts from, and what to put
     /// back when leaving out is undone: only while its note is still the one that shows.
@@ -389,6 +404,7 @@ impl State {
             page: albums::Page::new(crate::settings::load().album_order as u8),
             marks: Default::default(),
             stars: 0,
+            category: 0,
             stacks: stacked::Stacks::new(!crate::settings::load().no_stacks),
             all: Vec::new(),
             doubles: HashMap::new(),
@@ -422,6 +438,9 @@ impl State {
             towns: HashMap::new(),
             browse: (None, String::new()),
             folder_picks: HashSet::new(),
+            items_of: None,
+            room_above: 0.0,
+            moments_at: 0.0,
             folder_last: None,
             folders_before: None,
             folders: Vec::new(),
@@ -437,6 +456,7 @@ impl State {
             small: HashMap::new(),
             asked: HashSet::new(),
             loose: None,
+            to_print: Vec::new(),
             queue,
             months: Vec::new(),
             memories: Vec::new(),
@@ -516,6 +536,7 @@ fn spot(s: &State, ui: &PhotosWindow) -> Spot {
         scale: s.scale,
         kind: s.kind,
         stars: s.stars,
+        category: s.category,
         inside: s.page.inside,
         only: s.only.clone(),
         query: s.query.clone(),
@@ -588,10 +609,20 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     ui.set_light(false);
     crate::player::close(ui);
     ui.set_search_text(t.query.as_str().into());
+    // (the place in what Moments showed until now is no place in another list)
+    let same = s.query == t.query
+        && s.filter == t.filter
+        && s.only_here == t.only_here
+        && s.only == t.only
+        && (s.album, s.person) == (t.album, t.person)
+        && (s.kind, s.stars, s.scale) == (t.kind, t.stars, t.scale)
+        && s.category == t.category;
+    let from_moments = s.items_of.is_none();
     s.view = t.view;
     s.scale = t.scale;
     s.kind = t.kind;
     s.stars = t.stars;
+    s.category = t.category;
     s.page.inside = t.inside;
     s.page.changing = None;
     s.only = t.only;
@@ -604,11 +635,14 @@ fn return_to(s: &mut State, ui: &PhotosWindow, t: Spot) {
     }
     s.person = t.person;
     s.browse = t.browse;
-    apply_filter(s);
-    albums::shelves(s);
     if s.view == 2 {
         folders(s, ui);
     }
+    apply_filter(s);
+    if !same && (from_moments || s.items_of.is_some()) {
+        s.moments_at = 0.0;
+    }
+    albums::shelves(s);
     if s.view == 4 {
         look_in_bin(s);
     }
@@ -636,6 +670,7 @@ fn leave_photo(s: &mut State, ui: &PhotosWindow) {
         come_back_to(s, ui, i);
     }
     (s.viewing, s.loose) = (None, None);
+    ui.global::<P>().set_pointing(0);
     s.view_gen += 1;
     CURRENT.store(s.view_gen, Ordering::Relaxed);
     ui.set_viewing(false);
@@ -662,6 +697,16 @@ fn quick<R>(f: impl FnOnce(&Library) -> rusqlite::Result<R>) -> Option<R> {
 /// `Item::when` as the clock showed it where the photo was taken.
 fn local_time(ts: i64) -> chrono::DateTime<Utc> {
     Utc.timestamp_opt(ts, 0).single().unwrap_or_else(Utc::now)
+}
+
+/// "Tue 29 Jun 2021 · 14:03", without the time where only the day is known.
+fn day_and_time(i: &Item) -> String {
+    let when = local_time(i.when);
+    let day = words::day_named(&when, true);
+    if i.only_day {
+        return day;
+    }
+    format!("{day} · {}", words::time(&when))
 }
 
 fn day_key(ts: i64) -> i64 {
@@ -693,6 +738,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     let yours_renewed = yours::check(&library_file());
     let (_, renewed) = Library::open_or_renew(&library_file());
+    if yours_renewed || renewed {
+        crate::note!("damaged, and made again: yours {yours_renewed}, the library {renewed}");
+    }
     let start_note = broken.or_else(|| {
         yours_renewed.then(|| {
             tr!("Your albums and favourites were damaged, so they're as they were a day or so ago. Your photos are fine.")
@@ -715,7 +763,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     words::window();
     // (once there is a window: before, there is nothing to tell it to)
     if let Err(e) = slint::set_xdg_app_id(APP_ID) {
-        eprintln!("The window goes without its name: {e}");
+        crate::note!("The window goes without its name: {e}");
     }
     // (as it was left; pictures for checks are always the same size)
     let left = if cfg!(feature = "shots") {
@@ -810,41 +858,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             show(s, ui);
         });
     });
-    ui.on_ribbon_clicked(|y| {
-        with(|s, ui| {
-            let at = ribbon_at(ui, y, s.months.len());
-            let top = scroll_for(&month_tops(s), at, most_scroll(s, ui));
-            go_to(s, ui, top);
-        });
-    });
     ui.on_wheel_step(|delta| {
         with(|s, ui| {
             let page = ui.get_win_height() - ui.get_grid_top();
             s.wheel.pixels(delta, std::time::Instant::now(), page)
         })
         .unwrap_or(0.0)
-    });
-    ui.on_ribbon_step(|delta| {
-        with(|s, ui| {
-            let by = s.wheel.months(delta, std::time::Instant::now());
-            if by != 0 {
-                let to = months_on(&month_tops(s), s.scroll, by).min(most_scroll(s, ui));
-                go_to(s, ui, to);
-            }
-        });
-    });
-    let w = ui.as_weak();
-    ui.on_ribbon_month(move |y| {
-        // (asked for while drawing: never when the state is in use)
-        STATE
-            .with(|s| {
-                let s = s.try_borrow().ok()?;
-                let s = s.as_ref()?;
-                let i = ribbon_at(&w.upgrade()?, y, s.months.len()) as usize;
-                s.months.get(i).map(|m| month_short(m.0))
-            })
-            .unwrap_or_default()
-            .into()
     });
     ui.on_scale_clicked(|v| {
         with(|s, ui| {
@@ -861,6 +880,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     copies_page::connect(&ui);
+    ribbon::connect(&ui);
     sky_page::connect(&ui);
     stacked::connect(&ui);
     slideshow::connect(&ui);
@@ -874,7 +894,10 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     keep_here::connect(&ui);
     add_photos::connect(&ui);
     save_copies::connect(&ui);
+    print_page::connect(&ui);
+    many::connect(&ui);
     updates::connect(&ui);
+    connect::watch_icloud();
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()
         .set_there(quick(|l| l.password()).flatten().is_some());
@@ -903,6 +926,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_filter_off(|| {
         with(|s, ui| {
             s.stars = 0;
+            s.category = 0;
             s.only = None;
             filtered(s, ui);
         });
@@ -1282,18 +1306,22 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             } else {
                 s.ground
             };
-            s.ground = from.next(can);
-            let mut st = crate::settings::load();
-            st.background = s.ground;
-            st.glass_picked = s.ground == Background::Glass;
-            crate::settings::save(&st);
-            ground(s, ui);
-            backdrop_now(s, ui);
-            if s.ground == Background::Glass && !works {
-                look_for_blur(true);
-            }
+            pick_ground(s, ui, from.next(can));
         });
     });
+    ui.on_pick_ground(|n| {
+        let to = [Background::Glass, Background::Glow, Background::Dark];
+        if let Some(to) = usize::try_from(n).ok().and_then(|n| to.get(n)) {
+            with(|s, ui| pick_ground(s, ui, *to));
+        }
+    });
+    // (pictures for checks ask for it: it would be in front of everything else)
+    ui.set_welcome(if cfg!(feature = "shots") {
+        std::env::var_os("DDP_WELCOME").is_some()
+    } else {
+        crate::settings::welcome()
+    });
+    ui.on_welcomed(crate::settings::welcomed);
     with(|s, ui| ui.set_maps(s.maps));
     ui.on_toggle_maps(|| {
         with(|s, ui| {
@@ -1706,6 +1734,21 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             }
         });
     });
+    p.on_point(|id, pet| {
+        with(|s, ui| {
+            // (from the photos of someone: that one is opened first)
+            let id = i64::from(id);
+            if s.viewing.is_none()
+                && let Some(i) = s.items.iter().position(|it| it.id == id)
+            {
+                open(s, ui, i);
+            }
+            point_at(ui, id, pet);
+        });
+    });
+    p.on_pointed(|x, y| {
+        with(|s, ui| pointed(s, ui, (x, y)));
+    });
     p.on_name(|i| {
         with(|s, ui| {
             // (-1: the one whose photos are open)
@@ -1744,17 +1787,48 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             ui.set_options(false);
             ui.set_ask_title(tr!("Report a bug").into());
             ui.set_ask_text(tr!("Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}", crate::report::details()).into());
+            ui.set_ask_links(crate::log::for_report().into());
             ui.set_ask_error("".into());
             ui.set_ask_name("".into());
             ui.set_ask(8);
         });
+    });
+    ui.on_give_feedback(|| {
+        std::thread::spawn(|| crate::desktop::open_link(&crate::report::feedback()));
+    });
+    ui.on_ask_sync(|| {
+        with(|_, ui| {
+            ui.set_options(false);
+            ui.set_ask_title(tr!("What sync saves").into());
+            ui.set_ask_text("".into());
+            ui.set_ask_error("".into());
+            ui.set_ask(15);
+        });
+    });
+    ui.on_open_sync_folder(|| {
+        with(|s, ui| {
+            let at = s.roots.values().map(|r| r.join("Apps/DriveDeck Photos"));
+            let Some(at) = at.into_iter().find(|d| d.is_dir()) else {
+                return ui.set_ask_error(
+                    tr!("The folder isn't there yet. Photos makes it the first time it syncs.")
+                        .into(),
+                );
+            };
+            std::thread::spawn(move || crate::desktop::open_link(&at.to_string_lossy()));
+        });
+    });
+    ui.on_show_log(|| {
+        let at = crate::log::file().to_string_lossy().into_owned();
+        std::thread::spawn(move || crate::desktop::open_link(&at));
     });
     ui.on_do_report(|what| {
         with(|_, ui| {
             if what.trim().is_empty() {
                 return ui.set_ask_error(tr!("Say in a few words what went wrong.").into());
             }
-            let link = crate::report::link(&what, &crate::report::details());
+            // (what was shown is what goes)
+            let noted = ui.get_ask_links();
+            let link = crate::report::link(&what, &crate::report::details(), &noted);
             std::thread::spawn(move || crate::desktop::open_link(&link));
             ui.invoke_end_ask();
         });
@@ -1822,35 +1896,19 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     });
     ui.on_do_rename(|name| {
         with(|s, ui| {
-            if let Some(t) = targets(s).pop() {
-                let live = live_of(s);
-                let raw = s
-                    .asked_for
-                    .first()
-                    .and_then(|id| stacked::other_half(s, *id));
+            let mut all = many::by_date(s);
+            if all.len() > 1 {
+                let name = name.to_string();
+                change(s, ui, move |lib| many::rename(lib, all, &name));
+            } else if let Some((t, more)) = all.pop() {
                 change(s, ui, move |lib| {
-                    let video = live.of(&t);
-                    let others: Vec<&Target> = [&video, &raw].into_iter().flatten().collect();
+                    let others: Vec<&Target> = more.iter().collect();
                     if !changes::may_be_called(lib, &others, &name) {
                         let why = tr!("There's already a file with that name in this folder.");
                         return (Change::Moved(Vec::new()), Some(why));
                     }
-                    let done = changes::rename(lib, t.clone(), &name);
                     // (a Live Photo's video keeps the photo's name, and so does its RAW)
-                    let now = match &done.0 {
-                        Change::Moved(v) => v.first().map(|m| m.0.path.clone()),
-                        Change::MovedOnline(_, v) => v.first().map(|m| m.0.path.clone()),
-                        _ => None,
-                    };
-                    let stem = now.and_then(|p| {
-                        let name = p.rsplit('/').next()?.to_string();
-                        Some(name.rsplit_once('.').map_or(name.clone(), |n| n.0.into()))
-                    });
-                    let Some(stem) = stem else { return done };
-                    [video, raw]
-                        .into_iter()
-                        .flatten()
-                        .fold(done, |done, t| both(done, changes::rename(lib, t, &stem)))
+                    many::one_named(lib, t, more, &name)
                 });
             }
         });
@@ -1888,6 +1946,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
             let Some(k) = s.folders.get(i as usize).map(FolderEntry::key) else {
                 return;
             };
+            // (one bar at the bottom: folders are picked, or photos)
+            let photos = !s.selected.is_empty();
+            s.selected.clear();
             let at = |k: &FolderKey| s.folders.iter().position(|f| f.key() == *k);
             let from = s.folder_last.as_ref().and_then(at).filter(|_| shift);
             if let Some(from) = from {
@@ -1900,12 +1961,19 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
                     s.folder_picks.insert(k);
                 }
             }
+            if photos {
+                return show(s, ui);
+            }
             show_folders(s, ui);
         });
     });
     ui.on_folders_all(|| {
         with(|s, ui| {
-            s.folder_picks = s.folders.iter().map(FolderEntry::key).collect();
+            let folders = s.folders.iter().filter(|f| !f.here);
+            s.folder_picks = folders.map(FolderEntry::key).collect();
+            if !std::mem::take(&mut s.selected).is_empty() {
+                return show(s, ui);
+            }
             show_folders(s, ui);
         });
     });
@@ -2009,12 +2077,17 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     ui.on_options_open(|| {
         with(|s, ui| {
             ui.set_o_note("".into());
+            marks::options(s, ui);
             show_options(s, ui);
         });
     });
     ui.on_option_account(|i, on| {
         change_sources(|st, _| {
             let id = OPTIONS.with(|o| o.borrow().0.get(i as usize).cloned())?;
+            if id == crate::storage::icloud::ID {
+                connect::icloud_on(on);
+                return None;
+            }
             if on {
                 st.accounts_off.retain(|a| *a != id);
             } else {
@@ -2143,10 +2216,14 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     #[cfg(feature = "shots")]
     let _shot_timers = shot.map(|shot| take_shot(&ui, shot));
     let ended = ui.run();
+    CLOSED.store(true, Ordering::Release);
+    // (a video that's open just now didn't end Photos)
+    crate::engine::tried::notes().let_go();
     // (closed in the middle of a delete or a save: that's finished first)
     while WORKING.load(Ordering::Acquire) > 0 {
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
+    crate::engine::tried::notes().leave();
     ended
 }
 
@@ -2826,6 +2903,7 @@ fn tell_about(s: &mut State, ui: &PhotosWindow, it: &Item, d: &Details) {
 /// Opens item `i` in the viewer: its thumbnail at once, the full picture and the map when ready.
 fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
     (s.viewing, s.loose) = (Some(i), None);
+    ui.global::<P>().set_pointing(0);
     ui.set_v_loose(false);
     ui.set_viewed_id(s.items[i].id as i32);
     ui.set_light(false);
@@ -2842,15 +2920,10 @@ fn open(s: &mut State, ui: &PhotosWindow, i: usize) {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     ui.set_v_title(name.into());
-    let when = local_time(it.when);
     ui.set_v_when(
         tr!(
             "{} · {} OF {}",
-            words::caps(&format!(
-                "{} · {}",
-                words::day_named(&when, true),
-                words::time(&when)
-            )),
+            words::caps(&day_and_time(&it)),
             i + 1,
             s.items.len()
         )
@@ -3005,7 +3078,7 @@ fn pixels(i: &RgbaImage) -> SharedPixelBuffer<Rgba8Pixel> {
 
 /// The opened photo grows out of its place in the timeline, or goes back to it.
 fn fly(s: &State, ui: &PhotosWindow, i: usize, into: bool) {
-    if s.view != 0 || s.scale != 0 || ui.get_photo().size().width == 0 {
+    if !timeline_shows(s) || ui.get_photo().size().width == 0 {
         return;
     }
     let Some(t) = s.layout.tiles.iter().find(|t| t.index == i) else {
@@ -3020,7 +3093,7 @@ fn fly(s: &State, ui: &PhotosWindow, i: usize, into: bool) {
 
 /// Leaving the viewer: the timeline shows the photo that was open, wherever the steps went.
 fn come_back_to(s: &mut State, ui: &PhotosWindow, i: usize) {
-    if s.view != 0 || s.scale != 0 {
+    if !timeline_shows(s) {
         return;
     }
     if let Some(t) = s.layout.tiles.iter().find(|t| t.index == i) {
@@ -3520,6 +3593,9 @@ impl Read {
         // (only photos of accounts there are now: a hidden or removed one's stay out of sight)
         let mut items = l.timeline()?;
         items.retain(|i| is_shown(shown, i));
+        if let Err(e) = l.tell_kinds() {
+            crate::note!("what kind of photos they are can't be told: {e}");
+        }
         let doubles = crate::library::twins::find(&items);
         l.twins_agree(&doubles, &items)?;
         crate::library::twins::hide(doubles.keys().copied().collect());
@@ -3583,7 +3659,7 @@ fn loaded(read: Read) {
         s.doubles = same;
         s.shown = items.iter().map(|i| i.id).collect();
         only_shown(&mut people, &s.shown, &private);
-        s.people = people;
+        now_people(s, people);
         s.all = private_place::sift(s, private, items);
         s.stacks.chosen(stacked);
         settle(s, ui);
@@ -3625,7 +3701,12 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
         // (only of what's shown: never a photo of an account that's turned off)
         s.today = Local::now().date_naive();
         find_memories(s);
+        let on_a_folder = s.items_of.is_some();
         apply_filter(s);
+        if on_a_folder && s.items_of.is_none() {
+            s.scroll = s.moments_at.clamp(0.0, most_scroll(s, ui));
+            ui.set_scroll_y(-s.scroll);
+        }
         // (the photo being viewed is gone: back to the timeline)
         if s.viewing.is_none() && s.loose.is_none() && ui.get_viewing() {
             s.view_gen += 1;
@@ -3636,6 +3717,10 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
             if s.lot.is_some() {
                 copies_page::looked(s, ui);
             }
+        }
+        // (who's in it may have been taken back)
+        if let Some(id) = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id) {
+            show_faces_here(s, ui, id);
         }
         folders(s, ui);
         albums::shelves(s);
@@ -3717,6 +3802,20 @@ fn folder_of(path: &str) -> &str {
     path.rfind('/').map_or("", |i| &path[..=i])
 }
 
+fn pick_ground(s: &mut State, ui: &PhotosWindow, to: Background) {
+    let works = s.blur.as_mut().is_some_and(|b| b.works());
+    s.ground = to;
+    let mut st = crate::settings::load();
+    st.background = to;
+    st.glass_picked = to == Background::Glass;
+    crate::settings::save(&st);
+    ground(s, ui);
+    backdrop_now(s, ui);
+    if to == Background::Glass && !works {
+        look_for_blur(true);
+    }
+}
+
 /// One folder's photos (and its subfolders', unless `only_here`) as a timeline, from the top. The
 /// viewer, any search and the filter are left first, or they'd hide part of it.
 fn timeline_of(s: &mut State, ui: &PhotosWindow, account: String, prefix: String, only_here: bool) {
@@ -3733,6 +3832,7 @@ fn from_the_top(s: &mut State, ui: &PhotosWindow) {
     s.page.changing = None;
     s.kind = 0;
     s.stars = 0;
+    s.category = 0;
     s.only = None;
     s.query.clear();
     ui.set_search_text("".into());
@@ -3901,28 +4001,94 @@ fn open_group(s: &mut State, ui: &PhotosWindow, i: usize) {
     ui.set_scroll_y(-top);
 }
 
+/// On the Folders page, in a folder with photos of its own: that folder. They're a timeline there,
+/// under its subfolders.
+fn folder_page(s: &State) -> Option<(String, String)> {
+    let here = s.folders.last().is_some_and(|f| f.here);
+    let account = s.browse.0.clone().filter(|_| s.view == 2 && here)?;
+    Some((account, s.browse.1.clone()))
+}
+
+fn timeline_shows(s: &State) -> bool {
+    (s.view == 0 && s.scale == 0) || folder_page(s).is_some()
+}
+
+/// The room the subfolders take above a folder's own photos (as app.slint lays them out), with the
+/// line between them.
+fn room_for_folders(s: &State) -> f32 {
+    if folder_page(s).is_none() {
+        return 0.0;
+    }
+    room_for(s.folders.iter().filter(|f| !f.here).count(), s.width)
+}
+
+fn room_for(folders: usize, width: f32) -> f32 {
+    if folders == 0 {
+        return 20.0;
+    }
+    folders.div_ceil(beside(width)) as f32 * 280.0 + 68.0
+}
+
+/// How many subfolders are beside each other there (as app.slint has it).
+fn beside(width: f32) -> usize {
+    ((width - 20.0) / 296.0).floor().max(1.0) as usize
+}
+
+/// The timeline's items are those of the page that's shown: a folder's own on the Folders page, else
+/// what Moments has. Each keeps its place.
+fn items_of_page(s: &mut State, ui: &PhotosWindow) {
+    let page = folder_page(s);
+    if page != s.items_of {
+        apply_filter(s);
+        let to = if page.is_none() { s.moments_at } else { 0.0 };
+        s.scroll = to.clamp(0.0, most_scroll(s, ui));
+    } else if s.room_above != room_for_folders(s) {
+        relayout(s);
+        s.scroll = s.scroll.min(most_scroll(s, ui));
+    } else {
+        return;
+    }
+    ui.set_content_height(s.layout.height + 140.0);
+    ui.set_scroll_y(-s.scroll);
+}
+
 fn apply_filter(s: &mut State) {
     let viewed = s.viewing.and_then(|i| s.items.get(i)).map(|i| i.id);
     if s.album.is_some_and(|a| a > 0) {
         albums::fill(s);
     }
-    let rule = Rule {
-        query: s.query.clone(),
-        kind: s.kind,
-        stars: s.stars,
-        only: s.only.clone(),
-        folder: s.filter.clone(),
-        only_here: s.only_here,
-        person: s.person,
+    let page = folder_page(s);
+    // (all of the folder's own: Moments' filter isn't the Folders page's)
+    let rule = if page.is_some() {
+        Rule {
+            folder: page.clone(),
+            only_here: true,
+            ..Rule::default()
+        }
+    } else {
+        Rule {
+            query: s.query.clone(),
+            kind: s.kind,
+            stars: s.stars,
+            category: s.category,
+            only: s.only.clone(),
+            folder: s.filter.clone(),
+            only_here: s.only_here,
+            person: s.person,
+        }
     };
-    if !crate::search::words(&s.query).is_empty() {
+    if s.items_of.is_none() && page.is_some() {
+        s.moments_at = s.scroll;
+    }
+    s.items_of = page;
+    if !crate::search::words(&rule.query).is_empty() {
         if s.texts.is_empty() && !s.all.is_empty() {
             find_texts(s);
         } else {
             content_page::ask(s, &rule.query, true);
         }
     }
-    let of = match s.album {
+    let of = match s.album.filter(|_| s.items_of.is_none()) {
         None | Some(ON_PRIVATE) => None,
         Some(0) => Some(s.hearts.clone()),
         Some(ON_THIS_DAY) => Some(s.memory_open.items.clone()),
@@ -3974,7 +4140,7 @@ fn apply_filter(s: &mut State) {
 }
 
 /// The Folders view: the subfolders of the one being browsed, each with its count and newest
-/// pictures; first, the photos directly in it, if any.
+/// pictures; last, the photos directly in it, if any.
 fn folders(s: &mut State, ui: &PhotosWindow) {
     let (acc, prefix) = s.browse.clone();
     let mut out: Vec<FolderEntry> = Vec::new();
@@ -4053,10 +4219,10 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
                 }
             }
             if here.photos + here.videos > 0 {
-                out.insert(0, here);
+                out.push(here);
             }
-            let skip = usize::from(out.first().is_some_and(|f| f.here));
-            out[skip..].sort_by_key(|f| f.name.to_lowercase());
+            // (the folder's own photos last: they're under its subfolders)
+            out.sort_by_key(|f| (f.here, f.name.to_lowercase()));
         }
     }
     // (only one account has photos: no point showing a list of one)
@@ -4091,14 +4257,13 @@ fn folders(s: &mut State, ui: &PhotosWindow) {
         .iter()
         .fold((0, 0), |a, f| (a.0 + f.photos, a.1 + f.videos));
     let n = s.folders.iter().filter(|f| !f.here).count();
-    ui.set_folder_info(
-        format!(
-            "{} · {}",
-            tr!("{n} FOLDER" | "{n} FOLDERS" % n),
-            words::counted(p, v)
-        )
-        .into(),
-    );
+    let counted = words::counted(p, v);
+    let info = if n == 0 && p + v > 0 {
+        counted
+    } else {
+        format!("{} · {counted}", tr!("{n} FOLDER" | "{n} FOLDERS" % n))
+    };
+    ui.set_folder_info(info.into());
 }
 
 /// The folder stacks' pictures, from the thumbnails made so far (and asks for the missing ones).
@@ -4121,6 +4286,7 @@ fn show_folders(s: &mut State, ui: &PhotosWindow) {
     };
     let list: Vec<Folder> = of
         .iter()
+        .filter(|f| s.view != 2 || !f.here)
         .map(|f| {
             let mut img = |k: usize| {
                 let Some(&id) = f.samples.get(k) else {
@@ -4456,9 +4622,22 @@ fn scan_in_background(mut sources: Vec<Source>, mut noticed: bool) {
                     if SCAN.lock().is_ok_and(|s| s.1.is_some()) {
                         break;
                     }
+                    let from = std::time::Instant::now();
                     match crate::library::scan::scan(lib, a, &mut saved) {
-                        Ok(n) => found += n.read + n.forgotten,
-                        Err(e) => eprintln!("{}: {e}", a.name),
+                        Ok(n) => {
+                            found += n.read + n.forgotten;
+                            if n.read + n.forgotten > 0 {
+                                crate::note!(
+                                    "scan of {}: {} there, {} read, {} gone, {:.1} s",
+                                    crate::log::own(&a.name),
+                                    n.seen,
+                                    n.read,
+                                    n.forgotten,
+                                    from.elapsed().as_secs_f32()
+                                );
+                            }
+                        }
+                        Err(e) => crate::note!("scan of {}: {e}", crate::log::own(&a.name)),
                     }
                 }
             }
@@ -4535,7 +4714,7 @@ fn same_ones(sources: &[Source]) {
         if let Ok(l) = &lib
             && let Err(e) = l.account_is_now(&was, &now)
         {
-            eprintln!("accounts: {e}");
+            crate::note!("accounts: {e}");
             continue;
         }
         for (a, _) in st.left_out.iter_mut().filter(|l| l.0 == was) {
@@ -4658,7 +4837,7 @@ fn pick(
             Ok(Some(dir)) => change_sources(|st, accounts| how(st, accounts, &dir).err()),
             Ok(None) => {}
             Err(e) => {
-                eprintln!("Folder picker: {e}");
+                crate::note!("Folder picker: {e}");
                 with(|_, ui| ui.set_o_note(tr!("The folder picker couldn't be opened.").into()));
             }
         });
@@ -4687,6 +4866,7 @@ fn onedrive_waits(st: &crate::settings::Settings, accounts: &[Source]) -> bool {
 
 /// Fills in the lists in Options.
 fn show_options(s: &State, ui: &PhotosWindow) {
+    use crate::storage::icloud;
     ui.global::<P>().set_on(s.people_on);
     let st = crate::settings::load();
     let accounts = crate::storage::accounts();
@@ -4736,6 +4916,21 @@ fn show_options(s: &State, ui: &PhotosWindow) {
                 true if crate::online::refused(&a.id) => tr!("Sign in…").into(),
                 true => tr!("Disconnect…").into(),
                 false => Default::default(),
+            },
+        });
+    }
+    if let Some(k) = icloud::known() {
+        ids.0.push(icloud::ID.into());
+        rows[0].push(OptionRow {
+            name: "iCloud".into(),
+            detail: format!("{}  ·  {}", icloud::state(&k), short_path(&k.folder)).into(),
+            on: !k.paused,
+            more: if k.asks {
+                tr!("Sign in…").into()
+            } else if k.trouble != icloud::Trouble::None && !k.paused {
+                tr!("Try again").into()
+            } else {
+                tr!("Disconnect…").into()
             },
         });
     }
@@ -5348,6 +5543,13 @@ fn ask(s: &mut State, ui: &PhotosWindow, id: i32, what: i32) {
             let name = one.path.rsplit('/').next().unwrap_or(&one.path);
             ui.set_ask_title(tr!("Rename {}", what_kind).into());
             ui.set_ask_name(name.rsplit_once('.').map_or(name, |(n, _)| n).into());
+            if about.len() > 1 {
+                let text = tr!(
+                    "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+                );
+                ui.set_ask_text(text.into());
+                ui.set_ask_name(name_in(folder_of(&one.path).trim_end_matches('/')).into());
+            }
         }
         _ => {
             if about.iter().any(|i| i.account != one.account) {
@@ -5742,6 +5944,11 @@ fn before_places() -> PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/before-places")
 }
 
+/// The same for stars and tags.
+fn before_marks() -> PathBuf {
+    drivedeck_core::core::data_home().join("drivedeck-photos/before-marks")
+}
+
 /// Where the originals of photos edited in their place are kept.
 fn originals() -> PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/originals")
@@ -5766,6 +5973,7 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
         return;
     };
     change(s, ui, move |lib| {
+        let read = changes::content(&file);
         let made = match save::finish(&file, &edit) {
             Ok(m) => m,
             Err(e) => return (Change::Moved(Vec::new()), Some(e)),
@@ -5773,7 +5981,7 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
         let done = if copy {
             changes::save_copy(lib, t, &made.bytes, made.ext)
         } else {
-            changes::save_over(lib, t, &made.bytes, &originals())
+            changes::save_over_read(lib, t, &made.bytes, &originals(), read)
         };
         if !done.0.is_empty() {
             *SAID.lock().unwrap_or_else(|e| e.into_inner()) = lost(&made, copy);
@@ -5813,17 +6021,24 @@ fn lost(made: &save::Finished, copy: bool) -> String {
 static SAID: Mutex<String> = Mutex::new(String::new());
 
 /// The photo's content is another one now: nothing made of the old one is used again.
-fn changed_inside(s: &mut State, t: &Target) {
-    let id = s
-        .all
-        .iter()
-        .find(|i| i.account == t.account && i.path == t.path)
-        .map(|i| i.id);
-    if let Some(id) = id {
-        s.images.remove(&id);
-        s.small.remove(&id);
-        s.asked.remove(&id);
+fn changed_inside(s: &mut State, these: &[Target]) {
+    let these: HashSet<(&str, &str)> = (these.iter())
+        .map(|t| (t.account.as_str(), t.path.as_str()))
+        .collect();
+    if these.is_empty() {
+        return;
     }
+    let ids: HashSet<i64> = (s.all.iter())
+        .filter(|i| these.contains(&(i.account.as_str(), i.path.as_str())))
+        .map(|i| i.id)
+        .collect();
+    for id in &ids {
+        s.images.remove(id);
+        s.small.remove(id);
+        s.asked.remove(id);
+    }
+    // (once for all of them: each look through the library takes a moment)
+    marks::after_edits(s, &ids);
 }
 
 /// "340 KB", "2.4 MB", "1.3 GB".
@@ -5896,6 +6111,9 @@ fn share_results(s: &State, then: impl FnOnce(&mut State, &PhotosWindow) + Send 
     let places = looked_in(s);
     std::thread::spawn(move || {
         let got = crate::results::share(&library_file(), &places);
+        if got.results {
+            let _ = Library::open(&library_file()).and_then(|l| l.tell_kinds());
+        }
         let _ = slint::invoke_from_event_loop(move || {
             with(|s, ui| {
                 then(s, ui);
@@ -6035,11 +6253,25 @@ fn only_shown(people: &mut Vec<Person>, shown: &HashSet<i64>, private: &HashSet<
     people.sort_by_key(|p| std::cmp::Reverse(p.items.len()));
 }
 
+/// The people as they are now. The same face in another frame has its picture cut out again.
+fn now_people(s: &mut State, now: Vec<Person>) {
+    let was = std::mem::replace(&mut s.people, now);
+    let was: HashMap<i64, [f32; 4]> = was.iter().map(|p| (p.picture(), p.face.2)).collect();
+    for p in &s.people {
+        let key = p.picture();
+        if was.get(&key).is_some_and(|at| *at != p.face.2) {
+            s.images.remove(&key);
+            s.small.remove(&key);
+            s.asked.remove(&key);
+        }
+    }
+}
+
 /// The groups changed: shows them as they are now.
 fn people_again(s: &mut State, ui: &PhotosWindow) {
     known_changed();
     if let Ok(p) = Library::open(&library_file()).and_then(|l| l.people()) {
-        s.people = p;
+        now_people(s, p);
         only_shown(&mut s.people, &s.shown, &s.private.ids);
     }
     memories_again(s, ui);
@@ -6148,6 +6380,12 @@ fn show_faces_here(s: &mut State, ui: &PhotosWindow, item: i64) {
         .map(|p| p.id)
         .take(12)
         .collect();
+    let of = |pet: bool| {
+        let pets = |p: &Person| (p.kind != Kind::Person) == pet;
+        (s.people.iter()).any(|p| pets(p) && p.items.contains(&item))
+    };
+    ui.global::<P>().set_person_here(of(false));
+    ui.global::<P>().set_pet_here(of(true));
     let mut wanted = Vec::new();
     let list: Vec<Folder> = ids
         .iter()
@@ -6158,6 +6396,63 @@ fn show_faces_here(s: &mut State, ui: &PhotosWindow, item: i64) {
     ui.global::<P>()
         .set_here(ModelRc::new(VecModel::from(list)));
     ask_for(s, wanted);
+}
+
+/// Two were taken for one in this photo: the one that was missed is to be clicked.
+fn point_at(ui: &PhotosWindow, item: i64, pet: bool) {
+    let known = quick(|l| l.faces_in(item)).unwrap_or_default();
+    let known: Vec<FaceAt> = known
+        .into_iter()
+        .filter(|k| (k.2 != Kind::Person) == pet)
+        .map(|(_, [x, y, w, h], _)| FaceAt { x, y, w, h })
+        .collect();
+    let p = ui.global::<P>();
+    p.set_known(ModelRc::new(VecModel::from(known)));
+    p.set_pointing(if pet { 2 } else { 1 });
+}
+
+fn pointed(s: &mut State, ui: &PhotosWindow, at: (f32, f32)) {
+    let p = ui.global::<P>();
+    let pet = p.get_pointing() == 2;
+    p.set_pointing(0);
+    if !s.people_on {
+        return;
+    }
+    let Some(it) = s.viewing.and_then(|i| s.items.get(i)) else {
+        return;
+    };
+    let Some(root) = s.roots.get(&it.account) else {
+        return;
+    };
+    let (item, file) = (it.id, root.join(&it.path));
+    ui.set_note(tr!("One moment…").into());
+    ui.set_note_undo(false);
+    std::thread::spawn(move || {
+        let done = people::point_out(&library_file(), item, &file, pet, at);
+        let _ = slint::invoke_from_event_loop(move || {
+            with(|s, ui| {
+                // (People was turned off meanwhile, and forgot it all)
+                if !s.people_on {
+                    return;
+                }
+                let text = match done {
+                    Ok(Some(before)) => {
+                        s.done.push(Change::People(before));
+                        ui.set_note_undo(true);
+                        if pet {
+                            tr!("These are two pets")
+                        } else {
+                            tr!("These are two people")
+                        }
+                    }
+                    Ok(None) => tr!("This photo can't be read."),
+                    Err(e) => tr!("That didn't work: {}", e),
+                };
+                ui.set_note(text.into());
+                people_again(s, ui);
+            });
+        });
+    });
 }
 
 fn open_person(s: &mut State, ui: &PhotosWindow, id: i64) {
@@ -6271,8 +6566,11 @@ fn people_off(s: &mut State, ui: &PhotosWindow) {
     crate::settings::save(&st);
     ui.global::<P>().set_line("".into());
     ui.global::<P>().set_on(false);
-    ui.global::<P>()
-        .set_here(ModelRc::new(VecModel::from(Vec::new())));
+    let p = ui.global::<P>();
+    p.set_here(ModelRc::new(VecModel::from(Vec::new())));
+    p.set_person_here(false);
+    p.set_pet_here(false);
+    p.set_pointing(0);
     show(s, ui);
     std::thread::spawn(|| {
         let done = people::forget(&library_file());
@@ -6301,9 +6599,10 @@ fn mark(
     make: impl FnOnce(&Library) -> rusqlite::Result<Change>,
 ) {
     match Library::open(&library_file()).and_then(|l| make(&l)) {
-        Ok(c) => {
+        Ok(mut c) => {
             let n = c.len();
             if n > 0 {
+                marks::into_files(s, &mut c);
                 s.done.push(c);
             }
             ui.set_note(say(n).into());
@@ -6329,7 +6628,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     // (a year's favourites, and which photo is on a card)
     memories_again(s, ui);
     albums::shelves(s);
-    if s.album.is_some() || s.stars > 0 {
+    if s.album.is_some() || s.stars > 0 || s.category > 0 {
         apply_filter(s);
         // (the photo being viewed was taken out: back to the album)
         if s.viewing.is_none() && s.loose.is_none() && ui.get_viewing() {
@@ -6470,6 +6769,7 @@ fn change(
                 }
                 _ => true,
             };
+            let stays = |t: &Target, was: &str| folder_of(&t.path) == folder_of(was);
             let mut text = match (deleted, n) {
                 (true, 1) => tr!("Deleted"),
                 (true, n) => tr!("{} deleted", n),
@@ -6494,9 +6794,22 @@ fn change(
                         tr!("Saved as {}", name_in(&t.path))
                     }
                     Change::Edited(..) | Change::EditedOnline(..) => tr!("Saved"),
+                    Change::Many(_) => tr!("{} edited", words::photos(1)),
                     _ => String::new(),
                 },
-                (false, n) => tr!("{} moved", n),
+                (false, n) => match &change {
+                    Change::Many(_) => tr!("{} edited", words::photos(n)),
+                    Change::Moved(v) if v.iter().all(|m| stays(&m.0, &m.1)) => {
+                        tr!("{} renamed", n)
+                    }
+                    Change::MovedOnline(v, f)
+                        if v.iter().all(|m| stays(&m.0, &m.1))
+                            && f.iter().all(|m| stays(&m.0, &m.1)) =>
+                    {
+                        tr!("{} renamed", n)
+                    }
+                    _ => tr!("{} moved", n),
+                },
             };
             if let Some(p) = problem {
                 text.push_str(&tr!(". Not all of them: {}", p));
@@ -6505,19 +6818,17 @@ fn change(
             if !said.is_empty() {
                 text = format!("{text}. {said}");
             }
-            let (made, edited) = match &change {
-                Change::Made(t) | Change::MadeOnline(t, _) => (Some(t.clone()), None),
-                Change::Edited(t, ..) | Change::EditedOnline(t, ..) => (None, Some(t.clone())),
-                _ => (None, None),
-            };
+            let (new, edited) = written(&change);
+            // (one by itself is looked at next)
+            let made = (!matches!(change, Change::Many(_)))
+                .then(|| new.first().cloned())
+                .flatten();
             with(|s, ui| {
                 if ui.get_editing() {
                     crate::editor::close(ui);
                 }
-                if let Some(t) = &edited {
-                    changed_inside(s, t);
-                }
-                if let Some(t) = &made {
+                changed_inside(s, &edited);
+                for t in &new {
                     private_place::made(s, t);
                 }
                 // (what can't be taken back would be in the way of what was done before it)
@@ -6576,6 +6887,24 @@ fn change(
     });
 }
 
+/// The copies a change made, and the photos that have another content since.
+fn written(change: &Change) -> (Vec<Target>, Vec<Target>) {
+    match change {
+        Change::Made(t) | Change::MadeOnline(t, _) => (vec![t.clone()], vec![]),
+        Change::Edited(t, ..) | Change::EditedOnline(t, ..) => (vec![], vec![t.clone()]),
+        Change::Many(all) => {
+            all.iter()
+                .map(written)
+                .fold((vec![], vec![]), |(mut a, mut b), (c, d)| {
+                    a.extend(c);
+                    b.extend(d);
+                    (a, b)
+                })
+        }
+        _ => (vec![], vec![]),
+    }
+}
+
 /// Takes the last change back.
 fn undo(s: &mut State, ui: &PhotosWindow) {
     if still_busy(ui) {
@@ -6592,9 +6921,11 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
     CHANGES.fetch_add(1, Ordering::AcqRel);
     let placed = matches!(last, Change::Places(..));
     let added = matches!(last, Change::Added(..));
-    let edited = match &last {
-        Change::Edited(t, ..) | Change::EditedOnline(t, ..) => Some(t.clone()),
-        _ => None,
+    let edited = written(&last).1;
+    let many = matches!(last, Change::Many(_));
+    let marked = match &last {
+        Change::Marked(b) if b.in_files => b.known.clone(),
+        _ => Vec::new(),
     };
     let (working, turn) = (Working::new(), Turn::take());
     std::thread::spawn(move || {
@@ -6629,6 +6960,7 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
                 let text = match (&left, back) {
                     (None, n) if added => tr!("Taken out again: {}", words::grouped(n)),
                     (None, 1) => tr!("It's back as it was"),
+                    (None, n) if many => tr!("{} are back as they were", words::photos(n)),
                     (None, n) => tr!("{} are back where they were", n),
                     (Some((_, why)), n) => {
                         tr!("{} couldn't be put back: {}", all.saturating_sub(n), why)
@@ -6637,18 +6969,17 @@ fn take_back(ui: &PhotosWindow, last: Change, again: bool) {
                 let left = left.map(|l| l.0).filter(|l| again && !l.is_empty());
                 s.done.extend(left);
                 ui.set_note(text.into());
+                marks::back_in_files(s, marked);
             });
             with(|s, _| {
-                if let Some(t) = &edited {
-                    changed_inside(s, t);
-                }
+                changed_inside(s, &edited);
             });
             load_then(move |s, ui| {
                 if s.view == 4 {
                     look_in_bin(s);
                 }
                 copies_page::again(s, ui);
-                if (edited.is_some() || placed)
+                if (!edited.is_empty() || placed)
                     && let Some(i) = s.viewing
                 {
                     open(s, ui, i);
@@ -6897,11 +7228,13 @@ fn memories_wanted() -> bool {
 fn memories_shown(s: &State) -> bool {
     s.memories_on
         && !s.memories.is_empty()
+        && s.items_of.is_none()
         && s.filter.is_none()
         && s.album.is_none()
         && s.person.is_none()
         && s.kind == 0
         && s.stars == 0
+        && s.category == 0
         && s.only.is_none()
         && s.query.is_empty()
 }
@@ -7030,6 +7363,8 @@ fn relayout(s: &mut State) {
     if memories_shown(s) {
         s.layout.lower(MEMORIES);
     }
+    s.room_above = room_for_folders(s);
+    s.layout.lower(s.room_above);
 }
 
 /// Puts what's on screen (and a screen either side) into the window, and asks for missing thumbnails.
@@ -7043,6 +7378,11 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         return settle(s, ui);
     }
     ui.global::<H>().set_open(s.private.open);
+    items_of_page(s, ui);
+    if s.view != 2 || !s.selected.is_empty() {
+        s.folder_picks.clear();
+    }
+    ui.set_mixed(folder_page(s).is_some());
     ui.set_view(s.view);
     if s.view == 4 {
         let names: Vec<slint::SharedString> =
@@ -7065,7 +7405,15 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         5 => marks::line(5),
         n => marks::line(n) + if n > 0 { "+" } else { "" },
     };
-    let name = [stars, only.map_or(String::new(), |i| from[i].1.clone())];
+    let category = match s.category {
+        0 => String::new(),
+        n => crate::engine::category::name(n % marks::NONE),
+    };
+    let name = [
+        stars,
+        category,
+        only.map_or(String::new(), |i| from[i].1.clone()),
+    ];
     ui.set_only_name(
         name.into_iter()
             .filter(|n| !n.is_empty())
@@ -7090,6 +7438,12 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         };
         rows.push(row(3 + i32::from(n), &text, s.stars == n));
     }
+    rows.push(MenuRow {
+        line: true,
+        ..MenuRow::default()
+    });
+    // (below 0: its own menu)
+    rows.push(row(-2, &tr!("Category…"), s.category > 0));
     if from.len() > 1 {
         rows.push(MenuRow {
             line: true,
@@ -7113,6 +7467,8 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         .map(|a| album_name(s, a))
         .or(s.person.map(|p| person_name(s, p)));
     ui.global::<P>().set_inside(s.person.is_some());
+    let pet = |id: i64| (s.people.iter()).any(|p| p.id == id && p.kind != Kind::Person);
+    ui.global::<P>().set_inside_pet(s.person.is_some_and(pet));
     ui.set_in_album(albums::number(s));
     albums::tell(s, ui);
     ui.set_filter_name(album.map(|n| words::caps(&n).into()).unwrap_or_else(|| {
@@ -7243,7 +7599,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
                 .join(" · ");
             ui.set_subtitle(subtitle.into());
             ui.set_lens(month_short(k).into());
-            ribbon(s, ui, mi);
+            ribbon::show(s, ui, mi);
         }
         None => {
             ui.set_month(tr!("Photos").into());
@@ -7264,6 +7620,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         ui.set_month(what.into());
         ui.set_year("".into());
         ui.set_subtitle(words::counted(p, v).into());
+        ribbon::show_stacks(s, ui);
     }
 
     let (title, text) = if s.roots.is_empty() {
@@ -7281,7 +7638,12 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             tr!("Looking for your photos…"),
             tr!("They appear here as they're found."),
         )
-    } else if s.items.is_empty() && s.kind > 0 && s.stars == 0 && s.only.is_none() {
+    } else if s.items.is_empty()
+        && s.kind > 0
+        && s.stars == 0
+        && s.category == 0
+        && s.only.is_none()
+    {
         (
             if s.kind == 2 {
                 tr!("No videos here")
@@ -7295,7 +7657,9 @@ fn show(s: &mut State, ui: &PhotosWindow) {
             tr!("Nothing found for “{}”", s.query),
             tr!("Try a place, part of a file or folder name, a month, a year or a camera."),
         )
-    } else if s.items.is_empty() && (s.kind > 0 || s.stars > 0 || s.only.is_some()) {
+    } else if s.items.is_empty()
+        && (s.kind > 0 || s.stars > 0 || s.category > 0 || s.only.is_some())
+    {
         (
             tr!("Nothing matches the filter"),
             tr!("Change the filter, or press ✕ beside it."),
@@ -7454,68 +7818,6 @@ impl Wheel {
     }
 }
 
-/// Where the timeline goes for so many months on from here, or back.
-fn months_on(tops: &[f32], from: f32, by: i32) -> f32 {
-    let n = by.unsigned_abs() as usize;
-    if by > 0 {
-        let next = tops.partition_point(|t| *t <= from + 1.0);
-        tops.get(next + n - 1).copied().unwrap_or(f32::MAX)
-    } else {
-        // (up goes to the start of this month first, then to the ones before)
-        let before = tops.partition_point(|t| *t < from - 1.0);
-        before.checked_sub(n).map_or(0.0, |i| tops[i])
-    }
-}
-
-/// Where the ribbon's marks start, from the window's top, and how far down they go.
-fn ribbon_span(ui: &PhotosWindow) -> (f32, f32) {
-    let top = ui.get_grid_top() + 24.0;
-    (top, (ui.get_win_height() - top - 60.0).max(100.0))
-}
-
-/// Which month a point on the ribbon is at (2.5: halfway between the third and fourth marks).
-/// `y`: from the timeline's top, as the pointer has it.
-fn ribbon_at(ui: &PhotosWindow, y: f32, months: usize) -> f32 {
-    let (top, h) = ribbon_span(ui);
-    on_mark((y + ui.get_grid_top() - top) / h, h, months)
-}
-
-/// `along`: part of the ribbon's height. A few pixels beside a mark count as on it.
-fn on_mark(along: f32, h: f32, months: usize) -> f32 {
-    let gaps = months.saturating_sub(1) as f32;
-    let at = along.clamp(0.0, 1.0) * gaps;
-    let near = (5.0 * gaps / h).min(0.3);
-    if (at - at.round()).abs() <= near {
-        at.round()
-    } else {
-        at
-    }
-}
-
-/// How far down the timeline each month starts.
-fn month_tops(s: &State) -> Vec<f32> {
-    s.months
-        .iter()
-        .map(|m| {
-            let i = s.layout.tiles.partition_point(|t| t.index < m.3);
-            let y = s.layout.tiles.get(i).map_or(0.0, |t| t.y);
-            // (the very first one: all the way up)
-            if m.3 == 0 { 0.0 } else { (y - 30.0).max(0.0) }
-        })
-        .collect()
-}
-
-/// Where to scroll for a point on the ribbon: between two marks, that far between the months.
-fn scroll_for(tops: &[f32], at: f32, most: f32) -> f32 {
-    let i = at.max(0.0) as usize;
-    let Some(&a) = tops.get(i) else { return 0.0 };
-    // (the last mark is the end of the timeline)
-    if i + 1 >= tops.len() {
-        return if i == 0 { a.min(most) } else { most };
-    }
-    (a + (tops[i + 1] - a) * at.fract()).min(most)
-}
-
 fn most_scroll(s: &State, ui: &PhotosWindow) -> f32 {
     (s.layout.height + 140.0 - (ui.get_win_height() - ui.get_grid_top())).max(0.0)
 }
@@ -7529,48 +7831,6 @@ fn go_to(s: &mut State, ui: &PhotosWindow, top: f32) {
 /// "Dec 2026".
 fn month_short(key: i32) -> String {
     words::short_month_year(key.rem_euclid(12) as u32, key.div_euclid(12))
-}
-
-/// The time ribbon: a mark per month (longer = more photos), years labelled, newest at the top.
-fn ribbon(s: &State, ui: &PhotosWindow, here: usize) {
-    let (top, h) = ribbon_span(ui);
-    let n = s.months.len().max(2) as f32 - 1.0;
-    let most = s.months.iter().map(|m| m.1 + m.2).max().unwrap_or(1).max(1) as f32;
-    let mut last_year = None;
-    let mut last_label_y = f32::NEG_INFINITY;
-    let bars: Vec<Bar> = s
-        .months
-        .iter()
-        .enumerate()
-        .map(|(i, m)| {
-            let year = m.0.div_euclid(12);
-            let y = top + h * i as f32 / n;
-            // (a year's label only where there's room for it: never on top of the one before)
-            let label = if last_year != Some(year) && y - last_label_y >= 26.0 {
-                last_label_y = y;
-                year.to_string()
-            } else {
-                String::new()
-            };
-            last_year = Some(year);
-            Bar {
-                y,
-                w: 8.0 + 22.0 * ((m.1 + m.2) as f32).ln_1p() / most.ln_1p(),
-                year: label.into(),
-                here: i == here,
-            }
-        })
-        .collect();
-    let mut bars = bars;
-    let lens_y = bars.get(here).map(|b| b.y - 13.0).unwrap_or(131.0);
-    // (the date beside the ribbon would cover a year this close to it)
-    for b in &mut bars {
-        if (b.y - 13.0 - lens_y).abs() < 22.0 {
-            b.year = "".into();
-        }
-    }
-    ui.set_lens_y(lens_y);
-    ui.set_bars(ModelRc::new(VecModel::from(bars)));
 }
 
 thread_local! {
@@ -7737,14 +7997,16 @@ fn soft_page(s: &State, ui: &PhotosWindow) -> RgbaImage {
         let at = |v: f32| (v / SCALE).round() as i64;
         imageops::overlay(&mut page, &piece, at(x), at(y));
     };
-    if s.view == 0 && s.scale == 0 {
+    if timeline_shows(s) {
         for t in &s.layout.tiles[layout::visible(&s.layout, s.scroll, s.scroll + h)] {
             if let Some(small) = s.small.get(&s.items[t.index].id) {
                 put(small, gx + t.x, t.y - s.scroll, t.w, t.h);
             }
         }
-    } else {
+    }
+    if s.view != 0 || s.scale != 0 {
         // (as the stacks are laid out in app.slint)
+        let mixed = folder_page(s).is_some();
         let people = s.view == 3;
         let (each_w, each_h) = if people {
             (176.0, 212.0)
@@ -7756,9 +8018,14 @@ fn soft_page(s: &State, ui: &PhotosWindow) -> RgbaImage {
         } else {
             (0.0, 16.0, 272.0, 176.0)
         };
-        let cols = (((w - gx - 20.0) / each_w).floor() as usize).max(1);
+        let cols = if mixed {
+            beside(s.width)
+        } else {
+            ui.get_stacks_cols().max(1) as usize
+        };
         for (i, f) in slint::Model::iter(&ui.get_folders()).enumerate() {
-            let y = 20.0 + ui.get_stacks_y() + (i / cols) as f32 * each_h + dy;
+            let at = if mixed { -s.scroll } else { ui.get_stacks_y() };
+            let y = 20.0 + at + (i / cols) as f32 * each_h + dy;
             if y > h {
                 break;
             }
@@ -8088,6 +8355,15 @@ mod tests {
     }
 
     #[test]
+    fn a_folders_own_photos_start_under_its_subfolders() {
+        assert_eq!(room_for(0, 1520.0), 20.0);
+        assert_eq!((room_for(1, 1520.0), room_for(5, 1520.0)), (348.0, 348.0));
+        assert_eq!(room_for(6, 1520.0), 628.0);
+        assert_eq!(room_for(2, 100.0), 628.0, "a narrow window: one beside");
+        assert_eq!((beside(1130.0), beside(1240.0)), (3, 4));
+    }
+
+    #[test]
     fn enter_takes_the_one_that_was_typed() {
         let mut v: Vec<slint::SharedString> = ["Old Trips", "trips", "Trips", "Trips 2"]
             .map(Into::into)
@@ -8118,41 +8394,6 @@ mod tests {
             "turned round: slow again"
         );
         assert_eq!(w.pixels(-3.3, at(1770), 900.0), 0.0, "a touchpad");
-    }
-
-    #[test]
-    fn the_wheel_steps_through_months() {
-        let start = std::time::Instant::now();
-        let mut w = Wheel::default();
-        assert_eq!(w.months(-60.0, start), 1);
-        let later = start + std::time::Duration::from_secs(1);
-        let mut fine = Wheel::default();
-        let n: i32 = (0..8).map(|_| fine.months(-7.5, later)).sum();
-        assert!((1..=2).contains(&n), "eight eighths: {n}");
-        let tops = [0.0, 100.0, 400.0, 1000.0];
-        assert_eq!(months_on(&tops, 0.0, 1), 100.0);
-        assert_eq!(months_on(&tops, 0.0, 3), 1000.0);
-        assert_eq!(months_on(&tops, 0.0, 9), f32::MAX);
-        assert_eq!(months_on(&tops, 450.0, -1), 400.0);
-        assert_eq!(months_on(&tops, 400.0, -1), 100.0);
-        assert_eq!(months_on(&tops, 400.0, -9), 0.0);
-    }
-
-    #[test]
-    fn the_ribbon_goes_where_it_is_clicked() {
-        let tops = [0.0, 100.0, 400.0, 1000.0];
-        let to = |at| scroll_for(&tops, at, 1200.0);
-        assert_eq!(to(0.0), 0.0, "the top is the top");
-        assert_eq!((to(1.0), to(2.0)), (100.0, 400.0));
-        assert_eq!(to(1.5), 250.0, "between two marks");
-        assert_eq!(to(3.0), 1200.0, "and the end the end");
-        assert_eq!(scroll_for(&tops, 2.0, 300.0), 300.0);
-        assert_eq!(on_mark(0.334, 900.0, 4), 1.0, "nearly on the mark is on it");
-        assert_eq!(on_mark(0.5, 900.0, 4), 1.5);
-        assert_eq!(on_mark(7.0, 900.0, 4), 3.0);
-        assert_eq!(on_mark(0.5, 900.0, 0), 0.0);
-        assert_eq!(scroll_for(&[], 1.0, 50.0), 0.0);
-        assert_eq!(scroll_for(&[0.0], 0.0, 50.0), 0.0);
     }
 
     #[test]

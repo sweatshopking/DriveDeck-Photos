@@ -91,7 +91,7 @@ made up.)
 - A photo that's in both your OneDrive and your Nextcloud shows once. Deleting it deletes both. **Filter** shows one account
   at a time.
 
-**Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, the RAW files of the usual cameras, and nearly every video.
+**Formats:** JPEG, PNG, WebP, TIFF, GIF, HEIC/HEIF, AVIF, JPEG XL, the RAW files of the usual cameras, and nearly every video.
 
 ### On Windows
 
@@ -111,10 +111,18 @@ settings alone. The file ending in `aarch64-setup.exe` is for PCs with an ARM pr
 ## Private by design
 
 Everything is worked out on your own computer. What People, the searches, and Erase need is downloaded once, when you turn
-them on or first use them. Faces, names, and albums only ever go to your own OneDrive, and only if you turn on **Sync with
-your other computers** (with an account that DriveDeck syncs): then they all know what one of them found and what you
-chose, and it's your backup too. The words
-read in your photos stay on the computer that read them.
+them on or first use them.
+
+**Sync with your other computers** is off until you turn it on (with an account that DriveDeck syncs). Then all your
+computers know what one of them found and what you chose, and it's your backup too. It writes small files to
+`Apps/DriveDeck Photos` in your own OneDrive, and nowhere else:
+- **What you chose:** names, albums, favourites, stars, tags, places you set, folders you left out, and a few settings.
+- **What Photos found:** where faces are and the numbers that match them, what the search needs, and what tells duplicates
+  apart, with each photo's name and folder.
+- **Your private place:** which photos are in it, as codes and not by name, and a check for its password, not the password.
+- **Never:** your photos, small pictures of them, and the words read in them.
+
+Turning it off takes that computer's files out of there. Your photos stay as they are.
 
 ### Forgot the password of the private place?
 

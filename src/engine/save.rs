@@ -59,6 +59,7 @@ pub fn editable(path: &Path) -> bool {
                 | "heif"
                 | "hif"
                 | "avif"
+                | "jxl"
         )
 }
 
@@ -144,7 +145,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         to.write_image(img.as_bytes(), size.0, size.1, img.color().into())
             .map_err(|e| e.to_string())?;
         if how.place
-            && let Some(w) = std::fs::read(path).ok().and_then(|o| words(&o))
+            && let Some(w) = std::fs::read(path).ok().and_then(|o| words_of(path, &o))
         {
             png_words(&mut out, &w[XMP.len()..]);
         }
@@ -173,14 +174,30 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
         .and_then(|mut d| image::ImageDecoder::orientation(&mut d))
         .ok();
     let layer = gain_map(&original).and_then(|g| edited_layer(g, turn, edit, how.long));
-    let rgb = DynamicImage::ImageRgba8(img).into_rgb8();
-    let mut main = Vec::new();
-    let mut to = JpegEncoder::new_with_quality(&mut main, QUALITY);
-    if let Some(c) = colours {
-        let _ = to.set_icc_profile(c);
-    }
-    to.write_image(&rgb, size.0, size.1, image::ExtendedColorType::Rgb8)
-        .map_err(|e| e.to_string())?;
+    // (only turned: its own numbers in another order, which loses nothing)
+    let turned = turn
+        .filter(|_| jpeg && how.long == 0)
+        .and_then(|t| super::turning::turned(&original, edit, t, size));
+    let main = if let Some(turned) = turned {
+        let mut main = vec![0xff, 0xd8];
+        for (kind, inside) in parts(&original).0 {
+            if kind == 0xe2 && inside.starts_with(b"ICC_PROFILE\0") {
+                part(&mut main, kind, inside);
+            }
+        }
+        main.extend(&turned[2..]);
+        main
+    } else {
+        let rgb = DynamicImage::ImageRgba8(img).into_rgb8();
+        let mut main = Vec::new();
+        let mut to = JpegEncoder::new_with_quality(&mut main, QUALITY);
+        if let Some(c) = colours {
+            let _ = to.set_icc_profile(c);
+        }
+        to.write_image(&rgb, size.0, size.1, image::ExtendedColorType::Rgb8)
+            .map_err(|e| e.to_string())?;
+        main
+    };
 
     let mut before = Vec::new();
     if let Some(e) = exif {
@@ -192,7 +209,7 @@ pub fn finish_as(path: &Path, edit: &Edit, how: &How) -> Result<Finished, String
             told = carried(&original);
         } else {
             // (what a JPEG part has room for)
-            before.extend(words(&original).filter(|w| w.len() < 65000));
+            before.extend(words_of(path, &original).filter(|w| w.len() < 65000));
         }
     }
     let hdr_lost = was_hdr && layer.is_none();
@@ -298,6 +315,15 @@ fn part(out: &mut Vec<u8>, kind: u8, inside: &[u8]) {
     out.extend([0xff, kind]);
     out.extend(long.to_be_bytes());
     out.extend(inside);
+}
+
+/// What other apps wrote about a photo, for a copy of it.
+fn words_of(path: &Path, original: &[u8]) -> Option<Vec<u8>> {
+    if super::jxl::is(path) {
+        // (mostly packed in there)
+        return words(&super::jxl::notes(path).1);
+    }
+    words(original)
 }
 
 /// Title, rating, keywords: kept, unless something in there would no longer be true, or shows
@@ -513,7 +539,7 @@ pub(super) fn gain_map(jpeg: &[u8]) -> Option<&[u8]> {
 }
 
 /// The other pictures a JPEG's index says are in the same file. `index`: where it starts.
-fn pictures(jpeg: &[u8], index: usize) -> Vec<&[u8]> {
+pub(super) fn pictures(jpeg: &[u8], index: usize) -> Vec<&[u8]> {
     let Some(t) = jpeg.get(index..).and_then(Tiff::new) else {
         return Vec::new();
     };
@@ -557,6 +583,9 @@ fn edited_layer(
     }
     if let Some(s) = &edit.sky {
         s.sky.plain(&mut img, super::hdr::no_gain(layer)?);
+    }
+    if let Some(b) = &edit.blur {
+        b.front.lay(&mut img, b.much, true);
     }
     if !edit.marks.is_empty() {
         edit.cover(&mut img, super::hdr::no_gain(layer)?);
@@ -654,12 +683,12 @@ fn camera_notes(path: &Path, (w, h): (u32, u32)) -> Option<Vec<u8>> {
         clean(&mut raw, w, h)?;
         return (raw.len() < 65000).then_some(raw);
     }
-    let f = std::fs::File::open(path).ok()?;
-    let exif = exif::Reader::new()
-        .continue_on_error(true)
-        .read_from_container(&mut std::io::BufReader::new(f))
-        .or_else(|e| e.distill_partial_result(|_| {}))
-        .ok()?;
+    let exif = if super::jxl::is(path) {
+        super::metadata::loose_exif(super::jxl::notes(path).0?)?
+    } else {
+        let f = std::fs::File::open(path).ok()?;
+        super::metadata::read_exif(&mut std::io::BufReader::new(f))?
+    };
     let fits = |mut raw: Vec<u8>| {
         clean(&mut raw, w, h)?;
         // (what a JPEG part has room for)

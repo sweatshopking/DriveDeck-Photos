@@ -13,7 +13,7 @@ export global W {
     callback ask(int); callback pick(); callback save(); callback stop();
 }
 
-component Choice inherits VerticalLayout {
+export component Choice inherits VerticalLayout {
     in property <string> title; in property <[string]> names; in property <int> at; callback picked(int);
     spacing: 8px;
     Text { text: root.title; font-size: 13px; color: T.dim; }
@@ -51,11 +51,12 @@ export component SaveCopies inherits Rectangle {
 
 // how far it is
 export component Saving inherits Rectangle {
+    in property <string> what; in property <float> done; callback stop();
     width: 250px; height: 44px; border-radius: 12px; background: #1b1e23f2; border-width: 1px; border-color: #ffffff24;
-    Text { x: 16px; y: 9px; text: @tr("Saving copies"); font-size: 13px; color: T.ink; }
+    Text { x: 16px; y: 9px; text: root.what; overflow: elide; width: 160px; font-size: 13px; color: T.ink; }
     Rectangle { x: 16px; y: 32px; width: 160px; height: 3px; border-radius: 1.5px; background: #ffffff1f;
-        Rectangle { x: 0; width: parent.width * clamp(W.done, 0, 1); height: 3px; border-radius: 1.5px; background: T.accent; } }
+        Rectangle { x: 0; width: parent.width * clamp(root.done, 0, 1); height: 3px; border-radius: 1.5px; background: T.accent; } }
     Text { x: 192px; height: 100%; vertical-alignment: center; text: @tr("Stop"); font-size: 13px; font-weight: 600; color: ta.has-hover ? T.ink : T.accent;
-        accessible-role: button; accessible-label: @tr("Stop"); accessible-action-default => { W.stop(); }
-        ta := TouchArea { mouse-cursor: pointer; clicked => { W.stop(); } } }
+        accessible-role: button; accessible-label: @tr("Stop"); accessible-action-default => { root.stop(); }
+        ta := TouchArea { mouse-cursor: pointer; clicked => { root.stop(); } } }
 }

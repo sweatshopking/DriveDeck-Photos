@@ -23,14 +23,17 @@ msgstr "停止"
 msgid "Select"
 msgstr "選択"
 
+msgid "Not in a subfolder"
+msgstr "サブフォルダーに入っていないもの"
+
 msgid "Put away until tomorrow"
 msgstr "明日まで隠す"
 
-msgid "Show my Pictures folder"
-msgstr "自分のピクチャフォルダーを表示"
-
 msgid "Show my OneDrive folder"
 msgstr "OneDrive フォルダーを表示"
+
+msgid "Show my Pictures folder"
+msgstr "自分のピクチャフォルダーを表示"
 
 msgid "Another folder…"
 msgstr "別のフォルダー…"
@@ -43,12 +46,6 @@ msgstr "アカウントを追加…"
 
 msgid "Options"
 msgstr "オプション"
-
-msgid "Not in a subfolder"
-msgstr "サブフォルダーに入っていないもの"
-
-msgid "NOTHING YET"
-msgstr "まだありません"
 
 msgid "No folders with photos here."
 msgstr "ここには写真の入ったフォルダーがありません。"
@@ -258,6 +255,9 @@ msgstr "外す"
 msgid "Not them"
 msgstr "この人ではない"
 
+msgid "Edit"
+msgstr "編集"
+
 msgid "Move to…"
 msgstr "移動…"
 
@@ -378,9 +378,6 @@ msgstr "ファイル"
 msgid "Open in the file manager"
 msgstr "ファイルマネージャーで開く"
 
-msgid "Edit"
-msgstr "編集"
-
 msgid "Update"
 msgstr "更新"
 
@@ -402,8 +399,11 @@ msgstr "名前、アルバム、お気に入り、非公開の写真、写真か
 msgid "Sync with your other computers"
 msgstr "ほかのコンピューターと同期"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "各コンピューターの「写真」でオンにします。フォルダー：{}"
+msgid "Turn it on in Photos on each of them"
+msgstr "各コンピューターの「写真」でオンにします"
+
+msgid "What's saved?"
+msgstr "保存される内容"
 
 msgid "Accounts"
 msgstr "アカウント"
@@ -543,8 +543,8 @@ msgstr "写っているもので写真を探す"
 msgid "On. Turning it off frees 755 MB"
 msgstr "オン。オフにすると755 MB空きます"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "一度だけ755 MBを取得し、その後はオンラインに接続しません"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr "カテゴリにも分けます。一度だけ755 MBを取得し、その後はオンラインに接続しません"
 
 msgid "Find photos by the words in them"
 msgstr "写真の中の文字で探す"
@@ -578,6 +578,28 @@ msgstr "強力な消しゴム"
 
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "オン（編集画面）。オフにすると1.2 GB空きます"
+
+msgid "Stars and tags"
+msgstr "星とタグ"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "「写真」は自分のライブラリに保存します。写真にも保存すると、ほかのアプリでも見られます。"
+
+msgid "Save them in the photos too"
+msgstr "写真にも保存する"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "このPCのJPEGとPNG。変わったファイルはクラウドに再送されます"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "まだ入っていない写真が{n}枚あります"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "元の写真はしばらく残ります（2 GBまで）"
+
+msgid "Save"
+msgstr "保存"
 
 msgid "Tidy up"
 msgstr "整理"
@@ -618,11 +640,32 @@ msgstr "ガラス、グロー、ダーク。ガラスを選ぶとKDEのぼかし
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "グロー、ダーク。デスクトップのぼかし効果がオンのときはガラスも選べます"
 
+msgid "Feedback"
+msgstr "フィードバック"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "気に入った点、足りない点、使いにくい点を教えてください。どれも役に立ちます。"
+
+msgid "Say what you think of Photos"
+msgstr "「写真」の感想を伝える"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "GitHubのページが開きます。自分で書いて送信します"
+
+msgid "Write…"
+msgstr "書く…"
+
+msgid "Report a bug"
+msgstr "バグを報告"
+
+msgid "You read it and send it yourself"
+msgstr "内容を確かめて自分で送信します"
+
+msgid "Report…"
+msgstr "報告…"
+
 msgid "Help"
 msgstr "ヘルプ"
-
-msgid "Photos {} is being installed. This window closes, and opens again by itself"
-msgstr "「写真」{} をインストールしています。このウィンドウは閉じて、自動的にまた開きます"
 
 msgid "Photos {} is out"
 msgstr "「写真」{} が出ました"
@@ -657,14 +700,20 @@ msgstr "システムに部品が1つ足りません。無料で追加できま�
 msgid "Fix…"
 msgstr "解決する…"
 
-msgid "Report a bug"
-msgstr "バグを報告"
+msgid "The first steps"
+msgstr "はじめに"
 
-msgid "You read it and send it yourself"
-msgstr "内容を確かめて自分で送信します"
+msgid "How to use Photos, and what it can do"
+msgstr "「写真」の使い方と、できること"
 
-msgid "Report…"
-msgstr "報告…"
+msgid "Show"
+msgstr "表示"
+
+msgid "Log"
+msgstr "ログ"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "問題が起きたときのために「写真」が残す記録です。このコンピューターの外には出ません"
 
 msgid "Find a town"
 msgstr "町を探す"
@@ -726,8 +775,44 @@ msgstr "コピーする行"
 msgid "The link"
 msgstr "リンク"
 
-msgid "Open Microsoft Store"
-msgstr "Microsoft Storeを開く"
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "ログの最後の数行も含まれます。名前、ファイル、場所は除かれています："
+
+msgid "What you chose"
+msgstr "あなたが選んだもの"
+
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "名前、アルバム、お気に入り、星、タグ、カテゴリ、設定した場所、除外したフォルダー、いくつかの設定。一度だけで済みます。"
+
+msgid "What Photos found"
+msgstr "「写真」が見つけたもの"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "顔の位置と照合用の数値、検索に必要なデータ、重複を見分けるデータと、各写真の名前とフォルダー。ほかのコンピューターで最初からやり直す必要はありません。"
+
+msgid "Your private place"
+msgstr "プライベートスペース"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "どの写真が入っているか（名前ではなくコードで）と、パスワードの確認用データ（パスワードそのものではありません）。どのコンピューターでも非公開のままです。"
+
+msgid "Never saved there"
+msgstr "保存されないもの"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "写真そのもの、その縮小画像、写真から読み取った文字。"
+
+msgid "Where the files are"
+msgstr "ファイルの場所"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "あなた自身のOneDriveの{}だけです。あなたのOneDriveを開ける人は、これらのファイルも開けます。"
+
+msgid "When you turn it off"
+msgstr "オフにすると"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "このコンピューターのファイルはそこから削除されます。写真はそのまま残ります。"
 
 msgid "Cancel"
 msgstr "キャンセル"
@@ -741,11 +826,26 @@ msgstr "作成しています…"
 msgid "Make the link"
 msgstr "リンクを作成"
 
+msgid "Open Microsoft Store"
+msgstr "Microsoft Storeを開く"
+
+msgid "Open the folder"
+msgstr "フォルダーを開く"
+
+msgid "Turn on"
+msgstr "オンにする"
+
 msgid "Open GitHub"
 msgstr "GitHubを開く"
 
 msgid "Rename"
 msgstr "名前を変更"
+
+msgid "Saving copies"
+msgstr "コピーを保存しています"
+
+msgid "Getting the pages ready"
+msgstr "ページを準備しています"
 
 msgid "Open"
 msgstr "開く"
@@ -765,6 +865,12 @@ msgstr "コピーを保存…"
 msgid "Save a copy…"
 msgstr "コピーを保存…"
 
+msgid "Print…"
+msgstr "印刷…"
+
+msgid "Edit together…"
+msgstr "まとめて編集…"
+
 msgid "Keep on this computer…"
 msgstr "このコンピューターに保存…"
 
@@ -783,6 +889,9 @@ msgstr "星…"
 msgid "Add a tag…"
 msgstr "タグを追加…"
 
+msgid "Category…"
+msgstr "カテゴリ…"
+
 msgid "Add a location…"
 msgstr "位置情報を追加…"
 
@@ -791,6 +900,12 @@ msgstr "このアルバムから外す"
 
 msgid "This isn't them"
 msgstr "この人ではない"
+
+msgid "These are two pets"
+msgstr "ペットが2匹います"
+
+msgid "These are two people"
+msgstr "2人います"
 
 msgid "Show the stack apart"
 msgstr "スタックを1枚ずつ表示"
@@ -975,9 +1090,6 @@ msgstr "やり直す"
 msgid "Hold to compare"
 msgstr "押している間、比べられます"
 
-msgid "Save"
-msgstr "保存"
-
 msgid "Saving…"
 msgstr "保存しています…"
 
@@ -989,6 +1101,9 @@ msgstr "まだ何も変更していません。オリジナルは必ず残りま
 
 msgid "Take away {}"
 msgstr "{}を取り除く"
+
+msgid "Copy this look"
+msgstr "この見た目をコピー"
 
 msgid "Start over"
 msgstr "最初からやり直す"
@@ -1010,6 +1125,9 @@ msgstr "消す"
 
 msgid "Sky"
 msgstr "空"
+
+msgid "Blur"
+msgstr "ぼかし"
 
 msgid "Improved. Put it back"
 msgstr "補正済み。元に戻す"
@@ -1215,6 +1333,33 @@ msgstr "空を左右反転"
 msgid "Water keeps the old sky in it."
 msgstr "水面には元の空が映ったままです。"
 
+msgid "Blur the background"
+msgstr "背景をぼかす"
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr "写真の主役をくっきり残し、後ろをぼかします。良いカメラのような仕上がりです。"
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr "この写真にははっきり目立つものがないため、ぼかす背景がありません。"
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr "手前にいる人や物を探しています。15秒ほどかかります…"
+
+msgid "Found it. How much blur?"
+msgstr "見つかりました。どのくらいぼかしますか？"
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr "一度だけ98 MBを取得し、その後はオンラインに接続しません"
+
+msgid "A little"
+msgstr "少し"
+
+msgid "More"
+msgstr "もっと"
+
+msgid "A lot"
+msgstr "たくさん"
+
 msgid "Throw away your changes?"
 msgstr "変更を破棄しますか？"
 
@@ -1226,6 +1371,12 @@ msgstr "編集を続ける"
 
 msgid "Throw away"
 msgstr "破棄"
+
+msgid "NOTHING YET"
+msgstr "まだありません"
+
+msgid "What you can do with them"
+msgstr "これらの写真でできること"
 
 msgid "Pick the folder they go in, or type a new one."
 msgstr "入れるフォルダーを選ぶか、新しい名前を入力してください。"
@@ -1247,6 +1398,33 @@ msgstr "お待ちください…"
 
 msgid "Keep here"
 msgstr "ここに保存"
+
+msgid "Turn left"
+msgstr "左に回転"
+
+msgid "Turn right"
+msgstr "右に回転"
+
+msgid "As it is"
+msgstr "そのまま"
+
+msgid "Improve each"
+msgstr "それぞれ補正"
+
+msgid "The look you copied"
+msgstr "コピーした見た目"
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr "ある写真の見た目を適用するには、先にその写真を編集し、そこで「この見た目をコピー」を押してください。"
+
+msgid "Save as copies"
+msgstr "コピーとして保存"
+
+msgid "The photos stay as they are"
+msgstr "元の写真はそのまま残ります"
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr "オフ: 写真が変わります。「元に戻す」で戻せます"
 
 msgid "1 photo"
 msgstr "写真1枚"
@@ -1285,6 +1463,15 @@ msgstr "タグ「{}」を外す"
 msgid "Add a tag"
 msgstr "タグを追加"
 
+msgid "Choose a category"
+msgstr "カテゴリを選ぶ"
+
+msgid "Category: {}"
+msgstr "カテゴリ: {}"
+
+msgid "Suggested"
+msgstr "おすすめ"
+
 msgid "Zoom out"
 msgstr "縮小"
 
@@ -1300,11 +1487,14 @@ msgstr "名前のない人"
 msgid "Who's this?"
 msgstr "これは誰？"
 
+msgid "Click the pet that was missed"
+msgstr "見つからなかったペットをクリック"
+
+msgid "Click the face that was missed"
+msgstr "見つからなかった顔をクリック"
+
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "「写真」は同じ人、猫、犬の写真をまとめ、名前を付けて探せるようにします。すべてこのPC上で行われ、オフにするとすべて忘れます。顔と名前が送られるのはあなた自身のOneDriveだけで、ほかのコンピューターと共有する場合に限ります。"
-
-msgid "Turn on"
-msgstr "オンにする"
 
 msgid "Try again"
 msgstr "もう一度試す"
@@ -1336,6 +1526,24 @@ msgstr "音を消す"
 msgid "How loud"
 msgstr "音量"
 
+msgid "Photos on each page"
+msgstr "1ページの写真の数"
+
+msgid "On the page"
+msgstr "ページ上の配置"
+
+msgid "All of the photo"
+msgstr "写真全体"
+
+msgid "Filled to the edges"
+msgstr "端まで広げる"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "はみ出す部分は両側が切り取られます。元の写真は変わりません。"
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "何も切り取らないので、横に余白ができることがあります。大きくなる場合は写真を回転します。"
+
 msgid "A new password"
 msgstr "新しいパスワード"
 
@@ -1356,9 +1564,6 @@ msgstr "もう一度"
 
 msgid "Size"
 msgstr "サイズ"
-
-msgid "As it is"
-msgstr "そのまま"
 
 msgid "Large"
 msgstr "大"
@@ -1395,9 +1600,6 @@ msgstr "撮影場所を含める"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "オフ: コピーに位置情報は入りません。動画には残ります"
-
-msgid "Saving copies"
-msgstr "コピーを保存しています"
 
 msgid "Whose sky?"
 msgstr "どの写真の空?"
@@ -1449,6 +1651,102 @@ msgstr "{}秒"
 
 msgid "End the slideshow"
 msgstr "スライドショーを終了"
+
+msgid "Welcome to Photos"
+msgstr "「写真」へようこそ"
+
+msgid "Choose a background"
+msgstr "背景を選ぶ"
+
+msgid "Find your way"
+msgstr "画面の見方"
+
+msgid "Do things with your photos"
+msgstr "写真でできること"
+
+msgid "Find people and things"
+msgstr "人や物を探す"
+
+msgid "What goes online"
+msgstr "オンラインに送られるもの"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "すべての写真と動画を日付順に1か所で。クラウドのアカウントからも、このコンピューターのどのフォルダーからも表示できます。\n\n元の場所から動くことはありません。表示するものはオプションで選べます。"
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "試してみてください。選ぶとウィンドウが変わります。上のボタンかオプションで、いつでも変更できます。"
+
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr "地図と町の名前は内蔵されていて、オフラインで使えます。さらに追加できます。"
+
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "使いたいものをオンにしてください。それぞれ一度だけ取得し、写真の解析はこのコンピューターの中だけで行います。"
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "「写真」には独自のサーバーがなく、あなたに関する情報をどこにも送信しません。\n\nクラウドにある写真を変更、移動、削除すると、クラウド側も変わります。削除した写真はごみ箱に入ります。"
+
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr "すべてを日付順に表示します。右のバーをクリックまたはドラッグすると月へ移動し、その後は上下キーで1か月ずつ進みます。"
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr "自分で作るコレクションと、検索で自動的に集まるコレクションです。"
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr "オンにすると、写真に写っている人やペットが並びます。名前を付けると探せます。"
+
+msgid "Where your photos were taken."
+msgstr "写真を撮った場所です。"
+
+msgid "Your own folders, as they are."
+msgstr "自分のフォルダーがそのまま並びます。"
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr "Ctrl Kを押して、場所、名前、日付、カメラを入力します。"
+
+msgid "Right-click"
+msgstr "右クリック"
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr "写真、フォルダー、アルバムの上で: できることがすべて表示されます。"
+
+msgid "Several at once"
+msgstr "複数をまとめて"
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr "写真の丸をクリックするか、CtrlまたはShiftを押しながらクリックします。できることのバーが表示されます。"
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "写真を開いて「編集」を選びます。ワンタッチの明るさ補正、切り抜き、フィルター、新しい空、背景のぼかし、消しゴムがあります。元の写真は残ります。"
+
+msgid "Keep order"
+msgstr "整理する"
+
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
+msgstr "お気に入り、星、タグ、カテゴリ、アルバム。プライベートな写真はパスワードで守れます。"
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr "ほとんどの操作のあと、下に「元に戻す」が表示されます。削除した写真はごみ箱に残ります。"
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr "「写真」は今オフラインなので、何も取得できません。切り替えはオプションにあります。"
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "コンピューター間の同期は、オンにするまでオフです。自分のOneDriveに何が保存されるかは、オプションに詳しく書かれています。"
+
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "iCloudは異なります。写真はこのコンピューターにコピーされ、ここで何をしてもiCloud側は変わりません。"
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr "このカードは、オプションの「ヘルプ」からいつでも見られます。"
+
+msgid "Skip"
+msgstr "スキップ"
+
+msgid "Start"
+msgstr "始める"
+
+msgid "Next"
+msgstr "次へ"
 
 msgid "Add a folder of photos"
 msgstr "写真のフォルダーを追加"
@@ -1585,11 +1883,14 @@ msgstr "アカウントを追加するには、オプションで「オフライ
 msgid "Add an account"
 msgstr "アカウントを追加"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "ブラウザーで、そのサービスのページからサインインします。「写真」がパスワードを見ることはなく、写真は今の場所のままです。"
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "ブラウザーのページでサインインします。「写真」がパスワードを見ることはなく、写真は今の場所に残ります。"
 
 msgid "That isn't the address of a server."
 msgstr "それはサーバーのアドレスではありません。"
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr "Apple Accountのメールアドレスまたは電話番号を入力してください。"
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "ブラウザーでサインインのページが開きます。終わったらここに戻ってください。続きは自動で進みます。"
@@ -1602,9 +1903,6 @@ msgstr "Nextcloudはどこにありますか？"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "アドレスを入力するか、ブラウザーでファイルを開いているときにコピーしてください。"
-
-msgid "Next"
-msgstr "次へ"
 
 msgid "Looking for your server…"
 msgstr "サーバーを探しています…"
@@ -1705,17 +2003,74 @@ msgstr "個人用"
 msgid "Work or school"
 msgstr "職場または学校"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr "Appleには、ほかのアプリでiCloudの写真を表示する公式の方法がありません。無料のプログラムicloudpdを使うと、このコンピューターにコピーできます。Appleや「写真」の開発者が作ったものではありません。"
+
+msgid "Get it ({} MB)"
+msgstr "入手 ({} MB)"
+
+msgid "More about it"
+msgstr "詳しく見る"
+
+msgid "Getting icloudpd…"
+msgstr "icloudpdを取得しています…"
+
+msgid "It doesn't run on this computer."
+msgstr "このコンピューターでは動作しません。"
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr "iCloudのすべての写真とビデオがこのフォルダーにコピーされ、「写真」を開いている間は新しいものも1時間ごとにコピーされます:\n{}"
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr "空き容量は{}です。写真の使用量は、iPhoneの「設定」、自分の名前、iCloudで確認できます。"
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr "「写真」で削除や変更をしてもiCloudはそのままで、iCloudで削除したものもここに残ります。"
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr "次に、icloudpdがブラウザーでページを開きます。そこにAppleのパスワードと、Appleから届くコードを入力します。ページはこのコンピューター上にあり、icloudpdはそれらをAppleだけに送信します。"
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr "Apple Accountのメールアドレスまたは電話番号:"
+
+msgid "Which iCloud is it?"
+msgstr "どのiCloudですか？"
+
+msgid "Where should your iCloud photos go?"
+msgstr "iCloudの写真をどこに置きますか？"
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr "そのフォルダーは同期されています。iCloudの写真がそのアカウントにもアップロードされます。"
+
+msgid "Sign in to iCloud"
+msgstr "iCloudにサインイン"
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr "Appleがicloudpdのアクセスを許可しなかったか、接続がありません。数分待ってからやり直してください。何度も試すと、Appleがアカウントをロックすることがあります。"
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr "写真はコピーされた順に表示されます。最初は数時間かかることがあり、「写真」を開いている間に続きます。数週間から数か月ごとに、Appleから再度サインインを求められます。そのときはオプションに表示されます。"
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr "Appleがこのアカウントの写真をほかのプログラムに公開していません。iPhoneで「設定」、自分の名前、iCloudを開き、「WebでiCloudデータにアクセス」をオンにしてください。「高度なデータ保護」を使っている場合は、続いてiPhoneに許可の確認が表示されます。2分以内に許可してください。"
+
+msgid "Apple doesn't let it in"
+msgstr "Appleが許可していません"
+
+msgid "Disconnect {}?"
+msgstr "{}の接続を解除しますか？"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr "「写真」は新しい写真を探さなくなり、サインイン情報を忘れます。コピー済みのものはこのコンピューターに残り、iCloudは何も変わりません。"
+
+msgid "Disconnect"
+msgstr "接続を解除"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "その写真はここに表示されなくなります。向こうでは何も削除されません。アルバム、名前、お気に入りは残り、もう一度接続すると戻ります。"
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeckは引き続き使います。"
-
-msgid "Disconnect {}?"
-msgstr "{}の接続を解除しますか？"
-
-msgid "Disconnect"
-msgstr "接続を解除"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "必要なものを取得しています（755 MBの{}%）"
@@ -1866,8 +2221,53 @@ msgstr "この写真は読み込めません。"
 msgid "Saved as {}"
 msgstr "{}として保存しました"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr "「写真」ではこれらを編集できません。ビデオとGIFはそのままです。"
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr "ビデオとGIFはそのままです: {}件。"
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr "{}はHEICやRAWのように元の場所に保存できないため、それぞれの隣に編集済みのコピーを作ります。"
+
+msgid "Edit {} together"
+msgstr "{}をまとめて編集"
+
+msgid "Editing photos"
+msgstr "写真を編集しています"
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr "HDR、1色16ビット、または短いビデオを含む写真がありました。編集した写真には残せませんが、元の写真には残っています。"
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "道路を見るには、オプションで「地図に道路を表示」をオンにしてください"
+
+msgid "Every category"
+msgstr "すべてのカテゴリ"
+
+msgid "As Photos suggests"
+msgstr "「写真」のおすすめどおり"
+
+msgid "Nothing changed"
+msgstr "変更はありません"
+
+msgid "{} sorted as Photos suggests"
+msgstr "{}をおすすめどおりに分けました"
+
+msgid "{} in no category now"
+msgstr "{}をカテゴリなしにしました"
+
+msgid "{} now in “{}”"
+msgstr "{}を「{}」に入れました"
+
+msgid "Saving the stars and tags in the photos…"
+msgstr "星とタグを写真に保存しています…"
+
+msgid "Stars and tags saved in {}"
+msgstr "星とタグを保存しました: {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "星とタグは「写真」アプリだけにあります ({}): {}"
 
 msgid "Stars taken away"
 msgstr "星を外しました"
@@ -1883,6 +2283,27 @@ msgstr "{}にタグ「{}」を付けました"
 
 msgid "“{}” taken away from {}"
 msgstr "「{}」を外しました: {}"
+
+msgid "Videos can't be printed"
+msgstr "動画は印刷できません"
+
+msgid "Print"
+msgstr "印刷"
+
+msgid "Print {}"
+msgstr "{}を印刷"
+
+msgid "Nothing was printed"
+msgstr "何も印刷されませんでした"
+
+msgid "{} sent to print"
+msgstr "印刷に送りました：{}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "ページをPDFビューアーで開きました。そこから印刷してください"
+
+msgid "the desktop couldn't print it"
+msgstr "印刷に失敗しました"
 
 msgid "The private place closed by itself"
 msgstr "プライベートスペースは自動で閉じました"
@@ -1972,6 +2393,9 @@ msgstr "これを残して、ほかの{}枚を削除しますか？"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "「写真」{} の準備ができました。次に開いたときに新しくなります"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "「写真」{} をインストールしています。このウィンドウは閉じて、自動的にまた開きます"
 
 msgid "It couldn't be removed: {}"
 msgstr "削除できませんでした: {}"
@@ -2081,6 +2505,12 @@ msgstr "「人物」に再び表示しました"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "何が起きたか書いてください。次の内容を含む新しい報告がGitHubで開くので、確かめて送信してください。\n\n{}"
+
+msgid "What sync saves"
+msgstr "同期で保存される内容"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "フォルダーはまだありません。最初の同期のときに「写真」が作成します。"
 
 msgid "Say in a few words what went wrong."
 msgstr "何が起きたか、短く書いてください。"
@@ -2335,6 +2765,12 @@ msgstr "コピーしています…"
 msgid "Copied at full size, {} × {}"
 msgstr "フルサイズでコピーしました（{} × {}）"
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "その間にクリップボードの内容が変わったため、この写真はコピーされませんでした。もう一度コピーしてください"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "この写真をコピーできませんでした。もう一度お試しください"
+
 msgid "This photo can't be read, so it wasn't copied"
 msgstr "この写真は読み込めないため、コピーしませんでした"
 
@@ -2355,6 +2791,9 @@ msgstr "{}を削除しますか？"
 
 msgid "Rename {}"
 msgstr "{}の名前を変更"
+
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr "それぞれにこの名前と番号が、日付の古い順に付きます: 「海辺 1」「海辺 2」など。"
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "別々のアカウントに入っています。アカウントごとに移動してください。"
@@ -2482,6 +2921,12 @@ msgstr "移動しました"
 msgid "Saved"
 msgstr "保存しました"
 
+msgid "{} edited"
+msgstr "{}を編集しました"
+
+msgid "{} renamed"
+msgstr "{}件の名前を変更しました"
+
 msgid "{} moved"
 msgstr "{}を移動しました"
 
@@ -2490,6 +2935,9 @@ msgstr "。すべてではありません: {}"
 
 msgid "Taken out again: {}"
 msgstr "追加を取り消しました: {}"
+
+msgid "{} are back as they were"
+msgstr "{}を元に戻しました"
 
 msgid "{} are back where they were"
 msgstr "{}を元の場所に戻しました"
@@ -2655,8 +3103,14 @@ msgstr "この写真は読み込めないため、編集できません。"
 msgid "That didn't work. Try a smaller part of it."
 msgstr "うまくいきませんでした。もっと小さい範囲で試してください。"
 
+msgid "Something went wrong."
+msgstr "問題が発生しました。"
+
 msgid "Photos with a sky you like"
 msgstr "気に入った空のある写真"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr "コピーしました。ほかの写真を選び、「編集」を押して「コピーした見た目」を選んでください。"
 
 msgid "There's nothing to improve in this one."
 msgstr "この写真に補正するところはありません。"
@@ -2670,14 +3124,47 @@ msgstr "強力な消しゴム"
 msgid "suggesting crops"
 msgstr "切り抜きの提案"
 
+msgid "the background blur"
+msgstr "背景のぼかし"
+
+msgid "The files can't be used: {}"
+msgstr "ファイルを使えません: {}"
+
+msgid "Animals"
+msgstr "動物"
+
+msgid "Food"
+msgstr "食べ物"
+
+msgid "Plants"
+msgstr "植物"
+
+msgid "Landscapes"
+msgstr "風景"
+
+msgid "Buildings"
+msgstr "建物"
+
+msgid "Vehicles"
+msgstr "乗り物"
+
+msgid "Documents"
+msgstr "書類"
+
+msgid "Screenshots"
+msgstr "スクリーンショット"
+
+msgid "Art"
+msgstr "アート"
+
+msgid "No category"
+msgstr "カテゴリなし"
+
 msgid "the search"
 msgstr "検索"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "ファイルを準備できませんでした: {}"
-
-msgid "The files can't be used: {}"
-msgstr "ファイルを使えません: {}"
 
 msgid "Vivid"
 msgstr "ビビッド"
@@ -2709,6 +3196,9 @@ msgstr[0] "{n}個消しました"
 
 msgid "New sky"
 msgstr "新しい空"
+
+msgid "Background blur {}"
+msgstr "背景のぼかし {}"
 
 msgid "{} filter"
 msgstr "フィルター「{}」"
@@ -2750,14 +3240,23 @@ msgstr "ダウンロードが途中で止まりました。もう一度お試し
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "ダウンロードしたものが正しくないため、使いませんでした。"
 
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windowsはこの種類のHEIC写真に対応していません。Windows自体のデコーダーの制限であり、「写真」の不具合ではありません。ファイルは元のままです。"
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windowsはこの種類のHEVC動画に対応していません。Windows自体のデコーダーの制限であり、「写真」の不具合ではありません。ファイルは元のままです。"
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "開けるはずでしたが、開けませんでした。ファイルが壊れているかもしれません。ほかのプログラムで開ける場合は「写真」の不具合です。オプションの最後からご報告ください。"
+
+msgid "This photo's notes can't be changed safely."
+msgstr "この写真の情報は安全に変更できません。"
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "この動画はまだ再生できません。無料のプレーヤーmpvがシステムにありません。"
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "猫と犬用のファイルを使えません: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "この写真の情報は安全に変更できません。"
 
 msgid "There's too little clear sky in that photo."
 msgstr "その写真には空の部分が少なすぎます。"
@@ -2780,20 +3279,32 @@ msgstr "アルバムは、より新しいDriveDeck Photosで作られていま�
 msgid "HEIC photos need one more thing"
 msgstr "HEIC写真にはあと1つ必要です"
 
-msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr "HEICはiPhoneの写真の保存形式です。多くのLinuxでは、ライセンスの都合で開くための部品が入っていません。無料で追加できます。"
-
 msgid "AVIF photos need one more thing"
 msgstr "AVIF写真にはあと1つ必要です"
-
-msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr "この写真を開く部品がシステムにまだありません。無料で追加できます。"
 
 msgid "Videos need one more thing"
 msgstr "動画にはあと1つ必要です"
 
+msgid "This video needs one more thing"
+msgstr "この動画にはあと1つ必要です"
+
 msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
 msgstr "これらを開くための部品は「写真」に付属していますが、ここにはありません。「写真」をもう一度インストールしてください。"
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "このエディションのWindowsには、写真と動画のための部品が含まれていません。Windowsの設定で「オプション機能」を探し、Media Feature Packを追加してください。その後、コンピューターを再起動してください。"
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhoneは写真をHEICで、多くのスマートフォンやカメラは動画をHEVCで保存します。「写真」はどちらもWindows自体の部品で開きますが、お使いのWindowsにはまだありません。MicrosoftがStoreでHEVC Video Extensionsとして販売しています。"
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "2027年1月の米国での価格は0.99ドルで、国によって異なります。インストールしたら、「写真」を閉じてもう一度開いてください。"
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "HEICはiPhoneの写真の保存形式です。多くのLinuxでは、ライセンスの都合で開くための部品が入っていません。無料で追加できます。"
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "この写真を開く部品がシステムにまだありません。無料で追加できます。"
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "「写真」は無料のプレーヤーmpvで動画を再生しますが、システムにまだ入っていません。"
@@ -2831,8 +3342,14 @@ msgstr "この写真の動く部分は再生できません"
 msgid "This video can't be played. It may be damaged."
 msgstr "この動画は再生できません。壊れている可能性があります。"
 
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "この動画はまだ再生できません。WindowsにHEVC用の部品がありませんが、追加できます。"
+
 msgid "This video can't be shown on this screen."
 msgstr "この動画はこの画面では表示できません。"
+
+msgid "no app on this computer opens a PDF"
+msgstr "このコンピューターにはPDFを開くアプリがありません"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "リンクで共有できるのは、どれかのアカウントにあるものだけです。"
@@ -2901,47 +3418,17 @@ msgstr "共有はOneDriveのウェブサイトで停止できます。そこで�
 msgid "It isn't a file."
 msgstr "ファイルではありません。"
 
-msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
-msgstr "削除されませんでした。このドライブにはごみ箱がないか、ファイルが大きすぎてごみ箱に入りません。"
-
 msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
 msgstr "オンラインにしかないため、ここからは削除されません。元に戻せなくなるためです。エクスプローラーで削除してください。"
 
-msgid "Another program has the file open. Try again in a moment."
-msgstr "ほかのプログラムがこのファイルを開いています。しばらくしてからもう一度お試しください。"
-
-msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
-msgstr "その間にクリップボードの内容が変わったため、この写真はコピーされませんでした。もう一度コピーしてください"
-
-msgid "This photo couldn't be copied. Try it again"
-msgstr "この写真をコピーできませんでした。もう一度お試しください"
-
-msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windowsはこの種類のHEIC写真に対応していません。Windows自体のデコーダーの制限であり、「写真」の不具合ではありません。ファイルは元のままです。"
-
-msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windowsはこの種類のHEVC動画に対応していません。Windows自体のデコーダーの制限であり、「写真」の不具合ではありません。ファイルは元のままです。"
-
-msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
-msgstr "開けるはずでしたが、開けませんでした。ファイルが壊れているかもしれません。ほかのプログラムで開ける場合は「写真」の不具合です。オプションの最後からご報告ください。"
-
-msgid "This video needs one more thing"
-msgstr "この動画にはあと1つ必要です"
-
-msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
-msgstr "このエディションのWindowsには、写真と動画のための部品が含まれていません。Windowsの設定で「オプション機能」を探し、Media Feature Packを追加してください。その後、コンピューターを再起動してください。"
-
-msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
-msgstr "iPhoneは写真をHEICで、多くのスマートフォンやカメラは動画をHEVCで保存します。「写真」はどちらもWindows自体の部品で開きますが、お使いのWindowsにはまだありません。MicrosoftがStoreでHEVC Video Extensionsとして販売しています。"
-
-msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
-msgstr "2027年1月の米国での価格は0.99ドルで、国によって異なります。インストールしたら、「写真」を閉じてもう一度開いてください。"
-
-msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
-msgstr "この動画はまだ再生できません。WindowsにHEVC用の部品がありませんが、追加できます。"
-
 msgid "It couldn't be deleted."
 msgstr "削除できませんでした。"
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "削除されませんでした。このドライブにはごみ箱がないか、ファイルが大きすぎてごみ箱に入りません。"
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "ほかのプログラムがこのファイルを開いています。しばらくしてからもう一度お試しください。"
 
 msgid "The file changed while it was being moved."
 msgstr "移動中にファイルが変わりました。"
@@ -2960,6 +3447,39 @@ msgstr "その名前は使えません。"
 
 msgid "That isn't in the synced folder."
 msgstr "同期しているフォルダーの中にありません。"
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr "この種類のコンピューター用のicloudpdはありません。"
+
+msgid "Not looking for new photos"
+msgstr "新しい写真を探していません"
+
+msgid "Looking for new photos…"
+msgstr "新しい写真を探しています…"
+
+msgid "Copying photos: {} so far"
+msgstr "写真をコピーしています: 現在{}件"
+
+msgid "Stopped: this drive is nearly full"
+msgstr "停止しました: このドライブはほぼいっぱいです"
+
+msgid "The program icloudpd is gone"
+msgstr "icloudpdのプログラムがなくなりました"
+
+msgid "The last check didn't work. It's tried again later"
+msgstr "前回の確認に失敗しました。後でもう一度試します"
+
+msgid "Looks for photos soon"
+msgstr "まもなく写真を探します"
+
+msgid "Checked just now"
+msgstr "たった今確認しました"
+
+msgid "Checked {} minutes ago"
+msgstr "{}分前に確認しました"
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr "「写真」を開いている間、1時間ごとに新しい写真を探します"
 
 msgid "This service can't do that."
 msgstr "このサービスではできません。"

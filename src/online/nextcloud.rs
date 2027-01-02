@@ -261,8 +261,9 @@ fn told(e: &Entry, parent: &str) -> Value {
     }
     let said = |k: &str| e.photo.get(k).map(|t| t.trim()).filter(|t| !t.is_empty());
     let n = |k: &str| said(k).and_then(number).filter(|n| *n > 0.0);
+    // (these are turned as they're read)
     let heif = Path::new(name).extension().is_some_and(|x| {
-        ["heic", "heif", "hif", "avif"]
+        ["heic", "heif", "hif", "avif", "jxl"]
             .iter()
             .any(|h| x.eq_ignore_ascii_case(h))
     });
@@ -609,7 +610,7 @@ impl Walk<'_> {
                         Err(e) if whole_server(&e) => return Err(e.words),
                         // (what was in there is unknown, not gone)
                         Err(e) => {
-                            eprintln!("online: a folder couldn't be read ({})", e.status);
+                            crate::note!("online: a folder couldn't be read ({})", e.status);
                             self.nodes.get_mut(&job.id).expect("asked for").whole = false;
                             Vec::new()
                         }

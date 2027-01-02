@@ -32,7 +32,8 @@ pub fn is_hidden(item: i64) -> bool {
 fn same(a: &Item, b: &Item) -> bool {
     // (services write whole seconds, some of them the next one)
     let changed = (a.modified - b.modified).abs() <= 2;
-    let taken = a.dated && b.dated;
+    // (a day that's only in the name says no more than the name)
+    let taken = a.dated && b.dated && !a.only_day && !b.only_day;
     a.size == b.size
         && a.size > 0
         && a.video == b.video
@@ -115,6 +116,14 @@ impl Library {
         Ok(out)
     }
 
+    /// The ones this one is shown for.
+    pub fn stands_for(&self, item: i64) -> rusqlite::Result<Vec<i64>> {
+        self.db
+            .prepare_cached("SELECT item FROM main.twins WHERE of = ?1")?
+            .query_map([item], |r| r.get(0))?
+            .collect()
+    }
+
     /// Makes what's yours the same for these pairs (from `find`, which was given `items`): what either has
     /// when they're new, and from then on what the one that's shown has.
     pub fn twins_agree(&self, pairs: &HashMap<i64, i64>, items: &[Item]) -> rusqlite::Result<()> {
@@ -175,11 +184,21 @@ impl Library {
             }
         }
         for (i, o) in &new {
-            if let (Some(n), None) = (marks.stars.get(i), marks.stars.get(o)) {
+            // (what you said about the one that's shown counts: also that it has no stars, or not
+            // this tag)
+            if let (Some(n), None) = (marks.kinds.get(i), marks.kinds.get(o)) {
+                self.set_kind(&[*o], Some(*n))?;
+            }
+            let tags = marks.tags.get(i).map_or(&[][..], Vec::as_slice);
+            if tags.is_empty() && !marks.stars.contains_key(i) {
+                continue;
+            }
+            let (stars, tags) = self.unsaid(*o, tags)?;
+            if let (Some(n), None, true) = (marks.stars.get(i), marks.stars.get(o), stars) {
                 self.set_stars(&[*o], *n)?;
             }
-            for t in marks.tags.get(i).into_iter().flatten() {
-                self.set_tag(&[*o], t, true)?;
+            for t in tags {
+                self.set_tag(&[*o], &t, true)?;
             }
         }
         // from then on
@@ -262,6 +281,15 @@ mod tests {
             !find(&[a, b]).is_empty()
         };
         assert!(taken(100, 100) && !taken(100, 101));
+        // only the day is known, from the name: neither a proof nor a doubt
+        let named = |modified: i64| {
+            let (mut a, mut b) = (a.clone(), item(2, NC, "a.jpg"));
+            (a.dated, b.dated, b.only_day) = (true, true, true);
+            (a.when, b.when) = (0, 9 * 86_400);
+            b.modified += modified;
+            !find(&[a, b]).is_empty()
+        };
+        assert!(named(0) && !named(5000));
         // nothing in it: no proof of anything
         let (mut x, mut y) = (a.clone(), item(2, NC, "a.jpg"));
         (x.size, y.size) = (0, 0);
@@ -346,5 +374,26 @@ mod tests {
         assert!(look(&l).is_empty());
         l.set_hearts(&[a], true).unwrap();
         assert_eq!(l.hearts().unwrap(), HashSet::from([a]));
+        // and the same again: what was taken away meanwhile doesn't come back from the other
+        l.set_tag(&[b], "Sea", true).unwrap();
+        l.set_tag(&[a], "Sea", true).unwrap();
+        l.set_tag(&[a], "Sea", false).unwrap();
+        l.set_stars(&[a], 0).unwrap();
+        let size = "UPDATE items SET size = (SELECT size FROM items WHERE id = ?1) WHERE id = ?2";
+        l.db.execute(size, [a, b]).unwrap();
+        assert_eq!(look(&l).len(), 1);
+        let marks = l.marks().unwrap();
+        assert!(!marks.stars.contains_key(&a) && marks.tags.get(&a).is_none_or(Vec::is_empty));
+    }
+
+    #[test]
+    fn nothing_is_written_down_of_photos_you_said_nothing_about() {
+        let (l, a, b) = library();
+        look(&l);
+        let count = |sql| l.db.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
+        assert_eq!(count("SELECT COUNT(*) FROM yours.files"), 0);
+        assert_eq!(l.stands_for(a).unwrap(), [b]);
+        // (the hidden one doesn't speak for the one that's shown)
+        assert!(l.stands_for(b).unwrap().is_empty());
     }
 }

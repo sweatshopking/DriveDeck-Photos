@@ -17,14 +17,17 @@ msgstr "Stopp"
 msgid "Select"
 msgstr "Auswählen"
 
+msgid "Not in a subfolder"
+msgstr "Nicht in einem Unterordner"
+
 msgid "Put away until tomorrow"
 msgstr "Bis morgen ausblenden"
 
-msgid "Show my Pictures folder"
-msgstr "Meinen Bilder-Ordner anzeigen"
-
 msgid "Show my OneDrive folder"
 msgstr "Meinen OneDrive-Ordner anzeigen"
+
+msgid "Show my Pictures folder"
+msgstr "Meinen Bilder-Ordner anzeigen"
 
 msgid "Another folder…"
 msgstr "Anderer Ordner …"
@@ -37,12 +40,6 @@ msgstr "Konto hinzufügen …"
 
 msgid "Options"
 msgstr "Optionen"
-
-msgid "Not in a subfolder"
-msgstr "Nicht in einem Unterordner"
-
-msgid "NOTHING YET"
-msgstr "NOCH NICHTS"
 
 msgid "No folders with photos here."
 msgstr "Hier gibt es keine Ordner mit Fotos."
@@ -253,6 +250,9 @@ msgstr "Herausnehmen"
 msgid "Not them"
 msgstr "Nicht die Person"
 
+msgid "Edit"
+msgstr "Bearbeiten"
+
 msgid "Move to…"
 msgstr "Verschieben …"
 
@@ -373,9 +373,6 @@ msgstr "Datei"
 msgid "Open in the file manager"
 msgstr "In der Dateiverwaltung öffnen"
 
-msgid "Edit"
-msgstr "Bearbeiten"
-
 msgid "Update"
 msgstr "Aktualisieren"
 
@@ -397,8 +394,11 @@ msgstr "Namen, Alben, Favoriten, private Fotos und was in deinen Fotos gefunden 
 msgid "Sync with your other computers"
 msgstr "Mit deinen anderen Computern synchronisieren"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Schalte es in Fotos auf jedem davon ein. OneDrive-Ordner: {}"
+msgid "Turn it on in Photos on each of them"
+msgstr "Schalte es in Fotos auf jedem davon ein"
+
+msgid "What's saved?"
+msgstr "Was wird gespeichert?"
 
 msgid "Accounts"
 msgstr "Konten"
@@ -538,8 +538,8 @@ msgstr "Fotos nach ihrem Inhalt finden"
 msgid "On. Turning it off frees 755 MB"
 msgstr "Ein. Ausschalten macht 755 MB frei"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Holt einmal 755 MB und geht danach nie online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr "Ordnet sie auch in Kategorien. Holt einmal 755 MB und geht danach nie online"
 
 msgid "Find photos by the words in them"
 msgstr "Fotos nach den Wörtern darin finden"
@@ -573,6 +573,29 @@ msgstr "Der starke Radierer"
 
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "An, im Editor. Ausschalten gibt 1,2 GB frei"
+
+msgid "Stars and tags"
+msgstr "Sterne und Schlagwörter"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Fotos hat sie in der eigenen Bibliothek. Sind sie auch in den Fotos gespeichert, sehen andere Apps sie auch."
+
+msgid "Save them in the photos too"
+msgstr "Auch in den Fotos speichern"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG und PNG auf diesem PC. Die Cloud lädt geänderte Dateien neu hoch"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} Foto hat sie noch nicht"
+msgstr[1] "{n} Fotos haben sie noch nicht"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Die Fotos, wie sie waren, bleiben eine Zeit lang erhalten, bis zu 2 GB"
+
+msgid "Save"
+msgstr "Speichern"
 
 msgid "Tidy up"
 msgstr "Aufräumen"
@@ -613,11 +636,32 @@ msgstr "Glas, Glanz oder Dunkel. Mit Glas wird der Unschärfe-Effekt von KDE ein
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Glanz oder Dunkel. Glas kommt von selbst, wenn der Unschärfe-Effekt des Desktops an ist"
 
+msgid "Feedback"
+msgstr "Rückmeldung"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Was gefällt dir, was fehlt, was stört dich? Alles hilft."
+
+msgid "Say what you think of Photos"
+msgstr "Sag, was du von Fotos hältst"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "Öffnet eine Seite auf GitHub, wo du es selbst schreibst und abschickst"
+
+msgid "Write…"
+msgstr "Schreiben …"
+
+msgid "Report a bug"
+msgstr "Fehler melden"
+
+msgid "You read it and send it yourself"
+msgstr "Du liest es und schickst es selbst ab"
+
+msgid "Report…"
+msgstr "Melden …"
+
 msgid "Help"
 msgstr "Hilfe"
-
-msgid "Photos {} is being installed. This window closes, and opens again by itself"
-msgstr "Fotos {} wird installiert. Dieses Fenster schließt sich und öffnet sich von selbst wieder"
 
 msgid "Photos {} is out"
 msgstr "Fotos {} ist da"
@@ -652,14 +696,20 @@ msgstr "Deinem System fehlt ein Teil. Er lässt sich kostenlos hinzufügen"
 msgid "Fix…"
 msgstr "Beheben …"
 
-msgid "Report a bug"
-msgstr "Fehler melden"
+msgid "The first steps"
+msgstr "Die ersten Schritte"
 
-msgid "You read it and send it yourself"
-msgstr "Du liest es und schickst es selbst ab"
+msgid "How to use Photos, and what it can do"
+msgstr "Wie man Fotos benutzt, und was es kann"
 
-msgid "Report…"
-msgstr "Melden …"
+msgid "Show"
+msgstr "Zeigen"
+
+msgid "Log"
+msgstr "Protokoll"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "Was Fotos sich notiert, falls etwas schiefgeht. Es bleibt auf diesem Computer"
 
 msgid "Find a town"
 msgstr "Ort suchen"
@@ -721,8 +771,44 @@ msgstr "Die Zeile zum Kopieren"
 msgid "The link"
 msgstr "Der Link"
 
-msgid "Open Microsoft Store"
-msgstr "Microsoft Store öffnen"
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "Die letzten Zeilen des Protokolls gehen mit, ohne deine Namen, Dateien und Orte:"
+
+msgid "What you chose"
+msgstr "Was du ausgewählt hast"
+
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Namen, Alben, Favoriten, Sterne, Schlagwörter, Kategorien, von dir gesetzte Orte, ausgelassene Ordner und ein paar Einstellungen. So machst du es nur einmal."
+
+msgid "What Photos found"
+msgstr "Was Fotos gefunden hat"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Wo Gesichter sind und die Zahlen, mit denen sie verglichen werden, was die Suche braucht und was Duplikate unterscheidet, mit Name und Ordner jedes Fotos. So fangen deine anderen Computer nicht von vorn an."
+
+msgid "Your private place"
+msgstr "Dein privater Bereich"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "Welche Fotos darin sind, als Codes und nicht mit Namen, und eine Prüfangabe für das Passwort, nicht das Passwort selbst. So sind sie auf jedem Computer privat."
+
+msgid "Never saved there"
+msgstr "Was dort nie gespeichert wird"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Deine Fotos, kleine Bilder davon und die darin gelesenen Wörter."
+
+msgid "Where the files are"
+msgstr "Wo die Dateien sind"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Nur in {} in deinem eigenen OneDrive. Wer dein OneDrive öffnen kann, kann auch diese Dateien öffnen."
+
+msgid "When you turn it off"
+msgstr "Wenn du es ausschaltest"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "Die Dateien dieses Computers werden dort entfernt. Deine Fotos bleiben, wie sie sind."
 
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -736,11 +822,26 @@ msgstr "Wird erstellt …"
 msgid "Make the link"
 msgstr "Link erstellen"
 
+msgid "Open Microsoft Store"
+msgstr "Microsoft Store öffnen"
+
+msgid "Open the folder"
+msgstr "Ordner öffnen"
+
+msgid "Turn on"
+msgstr "Einschalten"
+
 msgid "Open GitHub"
 msgstr "GitHub öffnen"
 
 msgid "Rename"
 msgstr "Umbenennen"
+
+msgid "Saving copies"
+msgstr "Kopien werden gespeichert"
+
+msgid "Getting the pages ready"
+msgstr "Seiten werden vorbereitet"
 
 msgid "Open"
 msgstr "Öffnen"
@@ -760,6 +861,12 @@ msgstr "Kopien speichern …"
 msgid "Save a copy…"
 msgstr "Kopie speichern …"
 
+msgid "Print…"
+msgstr "Drucken …"
+
+msgid "Edit together…"
+msgstr "Zusammen bearbeiten …"
+
 msgid "Keep on this computer…"
 msgstr "Auf diesem Computer behalten…"
 
@@ -778,6 +885,9 @@ msgstr "Sterne …"
 msgid "Add a tag…"
 msgstr "Schlagwort hinzufügen …"
 
+msgid "Category…"
+msgstr "Kategorie …"
+
 msgid "Add a location…"
 msgstr "Ort hinzufügen …"
 
@@ -786,6 +896,12 @@ msgstr "Aus diesem Album nehmen"
 
 msgid "This isn't them"
 msgstr "Das ist jemand anderes"
+
+msgid "These are two pets"
+msgstr "Das sind zwei Tiere"
+
+msgid "These are two people"
+msgstr "Das sind zwei Personen"
 
 msgid "Show the stack apart"
 msgstr "Stapel einzeln anzeigen"
@@ -970,9 +1086,6 @@ msgstr "Wiederholen"
 msgid "Hold to compare"
 msgstr "Zum Vergleichen halten"
 
-msgid "Save"
-msgstr "Speichern"
-
 msgid "Saving…"
 msgstr "Wird gespeichert …"
 
@@ -984,6 +1097,9 @@ msgstr "Noch nichts geändert. Dein Original bleibt immer erhalten."
 
 msgid "Take away {}"
 msgstr "{} entfernen"
+
+msgid "Copy this look"
+msgstr "Diesen Look kopieren"
 
 msgid "Start over"
 msgstr "Von vorn beginnen"
@@ -1005,6 +1121,9 @@ msgstr "Radieren"
 
 msgid "Sky"
 msgstr "Himmel"
+
+msgid "Blur"
+msgstr "Unschärfe"
 
 msgid "Improved. Put it back"
 msgstr "Verbessert. Zurücksetzen"
@@ -1210,6 +1329,33 @@ msgstr "Himmel spiegeln"
 msgid "Water keeps the old sky in it."
 msgstr "Im Wasser spiegelt sich weiter der alte Himmel."
 
+msgid "Blur the background"
+msgstr "Hintergrund unscharf machen"
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr "Hält scharf, worum es im Foto geht, und macht unscharf, was dahinter ist, wie eine gute Kamera."
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr "In diesem Foto hebt sich nichts deutlich ab, also gibt es keinen Hintergrund zum Unscharfmachen."
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr "Sucht, wer oder was vorne ist. Das dauert etwa 15 Sekunden …"
+
+msgid "Found it. How much blur?"
+msgstr "Gefunden. Wie unscharf?"
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr "Holt einmal 98 MB und geht danach nie online"
+
+msgid "A little"
+msgstr "Wenig"
+
+msgid "More"
+msgstr "Mehr"
+
+msgid "A lot"
+msgstr "Viel"
+
 msgid "Throw away your changes?"
 msgstr "Änderungen verwerfen?"
 
@@ -1221,6 +1367,12 @@ msgstr "Weiter bearbeiten"
 
 msgid "Throw away"
 msgstr "Verwerfen"
+
+msgid "NOTHING YET"
+msgstr "NOCH NICHTS"
+
+msgid "What you can do with them"
+msgstr "Was du damit machen kannst"
 
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Wähle den Ordner, in den sie kommen, oder gib einen neuen ein."
@@ -1242,6 +1394,33 @@ msgstr "Einen Moment …"
 
 msgid "Keep here"
 msgstr "Hier behalten"
+
+msgid "Turn left"
+msgstr "Nach links drehen"
+
+msgid "Turn right"
+msgstr "Nach rechts drehen"
+
+msgid "As it is"
+msgstr "Wie es ist"
+
+msgid "Improve each"
+msgstr "Jedes verbessern"
+
+msgid "The look you copied"
+msgstr "Der kopierte Look"
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr "Um ihnen den Look eines Fotos zu geben, bearbeite zuerst dieses und drücke dort „Diesen Look kopieren“."
+
+msgid "Save as copies"
+msgstr "Als Kopien speichern"
+
+msgid "The photos stay as they are"
+msgstr "Die Fotos bleiben, wie sie sind"
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr "Aus: Die Fotos ändern sich. „Rückgängig“ holt sie zurück"
 
 msgid "1 photo"
 msgstr "1 Foto"
@@ -1281,6 +1460,15 @@ msgstr "Schlagwort {} entfernen"
 msgid "Add a tag"
 msgstr "Schlagwort hinzufügen"
 
+msgid "Choose a category"
+msgstr "Kategorie wählen"
+
+msgid "Category: {}"
+msgstr "Kategorie: {}"
+
+msgid "Suggested"
+msgstr "Vorgeschlagen"
+
 msgid "Zoom out"
 msgstr "Verkleinern"
 
@@ -1296,11 +1484,14 @@ msgstr "Jemand ohne Namen"
 msgid "Who's this?"
 msgstr "Wer ist das?"
 
+msgid "Click the pet that was missed"
+msgstr "Klick auf das Tier, das fehlt"
+
+msgid "Click the face that was missed"
+msgstr "Klick auf das Gesicht, das fehlt"
+
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Fotos kann Bilder derselben Person, Katze oder desselben Hundes zusammenlegen, damit du sie benennen und finden kannst. Das alles geschieht auf diesem PC, und beim Ausschalten wird alles vergessen. Gesichter und Namen gehen nur in dein eigenes OneDrive, und nur wenn du mit deinen anderen Computern teilst."
-
-msgid "Turn on"
-msgstr "Einschalten"
 
 msgid "Try again"
 msgstr "Erneut versuchen"
@@ -1332,6 +1523,24 @@ msgstr "Ton aus"
 msgid "How loud"
 msgstr "Lautstärke"
 
+msgid "Photos on each page"
+msgstr "Fotos pro Seite"
+
+msgid "On the page"
+msgstr "Auf der Seite"
+
+msgid "All of the photo"
+msgstr "Das ganze Foto"
+
+msgid "Filled to the edges"
+msgstr "Bis an die Ränder"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "Was nicht passt, wird an zwei Seiten abgeschnitten. Deine Fotos bleiben, wie sie sind."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Nichts wird abgeschnitten, daneben kann also Weiß sein. Fotos werden gedreht, wenn sie so größer sind."
+
 msgid "A new password"
 msgstr "Ein neues Passwort"
 
@@ -1352,9 +1561,6 @@ msgstr "Noch einmal"
 
 msgid "Size"
 msgstr "Größe"
-
-msgid "As it is"
-msgstr "Wie es ist"
 
 msgid "Large"
 msgstr "Groß"
@@ -1391,9 +1597,6 @@ msgstr "Aufnahmeort mitgeben"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Aus: In der Kopie steht kein Ort. Videos behalten ihren"
-
-msgid "Saving copies"
-msgstr "Kopien werden gespeichert"
 
 msgid "Whose sky?"
 msgstr "Wessen Himmel?"
@@ -1445,6 +1648,102 @@ msgstr "{} s"
 
 msgid "End the slideshow"
 msgstr "Diashow beenden"
+
+msgid "Welcome to Photos"
+msgstr "Willkommen bei Fotos"
+
+msgid "Choose a background"
+msgstr "Wähle einen Hintergrund"
+
+msgid "Find your way"
+msgstr "Finde dich zurecht"
+
+msgid "Do things with your photos"
+msgstr "Mach etwas mit deinen Fotos"
+
+msgid "Find people and things"
+msgstr "Menschen und Dinge finden"
+
+msgid "What goes online"
+msgstr "Was online geht"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Alle deine Fotos und Videos an einem Ort, nach Datum: aus deinen Cloud-Konten und aus jedem Ordner auf diesem Computer.\n\nSie bleiben, wo sie sind. Was gezeigt wird, wählst du in den Optionen."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Probier sie aus: Das Fenster ändert sich, während du auswählst. Du kannst es jederzeit wieder ändern, mit dem Knopf oben oder in den Optionen."
+
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr "Die Karte und die Ortsnamen sind eingebaut und gehen offline. Du kannst mehr hinzufügen:"
+
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "Schalte ein, was du möchtest. Jeder Teil wird einmal geholt, und deine Fotos werden nur auf diesem Computer angesehen."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Fotos hat keine eigenen Server und schickt nichts über dich irgendwohin.\n\nWenn du ein Foto änderst, verschiebst oder löschst, das in deiner Cloud liegt, ändert es sich auch dort. Gelöschte Fotos kommen in den Papierkorb."
+
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr "Alles nach Datum. Klicke oder ziehe an der Leiste rechts, um zu einem Monat zu gehen. Danach geht es mit „Nach oben“ und „Nach unten“ Monat für Monat weiter."
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr "Sammlungen, die du anlegst, und solche, die sich durch eine Suche selbst füllen."
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr "Die Personen und Tiere in deinen Fotos, sobald du das einschaltest. Gib ihnen einen Namen, um sie zu finden."
+
+msgid "Where your photos were taken."
+msgstr "Wo deine Fotos aufgenommen wurden."
+
+msgid "Your own folders, as they are."
+msgstr "Deine eigenen Ordner, so wie sie sind."
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr "Strg K, dann ein Ort, ein Name, ein Datum oder eine Kamera."
+
+msgid "Right-click"
+msgstr "Rechtsklick"
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr "Auf ein Foto, einen Ordner oder ein Album: alles, was du damit machen kannst."
+
+msgid "Several at once"
+msgstr "Mehrere auf einmal"
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr "Klicke auf den Kreis an einem Foto, oder halte Strg oder Umschalt gedrückt und klicke. Dann erscheint eine Leiste mit allem, was du tun kannst."
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "Öffne ein Foto und wähle „Bearbeiten“: Licht mit einem Klick, Zuschnitte, Filter, ein neuer Himmel, ein unscharfer Hintergrund und ein Radierer. Dein Original bleibt erhalten."
+
+msgid "Keep order"
+msgstr "Ordnung halten"
+
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
+msgstr "Favoriten, Sterne, Schlagwörter, Kategorien und Alben. Private Fotos kommen hinter ein Passwort."
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr "Nach den meisten Dingen steht unten „Rückgängig“, und gelöschte Fotos warten im Papierkorb."
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr "Fotos bleibt gerade offline, also kann nichts geholt werden. Der Schalter dafür ist in den Optionen."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Die Synchronisierung zwischen deinen Computern ist aus, bis du sie einschaltest. In den Optionen steht genau, was sie in deinem eigenen OneDrive speichert."
+
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "iCloud ist anders: Die Fotos von dort werden auf diesen Computer kopiert, und nichts, was du hier tust, ändert sie dort."
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr "Diese Karten findest du jederzeit wieder in den Optionen unter „Hilfe“."
+
+msgid "Skip"
+msgstr "Überspringen"
+
+msgid "Start"
+msgstr "Los geht's"
+
+msgid "Next"
+msgstr "Weiter"
 
 msgid "Add a folder of photos"
 msgstr "Einen Ordner mit Fotos hinzufügen"
@@ -1581,11 +1880,14 @@ msgstr "Schalte „Offline bleiben“ in den Optionen aus, um ein Konto hinzuzuf
 msgid "Add an account"
 msgstr "Konto hinzufügen"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "Du meldest dich im Browser auf der Seite des Dienstes an. Fotos sieht dein Passwort nie, und deine Fotos bleiben, wo sie sind."
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Du meldest dich auf einer Seite in deinem Browser an. Fotos sieht dein Passwort nie, und deine Fotos bleiben, wo sie sind."
 
 msgid "That isn't the address of a server."
 msgstr "Das ist nicht die Adresse eines Servers."
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr "Gib die E-Mail-Adresse oder Telefonnummer deines Apple Accounts ein."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "Dein Browser öffnet die Seite, auf der du dich anmeldest. Komm danach hierher zurück: Es geht von selbst weiter."
@@ -1598,9 +1900,6 @@ msgstr "Wo ist deine Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Gib die Adresse ein, oder kopiere sie aus dem Browser, während dort deine Dateien geöffnet sind."
-
-msgid "Next"
-msgstr "Weiter"
 
 msgid "Looking for your server…"
 msgstr "Dein Server wird gesucht …"
@@ -1701,17 +2000,74 @@ msgstr "Privat"
 msgid "Work or school"
 msgstr "Arbeit oder Schule"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr "Apple bietet anderen Apps keinen offiziellen Weg, deine iCloud-Fotos zu zeigen. Ein kostenloses Programm, icloudpd, kann sie auf diesen Computer kopieren. Es ist weder von Apple noch von den Machern von Fotos."
+
+msgid "Get it ({} MB)"
+msgstr "Holen ({} MB)"
+
+msgid "More about it"
+msgstr "Mehr darüber"
+
+msgid "Getting icloudpd…"
+msgstr "icloudpd wird geholt …"
+
+msgid "It doesn't run on this computer."
+msgstr "Es läuft auf diesem Computer nicht."
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr "Alle deine iCloud-Fotos und -Videos werden in diesen Ordner kopiert, und neue jede Stunde, solange Fotos offen ist:\n{}"
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr "Dort sind {} frei. Wie viel deine Fotos brauchen, zeigt dein iPhone in den Einstellungen unter deinem Namen, iCloud."
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr "Was du in Fotos löschst oder änderst, bleibt in iCloud, wie es ist, und was du in iCloud löschst, bleibt hier."
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr "Als Nächstes öffnet icloudpd eine Seite in deinem Browser. Dort gibst du dein Apple-Passwort ein und den Code, den Apple dir schickt. Die Seite ist auf diesem Computer, und icloudpd schickt beides nur an Apple."
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr "Die E-Mail-Adresse oder Telefonnummer deines Apple Accounts:"
+
+msgid "Which iCloud is it?"
+msgstr "Welche iCloud ist es?"
+
+msgid "Where should your iCloud photos go?"
+msgstr "Wohin sollen deine iCloud-Fotos?"
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr "Dieser Ordner wird synchronisiert: Deine iCloud-Fotos würden auch in dieses Konto hochgeladen."
+
+msgid "Sign in to iCloud"
+msgstr "Bei iCloud anmelden"
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr "Apple hat icloudpd nicht hereingelassen, oder es gibt keine Verbindung. Warte ein paar Minuten, bevor du es noch einmal versuchst: Nach vielen Versuchen kann Apple ein Konto sperren."
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr "Deine Fotos erscheinen, während sie kopiert werden. Das erste Mal kann Stunden dauern: Es geht immer weiter, wenn Fotos offen ist. Alle paar Wochen oder Monate möchte Apple, dass du dich wieder anmeldest. Die Optionen sagen es dir dann."
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr "Apple hält die Fotos dieses Kontos für andere Programme verschlossen. Öffne auf deinem iPhone die Einstellungen, deinen Namen, iCloud, und schalte „Auf iCloud-Daten im Web zugreifen“ ein. Mit dem erweiterten Datenschutz fragt dein iPhone dich dann um Erlaubnis: Stimme innerhalb von zwei Minuten zu."
+
+msgid "Apple doesn't let it in"
+msgstr "Apple lässt es nicht herein"
+
+msgid "Disconnect {}?"
+msgstr "{} trennen?"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr "Fotos sucht nicht mehr nach neuen und vergisst die Anmeldung. Was kopiert wurde, bleibt auf diesem Computer, und in iCloud ändert sich nichts."
+
+msgid "Disconnect"
+msgstr "Trennen"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "Die Fotos werden hier nicht mehr gezeigt. Dort wird nichts gelöscht. Deine Alben, Namen und Favoriten bleiben und sind wieder da, wenn du es erneut verbindest."
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeck benutzt es weiter."
-
-msgid "Disconnect {}?"
-msgstr "{} trennen?"
-
-msgid "Disconnect"
-msgstr "Trennen"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Benötigtes wird geholt, {} % von 755 MB"
@@ -1864,8 +2220,53 @@ msgstr "Dieses Foto lässt sich nicht lesen."
 msgid "Saved as {}"
 msgstr "Gespeichert als {}"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr "Fotos kann diese nicht bearbeiten. Videos und GIFs bleiben, wie sie sind."
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr "Videos und GIFs bleiben, wie sie sind: {} davon."
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr "Nicht an ihrer Stelle zu speichern, etwa HEIC und RAW: {}. Neben jedem entsteht eine bearbeitete Kopie."
+
+msgid "Edit {} together"
+msgstr "{} zusammen bearbeiten"
+
+msgid "Editing photos"
+msgstr "Fotos werden bearbeitet"
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr "Einige hatten HDR, 16 Bit pro Farbe oder ein kurzes Video darin, was ein bearbeitetes Foto nicht behalten kann. Die Originale haben es noch."
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Für Straßen schalte in den Optionen „Straßen auf der Karte anzeigen“ ein"
+
+msgid "Every category"
+msgstr "Jede Kategorie"
+
+msgid "As Photos suggests"
+msgstr "Wie Fotos vorschlägt"
+
+msgid "Nothing changed"
+msgstr "Nichts geändert"
+
+msgid "{} sorted as Photos suggests"
+msgstr "{} eingeordnet, wie Fotos es vorschlägt"
+
+msgid "{} in no category now"
+msgstr "{} jetzt in keiner Kategorie"
+
+msgid "{} now in “{}”"
+msgstr "{} jetzt in „{}“"
+
+msgid "Saving the stars and tags in the photos…"
+msgstr "Sterne und Schlagwörter werden in den Fotos gespeichert…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Sterne und Schlagwörter gespeichert in {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Sterne und Schlagwörter kennt hier nur die App Fotos ({}): {}"
 
 msgid "Stars taken away"
 msgstr "Sterne entfernt"
@@ -1881,6 +2282,27 @@ msgstr "{} mit Schlagwort „{}“ versehen"
 
 msgid "“{}” taken away from {}"
 msgstr "„{}“ entfernt: {}"
+
+msgid "Videos can't be printed"
+msgstr "Videos lassen sich nicht drucken"
+
+msgid "Print"
+msgstr "Drucken"
+
+msgid "Print {}"
+msgstr "{} drucken"
+
+msgid "Nothing was printed"
+msgstr "Es wurde nichts gedruckt"
+
+msgid "{} sent to print"
+msgstr "Zum Drucken geschickt: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "Die Seiten sind in deinem PDF-Programm offen: Drucke sie dort"
+
+msgid "the desktop couldn't print it"
+msgstr "Der Druck ist fehlgeschlagen"
 
 msgid "The private place closed by itself"
 msgstr "Der private Bereich hat sich von selbst geschlossen"
@@ -1972,6 +2394,9 @@ msgstr "Dieses behalten und die anderen {} löschen?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Fotos {} ist bereit. Es ist da, wenn du Fotos das nächste Mal öffnest"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Fotos {} wird installiert. Dieses Fenster schließt sich und öffnet sich von selbst wieder"
 
 msgid "It couldn't be removed: {}"
 msgstr "Es konnte nicht entfernt werden: {}"
@@ -2082,6 +2507,12 @@ msgstr "Wieder unter „Personen“ zu sehen"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Schreib, was schiefgelaufen ist. Dann öffnet sich auf GitHub ein neuer Bericht mit dem Folgenden, den du lesen und abschicken kannst:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Was die Synchronisierung speichert"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "Den Ordner gibt es noch nicht. Fotos legt ihn bei der ersten Synchronisierung an."
 
 msgid "Say in a few words what went wrong."
 msgstr "Schreib in ein paar Worten, was schiefgelaufen ist."
@@ -2343,6 +2774,12 @@ msgstr "Wird kopiert …"
 msgid "Copied at full size, {} × {}"
 msgstr "In voller Größe kopiert, {} × {}"
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Die Zwischenablage hat sich inzwischen geändert, deshalb wurde dieses Foto nicht kopiert. Kopiere es noch einmal"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Dieses Foto konnte nicht kopiert werden. Versuch es noch einmal"
+
 msgid "This photo can't be read, so it wasn't copied"
 msgstr "Dieses Foto lässt sich nicht lesen und wurde nicht kopiert"
 
@@ -2363,6 +2800,9 @@ msgstr "Löschen: {}?"
 
 msgid "Rename {}"
 msgstr "{} umbenennen"
+
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr "Jedes bekommt diesen Namen und eine Nummer, nach Datum, das älteste zuerst: „Strand 1“, „Strand 2“ und so weiter."
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "Die sind in verschiedenen Konten. Verschiebe die Fotos jedes Kontos für sich."
@@ -2493,6 +2933,12 @@ msgstr "Verschoben"
 msgid "Saved"
 msgstr "Gespeichert"
 
+msgid "{} edited"
+msgstr "{} bearbeitet"
+
+msgid "{} renamed"
+msgstr "{} umbenannt"
+
 msgid "{} moved"
 msgstr "{} verschoben"
 
@@ -2501,6 +2947,9 @@ msgstr ". Aber nicht alle: {}"
 
 msgid "Taken out again: {}"
 msgstr "Wieder entfernt: {}"
+
+msgid "{} are back as they were"
+msgstr "{} wieder wie vorher"
 
 msgid "{} are back where they were"
 msgstr "Wieder da, wo sie waren: {}"
@@ -2668,8 +3117,14 @@ msgstr "Dieses Foto lässt sich nicht lesen, also auch nicht bearbeiten."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Das hat nicht geklappt. Versuche es mit einem kleineren Teil."
 
+msgid "Something went wrong."
+msgstr "Etwas ist schiefgegangen."
+
 msgid "Photos with a sky you like"
 msgstr "Fotos mit einem Himmel, der dir gefällt"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr "Kopiert. Wähle andere Fotos aus, drücke „Bearbeiten“ und wähle „Der kopierte Look“."
 
 msgid "There's nothing to improve in this one."
 msgstr "Hier gibt es nichts zu verbessern."
@@ -2683,14 +3138,47 @@ msgstr "der starke Radierer"
 msgid "suggesting crops"
 msgstr "das Vorschlagen von Zuschnitten"
 
+msgid "the background blur"
+msgstr "die Hintergrundunschärfe"
+
+msgid "The files can't be used: {}"
+msgstr "Die Dateien lassen sich nicht verwenden: {}"
+
+msgid "Animals"
+msgstr "Tiere"
+
+msgid "Food"
+msgstr "Essen"
+
+msgid "Plants"
+msgstr "Pflanzen"
+
+msgid "Landscapes"
+msgstr "Landschaften"
+
+msgid "Buildings"
+msgstr "Gebäude"
+
+msgid "Vehicles"
+msgstr "Fahrzeuge"
+
+msgid "Documents"
+msgstr "Dokumente"
+
+msgid "Screenshots"
+msgstr "Bildschirmfotos"
+
+msgid "Art"
+msgstr "Kunst"
+
+msgid "No category"
+msgstr "Keine Kategorie"
+
 msgid "the search"
 msgstr "die Suche"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "Die Dateien ließen sich nicht vorbereiten: {}"
-
-msgid "The files can't be used: {}"
-msgstr "Die Dateien lassen sich nicht verwenden: {}"
 
 msgid "Vivid"
 msgstr "Lebhaft"
@@ -2723,6 +3211,9 @@ msgstr[1] "{n} Dinge entfernt"
 
 msgid "New sky"
 msgstr "Neuer Himmel"
+
+msgid "Background blur {}"
+msgstr "Hintergrundunschärfe {}"
 
 msgid "{} filter"
 msgstr "Filter {}"
@@ -2765,14 +3256,23 @@ msgstr "Der Download brach mittendrin ab. Versuch es noch einmal."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Was heruntergeladen wurde, ist nicht das Richtige und wurde nicht verwendet."
 
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows unterstützt diese Art von HEIC-Fotos nicht. Das liegt am Decoder von Windows, nicht an Fotos. Die Datei ist unverändert."
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows unterstützt diese Art von HEVC-Videos nicht. Das liegt am Decoder von Windows, nicht an Fotos. Die Datei ist unverändert."
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "Das hätte sich öffnen lassen sollen, tat es aber nicht. Die Datei ist vielleicht beschädigt. Wenn ein anderes Programm sie öffnet, ist es ein Fehler in Fotos: Bitte melde ihn, ganz unten in den Optionen."
+
+msgid "This photo's notes can't be changed safely."
+msgstr "Die Angaben in diesem Foto lassen sich nicht sicher ändern."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Dieses Video lässt sich noch nicht abspielen: Deinem System fehlt mpv, ein kostenloses Abspielprogramm."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Die Dateien für Katzen und Hunde lassen sich nicht verwenden: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Die Angaben in diesem Foto lassen sich nicht sicher ändern."
 
 msgid "There's too little clear sky in that photo."
 msgstr "Auf diesem Foto ist zu wenig klarer Himmel."
@@ -2795,20 +3295,32 @@ msgstr "Deine Alben stammen von einem neueren DriveDeck Photos. Aktualisiere Fot
 msgid "HEIC photos need one more thing"
 msgstr "HEIC-Fotos brauchen noch etwas"
 
-msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr "In HEIC speichern iPhones ihre Fotos. Viele Linux-Systeme lassen den Teil, der sie öffnet, wegen seiner Lizenz weg. Er lässt sich kostenlos hinzufügen."
-
 msgid "AVIF photos need one more thing"
 msgstr "AVIF-Fotos brauchen noch etwas"
-
-msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr "Deinem System fehlt noch der Teil, der diese Fotos öffnet. Er lässt sich kostenlos hinzufügen."
 
 msgid "Videos need one more thing"
 msgstr "Videos brauchen noch etwas"
 
+msgid "This video needs one more thing"
+msgstr "Dieses Video braucht noch etwas"
+
 msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
 msgstr "Fotos bringt mit, was diese öffnet, aber hier fehlt es. Installiere Fotos noch einmal."
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "Diese Ausgabe von Windows kommt ohne die Teile für Fotos und Videos. Suche in den Einstellungen von Windows nach „Optionale Features“ und füge das Media Feature Pack hinzu. Starte dann den Computer neu."
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhones speichern Fotos als HEIC, und viele Handys und Kameras speichern Videos als HEVC. Fotos öffnet beides mit dem Teil, den Windows selbst dafür hat, und der fehlt deinem Windows noch. Microsoft verkauft ihn in seinem Store als HEVC Video Extensions."
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "Im Januar 2027 kostete er in den USA 0,99 $, und der Preis ist je nach Land anders. Installiere ihn, schließe dann Fotos und öffne es wieder."
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "In HEIC speichern iPhones ihre Fotos. Viele Linux-Systeme lassen den Teil, der sie öffnet, wegen seiner Lizenz weg. Er lässt sich kostenlos hinzufügen."
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "Deinem System fehlt noch der Teil, der diese Fotos öffnet. Er lässt sich kostenlos hinzufügen."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Fotos spielt Videos mit mpv ab, einem kostenlosen Abspielprogramm, das auf deinem System noch fehlt."
@@ -2846,8 +3358,14 @@ msgstr "Der bewegte Teil dieses Fotos lässt sich nicht abspielen"
 msgid "This video can't be played. It may be damaged."
 msgstr "Dieses Video lässt sich nicht abspielen. Vielleicht ist es beschädigt."
 
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "Dieses Video kann noch nicht abgespielt werden: Windows fehlt der Teil für HEVC, und er lässt sich hinzufügen."
+
 msgid "This video can't be shown on this screen."
 msgstr "Dieses Video lässt sich auf diesem Bildschirm nicht zeigen."
+
+msgid "no app on this computer opens a PDF"
+msgstr "Keine App auf diesem Computer öffnet PDFs"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Nur was in einem deiner Konten ist, kann mit einem Link geteilt werden."
@@ -2917,47 +3435,17 @@ msgstr "Auf der OneDrive-Website kannst du das Teilen beenden: Klicke dort mit r
 msgid "It isn't a file."
 msgstr "Das ist keine Datei."
 
-msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
-msgstr "Es wurde nicht gelöscht: Dieses Laufwerk hat keinen Papierkorb, oder die Datei ist zu groß dafür."
-
 msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
 msgstr "Es ist nur online und wird deshalb hier nicht gelöscht: Es könnte nicht zurückgeholt werden. Lösche es im Explorer."
 
-msgid "Another program has the file open. Try again in a moment."
-msgstr "Ein anderes Programm hat die Datei geöffnet. Versuche es gleich noch einmal."
-
-msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
-msgstr "Die Zwischenablage hat sich inzwischen geändert, deshalb wurde dieses Foto nicht kopiert. Kopiere es noch einmal"
-
-msgid "This photo couldn't be copied. Try it again"
-msgstr "Dieses Foto konnte nicht kopiert werden. Versuch es noch einmal"
-
-msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows unterstützt diese Art von HEIC-Fotos nicht. Das liegt am Decoder von Windows, nicht an Fotos. Die Datei ist unverändert."
-
-msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows unterstützt diese Art von HEVC-Videos nicht. Das liegt am Decoder von Windows, nicht an Fotos. Die Datei ist unverändert."
-
-msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
-msgstr "Das hätte sich öffnen lassen sollen, tat es aber nicht. Die Datei ist vielleicht beschädigt. Wenn ein anderes Programm sie öffnet, ist es ein Fehler in Fotos: Bitte melde ihn, ganz unten in den Optionen."
-
-msgid "This video needs one more thing"
-msgstr "Dieses Video braucht noch etwas"
-
-msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
-msgstr "Diese Ausgabe von Windows kommt ohne die Teile für Fotos und Videos. Suche in den Einstellungen von Windows nach „Optionale Features“ und füge das Media Feature Pack hinzu. Starte dann den Computer neu."
-
-msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
-msgstr "iPhones speichern Fotos als HEIC, und viele Handys und Kameras speichern Videos als HEVC. Fotos öffnet beides mit dem Teil, den Windows selbst dafür hat, und der fehlt deinem Windows noch. Microsoft verkauft ihn in seinem Store als HEVC Video Extensions."
-
-msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
-msgstr "Im Januar 2027 kostete er in den USA 0,99 $, und der Preis ist je nach Land anders. Installiere ihn, schließe dann Fotos und öffne es wieder."
-
-msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
-msgstr "Dieses Video kann noch nicht abgespielt werden: Windows fehlt der Teil für HEVC, und er lässt sich hinzufügen."
-
 msgid "It couldn't be deleted."
 msgstr "Es konnte nicht gelöscht werden."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Es wurde nicht gelöscht: Dieses Laufwerk hat keinen Papierkorb, oder die Datei ist zu groß dafür."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Ein anderes Programm hat die Datei geöffnet. Versuche es gleich noch einmal."
 
 msgid "The file changed while it was being moved."
 msgstr "Die Datei änderte sich, während sie verschoben wurde."
@@ -2976,6 +3464,39 @@ msgstr "Dieser Name geht nicht."
 
 msgid "That isn't in the synced folder."
 msgstr "Das ist nicht im synchronisierten Ordner."
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr "Für diese Art von Computer gibt es kein icloudpd."
+
+msgid "Not looking for new photos"
+msgstr "Sucht nicht nach neuen Fotos"
+
+msgid "Looking for new photos…"
+msgstr "Sucht nach neuen Fotos …"
+
+msgid "Copying photos: {} so far"
+msgstr "Kopiert Fotos: {} bisher"
+
+msgid "Stopped: this drive is nearly full"
+msgstr "Angehalten: Dieses Laufwerk ist fast voll"
+
+msgid "The program icloudpd is gone"
+msgstr "Das Programm icloudpd ist weg"
+
+msgid "The last check didn't work. It's tried again later"
+msgstr "Die letzte Prüfung hat nicht geklappt. Später wird es noch einmal versucht"
+
+msgid "Looks for photos soon"
+msgstr "Sucht bald nach Fotos"
+
+msgid "Checked just now"
+msgstr "Gerade eben geprüft"
+
+msgid "Checked {} minutes ago"
+msgstr "Vor {} Minuten geprüft"
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr "Sucht jede Stunde nach neuen Fotos, solange Fotos offen ist"
 
 msgid "This service can't do that."
 msgstr "Dieser Dienst kann das nicht."

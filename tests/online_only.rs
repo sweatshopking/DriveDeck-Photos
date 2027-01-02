@@ -220,6 +220,8 @@ fn nothing_is_fetched_but_what_is_opened() {
     for f in &all {
         assert!(thumbs::large(&th, f).is_none() && !th.is_failed(f));
         assert!(matches!(glance::small(&th, f), Glance::Later));
+        // (whoever looks for people or words makes room first)
+        drop(thumbs::Room::new(50_000_000).for_photo(f));
         assert!(matches!(glance::whole(f), Glance::Later));
         // (Windows' own small picture: whoever keeps the files may have one, and it must not be made from the file)
         assert!(!matches!(only_online::picture(f, 512), Picture::Is(_)));

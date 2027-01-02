@@ -23,14 +23,17 @@ msgstr "Stoppa"
 msgid "Select"
 msgstr "Markera"
 
+msgid "Not in a subfolder"
+msgstr "Inte i en undermapp"
+
 msgid "Put away until tomorrow"
 msgstr "Göm till i morgon"
 
-msgid "Show my Pictures folder"
-msgstr "Visa min mapp Bilder"
-
 msgid "Show my OneDrive folder"
 msgstr "Visa min OneDrive-mapp"
+
+msgid "Show my Pictures folder"
+msgstr "Visa min mapp Bilder"
 
 msgid "Another folder…"
 msgstr "En annan mapp…"
@@ -43,12 +46,6 @@ msgstr "Lägg till ett konto…"
 
 msgid "Options"
 msgstr "Alternativ"
-
-msgid "Not in a subfolder"
-msgstr "Inte i en undermapp"
-
-msgid "NOTHING YET"
-msgstr "INGET ÄN"
 
 msgid "No folders with photos here."
 msgstr "Det finns inga mappar med foton här."
@@ -259,6 +256,9 @@ msgstr "Ta ut"
 msgid "Not them"
 msgstr "Inte den personen"
 
+msgid "Edit"
+msgstr "Redigera"
+
 msgid "Move to…"
 msgstr "Flytta till…"
 
@@ -379,9 +379,6 @@ msgstr "Fil"
 msgid "Open in the file manager"
 msgstr "Öppna i filhanteraren"
 
-msgid "Edit"
-msgstr "Redigera"
-
 msgid "Update"
 msgstr "Uppdatera"
 
@@ -403,8 +400,11 @@ msgstr "Namn, album, favoriter, privata foton och det som hittats i dina foton g
 msgid "Sync with your other computers"
 msgstr "Synka med dina andra datorer"
 
-msgid "Turn it on in Photos on each of them. It uses the OneDrive folder {}"
-msgstr "Slå på det i Photos på var och en av dem. OneDrive-mappen {} används"
+msgid "Turn it on in Photos on each of them"
+msgstr "Slå på det i Photos på var och en av dem"
+
+msgid "What's saved?"
+msgstr "Vad sparas?"
 
 msgid "Accounts"
 msgstr "Konton"
@@ -544,8 +544,8 @@ msgstr "Hitta foton efter vad som finns på dem"
 msgid "On. Turning it off frees 755 MB"
 msgstr "På. Om du stänger av det frigörs 755 MB"
 
-msgid "Fetches 755 MB once, then never goes online"
-msgstr "Hämtar 755 MB en gång och går sedan aldrig online"
+msgid "Sorts them into categories too. Fetches 755 MB once, then never goes online"
+msgstr "Sorterar dem i kategorier också. Hämtar 755 MB en gång och går sedan aldrig online"
 
 msgid "Find photos by the words in them"
 msgstr "Hitta foton efter orden på dem"
@@ -579,6 +579,29 @@ msgstr "Det starka suddgummit"
 
 msgid "On, in the editor. Turning it off frees 1.2 GB"
 msgstr "På, i redigeraren. Om du stänger av det frigörs 1,2 GB"
+
+msgid "Stars and tags"
+msgstr "Stjärnor och taggar"
+
+msgid "Photos keeps them in its own library. Saved in the photos too, other apps see them."
+msgstr "Photos har dem i sitt eget bibliotek. Sparas de i fotona också ser andra appar dem."
+
+msgid "Save them in the photos too"
+msgstr "Spara dem i fotona också"
+
+msgid "JPEG and PNG on this PC. Your cloud then uploads the changed files again"
+msgstr "JPEG och PNG på den här datorn. Molnet laddar upp ändrade filer igen"
+
+msgid "{n} photo doesn't have them yet"
+msgid_plural "{n} photos don't have them yet"
+msgstr[0] "{n} foto har dem inte än"
+msgstr[1] "{n} foton har dem inte än"
+
+msgid "The photos as they were are kept for a while, up to 2 GB"
+msgstr "Fotona som de var sparas ett tag, upp till 2 GB"
+
+msgid "Save"
+msgstr "Spara"
 
 msgid "Tidy up"
 msgstr "Städa upp"
@@ -619,11 +642,32 @@ msgstr "Glas, Glöd eller Mörk. Om du väljer Glas slås KDE:s oskärpa på"
 msgid "Glow or Dark. Glass comes by itself when the desktop's blur effect is on"
 msgstr "Glöd eller Mörk. Glas kommer av sig självt när skrivbordets oskärpa är på"
 
+msgid "Feedback"
+msgstr "Synpunkter"
+
+msgid "What do you like, what's missing, what gets in your way? It all helps."
+msgstr "Vad gillar du, vad saknas, vad är i vägen? Allt hjälper."
+
+msgid "Say what you think of Photos"
+msgstr "Säg vad du tycker om Photos"
+
+msgid "Opens a page on GitHub, where you write it and send it yourself"
+msgstr "Öppnar en sida på GitHub, där du själv skriver och skickar det"
+
+msgid "Write…"
+msgstr "Skriv…"
+
+msgid "Report a bug"
+msgstr "Rapportera ett fel"
+
+msgid "You read it and send it yourself"
+msgstr "Du läser den och skickar den själv"
+
+msgid "Report…"
+msgstr "Rapportera…"
+
 msgid "Help"
 msgstr "Hjälp"
-
-msgid "Photos {} is being installed. This window closes, and opens again by itself"
-msgstr "Photos {} installeras. Det här fönstret stängs och öppnas igen av sig självt"
 
 msgid "Photos {} is out"
 msgstr "Photos {} finns nu"
@@ -658,14 +702,20 @@ msgstr "Systemet saknar en del. Den är gratis att lägga till"
 msgid "Fix…"
 msgstr "Åtgärda…"
 
-msgid "Report a bug"
-msgstr "Rapportera ett fel"
+msgid "The first steps"
+msgstr "De första stegen"
 
-msgid "You read it and send it yourself"
-msgstr "Du läser den och skickar den själv"
+msgid "How to use Photos, and what it can do"
+msgstr "Hur du använder Photos och vad det kan göra"
 
-msgid "Report…"
-msgstr "Rapportera…"
+msgid "Show"
+msgstr "Visa"
+
+msgid "Log"
+msgstr "Logg"
+
+msgid "What Photos writes down in case something goes wrong. It stays on this computer"
+msgstr "Det Photos skriver ner ifall något går fel. Det stannar på den här datorn"
 
 msgid "Find a town"
 msgstr "Hitta en ort"
@@ -727,8 +777,44 @@ msgstr "Raden att kopiera"
 msgid "The link"
 msgstr "Länken"
 
-msgid "Open Microsoft Store"
-msgstr "Öppna Microsoft Store"
+msgid "The last lines of the log go along, without your names, files, and places:"
+msgstr "De sista raderna i loggen följer med, utan dina namn, filer och platser:"
+
+msgid "What you chose"
+msgstr "Vad du har valt"
+
+msgid "Names, albums, favourites, stars, tags, categories, places you set, folders you left out, and a few settings. So you only do it once."
+msgstr "Namn, album, favoriter, stjärnor, taggar, kategorier, platser du angett, mappar du utelämnat och några inställningar. Så att du bara gör det en gång."
+
+msgid "What Photos found"
+msgstr "Vad Photos har hittat"
+
+msgid "Where faces are and the numbers that match them, what the search needs, and what tells duplicates apart, with each photo's name and folder. So your other computers don't start over."
+msgstr "Var ansikten finns och talen som jämför dem, vad sökningen behöver och vad som skiljer dubbletter åt, med varje fotos namn och mapp. Så dina andra datorer börjar inte om."
+
+msgid "Your private place"
+msgstr "Din privata plats"
+
+msgid "Which photos are in it, as codes and not by name, and a check for its password, not the password. So they're private on every computer."
+msgstr "Vilka foton som finns där, som koder och inte med namn, och en kontroll för lösenordet, inte själva lösenordet. Så de är privata på varje dator."
+
+msgid "Never saved there"
+msgstr "Vad som aldrig sparas där"
+
+msgid "Your photos, small pictures of them, and the words read in them."
+msgstr "Dina foton, små bilder av dem och orden som lästs i dem."
+
+msgid "Where the files are"
+msgstr "Var filerna finns"
+
+msgid "Only in {} in your own OneDrive. Whoever can open your OneDrive can open these files too."
+msgstr "Bara i {} i din egen OneDrive. Den som kan öppna din OneDrive kan också öppna de här filerna."
+
+msgid "When you turn it off"
+msgstr "När du stänger av det"
+
+msgid "This computer's files are taken out of there. Your photos stay as they are."
+msgstr "Den här datorns filer tas bort därifrån. Dina foton förblir som de är."
 
 msgid "Cancel"
 msgstr "Avbryt"
@@ -742,11 +828,26 @@ msgstr "Skapar…"
 msgid "Make the link"
 msgstr "Skapa länken"
 
+msgid "Open Microsoft Store"
+msgstr "Öppna Microsoft Store"
+
+msgid "Open the folder"
+msgstr "Öppna mappen"
+
+msgid "Turn on"
+msgstr "Slå på"
+
 msgid "Open GitHub"
 msgstr "Öppna GitHub"
 
 msgid "Rename"
 msgstr "Byt namn"
+
+msgid "Saving copies"
+msgstr "Sparar kopior"
+
+msgid "Getting the pages ready"
+msgstr "Sidorna görs i ordning"
 
 msgid "Open"
 msgstr "Öppna"
@@ -766,6 +867,12 @@ msgstr "Spara kopior…"
 msgid "Save a copy…"
 msgstr "Spara en kopia…"
 
+msgid "Print…"
+msgstr "Skriv ut…"
+
+msgid "Edit together…"
+msgstr "Redigera tillsammans…"
+
 msgid "Keep on this computer…"
 msgstr "Behåll på den här datorn…"
 
@@ -784,6 +891,9 @@ msgstr "Stjärnor…"
 msgid "Add a tag…"
 msgstr "Lägg till en tagg…"
 
+msgid "Category…"
+msgstr "Kategori…"
+
 msgid "Add a location…"
 msgstr "Lägg till en plats…"
 
@@ -792,6 +902,12 @@ msgstr "Ta ut ur det här albumet"
 
 msgid "This isn't them"
 msgstr "Det här är någon annan"
+
+msgid "These are two pets"
+msgstr "Det här är två husdjur"
+
+msgid "These are two people"
+msgstr "Det här är två personer"
 
 msgid "Show the stack apart"
 msgstr "Visa stapelns foton var för sig"
@@ -976,9 +1092,6 @@ msgstr "Gör om"
 msgid "Hold to compare"
 msgstr "Håll in för att jämföra"
 
-msgid "Save"
-msgstr "Spara"
-
 msgid "Saving…"
 msgstr "Sparar…"
 
@@ -990,6 +1103,9 @@ msgstr "Inget har ändrats än. Originalet sparas alltid."
 
 msgid "Take away {}"
 msgstr "Ta bort {}"
+
+msgid "Copy this look"
+msgstr "Kopiera det här utseendet"
 
 msgid "Start over"
 msgstr "Börja om"
@@ -1011,6 +1127,9 @@ msgstr "Sudda"
 
 msgid "Sky"
 msgstr "Himmel"
+
+msgid "Blur"
+msgstr "Oskärpa"
 
 msgid "Improved. Put it back"
 msgstr "Förbättrat. Ta tillbaka det"
@@ -1216,6 +1335,33 @@ msgstr "Spegla himlen"
 msgid "Water keeps the old sky in it."
 msgstr "Vattnet speglar fortfarande den gamla himlen."
 
+msgid "Blur the background"
+msgstr "Gör bakgrunden oskarp"
+
+msgid "Keeps who or what the photo is about sharp, and blurs what's behind, like a good camera does."
+msgstr "Håller det fotot handlar om skarpt och gör det bakom oskarpt, som en bra kamera."
+
+msgid "Nothing stands out clearly in this photo, so there's no background to blur."
+msgstr "Inget sticker ut tydligt i det här fotot, så det finns ingen bakgrund att göra oskarp."
+
+msgid "Finding who or what is in front. This takes about 15 seconds…"
+msgstr "Letar efter vem eller vad som är längst fram. Det tar ungefär 15 sekunder…"
+
+msgid "Found it. How much blur?"
+msgstr "Hittat. Hur mycket oskärpa?"
+
+msgid "Fetches 98 MB once, then never goes online"
+msgstr "Hämtar 98 MB en gång och går sedan aldrig online"
+
+msgid "A little"
+msgstr "Lite"
+
+msgid "More"
+msgstr "Mer"
+
+msgid "A lot"
+msgstr "Mycket"
+
 msgid "Throw away your changes?"
 msgstr "Kasta dina ändringar?"
 
@@ -1227,6 +1373,12 @@ msgstr "Fortsätt redigera"
 
 msgid "Throw away"
 msgstr "Kasta"
+
+msgid "NOTHING YET"
+msgstr "INGET ÄN"
+
+msgid "What you can do with them"
+msgstr "Vad du kan göra med dem"
 
 msgid "Pick the folder they go in, or type a new one."
 msgstr "Välj mappen de ska ligga i, eller skriv en ny."
@@ -1248,6 +1400,33 @@ msgstr "Ett ögonblick…"
 
 msgid "Keep here"
 msgstr "Behåll här"
+
+msgid "Turn left"
+msgstr "Rotera åt vänster"
+
+msgid "Turn right"
+msgstr "Rotera åt höger"
+
+msgid "As it is"
+msgstr "Som den är"
+
+msgid "Improve each"
+msgstr "Förbättra varje"
+
+msgid "The look you copied"
+msgstr "Det kopierade utseendet"
+
+msgid "To give them the look of one photo, edit that one first and press “Copy this look” there."
+msgstr "För att ge dem ett fotos utseende redigerar du det först och trycker på ”Kopiera det här utseendet” där."
+
+msgid "Save as copies"
+msgstr "Spara som kopior"
+
+msgid "The photos stay as they are"
+msgstr "Fotona förblir som de är"
+
+msgid "Off: the photos change. Undo brings them back"
+msgstr "Av: fotona ändras. Ångra återställer dem"
 
 msgid "1 photo"
 msgstr "1 foto"
@@ -1287,6 +1466,15 @@ msgstr "Ta bort taggen {}"
 msgid "Add a tag"
 msgstr "Lägg till en tagg"
 
+msgid "Choose a category"
+msgstr "Välj en kategori"
+
+msgid "Category: {}"
+msgstr "Kategori: {}"
+
+msgid "Suggested"
+msgstr "Föreslagen"
+
 msgid "Zoom out"
 msgstr "Zooma ut"
 
@@ -1302,11 +1490,14 @@ msgstr "Någon utan namn"
 msgid "Who's this?"
 msgstr "Vem är det här?"
 
+msgid "Click the pet that was missed"
+msgstr "Klicka på husdjuret som saknas"
+
+msgid "Click the face that was missed"
+msgstr "Klicka på ansiktet som saknas"
+
 msgid "Photos can put pictures of the same person, cat or dog together, so you can name them and find them. It all happens on this PC, and turning it off forgets them all. Faces and names only go to your own OneDrive, and only if you share with your other computers."
 msgstr "Photos kan samla bilder av samma person, katt eller hund, så att du kan namnge och hitta dem. Allt sker på den här datorn, och om du stänger av det glöms alla. Ansikten och namn går bara till din egen OneDrive, och bara om du delar med dina andra datorer."
-
-msgid "Turn on"
-msgstr "Slå på"
 
 msgid "Try again"
 msgstr "Försök igen"
@@ -1338,6 +1529,24 @@ msgstr "Ljud av"
 msgid "How loud"
 msgstr "Volym"
 
+msgid "Photos on each page"
+msgstr "Foton per sida"
+
+msgid "On the page"
+msgstr "På sidan"
+
+msgid "All of the photo"
+msgstr "Hela fotot"
+
+msgid "Filled to the edges"
+msgstr "Ut till kanterna"
+
+msgid "What doesn't fit is cut off at two sides. Your photos stay as they are."
+msgstr "Det som inte får plats skärs bort på två sidor. Dina foton förblir som de är."
+
+msgid "Nothing is cut off, so there can be white beside it. Photos are turned when that makes them bigger."
+msgstr "Inget skärs bort, så det kan bli vitt bredvid. Foton vrids när de blir större så."
+
 msgid "A new password"
 msgstr "Ett nytt lösenord"
 
@@ -1358,9 +1567,6 @@ msgstr "En gång till"
 
 msgid "Size"
 msgstr "Storlek"
-
-msgid "As it is"
-msgstr "Som den är"
 
 msgid "Large"
 msgstr "Stor"
@@ -1397,9 +1603,6 @@ msgstr "Ange var det togs"
 
 msgid "Off: the copy has no location in it. Videos keep theirs"
 msgstr "Av: kopian innehåller ingen plats. Videor behåller sin"
-
-msgid "Saving copies"
-msgstr "Sparar kopior"
 
 msgid "Whose sky?"
 msgstr "Vems himmel?"
@@ -1451,6 +1654,102 @@ msgstr "{} s"
 
 msgid "End the slideshow"
 msgstr "Avsluta bildspelet"
+
+msgid "Welcome to Photos"
+msgstr "Välkommen till Photos"
+
+msgid "Choose a background"
+msgstr "Välj en bakgrund"
+
+msgid "Find your way"
+msgstr "Hitta rätt"
+
+msgid "Do things with your photos"
+msgstr "Gör saker med dina foton"
+
+msgid "Find people and things"
+msgstr "Hitta personer och saker"
+
+msgid "What goes online"
+msgstr "Vad som går ut på nätet"
+
+msgid "All your photos and videos in one place, by date: from your cloud accounts and from any folder on this computer.\n\nThey stay where they are. You choose what's shown in Options."
+msgstr "Alla dina foton och videor på ett ställe, efter datum: från dina molnkonton och från vilken mapp som helst på den här datorn.\n\nDe stannar där de är. Du väljer vad som visas i Alternativ."
+
+msgid "Try them: the window changes as you choose. You can change it again any time, with the button at the top or in Options."
+msgstr "Prova dem: fönstret ändras när du väljer. Du kan ändra det igen när som helst, med knappen högst upp eller i Alternativ."
+
+msgid "The map and the names of towns are built in and work offline. You can add more:"
+msgstr "Kartan och ortnamnen är inbyggda och fungerar offline. Du kan lägga till mer:"
+
+msgid "Turn on what you'd like. Each part is fetched once, and your photos are only ever looked at on this computer."
+msgstr "Slå på det du vill ha. Varje del hämtas en gång, och dina foton granskas bara på den här datorn."
+
+msgid "Photos has no servers of its own and sends nothing about you anywhere.\n\nIf you change, move, or delete a photo that's in your cloud, it changes there too. Deleted photos go to the recycle bin."
+msgstr "Photos har inga egna servrar och skickar inget om dig någonstans.\n\nOm du ändrar, flyttar eller tar bort ett foto som finns i ditt moln ändras det där också. Borttagna foton hamnar i papperskorgen."
+
+msgid "Everything by date. Click or drag the bar at the right to go to a month, then Up and Down go a month at a time."
+msgstr "Allt efter datum. Klicka eller dra i listen till höger för att gå till en månad. Sedan går Upp och Ner en månad i taget."
+
+msgid "Collections you make, and ones that fill themselves by a search."
+msgstr "Samlingar du gör, och sådana som fylls på av sig själva genom en sökning."
+
+msgid "The people and pets in your photos, once you turn that on. Give them a name to find them."
+msgstr "Personerna och husdjuren i dina foton, när du slår på det. Ge dem ett namn för att hitta dem."
+
+msgid "Where your photos were taken."
+msgstr "Var dina foton togs."
+
+msgid "Your own folders, as they are."
+msgstr "Dina egna mappar, som de är."
+
+msgid "Ctrl K, then a place, a name, a date, or a camera."
+msgstr "Ctrl K, sedan en plats, ett namn, ett datum eller en kamera."
+
+msgid "Right-click"
+msgstr "Högerklicka"
+
+msgid "On a photo, a folder, or an album: everything you can do with it."
+msgstr "På ett foto, en mapp eller ett album: allt du kan göra med det."
+
+msgid "Several at once"
+msgstr "Flera på en gång"
+
+msgid "Click the circle on a photo, or hold Ctrl or Shift and click. A bar with what you can do comes up."
+msgstr "Klicka på cirkeln på ett foto, eller håll ner Ctrl eller Skift och klicka. En list med det du kan göra visas."
+
+msgid "Open a photo and choose Edit: light in one press, crops, filters, a new sky, background blur, and an eraser. Your original is kept."
+msgstr "Öppna ett foto och välj Redigera: ljus med ett tryck, beskärning, filter, en ny himmel, oskarp bakgrund och ett suddgummi. Ditt original behålls."
+
+msgid "Keep order"
+msgstr "Håll ordning"
+
+msgid "Favourites, stars, tags, categories, and albums. Private photos go behind a password."
+msgstr "Favoriter, stjärnor, taggar, kategorier och album. Privata foton skyddas av ett lösenord."
+
+msgid "After most things there's Undo at the bottom, and deleted photos wait in the recycle bin."
+msgstr "Efter det mesta finns Ångra längst ner, och borttagna foton väntar i papperskorgen."
+
+msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
+msgstr "Photos är offline just nu, så inget kan hämtas. Reglaget finns i Alternativ."
+
+msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
+msgstr "Synkningen mellan dina datorer är av tills du slår på den. I Alternativ står exakt vad den sparar i din egen OneDrive."
+
+msgid "iCloud is different: its photos are copied to this computer, and nothing you do here changes them there."
+msgstr "iCloud är annorlunda: fotona därifrån kopieras till den här datorn, och inget du gör här ändrar dem där."
+
+msgid "These cards are in Options, under Help, whenever you want them again."
+msgstr "De här korten finns i Alternativ, under Hjälp, när du vill se dem igen."
+
+msgid "Skip"
+msgstr "Hoppa över"
+
+msgid "Start"
+msgstr "Börja"
+
+msgid "Next"
+msgstr "Nästa"
 
 msgid "Add a folder of photos"
 msgstr "Lägg till en mapp med foton"
@@ -1587,11 +1886,14 @@ msgstr "Stäng av ”Håll offline” i Alternativ för att lägga till ett kont
 msgid "Add an account"
 msgstr "Lägg till ett konto"
 
-msgid "You sign in on its own page in your browser. Photos never sees your password, and your photos stay where they are."
-msgstr "Du loggar in i webbläsaren, på tjänstens egen sida. Photos ser aldrig ditt lösenord, och dina foton stannar där de är."
+msgid "You sign in on a page in your browser. Photos never sees your password, and your photos stay where they are."
+msgstr "Du loggar in på en sida i webbläsaren. Photos ser aldrig ditt lösenord, och dina foton stannar där de är."
 
 msgid "That isn't the address of a server."
 msgstr "Det där är inte adressen till en server."
+
+msgid "Type the email address or phone number of your Apple Account."
+msgstr "Skriv e-postadressen eller telefonnumret till ditt Apple-konto."
 
 msgid "Your browser opens the page where you sign in. Come back here afterwards: this goes on by itself."
 msgstr "Webbläsaren öppnar sidan där du loggar in. Kom sedan tillbaka hit: resten sker av sig självt."
@@ -1604,9 +1906,6 @@ msgstr "Var finns din Nextcloud?"
 
 msgid "Type its address, or copy it from your browser while your files are open there."
 msgstr "Skriv adressen, eller kopiera den från webbläsaren när du har dina filer öppna där."
-
-msgid "Next"
-msgstr "Nästa"
 
 msgid "Looking for your server…"
 msgstr "Letar efter din server…"
@@ -1707,17 +2006,74 @@ msgstr "Personligt"
 msgid "Work or school"
 msgstr "Arbete eller skola"
 
+msgid "Apple has no official way for other apps to show your iCloud photos. A free program, icloudpd, can copy them to this computer. It isn't made by Apple, or by the makers of Photos."
+msgstr "Apple har inget officiellt sätt för andra appar att visa dina iCloud-foton. Ett gratisprogram, icloudpd, kan kopiera dem till den här datorn. Det är inte gjort av Apple eller av dem som gör Photos."
+
+msgid "Get it ({} MB)"
+msgstr "Hämta det ({} MB)"
+
+msgid "More about it"
+msgstr "Mer om det"
+
+msgid "Getting icloudpd…"
+msgstr "Hämtar icloudpd…"
+
+msgid "It doesn't run on this computer."
+msgstr "Det fungerar inte på den här datorn."
+
+msgid "All your iCloud photos and videos are copied into this folder, and new ones every hour while Photos is open:\n{}"
+msgstr "Alla dina iCloud-foton och videor kopieras till den här mappen, och nya varje timme medan Photos är öppet:\n{}"
+
+msgid "{} are free there. Your iPhone shows how much your photos take, in Settings, under your name, iCloud."
+msgstr "Där är {} ledigt. Din iPhone visar hur mycket plats dina foton tar, i Inställningar, under ditt namn, iCloud."
+
+msgid "What you delete or change in Photos stays as it is in iCloud, and what you delete in iCloud stays here."
+msgstr "Det du tar bort eller ändrar i Photos förblir som det är i iCloud, och det du tar bort i iCloud stannar här."
+
+msgid "Next, icloudpd opens a page in your browser. You type your Apple password there, and the code Apple sends you. The page is on this computer, and icloudpd sends them only to Apple."
+msgstr "Sedan öppnar icloudpd en sida i webbläsaren. Där skriver du ditt Apple-lösenord och koden som Apple skickar. Sidan finns på den här datorn, och icloudpd skickar dem bara till Apple."
+
+msgid "The email address or phone number of your Apple Account:"
+msgstr "E-postadressen eller telefonnumret till ditt Apple-konto:"
+
+msgid "Which iCloud is it?"
+msgstr "Vilket iCloud är det?"
+
+msgid "Where should your iCloud photos go?"
+msgstr "Var ska dina iCloud-foton hamna?"
+
+msgid "That folder is synced: your iCloud photos would be uploaded to that account too."
+msgstr "Den mappen synkroniseras: dina iCloud-foton skulle laddas upp till det kontot också."
+
+msgid "Sign in to iCloud"
+msgstr "Logga in på iCloud"
+
+msgid "Apple didn't let icloudpd in, or there's no connection. Wait a few minutes before you try again: Apple can lock an account after many tries."
+msgstr "Apple släppte inte in icloudpd, eller så finns det ingen anslutning. Vänta några minuter innan du försöker igen: Apple kan låsa ett konto efter många försök."
+
+msgid "Your photos appear as they're copied. The first time can take hours: it goes on whenever Photos is open. Every few weeks or months Apple wants you to sign in again. Options says so then."
+msgstr "Dina foton visas allteftersom de kopieras. Första gången kan ta timmar: det fortsätter när Photos är öppet. Med några veckors eller månaders mellanrum vill Apple att du loggar in igen. Alternativ säger till då."
+
+msgid "Apple keeps this account's photos closed to other programs. On your iPhone, open Settings, your name, iCloud, and turn on “Access iCloud Data on the Web”. With Advanced Data Protection, your iPhone then asks you to allow it: say yes within two minutes."
+msgstr "Apple håller det här kontots foton stängda för andra program. Öppna Inställningar på din iPhone, ditt namn, iCloud, och slå på ”Åtkomst till iCloud-data på webben”. Med avancerat dataskydd ber din iPhone dig sedan att tillåta det: säg ja inom två minuter."
+
+msgid "Apple doesn't let it in"
+msgstr "Apple släpper inte in det"
+
+msgid "Disconnect {}?"
+msgstr "Koppla från {}?"
+
+msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+msgstr "Photos letar inte efter nya längre och glömmer inloggningen. Det som kopierats stannar på den här datorn, och inget ändras i iCloud."
+
+msgid "Disconnect"
+msgstr "Koppla från"
+
 msgid "Its photos aren't shown here any more. Nothing is deleted there. Your albums, names, and favourites stay, and are back when you connect it again."
 msgstr "Fotona därifrån visas inte här längre. Inget tas bort där. Dina album, namn och favoriter finns kvar, och är tillbaka när du ansluter det igen."
 
 msgid "DriveDeck goes on using it."
 msgstr "DriveDeck fortsätter att använda det."
-
-msgid "Disconnect {}?"
-msgstr "Koppla från {}?"
-
-msgid "Disconnect"
-msgstr "Koppla från"
 
 msgid "Fetching what it needs, {} % of 755 MB"
 msgstr "Hämtar det som behövs, {} % av 755 MB"
@@ -1870,8 +2226,53 @@ msgstr "Det här fotot kan inte läsas."
 msgid "Saved as {}"
 msgstr "Sparat som {}"
 
+msgid "Photos can't edit these. Videos and GIFs stay as they are."
+msgstr "Photos kan inte redigera de här. Videor och GIF-bilder förblir som de är."
+
+msgid "Videos and GIFs stay as they are: {} of them."
+msgstr "Videor och GIF-bilder förblir som de är: {}."
+
+msgid "{} can't be saved in their place, like HEIC and RAW: an edited copy is made beside each."
+msgstr "{} kan inte sparas på samma plats, som HEIC och RAW: en redigerad kopia görs bredvid varje."
+
+msgid "Edit {} together"
+msgstr "Redigera {} tillsammans"
+
+msgid "Editing photos"
+msgstr "Redigerar foton"
+
+msgid "Some had HDR, 16 bits a colour, or a short video inside, which an edited photo can't keep. The originals still have it."
+msgstr "Några hade HDR, 16 bitar per färg eller en kort video i sig, som ett redigerat foto inte kan behålla. Originalen har det kvar."
+
 msgid "For streets, turn on “Show streets on the map” in Options"
 msgstr "Slå på ”Visa gator på kartan” i Alternativ för att se gator"
+
+msgid "Every category"
+msgstr "Alla kategorier"
+
+msgid "As Photos suggests"
+msgstr "Som Photos föreslår"
+
+msgid "Nothing changed"
+msgstr "Inget ändrades"
+
+msgid "{} sorted as Photos suggests"
+msgstr "Sorterat som Photos föreslår: {}"
+
+msgid "{} in no category now"
+msgstr "Nu utan kategori: {}"
+
+msgid "{} now in “{}”"
+msgstr "{} nu i ”{}”"
+
+msgid "Saving the stars and tags in the photos…"
+msgstr "Sparar stjärnor och taggar i fotona…"
+
+msgid "Stars and tags saved in {}"
+msgstr "Stjärnor och taggar sparade i {}"
+
+msgid "Only Photos has the stars and tags of {}: {}"
+msgstr "Bara Photos har stjärnorna och taggarna för {}: {}"
 
 msgid "Stars taken away"
 msgstr "Stjärnorna borttagna"
@@ -1887,6 +2288,27 @@ msgstr "{} har fått taggen ”{}”"
 
 msgid "“{}” taken away from {}"
 msgstr "”{}” borttagen från {}"
+
+msgid "Videos can't be printed"
+msgstr "Videor kan inte skrivas ut"
+
+msgid "Print"
+msgstr "Skriv ut"
+
+msgid "Print {}"
+msgstr "Skriv ut {}"
+
+msgid "Nothing was printed"
+msgstr "Inget skrevs ut"
+
+msgid "{} sent to print"
+msgstr "Skickat till utskrift: {}"
+
+msgid "The pages are open in your PDF viewer: print them there"
+msgstr "Sidorna är öppna i din PDF-läsare: skriv ut dem där"
+
+msgid "the desktop couldn't print it"
+msgstr "utskriften misslyckades"
 
 msgid "The private place closed by itself"
 msgstr "Den privata platsen stängdes av sig själv"
@@ -1978,6 +2400,9 @@ msgstr "Behålla det här och ta bort de andra {}?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Photos {} är klar. Den finns där nästa gång du öppnar Photos"
+
+msgid "Photos {} is being installed. This window closes, and opens again by itself"
+msgstr "Photos {} installeras. Det här fönstret stängs och öppnas igen av sig självt"
 
 msgid "It couldn't be removed: {}"
 msgstr "Det gick inte att ta bort: {}"
@@ -2088,6 +2513,12 @@ msgstr "Visas i Personer igen"
 
 msgid "Say what went wrong. A new report then opens on GitHub with this in it, for you to read and send:\n\n{}"
 msgstr "Beskriv vad som gick fel. En ny rapport öppnas sedan på GitHub med det här i, som du läser och skickar:\n\n{}"
+
+msgid "What sync saves"
+msgstr "Vad synkningen sparar"
+
+msgid "The folder isn't there yet. Photos makes it the first time it syncs."
+msgstr "Mappen finns inte än. Photos skapar den första gången det synkar."
 
 msgid "Say in a few words what went wrong."
 msgstr "Beskriv med några ord vad som gick fel."
@@ -2349,6 +2780,12 @@ msgstr "Kopierar…"
 msgid "Copied at full size, {} × {}"
 msgstr "Kopierat i full storlek, {} × {}"
 
+msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
+msgstr "Urklipp ändrades under tiden, så det här fotot kopierades inte. Kopiera det igen"
+
+msgid "This photo couldn't be copied. Try it again"
+msgstr "Det gick inte att kopiera det här fotot. Försök igen"
+
 msgid "This photo can't be read, so it wasn't copied"
 msgstr "Det här fotot kan inte läsas, så det kopierades inte"
 
@@ -2369,6 +2806,9 @@ msgstr "Ta bort {}?"
 
 msgid "Rename {}"
 msgstr "Byt namn på {}"
+
+msgid "Each gets this name and a number, by date, the oldest first: “Beach 1”, “Beach 2”, and so on."
+msgstr "Varje foto får det här namnet och ett nummer, efter datum, det äldsta först: ”Strand 1”, ”Strand 2” och så vidare."
 
 msgid "Those are in different accounts. Move each account's photos by themselves."
 msgstr "De finns i olika konton. Flytta varje kontos foton för sig."
@@ -2499,6 +2939,12 @@ msgstr "Flyttat"
 msgid "Saved"
 msgstr "Sparat"
 
+msgid "{} edited"
+msgstr "Redigerat: {}"
+
+msgid "{} renamed"
+msgstr "Nytt namn: {}"
+
 msgid "{} moved"
 msgstr "{} flyttade"
 
@@ -2507,6 +2953,9 @@ msgstr ". Inte alla: {}"
 
 msgid "Taken out again: {}"
 msgstr "Borttagna igen: {}"
+
+msgid "{} are back as they were"
+msgstr "Åter som förut: {}"
 
 msgid "{} are back where they were"
 msgstr "{} är tillbaka där de var"
@@ -2674,8 +3123,14 @@ msgstr "Det här fotot kan inte läsas, så det går inte att redigera."
 msgid "That didn't work. Try a smaller part of it."
 msgstr "Det fungerade inte. Prova med en mindre del."
 
+msgid "Something went wrong."
+msgstr "Något gick fel."
+
 msgid "Photos with a sky you like"
 msgstr "Foton med en himmel du gillar"
+
+msgid "Copied. Pick other photos, press Edit, and choose “The look you copied”."
+msgstr "Kopierat. Välj andra foton, tryck på Redigera och välj ”Det kopierade utseendet”."
 
 msgid "There's nothing to improve in this one."
 msgstr "Det finns inget att förbättra i det här."
@@ -2689,14 +3144,47 @@ msgstr "det starka suddgummit"
 msgid "suggesting crops"
 msgstr "beskärningsförslagen"
 
+msgid "the background blur"
+msgstr "bakgrundsoskärpan"
+
+msgid "The files can't be used: {}"
+msgstr "Filerna går inte att använda: {}"
+
+msgid "Animals"
+msgstr "Djur"
+
+msgid "Food"
+msgstr "Mat"
+
+msgid "Plants"
+msgstr "Växter"
+
+msgid "Landscapes"
+msgstr "Landskap"
+
+msgid "Buildings"
+msgstr "Byggnader"
+
+msgid "Vehicles"
+msgstr "Fordon"
+
+msgid "Documents"
+msgstr "Dokument"
+
+msgid "Screenshots"
+msgstr "Skärmbilder"
+
+msgid "Art"
+msgstr "Konst"
+
+msgid "No category"
+msgstr "Ingen kategori"
+
 msgid "the search"
 msgstr "sökningen"
 
 msgid "The files couldn't be prepared: {}"
 msgstr "Filerna gick inte att förbereda: {}"
-
-msgid "The files can't be used: {}"
-msgstr "Filerna går inte att använda: {}"
 
 msgid "Vivid"
 msgstr "Livlig"
@@ -2729,6 +3217,9 @@ msgstr[1] "{n} saker borttagna"
 
 msgid "New sky"
 msgstr "Ny himmel"
+
+msgid "Background blur {}"
+msgstr "Bakgrundsoskärpa {}"
 
 msgid "{} filter"
 msgstr "Filtret {}"
@@ -2771,14 +3262,23 @@ msgstr "Hämtningen stannade halvvägs. Försök igen."
 msgid "What was downloaded isn't what it should be, so it wasn't used."
 msgstr "Det som hämtades är inte vad det ska vara, så det användes inte."
 
+msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows stöder inte den här sortens HEIC-foto. Det är en gräns i Windows egen avkodare, inte ett fel i Photos. Filen är som den var."
+
+msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
+msgstr "Windows stöder inte den här sortens HEVC-video. Det är en gräns i Windows egen avkodare, inte ett fel i Photos. Filen är som den var."
+
+msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
+msgstr "Den här borde ha öppnats, men det gick inte. Filen kan vara skadad. Om ett annat program öppnar den är det ett fel i Photos: rapportera det gärna, längst ned i Alternativ."
+
+msgid "This photo's notes can't be changed safely."
+msgstr "Uppgifterna i det här fotot kan inte ändras på ett säkert sätt."
+
 msgid "This video can't be played yet: your system is missing mpv, a free player."
 msgstr "Den här videon kan inte spelas upp än: systemet saknar mpv, en gratis spelare."
 
 msgid "The files for cats and dogs can't be used: {}"
 msgstr "Filerna för katter och hundar går inte att använda: {}"
-
-msgid "This photo's notes can't be changed safely."
-msgstr "Uppgifterna i det här fotot kan inte ändras på ett säkert sätt."
 
 msgid "There's too little clear sky in that photo."
 msgstr "Det finns för lite klar himmel på det fotot."
@@ -2801,20 +3301,32 @@ msgstr "Dina album skapades av en nyare version av DriveDeck Photos. Uppdatera P
 msgid "HEIC photos need one more thing"
 msgstr "HEIC-foton behöver en sak till"
 
-msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
-msgstr "HEIC är formatet som iPhone sparar foton i. Många Linuxsystem utelämnar delen som öppnar dem, på grund av dess licens. Den är gratis att lägga till."
-
 msgid "AVIF photos need one more thing"
 msgstr "AVIF-foton behöver en sak till"
-
-msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
-msgstr "Systemet har inte delen som öppnar de här fotona än. Den är gratis att lägga till."
 
 msgid "Videos need one more thing"
 msgstr "Videor behöver en sak till"
 
+msgid "This video needs one more thing"
+msgstr "Den här videon behöver en sak till"
+
 msgid "Photos brings along what opens these, but it's missing here. Install Photos again."
 msgstr "Photos har med sig det som öppnar dessa, men det saknas här. Installera Photos igen."
+
+msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
+msgstr "Den här utgåvan av Windows saknar delarna för foton och videor. Leta upp Valfria funktioner i Windows inställningar och lägg till Media Feature Pack. Starta sedan om datorn."
+
+msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
+msgstr "iPhone sparar foton som HEIC, och många telefoner och kameror sparar videor som HEVC. Photos öppnar båda med Windows egen del för dem, som ditt Windows inte har än. Microsoft säljer den i sin Store som HEVC Video Extensions."
+
+msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
+msgstr "Den kostade 0,99 $ i USA i januari 2027, och priset skiljer sig mellan länder. Installera den, stäng sedan Photos och öppna det igen."
+
+msgid "HEIC is how iPhones save photos. Many Linux systems leave out the part that opens them, because of its licence. It's free to add."
+msgstr "HEIC är formatet som iPhone sparar foton i. Många Linuxsystem utelämnar delen som öppnar dem, på grund av dess licens. Den är gratis att lägga till."
+
+msgid "Your system doesn't have the part that opens these photos yet. It's free to add."
+msgstr "Systemet har inte delen som öppnar de här fotona än. Den är gratis att lägga till."
 
 msgid "Photos plays videos with mpv, a free player that isn't on your system yet."
 msgstr "Photos spelar upp videor med mpv, en gratis spelare som inte finns på systemet än."
@@ -2852,8 +3364,14 @@ msgstr "Den rörliga delen av det här fotot kan inte spelas upp"
 msgid "This video can't be played. It may be damaged."
 msgstr "Den här videon kan inte spelas upp. Den kan vara skadad."
 
+msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
+msgstr "Den här videon kan inte spelas upp än: Windows saknar delen för HEVC, och den går att lägga till."
+
 msgid "This video can't be shown on this screen."
 msgstr "Den här videon kan inte visas på den här skärmen."
+
+msgid "no app on this computer opens a PDF"
+msgstr "ingen app på den här datorn öppnar PDF-filer"
 
 msgid "Only what's in one of your accounts can be shared with a link."
 msgstr "Bara det som finns i något av dina konton kan delas med en länk."
@@ -2923,47 +3441,17 @@ msgstr "Du kan sluta dela på OneDrives webbplats: högerklicka på det där och
 msgid "It isn't a file."
 msgstr "Det är ingen fil."
 
-msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
-msgstr "Den togs inte bort: den här enheten har ingen papperskorg, eller så är filen för stor för den."
-
 msgid "It's only online, so it isn't deleted from here: it couldn't be brought back. Delete it in Explorer."
 msgstr "Den finns bara online och tas därför inte bort härifrån: den skulle inte gå att få tillbaka. Ta bort den i Utforskaren."
 
-msgid "Another program has the file open. Try again in a moment."
-msgstr "Ett annat program har filen öppen. Försök igen om en stund."
-
-msgid "The clipboard changed meanwhile, so this photo wasn't copied. Copy it again"
-msgstr "Urklipp ändrades under tiden, så det här fotot kopierades inte. Kopiera det igen"
-
-msgid "This photo couldn't be copied. Try it again"
-msgstr "Det gick inte att kopiera det här fotot. Försök igen"
-
-msgid "Windows doesn't support this kind of HEIC photo. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows stöder inte den här sortens HEIC-foto. Det är en gräns i Windows egen avkodare, inte ett fel i Photos. Filen är som den var."
-
-msgid "Windows doesn't support this kind of HEVC video. That's a limit of Windows' own decoder, not a fault in Photos. The file is as it was."
-msgstr "Windows stöder inte den här sortens HEVC-video. Det är en gräns i Windows egen avkodare, inte ett fel i Photos. Filen är som den var."
-
-msgid "This should have opened, but it didn't. The file may be damaged. If another program opens it, it's a fault in Photos: please report it, at the end of Options."
-msgstr "Den här borde ha öppnats, men det gick inte. Filen kan vara skadad. Om ett annat program öppnar den är det ett fel i Photos: rapportera det gärna, längst ned i Alternativ."
-
-msgid "This video needs one more thing"
-msgstr "Den här videon behöver en sak till"
-
-msgid "This is an edition of Windows that comes without its parts for photos and videos. In Windows' Settings, look for Optional features, and add the Media Feature Pack. Then restart the computer."
-msgstr "Den här utgåvan av Windows saknar delarna för foton och videor. Leta upp Valfria funktioner i Windows inställningar och lägg till Media Feature Pack. Starta sedan om datorn."
-
-msgid "iPhones save photos as HEIC, and many phones and cameras save videos as HEVC. Photos opens both with Windows' own part for them, which your Windows doesn't have yet. Microsoft sells it in its Store as HEVC Video Extensions."
-msgstr "iPhone sparar foton som HEIC, och många telefoner och kameror sparar videor som HEVC. Photos öppnar båda med Windows egen del för dem, som ditt Windows inte har än. Microsoft säljer den i sin Store som HEVC Video Extensions."
-
-msgid "It was $0.99 in the US in January 2027, and the price differs by country. Install it, then close Photos and open it again."
-msgstr "Den kostade 0,99 $ i USA i januari 2027, och priset skiljer sig mellan länder. Installera den, stäng sedan Photos och öppna det igen."
-
-msgid "This video can't be played yet: Windows is missing the part for HEVC, and it can be added."
-msgstr "Den här videon kan inte spelas upp än: Windows saknar delen för HEVC, och den går att lägga till."
-
 msgid "It couldn't be deleted."
 msgstr "Det gick inte att ta bort."
+
+msgid "It wasn't deleted: this drive has no recycle bin, or the file is too big for it."
+msgstr "Den togs inte bort: den här enheten har ingen papperskorg, eller så är filen för stor för den."
+
+msgid "Another program has the file open. Try again in a moment."
+msgstr "Ett annat program har filen öppen. Försök igen om en stund."
 
 msgid "The file changed while it was being moved."
 msgstr "Filen ändrades medan den flyttades."
@@ -2982,6 +3470,39 @@ msgstr "Det namnet går inte att använda."
 
 msgid "That isn't in the synced folder."
 msgstr "Det finns inte i den synkade mappen."
+
+msgid "There's no icloudpd for this kind of computer."
+msgstr "Det finns inget icloudpd för den här typen av dator."
+
+msgid "Not looking for new photos"
+msgstr "Letar inte efter nya foton"
+
+msgid "Looking for new photos…"
+msgstr "Letar efter nya foton…"
+
+msgid "Copying photos: {} so far"
+msgstr "Kopierar foton: {} hittills"
+
+msgid "Stopped: this drive is nearly full"
+msgstr "Stoppat: den här enheten är nästan full"
+
+msgid "The program icloudpd is gone"
+msgstr "Programmet icloudpd är borta"
+
+msgid "The last check didn't work. It's tried again later"
+msgstr "Den senaste kontrollen fungerade inte. Nytt försök senare"
+
+msgid "Looks for photos soon"
+msgstr "Letar efter foton snart"
+
+msgid "Checked just now"
+msgstr "Kontrollerat alldeles nyss"
+
+msgid "Checked {} minutes ago"
+msgstr "Kontrollerat för {} minuter sedan"
+
+msgid "Looks for new photos every hour while Photos is open"
+msgstr "Letar efter nya foton varje timme medan Photos är öppet"
 
 msgid "This service can't do that."
 msgstr "Den här tjänsten kan inte göra det."

@@ -43,7 +43,8 @@ export component GlassMenu inherits Rectangle {
         TouchArea { }
         list := VerticalLayout { padding: 6px;
             for r[i] in root.rows: row := Rectangle {
-                height: r.away ? 0px : r.line ? 11px : 36px; visible: !r.away; clip: r.away;
+                // (the longest menu has about 25: closer together in a low window, so that all of it is there)
+                height: r.away ? 0px : r.line ? 11px : clamp((root.height - 76px) / 25, 18px, 36px); visible: !r.away; clip: r.away;
                 border-radius: 9px;
                 property <color> tone: r.red ? T.danger : i == root.current ? T.accent : T.ink;
                 background: !r.line && i == root.current ? (r.red ? #ff7a6b26 : #7ee0c324) : transparent;

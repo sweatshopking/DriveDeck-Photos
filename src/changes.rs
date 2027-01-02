@@ -9,12 +9,15 @@ use drivedeck_core::tr;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::time::{Duration, UNIX_EPOCH};
 
 use sha2::{Digest, Sha256};
 
 use crate::library::cloud::{Far, News};
 use crate::library::{Library, scan};
 use crate::storage::files::{self, Trashed};
+
+pub mod marked;
 
 /// One photo to change.
 #[derive(Debug, Clone, PartialEq)]
@@ -46,6 +49,8 @@ pub enum Change {
     /// A photo's content was changed: the file with what it was, and the file with the original of
     /// that, if it wasn't the original itself. And what was written, to know it again.
     Edited(Target, PathBuf, Option<String>, [u8; 32]),
+    /// Several at once, one after the other.
+    Many(Vec<Change>),
     /// Photos became favourites, or no longer are.
     Hearts(Vec<i64>, bool),
     /// Photos got stars or tags, or lost them: what was before.
@@ -81,7 +86,8 @@ impl Change {
             | Change::Private(v, _)
             | Change::Album(_, v, _) => v.len(),
             Change::Places(v, _) => v.len(),
-            Change::Marked(b) => b.stars.len() + b.tags.len(),
+            Change::Many(v) => v.iter().map(Change::len).sum(),
+            Change::Marked(b) => b.stars.len() + b.tags.len() + b.kinds.len(),
             Change::Made(_)
             | Change::MadeOnline(..)
             | Change::EditedOnline(..)
@@ -107,6 +113,7 @@ impl Change {
                 let far = far.iter().map(|x| &x.0);
                 v.iter().map(|x| &x.0).chain(far).collect()
             }
+            Change::Many(v) => return v.iter().map(Change::things).sum(),
             _ => return self.len(),
         };
         let name = |t: &Target| {
@@ -793,7 +800,7 @@ pub fn save_copy(lib: &Library, mut target: Target, bytes: &[u8], ext: &str) -> 
     }
 }
 
-/// What Photos made of files itself by writing a place in them, by what they were: an edit from
+/// What Photos made of files itself by writing a place, stars, or tags in them, by what they were: an edit from
 /// before that can still be taken back.
 static SINCE: Mutex<BTreeMap<[u8; 32], [u8; 32]>> = Mutex::new(BTreeMap::new());
 
@@ -869,6 +876,23 @@ fn put_content(lib: &Library, t: &Target, from: &std::path::Path) -> std::io::Re
 /// An edited photo in the original's place. What was there is kept in `kept` first, checked, and
 /// only then replaced; the very first version stays for "Back to the original".
 pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::Path) -> Outcome {
+    save_over_read(lib, target, bytes, kept, None)
+}
+
+/// What a file has in it, to tell later whether it's still the same.
+pub fn content(file: &std::path::Path) -> Option<[u8; 32]> {
+    Some(Sha256::digest(std::fs::read(file).ok()?).into())
+}
+
+/// The same, for one that took a while to make: `read` is what the photo was then. Another app, or
+/// the sync client, may have put a newer one there since, and that would be lost.
+pub fn save_over_read(
+    lib: &Library,
+    target: Target,
+    bytes: &[u8],
+    kept: &std::path::Path,
+    read: Option<[u8; 32]>,
+) -> Outcome {
     let file = target.root.join(&target.path);
     let id = match lib.id_of(&target.account, &target.path) {
         Ok(Some(id)) => id,
@@ -892,6 +916,16 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
             None => file.clone(),
         };
         let now = std::fs::read(&from)?;
+        if read.is_some_and(|r| r != <[u8; 32]>::from(Sha256::digest(&now))) {
+            return Err(std::io::Error::other(tr!(
+                "The file changed meanwhile. Try again."
+            )));
+        }
+        // (kept with its date: what was told about the photo then is true of it again once it's back)
+        let when = match &far {
+            Some(f) => UNIX_EPOCH.checked_add(Duration::from_secs(f.modified.max(0) as u64)),
+            None => std::fs::metadata(&from)?.modified().ok(),
+        };
         // (the end of a long name: with the numbers before it, it has to fit still)
         let name = target.path.rsplit('/').next().unwrap_or("photo");
         let long = name.chars().count().saturating_sub(60);
@@ -904,6 +938,9 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
                     use std::io::Write;
                     f.write_all(&now)?;
                     f.sync_all()?;
+                    if let Some(when) = when {
+                        let _ = f.set_modified(when);
+                    }
                     break was;
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
@@ -960,6 +997,16 @@ pub fn save_over(lib: &Library, target: Target, bytes: &[u8], kept: &std::path::
     }
 }
 
+/// A kept photo is back: who was pointed out in it then is in it again.
+fn as_then(lib: &Library, id: i64, kept: &std::path::Path) {
+    let Ok(m) = std::fs::metadata(kept) else {
+        return;
+    };
+    if let Err(e) = lib.same_picture(id, scan::like(&m).1) {
+        crate::note!("people of a photo that's back: {e}");
+    }
+}
+
 /// A photo that was edited in its place, as it was before the first edit.
 pub fn to_original(lib: &Library, target: Target, kept: &std::path::Path) -> Outcome {
     let id = lib.id_of(&target.account, &target.path).ok().flatten();
@@ -971,6 +1018,7 @@ pub fn to_original(lib: &Library, target: Target, kept: &std::path::Path) -> Out
             let done = save_over(lib, target, &bytes, kept);
             if !done.0.is_empty() {
                 let _ = lib.set_original(id, None);
+                as_then(lib, id, std::path::Path::new(&original));
             }
             done
         }
@@ -1014,9 +1062,12 @@ fn keep_before(was: &[u8], name: &str, kept: &std::path::Path) -> std::io::Resul
         let copy = kept.join(format!("before-{now}-{n}-{name}"));
         match std::fs::File::create_new(&copy) {
             Ok(mut f) => {
-                f.write_all(was)?;
-                f.sync_all()?;
-                return Ok(copy);
+                let done = f.write_all(was).and_then(|()| f.sync_all());
+                if done.is_err() {
+                    // (half a copy is none)
+                    let _ = std::fs::remove_file(&copy);
+                }
+                return done.map(|()| copy);
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
             Err(e) => return Err(e),
@@ -1024,20 +1075,41 @@ fn keep_before(was: &[u8], name: &str, kept: &std::path::Path) -> std::io::Resul
     }
 }
 
-/// Writes a place into the photo: a copy of it is kept and checked first, and what's on the drive
-/// afterwards is read again. If that isn't what it should be, the photo is put back. An error of the
-/// kind `InvalidData`: this file can't hold one.
-fn write_place(
+/// Keeps no more than `most` bytes of those copies: the oldest go.
+fn keep_under(kept: &std::path::Path, most: u64) {
+    let mut all: Vec<_> = (std::fs::read_dir(kept).into_iter().flatten().flatten())
+        .filter(|e| e.file_name().to_string_lossy().starts_with("before-"))
+        .filter_map(|e| {
+            let m = e.metadata().ok().filter(|m| m.is_file())?;
+            Some((m.modified().ok()?, m.len(), e.path()))
+        })
+        .collect();
+    all.sort();
+    let mut now: u64 = all.iter().map(|a| a.1).sum();
+    for (_, size, file) in all {
+        if now <= most {
+            break;
+        }
+        if std::fs::remove_file(file).is_ok() {
+            now -= size;
+        }
+    }
+}
+
+/// Writes something into the photo's notes (`with` makes the new file of the old one): a copy of it is
+/// kept and checked first, and what's on the drive afterwards is read again. If that isn't what it
+/// should be, the photo is put back. Says whether anything had to change. An error of the kind
+/// `InvalidData`: this file can't hold it.
+fn rewrite(
     file: &std::path::Path,
-    at: Option<(f64, f64)>,
+    with: impl FnOnce(&[u8]) -> Result<Vec<u8>, String>,
     kept: &std::path::Path,
-) -> std::io::Result<()> {
+) -> std::io::Result<bool> {
     use std::io::Error;
     let was = std::fs::read(file)?;
-    let new = crate::engine::place_in::with_place(&was, at)
-        .map_err(|e| Error::new(std::io::ErrorKind::InvalidData, e))?;
+    let new = with(&was).map_err(|e| Error::new(std::io::ErrorKind::InvalidData, e))?;
     if new == was {
-        return Ok(());
+        return Ok(false);
     }
     let copy = keep_before(
         &was,
@@ -1054,7 +1126,21 @@ fn write_place(
         return Err(Error::other(tr!("The original couldn't be kept.")));
     }
     placed(&was, &new);
-    Ok(())
+    Ok(true)
+}
+
+/// The same for a place.
+fn write_place(
+    file: &std::path::Path,
+    at: Option<(f64, f64)>,
+    kept: &std::path::Path,
+) -> std::io::Result<()> {
+    rewrite(
+        file,
+        |was| crate::engine::place_in::with_place(was, at),
+        kept,
+    )
+    .map(|_| ())
 }
 
 /// A photo, and where it was taken.
@@ -1145,6 +1231,8 @@ fn tell_some(
         own: Option<(f64, f64)>,
         was_in: bool,
         write: bool,
+        /// Its size and time, as the library has them.
+        known: Option<(u64, i64)>,
     }
     let mut all = Vec::new();
     for (t, at) in of {
@@ -1157,6 +1245,7 @@ fn tell_some(
         let before = lib.told_place(id)?;
         // (taken away: only from a photo it was put in)
         let write = crate::engine::place_in::can(&t.root.join(&t.path)) && (at.is_some() || was_in);
+        let known = lib.known(&t.account, &t.path)?.map(|k| (k.0, k.1));
         if at.is_some() {
             // (known already, but the photo doesn't say it yet: it couldn't be written the last time)
             let again = write && !was_in && before.is_some();
@@ -1176,15 +1265,20 @@ fn tell_some(
             own,
             was_in,
             write,
+            known,
         });
     }
-    let written = together(&all, 8, |o| {
+    let (written, as_known): (Vec<_>, Vec<bool>) = together(&all, 8, |o| {
         let file = o.t.root.join(&o.t.path);
-        match o.write {
+        let now = std::fs::metadata(&file).ok().map(|m| scan::like(&m));
+        let done = match o.write {
             true => write_place(&file, o.at.or(o.own), kept),
             false => Err(std::io::ErrorKind::InvalidData.into()),
-        }
-    });
+        };
+        (done, now.is_some() && now == o.known)
+    })
+    .into_iter()
+    .unzip();
     // (those that are only online: a few at a time, or many would take minutes)
     let far: Vec<Option<Far>> = all
         .iter()
@@ -1201,7 +1295,8 @@ fn tell_some(
             .map(|f| write_place_online(f, o.at.or(o.own), kept))
     });
     let (mut beside, mut accounts) = (0, std::collections::BTreeSet::new());
-    for (((o, mut written), f), sent) in all.into_iter().zip(written).zip(far).zip(sent) {
+    let all = all.into_iter().zip(written).zip(as_known);
+    for ((((o, mut written), as_known), f), sent) in all.zip(far).zip(sent) {
         if let (Some(f), Some(sent)) = (f, sent) {
             written = sent.map(|(bytes, sent)| {
                 placed_online(&f, &crate::online::sent_over(lib, &f, &bytes, &sent));
@@ -1215,7 +1310,9 @@ fn tell_some(
             .filter(|e| o.write && e.kind() != std::io::ErrorKind::InvalidData)
             .map(|e| e.to_string());
         let written = written.is_ok();
-        let Told { t, id, at, .. } = o;
+        let Told {
+            t, id, at, known, ..
+        } = o;
         let stays = !written && o.was_in;
         if why.is_some() || stays {
             unsaved.these.push((t.clone(), at));
@@ -1237,6 +1334,10 @@ fn tell_some(
             let file = t.root.join(&t.path);
             if file.exists() {
                 let _ = scan::add(lib, &t.account, &file, &t.path);
+                // (only its notes are others: who's in it needn't be looked for again)
+                if let Some((_, was)) = known.filter(|_| as_known) {
+                    lib.same_picture(id, was)?;
+                }
             }
         } else if at.is_some() {
             lib.set_place_in_file(id, false)?;
@@ -1451,6 +1552,21 @@ pub fn undo(
             }
             Change::MovedOnline(here, left)
         }
+        Change::Many(all) => {
+            let mut left = Vec::new();
+            for c in all.into_iter().rev() {
+                let all = c.len();
+                let (back, rest) = undo(lib, c, trash);
+                never += all - back;
+                if let Some((c, why)) = rest {
+                    problem.get_or_insert(why);
+                    never -= c.len();
+                    left.extend((!c.is_empty()).then_some(c));
+                }
+            }
+            left.reverse();
+            Change::Many(left)
+        }
         Change::MadeOnline(t, f) => match crate::online::delete(&f) {
             // (gone already: that's what was wanted)
             r if r.as_ref().err().is_none_or(|e| e.status == 404) => {
@@ -1596,6 +1712,7 @@ pub fn undo(
             match same(&t, &wrote).and_then(|()| put_content(lib, &t, &was)) {
                 Ok(id) => {
                     let _ = lib.set_original(id, original.as_deref());
+                    as_then(lib, id, &was);
                     Change::Moved(Vec::new())
                 }
                 Err(e) => {
@@ -1986,8 +2103,11 @@ mod tests {
         };
         let (one, two) = (Some((47.618551, -122.378055)), Some((51.5, -0.1)));
         let kept = d.path().join("kept");
+        lib.pretend_looked_at(id);
         let (done, beside, _) =
             tell_places(&lib, vec![(t("1.jpg"), one), (t("2.mp4"), one)], &kept).unwrap();
+        // (the picture is the same: who's in it needn't be looked for again)
+        assert_eq!(lib.looked_at(id), 3);
         assert_eq!((done.len(), beside, says()), (2, 1, Some(47.619)));
         assert_eq!(fs::read(root.join("2.mp4")).unwrap(), b"a video");
         assert!(lib.place_in_file(id).unwrap() && lib.told_place(id).unwrap() == one);
@@ -2068,6 +2188,68 @@ mod tests {
         }
         clear_kept(&kept);
         assert_eq!(copies().len(), 2);
+    }
+
+    #[test]
+    fn a_newer_one_is_never_lost_to_an_edit_of_the_old() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, kept) = (d.path().join("root"), d.path().join("kept"));
+        fs::create_dir_all(&root).unwrap();
+        let lib = Library::in_memory().unwrap();
+        let f = root.join("1.jpg");
+        fs::write(&f, "first").unwrap();
+        scan::add(&lib, "a", &f, "1.jpg").unwrap();
+        let t = || Target {
+            account: "a".into(),
+            root: root.clone(),
+            path: "1.jpg".into(),
+        };
+        let read = content(&f);
+        // (the sync client brings another PC's, while this edit is made)
+        fs::write(&f, "theirs").unwrap();
+        let (c, why) = save_over_read(&lib, t(), b"edit of first", &kept, read);
+        assert!(c.is_empty() && why.is_some());
+        assert_eq!(fs::read(&f).unwrap(), b"theirs");
+        let id = lib.id_of("a", "1.jpg").unwrap().unwrap();
+        assert!(lib.original(id).unwrap().is_none());
+        let (c, why) = save_over_read(&lib, t(), b"edit", &kept, content(&f));
+        assert!(!c.is_empty() && why.is_none());
+    }
+
+    #[test]
+    fn whats_known_about_a_photo_is_true_again_once_its_back() {
+        let d = tempfile::tempdir().unwrap();
+        let (root, trash, kept) = (
+            d.path().join("root"),
+            d.path().join("trash"),
+            d.path().join("kept"),
+        );
+        fs::create_dir_all(&root).unwrap();
+        let lib = Library::in_memory().unwrap();
+        let f = root.join("1.jpg");
+        fs::write(&f, "first").unwrap();
+        let long_ago = std::time::SystemTime::now() - Duration::from_secs(5000);
+        files::set_date(&f, long_ago).unwrap();
+        scan::add(&lib, "a", &f, "1.jpg").unwrap();
+        let t = || Target {
+            account: "a".into(),
+            root: root.clone(),
+            path: "1.jpg".into(),
+        };
+        let id = lib.id_of("a", "1.jpg").unwrap().unwrap();
+        lib.pretend_looked_at(id);
+        assert!((lib.looked_at(id) == 3));
+        let (one, _) = save_over(&lib, t(), b"second", &kept);
+        assert!(!(lib.looked_at(id) == 3), "another picture");
+        let (two, _) = save_over(&lib, t(), b"third", &kept);
+        undo(&lib, two, &trash);
+        assert!(!(lib.looked_at(id) == 3), "still another one");
+        undo(&lib, one, &trash);
+        assert!((lib.looked_at(id) == 3));
+        let _ = save_over(&lib, t(), b"second", &kept);
+        assert!(!(lib.looked_at(id) == 3));
+        to_original(&lib, t(), &kept);
+        assert!(fs::read(&f).unwrap() == b"first" && (lib.looked_at(id) == 3));
     }
 
     #[test]

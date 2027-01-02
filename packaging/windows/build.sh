@@ -18,7 +18,7 @@ cargo build --release --locked --target $T
 echo "==> What goes along"
 rm -rf "${STAGE:?}"; mkdir -p "$STAGE/lib" "$STAGE/licences" dist
 cp "target/$T/release/drivedeck-photos.exe" "$STAGE/"; cp "$LIBS"/lib/* "$STAGE/lib/"; cp "$LIBS"/licences/* "$STAGE/licences/"
-cp LICENSE "$STAGE/LICENSE.txt"; cp packaging/THIRD-PARTY.md "$STAGE/"
+cp packaging/licences/* "$STAGE/licences/"; cp LICENSE "$STAGE/LICENSE.txt"; cp packaging/THIRD-PARTY.md "$STAGE/"
 cargo tree --locked --target $T -e normal --prefix none | sed 's/ (.*//' | sort -u > target/package-windows-used-$ARCH.txt
 cargo metadata --format-version 1 --locked --filter-platform $T | perl packaging/windows/licences.pl target/package-windows-used-$ARCH.txt > "$STAGE/licences/RUST-LIBRARIES.txt"
 [ "$(grep -c '^=====' "$STAGE/licences/RUST-LIBRARIES.txt")" -gt 100 ] || { echo "The list of licences isn't right" >&2; exit 1; }

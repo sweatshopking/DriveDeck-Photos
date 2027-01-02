@@ -4,6 +4,8 @@
 //! The parts taken from Fotema's engine (GPL-3.0-or-later, by David Bliss and others; each file
 //! names its authors), without anything tied to GTK.
 
+pub mod backdrop;
+pub mod category;
 pub mod colours;
 pub mod content;
 pub mod develop;
@@ -21,8 +23,10 @@ pub mod framing;
 pub mod gps;
 pub mod hdr;
 pub mod iptc;
+pub mod jxl;
 pub mod lib_file;
 pub mod lines;
+pub mod marks_in;
 pub mod metadata;
 pub mod motion;
 pub mod movie;
@@ -40,6 +44,8 @@ mod texture;
 #[allow(clippy::all)]
 pub mod thumbnailify;
 pub mod thumbs;
+pub mod tried;
+pub mod turning;
 pub mod words;
 
 /// A path as the libraries that are loaded want it: its own bytes, and on Windows as UTF-8.

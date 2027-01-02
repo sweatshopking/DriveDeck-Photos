@@ -47,14 +47,26 @@ impl Room {
     /// Waits until there's room for this photo. In turn, so a big one isn't passed over for ever;
     /// one bigger than all the room goes in alone.
     pub fn for_photo(&self, path: &Path) -> Place<'_> {
+        if crate::storage::files::is_online_only(path) {
+            // (asking how big it is would fetch it: at most a small picture of it is looked at)
+            return self.take(0);
+        }
         if super::file_types::is_raw(path) {
             // (the whole file and the picture in it)
             return self.take(40_000_000);
         }
-        let size = ImageReader::open(path)
-            .ok()
-            .and_then(|r| r.with_guessed_format().ok()?.into_dimensions().ok());
-        // (not known, as for HEIC: a big phone photo)
+        if super::jxl::is(path) {
+            let size = super::jxl::basics(path).map(|b| (b.w, b.h));
+            return self.take(size.map_or(0, |(w, h)| u64::from(w) * u64::from(h)));
+        }
+        let size = if is_heif(path) {
+            super::heif::size(path)
+        } else {
+            ImageReader::open(path)
+                .ok()
+                .and_then(|r| r.with_guessed_format().ok()?.into_dimensions().ok())
+        };
+        // (not known: a big phone photo)
         self.take(size.map_or(24_000_000, |(w, h)| u64::from(w) * u64::from(h)))
     }
 
@@ -126,13 +138,21 @@ pub(crate) fn decode_with_colours(path: &Path) -> Option<(DynamicImage, Option<V
     std::panic::catch_unwind(|| read(path)).unwrap_or_default()
 }
 
+fn is_heif(path: &Path) -> bool {
+    let ext = path.extension().and_then(|e| e.to_str());
+    ext.is_some_and(|e| {
+        ["heic", "heif", "hif", "avif"]
+            .iter()
+            .any(|h| e.eq_ignore_ascii_case(h))
+    })
+}
+
 fn read(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
-    let ext = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_ascii_lowercase);
-    if matches!(ext.as_deref(), Some("heic" | "heif" | "hif" | "avif")) {
+    if is_heif(path) {
         return super::heif::decode(path).map(|(i, c)| (DynamicImage::ImageRgba8(i), c));
+    }
+    if super::jxl::is(path) {
+        return super::jxl::decode(path).map(|(i, c)| (i, c.filter(|c| for_rgb(c))));
     }
     if super::file_types::is_raw(path) {
         return super::raw::read(path).map(|i| (i, None));
@@ -149,9 +169,12 @@ fn read(path: &Path) -> Option<(DynamicImage, Option<Vec<u8>>)> {
     if let Some(o) = orientation {
         img.apply_orientation(o);
     }
-    // (grey and print profiles don't fit the RGB it's made into)
-    let colours = colours.filter(|c| c.get(16..20) == Some(b"RGB "));
-    Some((img, colours))
+    Some((img, colours.filter(|c| for_rgb(c))))
+}
+
+/// (Grey and print profiles don't fit the RGB it's made into.)
+fn for_rgb(icc: &[u8]) -> bool {
+    icc.get(16..20) == Some(b"RGB ")
 }
 
 /// The large (512 px) thumbnail of a local picture: from the cache when it's up to date, else
@@ -205,6 +228,8 @@ pub fn large(t: &Thumbnailer, path: &Path) -> Option<PathBuf> {
             .generate_thumbnail(&fp, size, ThumbnailQuality::Normal, img)
             .ok()
             .map(|_| out),
+        // (it ended Photos before, or Photos is closing: that says nothing for good)
+        None if super::tried::notes().left_alone(path) => None,
         None => {
             let _ = t.write_failed_thumbnail(&fp);
             None

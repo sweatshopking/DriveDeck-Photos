@@ -12,6 +12,7 @@ use drivedeck_core::tr;
 use image::{Rgba, RgbaImage};
 use std::sync::Arc;
 
+use super::backdrop::Blur;
 use super::eraser::Patch;
 use super::sky::NewSky;
 
@@ -149,6 +150,7 @@ pub struct Edit {
     /// What was taken out, and what's there instead, one over the other.
     pub gone: Vec<Arc<Patch>>,
     pub sky: Option<NewSky>,
+    pub blur: Option<Blur>,
     pub light: Light,
     pub filter: Filter,
     /// 0 to 1: how much of the filter is held back.
@@ -190,6 +192,9 @@ impl Edit {
         }
         if self.sky.is_some() {
             out.push(tr!("New sky"));
+        }
+        if let Some(b) = &self.blur {
+            out.push(tr!("Background blur {}", (b.much * 100.0).round()));
         }
         let l = &self.light;
         for (name, v) in [
@@ -310,9 +315,10 @@ impl Edit {
     /// Takes one of `steps` away again, by its place among them.
     pub fn without(&self, step: usize) -> Edit {
         let plain = Edit::default();
-        let ways: [fn(&mut Edit, &Edit); 17] = [
+        let ways: [fn(&mut Edit, &Edit); 18] = [
             |e, _| e.gone.clear(),
             |e, _| e.sky = None,
+            |e, _| e.blur = None,
             |e, p| e.light.exposure = p.light.exposure,
             |e, p| e.light.contrast = p.light.contrast,
             |e, p| e.light.highlights = p.light.highlights,
@@ -358,7 +364,8 @@ impl Edit {
         self.finish(img)
     }
 
-    /// What isn't the photo's own: something else where things were taken out, and another sky.
+    /// What isn't the photo's own: something else where things were taken out, another sky, and a
+    /// blurred background.
     /// `for_screen`: in sRGB, whatever the photo's own colours are.
     pub fn replace(&self, img: &mut RgbaImage, for_screen: bool) {
         for p in &self.gone {
@@ -366,6 +373,9 @@ impl Edit {
         }
         if let Some(s) = &self.sky {
             s.sky.lay(img, for_screen, s);
+        }
+        if let Some(b) = &self.blur {
+            b.front.lay(img, b.much, false);
         }
     }
 

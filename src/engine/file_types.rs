@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::path::Path;
-// From Fotema (core/src/file_types.rs); HEIF (.heif/.hif), BMP and RAW added; EXR, JPEG XL and QOI taken
-// out, as nothing here can open them.
+// From Fotema (core/src/file_types.rs); HEIF (.heif/.hif), BMP and RAW added; EXR and QOI taken out, as
+// nothing here can open them.
 
-const PICTURES_SUFFIXES: [&str; 12] = [
-    "avif", "bmp", "heic", "heif", "hif", "jpeg", "jpg", "png", "tiff", "tif", "webp", "gif",
+const PICTURES_SUFFIXES: [&str; 13] = [
+    "avif", "bmp", "heic", "heif", "hif", "jpeg", "jpg", "png", "tiff", "tif", "webp", "gif", "jxl",
 ];
 
 // Broad set of video container extensions that FFmpeg (used by the enrich,

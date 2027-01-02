@@ -57,6 +57,8 @@ pub fn live(items: &[Item]) -> HashMap<i64, i64> {
         // (a camera that counts its photos and videos apart can have both of the same name)
         let same = match (&p.pair, &v.pair) {
             (Some(a), Some(b)) => a == b,
+            // (where only the day is known, the time is made up: WhatsApp counts both from 0 each day)
+            _ if p.only_day || v.only_day => (p.modified - v.modified).abs() <= 10,
             _ => (p.when - v.when).abs() <= 10,
         };
         if same && taken.insert(v.id) {
@@ -195,6 +197,19 @@ mod tests {
         all[1].pair = Some("r".into());
         all.pop();
         assert_eq!(live(&all), HashMap::from([(6, 7)]));
+        // two of WhatsApp with the same number: the time in "when" is made up
+        let sent = |id: i64, path: &str, video: bool, modified: i64| Item {
+            only_day: true,
+            dated: true,
+            seconds: video.then_some(3.0),
+            video,
+            modified,
+            ..item(id, path, 43_203)
+        };
+        let photo = sent(1, "20230501-WA0003.jpg", false, 100);
+        let film = |modified| sent(2, "20230501-WA0003.mp4", true, modified);
+        assert!(live(&[photo.clone(), film(5000)]).is_empty());
+        assert_eq!(live(&[photo, film(102)]).len(), 1, "as before");
     }
 
     #[test]

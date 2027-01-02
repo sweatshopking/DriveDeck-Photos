@@ -66,7 +66,7 @@ pub(super) fn connect(ui: &PhotosWindow) {
             again(s, ui);
             std::thread::spawn(|| {
                 if let Err(e) = reading::forget(&library_file()) {
-                    eprintln!("photos: {e}");
+                    crate::note!("forgetting the words in photos: {e}");
                 }
                 // (turned on again meanwhile: from the start)
                 let _ = slint::invoke_from_event_loop(|| {

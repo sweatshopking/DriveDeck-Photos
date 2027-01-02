@@ -24,7 +24,7 @@ pub fn start() {
 /// Once the window is made, before it's shown: its own texts.
 pub fn window() {
     if let Err(e) = slint::select_bundled_translation(i18n::language()) {
-        eprintln!("The window stays in English: {e}");
+        crate::note!("The window stays in English: {e}");
     }
 }
 
@@ -310,7 +310,7 @@ mod tests {
                 "slint" => ("@tr(", std::fs::read_to_string(&at).unwrap()),
                 _ => continue,
             };
-            let code = code.split("\n#[cfg(test)]\nmod ").next().unwrap();
+            let code = code.split("\n#[cfg(test)]\nmod tests {").next().unwrap();
             for t in code.split(call).skip(1) {
                 let Some(t) = t.trim_start().strip_prefix('"') else {
                     continue;

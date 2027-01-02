@@ -3,7 +3,7 @@
 
 //! The light of an HDR photo: everything that's brighter than a screen's usual white. Ultra HDR
 //! JPEGs (Android, and what iPhones share) and Apple's HEICs are an ordinary picture with a second
-//! one that says how much brighter each part goes; HDR AVIFs and HEICs hold the light itself.
+//! one that says how much brighter each part goes; HDR AVIFs, HEICs, and JPEG XLs hold the light itself.
 
 use std::path::Path;
 
@@ -421,7 +421,11 @@ fn brighten(img: &RgbImage, map: &RgbImage, g: &Gain, room: f32, to: M3) -> Ligh
 }
 
 fn itself(path: &Path, most: u32) -> Option<Light> {
-    let deep = super::heif::deep(path)?;
+    let deep = if super::jxl::is(path) {
+        super::jxl::deep(path)?
+    } else {
+        super::heif::deep(path)?
+    };
     let (w, h) = (deep.w, deep.h);
     let to = match deep.primaries {
         9 => [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],

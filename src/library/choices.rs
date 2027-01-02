@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: © 2026 sweatshopking
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! What you chose, the same on all your computers: favourites, stars, tags, albums, places, names.
+//! What you chose, the same on all your computers: favourites, stars, tags, categories, albums, places,
+//! names.
 //! Each choice is a fact with a time: of two that differ the later one counts, and taking something
 //! away is one too. Every computer writes all the facts it knows in one file of its own, and only
 //! that one, so a lost computer's are still there for the next. What changed here is found by
@@ -622,6 +623,9 @@ impl Library {
         of_files("stars", &|r, p| {
             Ok((key(&["star", p]), r.get::<_, i64>("stars")?.to_string()))
         })?;
+        of_files("kinds", &|r, p| {
+            Ok((key(&["kind", p]), r.get::<_, i64>("kind")?.to_string()))
+        })?;
         of_files("tags", &|r, p| {
             let tag: String = r.get("tag")?;
             let has: i64 = r.get("has")?;
@@ -796,7 +800,7 @@ impl Library {
         }
         // (what a photo has waits till it's here: its file may only have moved, and brings more along)
         if let Some(path) = match p[0].as_str() {
-            "heart" | "star" | "stack" | "tag" | "place" => Some(&p[1]),
+            "heart" | "star" | "kind" | "stack" | "tag" | "place" => Some(&p[1]),
             "in" => p.get(2),
             _ => None,
         } {
@@ -839,6 +843,10 @@ impl Library {
             "star" => match whole(&v) {
                 Some(n) if !(0..=5).contains(&n) => return Ok(false),
                 n => row("stars", "stars", n)?,
+            },
+            "kind" => match whole(&v) {
+                Some(n) if !(0..=255).contains(&n) => return Ok(false),
+                n => row("kinds", "kind", n)?,
             },
             "stack" => row("stacked", "top", whole(&v).map(|n| i64::from(n != 0)))?,
             "tag" if p.len() == 3 => {
@@ -1351,6 +1359,7 @@ mod tests {
         pc.lib.set_hearts(&ids, true).unwrap();
         pc.lib.set_stars(&ids, 4).unwrap();
         pc.lib.set_tag(&ids[..1], "sea", true).unwrap();
+        pc.lib.set_kind(&ids[..1], Some(3)).unwrap();
         pc.lib
             .tell_places(&[(ids[0], Some((47.6, -122.3)))])
             .unwrap();
@@ -1363,6 +1372,7 @@ mod tests {
         assert!(other.share(f, 2000).choices);
         assert_eq!(other.hearts(), 2);
         assert_eq!(other.lib.marks().unwrap().stars.len(), 2);
+        assert_eq!(other.lib.marks().unwrap().kinds[&other.id("1.jpg")], 3);
         assert_eq!(
             other.lib.told_place(other.id("1.jpg")).unwrap(),
             Some((47.6, -122.3))

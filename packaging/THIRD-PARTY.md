@@ -29,8 +29,9 @@ The installer is made with NSIS (zlib licence).
 - Maps: Natural Earth (public domain).
 - Places: GeoNames (CC BY 4.0, https://www.geonames.org).
 - `data/strangers.ddp`, which tells faces and pets apart better: averages over groups of photos from FairFace (CC BY 4.0,
-  Kimmo Kärkkäinen and Jungseock Joo, https://github.com/joojs/fairface) and COCO (https://cocodataset.org). No single
-  photo or face is in it.
+  Kimmo Kärkkäinen and Jungseock Joo, https://github.com/joojs/fairface), Open Images (photos CC BY 2.0,
+  https://storage.googleapis.com/openimages/web/index.html), and COCO (https://cocodataset.org). No single photo or face is
+  in it.
 - `data/lenses.ddp`, which says how lenses bend, darken, and fringe a picture: from Lensfun's database
   (https://github.com/lensfun/lensfun, by its contributors), put into a smaller form by `tools/lenses.py`. Its license is
   CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), and that holds for this file, too.
@@ -56,6 +57,38 @@ The installer is made with NSIS (zlib licence).
   Copyright (c) 2026 ArtCraft Team and the craft-libs contributors.
 - `assets/models/eraser.onnx`: how LaMa (Apache 2.0, see below) is put together, without its numbers.
 - `assets/models/letters*.gz`: the letters the readers of words in photos know, from PaddleOCR (Apache 2.0).
+- JPEG XL photos are read with jxl-rs (https://github.com/libjxl/jxl-rs). Its license, BSD-3-Clause:
+
+  > Copyright (c) the JPEG XL Project Authors.
+  > All rights reserved.
+  >
+  > Redistribution and use in source and binary forms, with or without
+  > modification, are permitted provided that the following conditions are met:
+  >
+  > 1. Redistributions of source code must retain the above copyright notice, this
+  >    list of conditions and the following disclaimer.
+  >
+  > 2. Redistributions in binary form must reproduce the above copyright notice,
+  >    this list of conditions and the following disclaimer in the documentation
+  >    and/or other materials provided with the distribution.
+  >
+  > 3. Neither the name of the copyright holder nor the names of its
+  >    contributors may be used to endorse or promote products derived from
+  >    this software without specific prior written permission.
+  >
+  > THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  > AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  > IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  > DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+  > FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  > DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  > SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  > CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  > OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  > OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+- libjpeg-turbo 3.1.0 (IJG and BSD-3-Clause, https://libjpeg-turbo.org), which turns JPEGs without loss. This software is based
+  in part on the work of the Independent JPEG Group. Its license files are in `usr/share/licenses/drivedeck-photos`, or `licences`
+  on Windows.
 - Fonts: Familjen Grotesk and IBM Plex Mono (SIL Open Font License 1.1).
 
 ## Fetched when you ask for it
@@ -67,6 +100,8 @@ The installer is made with NSIS (zlib licence).
   https://github.com/advimman/lama). The strong eraser: Moebius (HUSTVL License 1.0, HUST Vision Lab and VIVO AI Lab,
   https://github.com/hustvl/Moebius), as made into ONNX by Simon Willison
   (https://huggingface.co/simonw/Moebius-ONNX).
+- Blurring the background: BiRefNet lite (MIT, Peng Zheng and others, https://github.com/ZhengPeng7/BiRefNet), as made
+  into ONNX by Studio Ludens (https://huggingface.co/studioludens/birefnet-lite-512).
 - Suggested crops: YuNet and YOLOX-tiny, as for People.
 - Search by what's in photos: SigLIP 2 base (Apache 2.0, Google).
 - Search by the words in photos: PP-OCRv6 small, and PP-OCRv5 mobile for Cyrillic and Korean (Apache 2.0, PaddlePaddle,

@@ -248,7 +248,7 @@ pub struct NewSky {
 
 type Light3 = [f32; 3];
 
-fn linear() -> &'static [f32; 256] {
+pub(super) fn linear() -> &'static [f32; 256] {
     static T: std::sync::LazyLock<[f32; 256]> = std::sync::LazyLock::new(|| {
         std::array::from_fn(|i| {
             let c = i as f32 / 255.0;
@@ -262,7 +262,7 @@ fn linear() -> &'static [f32; 256] {
     &T
 }
 
-fn byte(l: f32) -> u8 {
+pub(super) fn byte(l: f32) -> u8 {
     static T: std::sync::LazyLock<Vec<u8>> = std::sync::LazyLock::new(|| {
         (0..=4096)
             .map(|i| {

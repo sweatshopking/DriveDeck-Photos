@@ -26,7 +26,7 @@ pub enum Hdr {
     GainMapJpeg,
     /// Apple's HEIC with an HDR gain map.
     GainMapHeic,
-    /// HEIF/AVIF stored as PQ or HLG.
+    /// HEIF, AVIF, or JPEG XL stored as PQ or HLG.
     PqHlg,
 }
 
@@ -111,10 +111,48 @@ pub(super) fn read_exif<R: std::io::BufRead + std::io::Seek>(from: &mut R) -> Op
         .ok()
 }
 
+/// The same when they're by themselves.
+pub(super) fn loose_exif(notes: Vec<u8>) -> Option<Exif> {
+    exif::Reader::new()
+        .continue_on_error(true)
+        .read_raw(notes)
+        .or_else(|e| e.distill_partial_result(|_| {}))
+        .ok()
+}
+
+/// A JPEG XL keeps its notes in parts of their own.
+fn from_jxl(path: &Path) -> Metadata {
+    let (exif, words) = super::jxl::notes(path);
+    let exif = exif.and_then(loose_exif);
+    let mut m = exif.as_ref().map(from_exif).unwrap_or_default();
+    let basics = super::jxl::basics(path);
+    (m.width, m.height) = basics.map(|b| (b.w, b.h)).unzip();
+    m.hdr = basics.filter(|b| b.bright).map(|_| Hdr::PqHlg);
+    // (it says itself which way up it is, whatever its notes say, and it's turned as it's read)
+    m.orientation = None;
+    let said = motion::said(&words);
+    m.burst = m.burst.or(said.burst);
+    m.stars = m.stars.or(said.stars);
+    m.tags = said.tags;
+    when_by_name(&mut m, path);
+    m
+}
+
+/// Without a date of its own: the one in its name, if there is one.
+fn when_by_name(m: &mut Metadata, path: &Path) {
+    if m.taken.is_none() && m.taken_local.is_none() {
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        m.taken_local = super::movie::in_name(name, None);
+    }
+}
+
 /// Reads a picture's metadata. A file with no EXIF at all still gives its size and HDR kind.
 pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     let mut head = Vec::with_capacity(HEAD as usize);
     open_for_head(path)?.take(HEAD).read_to_end(&mut head)?;
+    if super::jxl::is(path) {
+        return Ok(from_jxl(path));
+    }
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -164,10 +202,7 @@ pub fn from_path(path: &Path) -> std::io::Result<Metadata> {
     if m.tags.is_empty() {
         m.tags = iptc::tags(&head, exif.as_ref());
     }
-    if m.taken.is_none() && m.taken_local.is_none() {
-        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        m.taken_local = super::movie::in_name(name, None);
-    }
+    when_by_name(&mut m, path);
     // libheif turns HEIF pictures upright itself: turning them again would show them sideways
     if heif {
         if m.orientation.is_some_and(|o| o >= 5) {
@@ -185,6 +220,22 @@ pub fn lies(bytes: &[u8]) -> (Option<u32>, Option<(f64, f64)>) {
         .map(from_exif)
         .unwrap_or_default();
     (m.orientation, m.latitude.zip(m.longitude))
+}
+
+/// The stars and tags a JPEG or PNG that's only in memory has: what `from_path` would read there.
+pub(super) fn marks(file: &[u8]) -> (Option<u8>, Vec<String>) {
+    let head = &file[..file.len().min(HEAD as usize)];
+    let mut exif = read_exif(&mut std::io::Cursor::new(head));
+    if exif.is_none() && file.starts_with(b"\x89PNG") {
+        exif = read_exif(&mut std::io::Cursor::new(file));
+    }
+    let said = motion::said(head);
+    let stars = exif.as_ref().and_then(|e| from_exif(e).stars);
+    let mut tags = said.tags;
+    if tags.is_empty() {
+        tags = iptc::tags(head, exif.as_ref());
+    }
+    (stars.or(said.stars), tags)
 }
 
 fn text(e: &Exif, tag: Tag) -> Option<String> {
@@ -319,6 +370,11 @@ fn gps(e: &Exif) -> Option<GPSLocation> {
 
 /// The HDR kind, from the markers each format leaves in the file's first part.
 pub fn hdr_kind(path: &Path) -> Option<Hdr> {
+    if super::jxl::is(path) {
+        return super::jxl::basics(path)
+            .filter(|b| b.bright)
+            .map(|_| Hdr::PqHlg);
+    }
     let mut head = Vec::with_capacity(HEAD as usize);
     open_for_head(path)
         .ok()?

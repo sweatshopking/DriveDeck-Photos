@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gets everything Photos is built with on Windows into one folder: nothing is installed on the system, PATH stays as it is, and
 # no administrator is needed. Taking the folder away takes it all away. Run it in Git Bash; again whenever something is missing.
-#   tools/windows/setup.sh        into ../DriveDeck-tools, or into $DDP_TOOLS   (about 340 MB to download)
+#   tools/windows/setup.sh        into ../DriveDeck-tools, or into $DDP_TOOLS   (about 400 MB to download)
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 RUST=1.101.0
@@ -19,6 +19,11 @@ unpack() { mkdir -p "$DDP_TOOLS/$2"; /c/Windows/System32/tar.exe -xf "$1" -C "$(
 # the compiler for C, and the linker: free, and what it makes needs no runtime of Microsoft's
 if [ ! -x "$DDP_TOOLS/llvm-mingw/bin/clang.exe" ]; then
   get "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$LLVM.zip" $LLVM_SUM; unpack $LLVM.zip llvm-mingw
+fi
+# builds libjpeg-turbo, which turns JPEGs
+if [ ! -x "$DDP_TOOLS/cmake/bin/cmake.exe" ]; then
+  CMAKE=cmake-4.4.2-windows-x86_64.zip
+  get "https://github.com/Kitware/CMake/releases/download/v4.4.2/$CMAKE" e8139d85b3813bc38833142ae1940472e9a587e9b5d2718ac1804c60f4e57a64; unpack $CMAKE cmake
 fi
 # looks at the licences
 if [ ! -x "$DDP_TOOLS/cargo-deny/cargo-deny.exe" ]; then

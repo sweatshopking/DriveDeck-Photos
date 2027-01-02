@@ -53,10 +53,10 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
             };
             let unread_yet = read.is_err();
             match read {
-                Ok(m) => found.push((e, m, metadata::VERSION, known.is_none())),
+                Ok(m) => found.push((e, m, metadata::VERSION, known)),
                 // (couldn't be read just now: what was known stays, and the next scan tries again)
                 Err(_) if known.is_some() => {}
-                Err(_) => found.push((e, Metadata::default(), 0, true)),
+                Err(_) => found.push((e, Metadata::default(), 0, None)),
             }
             if unread_yet {
                 undated.push((e, known.map_or(0, |k| k.2)));
@@ -68,7 +68,15 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
         lib.batch(|lib| {
             // (another computer may have said so since the scan began)
             let told = lib.told_private(account)?;
-            for (e, m, version, new) in &found {
+            for (e, m, version, known) in &found {
+                // (Photos itself changed it while it was being read: it's newer than what was read)
+                if lib.known(account, &e.path)? != *known {
+                    continue;
+                }
+                let new = known.is_none();
+                if !new {
+                    lib.said_elsewhere(account, &e.path, m)?;
+                }
                 lib.put(
                     account,
                     &e.path,
@@ -80,7 +88,7 @@ pub fn scan(lib: &Library, store: &dyn Storage, saved: &mut dyn FnMut()) -> Resu
                     *version,
                 )?;
                 if maybe.contains(&e.path)
-                    || (*new
+                    || (new
                         && told
                             .get(&super::choices::veiled(&e.path))
                             .is_some_and(|v| super::choices::is_it(v, e.size as i64, e.modified)))
@@ -233,6 +241,23 @@ pub fn add(lib: &Library, account: &str, file: &std::path::Path, path: &str) -> 
     put(lib, account, path, &facts(file)?)
 }
 
+/// Reads one again that another app changed since: what it says in its notes counts. (Unless it can't
+/// be read, or isn't all there just now: what's known stays then.)
+pub fn again(
+    lib: &Library,
+    account: &str,
+    file: &std::path::Path,
+    path: &str,
+) -> Result<(), String> {
+    let f = facts(file)?;
+    if f.version == 0 || f.about.width.is_none() {
+        return Err(tr!("it can't be read"));
+    }
+    lib.said_elsewhere(account, path, &f.about)
+        .map_err(|e| e.to_string())?;
+    put(lib, account, path, &f)
+}
+
 /// What the library keeps of a file.
 pub struct Facts {
     video: bool,
@@ -249,20 +274,23 @@ impl Facts {
     }
 }
 
+/// A file's size and time, as the library has them.
+pub fn like(meta: &std::fs::Metadata) -> (u64, i64) {
+    let since = |t: std::time::SystemTime| t.duration_since(std::time::UNIX_EPOCH).ok();
+    let modified = meta.modified().ok().and_then(since);
+    (meta.len(), modified.map_or(0, |d| d.as_secs() as i64))
+}
+
 /// Reads them, which is the slow part of adding one: it can be done for several at a time.
 pub fn facts(file: &std::path::Path) -> Result<Facts, String> {
     let meta = std::fs::metadata(file).map_err(|e| e.to_string())?;
-    let modified = meta
-        .modified()
-        .ok()
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map_or(0, |d| d.as_secs() as i64);
+    let (size, modified) = like(&meta);
     let video = crate::engine::file_types::is_supported_video(file);
     let (about, version) =
         read(file, video).map_or((Metadata::default(), 0), |m| (m, metadata::VERSION));
     Ok(Facts {
         video,
-        size: meta.len(),
+        size,
         modified,
         about,
         version,

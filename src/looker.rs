@@ -71,6 +71,7 @@ impl Looker {
                 let mut fine = true;
                 while self.again.swap(false, Ordering::SeqCst) && round.on() {
                     if let Err(e) = look(&round, &tell) {
+                        crate::note!("looking at photos stopped: {e}");
                         tell(News::Problem(e));
                         fine = false;
                         break;

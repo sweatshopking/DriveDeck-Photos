@@ -75,8 +75,16 @@ fn main() {
     if args.first().map(String::as_str) != Some("--scan") {
         // (a photo or a folder to open: "Open in Photos")
         let open = args.first().map(std::path::PathBuf::from);
-        if let Err(e) = drivedeck_photos::app::run(open) {
-            eprintln!("Couldn't open the window: {e}");
+        // (pictures for checks leave the real one alone)
+        if cfg!(not(feature = "shots")) {
+            drivedeck_photos::log::start();
+        }
+        let ended = drivedeck_photos::app::run(open);
+        if let Err(e) = &ended {
+            drivedeck_photos::note!("Couldn't open the window: {e}");
+        }
+        drivedeck_photos::log::end();
+        if ended.is_err() {
             std::process::exit(1);
         }
         return;

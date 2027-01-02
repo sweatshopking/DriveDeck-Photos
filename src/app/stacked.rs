@@ -66,11 +66,13 @@ pub(super) fn restack(s: &mut State) {
 /// The timeline shows each stack as one photo now. (Not among those with stars: the one that has them
 /// needn't be the one that stands for the others.)
 fn folded(s: &State) -> bool {
-    s.album.is_none()
+    // (what Moments is searched for has nothing to do with a folder's page)
+    let all = s.album.is_none()
         && s.person.is_none()
         && s.stars == 0
-        && s.query.trim().is_empty()
-        && s.lot.is_none()
+        && s.category == 0
+        && s.query.trim().is_empty();
+    s.lot.is_none() && (all || s.items_of.is_some())
 }
 
 /// Leaves one of each stack.

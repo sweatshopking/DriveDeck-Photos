@@ -1,6 +1,6 @@
 [package]
 name = "drivedeck-photos"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "DriveDeck Photos: a photo library, viewer and editor for your cloud photos"
 license = "GPL-3.0-or-later"
@@ -13,6 +13,9 @@ publish = false
 # (To try a change there: cargo build --config 'patch."https://github.com/sweatshopking/DriveDeck".drivedeck-core.path="../DriveDeck/crates/drivedeck-core"')
 drivedeck-core = { git = "https://github.com/sweatshopking/DriveDeck", rev = "3050eae03950ada64b549c246565a9960c040e76" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+# turns JPEGs without making them anew: libjpeg-turbo, built from its source into Photos itself (without its fast paths, which need
+# nasm to build: turning uses none of them)
+turbojpeg-sys = { version = "1.2.0", default-features = false, features = ["cmake"] }
 # draws the map inside the app (in the build already, through the window toolkit)
 tiny-skia = "0.12"
 # the place lists are packed (already in the build, through the picture formats)
@@ -21,6 +24,11 @@ roxmltree = "0.21"
 # (reads colour profiles; already in the build, through the picture formats)
 moxcms = "0.8"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
+# JPEG XL, by its own makers (BSD); what it packs its notes with, and numbers as bytes (that's in the build already, through
+# the picture formats)
+jxl = "0.8.0"
+brotli-decompressor = "5"
+bytemuck = "1"
 kamadak-exif = "0.6.1"
 libc = "0.2"
 # the salt of the private place's password, and a name for this computer (in the build already)
@@ -80,7 +88,7 @@ windows-registry = "0.101"
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
 # small pictures and dates of what's only online, and whether the connection is paid for by use (in the build already, through the window toolkit)
 windows = { version = "0.62", features = ["Win32_Graphics_Gdi", "Win32_Networking_NetworkListManager", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_UI_Shell_PropertiesSystem"] }
-windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Console", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Power", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Console", "Win32_System_DataExchange", "Win32_System_Diagnostics_Debug", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_Kernel", "Win32_System_JobObjects", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Power", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [features]
 # pictures of the window for checks (tools/shot.sh only; never in a release)
