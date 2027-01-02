@@ -134,6 +134,7 @@ fn ready(w: usize, h: usize, f: impl Fn(usize, usize) -> [f32; 3]) -> Ready {
             white: 1.0,
         }),
         corners: None,
+        put: Vec::new(),
     }
 }
 
@@ -421,6 +422,46 @@ fn a_bright_corner_gets_the_chosen_white_too() {
     });
     let l = Light::default();
     assert!(r.light(Balance::Lamp, &l) == never.light(Balance::Lamp, &l));
+}
+
+/// What's put over a burnt-out corner is as white as the corner was.
+#[test]
+fn white_put_into_a_corner_stays_white() {
+    let r = ready(90, 60, |_, _| [1.0; 3]);
+    let r = photo(&r, Some(lens::Lens::dark_corners())).ready(&Develop::default());
+    let plain = r.plain();
+    let mut new = plain.clone();
+    for y in 0..6 {
+        for x in 0..6 {
+            new.put_pixel(x, y, Rgba([254, 254, 254, 255]));
+        }
+    }
+    let d = r.with(&plain, &new).light(Balance::Lamp, &Light::default());
+    for at in [(2, 2), (10, 2)] {
+        let p = d.get_pixel(at.0, at.1);
+        let (a, b) = (p.0.iter().max().unwrap(), p.0.iter().min().unwrap());
+        assert!(a - b < 1500, "{at:?} {p:?}");
+    }
+}
+
+/// Near white, what's put in still goes over to white evenly.
+#[test]
+fn what_is_put_in_goes_evenly_to_white() {
+    let r = ready(56, 4, |_, _| [0.3; 3]);
+    let plain = r.plain();
+    let new = RgbaImage::from_fn(56, 4, |x, _| {
+        Rgba([200 + x as u8, 200 + x as u8, 200 + x as u8, 255])
+    });
+    let made = r.with(&plain, &new);
+    let (out, lamp) = (made.plain(), made.light(Balance::Lamp, &Light::default()));
+    for x in 0..56 {
+        let (a, b) = (out.get_pixel(x, 1)[1], new.get_pixel(x, 1)[1]);
+        assert!(a.abs_diff(b) <= 5, "{x}: {a} {b}");
+        if x > 0 {
+            let red = |x| i32::from(lamp.get_pixel(x, 1)[0]);
+            assert!(red(x) > red(x - 1) - 300, "{x}: {} {}", red(x - 1), red(x));
+        }
+    }
 }
 
 /// What's too dark goes by the photo's own white.

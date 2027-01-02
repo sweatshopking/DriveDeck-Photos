@@ -114,6 +114,8 @@ pub struct Ready {
     way: Arc<Way>,
     /// Where the lens was put right: how much lighter that made a place.
     corners: Option<Arc<lens::Corners>>,
+    /// The dots that were put in afterwards, if any: no lens ever darkened them.
+    put: Vec<bool>,
 }
 
 fn of(m: &[[f32; 3]; 3], p: [f32; 3]) -> [f32; 3] {
@@ -330,6 +332,7 @@ impl Photo {
             px: s.px,
             way,
             corners,
+            put: Vec::new(),
         }
     }
 }
@@ -433,6 +436,7 @@ impl Ready {
             px: self.px.clone(),
             way: self.way.clone(),
             corners: self.corners.clone(),
+            put: Vec::new(),
             ..*self
         };
         let size = (self.w as u32, self.h as u32);
@@ -443,7 +447,12 @@ impl Ready {
             return made;
         }
         let (way, w) = (&self.way, self.w);
+        let most = way.full.iter().copied().fold(0.0, f32::max);
         let (old, new) = (plain.as_raw(), changed.as_raw());
+        if made.corners.is_some() {
+            let dots = old.as_chunks::<4>().0.iter().zip(new.as_chunks::<4>().0);
+            made.put = dots.map(|(a, b)| a[..3] != b[..3]).collect();
+        }
         rows::each(&mut made.px, w, |y, row| {
             for (x, p) in row.iter_mut().enumerate() {
                 let at = (y * w + x) * 4;
@@ -455,8 +464,13 @@ impl Ready {
                 let was = way.curve.back(l.min(0.996));
                 let k = if l > 1e-6 { was / l } else { 1.0 };
                 let light = c.map(|v| (l + (v - l) / way.curve.colour) * k);
-                *p = of(&back, light)
-                    .map(|v| (v * way.white * 65535.0).round().clamp(0.0, 65535.0) as u16);
+                // (white is as full as what was too bright around it: the screen can't say how bright it was)
+                let least = new[at].min(new[at + 1]).min(new[at + 2]);
+                let all = step(246.0, 253.0, f32::from(least));
+                *p = of(&back, light).map(|v| {
+                    let v = lerp(v * way.white, most, all);
+                    (v * 65535.0).round().clamp(0.0, 65535.0) as u16
+                });
             }
         });
         made
@@ -486,7 +500,11 @@ impl Ready {
             |k: f32| std::array::from_fn(|i| f32::from(p[i]) / 65535.0 / (self.way.full[i] * k));
         let all: [f32; 3] = by(1.0);
         match &self.corners {
-            Some(c) if all.iter().any(|v| *v > 0.5) => by(c.at(x, y).max(1.0)),
+            Some(c)
+                if all.iter().any(|v| *v > 0.5) && self.put.get(y * self.w + x) != Some(&true) =>
+            {
+                by(c.at(x, y).max(1.0))
+            }
             _ => all,
         }
     }

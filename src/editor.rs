@@ -652,8 +652,7 @@ fn in_the_way(e: &Editing) -> bool {
     let (Some((_, (w, h), _)), Some((raw, _))) = (&e.camera, &e.raw) else {
         return false;
     };
-    (e.edit.crop != Crop::ALL || !e.edit.marks.is_empty() || !e.picked.is_empty())
-        && other_shape((*w, *h), raw.size())
+    (e.edit.crop != Crop::ALL || !e.edit.marks.is_empty()) && other_shape((*w, *h), raw.size())
 }
 
 fn other_shape(a: (u32, u32), b: (u32, u32)) -> bool {
