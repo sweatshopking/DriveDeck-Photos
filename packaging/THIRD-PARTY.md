@@ -31,6 +31,9 @@ The installer is made with NSIS (zlib licence).
 - `data/strangers.ddp`, which tells faces and pets apart better: averages over groups of photos from FairFace (CC BY 4.0,
   Kimmo Kärkkäinen and Jungseock Joo, https://github.com/joojs/fairface) and COCO (https://cocodataset.org). No single
   photo or face is in it.
+- `data/lenses.ddp`, which says how lenses bend, darken, and fringe a picture: from Lensfun's database
+  (https://github.com/lensfun/lensfun, by its contributors), put into a smaller form by `tools/lenses.py`. Its license is
+  CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), and that holds for this file, too.
 - `assets/models/sky.onnx`, which finds the sky in a photo: from Sky-Segmentation-and-Post-processing
   (https://github.com/xiongzhu666/Sky-Segmentation-and-Post-processing), made into ONNX. Its license, MIT:
 
