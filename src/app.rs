@@ -904,6 +904,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     print_page::connect(&ui);
     many::connect(&ui);
     updates::connect(&ui);
+    updates::world_by_itself();
     connect::watch_icloud();
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()

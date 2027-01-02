@@ -63,6 +63,8 @@ pub struct Settings {
     pub exact_places: bool,
     /// Don't look for newer versions of Photos.
     pub no_updates: bool,
+    /// The whole world's list of places was turned off: it isn't fetched by itself.
+    pub no_world: bool,
     /// Never connect to anything.
     pub offline: bool,
     /// No "On this day" above the timeline: never, or not on this day any more ("2026-12-22").
@@ -339,6 +341,7 @@ fn from_json(text: &str) -> Settings {
             .get("hide_documents")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        no_world: v.get("no_world").and_then(Value::as_bool).unwrap_or(false),
         no_updates: v
             .get("no_updates")
             .and_then(Value::as_bool)
@@ -421,6 +424,7 @@ fn with(mut v: Value, s: &Settings) -> Value {
     v["private_minutes"] = json!(s.private_minutes);
     v["memories_seen"] = json!(s.memories_seen);
     v["no_updates"] = json!(s.no_updates);
+    v["no_world"] = json!(s.no_world);
     v["offline"] = json!(s.offline);
     if let Some((width, height, full)) = s.window {
         v["window"] = json!({"width": width, "height": height, "full": full});
