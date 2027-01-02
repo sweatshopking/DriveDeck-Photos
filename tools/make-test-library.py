@@ -134,3 +134,31 @@ make_twins.make(home / "OneDrive")
 # photos that move
 import make_motion
 make_motion.make(home / "OneDrive")
+
+# drawn pictures of a phone's and a computer's screen
+def screen(r, size):
+    w, h = size
+    dark, tint = r.random() < 0.4, tuple(int(c * 255) for c in colorsys.hsv_to_rgb(r.random(), 0.55, 0.8))
+    paper, ink = ((24, 26, 32), (210, 214, 222)) if dark else ((246, 247, 250), (70, 76, 88))
+    img = Image.new("RGB", size, paper)
+    dr = ImageDraw.Draw(img)
+    dr.rectangle((0, 0, w, h * 0.08), fill=tint)
+    y = int(h * 0.11)
+    while y < h * 0.95:
+        high = int(h * r.choice([0.05, 0.08, 0.16]))
+        left = r.random() < 0.5
+        x0, x1 = (w * 0.05, w * r.uniform(0.5, 0.9)) if left else (w * r.uniform(0.15, 0.5), w * 0.95)
+        dr.rounded_rectangle((x0, y, x1, y + high), h // 60, fill=tuple((a + b) // 2 for a, b in zip(paper, tint)))
+        for k in range(high // max(1, h // 45)):
+            dr.line((x0 + w * 0.03, y + (k + 0.6) * h / 45, x1 - w * r.uniform(0.04, 0.2), y + (k + 0.6) * h / 45), fill=ink, width=max(2, h // 300))
+        y += high + h // 50
+    return img
+for n in range(23):
+    at = datetime(2026, 12, 11, 9, 30) - timedelta(days=3 * n, hours=n)
+    phone = n % 4 != 3
+    img = screen(rnd, (720, 1560) if phone else (1600, 900))
+    d = home / ("OneDrive/Pictures/Camera Roll" if phone else "OneDrive/Pictures/Screenshots")
+    d.mkdir(parents=True, exist_ok=True)
+    f = d / (at.strftime("Screenshot_%Y%m%d_%H%M%S.png"))
+    img.save(f)
+    os.utime(f, (at.timestamp(), at.timestamp()))

@@ -217,6 +217,7 @@ mod save_copies;
 mod sky_page;
 mod slideshow;
 mod stacked;
+mod tidy;
 mod updates;
 
 struct State {
@@ -237,6 +238,9 @@ struct State {
     done: Vec<Change>,
     /// The Duplicates page; and the lot of it that's being looked at in the viewer.
     copies: copies_page::Page,
+    /// The page for tidying up, and what of it leaves the timeline.
+    tidy: tidy::Page,
+    hidden: tidy::Hidden,
     skies: sky_page::Page,
     lot: Option<HashSet<i64>>,
     /// The videos of Live Photos, by their photo: they aren't shown apart.
@@ -391,6 +395,8 @@ impl State {
             offered: Vec::new(),
             done: Vec::new(),
             copies: copies_page::Page::default(),
+            tidy: tidy::Page::default(),
+            hidden: tidy::Hidden::load(),
             skies: sky_page::Page::default(),
             keep: None,
             added_to: None,
@@ -880,6 +886,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     copies_page::connect(&ui);
+    tidy::connect(&ui);
     ribbon::connect(&ui);
     sky_page::connect(&ui);
     stacked::connect(&ui);
@@ -905,6 +912,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             if k == 9 {
                 return copies_page::open(s, ui);
+            }
+            if k == 3 {
+                return tidy::open(s, ui);
             }
             match u8::try_from(k - 3) {
                 // (the one that's ticked: any again)
@@ -2692,6 +2702,7 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         });
     }
     for (n, click) in shot.clicks.iter().flat_map(|c| c.split(',')).enumerate() {
+        let place = n;
         use slint::platform::{PointerEventButton, WindowEvent};
         // ("back" and "forward": the mouse's side buttons)
         if let Some(back) = [("back", true), ("forward", false)]
@@ -2715,6 +2726,18 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                     let text = key.clone();
                     ui.window().dispatch_event(WindowEvent::KeyPressed { text });
                     (ui.window()).dispatch_event(WindowEvent::KeyReleased { text: key });
+                }
+            });
+            continue;
+        }
+        // ("tidy 1": that page of Tidy up)
+        if let Some(n) = click.trim().strip_prefix("tidy ") {
+            let (w, chore) = (ui.as_weak(), n.parse().unwrap_or(0));
+            let at = 5250 + 700 * place as u64;
+            slint::Timer::single_shot(Duration::from_millis(at), move || {
+                if let Some(ui) = w.upgrade() {
+                    ui.global::<Tidy>().invoke_open();
+                    ui.global::<Tidy>().invoke_choose(chore);
                 }
             });
             continue;
@@ -3729,6 +3752,7 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
         content_page::look(s);
         reading_page::look(s);
         copies_page::still_there(s, ui);
+        tidy::refresh(s, ui);
         open_asked(s, ui);
     }
 }
@@ -3786,6 +3810,13 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
     } else if let Some(i) = loose::in_timeline(s, ui, &account, &rel) {
         s.to_open = None;
         open(s, ui, i);
+    } else if let Some(id) = (s.all.iter())
+        .find(|i| everywhere(s, i).any(|c| c.account == account && c.path == rel))
+        .map(|i| i.id)
+    {
+        // (left out of the timeline)
+        s.to_open = None;
+        copies_page::look(s, ui, HashSet::from([id]), Some(id));
     } else if path.is_file() {
         // (not found by the scan yet, or left out)
         loose::take_in(s, ui, path, account, rel);
@@ -4099,6 +4130,7 @@ fn apply_filter(s: &mut State) {
     s.items = albums::fitting(s, &rule)
         .into_iter()
         .filter(|i| of.as_ref().is_none_or(|o| o.contains(&i.id)))
+        .filter(|i| tidy::in_timeline(s, i))
         .cloned()
         .collect();
     stacked::fold(s);
@@ -7459,6 +7491,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         ..MenuRow::default()
     });
     rows.push(row(9, &tr!("Find duplicates…"), false));
+    rows.push(row(3, &tr!("Tidy up…"), false));
     if slint::Model::iter(&ui.get_filter_rows()).ne(rows.iter().cloned()) {
         ui.set_filter_rows(ModelRc::new(VecModel::from(rows)));
     }
@@ -7749,6 +7782,7 @@ fn evict(s: &mut State, view_h: f32) {
         )
         .collect();
     let mut keep: HashSet<i64> = keep.union(&s.copies.near).copied().collect();
+    keep.extend(&s.tidy.near);
     keep.extend(&s.skies.near);
     // (thrown out while the map shows them, they'd come and go without end)
     if s.view == 5 {
@@ -8330,6 +8364,7 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
                 show_faces_here(s, ui, id);
             }
             copies_page::pictures(s, ui);
+            tidy::show(s, ui);
             sky_page::pictures(s, ui);
         });
     });

@@ -1,0 +1,115 @@
+// SPDX-FileCopyrightText: © 2026 sweatshopking
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// "Tidy up": a page of chores, and for each its photos in a grid, to tick and do in one go.
+
+import { T, Mono, Icon, PushButton, Link, Switch, ScrollBar } from "parts.slint";
+
+export struct Chip { id: int, col: int, y: length, img: image, loaded: bool, on: bool, why: string }
+export struct ChipHead { n: int, y: length, title: string, all: bool }
+export struct Chorecard { id: int, title: string, detail: string, count: string, hides: int }     // (hides: -1 can't, 0 no, 1 yes)
+
+export global Tidy {
+    in property <bool> on;
+    in property <int> chore;               // 0 the page with all of them, 1 screenshots, 2 documents
+    in property <[Chorecard]> cards;
+    in property <[Chip]> chips; in property <[ChipHead]> heads;      // those near the screen
+    in property <length> tall; in property <int> all-n;
+    in property <int> ticked; in property <string> room; in property <bool> hides;
+    in-out property <length> keyed;        // how far Up and Down went so far (the window has the keyboard)
+    callback open(); callback close(); callback choose(int); callback hide(int);
+    callback tick(int); callback tick-group(int); callback tick-all(bool); callback look(int); callback go();
+    callback seen(length, length, int);    // what part of the grid is on screen, and how many go in a row
+    public function back() { if root.chore != 0 { root.choose(0); } else { root.close(); } }
+}
+
+component Card inherits Rectangle {
+    in property <Chorecard> c;
+    border-radius: 16px; background: ta.has-hover ? #ffffff14 : #ffffff0a; border-width: 1px; border-color: #ffffff14;
+    accessible-role: button; accessible-label: root.c.title; accessible-action-default => { Tidy.choose(root.c.id); }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { Tidy.choose(root.c.id); } }
+    VerticalLayout { padding: 20px; spacing: 8px; alignment: start;
+        HorizontalLayout { spacing: 12px;
+            Text { text: root.c.title; font-size: 20px; font-weight: 600; color: T.ink; wrap: word-wrap; horizontal-stretch: 1; }
+            Text { text: root.c.count; font-size: 20px; color: T.accent; } }
+        Text { text: root.c.detail; font-size: 13px; color: T.dim; wrap: word-wrap; }
+        if root.c.hides >= 0: HorizontalLayout { padding-top: 6px; spacing: 12px; alignment: start;
+            VerticalLayout { alignment: center; Switch { on: root.c.hides == 1; label: @tr("Leave them out of the timeline"); toggled => { Tidy.hide(root.c.id); } } }
+            Text { text: @tr("Leave them out of the timeline"); font-size: 13px; color: T.ink; vertical-alignment: center; } } }
+}
+
+export component TidyPage inherits Rectangle {
+    background: #0b0c0e;
+    property <length> pad: max(32px, (root.width - 1240px) / 2);
+    property <bool> grid: Tidy.chore != 0;
+    // (nothing under it takes clicks)
+    TouchArea { scroll-event(e) => { return accept; } }
+    PushButton { x: root.width - root.pad - self.width; y: 32px; text: @tr("Done"); clicked => { Tidy.close(); } }
+
+    // ---- all of them
+    if !root.grid: Rectangle {
+        Text { x: root.pad; y: 28px; text: @tr("Tidy up"); font-size: 36px; font-weight: 600; color: T.ink; letter-spacing: -0.6px; }
+        Text { x: root.pad; y: 78px; width: root.width - 2 * root.pad - 160px; wrap: word-wrap; font-size: 13px; color: T.dim;
+            text: @tr("Nothing happens until you press the button, and everything can be undone."); }
+        cards := Flickable { x: root.pad; y: 130px; width: root.width - 2 * root.pad; height: root.height - 130px; content-height: all-cards.preferred-height + 40px;
+            property <int> cols: self.width > 760px ? 2 : 1;
+            all-cards := VerticalLayout { width: 100%; spacing: 16px; alignment: start;
+                for row in ceil(Tidy.cards.length / cards.cols): HorizontalLayout { spacing: 16px;
+                    for k in cards.cols: Rectangle { horizontal-stretch: 1; preferred-width: 1px; min-height: card.min-height;
+                        card := Card { visible: row * cards.cols + k < Tidy.cards.length; width: 100%; height: 100%; c: Tidy.cards[row * cards.cols + k]; } } } } }
+    }
+
+    // ---- one of them
+    if root.grid: Rectangle {
+        property <string> says: Tidy.chore == 1 ? @tr("Untick the ones to keep, then delete the rest in one go. Favourites, edited ones, ones in albums, and ones Photos isn't sure about are left for you to decide.")
+            : @tr("Tick what may go. Receipts, letters, and notes can be worth keeping, so nothing is ticked for you.");
+        back := Rectangle { x: root.pad - 8px; y: 32px; width: 36px; height: 36px; border-radius: 18px; background: bt.has-hover ? #ffffff1a : transparent;
+            accessible-role: button; accessible-label: @tr("Back"); accessible-action-default => { Tidy.back(); }
+            Icon { x: 8px; y: 8px; source: @image-url("icons/back.svg"); }
+            bt := TouchArea { mouse-cursor: pointer; clicked => { Tidy.back(); } } }
+        Text { x: root.pad + 36px; y: 28px; text: Tidy.chore == 1 ? @tr("Screenshots") : @tr("Documents"); font-size: 36px; font-weight: 600; color: T.ink; letter-spacing: -0.6px; }
+        about := Text { x: root.pad; y: 80px; width: root.width - 2 * root.pad - 160px; wrap: word-wrap; font-size: 13px; color: T.dim; text: parent.says; }
+        line := HorizontalLayout { x: root.pad; y: about.y + about.preferred-height + 12px; width: root.width - 2 * root.pad; height: 36px; spacing: 12px;
+            VerticalLayout { alignment: center; Switch { on: Tidy.hides; label: @tr("Leave them out of the timeline"); toggled => { Tidy.hide(Tidy.chore); } } }
+            Text { text: @tr("Leave them out of the timeline"); font-size: 13px; color: T.ink; vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; }
+            if Tidy.ticked > 0: Link { text: @tr("Untick all"); clicked => { Tidy.tick-all(false); } }
+            if Tidy.ticked < Tidy.all-n: Link { text: @tr("Tick all"); clicked => { Tidy.tick-all(true); } } }
+        if Tidy.all-n == 0: Text { x: root.pad; y: root.height * 0.4; width: root.width - 2 * root.pad; horizontal-alignment: center; wrap: word-wrap; font-size: 24px; font-weight: 600; color: T.ink;
+            text: Tidy.chore == 1 ? @tr("No screenshots") : @tr("No documents"); }
+        flick := Flickable { x: root.pad; y: line.y + line.height + 12px; width: root.width - 2 * root.pad; height: root.height - self.y - (Tidy.ticked > 0 ? 84px : 0px);
+            content-height: Tidy.tall + 40px;
+            // (some went: never further down than there is)
+            changed content-height => { self.content-y = min(0px, max(self.content-y, self.height - self.content-height)); }
+            property <int> cols: max(2, floor((self.width - 12px) / 180px));
+            property <length> each: (self.width - 12px) / self.cols;
+            function tell() { Tidy.seen(-self.content-y, self.height, self.cols); }
+            changed content-y => { self.tell(); } changed height => { self.tell(); } changed cols => { self.tell(); } init => { self.tell(); }
+            Rectangle { width: parent.width; height: Tidy.tall + 40px;
+                for h in Tidy.heads: HorizontalLayout { x: 0; y: h.y; width: flick.width - 12px; height: 46px; spacing: 16px;
+                    Text { text: h.title; font-size: 16px; font-weight: 600; color: T.ink; vertical-alignment: center; horizontal-stretch: 1; }
+                    Link { text: h.all ? @tr("Untick all") : @tr("Tick all"); clicked => { Tidy.tick-group(h.n); } } }
+                for c in Tidy.chips: chip := Rectangle { x: c.col * flick.each; y: c.y; width: flick.each - 10px; height: 176px; border-radius: 8px; clip: true; background: T.tile;
+                    accessible-role: checkbox; accessible-checkable: true; accessible-checked: c.on; accessible-label: c.why == "" ? @tr("Delete this one") : c.why; accessible-action-default => { Tidy.tick(c.id); }
+                    if c.loaded: Image { width: 100%; height: 100%; source: c.img; image-fit: cover; opacity: c.on ? 0.55 : 1; }
+                    if c.on || ta.has-hover: Rectangle { border-radius: 8px; border-width: 2px; border-color: c.on ? T.danger : T.accent; }
+                    ta := TouchArea { mouse-cursor: pointer; clicked => { Tidy.tick(c.id); } }
+                    Rectangle { x: 8px; y: 8px; width: 24px; height: 24px; border-radius: 12px; background: c.on ? T.danger : #0b0c0ecc; border-width: c.on ? 0px : 2px; border-color: #ffffffb0;
+                        if c.on: Icon { x: 4px; y: 4px; width: 16px; height: 16px; source: @image-url("icons/check.svg"); tone: #0b0c0e; } }
+                    Rectangle { x: parent.width - 34px; y: 8px; width: 26px; height: 24px; border-radius: 12px; background: eye.has-hover ? #0b0c0e : #0b0c0ecc;
+                        accessible-role: button; accessible-label: @tr("Look at it"); accessible-action-default => { Tidy.look(c.id); }
+                        Icon { x: 5px; y: 4px; width: 16px; height: 16px; source: @image-url("icons/eye.svg"); }
+                        eye := TouchArea { mouse-cursor: pointer; clicked => { Tidy.look(c.id); } } }
+                    if c.why != "": Rectangle { x: 8px; y: parent.height - self.height - 8px; width: min(w.preferred-width + 16px, parent.width - 16px); height: w.preferred-height + 8px; border-radius: 10px; background: #0b0c0ecc;
+                        w := Text { x: 8px; y: 4px; width: min(self.preferred-width, chip.width - 32px); text: c.why; font-size: 12px; color: T.ink; wrap: word-wrap; } } } }
+        }
+        property <length> keyed: Tidy.keyed; property <length> gone: Tidy.keyed;
+        init => { self.gone = Tidy.keyed; }
+        changed keyed => { bar.glide(self.keyed - self.gone); self.gone = self.keyed; }
+        bar := ScrollBar { x: root.width - self.width; y: flick.y; height: flick.height - 8px; on: true; seen: flick.height; all: flick.content-height; at <=> flick.content-y; }
+        if Tidy.ticked > 0: Rectangle { y: parent.height - 84px; height: 84px; background: #14161a;
+            Rectangle { height: 1px; y: 0; background: #ffffff1a; }
+            Text { x: root.pad; height: 100%; vertical-alignment: center; text: @tr("{} ticked · {}", Tidy.ticked, Tidy.room); font-size: 15px; color: T.ink; }
+            PushButton { x: parent.width - root.pad - self.width; y: 22px; danger: true; text: Tidy.ticked == 1 ? @tr("Delete it…") : @tr("Delete these {}…", Tidy.ticked); clicked => { Tidy.go(); } } }
+    }
+}

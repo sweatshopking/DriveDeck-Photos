@@ -81,6 +81,9 @@ pub struct Settings {
     pub copy_folder: Option<String>,
     /// Every shot of a burst by itself in the timeline.
     pub no_stacks: bool,
+    /// What leaves the timeline, without being deleted.
+    pub hide_screenshots: bool,
+    pub hide_documents: bool,
     /// The albums: 0 by name, 1 the newest first, 2 your own order.
     pub album_order: u64,
     /// After how many minutes the private place closes by itself when nothing is touched (None: as it
@@ -130,7 +133,7 @@ fn may_go_online(text: std::io::Result<String>) -> bool {
 
 /// The settings that are the same on any computer. Not what may go online, what's looked for in the
 /// photos, or where things are.
-const PORTABLE: [&str; 8] = [
+const PORTABLE: [&str; 10] = [
     "background",
     "no_memories",
     "slide_seconds",
@@ -138,6 +141,8 @@ const PORTABLE: [&str; 8] = [
     "copy_size",
     "copy_no_place",
     "no_stacks",
+    "hide_screenshots",
+    "hide_documents",
     "album_order",
 ];
 
@@ -165,6 +170,8 @@ pub fn take(s: &mut Settings, name: &str, v: Option<Value>) {
         s.copy_size = new.copy_size;
         s.copy_no_place = new.copy_no_place;
         s.no_stacks = new.no_stacks;
+        s.hide_screenshots = new.hide_screenshots;
+        s.hide_documents = new.hide_documents;
         s.album_order = new.album_order;
     }
 }
@@ -324,6 +331,14 @@ fn from_json(text: &str) -> Settings {
             .and_then(Value::as_u64)
             .map(|n| n.min(24 * 60) as u32),
         no_stacks: v.get("no_stacks").and_then(Value::as_bool).unwrap_or(false),
+        hide_screenshots: v
+            .get("hide_screenshots")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        hide_documents: v
+            .get("hide_documents")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
         no_updates: v
             .get("no_updates")
             .and_then(Value::as_bool)
@@ -401,6 +416,8 @@ fn with(mut v: Value, s: &Settings) -> Value {
     v["copy_folder"] = json!(s.copy_folder);
     v["album_order"] = json!(s.album_order);
     v["no_stacks"] = json!(s.no_stacks);
+    v["hide_screenshots"] = json!(s.hide_screenshots);
+    v["hide_documents"] = json!(s.hide_documents);
     v["private_minutes"] = json!(s.private_minutes);
     v["memories_seen"] = json!(s.memories_seen);
     v["no_updates"] = json!(s.no_updates);

@@ -12,6 +12,7 @@ import { PlayerBar, V } from "player.slint";
 import { P, FaceTile, PeopleStart, PointOut } from "people.slint";
 import { G } from "updates.slint";
 import { C, Twin, Lot, CopiesPage } from "copies.slint";
+import { Tidy, Chip, ChipHead, Chorecard, TidyPage } from "tidy.slint";
 import { S, Slideshow } from "slideshow.slint";
 import { Q, SkyTile, SkyPage } from "skies.slint";
 import { H, F, PrivateAsk } from "private.slint";
@@ -24,7 +25,7 @@ import { J, KeepHere, KeepRow } from "keep.slint";
 import { N, DropHere, Adding } from "add.slint";
 import { U, Connect } from "connect.slint";
 import { K, Stars, Tags, TagRow, Category } from "marks.slint";
-export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U, R, B }
+export { T, Lens, Tile, Label, Bar, Folder, OptionRow, Town, MenuRow, E, FilterTile, V, P, C, Twin, Lot, S, M, Pinned, H, F, K, TagRow, A, W, G, J, N, KeepRow, Q, SkyTile, U, R, B, Tidy, Chip, ChipHead, Chorecard }
 
 export struct Need { kind: int, name: string, paid: bool }
 export component PhotosWindow inherits Window {
@@ -209,6 +210,7 @@ export component PhotosWindow inherits Window {
         if root.ask != 0 { if close { root.end-ask(); } return true; }
         if root.options { if close { root.end-options(); } return true; }
         if C.on && !root.viewing { if close { C.close(); } return true; }
+        if Tidy.on && !root.viewing { if close { Tidy.back(); } return true; }
         return false;
     }
     public function stacks-to(i: int) { stack-flick.content-y = -min(floor(i / stack-flick.cols) * stack-flick.each-h, max(0px, stack-flick.content-height - stack-flick.height)); }
@@ -774,6 +776,10 @@ export component PhotosWindow inherits Window {
         Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.ribbon-month(ribbon-ta.mouse-y); color: #0b0c0e; font-size: 13px; font-weight: 600; } }
 
     }
+    // ---------------- tidying up ----------------
+    property <bool> over: C.on || Tidy.on;     // a page lies over the photos
+    if Tidy.on: Arrive { from-y: 0px; time: 160ms; width: root.width; height: root.height; visible: !root.hole; TidyPage { width: 100%; height: 100%; } }
+
     // ---------------- duplicates ----------------
     if C.on: Arrive { from-y: 0px; time: 160ms; width: root.width; height: root.height; visible: !root.hole; CopiesPage { width: 100%; height: 100%; } }
 
@@ -993,7 +999,7 @@ export component PhotosWindow inherits Window {
     // ---------------- right-click menus ----------------
     // what was just done, and the way back
     if root.note != "": Rectangle {
-        x: (root.width - self.width) / 2; y: root.height - 108px - (!root.viewing && (C.on ? C.ticked > 0 : root.selected > 0 || (root.view == 2 && root.folders-picked > 0)) ? 64px : 0px) - (root.viewing ? 60px : 0px); height: 48px; border-radius: 14px;
+        x: (root.width - self.width) / 2; y: root.height - 108px - (!root.viewing && (C.on ? C.ticked > 0 : Tidy.on ? Tidy.chore != 0 && Tidy.ticked > 0 : root.selected > 0 || (root.view == 2 && root.folders-picked > 0)) ? 64px : 0px) - (root.viewing ? 60px : 0px); height: 48px; border-radius: 14px;
         width: note-l.preferred-width; background: #1b1e23f5; border-width: 1px; border-color: #ffffff29;
         drop-shadow-blur: 24px; drop-shadow-color: #00000099; drop-shadow-offset-y: 6px;
         TouchArea { }
@@ -1072,6 +1078,7 @@ export component PhotosWindow inherits Window {
                     OptionLine { name: @tr("Save them in the photos too"); detail: @tr("JPEG and PNG on this PC. Your cloud then uploads the changed files again"); on: K.in-files; used => { K.turn-files(); } }
                     if K.in-files && K.unwritten > 0: OptionLine { name: @tr("{n} photo doesn't have them yet" | "{n} photos don't have them yet" % K.unwritten); detail: @tr("The photos as they were are kept for a while, up to 2 GB"); action: @tr("Save"); used => { root.end-options(); K.all-into-files(); } }
                     OptionHead { title: @tr("Tidy up"); }
+                    OptionLine { name: @tr("Screenshots, documents, and more"); detail: @tr("Delete them in one go, or leave them out of the timeline"); action: @tr("Tidy up…"); used => { root.end-options(); Tidy.open(); } }
                     OptionLine { name: @tr("Duplicates"); detail: @tr("Photos that are here twice. Nothing is deleted until you say so"); action: @tr("Find…"); used => { root.end-options(); C.open(); } }
                     OptionHead { title: @tr("Look"); }
                     OptionLine { name: @tr("Memories"); detail: @tr("Today's date in earlier years, trips and more, above the timeline. Worked out on this PC"); on: root.memories-on; used => { root.toggle-memories(); } }
@@ -1424,16 +1431,21 @@ export component PhotosWindow inherits Window {
             // (what only the library's photos have)
             if root.viewing && root.v-loose && (e.text == Key.F5 || e.text == Key.F2 || e.text == Key.Delete || (e.modifiers.control ? (e.text == "s" || e.text == "S")
                 : (e.text == "f" || e.text == "F" || e.text == "a" || e.text == "A" || e.text == "t" || e.text == "T" || e.text == "0" || e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" || e.text == "5"))) { return accept; }
-            if e.text == Key.F5 && !C.on { if !e.repeat { S.start(root.viewing ? root.viewed-id : 0); } return accept; }
+            if e.text == Key.F5 && !root.over { if !e.repeat { S.start(root.viewing ? root.viewed-id : 0); } return accept; }
             if e.modifiers.control && e.text == "," { root.open-options(); return accept; }
             if e.modifiers.control && !e.modifiers.shift && (e.text == "i" || e.text == "I") { if !e.repeat { N.choose(false, -1); } return accept; }
             if e.modifiers.control && !e.modifiers.shift && (e.text == "o" || e.text == "O") { if !e.repeat { N.open-one(); } return accept; }
             if e.modifiers.control && !e.modifiers.shift && (e.text == "v" || e.text == "V") { if !e.repeat { N.paste(); } return accept; }
-            if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || (root.selected > 0 && !C.on)) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
-            if e.modifiers.control && (e.text == "s" || e.text == "S") && (root.viewing || (root.selected > 0 && !C.on)) { if !e.repeat { W.ask(root.viewing ? root.viewed-id : -1); } return accept; }
-            if e.modifiers.control && (e.text == "p" || e.text == "P") && (root.viewing || (root.selected > 0 && !C.on)) { if !e.repeat { R.ask(root.viewing ? root.viewed-id : -1); } return accept; }
+            if e.modifiers.control && (e.text == "c" || e.text == "C") && (root.viewing || (root.selected > 0 && !root.over)) { root.copy-photo(root.viewing ? root.viewed-id : -1); return accept; }
+            if e.modifiers.control && (e.text == "s" || e.text == "S") && (root.viewing || (root.selected > 0 && !root.over)) { if !e.repeat { W.ask(root.viewing ? root.viewed-id : -1); } return accept; }
+            if e.modifiers.control && (e.text == "p" || e.text == "P") && (root.viewing || (root.selected > 0 && !root.over)) { if !e.repeat { R.ask(root.viewing ? root.viewed-id : -1); } return accept; }
             if e.modifiers.control && (e.text == "z" || e.text == "Z") { root.undo(); return accept; }
-            // (the photos under the duplicates page hear nothing)
+            // (the photos under these pages hear nothing)
+            if Tidy.on && !C.on && !root.viewing {
+                if e.text == Key.Escape { Tidy.back(); }
+                else if e.text == Key.UpArrow || e.text == Key.DownArrow { Tidy.keyed += e.text == Key.UpArrow ? T.key-step : -T.key-step; }
+                return accept;
+            }
             if C.on && !root.viewing {
                 if e.text == Key.Escape { C.close(); }
                 else if e.text == Key.UpArrow || e.text == Key.DownArrow { C.keyed += e.text == Key.UpArrow ? T.key-step : -T.key-step; }
@@ -1445,7 +1457,7 @@ export component PhotosWindow inherits Window {
             if (e.text == "0" || e.text == "1" || e.text == "2" || e.text == "3" || e.text == "4" || e.text == "5") && !e.modifiers.control && !e.modifiers.alt && (root.viewing || root.selected > 0) { if !e.repeat { K.set-stars(root.viewing ? root.viewed-id : -1, e.text.to-float()); } return accept; }
             if (e.text == "c" || e.text == "C") && !e.modifiers.control && !e.modifiers.alt && !root.v-loose && (root.viewing || root.selected > 0) { if !e.repeat { root.choose-category(root.viewing ? root.viewed-id : -1, root.width / 2 - 112px, 90px); } return accept; }
             if (e.text == "t" || e.text == "T") && !e.modifiers.control && (root.viewing || root.selected > 0) { K.ask-tag(root.viewing ? root.viewed-id : -1); return accept; }
-            if (e.text == "e" || e.text == "E") && !e.modifiers.control && !root.viewing && !C.on && root.selected > 1 { if !e.repeat { B.ask(-1); } return accept; }
+            if (e.text == "e" || e.text == "E") && !e.modifiers.control && !root.viewing && !root.over && root.selected > 1 { if !e.repeat { B.ask(-1); } return accept; }
             if e.text == Key.F2 && (root.viewing || root.selected > 0) { root.ask-rename(root.viewing ? root.viewed-id : -1); return accept; }
             if e.modifiers.control && (e.text == "g" || e.text == "G") { root.toggle-glass(); return accept; }
             if e.modifiers.control && (e.text == "+" || e.text == "=" || e.text == "-" || e.text == "_" || e.text == "0") {
