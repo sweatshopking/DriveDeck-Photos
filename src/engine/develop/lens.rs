@@ -424,6 +424,7 @@ impl List {
             .unwrap_or(&[]);
         let mut best_score = 0;
         let mut best: Option<Lens> = None;
+        let mut best_entry: Option<&LensEntry> = None;
         let mut ambiguous = false;
         for entry in &self.lenses {
             if taken.focal < entry.focal_min - 0.001
@@ -468,7 +469,27 @@ impl List {
             if score > best_score {
                 best_score = score;
                 best = Some(candidate);
+                best_entry = Some(entry);
                 ambiguous = false;
+            } else if score == 2
+                && let Some(twin) = best_entry.filter(|twin| twin.makers == entry.makers)
+            {
+                // (the very same name: one lens, measured twice. What was measured on a sensor like this one counts)
+                let (new, old) = (
+                    nearest_sensor(entry, camera.crop),
+                    nearest_sensor(twin, camera.crop),
+                );
+                if new < old {
+                    best = Some(candidate);
+                    best_entry = Some(entry);
+                    ambiguous = false;
+                } else if new == old
+                    && best
+                        .as_ref()
+                        .is_some_and(|b| !same_correction(b, &candidate))
+                {
+                    ambiguous = true;
+                }
             } else if let Some(previous) = best.as_ref()
                 && !same_correction(previous, &candidate)
             {
@@ -532,6 +553,20 @@ fn make_lens(entry: &LensEntry, focal: f32, aperture: f32, camera_crop: f32) -> 
         tca: tca.filter(|model| !model.is_identity()),
         vignetting: vignetting.filter(|model| !model.is_identity()),
     })
+}
+
+/// How unlike the sensor is that the lens was measured on (or the picture was bent on, if anything says that).
+fn nearest_sensor(entry: &LensEntry, camera_crop: f32) -> f32 {
+    let unlike = |bent: bool| {
+        best_calibration(&entry.calibrations, camera_crop, |c| {
+            !bent || !c.distortion.is_empty()
+        })
+        .map(|c| (camera_crop / c.crop).ln().abs())
+    };
+    // (ten: one that says nothing of what's bent comes after any that does)
+    unlike(true)
+        .or_else(|| unlike(false).map(|u| u + 10.0))
+        .unwrap_or(f32::INFINITY)
 }
 
 /// Lensfun's rule: the mount of a camera whose lens is built in begins with a small letter.
@@ -1146,12 +1181,18 @@ fn lens_name_score(taken: &str, model: &str, makers: &[String]) -> Option<usize>
     {
         return None;
     }
-    // Another generation, or another reach or aperture, that the photo's name doesn't mention: it may not be this one.
+    // Another generation, one with a stabiliser or a motor of its own, or another reach or aperture, that the photo's name doesn't mention: it may not be this one.
     // (a maker's own long number for it, like B070, doesn't matter)
     let more = |known: &[String], wanted: &[String], what: fn(&String) -> bool| {
         known.iter().filter(|t| what(t)).count() > wanted.iter().filter(|t| what(t)).count()
     };
-    let generation = |t: &String| matches!(t.as_str(), "ii" | "iii" | "iv" | "vi" | "mark" | "mk");
+    let generation = |t: &String| {
+        matches!(t.as_str(), "ii" | "iii" | "iv" | "vi" | "mark" | "mk")
+            || matches!(
+                t.as_str(),
+                "is" | "vr" | "vc" | "os" | "oss" | "stm" | "macro" | "micro"
+            )
+    };
     let plain = |t: &String| !(t.len() > 2 && t.starts_with('0') && !t.contains('.'));
     if more(&known_words, &wanted_words, generation) || more(&known_numbers, &wanted_numbers, plain)
     {
@@ -1732,9 +1773,53 @@ mod tests {
             assert!(like(&known, &known), "{newer}");
         }
         assert!(!like("EF 50mm", "Canon EF 50mm f/1.8"));
+        assert!(!like(
+            "EF70-200mm f/2.8L USM",
+            "Canon EF 70-200mm f/2.8L IS USM"
+        ));
+        assert!(!like(
+            "EF-S 18-55mm f/3.5-5.6 IS",
+            "Canon EF-S 18-55mm f/3.5-5.6 IS STM"
+        ));
         assert!(!like("EF 70mm f/2.8", "Canon EF 70-200mm f/2.8"));
         // (a maker's own number for it says nothing about which one it is)
         assert!(like("17-70mm F2.8", "17-70mm F2.8 B070"));
+    }
+
+    /// The list has some lenses twice, measured on a small and on a large sensor.
+    #[test]
+    fn a_lens_that_is_listed_twice_is_one_lens() {
+        let list = from_data();
+        for (maker, model, lens, focal) in [
+            (
+                "NIKON CORPORATION",
+                "NIKON D600",
+                "AF-S Nikkor 50mm f/1.8G",
+                50.0,
+            ),
+            (
+                "NIKON CORPORATION",
+                "NIKON D600",
+                "AF-S Nikkor 50mm f/1.4G",
+                50.0,
+            ),
+            (
+                "NIKON CORPORATION",
+                "NIKON D500",
+                "AF-S Nikkor 200-500mm f/5.6E ED VR",
+                200.0,
+            ),
+            ("Canon", "Canon EOS 80D", "24-70mm f/2.8 IF EX DG HSM", 24.0),
+        ] {
+            let photo = Taken {
+                maker,
+                model,
+                lens,
+                focal,
+                aperture: 4.0,
+            };
+            assert!(list.find(&photo).is_some(), "{lens} on {model}");
+        }
     }
 
     /// Nobody measured what's further out than the sensor it was measured on.
