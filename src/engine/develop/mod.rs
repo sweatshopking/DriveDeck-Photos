@@ -6,9 +6,11 @@
 //! What comes next: the note project-photos-raw.md.
 #![allow(dead_code)]
 
+mod balance;
 mod highlights;
 mod lens;
 mod light;
+mod noise;
 pub(super) mod rows;
 mod sensor;
 

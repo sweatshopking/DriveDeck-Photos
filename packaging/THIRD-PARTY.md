@@ -52,9 +52,10 @@ The installer is made with NSIS (zlib licence).
   > WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
   > COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
   > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-- Bringing back light that was too bright in RAW photos (`src/engine/develop/highlights.rs`): from craft-libs
-  (https://github.com/storytold/craft-libs), changed for Photos. Its license is the same MIT license as just above, with this line:
-  Copyright (c) 2026 ArtCraft Team and the craft-libs contributors.
+- Developing RAW photos (`highlights.rs`, `noise.rs`, and `balance.rs` in `src/engine/develop`): from craft-libs
+  (https://github.com/storytold/craft-libs) and LightCraft (https://github.com/storytold/lightcraft), changed for Photos.
+  Their license is the same MIT license as just above, with these lines: Copyright (c) 2026 ArtCraft Team and the craft-libs
+  contributors; Copyright (c) 2026 ArtCraft Team and the LightCraft contributors.
 - `assets/models/eraser.onnx`: how LaMa (Apache 2.0, see below) is put together, without its numbers.
 - `assets/models/letters*.gz`: the letters the readers of words in photos know, from PaddleOCR (Apache 2.0).
 - JPEG XL photos are read with jxl-rs (https://github.com/libjxl/jxl-rs). Its license, BSD-3-Clause:
