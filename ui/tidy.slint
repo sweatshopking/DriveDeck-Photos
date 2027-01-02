@@ -68,6 +68,8 @@ export component TidyPage inherits Rectangle {
 
     // ---- one of them
     if root.grid && !Tidy.sorting: Rectangle {
+        // (another list: from its top)
+        property <int> of: Tidy.chore; changed of => { flick.content-y = 0; }
         back := Rectangle { x: root.pad - 8px; y: 32px; width: 36px; height: 36px; border-radius: 18px; background: bt.has-hover ? #ffffff1a : transparent;
             accessible-role: button; accessible-label: @tr("Back"); accessible-action-default => { Tidy.back(); }
             Icon { x: 8px; y: 8px; source: @image-url("icons/back.svg"); }

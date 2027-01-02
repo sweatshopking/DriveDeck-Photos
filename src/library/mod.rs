@@ -270,12 +270,9 @@ CREATE INDEX twins_of ON twins (of);
 -- what kind of photo it looks like (engine/category.rs). None: not told yet
 ALTER TABLE seen ADD COLUMN kind INTEGER;
 ", "
--- Quick sort (library/sorted.rs): what was said of a photo, as it was then
+-- Quick sort (library/sorted.rs): what was said of a photo
 CREATE TABLE sorted (
     item INTEGER PRIMARY KEY,
-    account TEXT NOT NULL,
-    path TEXT NOT NULL,
-    size INTEGER NOT NULL,
     bin INTEGER NOT NULL
 );
 "];

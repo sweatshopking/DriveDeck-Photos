@@ -418,9 +418,19 @@ fn fill(s: &mut State, ui: &PhotosWindow, anew: bool) {
     }
     let all: HashSet<i64> = groups.iter().flat_map(|g| &g.items).map(|o| o.id).collect();
     p.ticked.retain(|i| all.contains(i));
-    let new = groups.iter().flat_map(|g| &g.items);
-    let new = new.filter(|o| chore.ticks() && o.why.is_none() && !known.contains(&o.id));
-    p.ticked.extend(new.map(|o| o.id));
+    let now = groups.iter().flat_map(|g| &g.items);
+    if chore.ticks() && anew {
+        p.ticked
+            .extend(now.filter(|o| o.why.is_none()).map(|o| o.id));
+    } else if chore.ticks() {
+        // (one that came later waits for you: nobody has seen it. And one that became a favourite, or
+        // went into an album, since it was ticked is yours to decide, like the others of that kind)
+        let was = p.groups.iter().flat_map(|g| &g.items);
+        let free: HashSet<i64> = was.filter(|o| o.why.is_none()).map(|o| o.id).collect();
+        for o in now.filter(|o| o.why.is_some() && free.contains(&o.id)) {
+            p.ticked.remove(&o.id);
+        }
+    }
     p.groups = groups;
     t.set_hides(match chore {
         Chore::Documents => s.hidden.documents,
@@ -582,9 +592,13 @@ fn without_place(s: &mut State) -> Vec<Group> {
     let found: HashMap<i64, ((f64, f64), bool)> = (places_of(s).into_iter())
         .map(|(id, at, sure)| (id, (at, sure)))
         .collect();
+    let bits = |at: (f64, f64)| (at.0.to_bits(), at.1.to_bits());
+    let towns: HashMap<(u64, u64), &String> =
+        s.placed.values().map(|p| (bits(p.0), &p.1)).collect();
     let town = |at: (f64, f64)| {
-        let by = s.placed.values().find(|p| p.0 == at);
-        by.map(|p| p.1.clone()).unwrap_or_default()
+        towns
+            .get(&bits(at))
+            .map_or(String::new(), |t| t.to_string())
     };
     let mut out: Vec<(NaiveDate, NaiveDate, Group)> = Vec::new();
     for i in &s.all {
@@ -1263,7 +1277,7 @@ mod tests {
         with(|s, _| assert_eq!(s.asked_for, [1, 5, 9]));
         assert_eq!(ui.get_ask(), 1, "asked first");
         ui.set_ask(0);
-        // gone from the library meanwhile, and one that's new: your own ticks stay
+        // gone from the library meanwhile, and one that's new, which nobody has seen: your ticks stay
         with(|s, ui| {
             s.all.retain(|i| i.id != 9);
             let new = Item {
@@ -1273,7 +1287,22 @@ mod tests {
             };
             s.all.insert(0, new);
             refresh(s, ui);
-            assert_eq!(sorted(&s.tidy.ticked), [1, 5, 10]);
+            assert_eq!(sorted(&s.tidy.ticked), [1, 5]);
+            assert!(
+                s.tidy
+                    .groups
+                    .iter()
+                    .flat_map(|g| &g.items)
+                    .any(|o| o.id == 10)
+            );
+            // a favourite since: left for you. Ticked all the same: that counts
+            s.hearts.insert(1);
+            refresh(s, ui);
+            assert_eq!(sorted(&s.tidy.ticked), [5]);
+            s.tidy.ticked.insert(1);
+            refresh(s, ui);
+            assert_eq!(sorted(&s.tidy.ticked), [1, 5]);
+            s.hearts.remove(&1);
         });
         t.invoke_tick_all(false);
         t.invoke_go();

@@ -125,10 +125,11 @@ pub(super) fn world_by_itself() {
     std::thread::spawn(|| {
         let file = crate::places::world_file();
         let Some(dir) = file.parent() else { return };
-        let mut wait = std::time::Duration::from_secs(20);
+        const SOON: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+        let (mut wait, mut again) = (std::time::Duration::from_secs(20), SOON);
         loop {
             std::thread::sleep(wait);
-            wait = std::time::Duration::from_secs(30 * 60);
+            wait = SOON;
             if CLOSED.load(Ordering::Acquire) {
                 return;
             }
@@ -140,6 +141,10 @@ pub(super) fn world_by_itself() {
                 // (turned off just now)
                 if lacks_world(&crate::settings::load(), dir, &WORLD) {
                     get_world(dir, true);
+                    // (it starts from nothing each time: one that never gets through isn't to be
+                    // fetched all day)
+                    wait = again;
+                    again = (again * 2).min(SOON * 48);
                 } else {
                     FETCHING.store(false, Ordering::Release);
                 }
@@ -183,15 +188,17 @@ fn turn_world(ui: &PhotosWindow) {
 
 /// Fetches it, and names the places anew. `quiet`: nobody asked for it, so nobody hears what's wrong.
 fn get_world(dir: &std::path::Path, quiet: bool) {
-    let mut said = -1.0;
+    let (mut said, mut may) = (-1.0, true);
     let done = fetch::fetch(dir, &[WORLD], &tr!("the list of places"), &mut |far| {
         if far - said >= 0.01 {
             said = far;
+            // (set to stay offline meanwhile, or on a phone's connection now)
+            may = crate::settings::online() && !(quiet && crate::glance::metered());
             let _ = slint::invoke_from_event_loop(move || {
                 with(|_, ui| ui.global::<G>().set_world_far(far));
             });
         }
-        WANTED.load(Ordering::Acquire) && !CLOSED.load(Ordering::Acquire)
+        may && WANTED.load(Ordering::Acquire) && !CLOSED.load(Ordering::Acquire)
     });
     FETCHING.store(false, Ordering::Release);
     let _ = slint::invoke_from_event_loop(move || {

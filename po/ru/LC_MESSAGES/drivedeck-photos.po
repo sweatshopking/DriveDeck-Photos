@@ -521,6 +521,9 @@ msgstr "Загрузка списка, {} %"
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
 msgstr "Включено, по всему миру. Выключение освободит 97 МБ"
 
+msgid "On. The list comes by itself, 97 MB once"
+msgstr "Включено. Список загрузится сам, один раз 97 МБ"
+
 msgid "Fetches 97 MB once, then never goes online"
 msgstr "Один раз загружает 97 МБ и больше не выходит в сеть"
 
@@ -607,6 +610,15 @@ msgstr "Сохранить"
 
 msgid "Tidy up"
 msgstr "Порядок"
+
+msgid "Screenshots, documents, and more"
+msgstr "Снимки экрана, документы и другое"
+
+msgid "Delete them in one go, or leave them out of the timeline"
+msgstr "Удалить их разом или не показывать в ленте"
+
+msgid "Tidy up…"
+msgstr "Навести порядок…"
 
 msgid "Duplicates"
 msgstr "Дубликаты"
@@ -1068,7 +1080,10 @@ msgid "{} ticked · {}"
 msgstr "Отмечено: {} · {}"
 
 msgid "Delete it…"
-msgstr "Удалить…"
+msgid_plural "Delete these {n}…"
+msgstr[0] "Удалить…"
+msgstr[1] "Удалить эти {n}…"
+msgstr[2] "Удалить эти {n}…"
 
 msgid "Delete the first {}…"
 msgstr "Удалить первые {}…"
@@ -1658,6 +1673,36 @@ msgstr "{} с"
 msgid "End the slideshow"
 msgstr "Закончить слайд-шоу"
 
+msgid "Leave them out of the timeline"
+msgstr "Не показывать их в ленте"
+
+msgid "Nothing happens until you press the button, and everything can be undone."
+msgstr "Ничего не произойдёт, пока вы не нажмёте кнопку, и всё можно отменить."
+
+msgid "Tick all"
+msgstr "Отметить все"
+
+msgid "Tick this one"
+msgstr "Отметить это"
+
+msgid "{} marked for the bin"
+msgstr "В корзину: {}"
+
+msgid "There's no picture of this one to show. Keep it, and look at it later."
+msgstr "Для этого нет изображения. Оставьте его и посмотрите позже."
+
+msgid "← To the bin"
+msgstr "← В корзину"
+
+msgid "Go back one"
+msgstr "На одно назад"
+
+msgid "Stop here"
+msgstr "Остановиться здесь"
+
+msgid "Keep →"
+msgstr "Оставить →"
+
 msgid "Welcome to Photos"
 msgstr "Добро пожаловать в «Фото»"
 
@@ -1735,6 +1780,9 @@ msgstr "После большинства действий внизу есть �
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
 msgstr "«Фото» сейчас работает без сети, поэтому ничего загрузить нельзя. Переключатель есть в Параметрах."
+
+msgid "Photos gets the list by itself, 97 MB once, and never over a connection you pay for by the amount. Options has a switch for it."
+msgstr "Photos загружает список сам, один раз 97 МБ, и никогда через соединение с оплатой по объёму. В параметрах есть переключатель."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Синхронизация между вашими компьютерами выключена, пока вы её не включите. В Параметрах точно сказано, что она сохраняет в вашем собственном OneDrive."
@@ -2407,6 +2455,162 @@ msgstr "Удалить другое?"
 
 msgid "Keep this one and delete the other {}?"
 msgstr "Оставить это и удалить остальные {}?"
+
+msgid "In an album"
+msgstr "В альбоме"
+
+msgid "Has stars or tags"
+msgstr "Есть звёзды или метки"
+
+msgid "Edited"
+msgstr "Изменено"
+
+msgid "Only online"
+msgstr "Только онлайн"
+
+msgid "Not sure"
+msgstr "Не точно"
+
+msgid "Close the private place first."
+msgstr "Сначала закройте личное место."
+
+msgid "Screenshots"
+msgstr "Снимки экрана"
+
+msgid "Untick the ones to keep, then delete the rest in one go. Favourites, edited ones, ones in albums, and ones Photos isn't sure about are left for you to decide."
+msgstr "Снимите отметки с тех, что хотите оставить, и удалите остальные разом. Избранные, изменённые, те, что в альбомах, и те, в которых Photos не уверен, оставлены на ваше решение."
+
+msgid "No screenshots"
+msgstr "Нет снимков экрана"
+
+msgid "Documents"
+msgstr "Документы"
+
+msgid "Tick what may go. Receipts, letters, and notes can be worth keeping, so nothing is ticked for you."
+msgstr "Отметьте, что можно удалить. Чеки, письма и заметки могут пригодиться, поэтому ничего не отмечено."
+
+msgid "No documents"
+msgstr "Нет документов"
+
+msgid "Missing places"
+msgstr "Недостающие места"
+
+msgid "These don't say where they were taken, but photos from just before or after do. Look at the map, untick what's wrong, then add the places. Those it can only guess aren't ticked."
+msgstr "Эти не говорят, где они сняты, но фото незадолго до или после говорят. Посмотрите на карту, снимите отметки с того, что неверно, и добавьте места. Те, что лишь догадка, не отмечены."
+
+msgid "Nothing to fill in"
+msgstr "Дополнять нечего"
+
+msgid "Dark photos"
+msgstr "Тёмные фото"
+
+msgid "On the left as it is, on the right as it would become. Tick the ones to improve: some are dark on purpose."
+msgstr "Слева как есть, справа как станет. Отметьте те, что нужно улучшить: некоторые тёмные намеренно."
+
+msgid "No dark photos"
+msgstr "Нет тёмных фото"
+
+msgid "Trips"
+msgstr "Поездки"
+
+msgid "Days in a row away from home, found by where your photos were taken. One press makes an album of each."
+msgstr "Дни подряд вдали от дома, найденные по местам ваших фото. Одно нажатие делает альбом из каждой."
+
+msgid "No trips found"
+msgstr "Поездки не найдены"
+
+msgid "Quick sort"
+msgstr "Быстрая сортировка"
+
+msgid "Go through a month photo by photo: the right arrow keeps it, the left one marks it for the bin. Stop whenever you like. Nothing is deleted until you've seen what's marked and press the button."
+msgstr "Просмотрите месяц фото за фото: стрелка вправо оставляет, влево отмечает для корзины. Остановитесь, когда захотите. Ничего не удаляется, пока вы не посмотрите отмеченное и не нажмёте кнопку."
+
+msgid "No photos"
+msgstr "Нет фото"
+
+msgid "This is what you marked. Untick the ones to keep after all, then delete the rest."
+msgstr "Вот что вы отметили. Снимите отметки с тех, что всё же хотите оставить, и удалите остальные."
+
+msgid "Nothing is marked"
+msgstr "Ничего не отмечено"
+
+msgid "Looking through your photos… {}%"
+msgstr "Просмотр ваших фото… {} %"
+
+msgid "all sorted"
+msgstr "всё разобрано"
+
+msgid "{} of {} left"
+msgstr "осталось {} из {}"
+
+msgid "None"
+msgstr "Нет"
+
+msgid "Delete them in one go: untick the ones to keep. Or leave them out of the timeline."
+msgstr "Удалите их разом: снимите отметки с тех, что хотите оставить. Или не показывайте их в ленте."
+
+msgid "Receipts, letters, and notes among your photos. They can stay out of the timeline and still be found."
+msgstr "Чеки, письма и заметки среди ваших фото. Их можно не показывать в ленте и всё равно находить."
+
+msgid "Keep or bin, photo by photo with two keys, a month at a time. Stop whenever you like."
+msgstr "Оставить или в корзину, фото за фото двумя клавишами, по месяцу. Остановитесь, когда захотите."
+
+msgid "Photos that don't say where they were taken get the place of those around them."
+msgstr "Фото, которые не говорят, где они сняты, получают место от соседних."
+
+msgid "Brighten many in one go, and see first what becomes of them."
+msgstr "Осветлите много фото разом и сначала посмотрите, что получится."
+
+msgid "Make an album of a trip with one press."
+msgstr "Альбом из поездки одним нажатием."
+
+msgid "In your albums"
+msgstr "В ваших альбомах"
+
+msgid "Make an album"
+msgstr "Создать альбом"
+
+msgid "Sort again"
+msgstr "Разобрать заново"
+
+msgid "See the {n} marked"
+msgid_plural "See the {n} marked"
+msgstr[0] "Посмотреть отмеченное ({n})"
+msgstr[1] "Посмотреть отмеченные ({n})"
+msgstr[2] "Посмотреть отмеченные ({n})"
+
+msgid "{n} ticked"
+msgid_plural "{n} ticked"
+msgstr[0] "Отмечено: {n}"
+msgstr[1] "Отмечено: {n}"
+msgstr[2] "Отмечено: {n}"
+
+msgid "Add the places"
+msgstr "Добавить места"
+
+msgid "Improve…"
+msgstr "Улучшить…"
+
+msgid "Their RAW files go too."
+msgstr "Их файлы RAW тоже удаляются."
+
+msgid "Delete this screenshot?"
+msgstr "Удалить этот снимок экрана?"
+
+msgid "Delete this {n} screenshot?"
+msgid_plural "Delete these {n} screenshots?"
+msgstr[0] "Удалить {n} снимок экрана?"
+msgstr[1] "Удалить эти {n} снимка экрана?"
+msgstr[2] "Удалить эти {n} снимков экрана?"
+
+msgid "Delete this photo?"
+msgstr "Удалить это фото?"
+
+msgid "Delete this {n} photo?"
+msgid_plural "Delete these {n} photos?"
+msgstr[0] "Удалить {n} фото?"
+msgstr[1] "Удалить эти {n} фото?"
+msgstr[2] "Удалить эти {n} фото?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "«Фото» {} готово. Оно появится, когда вы снова откроете «Фото»"
@@ -3190,12 +3394,6 @@ msgstr "Здания"
 
 msgid "Vehicles"
 msgstr "Транспорт"
-
-msgid "Documents"
-msgstr "Документы"
-
-msgid "Screenshots"
-msgstr "Снимки экрана"
 
 msgid "Art"
 msgstr "Искусство"

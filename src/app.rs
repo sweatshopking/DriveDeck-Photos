@@ -6694,6 +6694,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     // (a year's favourites, and which photo is on a card)
     memories_again(s, ui);
     albums::shelves(s);
+    tidy::refresh(s, ui);
     if s.album.is_some() || s.stars > 0 || s.category > 0 {
         apply_filter(s);
         // (the photo being viewed was taken out: back to the album)

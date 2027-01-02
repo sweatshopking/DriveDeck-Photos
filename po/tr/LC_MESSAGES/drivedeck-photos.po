@@ -520,6 +520,9 @@ msgstr "Liste alınıyor, %{}"
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
 msgstr "Açık, tüm dünyada. Kapatmak 97 MB yer açar"
 
+msgid "On. The list comes by itself, 97 MB once"
+msgstr "Açık. Liste kendiliğinden gelir, bir kez 97 MB"
+
 msgid "Fetches 97 MB once, then never goes online"
 msgstr "Bir kez 97 MB indirir, sonra hiç çevrimiçi olmaz"
 
@@ -605,6 +608,15 @@ msgstr "Kaydet"
 
 msgid "Tidy up"
 msgstr "Düzene sok"
+
+msgid "Screenshots, documents, and more"
+msgstr "Ekran görüntüleri, belgeler ve daha fazlası"
+
+msgid "Delete them in one go, or leave them out of the timeline"
+msgstr "Hepsini birden silin ya da zaman çizelgesinin dışında bırakın"
+
+msgid "Tidy up…"
+msgstr "Düzenle…"
 
 msgid "Duplicates"
 msgstr "Kopyalar"
@@ -1066,7 +1078,9 @@ msgid "{} ticked · {}"
 msgstr "{} işaretli · {}"
 
 msgid "Delete it…"
-msgstr "Sil…"
+msgid_plural "Delete these {n}…"
+msgstr[0] "Sil…"
+msgstr[1] "Bu {n} tanesini sil…"
 
 msgid "Delete the first {}…"
 msgstr "İlk {} tanesini sil…"
@@ -1655,6 +1669,36 @@ msgstr "{} sn"
 msgid "End the slideshow"
 msgstr "Slayt gösterisini bitir"
 
+msgid "Leave them out of the timeline"
+msgstr "Zaman çizelgesinin dışında bırak"
+
+msgid "Nothing happens until you press the button, and everything can be undone."
+msgstr "Düğmeye basana kadar hiçbir şey olmaz ve her şey geri alınabilir."
+
+msgid "Tick all"
+msgstr "Tümünü işaretle"
+
+msgid "Tick this one"
+msgstr "Bunu işaretle"
+
+msgid "{} marked for the bin"
+msgstr "Çöp için {} işaretli"
+
+msgid "There's no picture of this one to show. Keep it, and look at it later."
+msgstr "Bunun gösterilecek bir resmi yok. Saklayın ve sonra bakın."
+
+msgid "← To the bin"
+msgstr "← Çöpe"
+
+msgid "Go back one"
+msgstr "Bir geri dön"
+
+msgid "Stop here"
+msgstr "Burada dur"
+
+msgid "Keep →"
+msgstr "Sakla →"
+
 msgid "Welcome to Photos"
 msgstr "Fotoğraflar’a hoş geldiniz"
 
@@ -1732,6 +1776,9 @@ msgstr "Çoğu işlemden sonra altta Geri al vardır; silinen fotoğraflar geri 
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
 msgstr "Fotoğraflar şu anda çevrimdışı, bu yüzden hiçbir şey indirilemez. Anahtarı Seçenekler’dedir."
+
+msgid "Photos gets the list by itself, 97 MB once, and never over a connection you pay for by the amount. Options has a switch for it."
+msgstr "Photos listeyi kendiliğinden indirir, bir kez 97 MB, ve miktarına göre ödediğiniz bir bağlantıyla asla indirmez. Seçenekler'de bunun için bir anahtar var."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Bilgisayarlarınız arasındaki eşitleme, siz açana kadar kapalıdır. Kendi OneDrive’ınıza tam olarak neleri kaydettiği Seçenekler’de yazar."
@@ -2400,6 +2447,158 @@ msgstr "Diğeri silinsin mi?"
 
 msgid "Keep this one and delete the other {}?"
 msgstr "Bu tutulup diğer {} tanesi silinsin mi?"
+
+msgid "In an album"
+msgstr "Bir albümde"
+
+msgid "Has stars or tags"
+msgstr "Yıldızı veya etiketi var"
+
+msgid "Edited"
+msgstr "Düzenlenmiş"
+
+msgid "Only online"
+msgstr "Yalnızca çevrimiçi"
+
+msgid "Not sure"
+msgstr "Emin değil"
+
+msgid "Close the private place first."
+msgstr "Önce özel yeri kapatın."
+
+msgid "Screenshots"
+msgstr "Ekran görüntüleri"
+
+msgid "Untick the ones to keep, then delete the rest in one go. Favourites, edited ones, ones in albums, and ones Photos isn't sure about are left for you to decide."
+msgstr "Saklanacakların işaretini kaldırın, sonra kalanını birden silin. Favoriler, düzenlenenler, albümlerdekiler ve Photos'un emin olmadıkları size bırakılır."
+
+msgid "No screenshots"
+msgstr "Ekran görüntüsü yok"
+
+msgid "Documents"
+msgstr "Belgeler"
+
+msgid "Tick what may go. Receipts, letters, and notes can be worth keeping, so nothing is ticked for you."
+msgstr "Gidebilecekleri işaretleyin. Fişler, mektuplar ve notlar saklamaya değer olabilir, bu yüzden hiçbiri işaretli değil."
+
+msgid "No documents"
+msgstr "Belge yok"
+
+msgid "Missing places"
+msgstr "Eksik yerler"
+
+msgid "These don't say where they were taken, but photos from just before or after do. Look at the map, untick what's wrong, then add the places. Those it can only guess aren't ticked."
+msgstr "Bunlar nerede çekildiklerini söylemiyor, ama hemen önceki veya sonraki fotoğraflar söylüyor. Haritaya bakın, yanlış olanın işaretini kaldırın, sonra yerleri ekleyin. Yalnızca tahmin olanlar işaretli değil."
+
+msgid "Nothing to fill in"
+msgstr "Tamamlanacak bir şey yok"
+
+msgid "Dark photos"
+msgstr "Karanlık fotoğraflar"
+
+msgid "On the left as it is, on the right as it would become. Tick the ones to improve: some are dark on purpose."
+msgstr "Solda olduğu gibi, sağda olacağı gibi. İyileştirilecekleri işaretleyin: bazıları bilerek karanlıktır."
+
+msgid "No dark photos"
+msgstr "Karanlık fotoğraf yok"
+
+msgid "Trips"
+msgstr "Geziler"
+
+msgid "Days in a row away from home, found by where your photos were taken. One press makes an album of each."
+msgstr "Evden uzakta art arda günler, fotoğraflarınızın çekildiği yerlere göre bulunur. Tek basışla her biri bir albüm olur."
+
+msgid "No trips found"
+msgstr "Gezi bulunamadı"
+
+msgid "Quick sort"
+msgstr "Hızlı ayıklama"
+
+msgid "Go through a month photo by photo: the right arrow keeps it, the left one marks it for the bin. Stop whenever you like. Nothing is deleted until you've seen what's marked and press the button."
+msgstr "Bir ayı fotoğraf fotoğraf gözden geçirin: sağ ok saklar, sol ok çöp için işaretler. İstediğiniz zaman durun. İşaretlileri görüp düğmeye basana kadar hiçbir şey silinmez."
+
+msgid "No photos"
+msgstr "Fotoğraf yok"
+
+msgid "This is what you marked. Untick the ones to keep after all, then delete the rest."
+msgstr "İşaretledikleriniz bunlar. Yine de saklayacaklarınızın işaretini kaldırın, sonra kalanını silin."
+
+msgid "Nothing is marked"
+msgstr "Hiçbir şey işaretli değil"
+
+msgid "Looking through your photos… {}%"
+msgstr "Fotoğraflarınıza bakılıyor… %{}"
+
+msgid "all sorted"
+msgstr "hepsi ayıklandı"
+
+msgid "{} of {} left"
+msgstr "{} / {} kaldı"
+
+msgid "None"
+msgstr "Yok"
+
+msgid "Delete them in one go: untick the ones to keep. Or leave them out of the timeline."
+msgstr "Hepsini birden silin: saklanacakların işaretini kaldırın. Ya da zaman çizelgesinin dışında bırakın."
+
+msgid "Receipts, letters, and notes among your photos. They can stay out of the timeline and still be found."
+msgstr "Fotoğraflarınızın arasındaki fişler, mektuplar ve notlar. Zaman çizelgesinin dışında kalıp yine de bulunabilirler."
+
+msgid "Keep or bin, photo by photo with two keys, a month at a time. Stop whenever you like."
+msgstr "Sakla ya da çöpe at, iki tuşla fotoğraf fotoğraf, her seferinde bir ay. İstediğiniz zaman durun."
+
+msgid "Photos that don't say where they were taken get the place of those around them."
+msgstr "Nerede çekildiğini söylemeyen fotoğraflar, çevrelerindekilerin yerini alır."
+
+msgid "Brighten many in one go, and see first what becomes of them."
+msgstr "Birçoğunu birden aydınlatın ve önce ne olacaklarını görün."
+
+msgid "Make an album of a trip with one press."
+msgstr "Tek basışla bir geziden albüm yapın."
+
+msgid "In your albums"
+msgstr "Albümlerinizde"
+
+msgid "Make an album"
+msgstr "Albüm yap"
+
+msgid "Sort again"
+msgstr "Yeniden ayıkla"
+
+msgid "See the {n} marked"
+msgid_plural "See the {n} marked"
+msgstr[0] "İşaretli {n} tanesini gör"
+msgstr[1] "İşaretli {n} tanesini gör"
+
+msgid "{n} ticked"
+msgid_plural "{n} ticked"
+msgstr[0] "{n} işaretli"
+msgstr[1] "{n} işaretli"
+
+msgid "Add the places"
+msgstr "Yerleri ekle"
+
+msgid "Improve…"
+msgstr "İyileştir…"
+
+msgid "Their RAW files go too."
+msgstr "RAW dosyaları da gider."
+
+msgid "Delete this screenshot?"
+msgstr "Bu ekran görüntüsü silinsin mi?"
+
+msgid "Delete this {n} screenshot?"
+msgid_plural "Delete these {n} screenshots?"
+msgstr[0] "Bu {n} ekran görüntüsü silinsin mi?"
+msgstr[1] "Bu {n} ekran görüntüsü silinsin mi?"
+
+msgid "Delete this photo?"
+msgstr "Bu fotoğraf silinsin mi?"
+
+msgid "Delete this {n} photo?"
+msgid_plural "Delete these {n} photos?"
+msgstr[0] "Bu {n} fotoğraf silinsin mi?"
+msgstr[1] "Bu {n} fotoğraf silinsin mi?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Fotoğraflar {} hazır. Fotoğraflar’ı bir sonraki açışınızda gelir"
@@ -3170,12 +3369,6 @@ msgstr "Binalar"
 
 msgid "Vehicles"
 msgstr "Taşıtlar"
-
-msgid "Documents"
-msgstr "Belgeler"
-
-msgid "Screenshots"
-msgstr "Ekran görüntüleri"
 
 msgid "Art"
 msgstr "Sanat"
