@@ -433,9 +433,13 @@ fn gets_to(px: &[[u16; 4]], w: usize, pattern: &[u8], most: f32) -> [f32; 3] {
             let (before, last) = n[from..=top].split_at(wide);
             let (before, much) = (before.iter().sum::<u32>(), last.iter().sum::<u32>());
             let first = last.iter().position(|c| *c > much / 10)?;
-            // (something evenly lit is a heap as well, but thins out upwards: a full one ends at once. So many dots
-            // in so narrow a heap would be no noise either)
-            let ends = last[wide - 1] * 4 > *last.iter().max()? || much > 15_000;
+            // (something evenly lit is a heap as well, but thins out upwards: a full one ends at once, but for a few
+            // dots. So many dots in so narrow a heap would be no noise either)
+            let most = *last.iter().max()?;
+            let ends = much > 15_000
+                || n[from + wide..top + 2]
+                    .windows(2)
+                    .any(|two| two[0] * 2 >= most && two[1] * 8 <= two[0]);
             (much > least && much > before * times && ends).then_some(from + wide + first)
         };
         match heap(2, 40, 10)
@@ -727,6 +731,11 @@ mod tests {
         assert!((got - 0.9).abs() < 0.01, "a lamp: {got}");
         let got = few(&|i| 9005 + (i % 4 * 30) as u16, 2000);
         assert!((got - 0.9).abs() < 0.01, "spread: {got}");
+        // (a few dots come out a little above the rest)
+        for (n, above) in [(300, 30), (3000, 30), (10_000, 100)] {
+            let got = few(&|i| if i < above { 9030 } else { 9000 }, n);
+            assert!((got - 0.9).abs() < 0.01, "{above} of {n} above: {got}");
+        }
         // (one evenly lit lamp at seven tenths, with a little noise, isn't full)
         let bell = |i: usize| -> u16 {
             let sum = (1..13)
