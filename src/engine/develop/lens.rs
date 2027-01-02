@@ -90,6 +90,23 @@ pub struct List {
     lenses: Vec<LensEntry>,
 }
 
+/// How much lighter each place of a picture got when its lens was put right.
+#[derive(Debug, Clone)]
+pub struct Corners {
+    mapping: Mapping,
+    zoom: f32,
+    /// Where the picture that's left begins in the one that was put right.
+    from: (usize, usize),
+}
+
+impl Corners {
+    pub fn at(&self, x: usize, y: usize) -> f32 {
+        let (x, y) = ((x + self.from.0) as f32, (y + self.from.1) as f32);
+        let (x, y) = self.mapping.source(x, y, self.zoom, 1);
+        self.mapping.vignette_gain(x, y)
+    }
+}
+
 /// The corrections applicable to one photo.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lens {
@@ -865,6 +882,17 @@ impl Lens {
                 terms: [-0.6, 0.0, 0.0],
             }),
         }
+    }
+
+    /// What `straighten` makes lighter in a picture this big, of which only the middle is kept.
+    pub fn corners(&self, (w, h): (usize, usize), kept: (usize, usize)) -> Option<Corners> {
+        self.vignetting.as_ref()?;
+        let mapping = self.mapping(w, h)?;
+        Some(Corners {
+            zoom: self.zoom(&mapping),
+            mapping,
+            from: ((w - kept.0.min(w)) / 2, (h - kept.1.min(h)) / 2),
+        })
     }
 
     fn has_effect(&self) -> bool {

@@ -112,6 +112,8 @@ pub struct Ready {
     h: usize,
     px: Vec<[u16; 3]>,
     way: Arc<Way>,
+    /// Where the lens was put right: how much lighter that made a place.
+    corners: Option<Arc<lens::Corners>>,
 }
 
 fn of(m: &[[f32; 3]; 3], p: [f32; 3]) -> [f32; 3] {
@@ -242,12 +244,23 @@ impl Photo {
             .step_by(by)
             .flat_map(|y| self.seen.px[y * w..][..w].iter().step_by(by).copied())
             .collect();
-        let r = Ready {
-            w: w.div_ceil(by),
-            h: h.div_ceil(by),
-            px,
+        let small = Photo {
+            seen: Straight {
+                w: w.div_ceil(by),
+                h: h.div_ceil(by),
+                px,
+                full: self.seen.full,
+            },
             way: self.way.clone(),
+            lens: self.lens.clone(),
+            scale: self.scale / by as f32,
+            ..*self
         };
+        let r = small.ready(&Develop {
+            noise: 0.0,
+            colour_noise: 0.0,
+            ..*how
+        });
         let shown = |l: &Light| to_rgba8(&r.light(how.balance, l));
         let burnt = |img: &RgbaImage| {
             img.pixels()
@@ -294,7 +307,10 @@ impl Photo {
             how.colour_noise,
             how.noise,
         );
+        let kept = cut((w, h), self.shape);
+        let mut corners = None;
         if let Some(l) = self.lens.as_ref().filter(|_| how.lens) {
+            corners = l.corners((w, h), kept).map(Arc::new);
             let by;
             (px, by) = l.straighten(w, h, &px);
             // (all of it is darker by that, to have room for brighter corners: so is what's white, and what's full)
@@ -307,12 +323,13 @@ impl Photo {
             }
         }
         let full = way.full;
-        let s = Straight { w, h, px, full }.middle(cut((w, h), self.shape));
+        let s = Straight { w, h, px, full }.middle(kept);
         Ready {
             w: s.w,
             h: s.h,
             px: s.px,
             way,
+            corners,
         }
     }
 }
@@ -415,6 +432,7 @@ impl Ready {
         let mut made = Ready {
             px: self.px.clone(),
             way: self.way.clone(),
+            corners: self.corners.clone(),
             ..*self
         };
         let size = (self.w as u32, self.h as u32);
@@ -461,21 +479,32 @@ impl Ready {
         balance::auto(self.w, self.h, &self.px, self.way.matrix, self.way.as_shot)
     }
 
+    /// Each colour here against the most it can be. What the lens darkened was made lighter without being too bright.
+    fn part(&self, x: usize, y: usize) -> [f32; 3] {
+        let p = self.px[y * self.w + x];
+        let by =
+            |k: f32| std::array::from_fn(|i| f32::from(p[i]) / 65535.0 / (self.way.full[i] * k));
+        let all: [f32; 3] = by(1.0);
+        match &self.corners {
+            Some(c) if all.iter().any(|v| *v > 0.5) => by(c.at(x, y).max(1.0)),
+            _ => all,
+        }
+    }
+
     /// What's white when this place (in parts of the width and the height) is grey.
     pub fn spot(&self, x: f32, y: f32) -> Option<White> {
         let at = |v: f32, n: usize| ((v.clamp(0.0, 1.0) * n as f32) as usize).min(n - 1);
         let (x, y) = (at(x, self.w), at(y, self.h));
         let mut some = Vec::new();
         for y in y.saturating_sub(2)..(y + 3).min(self.h) {
-            let row = &self.px[y * self.w..][..self.w];
-            some.extend_from_slice(&row[x.saturating_sub(2)..(x + 3).min(self.w)]);
+            for x in x.saturating_sub(2)..(x + 3).min(self.w) {
+                if self.part(x, y).iter().any(|v| *v >= 0.99) {
+                    return None;
+                }
+                some.push(self.px[y * self.w + x]);
+            }
         }
-        let full = self.way.full;
-        let blown = |p: &[u16; 3]| (0..3).any(|c| f32::from(p[c]) >= full[c] * 65535.0 * 0.99);
-        if some.iter().any(blown) {
-            return None;
-        }
-        balance::picked(&some, self.way.matrix, self.way.as_shot)
+        balance::picked(&some, self.way.white, self.way.matrix, self.way.as_shot)
     }
 
     /// The light and the white of `light`, in 16 bits and sRGB. The rest of it (saturation and so on) is for `Edit`.
@@ -486,16 +515,14 @@ impl Ready {
         let same = white == way.as_shot;
         let by = 1.0 / 65535.0 / way.white;
         let exposure = stops(light.exposure);
-        let to_light = |p: [u16; 3]| {
-            let v = p.map(|v| f32::from(v) * by);
+        let to_light = |x: usize, y: usize| {
+            let v = self.px[y * w + x].map(|v| f32::from(v) * by);
             let c = of(&chosen, v);
             if same {
                 return c;
             }
             // (where there was nothing but white, it's white in every light)
-            let much = blown(std::array::from_fn(|i| {
-                f32::from(p[i]) / 65535.0 / way.full[i]
-            }));
+            let much = blown(self.part(x, y));
             if much <= 0.0 {
                 return c;
             }
@@ -504,8 +531,8 @@ impl Ready {
         };
         let around = (light.highlights != 0.0 || light.shadows != 0.0).then(|| {
             let luma = rows::made(w, self.h, |y, row: &mut [f32]| {
-                for (to, p) in row.iter_mut().zip(&self.px[y * w..]) {
-                    *to = luma(to_light(*p));
+                for (x, to) in row.iter_mut().enumerate() {
+                    *to = luma(to_light(x, y));
                 }
             });
             tone::Around::new(w, self.h, &luma)
@@ -529,7 +556,7 @@ impl Ready {
                         a.stops(x, y, exposure, light.highlights, light.shadows)
                     });
                 let gain = more.exp2();
-                let c = to_light(self.px[y * w + x]).map(|v| v * gain);
+                let c = to_light(x, y).map(|v| v * gain);
                 let l = luma(c);
                 let c = if l > 1e-7 {
                     let at = (l / MOST).min(1.0).sqrt() * STEPS as f32;

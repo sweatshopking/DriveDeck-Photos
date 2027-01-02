@@ -177,6 +177,10 @@ fn stand_on(e: &mut Editing) {
     let Some((photo, size, icc)) = base else {
         return;
     };
+    // (what was painted over, to be taken out, would be beside it)
+    if other_shape(size, e.size) {
+        e.picked.clear();
+    }
     (e.photo, e.size, e.icc, e.on) = (Some(photo), size, icc, on);
     // (what was seen in the other one is a little beside it here)
     (e.framed, e.sky, e.front, e.auto) = (None, None, None, None);
@@ -648,7 +652,8 @@ fn in_the_way(e: &Editing) -> bool {
     let (Some((_, (w, h), _)), Some((raw, _))) = (&e.camera, &e.raw) else {
         return false;
     };
-    (e.edit.crop != Crop::ALL || !e.edit.marks.is_empty()) && other_shape((*w, *h), raw.size())
+    (e.edit.crop != Crop::ALL || !e.edit.marks.is_empty() || !e.picked.is_empty())
+        && other_shape((*w, *h), raw.size())
 }
 
 fn other_shape(a: (u32, u32), b: (u32, u32)) -> bool {
@@ -682,7 +687,7 @@ fn develop_raw(ui: &PhotosWindow) {
     if g.get_reading_raw() {
         return;
     }
-    if g.get_raw_held() {
+    if g.get_raw_held() || g.get_erasing() {
         g.set_hint(raw_held().into());
         return;
     }
@@ -1721,7 +1726,7 @@ pub fn setup(ui: &PhotosWindow, save: impl Fn(PathBuf, Edit, bool) + 'static) {
         d.colour_noise = v.clamp(0.0, 1.0)
     }));
     on!(on_turn_lens, |ui| {
-        if ui.global::<E>().get_raw_held() {
+        if ui.global::<E>().get_raw_held() || ui.global::<E>().get_erasing() {
             ui.global::<E>().set_hint(raw_held().into());
         } else {
             set_raw(ui, true, |d| d.lens = !d.lens);

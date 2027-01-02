@@ -558,14 +558,15 @@ pub fn matrix_for(matrix: [[f32; 3]; 3], as_shot: White, wanted: White) -> [[f32
 
 /// Measure the grey-world white in a straight, already sensor-white-balanced picture.
 pub fn auto(w: usize, h: usize, px: &[[u16; 3]], matrix: [[f32; 3]; 3], as_shot: White) -> White {
-    measured(w, h, px, matrix, as_shot).unwrap_or_else(|| clean_white(as_shot))
+    measured(w, h, px, 1.0, matrix, as_shot).unwrap_or_else(|| clean_white(as_shot))
 }
 
-/// The same, or nothing when there's nothing to go by.
+/// The same, or nothing when there's nothing to go by. `full`: the number that's white, as a part of 65535.
 fn measured(
     w: usize,
     h: usize,
     px: &[[u16; 3]],
+    full: f32,
     matrix: [[f32; 3]; 3],
     as_shot: White,
 ) -> Option<White> {
@@ -584,7 +585,7 @@ fn measured(
     }
     let rgb: Vec<[f32; 3]> = rows::made(w, h, |y, row: &mut [[f32; 3]]| {
         for (out, input) in row.iter_mut().zip(&px[y * w..(y + 1) * w]) {
-            let c = convert.apply(input.map(|v| f64::from(v) / 65535.0).map(f64::from));
+            let c = convert.apply(input.map(|v| f64::from(v) / 65535.0 / f64::from(full)));
             *out = c.map(|v| v as f32);
         }
     });
@@ -621,7 +622,7 @@ fn measured(
 }
 
 /// Estimate a spot white; reject black, clipped, and strongly off-locus patches.
-pub fn picked(px: &[[u16; 3]], matrix: [[f32; 3]; 3], as_shot: White) -> Option<White> {
+pub fn picked(px: &[[u16; 3]], full: f32, matrix: [[f32; 3]; 3], as_shot: White) -> Option<White> {
     if px.is_empty()
         || px.iter().any(|p| p.iter().any(|v| *v >= 65_000))
         || px.iter().all(|p| p.iter().all(|v| *v <= 64))
@@ -629,7 +630,7 @@ pub fn picked(px: &[[u16; 3]], matrix: [[f32; 3]; 3], as_shot: White) -> Option<
     {
         return None;
     }
-    let found = measured(px.len(), 1, px, matrix, as_shot)?;
+    let found = measured(px.len(), 1, px, full, matrix, as_shot)?;
     let clean = clean_white(found);
     (clean.temp > 2000.0 && clean.temp < 25000.0 && clean.tint.abs() <= 100.0).then_some(clean)
 }
@@ -836,7 +837,7 @@ mod tests {
         for light in [DAYLIGHT, CLOUDY, SHADE, LAMP, TUBE] {
             let card = source_rgb(light, 0.18);
             let patch = vec![card; 64];
-            let got = picked(&patch, identity(), shot).expect("a white card is pickable");
+            let got = picked(&patch, 1.0, identity(), shot).expect("a white card is pickable");
             let mut output = patch.clone();
             apply(
                 8,
@@ -919,9 +920,9 @@ mod tests {
 
     #[test]
     fn black_full_colour_off_and_small_random_pictures_are_safe() {
-        assert_eq!(picked(&[[0; 3]], identity(), DAYLIGHT), None);
-        assert_eq!(picked(&[[65_535; 3]], identity(), DAYLIGHT), None);
-        assert_eq!(picked(&[[65_535, 0, 0]], identity(), DAYLIGHT), None);
+        assert_eq!(picked(&[[0; 3]], 1.0, identity(), DAYLIGHT), None);
+        assert_eq!(picked(&[[65_535; 3]], 1.0, identity(), DAYLIGHT), None);
+        assert_eq!(picked(&[[65_535, 0, 0]], 1.0, identity(), DAYLIGHT), None);
         let matrix = matrix_for(identity(), DAYLIGHT, TUBE);
         let mut seed = 0x2545_f491_4f6c_dd1du64;
         for h in 0..=9 {
@@ -964,7 +965,7 @@ mod tests {
 
     #[test]
     fn spot_rejects_a_non_neutral_object() {
-        assert_eq!(picked(&[[60_000, 500, 200]], identity(), CLOUDY), None);
+        assert_eq!(picked(&[[60_000, 500, 200]], 1.0, identity(), CLOUDY), None);
     }
 
     #[test]

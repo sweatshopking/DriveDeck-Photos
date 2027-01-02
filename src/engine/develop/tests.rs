@@ -133,6 +133,7 @@ fn ready(w: usize, h: usize, f: impl Fn(usize, usize) -> [f32; 3]) -> Ready {
             full: [1.0; 3],
             white: 1.0,
         }),
+        corners: None,
     }
 }
 
@@ -388,6 +389,76 @@ fn white_stays_white_with_the_lens_put_right() {
         "{:?}",
         d.get_pixel(45, 30)
     );
+}
+
+/// A corner that got much lighter isn't taken for one that was too bright for the sensor.
+#[test]
+fn a_bright_corner_gets_the_chosen_white_too() {
+    // (dark where the lens darkened it: an even sky)
+    let (w, h) = (90usize, 60usize);
+    let r = ready(w, h, |x, y| {
+        let d = (x as f32 - 44.5).hypot(y as f32 - 29.5) / 44.5f32.hypot(29.5);
+        [0.95 * (1.0 - 0.6 * d * d); 3]
+    });
+    let r = photo(&r, Some(lens::Lens::dark_corners())).ready(&Develop {
+        colour_noise: 0.0,
+        ..Develop::default()
+    });
+    assert!(r.spot(0.02, 0.02).is_some());
+    let r = ready(w, h, |x, y| {
+        let d = (x as f32 - 44.5).hypot(y as f32 - 29.5) / 44.5f32.hypot(29.5);
+        [0.8 * (1.0 - 0.3 * d * d); 3]
+    });
+    let r = photo(&r, Some(lens::Lens::dark_corners())).ready(&Develop {
+        colour_noise: 0.0,
+        ..Develop::default()
+    });
+    // (the same as if nothing could be too bright)
+    let mut never = r.with(&r.plain(), &r.plain());
+    never.way = Arc::new(Way {
+        full: [99.0; 3],
+        ..(*r.way).clone()
+    });
+    let l = Light::default();
+    assert!(r.light(Balance::Lamp, &l) == never.light(Balance::Lamp, &l));
+}
+
+/// What's too dark goes by the photo's own white.
+#[test]
+fn a_dark_grey_place_counts_the_same_in_every_photo() {
+    for white in [1.0, 0.4] {
+        let mut r = ready(20, 20, |_, _| [0.015 * white; 3]);
+        r.way = Arc::new(Way {
+            white,
+            full: [white; 3],
+            ..(*r.way).clone()
+        });
+        assert!(r.spot(0.5, 0.5).is_some(), "{white}");
+    }
+}
+
+#[test]
+fn improving_a_raw_looks_at_the_corners_as_they_will_be() {
+    // (a bright, even sky whose corners the lens darkened, over dark ground)
+    let (w, h) = (300usize, 200usize);
+    let r = ready(w, h, |x, y| {
+        let d = (x as f32 - 149.5).hypot(y as f32 - 99.5) / 149.5f32.hypot(99.5);
+        let l = if y < 40 && !(70..230).contains(&x) {
+            0.6
+        } else {
+            0.03
+        };
+        [l * (1.0 - 0.6 * d * d); 3]
+    });
+    let p = photo(&r, Some(lens::Lens::dark_corners()));
+    let how = Develop::default();
+    let (l, r) = (p.improved(&how), p.ready(&how));
+    let burnt = |l: &Light| {
+        let d = r.light(how.balance, l);
+        d.pixels().filter(|p| p[1] >= 252 * 257).count()
+    };
+    let (was, is) = (burnt(&Light::default()), burnt(&l));
+    assert!(is <= was + w * h / 50, "{was} {is} {l:?}");
 }
 
 #[test]
