@@ -443,11 +443,19 @@ impl Run {
         };
         drivedeck_core::core::create_private_dir(&to)?;
         let args = arguments(&address, k, &to, &session()?, only_sign_in, all);
-        Self::with(program, &args, format!("{address}:8080"))
+        Self::with(program, &args, format!("{address}:8080"), took::zone(&to))
     }
 
-    fn with(program: &Path, args: &[String], address: String) -> std::io::Result<Run> {
+    fn with(
+        program: &Path,
+        args: &[String],
+        address: String,
+        zone: Option<String>,
+    ) -> std::io::Result<Run> {
         let mut c = quiet(program);
+        if let Some(z) = zone {
+            c.env("TZ", z);
+        }
         c.args(args)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -1039,7 +1047,13 @@ mod tests {
                 );
             }
         });
-        Run::with(Path::new("/bin/sh"), &["-c".into(), script.into()], address).unwrap()
+        Run::with(
+            Path::new("/bin/sh"),
+            &["-c".into(), script.into()],
+            address,
+            None,
+        )
+        .unwrap()
     }
 
     #[test]

@@ -13,6 +13,7 @@ publish = false
 # (To try a change there: cargo build --config 'patch."https://github.com/sweatshopking/DriveDeck".drivedeck-core.path="../DriveDeck/crates/drivedeck-core"')
 drivedeck-core = { git = "https://github.com/sweatshopking/DriveDeck", rev = "3050eae03950ada64b549c246565a9960c040e76" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+iana-time-zone = "0.1"
 # turns JPEGs without making them anew: libjpeg-turbo, built from its source into Photos itself (without its fast paths, which need
 # nasm to build: turning uses none of them)
 turbojpeg-sys = { version = "1.2.0", default-features = false, features = ["cmake"] }

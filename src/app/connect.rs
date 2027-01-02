@@ -662,10 +662,22 @@ fn no_icloudpd(error: String) -> Page {
 fn get_icloudpd(ui: &PhotosWindow) {
     let me = another_try();
     wait(ui, tr!("Getting icloudpd…"));
+    let ui = ui.as_weak();
     std::thread::spawn(move || {
         let got = icloud::get_program(&mut |_| TRY.load(Ordering::Acquire) == me);
         let why = match got {
             Ok(()) if icloud::program().is_some() => {
+                // (it was connected already, and only the program was gone: its folder stays)
+                if let Some(k) = icloud::known() {
+                    let ui = ui.clone();
+                    let _ = slint::invoke_from_event_loop(move || {
+                        if let Some(ui) = ui.upgrade().filter(|_| TRY.load(Ordering::Acquire) == me)
+                        {
+                            apple_sign_in(&ui, k);
+                        }
+                    });
+                    return;
+                }
                 let folder = icloud_folder();
                 let page = apple_page(&folder);
                 tell(me, At::Apple(folder), page);
@@ -909,7 +921,10 @@ pub(super) fn more(ui: &PhotosWindow, id: String) {
         if k.asks {
             return apple_sign_in(ui, k);
         }
-        if k.trouble != icloud::Trouble::None && !k.paused {
+        if k.trouble == icloud::Trouble::Folder {
+            // (it's tried again, and it can be taken off, to choose another folder)
+            icloud::wake();
+        } else if k.trouble != icloud::Trouble::None && !k.paused {
             another_try();
             return icloud_again(ui, k);
         }

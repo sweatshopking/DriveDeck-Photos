@@ -43,20 +43,25 @@ fn all_in(dir: &Path) -> impl Iterator<Item = (PathBuf, std::fs::Metadata)> {
         .filter_map(|e| Some((e.path().to_path_buf(), e.metadata().ok()?)))
 }
 
-/// Is it only a place kept? By its date, and else (a backup may have given it another) by what's in it:
-/// no photo or video begins with nothing.
-fn only_kept(file: &Path, m: &std::fs::Metadata) -> bool {
+fn has_the_date(m: &std::fs::Metadata) -> bool {
     let since = m
         .modified()
         .ok()
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok());
-    if since.is_some_and(|t| t.as_secs() == KEPT.as_secs()) {
-        return true;
-    }
+    since.is_some_and(|t| t.as_secs() == KEPT.as_secs())
+}
+
+/// Nothing at its beginning: no photo or video is like that.
+fn blank(file: &Path, m: &std::fs::Metadata) -> bool {
     let mut first = [1; 32];
     let long = first.len().min(m.len() as usize);
     let read = std::fs::File::open(file).and_then(|mut f| f.read_exact(&mut first[..long]));
     read.is_ok() && first[..long].iter().all(|b| *b == 0)
+}
+
+/// Is it only a place kept?
+fn only_kept(file: &Path, m: &std::fs::Metadata) -> bool {
+    has_the_date(m) || blank(file, m)
 }
 
 /// Something between a name and its file that isn't the photo itself.
@@ -130,7 +135,19 @@ fn bring(here: &Path, rel: &Path, to: &Path, long: u64) -> Result<()> {
         }
         let drive = |p: &Path| files::which(p).map(|w| w.0);
         if drive(here) == drive(&dir) {
-            return files::place(here, &dir, name).map(|_| ());
+            // (what's in it is on the disk before anything says that it came)
+            std::fs::File::open(here)?.sync_all()?;
+            // (under a second name, so that it's still here if Photos ends before its place is kept)
+            let second = here.with_file_name(format!(".~{}.tmp", std::process::id()));
+            let _ = std::fs::remove_file(&second);
+            if std::fs::hard_link(here, &second).is_err() {
+                return files::place(here, &dir, name).map(|_| ());
+            }
+            let placed = files::place(&second, &dir, name);
+            if placed.is_err() {
+                let _ = std::fs::remove_file(&second);
+            }
+            return placed.map(|_| ());
         }
         // (to another drive it's copied under a name of its own first: it's never half there)
         let mut from = std::fs::File::open(here)?;
@@ -148,6 +165,9 @@ fn bring(here: &Path, rel: &Path, to: &Path, long: u64) -> Result<()> {
         }
         placed.map(|_| ())
     });
+    // (its name too, where a folder can be told to)
+    #[cfg(unix)]
+    let done = done.and_then(|()| std::fs::File::open(&dir)?.sync_all().or(Ok(())));
     let done = done.and_then(|()| std::fs::rename(&held, here));
     if done.is_err() {
         let _ = std::fs::remove_file(&held);
@@ -174,6 +194,8 @@ fn clear_halves(to: &Path) {
 #[derive(Default)]
 pub struct Bringing {
     seen: HashSet<PathBuf>,
+    /// those that couldn't be put there, this time
+    wont: HashSet<PathBuf>,
 }
 
 impl Bringing {
@@ -181,8 +203,20 @@ impl Bringing {
         let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
         let (mut problem, mut any) = (Ok(()), false);
         let mut seen = HashSet::new();
-        for (file, m) in all_in(from) {
-            if unfinished(&file) || only_kept(&file, &m) {
+        let all: Vec<_> = all_in(from).filter(|(f, _)| !unfinished(f)).collect();
+        let dated = all.iter().any(|(_, m)| has_the_date(m));
+        for (file, m) in all {
+            if has_the_date(&m) {
+                continue;
+            }
+            if blank(&file, &m) {
+                if !dated && from.join(CAME).exists() {
+                    // (none has its date: they were copied here from elsewhere without it)
+                    files::set_date(&file, SystemTime::UNIX_EPOCH + KEPT)?;
+                } else if ended {
+                    // (a photo that was lost when the power went: it's fetched again)
+                    std::fs::remove_file(&file)?;
+                }
                 continue;
             }
             if !ended && !self.seen.contains(&file) {
@@ -190,15 +224,33 @@ impl Bringing {
                 continue;
             }
             // (its drive was taken out: nothing is made where it used to be)
-            if !to.is_dir() {
+            if !to.is_dir() || is_away(from, to) {
                 return Err(ErrorKind::NotFound.into());
+            }
+            if !any {
+                std::fs::write(from.join(CAME), b"")?;
             }
             any = true;
             let rel = file.strip_prefix(from).unwrap_or(&file).to_path_buf();
+            if self.wont.contains(&file) {
+                continue;
+            }
             if let Err(e) = bring(&file, &rel, to, m.len()) {
-                // (it stays here, and is tried again at the next look)
-                problem = Err(e);
-                seen.insert(file);
+                // (it stays here, and is tried again at the next check; one that's too large for that drive, or has a name
+                // it can't have, doesn't make the others wait)
+                crate::note!(
+                    "iCloud: a photo couldn't be put in its folder: {}",
+                    e.kind()
+                );
+                let never = [
+                    ErrorKind::FileTooLarge,
+                    ErrorKind::InvalidInput,
+                    ErrorKind::InvalidFilename,
+                ];
+                if !never.contains(&e.kind()) {
+                    problem = Err(e);
+                }
+                self.wont.insert(file);
             }
         }
         self.seen = seen;
@@ -212,8 +264,9 @@ impl Bringing {
 /// The photos and videos in a folder, and how long each is. None: it couldn't all be read.
 fn photos_in(to: &Path) -> Option<Vec<(PathBuf, u64)>> {
     let mut all = Vec::new();
-    for e in walkdir::WalkDir::new(to) {
-        let e = e.ok()?;
+    std::fs::read_dir(to).ok()?;
+    // (a drive's own folders can't be read, like lost+found)
+    for e in walkdir::WalkDir::new(to).into_iter().flatten() {
         let photo = |p: &Path| {
             file_types::is_supported_picture(p)
                 || file_types::is_supported_video(p)
@@ -235,11 +288,15 @@ pub fn begin(to: &Path) -> Result<()> {
 
 fn begin_in(from: &Path, to: &Path) -> Result<()> {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
-    let Some(photos) = photos_in(to) else {
-        return Ok(());
-    };
+    std::fs::create_dir_all(from)?;
+    if is_a_drive(to) {
+        std::fs::write(mark(from), b"")?;
+    } else {
+        let _ = std::fs::remove_file(mark(from));
+    }
+    let photos = photos_in(to).ok_or(ErrorKind::NotFound)?;
     let mut known = false;
-    for (file, m) in all_in(from) {
+    for (file, m) in all_in(from).filter(|(f, _)| !unfinished(f)) {
         if only_kept(&file, &m) {
             known = true;
             if photos.is_empty() {
@@ -247,8 +304,14 @@ fn begin_in(from: &Path, to: &Path) -> Result<()> {
             }
         }
     }
-    if known {
+    if known && !photos.is_empty() {
         return Ok(());
+    }
+    if let Ok(z) = iana_time_zone::get_timezone() {
+        std::fs::write(from.join(ZONE), z)?;
+    }
+    if !photos.is_empty() {
+        std::fs::write(from.join(CAME), b"")?;
     }
     for (rel, long) in photos {
         let at = from.join(rel);
@@ -260,11 +323,34 @@ fn begin_in(from: &Path, to: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Nothing in the folder, though photos came into it: most likely its drive isn't there, and this is only
-/// the place where it goes.
+/// Where the computer was when the first photos came. Their folders go by the month, and a photo from the
+/// first hours of one would belong to another in another time zone, and come again.
+const ZONE: &str = ".zone.held";
+
+/// Places are kept here. (If none has its date, it was lost on the way here from another computer.)
+const CAME: &str = ".came.held";
+
+pub fn zone(from: &Path) -> Option<String> {
+    let z = std::fs::read_to_string(from.join(ZONE)).ok()?;
+    let fits = |c: char| c.is_ascii_alphanumeric() || "/_+-".contains(c);
+    (!z.is_empty() && z.chars().all(fits)).then_some(z)
+}
+
+/// Is a drive mounted right there?
+fn is_a_drive(to: &Path) -> bool {
+    let to = to.canonicalize().unwrap_or_default();
+    let drive = |p: &Path| files::which(p).map(|w| w.0);
+    to.parent().is_some_and(|up| drive(up) != drive(&to))
+}
+
+fn mark(from: &Path) -> PathBuf {
+    from.join(".a-drive.held")
+}
+
+/// A drive was mounted on the folder itself when it was chosen, and now it's only the place where it goes:
+/// what would be put there couldn't be seen once the drive is back.
 pub fn is_away(from: &Path, to: &Path) -> bool {
-    let empty = std::fs::read_dir(to).map_or(true, |mut d| d.next().is_none());
-    empty && all_in(from).any(|(f, m)| only_kept(&f, &m))
+    mark(from).exists() && !is_a_drive(to)
 }
 
 #[cfg(test)]
@@ -375,11 +461,31 @@ mod tests {
         assert!(Bringing::default().bring(&from, &to, true).is_err());
         assert!(!d.path().join("drive").exists() && long(from.join("a/1.JPG")) == 3);
         std::fs::create_dir_all(&to).unwrap();
-        assert!(!is_away(&from, &to), "nothing came yet");
+        // (a drive was mounted right there when it was chosen)
+        std::fs::write(mark(&from), b"").unwrap();
+        assert!(Bringing::default().bring(&from, &to, true).is_err());
+        assert!(!to.join("a").exists() && long(from.join("a/1.JPG")) == 3);
+        // (it's a plain folder, chosen anew)
+        begin_in(&from, &to).unwrap();
         Bringing::default().bring(&from, &to, true).unwrap();
-        assert!(!is_away(&from, &to));
+        // emptied on purpose: new ones still come
         std::fs::remove_dir_all(to.join("a")).unwrap();
-        assert!(is_away(&from, &to));
+        put(&from, "a/2.JPG", b"two");
+        Bringing::default().bring(&from, &to, true).unwrap();
+        assert!(to.join("a/2.JPG").exists() && !to.join("a/1.JPG").exists());
+    }
+
+    #[test]
+    fn one_lost_with_the_power_is_fetched_again() {
+        let d = tempfile::tempdir().unwrap();
+        let (from, to) = (d.path().join("in"), d.path().join("to"));
+        std::fs::create_dir_all(&to).unwrap();
+        put(&from, "a/1.JPG", b"one");
+        Bringing::default().bring(&from, &to, true).unwrap();
+        put(&from, "a/2.JPG", &[0; 5000]);
+        Bringing::default().bring(&from, &to, true).unwrap();
+        assert!(!from.join("a/2.JPG").exists() && !to.join("a/2.JPG").exists());
+        assert!(from.join("a/1.JPG").exists());
     }
 
     #[test]
@@ -401,7 +507,7 @@ mod tests {
         // all deleted, though the folders are still there: everything is wanted again
         std::fs::remove_file(to.join("2026/01/IMG_1.JPG")).unwrap();
         begin_in(&from, &to).unwrap();
-        assert_eq!(all_in(&from).count(), 0);
+        assert_eq!(all_in(&from).filter(|f| !unfinished(&f.0)).count(), 0);
         // (and one that can't be read says nothing)
         assert!(begin(&d.path().join("no")).is_err());
     }
