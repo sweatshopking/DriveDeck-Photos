@@ -7,6 +7,7 @@
 #![allow(dead_code)]
 
 mod highlights;
+mod lens;
 mod light;
 pub(super) mod rows;
 mod sensor;

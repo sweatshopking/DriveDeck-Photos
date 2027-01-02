@@ -433,7 +433,10 @@ fn gets_to(px: &[[u16; 4]], w: usize, pattern: &[u8], most: f32) -> [f32; 3] {
             let (before, last) = n[from..=top].split_at(wide);
             let (before, much) = (before.iter().sum::<u32>(), last.iter().sum::<u32>());
             let first = last.iter().position(|c| *c > much / 10)?;
-            (much > least && much > before * times).then_some(from + wide + first)
+            // (something evenly lit is a heap as well, but thins out upwards: a full one ends at once. So many dots
+            // in so narrow a heap would be no noise either)
+            let ends = last[wide - 1] * 4 > *last.iter().max()? || much > 15_000;
+            (much > least && much > before * times && ends).then_some(from + wide + first)
         };
         match heap(2, 40, 10)
             .or_else(|| heap(2, 200, 3))
@@ -724,6 +727,16 @@ mod tests {
         assert!((got - 0.9).abs() < 0.01, "a lamp: {got}");
         let got = few(&|i| 9005 + (i % 4 * 30) as u16, 2000);
         assert!((got - 0.9).abs() < 0.01, "spread: {got}");
+        // (one evenly lit lamp at seven tenths, with a little noise, isn't full)
+        let bell = |i: usize| -> u16 {
+            let sum = (1..13)
+                .map(|k| (i * 7919 * k + k * 104_729) % 1009)
+                .sum::<usize>();
+            (7000.0 + (sum as f32 / 1009.0 - 6.0) * 25.0) as u16
+        };
+        for n in [300, 1000, 5000, 20_000, 100_000] {
+            assert_eq!(few(&bell, n), 1.0, "{n}");
+        }
         // (something plain that isn't full has a heap too, but not such a sharp one)
         let got = few(&|i| 8000 + (i * 7 % 13 * i % 400) as u16, 100);
         assert_eq!(got, 1.0);
