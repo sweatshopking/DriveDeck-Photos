@@ -137,10 +137,15 @@ impl Notes {
         now.closing || now.left.iter().any(|p| p == file)
     }
 
-    /// Photos is closing as it should: what's still open didn't end it.
+    /// Photos is closing as it should: nothing more is opened.
     pub fn leave(&self) {
+        self.now().closing = true;
+        self.let_go();
+    }
+
+    /// The window is closed: what's open just now didn't end Photos. (What's being saved still opens more.)
+    pub fn let_go(&self) {
         let mut now = self.now();
-        now.closing = true;
         for note in now.open.drain(..) {
             let _ = std::fs::remove_file(note);
         }

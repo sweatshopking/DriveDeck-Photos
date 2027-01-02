@@ -177,7 +177,8 @@ fn save(s: &mut State, ui: &PhotosWindow) {
     let targets = targets(s);
     let run = STOP.fetch_add(1, Ordering::AcqRel) + 1;
     change(s, ui, move |lib| {
-        let on = || STOP.load(Ordering::Acquire) == run;
+        // (and no more of them once the window is closed: nobody could stop it then)
+        let on = || STOP.load(Ordering::Acquire) == run && !CLOSED.load(Ordering::Acquire);
         // (each takes about a second and a lot of memory: a few at a time)
         let most = std::thread::available_parallelism().map_or(1, |n| (n.get() / 4).clamp(1, 3));
         let done = edit_all(lib, &targets, &plan, copies, &originals(), most, &on, &far);
@@ -203,7 +204,7 @@ fn edit_all(
         if !on() {
             break;
         }
-        let made: Vec<Result<save::Finished, String>> = std::thread::scope(|t| {
+        let made: Vec<Result<Made, String>> = std::thread::scope(|t| {
             let all: Vec<_> = some
                 .iter()
                 .map(|x| t.spawn(move || carefully(|| one(x, plan)).flatten()))
@@ -219,10 +220,10 @@ fn edit_all(
                 // (stopped: what's saved stays, and can be taken back)
                 _ if !on() => break,
                 Err(why) => (None, Some(why)),
-                Ok(m) => {
+                Ok((m, read)) => {
                     let place = !copies && save::same_kind(std::path::Path::new(&t.path));
                     let (c, why) = if place {
-                        changes::save_over(lib, t.clone(), &m.bytes, kept)
+                        changes::save_over_read(lib, t.clone(), &m.bytes, kept, read)
                     } else {
                         changes::save_copy(lib, t.clone(), &m.bytes, m.ext)
                     };
@@ -245,13 +246,17 @@ fn edit_all(
     (Change::Many(done), problem)
 }
 
-fn one(t: &Target, plan: &Plan) -> Result<save::Finished, String> {
+/// An edited photo, and what the photo's file was when it was made from it.
+type Made = (save::Finished, Option<[u8; 32]>);
+
+fn one(t: &Target, plan: &Plan) -> Result<Made, String> {
     let file = crate::online::here(&t.root.join(&t.path))?;
+    let read = changes::content(&file);
     let small = || {
         let p = crate::engine::thumbs::decode(&file)?;
         Some(p.thumbnail(1280, 1280).into_rgba8())
     };
-    save::finish(&file, &plan.edit(small))
+    Ok((save::finish(&file, &plan.edit(small))?, read))
 }
 
 /// A photo with what goes by the same name: a Live Photo's video, and its RAW.

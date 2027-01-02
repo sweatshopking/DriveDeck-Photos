@@ -20,6 +20,9 @@ use std::time::{Duration, Instant};
 
 use crate::engine::fetch;
 
+mod took;
+pub use took::start_over;
+
 /// What stands for it among the accounts in Options.
 pub const ID: &str = "icloud:";
 pub const ABOUT: &str = "https://github.com/icloud-photos-downloader/icloud_photos_downloader";
@@ -260,6 +263,22 @@ pub fn change(how: impl FnOnce(&mut Known)) {
     }
 }
 
+static SIGNS_IN: AtomicU64 = AtomicU64::new(0);
+
+/// A sign-in begins, by its number: what an older one leaves behind is this one's now.
+pub fn signs_in(which: u64) {
+    let _one = FILE.lock().unwrap_or_else(|e| e.into_inner());
+    SIGNS_IN.store(which, Ordering::Release);
+}
+
+/// A sign-in was called off: nothing of it stays, unless there's a newer one, or it's connected.
+pub fn called_off(which: u64) {
+    let _one = FILE.lock().unwrap_or_else(|e| e.into_inner());
+    if SIGNS_IN.load(Ordering::Acquire) == which && known().is_none() {
+        let _ = std::fs::remove_dir_all(home());
+    }
+}
+
 /// Disconnects it: the sign-in goes, what was copied stays.
 pub fn forget() -> std::io::Result<()> {
     stop();
@@ -355,6 +374,7 @@ fn an_address() -> String {
 fn arguments(
     address: &str,
     k: &Known,
+    to: &Path,
     session: &Path,
     only_sign_in: bool,
     all: bool,
@@ -376,10 +396,7 @@ fn arguments(
     ]
     .map(String::from)
     .into();
-    a.extend([
-        "--directory".into(),
-        k.folder.to_string_lossy().into_owned(),
-    ]);
+    a.extend(["--directory".into(), to.to_string_lossy().into_owned()]);
     a.extend([
         "--cookie-directory".into(),
         session.to_string_lossy().into_owned(),
@@ -396,10 +413,25 @@ fn arguments(
     a
 }
 
+/// Keeps what a program says, its last words only.
+fn hears(mut out: impl Read + Send + 'static, said: Arc<Mutex<Vec<u8>>>) {
+    std::thread::spawn(move || {
+        let mut part = [0; 4096];
+        while let Ok(n @ 1..) = out.read(&mut part) {
+            let mut s = said.lock().unwrap_or_else(|e| e.into_inner());
+            s.extend_from_slice(&part[..n]);
+            let over = s.len().saturating_sub(16 << 10);
+            s.drain(..over);
+        }
+    });
+}
+
 impl Run {
     pub fn start(program: &Path, k: &Known, only_sign_in: bool, all: bool) -> std::io::Result<Run> {
         let address = an_address();
-        let args = arguments(&address, k, &session()?, only_sign_in, all);
+        let to = took::folder(k);
+        drivedeck_core::core::create_private_dir(&to)?;
+        let args = arguments(&address, k, &to, &session()?, only_sign_in, all);
         Self::with(program, &args, format!("{address}:8080"))
     }
 
@@ -407,7 +439,7 @@ impl Run {
         let mut c = quiet(program);
         c.args(args)
             .stdin(Stdio::null())
-            .stdout(Stdio::null())
+            .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         #[cfg(unix)]
         {
@@ -440,18 +472,12 @@ impl Run {
         #[cfg(windows)]
         let job = job::Job::with(&child);
         let said = Arc::new(Mutex::new(Vec::new()));
-        if let Some(mut out) = child.stderr.take() {
-            let said = said.clone();
-            std::thread::spawn(move || {
-                let mut part = [0; 4096];
-                while let Ok(n @ 1..) = out.read(&mut part) {
-                    let mut s = said.lock().unwrap_or_else(|e| e.into_inner());
-                    s.extend_from_slice(&part[..n]);
-                    // (only its last words matter)
-                    let over = s.len().saturating_sub(16 << 10);
-                    s.drain(..over);
-                }
-            });
+        // (its log goes to the one, and what ends it suddenly to the other)
+        if let Some(out) = child.stdout.take() {
+            hears(out, said.clone());
+        }
+        if let Some(out) = child.stderr.take() {
+            hears(out, said.clone());
         }
         Ok(Run {
             child,
@@ -744,7 +770,12 @@ fn ended(k: &mut Known, end: End, all: bool, now: u64) {
 }
 
 fn one_check(k: &Known, all: bool, tell: &impl Fn(), off: &dyn Fn() -> bool) -> Option<End> {
-    let full = || free(&k.folder).is_some_and(|f| f < SPARE);
+    let from = took::folder(k);
+    let full = || {
+        [&k.folder, &from]
+            .iter()
+            .any(|d| free(d).is_some_and(|f| f < SPARE))
+    };
     if full() {
         return Some(End::Failed(Trouble::Full));
     }
@@ -753,7 +784,22 @@ fn one_check(k: &Known, all: bool, tell: &impl Fn(), off: &dyn Fn() -> bool) -> 
     };
     let run = std::fs::create_dir_all(&k.folder).and_then(|()| Run::start(&program, k, false, all));
     match run {
-        Ok(run) => follow(run, tell, off, &full),
+        Ok(run) => {
+            let mut bringing = took::Bringing::default();
+            let mut bring = |ended: bool| bringing.bring(&from, &k.folder, ended);
+            let end = follow(run, tell, off, &full, &mut bring);
+            // (also after one that didn't work, or was stopped: what came is whole)
+            match (bring(true), end) {
+                (Err(e), Some(End::Done)) => {
+                    crate::note!(
+                        "iCloud: what was copied couldn't be put in its folder: {}",
+                        e.kind()
+                    );
+                    Some(End::Failed(Trouble::Other))
+                }
+                (_, end) => end,
+            }
+        }
         Err(e) => {
             crate::note!("iCloud: {}", crate::log::own(e));
             Some(End::Failed(Trouble::Other))
@@ -766,6 +812,7 @@ fn follow(
     tell: &impl Fn(),
     off: &dyn Fn() -> bool,
     full: &dyn Fn() -> bool,
+    bring: &mut dyn FnMut(bool) -> std::io::Result<()>,
 ) -> Option<End> {
     let mut turns = 0u32;
     loop {
@@ -787,6 +834,11 @@ fn follow(
             }
         }
         turns += 1;
+        // (twice a minute: with many photos a look takes a moment)
+        if turns.is_multiple_of(60) && GOT.load(Ordering::Acquire) > 0 {
+            let _ = bring(false);
+            tell();
+        }
         std::thread::sleep(Duration::from_millis(500));
     }
 }
@@ -900,7 +952,14 @@ mod tests {
     #[test]
     fn it_only_ever_fetches() {
         for (sign_in, all) in [(true, false), (false, true), (false, false)] {
-            let a = arguments("127.1.2.3", &one(), Path::new("/s"), sign_in, all);
+            let a = arguments(
+                "127.1.2.3",
+                &one(),
+                Path::new("/in"),
+                Path::new("/s"),
+                sign_in,
+                all,
+            );
             assert_eq!(a[..2], ["--webui-host", "127.1.2.3"]);
             for bad in ["delete", "prune", "keep-icloud", "keyring"] {
                 assert!(!a.iter().any(|x| x.contains(bad)), "{a:?}");
@@ -953,7 +1012,13 @@ mod tests {
     #[cfg(unix)]
     fn a_check_ends_as_it_should() {
         let go = |script: &str, state, off: bool, full: bool| {
-            follow(pretend(script, state), &|| {}, &|| off, &|| full)
+            follow(
+                pretend(script, state),
+                &|| {},
+                &|| off,
+                &|| full,
+                &mut |_| Ok(()),
+            )
         };
         let slow = "sleep 60";
         assert!(matches!(
@@ -962,6 +1027,16 @@ mod tests {
         ));
         assert!(matches!(
             go("echo ACCESS_DENIED >&2; exit 1", "syncing", false, false),
+            Some(End::Failed(Trouble::Closed))
+        ));
+        // (icloudpd says what's wrong where others say what goes well)
+        assert!(matches!(
+            go(
+                "echo 'ERROR x (ACCESS_DENIED)'; exit 1",
+                "syncing",
+                false,
+                false
+            ),
             Some(End::Failed(Trouble::Closed))
         ));
         assert!(matches!(

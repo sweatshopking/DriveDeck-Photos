@@ -2218,11 +2218,12 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     let ended = ui.run();
     CLOSED.store(true, Ordering::Release);
     // (a video that's open just now didn't end Photos)
-    crate::engine::tried::notes().leave();
+    crate::engine::tried::notes().let_go();
     // (closed in the middle of a delete or a save: that's finished first)
     while WORKING.load(Ordering::Acquire) > 0 {
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
+    crate::engine::tried::notes().leave();
     ended
 }
 
@@ -5972,6 +5973,7 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
         return;
     };
     change(s, ui, move |lib| {
+        let read = changes::content(&file);
         let made = match save::finish(&file, &edit) {
             Ok(m) => m,
             Err(e) => return (Change::Moved(Vec::new()), Some(e)),
@@ -5979,7 +5981,7 @@ fn save_edit(s: &mut State, ui: &PhotosWindow, file: PathBuf, edit: Edit, copy: 
         let done = if copy {
             changes::save_copy(lib, t, &made.bytes, made.ext)
         } else {
-            changes::save_over(lib, t, &made.bytes, &originals())
+            changes::save_over_read(lib, t, &made.bytes, &originals(), read)
         };
         if !done.0.is_empty() {
             *SAID.lock().unwrap_or_else(|e| e.into_inner()) = lost(&made, copy);

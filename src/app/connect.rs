@@ -764,6 +764,7 @@ fn apple_sign_in(ui: &PhotosWindow, k: icloud::Known) {
             tell(me, At::NoIcloud, no_icloudpd(String::new()));
             return;
         };
+        icloud::signs_in(me);
         let mut run = match icloud::Run::start(&program, &k, true, false) {
             Ok(r) => r,
             Err(e) => return failed(tr!("Couldn't start the sign-in process: {}", e)),
@@ -774,9 +775,7 @@ fn apple_sign_in(ui: &PhotosWindow, k: icloud::Known) {
             if TRY.load(Ordering::Acquire) != me {
                 drop(run);
                 // (nothing of one that was called off stays)
-                if icloud::known().is_none() {
-                    let _ = icloud::forget();
-                }
+                icloud::called_off(me);
                 return;
             }
             match run.ended() {
@@ -811,6 +810,9 @@ fn apple_sign_in(ui: &PhotosWindow, k: icloud::Known) {
             trouble: icloud::Trouble::None,
             ..k.clone()
         };
+        if icloud::known().is_none() {
+            icloud::start_over(&k);
+        }
         let kept = std::fs::create_dir_all(&k.folder).and_then(|()| icloud::keep(&k));
         if let Err(e) = kept {
             return failed(tr!("It can't be kept on this computer: {}", e));

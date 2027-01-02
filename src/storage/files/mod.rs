@@ -444,7 +444,7 @@ pub fn local_name(name: &str) -> String {
     }
 }
 
-fn same_content(a: &Path, b: &Path) -> Result<bool> {
+pub fn same_content(a: &Path, b: &Path) -> Result<bool> {
     use std::io::{BufRead, BufReader};
     let (a, b) = (std::fs::File::open(a)?, std::fs::File::open(b)?);
     if a.metadata()?.len() != b.metadata()?.len() {
