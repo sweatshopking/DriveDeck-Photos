@@ -15,6 +15,7 @@ pub mod read;
 pub mod results;
 pub mod scan;
 pub mod seen;
+pub mod sorted;
 pub mod twins;
 pub mod yours;
 
@@ -268,6 +269,12 @@ CREATE INDEX twins_of ON twins (of);
 ", "
 -- what kind of photo it looks like (engine/category.rs). None: not told yet
 ALTER TABLE seen ADD COLUMN kind INTEGER;
+", "
+-- Quick sort (library/sorted.rs): what was said of a photo
+CREATE TABLE sorted (
+    item INTEGER PRIMARY KEY,
+    bin INTEGER NOT NULL
+);
 "];
 
 /// What a spot is called, as kept.

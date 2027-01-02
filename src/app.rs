@@ -217,6 +217,7 @@ mod save_copies;
 mod sky_page;
 mod slideshow;
 mod stacked;
+mod tidy;
 mod updates;
 
 struct State {
@@ -237,6 +238,9 @@ struct State {
     done: Vec<Change>,
     /// The Duplicates page; and the lot of it that's being looked at in the viewer.
     copies: copies_page::Page,
+    /// The page for tidying up, and what of it leaves the timeline.
+    tidy: tidy::Page,
+    hidden: tidy::Hidden,
     skies: sky_page::Page,
     lot: Option<HashSet<i64>>,
     /// The videos of Live Photos, by their photo: they aren't shown apart.
@@ -391,6 +395,8 @@ impl State {
             offered: Vec::new(),
             done: Vec::new(),
             copies: copies_page::Page::default(),
+            tidy: tidy::Page::default(),
+            hidden: tidy::Hidden::load(),
             skies: sky_page::Page::default(),
             keep: None,
             added_to: None,
@@ -678,8 +684,18 @@ fn leave_photo(s: &mut State, ui: &PhotosWindow) {
     crate::player::close(ui);
 }
 
+#[cfg(not(test))]
 fn library_file() -> PathBuf {
     drivedeck_core::core::data_home().join("drivedeck-photos/library.db")
+}
+
+/// (A test never opens the library of whoever runs it: that would bring it up to a version the
+/// Photos they use can't read.)
+#[cfg(test)]
+fn library_file() -> PathBuf {
+    static DIR: std::sync::LazyLock<tempfile::TempDir> =
+        std::sync::LazyLock::new(|| tempfile::tempdir().unwrap());
+    DIR.path().join("library.db")
 }
 
 /// The library, for a quick look from the window's thread: opened once and kept.
@@ -880,6 +896,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         });
     });
     copies_page::connect(&ui);
+    tidy::connect(&ui);
     ribbon::connect(&ui);
     sky_page::connect(&ui);
     stacked::connect(&ui);
@@ -897,6 +914,7 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     print_page::connect(&ui);
     many::connect(&ui);
     updates::connect(&ui);
+    updates::world_by_itself();
     connect::watch_icloud();
     ui.global::<F>().set_on(crate::settings::load().content);
     ui.global::<H>()
@@ -905,6 +923,9 @@ pub fn run(asked: Option<PathBuf>) -> Result<(), slint::PlatformError> {
         with(|s, ui| {
             if k == 9 {
                 return copies_page::open(s, ui);
+            }
+            if k == 3 {
+                return tidy::open(s, ui);
             }
             match u8::try_from(k - 3) {
                 // (the one that's ticked: any again)
@@ -2692,6 +2713,7 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
         });
     }
     for (n, click) in shot.clicks.iter().flat_map(|c| c.split(',')).enumerate() {
+        let place = n;
         use slint::platform::{PointerEventButton, WindowEvent};
         // ("back" and "forward": the mouse's side buttons)
         if let Some(back) = [("back", true), ("forward", false)]
@@ -2715,6 +2737,23 @@ fn take_shot(ui: &PhotosWindow, shot: crate::shot::Shot) -> [slint::Timer; 3] {
                     let text = key.clone();
                     ui.window().dispatch_event(WindowEvent::KeyPressed { text });
                     (ui.window()).dispatch_event(WindowEvent::KeyReleased { text: key });
+                }
+            });
+            continue;
+        }
+        // ("tidy 1": that page of Tidy up)
+        if let Some(n) = click.trim().strip_prefix("tidy ") {
+            let (w, chore) = (ui.as_weak(), n.parse().unwrap_or(0));
+            let at = 5250 + 700 * place as u64;
+            slint::Timer::single_shot(Duration::from_millis(at), move || {
+                if let Some(ui) = w.upgrade() {
+                    ui.global::<Tidy>().invoke_open();
+                    ui.global::<Tidy>().invoke_choose(chore);
+                    // ("tidy 71": its first month, being sorted)
+                    if chore > 10 {
+                        ui.global::<Tidy>().invoke_choose(chore / 10);
+                        ui.global::<Tidy>().invoke_tick_group(0);
+                    }
                 }
             });
             continue;
@@ -3729,6 +3768,7 @@ fn settle(s: &mut State, ui: &PhotosWindow) {
         content_page::look(s);
         reading_page::look(s);
         copies_page::still_there(s, ui);
+        tidy::refresh(s, ui);
         open_asked(s, ui);
     }
 }
@@ -3786,6 +3826,13 @@ fn open_asked(s: &mut State, ui: &PhotosWindow) {
     } else if let Some(i) = loose::in_timeline(s, ui, &account, &rel) {
         s.to_open = None;
         open(s, ui, i);
+    } else if let Some(id) = (s.all.iter())
+        .find(|i| everywhere(s, i).any(|c| c.account == account && c.path == rel))
+        .map(|i| i.id)
+    {
+        // (left out of the timeline)
+        s.to_open = None;
+        copies_page::look(s, ui, HashSet::from([id]), Some(id));
     } else if path.is_file() {
         // (not found by the scan yet, or left out)
         loose::take_in(s, ui, path, account, rel);
@@ -4099,6 +4146,7 @@ fn apply_filter(s: &mut State) {
     s.items = albums::fitting(s, &rule)
         .into_iter()
         .filter(|i| of.as_ref().is_none_or(|o| o.contains(&i.id)))
+        .filter(|i| tidy::in_timeline(s, i))
         .cloned()
         .collect();
     stacked::fold(s);
@@ -5104,6 +5152,23 @@ fn apart(off: i64) -> String {
 /// Notes where photos were taken (None: not known after all), and shows it. While others are being
 /// saved it waits for its turn.
 fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, f64)>) {
+    tell_each(s, ui, ids.into_iter().map(|i| (i, at)).collect(), false);
+}
+
+/// The same, each its own, and only for those that still have none.
+fn fill_places(s: &mut State, ui: &PhotosWindow, at: Vec<(i64, (f64, f64))>) {
+    let each = at.into_iter().map(|(i, at)| (i, Some(at))).collect();
+    tell_each(s, ui, each, true);
+}
+
+fn tell_each(
+    s: &mut State,
+    ui: &PhotosWindow,
+    each: Vec<(i64, Option<(f64, f64)>)>,
+    missing_only: bool,
+) {
+    let at = each.first().and_then(|e| e.1);
+    let ids: Vec<i64> = each.iter().map(|e| e.0).collect();
     let waits = ui.get_busy();
     ui.set_busy(true);
     PLACING.fetch_add(1, Ordering::AcqRel);
@@ -5128,7 +5193,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
             // (where they are now: what went before may have moved them)
             let mut of = Vec::new();
             let mut missing = 0;
-            for id in &ids {
+            for (id, at) in &each {
                 if let Some((account, path)) = l.place_of(*id)?
                     && let Some(root) = roots.get(&account).cloned()
                 {
@@ -5137,7 +5202,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                         root,
                         path,
                     };
-                    of.push((t, at));
+                    of.push((t, *at));
                 } else {
                     missing += 1;
                 }
@@ -5149,18 +5214,18 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 Some((has, l.told_place(id).ok().flatten().is_some()))
             };
             let known: Vec<_> = of.iter().map(|o| has(&o.0).unwrap_or_default()).collect();
-            let wrong = known.iter().all(|k| k.0);
+            let wrong = known.iter().all(|k| k.0) && !missing_only;
             if at.is_some() && !wrong {
                 let mut k = known.iter();
-                of.retain(|_| k.next().is_some_and(|k| !k.0 || k.1));
+                of.retain(|_| k.next().is_some_and(|k| !k.0 || (k.1 && !missing_only)));
             }
             // (those that say so already)
             let near =
                 |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 1e-5 && (a.1 - b.1).abs() < 1e-5;
-            let there = |t: &Target| {
+            let there = |(t, at): &changes::Placed| {
                 let id = l.id_of(&t.account, &t.path).ok().flatten()?;
                 let d = l.details(id).ok().flatten()?;
-                Some(near((d.latitude?, d.longitude?), at?))
+                Some(near((d.latitude?, d.longitude?), (*at)?))
             };
             let kept_own = known.len() - of.len();
             // (only Photos knows it, though the file could hold it: it's tried again)
@@ -5170,7 +5235,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 let can = crate::engine::place_in::can(std::path::Path::new(&t.path));
                 Some(told && can && !l.place_in_file(id).ok()?)
             };
-            of.retain(|o| !there(&o.0).unwrap_or(false) || unwritten(&o.0).unwrap_or(false));
+            of.retain(|o| !there(o).unwrap_or(false) || unwritten(&o.0).unwrap_or(false));
             let asked = of.len();
             let own = of.iter().any(|(t, _)| {
                 let id = l.id_of(&t.account, &t.path).ok().flatten();
@@ -5274,6 +5339,7 @@ fn tell_place(s: &mut State, ui: &PhotosWindow, ids: Vec<i64>, at: Option<(f64, 
                 {
                     place_again(s, ui, id);
                 }
+                tidy::refresh(s, ui);
             });
         });
     });
@@ -6628,6 +6694,7 @@ fn marks_changed(s: &mut State, ui: &PhotosWindow) {
     // (a year's favourites, and which photo is on a card)
     memories_again(s, ui);
     albums::shelves(s);
+    tidy::refresh(s, ui);
     if s.album.is_some() || s.stars > 0 || s.category > 0 {
         apply_filter(s);
         // (the photo being viewed was taken out: back to the album)
@@ -7094,11 +7161,12 @@ impl MadeFrom {
         }
     }
 
-    fn look(&self) -> (Vec<Memory>, bool) {
-        let days = self.photos.iter().map(|p| (p.0, p.1));
-        let (mut memories, exact) = crate::memories::of(days, self.today);
-        let photos: Vec<crate::memories::Photo> = self
-            .photos
+    fn trips(&self) -> Vec<Memory> {
+        crate::memories::all_trips(&self.with_places(), self.today)
+    }
+
+    fn with_places(&self) -> Vec<crate::memories::Photo<'_>> {
+        self.photos
             .iter()
             .map(|&(id, day, dated, loved)| {
                 let placed = self.placed.get(&id);
@@ -7111,7 +7179,13 @@ impl MadeFrom {
                     loved,
                 }
             })
-            .collect();
+            .collect()
+    }
+
+    fn look(&self) -> (Vec<Memory>, bool) {
+        let days = self.photos.iter().map(|p| (p.0, p.1));
+        let (mut memories, exact) = crate::memories::of(days, self.today);
+        let photos = self.with_places();
         let people: Vec<(&str, &HashSet<i64>)> =
             self.people.iter().map(|(n, p)| (n.as_str(), p)).collect();
         let more = crate::memories::more(&photos, &people, self.today);
@@ -7459,6 +7533,7 @@ fn show(s: &mut State, ui: &PhotosWindow) {
         ..MenuRow::default()
     });
     rows.push(row(9, &tr!("Find duplicates…"), false));
+    rows.push(row(3, &tr!("Tidy up…"), false));
     if slint::Model::iter(&ui.get_filter_rows()).ne(rows.iter().cloned()) {
         ui.set_filter_rows(ModelRc::new(VecModel::from(rows)));
     }
@@ -7749,6 +7824,7 @@ fn evict(s: &mut State, view_h: f32) {
         )
         .collect();
     let mut keep: HashSet<i64> = keep.union(&s.copies.near).copied().collect();
+    keep.extend(&s.tidy.near);
     keep.extend(&s.skies.near);
     // (thrown out while the map shows them, they'd come and go without end)
     if s.view == 5 {
@@ -8330,6 +8406,7 @@ fn refresh_soon(_s: &mut State, _ui: &PhotosWindow) {
                 show_faces_here(s, ui, id);
             }
             copies_page::pictures(s, ui);
+            tidy::show(s, ui);
             sky_page::pictures(s, ui);
         });
     });

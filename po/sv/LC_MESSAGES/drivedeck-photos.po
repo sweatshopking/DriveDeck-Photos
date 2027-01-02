@@ -520,6 +520,9 @@ msgstr "Hämtar listan, {} %"
 msgid "On, everywhere in the world. Turning it off frees 97 MB"
 msgstr "På, överallt i världen. Om du stänger av det frigörs 97 MB"
 
+msgid "On. The list comes by itself, 97 MB once"
+msgstr "På. Listan kommer av sig själv, 97 MB en gång"
+
 msgid "Fetches 97 MB once, then never goes online"
 msgstr "Hämtar 97 MB en gång och går sedan aldrig online"
 
@@ -605,6 +608,15 @@ msgstr "Spara"
 
 msgid "Tidy up"
 msgstr "Städa upp"
+
+msgid "Screenshots, documents, and more"
+msgstr "Skärmbilder, dokument och mer"
+
+msgid "Delete them in one go, or leave them out of the timeline"
+msgstr "Ta bort dem på en gång, eller håll dem utanför tidslinjen"
+
+msgid "Tidy up…"
+msgstr "Städa…"
 
 msgid "Duplicates"
 msgstr "Dubbletter"
@@ -1066,7 +1078,9 @@ msgid "{} ticked · {}"
 msgstr "{} markerade · {}"
 
 msgid "Delete it…"
-msgstr "Ta bort den…"
+msgid_plural "Delete these {n}…"
+msgstr[0] "Ta bort…"
+msgstr[1] "Ta bort dessa {n}…"
 
 msgid "Delete the first {}…"
 msgstr "Ta bort de första {}…"
@@ -1655,6 +1669,36 @@ msgstr "{} s"
 msgid "End the slideshow"
 msgstr "Avsluta bildspelet"
 
+msgid "Leave them out of the timeline"
+msgstr "Håll dem utanför tidslinjen"
+
+msgid "Nothing happens until you press the button, and everything can be undone."
+msgstr "Inget händer förrän du trycker på knappen, och allt kan ångras."
+
+msgid "Tick all"
+msgstr "Markera alla"
+
+msgid "Tick this one"
+msgstr "Markera den här"
+
+msgid "{} marked for the bin"
+msgstr "{} till papperskorgen"
+
+msgid "There's no picture of this one to show. Keep it, and look at it later."
+msgstr "Det finns ingen bild av den här att visa. Behåll den och titta på den senare."
+
+msgid "← To the bin"
+msgstr "← Till papperskorgen"
+
+msgid "Go back one"
+msgstr "Gå tillbaka en"
+
+msgid "Stop here"
+msgstr "Sluta här"
+
+msgid "Keep →"
+msgstr "Behåll →"
+
 msgid "Welcome to Photos"
 msgstr "Välkommen till Photos"
 
@@ -1732,6 +1776,9 @@ msgstr "Efter det mesta finns Ångra längst ner, och borttagna foton väntar i 
 
 msgid "Photos stays offline now, so nothing can be fetched. Options has the switch for it."
 msgstr "Photos är offline just nu, så inget kan hämtas. Reglaget finns i Alternativ."
+
+msgid "Photos gets the list by itself, 97 MB once, and never over a connection you pay for by the amount. Options has a switch for it."
+msgstr "Photos hämtar listan av sig själv, 97 MB en gång, och aldrig över en anslutning som du betalar för per mängd. I Alternativ finns en knapp för det."
 
 msgid "Sync between your computers is off until you turn it on. Options says exactly what it saves in your own OneDrive."
 msgstr "Synkningen mellan dina datorer är av tills du slår på den. I Alternativ står exakt vad den sparar i din egen OneDrive."
@@ -2400,6 +2447,158 @@ msgstr "Ta bort det andra?"
 
 msgid "Keep this one and delete the other {}?"
 msgstr "Behålla det här och ta bort de andra {}?"
+
+msgid "In an album"
+msgstr "I ett album"
+
+msgid "Has stars or tags"
+msgstr "Har stjärnor eller taggar"
+
+msgid "Edited"
+msgstr "Redigerad"
+
+msgid "Only online"
+msgstr "Bara online"
+
+msgid "Not sure"
+msgstr "Inte säkert"
+
+msgid "Close the private place first."
+msgstr "Stäng den privata platsen först."
+
+msgid "Screenshots"
+msgstr "Skärmbilder"
+
+msgid "Untick the ones to keep, then delete the rest in one go. Favourites, edited ones, ones in albums, and ones Photos isn't sure about are left for you to decide."
+msgstr "Avmarkera dem du vill behålla och ta bort resten på en gång. Favoriter, redigerade, de som finns i album och de som Photos är osäker på får du bestämma om själv."
+
+msgid "No screenshots"
+msgstr "Inga skärmbilder"
+
+msgid "Documents"
+msgstr "Dokument"
+
+msgid "Tick what may go. Receipts, letters, and notes can be worth keeping, so nothing is ticked for you."
+msgstr "Markera det som får gå. Kvitton, brev och anteckningar kan vara värda att spara, så inget är markerat."
+
+msgid "No documents"
+msgstr "Inga dokument"
+
+msgid "Missing places"
+msgstr "Platser som saknas"
+
+msgid "These don't say where they were taken, but photos from just before or after do. Look at the map, untick what's wrong, then add the places. Those it can only guess aren't ticked."
+msgstr "De här säger inte var de togs, men bilder från strax före eller efter gör det. Titta på kartan, avmarkera det som är fel och lägg till platserna. De som bara är en gissning är inte markerade."
+
+msgid "Nothing to fill in"
+msgstr "Inget att fylla i"
+
+msgid "Dark photos"
+msgstr "Mörka bilder"
+
+msgid "On the left as it is, on the right as it would become. Tick the ones to improve: some are dark on purpose."
+msgstr "Till vänster som den är, till höger som den skulle bli. Markera dem som ska förbättras: vissa är mörka med flit."
+
+msgid "No dark photos"
+msgstr "Inga mörka bilder"
+
+msgid "Trips"
+msgstr "Resor"
+
+msgid "Days in a row away from home, found by where your photos were taken. One press makes an album of each."
+msgstr "Dagar i rad hemifrån, hittade efter var dina bilder togs. Ett tryck gör ett album av varje."
+
+msgid "No trips found"
+msgstr "Inga resor hittades"
+
+msgid "Quick sort"
+msgstr "Snabbsortering"
+
+msgid "Go through a month photo by photo: the right arrow keeps it, the left one marks it for the bin. Stop whenever you like. Nothing is deleted until you've seen what's marked and press the button."
+msgstr "Gå igenom en månad bild för bild: högerpilen behåller, vänsterpilen är för papperskorgen. Sluta när du vill. Inget tas bort förrän du har sett vad som är valt och tryckt på knappen."
+
+msgid "No photos"
+msgstr "Inga bilder"
+
+msgid "This is what you marked. Untick the ones to keep after all, then delete the rest."
+msgstr "Det här valde du. Avmarkera dem du ändå vill behålla och ta bort resten."
+
+msgid "Nothing is marked"
+msgstr "Inget är valt"
+
+msgid "Looking through your photos… {}%"
+msgstr "Tittar igenom dina bilder… {} %"
+
+msgid "all sorted"
+msgstr "allt sorterat"
+
+msgid "{} of {} left"
+msgstr "{} av {} kvar"
+
+msgid "None"
+msgstr "Inga"
+
+msgid "Delete them in one go: untick the ones to keep. Or leave them out of the timeline."
+msgstr "Ta bort dem på en gång: avmarkera dem du vill behålla. Eller håll dem utanför tidslinjen."
+
+msgid "Receipts, letters, and notes among your photos. They can stay out of the timeline and still be found."
+msgstr "Kvitton, brev och anteckningar bland dina bilder. De kan hållas utanför tidslinjen och ändå hittas."
+
+msgid "Keep or bin, photo by photo with two keys, a month at a time. Stop whenever you like."
+msgstr "Behåll eller papperskorg, bild för bild med två tangenter, en månad i taget. Sluta när du vill."
+
+msgid "Photos that don't say where they were taken get the place of those around them."
+msgstr "Bilder som inte säger var de togs får platsen från dem runt omkring."
+
+msgid "Brighten many in one go, and see first what becomes of them."
+msgstr "Gör många ljusare på en gång, och se först vad det blir av dem."
+
+msgid "Make an album of a trip with one press."
+msgstr "Gör ett album av en resa med ett tryck."
+
+msgid "In your albums"
+msgstr "Bland dina album"
+
+msgid "Make an album"
+msgstr "Gör ett album"
+
+msgid "Sort again"
+msgstr "Sortera igen"
+
+msgid "See the {n} marked"
+msgid_plural "See the {n} marked"
+msgstr[0] "Se den valda"
+msgstr[1] "Se de {n} valda"
+
+msgid "{n} ticked"
+msgid_plural "{n} ticked"
+msgstr[0] "{n} markerad"
+msgstr[1] "{n} markerade"
+
+msgid "Add the places"
+msgstr "Lägg till platserna"
+
+msgid "Improve…"
+msgstr "Förbättra…"
+
+msgid "Their RAW files go too."
+msgstr "Deras RAW-filer följer med."
+
+msgid "Delete this screenshot?"
+msgstr "Ta bort den här skärmbilden?"
+
+msgid "Delete this {n} screenshot?"
+msgid_plural "Delete these {n} screenshots?"
+msgstr[0] "Ta bort {n} skärmbild?"
+msgstr[1] "Ta bort de här {n} skärmbilderna?"
+
+msgid "Delete this photo?"
+msgstr "Ta bort den här bilden?"
+
+msgid "Delete this {n} photo?"
+msgid_plural "Delete these {n} photos?"
+msgstr[0] "Ta bort {n} bild?"
+msgstr[1] "Ta bort de här {n} bilderna?"
 
 msgid "Photos {} is ready. It's there the next time you open Photos"
 msgstr "Photos {} är klar. Den finns där nästa gång du öppnar Photos"
@@ -3170,12 +3369,6 @@ msgstr "Byggnader"
 
 msgid "Vehicles"
 msgstr "Fordon"
-
-msgid "Documents"
-msgstr "Dokument"
-
-msgid "Screenshots"
-msgstr "Skärmbilder"
 
 msgid "Art"
 msgstr "Konst"

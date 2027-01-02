@@ -76,12 +76,10 @@ pub struct Stack {
     pub raw: bool,
 }
 
-/// `items`: newest first, without the Live Photos' videos.
-pub fn stacks(items: &[Item]) -> Vec<Stack> {
-    let mut out = Vec::new();
-    let mut done = std::collections::HashSet::new();
+/// The camera's RAW beside its JPEG: the RAW of each photo that has one.
+pub fn raws(items: &[Item]) -> HashMap<i64, i64> {
     let photos = || items.iter().rev().filter(|i| !i.video);
-    // the camera's RAW beside its JPEG
+    let mut done = std::collections::HashSet::new();
     let raw = |i: &Item| crate::engine::file_types::is_raw(std::path::Path::new(&i.path));
     let mut raws: HashMap<(&str, &str, String), &Item> = HashMap::new();
     for i in photos().filter(|i| raw(i)) {
@@ -102,6 +100,16 @@ pub fn stacks(items: &[Item]) -> Vec<Stack> {
             }
         }
     }
+    with_raw
+}
+
+/// `items`: newest first, without the Live Photos' videos.
+pub fn stacks(items: &[Item]) -> Vec<Stack> {
+    let mut out = Vec::new();
+    let mut done = std::collections::HashSet::new();
+    let photos = || items.iter().rev().filter(|i| !i.video);
+    let with_raw = raws(items);
+    done.extend(with_raw.values());
     let and_raw = |i: &Item| [Some(i.id), with_raw.get(&i.id).copied()];
     // bursts that say they are one
     let mut named: HashMap<(&str, &str, &str), Vec<&Item>> = HashMap::new();
