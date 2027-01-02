@@ -2063,11 +2063,14 @@ msgstr "Apple тримає фотографії цього облікового 
 msgid "Apple doesn't let it in"
 msgstr "Apple її не впускає"
 
-msgid "Disconnect {}?"
-msgstr "Відключити {}?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "Photos більше не шукає нові й забуває вхід. Скопійоване залишається на цьому комп'ютері, а в iCloud нічого не змінюється."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "Спершу під'єднайте його: найновіші фото, можливо, ще чекають на перенесення туди."
+
+msgid "Disconnect {}?"
+msgstr "Відключити {}?"
 
 msgid "Disconnect"
 msgstr "Відключити"
@@ -3119,11 +3122,11 @@ msgstr "Відтоді фотографію знову змінено, тож ї
 msgid "The library doesn't have it."
 msgstr "У бібліотеці цього немає."
 
-msgid "The original couldn't be kept."
-msgstr "Не вдалося зберегти оригінал."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Файл тим часом змінився. Спробуйте ще раз."
+
+msgid "The original couldn't be kept."
+msgstr "Не вдалося зберегти оригінал."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Photos не має оригіналу цієї фотографії."
@@ -3511,6 +3514,9 @@ msgstr "Зупинено: цей диск майже заповнений"
 
 msgid "The program icloudpd is gone"
 msgstr "Програма icloudpd зникла"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "Деякі не вдалося помістити в цю папку: можливо, вони завеликі для її диска"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "Остання перевірка не вдалася. Спроба повториться пізніше"

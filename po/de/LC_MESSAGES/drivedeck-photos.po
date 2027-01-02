@@ -2054,11 +2054,14 @@ msgstr "Apple hält die Fotos dieses Kontos für andere Programme verschlossen. 
 msgid "Apple doesn't let it in"
 msgstr "Apple lässt es nicht herein"
 
-msgid "Disconnect {}?"
-msgstr "{} trennen?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "Fotos sucht nicht mehr nach neuen und vergisst die Anmeldung. Was kopiert wurde, bleibt auf diesem Computer, und in iCloud ändert sich nichts."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "Verbinde es zuerst: Die neuesten Fotos warten vielleicht noch darauf, dorthin zu kommen."
+
+msgid "Disconnect {}?"
+msgstr "{} trennen?"
 
 msgid "Disconnect"
 msgstr "Trennen"
@@ -3093,11 +3096,11 @@ msgstr "Das Foto wurde seitdem noch einmal geändert und blieb deshalb, wie es i
 msgid "The library doesn't have it."
 msgstr "Die Bibliothek hat es nicht."
 
-msgid "The original couldn't be kept."
-msgstr "Das Original ließ sich nicht aufheben."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Die Datei hat sich inzwischen geändert. Versuch es noch einmal."
+
+msgid "The original couldn't be kept."
+msgstr "Das Original ließ sich nicht aufheben."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Fotos hat das Original dieses Fotos nicht."
@@ -3482,6 +3485,9 @@ msgstr "Angehalten: Dieses Laufwerk ist fast voll"
 
 msgid "The program icloudpd is gone"
 msgstr "Das Programm icloudpd ist weg"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "Einige konnten nicht in diesen Ordner gelegt werden: Sie sind vielleicht zu groß für sein Laufwerk"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "Die letzte Prüfung hat nicht geklappt. Später wird es noch einmal versucht"

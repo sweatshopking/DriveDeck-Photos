@@ -2057,11 +2057,14 @@ msgstr "Appleがこのアカウントの写真をほかのプログラムに公�
 msgid "Apple doesn't let it in"
 msgstr "Appleが許可していません"
 
-msgid "Disconnect {}?"
-msgstr "{}の接続を解除しますか？"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "「写真」は新しい写真を探さなくなり、サインイン情報を忘れます。コピー済みのものはこのコンピューターに残り、iCloudは何も変わりません。"
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "先にドライブを接続してください。最新の写真がまだそこへ移されるのを待っている可能性があります。"
+
+msgid "Disconnect {}?"
+msgstr "{}の接続を解除しますか？"
 
 msgid "Disconnect"
 msgstr "接続を解除"
@@ -3079,11 +3082,11 @@ msgstr "その後に写真がまた変わったため、そのままにしまし
 msgid "The library doesn't have it."
 msgstr "ライブラリにありません。"
 
-msgid "The original couldn't be kept."
-msgstr "オリジナルを残せませんでした。"
-
 msgid "The file changed meanwhile. Try again."
 msgstr "その間にファイルが変わりました。もう一度お試しください。"
+
+msgid "The original couldn't be kept."
+msgstr "オリジナルを残せませんでした。"
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "この写真のオリジナルがありません。"
@@ -3465,6 +3468,9 @@ msgstr "停止しました: このドライブはほぼいっぱいです"
 
 msgid "The program icloudpd is gone"
 msgstr "icloudpdのプログラムがなくなりました"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "一部をそのフォルダーに入れられませんでした。ドライブに対して大きすぎる可能性があります"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "前回の確認に失敗しました。後でもう一度試します"

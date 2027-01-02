@@ -166,15 +166,18 @@ pub enum Trouble {
     Program,
     /// The folder the photos go to is gone, or its drive.
     Folder,
+    /// Some can't be put in that folder; the others were.
+    Left,
     Other,
 }
 
-const TROUBLES: [(Trouble, &str); 6] = [
+const TROUBLES: [(Trouble, &str); 7] = [
     (Trouble::None, ""),
     (Trouble::Closed, "closed"),
     (Trouble::Full, "full"),
     (Trouble::Program, "program"),
     (Trouble::Folder, "folder"),
+    (Trouble::Left, "left"),
     (Trouble::Other, "other"),
 ];
 
@@ -194,6 +197,14 @@ pub struct Known {
     /// The way in for accounts with Advanced Data Protection: it sends a question to an Apple device.
     pub consent: bool,
     pub trouble: Trouble,
+}
+
+impl Known {
+    /// Is something wrong that a click may put right?
+    pub fn can_be_tried(&self) -> bool {
+        let others = [Trouble::None, Trouble::Left, Trouble::Folder];
+        !self.paused && !others.contains(&self.trouble)
+    }
 }
 
 fn home() -> PathBuf {
@@ -768,6 +779,8 @@ fn check(k: Known, tell: &impl Fn()) {
 
 enum End {
     Done,
+    /// It went well, but some can never be put in the folder.
+    Left,
     Asks,
     Failed(Trouble),
 }
@@ -775,12 +788,14 @@ enum End {
 fn ended(k: &mut Known, end: End, all: bool, now: u64) {
     k.tried = now;
     match end {
-        End::Done => {
+        End::Done | End::Left => {
+            let left = matches!(end, End::Left);
             k.last = now;
             if all {
                 k.all = now;
             }
-            (k.fails, k.trouble) = (0, Trouble::None);
+            k.fails = 0;
+            k.trouble = if left { Trouble::Left } else { Trouble::None };
         }
         End::Asks => k.asks = true,
         End::Failed(t) => {
@@ -838,6 +853,8 @@ fn one_check(k: &Known, all: bool, tell: &impl Fn(), off: &dyn Fn() -> bool) -> 
                     );
                     Some(End::Failed(Trouble::Other))
                 }
+                // (the others came)
+                (Ok(()), Some(End::Done)) if took::some_never() => Some(End::Left),
                 (_, end) => end,
             }
         }
@@ -903,6 +920,9 @@ pub fn state(k: &Known) -> String {
         Trouble::Full => return tr!("Stopped: this drive is nearly full"),
         Trouble::Program => return tr!("The program icloudpd is gone"),
         Trouble::Folder => return tr!("The drive with that folder isn't connected."),
+        Trouble::Left => {
+            return tr!("Some couldn't be put in that folder: they may be too large for its drive");
+        }
         Trouble::Other => return tr!("The last check didn't work. It's tried again later"),
     }
     if !crate::settings::online() {

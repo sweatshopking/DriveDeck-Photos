@@ -2057,11 +2057,14 @@ msgstr "Apple이 이 계정의 사진을 다른 프로그램에 공개하지 않
 msgid "Apple doesn't let it in"
 msgstr "Apple이 허용하지 않습니다"
 
-msgid "Disconnect {}?"
-msgstr "{} 연결을 해제할까요?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "사진 앱이 더 이상 새 사진을 찾지 않고 로그인 정보를 지웁니다. 복사한 것은 이 컴퓨터에 남고 iCloud에서는 아무것도 바뀌지 않습니다."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "먼저 드라이브를 연결하세요. 최신 사진이 아직 그곳으로 옮겨지기를 기다리고 있을 수 있습니다."
+
+msgid "Disconnect {}?"
+msgstr "{} 연결을 해제할까요?"
 
 msgid "Disconnect"
 msgstr "연결 해제"
@@ -3079,11 +3082,11 @@ msgstr "그 뒤에 사진이 또 바뀌어 그대로 두었습니다."
 msgid "The library doesn't have it."
 msgstr "라이브러리에 없습니다."
 
-msgid "The original couldn't be kept."
-msgstr "원본을 보관하지 못했습니다."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "그사이 파일이 바뀌었습니다. 다시 시도하세요."
+
+msgid "The original couldn't be kept."
+msgstr "원본을 보관하지 못했습니다."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "이 사진의 원본이 없습니다."
@@ -3465,6 +3468,9 @@ msgstr "멈춤: 이 드라이브가 거의 가득 찼습니다"
 
 msgid "The program icloudpd is gone"
 msgstr "icloudpd 프로그램이 없어졌습니다"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "일부를 그 폴더에 넣지 못했습니다. 드라이브에 비해 너무 클 수 있습니다"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "지난 확인에 실패했습니다. 나중에 다시 시도합니다"

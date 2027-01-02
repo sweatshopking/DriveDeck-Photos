@@ -2060,11 +2060,14 @@ msgstr "Apple håller det här kontots foton stängda för andra program. Öppna
 msgid "Apple doesn't let it in"
 msgstr "Apple släpper inte in det"
 
-msgid "Disconnect {}?"
-msgstr "Koppla från {}?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "Photos letar inte efter nya längre och glömmer inloggningen. Det som kopierats stannar på den här datorn, och inget ändras i iCloud."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "Anslut den först: de nyaste fotona kan fortfarande vänta på att hamna där."
+
+msgid "Disconnect {}?"
+msgstr "Koppla från {}?"
 
 msgid "Disconnect"
 msgstr "Koppla från"
@@ -3099,11 +3102,11 @@ msgstr "Fotot har ändrats igen sedan dess, så det lämnades som det är."
 msgid "The library doesn't have it."
 msgstr "Biblioteket har det inte."
 
-msgid "The original couldn't be kept."
-msgstr "Originalet gick inte att behålla."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Filen ändrades under tiden. Försök igen."
+
+msgid "The original couldn't be kept."
+msgstr "Originalet gick inte att behålla."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Photos har inte originalet till det här fotot."
@@ -3488,6 +3491,9 @@ msgstr "Stoppat: den här enheten är nästan full"
 
 msgid "The program icloudpd is gone"
 msgstr "Programmet icloudpd är borta"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "Några kunde inte läggas i den mappen: de kan vara för stora för dess enhet"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "Den senaste kontrollen fungerade inte. Nytt försök senare"

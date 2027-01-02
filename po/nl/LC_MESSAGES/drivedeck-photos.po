@@ -2060,11 +2060,14 @@ msgstr "Apple houdt de foto's van dit account gesloten voor andere programma's. 
 msgid "Apple doesn't let it in"
 msgstr "Apple laat het niet binnen"
 
-msgid "Disconnect {}?"
-msgstr "{} loskoppelen?"
-
 msgid "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
 msgstr "Foto's zoekt niet meer naar nieuwe foto's en vergeet de aanmelding. Wat gekopieerd is, blijft op deze computer, en in iCloud verandert niets."
+
+msgid "Connect it first: the newest photos may still be waiting to go there."
+msgstr "Sluit die eerst aan: de nieuwste foto's wachten misschien nog om daarheen te gaan."
+
+msgid "Disconnect {}?"
+msgstr "{} loskoppelen?"
 
 msgid "Disconnect"
 msgstr "Loskoppelen"
@@ -3099,11 +3102,11 @@ msgstr "De foto is sindsdien weer gewijzigd en is dus gelaten zoals hij is."
 msgid "The library doesn't have it."
 msgstr "De bibliotheek heeft hem niet."
 
-msgid "The original couldn't be kept."
-msgstr "Het origineel kon niet worden bewaard."
-
 msgid "The file changed meanwhile. Try again."
 msgstr "Het bestand is intussen gewijzigd. Probeer het opnieuw."
+
+msgid "The original couldn't be kept."
+msgstr "Het origineel kon niet worden bewaard."
 
 msgid "Photos doesn't have the original of this photo."
 msgstr "Foto's heeft het origineel van deze foto niet."
@@ -3488,6 +3491,9 @@ msgstr "Gestopt: deze schijf is bijna vol"
 
 msgid "The program icloudpd is gone"
 msgstr "Het programma icloudpd is weg"
+
+msgid "Some couldn't be put in that folder: they may be too large for its drive"
+msgstr "Sommige konden niet in die map worden gezet: ze zijn misschien te groot voor de schijf"
 
 msgid "The last check didn't work. It's tried again later"
 msgstr "De laatste controle lukte niet. Het wordt later opnieuw geprobeerd"

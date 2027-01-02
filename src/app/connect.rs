@@ -823,16 +823,18 @@ fn apple_sign_in(ui: &PhotosWindow, k: icloud::Known) {
             ..k.clone()
         };
         let new = icloud::known().is_none();
-        let kept = std::fs::create_dir_all(&k.folder)
-            .and_then(|()| {
-                if new {
-                    icloud::begin(&k.folder)
-                } else {
-                    Ok(())
-                }
-            })
-            .and_then(|()| icloud::keep(&k));
-        if let Err(e) = kept {
+        // (only ever made the first time: later its drive may be away, and it would be made beside it)
+        let ready = match new {
+            true => std::fs::create_dir_all(&k.folder).and_then(|()| icloud::begin(&k.folder)),
+            false => Ok(()),
+        };
+        if ready
+            .as_ref()
+            .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+        {
+            return failed(tr!("The drive with that folder isn't connected."));
+        }
+        if let Err(e) = ready.and_then(|()| icloud::keep(&k)) {
             return failed(tr!("It can't be kept on this computer: {}", e));
         }
         icloud::wake();
@@ -924,17 +926,25 @@ pub(super) fn more(ui: &PhotosWindow, id: String) {
         if k.trouble == icloud::Trouble::Folder {
             // (it's tried again, and it can be taken off, to choose another folder)
             icloud::wake();
-        } else if k.trouble != icloud::Trouble::None && !k.paused {
+        }
+        if k.can_be_tried() {
             another_try();
             return icloud_again(ui, k);
         }
         another_try();
         set_at(At::Off(id));
+        let mut text = tr!(
+            "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
+        );
+        if k.trouble == icloud::Trouble::Folder {
+            text += "\n\n";
+            text += &tr!("The drive with that folder isn't connected.");
+            text += " ";
+            text += &tr!("Connect it first: the newest photos may still be waiting to go there.");
+        }
         let p = Page {
             title: tr!("Disconnect {}?", "iCloud"),
-            text: tr!(
-                "Photos doesn't look for new ones any more, and forgets the sign-in. What was copied stays on this computer, and nothing changes in iCloud."
-            ),
+            text,
             main: tr!("Disconnect"),
             ..Page::default()
         };

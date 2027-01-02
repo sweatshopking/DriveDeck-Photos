@@ -4927,7 +4927,7 @@ fn show_options(s: &State, ui: &PhotosWindow) {
             on: !k.paused,
             more: if k.asks {
                 tr!("Sign in…").into()
-            } else if k.trouble != icloud::Trouble::None && !k.paused {
+            } else if k.can_be_tried() {
                 tr!("Try again").into()
             } else {
                 tr!("Disconnect…").into()
